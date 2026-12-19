@@ -115,9 +115,9 @@ class MusicPlayerService : MediaSessionService() {
                 return
             }
             val items = JSONArray()
-            for (i in 0 until minOf(count, MAX_SAVED_ITEMS)) {
+            val savedIndex = saveMusicWindow(count, player.currentMediaItemIndex) { i ->
                 val item = player.getMediaItemAt(i)
-                val uri = item.localConfiguration?.uri ?: continue
+                val uri = item.localConfiguration?.uri ?: return@saveMusicWindow false
                 items.put(
                     JSONObject()
                         .put("id", item.mediaId)
@@ -127,10 +127,15 @@ class MusicPlayerService : MediaSessionService() {
                         .put("album", item.mediaMetadata.albumTitle?.toString().orEmpty())
                         .put("art", item.mediaMetadata.artworkUri?.toString().orEmpty())
                 )
+                true
+            }
+            if (savedIndex == null) {
+                prefs.edit().clear().apply()
+                return
             }
             prefs.edit()
                 .putString("items", items.toString())
-                .putInt("index", player.currentMediaItemIndex)
+                .putInt("index", savedIndex)
                 .putLong("position", player.currentPosition.coerceAtLeast(0L))
                 .putBoolean("shuffle", player.shuffleModeEnabled)
                 .putInt("repeat", player.repeatMode)
@@ -190,6 +195,5 @@ class MusicPlayerService : MediaSessionService() {
     private companion object {
         const val IDLE_STOP_MS = 5 * 60 * 1000L
         const val STATE_PREFS = "music_player_state"
-        const val MAX_SAVED_ITEMS = 1000
     }
 }

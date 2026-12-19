@@ -65,7 +65,7 @@ internal data class WebAppShortcutImpl(
                 )
             }
         }
-        val data = iconUri ?: faviconUrl ?: return null
+        val data = webAppIconData(rendererPackage, iconUri, faviconUrl) ?: return null
         try {
             val request = ImageRequest.Builder(context)
                 .data(data)

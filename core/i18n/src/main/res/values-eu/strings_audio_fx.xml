@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Soinu efektuak</string>
+    <string name="audio_fx_volume">Bolumenaren anplifikazioa</string>
+    <string name="audio_fx_bass">Baxuen indartzea</string>
+    <string name="audio_fx_pitch">Tonua</string>
+    <string name="audio_fx_spatial">Audio espaziala</string>
+</resources>

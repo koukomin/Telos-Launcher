@@ -40,7 +40,11 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_WALLPAPER -> WallpaperSettingsRoute
         SettingsActivity.ROUTE_WEB_APPS -> WebAppsSettingsRoute
         SettingsActivity.ROUTE_INTRUDER_PHOTOS -> IntruderPhotosRoute
-        SettingsActivity.ROUTE_STORE -> StoreDashboardRoute(addUrl = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_STORE_URL).orEmpty())
+        SettingsActivity.ROUTE_STORE -> StoreDashboardRoute(
+            addUrl = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_STORE_URL).orEmpty(),
+            openTelosChangelog = intent.getBooleanExtra(SettingsDeepLinkContract.EXTRA_STORE_TELOS_CHANGELOG, false),
+            changelogRequestId = if (intent.getBooleanExtra(SettingsDeepLinkContract.EXTRA_STORE_TELOS_CHANGELOG, false)) System.nanoTime() else 0L,
+        )
         SettingsActivity.ROUTE_COMMS -> {
             val tab = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB) ?: "recents"
             val number = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_DIAL_NUMBER).orEmpty()

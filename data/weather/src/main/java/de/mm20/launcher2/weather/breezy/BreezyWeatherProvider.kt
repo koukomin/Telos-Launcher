@@ -89,7 +89,7 @@ class BreezyWeatherProvider(
                 timestamp = timestamp,
                 temperature = hourly.temp?.toDouble() ?: continue,
                 icon = iconForId(hourly.conditionCode ?: continue).id,
-                condition = textForId(hourly.conditionCode) ?: continue,
+                condition = textForId(hourly.conditionCode),
                 location = data.location ?: return,
                 provider = "Breezy Weather",
                 humidity = hourly.humidity?.toDouble(),
