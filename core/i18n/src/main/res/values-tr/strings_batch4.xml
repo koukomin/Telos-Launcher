@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Başarısız</string>
     <string name="dl_tab_torrents">Torrentler</string>
     <string name="dl_empty_title">Henüz indirme yok</string>
-    <string name="dl_empty_text">Ekle’ye dokunup bir bağlantı yapıştırın veya bir bağlantıyı Telos Downloads ile paylaşın.</string>
+    <string name="dl_empty_text">Ekle’ye dokunup bir bağlantı yapıştırın veya bir bağlantıyı Telos Aktarımlar ile paylaşın.</string>
     <string name="dl_empty_filter_title">Burada hiçbir şey yok</string>
     <string name="dl_empty_filter_text">Bu filtreyle eşleşen indirme yok.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">İndir</string>
     <string name="dl_t_add_without_list">Dosya listesi olmadan ekle</string>
     <string name="dl_t_duplicate">Bu torrent zaten listede</string>
-    <string name="dl_t_download_in_downloads">Telos Downloads’ta indir</string>
+    <string name="dl_t_download_in_downloads">Telos Aktarımlar’ta indir</string>
     <string name="dl_t_prio_skip">Atla</string>
     <string name="dl_t_prio_low">Düşük</string>
     <string name="dl_t_prio_normal">Normal</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Bu torrentin hız sınırı (KB/sn, 0 = sınırsız)</string>
     <string name="dl_p3_file_missing">Dosya yok</string>
     <string name="dl_p3_backup_group_downloads">İndirmeler</string>
-    <string name="dl_p3_backup_group_downloads_summary">Telos Downloads’ın indirme listesi ve ayarları (indirilen dosyalar ve çerezler hariç)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Telos Aktarımlar’ın indirme listesi ve ayarları (indirilen dosyalar ve çerezler hariç)</string>
     <string name="dl_p3_download_with_telos">Telos ile indir</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$d indirme ekle</item>

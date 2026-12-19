@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Изчистване на бисквитките и данните на сайтове на това уеб приложение</string>
     <string name="au5_webapps3_clear_done">Бисквитките и данните на сайтове са изчистени</string>
     <string name="au5_wgtorrent_title">Торенти през WireGuard на Telos Network</string>
-    <string name="au5_wgtorrent_desc">Торентите (Telos Downloads и Telos Video) се свързват само през избрания WireGuard прокси на Telos Network. За целта Telos отваря локален HTTP прокси, който съществува само докато Telos Network е включена и проксито е свързано. В противен случай торентите изчакват и нищо не се свързва директно. Това замества проксито по-горе за торентите. HTTP проксито пренася само TCP, затова DHT и uTP са изключени. Докато работи, и други приложения на това устройство може да използват локалния прокси.</string>
+    <string name="au5_wgtorrent_desc">Торентите (Telos Прехвърляния и Telos Video) се свързват само през избрания WireGuard прокси на Telos Network. За целта Telos отваря локален HTTP прокси, който съществува само докато Telos Network е включена и проксито е свързано. В противен случай торентите изчакват и нищо не се свързва директно. Това замества проксито по-горе за торентите. HTTP проксито пренася само TCP, затова DHT и uTP са изключени. Докато работи, и други приложения на това устройство може да използват локалния прокси.</string>
     <string name="au5_wgtorrent_none">Не се използва</string>
     <string name="au5_wgtorrent_no_configs">В Telos Network все още няма WireGuard прокси.</string>
     <string name="au5_wgtorrent_summary">Торенти през WireGuard: %1$s</string>

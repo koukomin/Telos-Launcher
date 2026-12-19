@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Șterge cookie-urile și datele site-urilor acestei aplicații web</string>
     <string name="au5_webapps3_clear_done">Cookie-urile și datele site-urilor au fost șterse</string>
     <string name="au5_wgtorrent_title">Torente prin WireGuard din Telos Network</string>
-    <string name="au5_wgtorrent_desc">Torentele (Telos Downloads și Telos Video) se conectează doar prin proxy-ul WireGuard selectat din Telos Network. Telos deschide pentru aceasta un proxy HTTP local, care există doar cât timp Telos Network este pornit și proxy-ul este conectat. În caz contrar, torentele așteaptă și nimic nu se conectează direct. Acesta înlocuiește proxy-ul de mai sus pentru torente. Un proxy HTTP transportă doar TCP, deci DHT și uTP sunt dezactivate. Cât timp rulează, și alte aplicații de pe acest dispozitiv ar putea folosi proxy-ul local.</string>
+    <string name="au5_wgtorrent_desc">Torentele (Telos Transferuri și Telos Video) se conectează doar prin proxy-ul WireGuard selectat din Telos Network. Telos deschide pentru aceasta un proxy HTTP local, care există doar cât timp Telos Network este pornit și proxy-ul este conectat. În caz contrar, torentele așteaptă și nimic nu se conectează direct. Acesta înlocuiește proxy-ul de mai sus pentru torente. Un proxy HTTP transportă doar TCP, deci DHT și uTP sunt dezactivate. Cât timp rulează, și alte aplicații de pe acest dispozitiv ar putea folosi proxy-ul local.</string>
     <string name="au5_wgtorrent_none">Nefolosit</string>
     <string name="au5_wgtorrent_no_configs">Nu există încă niciun proxy WireGuard în Telos Network.</string>
     <string name="au5_wgtorrent_summary">Torente prin WireGuard: %1$s</string>

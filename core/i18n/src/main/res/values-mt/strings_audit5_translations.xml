@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Neħħi l-cookies u d-dejta tas-sit ta’ din l-app web</string>
     <string name="au5_webapps3_clear_done">Il-cookies u d-dejta tas-sit tneħħew</string>
     <string name="au5_wgtorrent_title">Torrents permezz tal-WireGuard ta’ Telos Network</string>
-    <string name="au5_wgtorrent_desc">It-torrents (Telos Downloads u Telos Video) jikkonnettjaw biss permezz tal-proxy WireGuard magħżul ta’ Telos Network. Telos jiftaħ proxy HTTP lokali għal dan, li jeżisti biss waqt li Telos Network ikun mixgħul u l-proxy jkun konness. Inkella t-torrents jistennew u xejn ma jikkonnettja direttament. Dan jieħu post il-proxy ta’ hawn fuq għat-torrents. Proxy HTTP iġorr TCP biss, għalhekk DHT u uTP huma mitfija. Waqt li jaħdem, apps oħra fuq dan l-apparat jistgħu jużaw ukoll il-proxy lokali.</string>
+    <string name="au5_wgtorrent_desc">It-torrents (Telos Trasferimenti u Telos Video) jikkonnettjaw biss permezz tal-proxy WireGuard magħżul ta’ Telos Network. Telos jiftaħ proxy HTTP lokali għal dan, li jeżisti biss waqt li Telos Network ikun mixgħul u l-proxy jkun konness. Inkella t-torrents jistennew u xejn ma jikkonnettja direttament. Dan jieħu post il-proxy ta’ hawn fuq għat-torrents. Proxy HTTP iġorr TCP biss, għalhekk DHT u uTP huma mitfija. Waqt li jaħdem, apps oħra fuq dan l-apparat jistgħu jużaw ukoll il-proxy lokali.</string>
     <string name="au5_wgtorrent_none">Mhux użat</string>
     <string name="au5_wgtorrent_no_configs">Għad m’hemm ebda proxy WireGuard f’Telos Network.</string>
     <string name="au5_wgtorrent_summary">Torrents permezz ta’ WireGuard: %1$s</string>

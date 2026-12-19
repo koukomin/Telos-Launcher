@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Išvalyti šios žiniatinklio programos slapukus ir svetainių duomenis</string>
     <string name="au5_webapps3_clear_done">Slapukai ir svetainių duomenys išvalyti</string>
     <string name="au5_wgtorrent_title">Torrentai per Telos Network WireGuard</string>
-    <string name="au5_wgtorrent_desc">Torrentai („Telos Downloads“ ir „Telos Video“) jungiasi tik per pasirinktą Telos Network WireGuard tarpinį serverį. Telos tam atidaro vietinį HTTP tarpinį serverį, kuris egzistuoja tik tada, kai Telos Network įjungtas, o tarpinis serveris prijungtas. Kitaip torrentai laukia ir niekas nesijungia tiesiogiai. Tai torrentams pakeičia aukščiau nurodytą tarpinį serverį. HTTP tarpinis serveris perduoda tik TCP, todėl DHT ir uTP išjungti. Kol jis veikia, vietinį tarpinį serverį galėtų naudoti ir kitos šio įrenginio programos.</string>
+    <string name="au5_wgtorrent_desc">Torrentai („Telos Perdavimai“ ir „Telos Video“) jungiasi tik per pasirinktą Telos Network WireGuard tarpinį serverį. Telos tam atidaro vietinį HTTP tarpinį serverį, kuris egzistuoja tik tada, kai Telos Network įjungtas, o tarpinis serveris prijungtas. Kitaip torrentai laukia ir niekas nesijungia tiesiogiai. Tai torrentams pakeičia aukščiau nurodytą tarpinį serverį. HTTP tarpinis serveris perduoda tik TCP, todėl DHT ir uTP išjungti. Kol jis veikia, vietinį tarpinį serverį galėtų naudoti ir kitos šio įrenginio programos.</string>
     <string name="au5_wgtorrent_none">Nenaudojama</string>
     <string name="au5_wgtorrent_no_configs">Telos Network dar nėra WireGuard tarpinio serverio.</string>
     <string name="au5_wgtorrent_summary">Torrentai per WireGuard: %1$s</string>

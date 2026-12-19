@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Ebaõnnestunud</string>
     <string name="dl_tab_torrents">Torrentid</string>
     <string name="dl_empty_title">Allalaadimisi pole veel</string>
-    <string name="dl_empty_text">Puuduta nuppu Lisa ja kleebi link või jaga link rakendusele Telos Downloads.</string>
+    <string name="dl_empty_text">Puuduta nuppu Lisa ja kleebi link või jaga link rakendusele Telos Edastused.</string>
     <string name="dl_empty_filter_title">Siin pole midagi</string>
     <string name="dl_empty_filter_text">Ükski allalaadimine ei vasta sellele filtrile.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Laadi alla</string>
     <string name="dl_t_add_without_list">Lisa ilma faililoendita</string>
     <string name="dl_t_duplicate">See torrent on juba loendis</string>
-    <string name="dl_t_download_in_downloads">Laadi alla rakenduses Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Laadi alla rakenduses Telos Edastused</string>
     <string name="dl_t_prio_skip">Jäta vahele</string>
     <string name="dl_t_prio_low">Madal</string>
     <string name="dl_t_prio_normal">Tavaline</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Selle torrenti kiirusepiirang (KB/s, 0 = piirang puudub)</string>
     <string name="dl_p3_file_missing">Fail puudub</string>
     <string name="dl_p3_backup_group_downloads">Allalaadimised</string>
-    <string name="dl_p3_backup_group_downloads_summary">Allalaadimiste loend ja rakenduse Telos Downloads seaded (mitte allalaaditud failid ega küpsised)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Allalaadimiste loend ja rakenduse Telos Edastused seaded (mitte allalaaditud failid ega küpsised)</string>
     <string name="dl_p3_download_with_telos">Laadi alla rakendusega Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Lisa %1$d allalaadimine</item>

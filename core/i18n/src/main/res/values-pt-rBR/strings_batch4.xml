@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Com falha</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Ainda não há downloads</string>
-    <string name="dl_empty_text">Toque em Adicionar e cole um link, ou compartilhe um link com o Telos Downloads.</string>
+    <string name="dl_empty_text">Toque em Adicionar e cole um link, ou compartilhe um link com o Telos Transferências.</string>
     <string name="dl_empty_filter_title">Nada aqui</string>
     <string name="dl_empty_filter_text">Nenhum download corresponde a este filtro.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Baixar</string>
     <string name="dl_t_add_without_list">Adicionar sem lista de arquivos</string>
     <string name="dl_t_duplicate">Este torrent já está na lista</string>
-    <string name="dl_t_download_in_downloads">Baixar no Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Baixar no Telos Transferências</string>
     <string name="dl_t_prio_skip">Ignorar</string>
     <string name="dl_t_prio_low">Baixa</string>
     <string name="dl_t_prio_normal">Normal</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Limite de velocidade deste torrent (KB/s, 0 = sem limite)</string>
     <string name="dl_p3_file_missing">Arquivo ausente</string>
     <string name="dl_p3_backup_group_downloads">Downloads</string>
-    <string name="dl_p3_backup_group_downloads_summary">A lista de downloads e as configurações do Telos Downloads (não os arquivos baixados, nem os cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">A lista de downloads e as configurações do Telos Transferências (não os arquivos baixados, nem os cookies)</string>
     <string name="dl_p3_download_with_telos">Baixar com o Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Adicionar %1$d download</item>

@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Kustuta selle veebirakenduse küpsised ja saidiandmed</string>
     <string name="au5_webapps3_clear_done">Küpsised ja saidiandmed kustutati</string>
     <string name="au5_wgtorrent_title">Torrentid Telos Networki WireGuardi kaudu</string>
-    <string name="au5_wgtorrent_desc">Torrentid (Telos Downloads ja Telos Video) ühenduvad ainult Telos Networki valitud WireGuardi puhverserveri kaudu. Telos avab selleks kohaliku HTTP-puhverserveri, mis on olemas ainult siis, kui Telos Network on sisse lülitatud ja puhverserver ühendatud. Vastasel juhul torrentid ootavad ega ühendu otse. See asendab torrentide jaoks ülaltoodud puhverserveri. HTTP-puhverserver edastab ainult TCP-d, seega DHT ja uTP on välja lülitatud. Selle töötamise ajal võivad ka muud selle seadme rakendused kohalikku puhverserverit kasutada.</string>
+    <string name="au5_wgtorrent_desc">Torrentid (Telos Edastused ja Telos Video) ühenduvad ainult Telos Networki valitud WireGuardi puhverserveri kaudu. Telos avab selleks kohaliku HTTP-puhverserveri, mis on olemas ainult siis, kui Telos Network on sisse lülitatud ja puhverserver ühendatud. Vastasel juhul torrentid ootavad ega ühendu otse. See asendab torrentide jaoks ülaltoodud puhverserveri. HTTP-puhverserver edastab ainult TCP-d, seega DHT ja uTP on välja lülitatud. Selle töötamise ajal võivad ka muud selle seadme rakendused kohalikku puhverserverit kasutada.</string>
     <string name="au5_wgtorrent_none">Ei kasutata</string>
     <string name="au5_wgtorrent_no_configs">Telos Networkis pole veel ühtegi WireGuardi puhverserverit.</string>
     <string name="au5_wgtorrent_summary">Torrentid WireGuardi kaudu: %1$s</string>

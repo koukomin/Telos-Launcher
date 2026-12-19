@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Неуспешни</string>
     <string name="dl_tab_torrents">Торенти</string>
     <string name="dl_empty_title">Още няма изтегляния</string>
-    <string name="dl_empty_text">Докоснете „Добавяне“ и поставете връзка или споделете връзка към Telos Downloads.</string>
+    <string name="dl_empty_text">Докоснете „Добавяне“ и поставете връзка или споделете връзка към Telos Прехвърляния.</string>
     <string name="dl_empty_filter_title">Тук няма нищо</string>
     <string name="dl_empty_filter_text">Няма изтегляния, които отговарят на този филтър.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Изтегляне</string>
     <string name="dl_t_add_without_list">Добавяне без списък с файлове</string>
     <string name="dl_t_duplicate">Този торент вече е в списъка</string>
-    <string name="dl_t_download_in_downloads">Изтегляне в Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Изтегляне в Telos Прехвърляния</string>
     <string name="dl_t_prio_skip">Пропускане</string>
     <string name="dl_t_prio_low">Нисък</string>
     <string name="dl_t_prio_normal">Нормален</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Ограничение на скоростта на този торент (KB/s, 0 = без)</string>
     <string name="dl_p3_file_missing">Файлът липсва</string>
     <string name="dl_p3_backup_group_downloads">Изтегляния</string>
-    <string name="dl_p3_backup_group_downloads_summary">Списъкът с изтегляния и настройките на Telos Downloads (не изтеглените файлове, не бисквитките)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Списъкът с изтегляния и настройките на Telos Прехвърляния (не изтеглените файлове, не бисквитките)</string>
     <string name="dl_p3_download_with_telos">Изтегляне с Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Добавяне на %1$d изтегляне</item>

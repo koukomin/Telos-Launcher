@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">失败</string>
     <string name="dl_tab_torrents">种子</string>
     <string name="dl_empty_title">还没有下载</string>
-    <string name="dl_empty_text">点按“添加”并粘贴链接，或将链接分享到 Telos 下载。</string>
+    <string name="dl_empty_text">点按“添加”并粘贴链接，或将链接分享到 Telos 传输。</string>
     <string name="dl_empty_filter_title">这里空空如也</string>
     <string name="dl_empty_filter_text">没有符合此筛选条件的下载。</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">下载</string>
     <string name="dl_t_add_without_list">不带文件列表添加</string>
     <string name="dl_t_duplicate">此种子已在列表中</string>
-    <string name="dl_t_download_in_downloads">在 Telos 下载中下载</string>
+    <string name="dl_t_download_in_downloads">在 Telos 传输中下载</string>
     <string name="dl_t_prio_skip">跳过</string>
     <string name="dl_t_prio_low">低</string>
     <string name="dl_t_prio_normal">普通</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">此种子的速度限制（KB/s，0 表示不限制）</string>
     <string name="dl_p3_file_missing">文件缺失</string>
     <string name="dl_p3_backup_group_downloads">下载</string>
-    <string name="dl_p3_backup_group_downloads_summary">Telos 下载的下载列表和设置（不含已下载的文件和 Cookies）</string>
+    <string name="dl_p3_backup_group_downloads_summary">Telos 传输的下载列表和设置（不含已下载的文件和 Cookies）</string>
     <string name="dl_p3_download_with_telos">使用 Telos 下载</string>
     <plurals name="dl_add_count">
         <item quantity="other">添加 %1$d 个下载</item>

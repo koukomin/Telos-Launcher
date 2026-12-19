@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Cookies en sitegegevens van deze webapp wissen</string>
     <string name="au5_webapps3_clear_done">Cookies en sitegegevens gewist</string>
     <string name="au5_wgtorrent_title">Torrents via Telos Network WireGuard</string>
-    <string name="au5_wgtorrent_desc">Torrents (Telos Downloads en Telos Video) verbinden alleen via de geselecteerde WireGuard-proxy van Telos Network. Telos opent hiervoor een lokale HTTP-proxy, die alleen bestaat zolang Telos Network aan staat en de proxy verbonden is. Anders wachten torrents en maakt niets rechtstreeks verbinding. Dit vervangt de proxy hierboven voor torrents. Een HTTP-proxy verwerkt alleen TCP, dus DHT en uTP worden uitgeschakeld. Zolang hij actief is, kunnen ook andere apps op dit apparaat de lokale proxy gebruiken.</string>
+    <string name="au5_wgtorrent_desc">Torrents (Telos Overdrachten en Telos Video) verbinden alleen via de geselecteerde WireGuard-proxy van Telos Network. Telos opent hiervoor een lokale HTTP-proxy, die alleen bestaat zolang Telos Network aan staat en de proxy verbonden is. Anders wachten torrents en maakt niets rechtstreeks verbinding. Dit vervangt de proxy hierboven voor torrents. Een HTTP-proxy verwerkt alleen TCP, dus DHT en uTP worden uitgeschakeld. Zolang hij actief is, kunnen ook andere apps op dit apparaat de lokale proxy gebruiken.</string>
     <string name="au5_wgtorrent_none">Niet in gebruik</string>
     <string name="au5_wgtorrent_no_configs">Er is nog geen WireGuard-proxy in Telos Network.</string>
     <string name="au5_wgtorrent_summary">Torrents via WireGuard: %1$s</string>

@@ -43,7 +43,7 @@ private fun speedLabel(kbps: Int) = when {
     else -> "$kbps KB/s"
 }
 
-/** The "Torrents" part of the Telos Downloads settings: session, limits, seeding defaults and the peer block lists */
+/** The "Torrents" part of the Telos Transfer settings: session, limits, seeding defaults and the peer block lists */
 fun LazyListScope.torrentSettingsItems() {
     item { TorrentNetworkCategory() }
     item { TorrentLimitsCategory() }

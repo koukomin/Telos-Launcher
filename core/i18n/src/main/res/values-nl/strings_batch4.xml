@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Mislukt</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Nog geen downloads</string>
-    <string name="dl_empty_text">Tik op Toevoegen en plak een link, of deel een link met Telos Downloads.</string>
+    <string name="dl_empty_text">Tik op Toevoegen en plak een link, of deel een link met Telos Overdrachten.</string>
     <string name="dl_empty_filter_title">Niets te zien</string>
     <string name="dl_empty_filter_text">Geen downloads komen overeen met dit filter.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Downloaden</string>
     <string name="dl_t_add_without_list">Toevoegen zonder bestandslijst</string>
     <string name="dl_t_duplicate">Deze torrent staat al in de lijst</string>
-    <string name="dl_t_download_in_downloads">Downloaden in Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Downloaden in Telos Overdrachten</string>
     <string name="dl_t_prio_skip">Overslaan</string>
     <string name="dl_t_prio_low">Laag</string>
     <string name="dl_t_prio_normal">Normaal</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Snelheidslimiet van deze torrent (KB/s, 0 = geen)</string>
     <string name="dl_p3_file_missing">Bestand ontbreekt</string>
     <string name="dl_p3_backup_group_downloads">Downloads</string>
-    <string name="dl_p3_backup_group_downloads_summary">De downloadlijst en de instellingen van Telos Downloads (niet de gedownloade bestanden, geen cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">De downloadlijst en de instellingen van Telos Overdrachten (niet de gedownloade bestanden, geen cookies)</string>
     <string name="dl_p3_download_with_telos">Downloaden met Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$d download toevoegen</item>

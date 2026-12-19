@@ -88,7 +88,7 @@ internal fun OpenSourceDialog(onDismiss: () -> Unit) {
                     TextButton(onClick = { clipboard.getText()?.text?.let { text = it } }) { Text(stringResource(I18nR.string.hc_paste)) }
                     TextButton(onClick = { torrentPicker.launch(arrayOf("*/*")) }) { Text(stringResource(I18nR.string.hc_choose_torrent_file)) }
                 }
-                // magnet links and .torrent addresses can also be kept and seeded by Telos Downloads
+                // magnet links and .torrent addresses can also be kept and seeded by Telos Transfer
                 if (TorrentSources.containsTorrent(text)) {
                     TextButton(onClick = {
                         openInTelosDownloads(context, TorrentSources.extract(text))

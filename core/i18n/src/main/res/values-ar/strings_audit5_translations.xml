@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">مسح ملفات تعريف الارتباط وبيانات الموقع لهذا التطبيق الويب</string>
     <string name="au5_webapps3_clear_done">تم مسح ملفات تعريف الارتباط وبيانات الموقع</string>
     <string name="au5_wgtorrent_title">التورنت عبر Telos Network WireGuard</string>
-    <string name="au5_wgtorrent_desc">تتصل ملفات التورنت (Telos Downloads وTelos Video) فقط عبر وكيل WireGuard المحدد في Telos Network. يفتح Telos وكيل HTTP محليًا لهذا الغرض، ولا يوجد إلا أثناء تشغيل Telos Network واتصال الوكيل. وفي غير ذلك تنتظر ملفات التورنت ولا يتم أي اتصال مباشر. يحل هذا محل الوكيل أعلاه بالنسبة إلى التورنت. يدعم وكيل HTTP بروتوكول TCP فقط، لذا يتم إيقاف DHT وuTP. أثناء التشغيل، قد تستخدم تطبيقات أخرى على هذا الجهاز الوكيل المحلي أيضًا.</string>
+    <string name="au5_wgtorrent_desc">تتصل ملفات التورنت (Telos عمليات النقل وTelos Video) فقط عبر وكيل WireGuard المحدد في Telos Network. يفتح Telos وكيل HTTP محليًا لهذا الغرض، ولا يوجد إلا أثناء تشغيل Telos Network واتصال الوكيل. وفي غير ذلك تنتظر ملفات التورنت ولا يتم أي اتصال مباشر. يحل هذا محل الوكيل أعلاه بالنسبة إلى التورنت. يدعم وكيل HTTP بروتوكول TCP فقط، لذا يتم إيقاف DHT وuTP. أثناء التشغيل، قد تستخدم تطبيقات أخرى على هذا الجهاز الوكيل المحلي أيضًا.</string>
     <string name="au5_wgtorrent_none">غير مستخدم</string>
     <string name="au5_wgtorrent_no_configs">لا يوجد وكيل WireGuard في Telos Network حتى الآن.</string>
     <string name="au5_wgtorrent_summary">التورنت عبر WireGuard: %1$s</string>
