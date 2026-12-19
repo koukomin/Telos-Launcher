@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -210,9 +211,8 @@ private fun PlaylistEditor(
             }
         }
         if (showSelected) {
-            items(selected, key = { it }) { uri ->
+            itemsIndexed(selected, key = { _, uri -> uri }) { index, uri ->
                 val track = tracksByUri[uri]
-                val index = selected.indexOf(uri)
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text(track?.title ?: stringResource(I18nR.string.shortcut_label_unavailable))
                     if (track != null) Text(track.artist, style = MaterialTheme.typography.bodySmall)

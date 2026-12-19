@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Başarısız</string>
     <string name="dl_tab_torrents">Torrentler</string>
     <string name="dl_empty_title">Henüz indirme yok</string>
-    <string name="dl_empty_text">Ekle’ye dokunup bir bağlantı yapıştırın veya bir bağlantıyı Telos Downloads ile paylaşın.</string>
+    <string name="dl_empty_text">Ekle’ye dokunup bir bağlantı yapıştırın veya bir bağlantıyı %1$s ile paylaşın.</string>
     <string name="dl_empty_filter_title">Burada hiçbir şey yok</string>
     <string name="dl_empty_filter_text">Bu filtreyle eşleşen indirme yok.</string>
     <string name="dl_add">@string/hc_add</string>

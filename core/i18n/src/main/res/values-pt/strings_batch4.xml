@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Falhadas</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Ainda sem transferências</string>
-    <string name="dl_empty_text">Toque em Adicionar e cole uma ligação, ou partilhe uma ligação com o Telos Downloads.</string>
+    <string name="dl_empty_text">Toque em Adicionar e cole uma ligação, ou partilhe uma ligação com o %1$s.</string>
     <string name="dl_empty_filter_title">Nada aqui</string>
     <string name="dl_empty_filter_text">Nenhuma transferência corresponde a este filtro.</string>
     <string name="dl_add">@string/hc_add</string>

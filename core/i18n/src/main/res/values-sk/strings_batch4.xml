@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Zlyhané</string>
     <string name="dl_tab_torrents">Torrenty</string>
     <string name="dl_empty_title">Zatiaľ žiadne sťahovania</string>
-    <string name="dl_empty_text">Ťuknite na Pridať a vložte odkaz, alebo zdieľajte odkaz do Telos Downloads.</string>
+    <string name="dl_empty_text">Ťuknite na Pridať a vložte odkaz, alebo zdieľajte odkaz do %1$s.</string>
     <string name="dl_empty_filter_title">Nič tu nie je</string>
     <string name="dl_empty_filter_text">Tomuto filtru nezodpovedá žiadne sťahovanie.</string>
     <string name="dl_add">@string/hc_add</string>

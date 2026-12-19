@@ -150,6 +150,10 @@ and their descriptions wrap as you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:1938daa2d39d276bffd868454c5f6a8672b47a59d9815e220e8f0198de12e938 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b8588fb4c4388e893b263dacfdb9332cceabafa9128e2646cf41c5ba330b8b8 -->
+
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **The launcher** | Unified search with tiered match ranking (exact > prefix > substring > fuzzy), 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview, home screen, widgets, favorites and tags, themes, plugins, desktop mode, overlays, protection | [Launcher](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/) |
@@ -164,62 +168,22 @@ and their descriptions wrap as you increase Android text size.
 | **Ermis** | Native IMAP/SMTP email with verified TLS, full-screen reading/composition, passive offline HTML with a bounded resident mail cache, existing folders and safe moves, bounded recent server search, reply-all, original-message forwarding, encrypted local drafts, Cc/Bcc, device contact picking, multiple accounts, conversations, attachments, notes and optional Google/microG account consent (provider dependent; not Gmail feature parity) | [Ermis](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/ermis/) |
 | **Telos Calendar** | Month and agenda calendar, local calendar, Google and CalDAV through the system | [Calendar](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calendar/) |
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
-| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:dc9455d9d514dcb3661746f396987676705d71d0d4530a4a60e3e7cca6e93da4 -->
-
-shortcuts to Applications, Network, Flashlight and Keyboard, search and text size in the System menu
-
-<!-- /coderabbit-ai-generated:v1 --> | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
+| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:dc9455d9d514dcb3661746f396987676705d71d0d4530a4a60e3e7cca6e93da4 -->shortcuts to Applications, Network, Flashlight and Keyboard, search and text size in the System menu<!-- /coderabbit-ai-generated:v1 --> | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
 | **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
 | **Fit** | Custom Today cards, GPS workouts and private routes, strength coach, weekly review, food and label scanning, sleep tools, and Health Connect | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f32570a59d80e879eb586c379d20fa3486055db6b74dd905c197224351082661 -->
-
-| **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->
-
-immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5fb79ac64b5d82454f965ce254705e49b9de01dc3a98926993aca9054cf88dbb -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:e032abd65979567c6e3a3d97c323424f6a96c1ea8c7452275e19f2a0cc638902 -->
-
-editor with two-axis perspective correction, freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| **Telos Viewer** | <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:f32570a59d80e879eb586c379d20fa3486055db6b74dd905c197224351082661 -->Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 --><!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 --><!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:5fb79ac64b5d82454f965ce254705e49b9de01dc3a98926993aca9054cf88dbb --><!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:e032abd65979567c6e3a3d97c323424f6a96c1ea8c7452275e19f2a0cc638902 -->editor with two-axis perspective correction, freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing<!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 -->) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, <!-- /coderabbit-ai-generated:v1 -->multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
 | **Telos Media** | Music, Radio, YouTube Music, local Video, YouTube, TV and **Stremio Fork** in one app: **Listen / Watch / Live** tabs with source chips (the last source is remembered), one mini player above the bar, brightness/volume bars on video and TV, home-screen media metadata and controls for built-in playback as well as external players, the older apps open inside it, **TV** with live channels from iptv-org (country, language and category filters, favorites, recents, your own channels and M3U import, automatic failover to another or updated stream, optional extra Greek playlists and a Greek programme guide with now/next, favorites-first home with Browse and localized categories, optional background playback with a notification, automatic reconnecting when the connection is lost, and animated TV static for channels that are offline; **Stremio Fork**: Telos' own client for Stremio add-ons, written from the public add-on protocol, with add-on management and a directory of add-ons, catalogs, search, detail pages with episodes, a stream list (web, torrent with the file an add-on names, YouTube), subtitles from add-ons, a library and continue watching, Stremio account sign-in shown on entry, a separate account panel with sign-out, account sync (unofficial) for add-ons, library and continue watching, watched marks on movies and episodes from Stremio and the connected Trakt account, no add-ons or content included and not affiliated with Stremio), music and radio pause while a video plays, Share from long-press menus (songs, albums, videos, radio stations with a Telos import link, contacts, notes, files, documents, installed APKs); file shares from Files, Viewer, Media and Screenshot use the shared share/grant handling | [Media](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/media/) |
-| **Telos Music** | Local library with a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
+| **Telos Music** | Local library with saved playlists, a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
 | **Telos Video** | Library, streams, torrents, subtitles and Trakt; shared thin-line player with Stremio, speed presets and chapter-aware credit skipping | [Video](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/video/) |
 | **Telos Radio** | Internet radio with station search, sleep timer and stream recording; Media3 plus official NextLib FFmpeg decoders | [Radio](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/) |
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -910,13 +874,7 @@ Telos has built-in widgets, hosts any Android app widget and shows small widgets
 | At a Glance | One item: weather, next calendar event or battery state | none |
 | Weather | Forecast of the selected provider | Compact mode |
 | Calendar | Events of the day, previous and next day buttons | Hide completed tasks, per-calendar choice |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->
-
-| Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks<!-- /coderabbit-ai-generated:v1 --> |
 | Media | Playing media with controls | Interactive progress bar |
 | Note | Free text, optionally linked to an existing or new external text file with conflict handling | Link to file |
 | Battery | Charge state | none |
@@ -1809,7 +1767,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:17aba9b8fb1f1073d367deafae10ad2ca731df3933624d06e4ef9972cd9503aa -->
+
 ### Telos Downloads
+
+Look for **Telos Transfer** in the launcher and Android share sheet. Some languages still show the local name for **Downloads**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
 
@@ -2021,7 +1987,15 @@ Telos Video offers **Open with** after a local video playback error, so you can 
 
 <!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf97f49e662901f7016e62ba7d992ca880ef0569a3c2b60a880027a7487a85fb -->
+
 ### Telos Music
+
+In Music and Video, open **Audio effects** to adjust playback speed and pitch independently. Set both to 100% for normal playback.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
 
@@ -2055,7 +2029,13 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 - Edit title, artist, album, album artist, genre, year, track number and cover art for MP3, FLAC, M4A and OGG files. It writes to the audio file itself, so keep a backup of music you care about.
 
-**Status and limitations:** Local files only. No user playlists, no queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92acbbd56cc0e40d8f1439c741c07b9092797c228c547adbba8b9921b7816a9e -->
+
+**Status and limitations:** Local files only. You can reorder songs in saved playlists. The playback queue cannot be edited, and there are no equalizer, crossfade or library sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Telos Video
 

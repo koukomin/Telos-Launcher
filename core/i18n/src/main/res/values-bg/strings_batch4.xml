@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Неуспешни</string>
     <string name="dl_tab_torrents">Торенти</string>
     <string name="dl_empty_title">Още няма изтегляния</string>
-    <string name="dl_empty_text">Докоснете „Добавяне“ и поставете връзка или споделете връзка към Telos Downloads.</string>
+    <string name="dl_empty_text">Докоснете „Добавяне“ и поставете връзка или споделете връзка към %1$s.</string>
     <string name="dl_empty_filter_title">Тук няма нищо</string>
     <string name="dl_empty_filter_text">Няма изтегляния, които отговарят на този филтър.</string>
     <string name="dl_add">@string/hc_add</string>

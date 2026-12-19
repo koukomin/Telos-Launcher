@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Epäonnistuneet</string>
     <string name="dl_tab_torrents">Torrentit</string>
     <string name="dl_empty_title">Ei latauksia vielä</string>
-    <string name="dl_empty_text">Napauta Lisää ja liitä linkki tai jaa linkki Telos Downloadsille.</string>
+    <string name="dl_empty_text">Napauta Lisää ja liitä linkki tai jaa linkki sovellukseen %1$s.</string>
     <string name="dl_empty_filter_title">Ei mitään</string>
     <string name="dl_empty_filter_text">Mikään lataus ei vastaa tätä suodatinta.</string>
     <string name="dl_add">@string/hc_add</string>

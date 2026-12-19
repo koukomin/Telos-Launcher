@@ -75,6 +75,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
+import de.mm20.launcher2.ui.media.AudioFxDialog
 import de.mm20.launcher2.comms.media.MusicTrack
 
 
@@ -409,7 +410,14 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
     val duration = current.durationMs.coerceAtLeast(1L)
 
     if (showAudioFx) {
-        AudioFxDialog(onDismiss = { showAudioFx = false })
+        val parameters by viewModel.playbackParameters.collectAsStateWithLifecycle()
+        AudioFxDialog(
+            speed = parameters.speed,
+            pitch = parameters.pitch,
+            onSpeed = viewModel::setPlaybackSpeed,
+            onPitch = viewModel::setPlaybackPitch,
+            onDismiss = { showAudioFx = false },
+        )
     }
 
     if (showSleep) {
@@ -564,7 +572,7 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { showAudioFx = true }) {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Audio Effects & Boost")
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.audio_fx_title))
                     }
                     IconButton(onClick = { showSleep = true }) {
                         Icon(painterResource(BaseR.drawable.schedule_24px), contentDescription = stringResource(I18nR.string.hc_sleep_timer))
@@ -818,83 +826,6 @@ internal fun LyricsView(
             )
         }
     }
-}
-
-@Composable
-fun AudioFxDialog(onDismiss: () -> Unit) {
-    var boostPercent by remember { mutableStateOf((Math.pow(10.0, de.mm20.launcher2.comms.media.MediaAudioFx.loudnessGainMb / 2000.0) * 100).toFloat().coerceIn(100f, 200f)) }
-    var bassPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.bassStrength / 10f) }
-    var spatialPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.spatialStrength / 10f) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text("Telos Audio Effects & 200% Boost")  } },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column {
-                    Text("Volume Boost (${boostPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = boostPercent,
-                        onValueChange = {
-                            boostPercent = it
-                            val gainMb = de.mm20.launcher2.comms.media.volumeGainMilliBel(it / 100f)
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setLoudnessGain(gainMb)
-                        },
-                        valueRange = 100f..200f
-                    )
-                }
-                Column {
-                    Text("Bass Boost (${bassPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = bassPercent,
-                        onValueChange = {
-                            bassPercent = it
-                            val strength = (it * 10f).toInt()
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setBassBoostStrength(strength)
-                        },
-                        valueRange = 0f..100f
-                    )
-                }
-                
-                // Advanced DSP Controls (RiPlay inspired)
-                var speedPercent by remember { mutableStateOf(100f) }
-                var pitchPercent by remember { mutableStateOf(100f) }
-                
-                Column {
-                    Text("Playback Speed (${speedPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = speedPercent,
-                        onValueChange = { speedPercent = it },
-                        valueRange = 50f..200f
-                    )
-                }
-                
-                Column {
-                    Text("Pitch Control (${pitchPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = pitchPercent,
-                        onValueChange = { pitchPercent = it },
-                        valueRange = 50f..200f
-                    )
-                }
-                Column {
-                    Text("3D Spatial Audio (${spatialPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = spatialPercent,
-                        onValueChange = {
-                            spatialPercent = it
-                            val strength = (it * 10f).toInt()
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setVirtualizerStrength(strength)
-                        },
-                        valueRange = 0f..100f
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Apply") }
-        }
-    )
 }
 
 internal fun formatDuration(ms: Long): String {

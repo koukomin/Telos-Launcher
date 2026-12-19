@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Sikertelen</string>
     <string name="dl_tab_torrents">Torrentek</string>
     <string name="dl_empty_title">Még nincs letöltés</string>
-    <string name="dl_empty_text">Koppintson a Hozzáadás gombra, és illesszen be egy linket, vagy ossza meg a linket a Telos Downloads alkalmazással.</string>
+    <string name="dl_empty_text">Koppintson a Hozzáadás gombra, és illesszen be egy linket, vagy ossza meg a linket a %1$s alkalmazással.</string>
     <string name="dl_empty_filter_title">Itt nincs semmi</string>
     <string name="dl_empty_filter_text">Egy letöltés sem felel meg ennek a szűrőnek.</string>
     <string name="dl_add">@string/hc_add</string>

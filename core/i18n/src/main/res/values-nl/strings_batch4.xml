@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Mislukt</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Nog geen downloads</string>
-    <string name="dl_empty_text">Tik op Toevoegen en plak een link, of deel een link met Telos Downloads.</string>
+    <string name="dl_empty_text">Tik op Toevoegen en plak een link, of deel een link met %1$s.</string>
     <string name="dl_empty_filter_title">Niets te zien</string>
     <string name="dl_empty_filter_text">Geen downloads komen overeen met dit filter.</string>
     <string name="dl_add">@string/hc_add</string>
