@@ -4,7 +4,7 @@
 • Headset double tap resumes paused Telos Media.
 • Media: clearer mini player with large text.
 • Stremio: unsupported sources no longer show Play.
-• Web apps: notifications during initial loading.
+• Web apps: optional background page checks.
 • Weather: expanded notification.
 • System: text size in display settings.
 • Tor: retry service binding after failure.
