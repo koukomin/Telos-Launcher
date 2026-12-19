@@ -191,8 +191,16 @@ internal fun VoiceMicrophonePermissionDialog(onDismiss: () -> Unit, onSettings: 
                 AppPermissionSettingsButton(onSettings)
             }
         },
-        confirmButton = { TextButton(onClick = onRequest) { Text(stringResource(I18nR.string.hc_allow)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        confirmButton = {
+            TextButton(onClick = onRequest, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(I18nR.string.hc_allow))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(I18nR.string.hc_cancel))
+            }
+        },
     )
 }
 

@@ -1,0 +1,5 @@
+- fix(test): use rounded 48dp pixel target in DrawerAdaptiveContentTest
+- fix(deps): avoid Java 25 bytecode in tweetnacl-java 1.1.4 and osm-opening-hours 0.5.0
+- fix(ci,ui): install NDK in fast-check and fix 5 emulator UI test failures
+- chore(deps): bump the gradle group across 1 directory with 5 updates
+- fix(ci): prevent mismatched release tags and APK versions
