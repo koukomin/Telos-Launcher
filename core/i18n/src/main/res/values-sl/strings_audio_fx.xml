@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Zvočni učinki</string>
+    <string name="audio_fx_volume">Ojačitev glasnosti</string>
+    <string name="audio_fx_bass">Ojačitev nizkih tonov</string>
+    <string name="audio_fx_pitch">Višina tona</string>
+    <string name="audio_fx_spatial">Prostorski zvok</string>
+</resources>

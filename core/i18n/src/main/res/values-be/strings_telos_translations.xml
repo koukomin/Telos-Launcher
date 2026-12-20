@@ -938,4 +938,7 @@
     <string name="tsync_capability_server">Пераносы і копіі на баку сервера залежаць ад службы захоўвання і вашых дазволаў.</string>
     <string name="tsync_capability_history">Гісторыя версій неабавязковая і павінна быць уключана для гэтага задання. Для аднаўлення файлаў неабходны доступ для запісу і захаваныя копіі.</string>
     <string name="tsync_capability_comparison">Калі абодва сэрвісы не забяспечваюць аднолькавую кантрольную суму, параўнанне файлаў можа выкарыстоўваць памер або час мадыфікацыі.</string>
+    <string name="weather_dashboard_daily">Прагноз па днях</string>
+    <string name="weather_dashboard_dew">Кропка расы</string>
+    <string name="weather_dashboard_probability">Імавернасць ападкаў</string>
 </resources>

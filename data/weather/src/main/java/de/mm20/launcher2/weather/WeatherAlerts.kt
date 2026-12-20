@@ -182,6 +182,7 @@ class WeatherAlertManager(
             notificationId,
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(de.mm20.launcher2.base.R.drawable.ic_glyph_weather)
+                .setLargeIcon(de.mm20.launcher2.search.VirtualAppAppearance.largeIcon(context, "telos_weather_app"))
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

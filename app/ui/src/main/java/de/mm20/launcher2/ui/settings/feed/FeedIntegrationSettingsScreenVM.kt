@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.settings.feed
 
 import android.content.Context
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.feed.FeedProvider
