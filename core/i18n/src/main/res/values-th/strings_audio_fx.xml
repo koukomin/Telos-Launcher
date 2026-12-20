@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">เอฟเฟกต์เสียง</string>
+    <string name="audio_fx_volume">เพิ่มระดับเสียง</string>
+    <string name="audio_fx_bass">เพิ่มเสียงเบส</string>
+    <string name="audio_fx_pitch">ระดับเสียงสูงต่ำ</string>
+    <string name="audio_fx_spatial">เสียงเชิงพื้นที่</string>
+</resources>

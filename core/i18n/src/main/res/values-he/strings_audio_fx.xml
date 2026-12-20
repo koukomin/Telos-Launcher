@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">אפקטים קוליים</string>
+    <string name="audio_fx_volume">הגברת עוצמת הקול</string>
+    <string name="audio_fx_bass">הגברת בס</string>
+    <string name="audio_fx_pitch">גובה הצליל</string>
+    <string name="audio_fx_spatial">שמע מרחבי</string>
+</resources>

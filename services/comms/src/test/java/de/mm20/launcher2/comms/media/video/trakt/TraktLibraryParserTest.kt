@@ -1,6 +1,5 @@
 package de.mm20.launcher2.comms.media.video.trakt
 
-import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
