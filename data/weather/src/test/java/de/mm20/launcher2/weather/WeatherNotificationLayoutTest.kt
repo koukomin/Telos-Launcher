@@ -16,8 +16,17 @@ class WeatherNotificationLayoutTest {
         assertEquals(listOf(early, now), notificationDay(readings, now, java.time.ZoneId.of("Europe/Athens")))
     }
 
+    @Test fun providerBoundsAreRetainedWhenOnlySomeHoursAreAvailable() {
+        val time = java.time.Instant.parse("2026-12-17T12:00:00Z").toEpochMilli()
+        val forecast = Forecast(time, 280.0, minTemp = 274.0, maxTemp = 289.0, icon = Forecast.CLEAR,
+            condition = "", location = "Athens", provider = "", updateTime = 5L)
+        val otherCity = forecast.copy(location = "Paris", minTemp = 265.0, maxTemp = 295.0)
+        assertEquals(274.0 to 289.0, notificationTemperatureRange(listOf(forecast, otherCity), forecast, java.time.ZoneOffset.UTC))
+    }
+
     @Test fun columnsShrinkForLargeTextAndStayBounded() {
-        assertEquals(4, notificationHourCount(360, 1f))
+        assertEquals(5, notificationHourCount(360, 1f))
+        assertEquals(6, notificationHourCount(400, 1f))
         assertEquals(2, notificationHourCount(360, 2f))
         assertEquals(6, notificationHourCount(1200, 1f))
         assertTrue(notificationHourCount(0, Float.NaN) in 2..6)

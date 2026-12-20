@@ -8,15 +8,21 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSink
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -114,6 +120,51 @@ class StremioStreamCacheTest {
             other.completed()
             assertEquals(0L, cache.cacheSpace)
         } finally { cache.release() }
+    }
+
+    @Test fun openingTheSameVideoWaitsForDeletionButOtherVideosCanOpen() {
+        val database = StandaloneDatabaseProvider(RuntimeEnvironment.getApplication())
+        val underlying = SimpleCache(temporary.newFolder(), StremioStreamCache.BudgetEvictor(), database)
+        val removing = CountDownLatch(1)
+        val finishDeletion = CountDownLatch(1)
+        val opening = CountDownLatch(1)
+        val workers = Executors.newFixedThreadPool(3)
+        lateinit var key: String
+        val cache = object : Cache by underlying {
+            override fun getKeys() = mutableSetOf(key)
+            override fun removeResource(key: String) {
+                removing.countDown()
+                check(finishDeletion.await(5, TimeUnit.SECONDS))
+            }
+        }
+        try {
+            val watched = StremioStreamCache.VideoScope(cache, "episode1", uri.toString())
+            val replay = StremioStreamCache.VideoScope(cache, "episode1", uri.toString())
+            val other = StremioStreamCache.VideoScope(cache, "episode2", uri.toString())
+            key = watched.buildCacheKey(DataSpec(uri))
+            val cleanup = workers.submit { watched.completed() }
+            assertTrue(removing.await(5, TimeUnit.SECONDS))
+            val reopen = workers.submit {
+                opening.countDown()
+                replay.acquire()
+                replay.release()
+            }
+            assertTrue(opening.await(5, TimeUnit.SECONDS))
+            workers.submit {
+                other.acquire()
+                other.release()
+            }.get(5, TimeUnit.SECONDS)
+            assertThrows(TimeoutException::class.java) { reopen.get(250, TimeUnit.MILLISECONDS) }
+            finishDeletion.countDown()
+            cleanup.get(5, TimeUnit.SECONDS)
+            reopen.get(5, TimeUnit.SECONDS)
+        } finally {
+            finishDeletion.countDown()
+            workers.shutdownNow()
+            workers.awaitTermination(5, TimeUnit.SECONDS)
+            underlying.release()
+            database.close()
+        }
     }
 
     @Test fun storageReserveAndOverflowSafeBudget() {

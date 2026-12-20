@@ -4,8 +4,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.*
-import androidx.core.content.getSystemService
-import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 
 

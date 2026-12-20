@@ -108,10 +108,15 @@ In the image-first Viewer, use a rounded floating action bar over still photos. 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Use `BoxWithConstraints` at the component boundary, after parent padding/insets. Use the actual
-`LocalWindowInfo.containerSize` only for root geometry / pixel consumers such as wallpaper
-sampling and launch transitions. System display metrics and orientation/device type are not
-content constraints. Display scaling changes available dp; do not apply it a second time.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fb504d79407863abcdb47d256db723b4f4a136c46fab25a8c94c43eab29957ed -->
+
+Use BoxWithConstraints at the component boundary after parent padding and insets. Measure width and height rather than assuming a phone or tablet layout from orientation. Preserve actual Android and Telos text scaling; on Android 14+ text does not scale linearly with fontScale. Treat thresholds as space budgets and validate translated labels in the measured layout.
+
+Use one column or a scrollable chooser in short windows; keep one prominent action and place secondary commands in labeled overflow when space is tight. Only split panes where both panes fit. Each standalone or embedded host documents which insets it consumes and passes ownership of the remaining insets to the screen. Full-screen media and sheet windows keep their own inset handling. Preserve the navigation and editor state across layout changes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **CRITICAL RESPONSIVENESS MANDATES FOR VIRTUAL APPS:**
 1. **Never use hardcoded heights (`height(dp)`) for structural containers.** If a container holds dynamic text or scaling UI elements, use `heightIn(min = ...)` combined with `Modifier.weight(1f)` for flexible expansion. Hardcoding heights will cause vertical overflow and clipping when the user increases the font scale up to 2.0x.

@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">音效</string>
+    <string name="audio_fx_volume">音量增强</string>
+    <string name="audio_fx_bass">低音增强</string>
+    <string name="audio_fx_pitch">音高</string>
+    <string name="audio_fx_spatial">空间音频</string>
+</resources>
