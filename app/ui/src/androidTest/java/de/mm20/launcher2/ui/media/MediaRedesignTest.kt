@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.comms.telephony.InCallUiState
 import de.mm20.launcher2.comms.youtube.YouTubeEntry
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.CallScreen
 import de.mm20.launcher2.ui.media.youtube.YouTubeMusicPlayerContent
 import de.mm20.launcher2.ui.media.youtube.FlowMediaCard

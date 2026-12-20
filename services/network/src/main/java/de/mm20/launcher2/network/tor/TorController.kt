@@ -21,6 +21,9 @@ import java.net.ServerSocket
 
 enum class TorStatus { Off, Waiting, Starting, Ready, Unavailable }
 
+/** An active listener lifetime, independent of port reuse across reconnects. */
+data class TorSocksSession(val port: Int, val sessionId: Long)
+
 /** Tor shares Telos' excluded UID; its relay sockets never loop through our VPN. */
 class TorController internal constructor(private val context: Context, private val settings: NetworkSettings) : EngineComponent {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -40,30 +43,51 @@ class TorController internal constructor(private val context: Context, private v
     private var monitor: Job? = null
     private var dnsPort = 0
     @Volatile private var registeredPort = 0
-    val socksPort: Int get() = registeredPort
+    private val mutableSocksSession = MutableStateFlow<TorSocksSession?>(null)
+    val socksSession: StateFlow<TorSocksSession?> = mutableSocksSession
+    private var socksSessionId = 0L
     private var observingErrors = false
     private val errorReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != TorService.ACTION_ERROR ||
                 intent.getStringExtra(TorService.EXTRA_SERVICE_PACKAGE_NAME) != context.packageName) return
             unavailable(IllegalStateException(intent.getStringExtra(Intent.EXTRA_TEXT) ?: TorStatus.Unavailable.name))
-            // A bound service stays alive after stopSelf(), even if its native thread has failed.
-            // Release it before the monitor's next bounded retry.
-            if (bound) {
-                bound = false
-                runCatching { context.unbindService(connection) }
-            }
-            service = null
-            registeredPort = 0
+            // The native thread can stop while Android still holds this binding.
+            releaseBinding()
         }
     }
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            if (!bound) return
             service = (binder as? TorService.LocalBinder)?.service
+            if (service == null) onNullBinding(name)
         }
-        override fun onServiceDisconnected(name: ComponentName?) { service = null; unavailable() }
-        override fun onBindingDied(name: ComponentName?) { service = null; unavailable() }
-        override fun onNullBinding(name: ComponentName?) { unavailable() }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            // Android may reconnect a temporarily disconnected service on the same binding.
+            service = null
+            unavailable()
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            unavailable()
+            releaseBinding()
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            unavailable()
+            releaseBinding()
+        }
+    }
+
+    /** Permanent binding failures must release the record before the next bounded retry. */
+    private fun releaseBinding() {
+        service = null
+        registeredPort = 0
+        if (bound) {
+            bound = false
+            runCatching { context.unbindService(connection) }
+        }
     }
 
     /** Called without blocking a DNS callback. The first request is blocked; the app may retry. */
@@ -92,6 +116,7 @@ class TorController internal constructor(private val context: Context, private v
                         withContext(Dispatchers.IO) { tor?.getInfo("status/bootstrap-phase") }
                     } catch (cancel: CancellationException) { throw cancel }
                     catch (error: Exception) { unavailable(error); null }
+                    if (service !== tor) continue
                     mutableProgress.value = TorPolicy.bootstrapProgress(phase)
                     val bootstrapped = mutableProgress.value == 100
                     if (port > 0 && bootstrapped) {
@@ -101,11 +126,16 @@ class TorController internal constructor(private val context: Context, private v
                                     tunnel.proxies.addProxy(TorPolicy.PROXY, "socks5://127.0.0.1:$port")
                                     Intra.addDNSProxy(tunnel, TorPolicy.DNS, "127.0.0.1:$dnsPort")
                                 }
+                                if (service !== tor) continue
                                 registeredPort = port
                             }
                             ready = true
+                            if (mutableSocksSession.value?.port != port) {
+                                mutableSocksSession.value = TorSocksSession(port, ++socksSessionId)
+                            }
                             mutableStatus.value = TorStatus.Ready
-                        } catch (error: Exception) { unavailable(error) }
+                        } catch (cancel: CancellationException) { throw cancel }
+                        catch (error: Exception) { unavailable(error) }
                     } else {
                         if (ready) unavailable()
                     }
@@ -149,6 +179,7 @@ class TorController internal constructor(private val context: Context, private v
     }
 
     private fun unavailable(error: Throwable? = null) {
+        mutableSocksSession.value = null
         ready = false
         if (error != null) mutableError.value = error.message ?: error.javaClass.simpleName
         mutableStatus.value = TorStatus.Unavailable
@@ -158,16 +189,14 @@ class TorController internal constructor(private val context: Context, private v
     override suspend fun onTunnelDisconnected() = withContext(Dispatchers.Main.immediate) { shutdown() }
 
     private fun shutdown() {
+        mutableSocksSession.value = null
         ready = false
         monitor?.cancel()
         monitor = null
         if (observingErrors) runCatching { context.unregisterReceiver(errorReceiver) }
         observingErrors = false
-        if (bound) try { context.unbindService(connection) } catch (_: Exception) { }
-        bound = false
-        service = null
+        releaseBinding()
         tunnel = null
-        registeredPort = 0
         nextStartAt = 0
         mutableProgress.value = 0
         mutableError.value = null

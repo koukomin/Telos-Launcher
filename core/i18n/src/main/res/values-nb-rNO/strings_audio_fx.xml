@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Lydeffekter</string>
+    <string name="audio_fx_volume">Volumforsterkning</string>
+    <string name="audio_fx_bass">Bassforsterkning</string>
+    <string name="audio_fx_pitch">Tonehøyde</string>
+    <string name="audio_fx_spatial">Romlig lyd</string>
+</resources>

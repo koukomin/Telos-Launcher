@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Telos uygulamalarını ve özelliklerini kullanma.</string>
     <string name="telos_help_start_tutorial">Eğitime başla</string>
     <string name="telos_help_tutorial">Eğitim</string>
-    <string name="telos_help_preview_body">%1$s için rehber henüz hazır değil. Uygulamayı buradan açabilirsiniz.</string>
     <string name="telos_help_open_app">%1$s uygulamasını aç</string>
     <string name="telos_calculator_help_desc">Hesap, birim dönüştürme ve KDV.</string>
     <string name="telos_media_help_desc">Müzik ve video oynatma, kitaplık yönetimi.</string>

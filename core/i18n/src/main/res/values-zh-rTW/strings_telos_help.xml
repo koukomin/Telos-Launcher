@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">如何使用 Telos 應用程式及其功能。</string>
     <string name="telos_help_start_tutorial">開始教學</string>
     <string name="telos_help_tutorial">教學</string>
-    <string name="telos_help_preview_body">%1$s 的導覽尚未就緒。你可以從這裡開啟該應用程式。</string>
     <string name="telos_help_open_app">開啟 %1$s</string>
     <string name="telos_calculator_help_desc">計算、單位換算與加值稅。</string>
     <string name="telos_media_help_desc">播放音樂與影片並管理媒體庫。</string>

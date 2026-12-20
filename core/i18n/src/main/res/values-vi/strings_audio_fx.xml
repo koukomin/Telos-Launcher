@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Hiệu ứng âm thanh</string>
+    <string name="audio_fx_volume">Tăng âm lượng</string>
+    <string name="audio_fx_bass">Tăng âm trầm</string>
+    <string name="audio_fx_pitch">Cao độ</string>
+    <string name="audio_fx_spatial">Âm thanh không gian</string>
+</resources>

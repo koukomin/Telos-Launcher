@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Como usar as aplicações Telos e as respetivas funções.</string>
     <string name="telos_help_start_tutorial">Iniciar tutorial</string>
     <string name="telos_help_tutorial">Tutorial</string>
-    <string name="telos_help_preview_body">O guia de %1$s ainda não está pronto. Pode abrir a aplicação daqui.</string>
     <string name="telos_help_open_app">Abrir %1$s</string>
     <string name="telos_calculator_help_desc">Cálculos, conversão de unidades e IVA.</string>
     <string name="telos_media_help_desc">Reproduzir música e vídeos e gerir a biblioteca.</string>
