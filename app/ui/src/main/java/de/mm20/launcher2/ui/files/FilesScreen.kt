@@ -219,7 +219,11 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
             (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path)) -> vm.download(entry) { file ->
                 scope.launch { FileActions.open(context, FsEntry(file.path, file.name, false, file.length(), file.lastModified()), emptyList(), false) }
             }
-            else -> { val root = vm.rootMode; val adb = vm.shizukuMode; scope.launch { FileActions.open(context, entry, vm.entries, root, adb) }; Unit }
+            else -> {
+                val root = vm.rootMode
+                val adb = vm.shizukuMode
+                scope.launch { FileActions.open(context, entry, vm.entries, root, adb) }
+            }
         }
     }
     val onInstallWork: (FsEntry) -> Unit = { entry ->

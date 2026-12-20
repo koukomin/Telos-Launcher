@@ -315,7 +315,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
                             else if (confirmBeforeCall) pendingCall = number
                             else viewModel.dial(context, number)
                         },
-                        onSms = { if (number.isNotEmpty()) context.tryStartActivity(MessengerIntentUtils.sms(number)); Unit },
+                        onSms = { if (number.isNotEmpty()) context.tryStartActivity(MessengerIntentUtils.sms(number)) },
                         onLongPress = open,
                     )
                 }

@@ -375,7 +375,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
                         }
                     }
                     fun launcher(action: DataAction?): (() -> Unit)? =
-                        if (action == null) null else ({ context.tryStartActivity(action.intent()); Unit })
+                        if (action == null) null else ({ context.tryStartActivity(action.intent()) })
                     CommsDetailCard {
                         Text(
                             text = stringResource(I18nR.string.comms_integrations),
