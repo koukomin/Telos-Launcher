@@ -818,4 +818,11 @@
     <string name="weather_dashboard_daily">พยากรณ์รายวัน</string>
     <string name="weather_dashboard_dew">จุดน้ำค้าง</string>
     <string name="weather_dashboard_probability">โอกาสเกิดหยาดน้ำฟ้า</string>
+    <string name="telos_apps_tab_favorite_media">สื่อโปรด</string>
+    <string name="telos_apps_tab_virtual_apps">แอปเสมือน</string>
+    <string name="telos_cloned_apps_empty">ไม่พบแอปที่โคลน</string>
+    <string name="telos_cloned_apps_engine">เอนจิน: %1$s</string>
+    <string name="telos_cloned_apps_create">สร้างโคลน</string>
+    <string name="telos_settings_appearance_category">ลักษณะที่ปรากฏและขนาดแบบอักษร</string>
+    <string name="telos_settings_security_category">ความปลอดภัยและการล็อกแอป</string>
 </resources>
