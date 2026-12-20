@@ -372,7 +372,7 @@ private fun PlayerContent(
         val progress = if (finished || duration <= 0) 100f else (player.currentPosition * 100f / duration).coerceIn(0f, 100f)
         traktState[0] = action
         traktState[1] = item.mediaId
-        if (stremio && stremioIntent != null) {
+        if (stremio) {
             de.mm20.launcher2.comms.media.video.PlayerBridge.send(context.applicationContext,
                 de.mm20.launcher2.comms.media.video.PlayerBridge.ACTION_SCROBBLE) {
                 putString("action", action); putFloat("progress", progress)
@@ -417,7 +417,7 @@ private fun PlayerContent(
             val position = if (ended) duration else player.currentPosition.coerceIn(0L, duration)
             ResumeStore.save(context, Uri.parse(item.mediaId), position, duration)
             knownResumeDuration = VideoResumeDuration(item.mediaId, duration)
-            if (stremio && stremioIntent != null) {
+            if (stremio) {
                 de.mm20.launcher2.comms.media.video.PlayerBridge.send(context.applicationContext,
                     de.mm20.launcher2.comms.media.video.PlayerBridge.ACTION_STREMIO_PROGRESS) {
                     putString("session", stremioIntent.getStringExtra("stremio_session"))

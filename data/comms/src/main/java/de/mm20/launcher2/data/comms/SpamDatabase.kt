@@ -35,6 +35,7 @@ abstract class SpamDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): SpamDatabase {
             return INSTANCE ?: synchronized(this) {
+                INSTANCE?.let { return@synchronized it }
                 // sqlcipher-android supports newer Android native page sizes. Keep the existing
                 // database name and wrapped passphrase; never wipe or fall back to plaintext.
                 System.loadLibrary("sqlcipher")
@@ -44,8 +45,9 @@ abstract class SpamDatabase : RoomDatabase() {
                     SpamDatabase::class.java,
                     "spam_secure.db"
                 ).openHelperFactory(factory).build()
-                INSTANCE = instance
+                // INVARIANT: callers must not see a partially imported block list.
                 migratePlaintext(context, instance)
+                INSTANCE = instance
                 instance
             }
         }
@@ -54,20 +56,21 @@ abstract class SpamDatabase : RoomDatabase() {
             val old = context.getDatabasePath("spam.db")
             if (!old.exists()) return
             try {
-                val sqlite = android.database.sqlite.SQLiteDatabase.openDatabase(
+                android.database.sqlite.SQLiteDatabase.openDatabase(
                     old.path,
                     null,
                     android.database.sqlite.SQLiteDatabase.OPEN_READONLY,
-                )
-                sqlite.rawQuery("SELECT number FROM blocked_numbers", null)?.use { c ->
-                    while (c.moveToNext()) {
-                        val n = c.getString(0) ?: continue
-                        kotlinx.coroutines.runBlocking {
-                            encrypted.blockedNumberDao().insert(BlockedNumberEntity(n))
+                ).use { sqlite ->
+                    sqlite.rawQuery("SELECT number FROM blocked_numbers", null).use { cursor ->
+                        val dao = encrypted.blockedNumberDao()
+                        runBlocking {
+                            while (cursor.moveToNext()) {
+                                val number = cursor.getString(0) ?: continue
+                                dao.insert(BlockedNumberEntity(number))
+                            }
                         }
                     }
                 }
-                sqlite.close()
                 old.delete()
                 context.getDatabasePath("spam.db-wal").delete()
                 context.getDatabasePath("spam.db-shm").delete()

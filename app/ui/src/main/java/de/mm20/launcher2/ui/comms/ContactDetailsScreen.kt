@@ -474,7 +474,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
             }
 
             val currentContact = contact
-            if (currentContact != null && currentContact.id >= 0) {
+            if (currentContact.id >= 0) {
                 item {
                     CommsDetailCard(onClick = { showMoveAccount = true }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

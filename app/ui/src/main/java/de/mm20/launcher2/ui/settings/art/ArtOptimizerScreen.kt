@@ -321,7 +321,7 @@ fun ArtOptimizerScreen() {
                             stringResource(I18nR.string.art_optimizer_profile_speed) to TelosArtOptimizer.PROFILE_SPEED,
                             stringResource(I18nR.string.art_optimizer_profile_everything) to TelosArtOptimizer.PROFILE_EVERYTHING,
                         ),
-                        onValueChanged = { if (it != null) viewModel.setProfile(context, it) }
+                        onValueChanged = { viewModel.setProfile(context, it) }
                     )
 
                     SwitchPreference(
@@ -358,7 +358,7 @@ fun ArtOptimizerScreen() {
                                     stringResource(I18nR.string.art_optimizer_frozen_mode_skip) to TelosArtOptimizer.FROZEN_MODE_SKIP,
                                     stringResource(I18nR.string.art_optimizer_frozen_mode_strip) to TelosArtOptimizer.FROZEN_MODE_STRIP_RESET,
                                 ),
-                                onValueChanged = { if (it != null) viewModel.setFrozenAppsMode(it) }
+                                onValueChanged = { viewModel.setFrozenAppsMode(it) }
                             )
 
                             if (frozenAppsMode == TelosArtOptimizer.FROZEN_MODE_STRIP_RESET) {
@@ -449,9 +449,7 @@ fun ArtOptimizerScreen() {
                                     stringResource(I18nR.string.art_optimizer_freq_monthly) to 30L,
                                 ),
                                 onValueChanged = {
-                                    if (it != null) {
-                                        viewModel.setFrequencyDays(context, it, requireCharging, requireIdle, requireBatteryNotLow)
-                                    }
+                                    viewModel.setFrequencyDays(context, it, requireCharging, requireIdle, requireBatteryNotLow)
                                 }
                             )
 

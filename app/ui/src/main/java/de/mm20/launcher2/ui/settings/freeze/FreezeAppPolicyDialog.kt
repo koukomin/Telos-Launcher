@@ -61,7 +61,7 @@ internal fun FreezePackagePolicyDialog(pkg: String, label: String, user: android
                     items = listOf(I18nR.string.freeze_app_state_none, I18nR.string.freeze_app_state_candidate_suspend,
                         I18nR.string.freeze_app_state_candidate_disable, I18nR.string.freeze_app_state_never).mapIndexed { i, res -> stringResource(res) to i },
                     enabled = currentUser,
-                    onValueChanged = { choice -> if (choice != null) vm.setPackageFreezeState(pkg, user,
+                    onValueChanged = { choice -> vm.setPackageFreezeState(pkg, user,
                         when (choice) { 1, 2 -> AppFreezeState.Candidate; 3 -> AppFreezeState.NeverFreeze; else -> AppFreezeState.None },
                         if (choice == 2) FreezeMethod.Disable else FreezeMethod.Suspend) })
                 Text(stringResource(I18nR.string.freeze_hub_delay_help), style = MaterialTheme.typography.bodySmall)
@@ -70,7 +70,7 @@ internal fun FreezePackagePolicyDialog(pkg: String, label: String, user: android
                     items = listOf(stringResource(I18nR.string.freeze_hub_inherit) to -1,
                         stringResource(I18nR.string.app_lock_grace_period_immediately) to 0) +
                         listOf(1, 5, 10, 15, 30, 60, 120).map { stringResource(I18nR.string.au3_commsfreeze_minutes, it) to it },
-                    onValueChanged = { choice -> if (choice != null) vm.setDelay(pkg, choice.takeIf { it >= 0 }) })
+                    onValueChanged = { choice -> vm.setDelay(pkg, choice.takeIf { it >= 0 }) })
                 Text(stringResource(I18nR.string.freeze_hub_companion_help), style = MaterialTheme.typography.bodySmall)
                 SwitchPreference(title = stringResource(I18nR.string.freeze_hub_companions), value = pkg in enabled,
                     enabled = currentUser && selected.isNotEmpty(),

@@ -457,7 +457,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(error, style = MaterialTheme.typography.bodyMedium)
-                                if (canRetry && request != null) {
+                                if (canRetry) {
                                     OutlinedButton(onClick = { vm.retrySearch(context, request) }, enabled = !searching) {
                                         Text(stringResource(I18nR.string.hc_retry))
                                     }

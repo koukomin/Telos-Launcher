@@ -127,6 +127,7 @@ abstract class RadioDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): RadioDatabase {
             return INSTANCE ?: synchronized(this) {
+                INSTANCE?.let { return@synchronized it }
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     RadioDatabase::class.java,

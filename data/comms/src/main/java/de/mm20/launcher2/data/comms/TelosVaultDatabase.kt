@@ -19,6 +19,7 @@ abstract class TelosVaultDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context, passphrase: ByteArray): TelosVaultDatabase {
             return INSTANCE ?: synchronized(this) {
+                INSTANCE?.let { return@synchronized it }
                 System.loadLibrary("sqlcipher")
                 val factory = SupportOpenHelperFactory(passphrase)
                 val instance = Room.databaseBuilder(
@@ -33,7 +34,7 @@ abstract class TelosVaultDatabase : RoomDatabase() {
             }
         }
         
-        fun closeDatabase() {
+        fun closeDatabase() = synchronized(this) {
             INSTANCE?.close()
             INSTANCE = null
         }
