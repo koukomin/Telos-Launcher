@@ -21,7 +21,6 @@ import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -43,7 +42,6 @@ import de.mm20.launcher2.ui.component.TelosCyberIcon
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable

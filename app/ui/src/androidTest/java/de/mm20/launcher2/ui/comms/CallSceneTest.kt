@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.comms.telephony.InCallUiState
-import de.mm20.launcher2.ui.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

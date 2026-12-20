@@ -113,6 +113,7 @@ class DailyWeatherNotificationWorker(context: Context, params: WorkerParameters)
             DailyWeatherNotification.ID,
             NotificationCompat.Builder(context, DailyWeatherNotification.CHANNEL)
                 .setSmallIcon(BaseR.drawable.ic_glyph_weather)
+                .setLargeIcon(de.mm20.launcher2.search.VirtualAppAppearance.largeIcon(context, "telos_weather_app"))
                 .setContentTitle(current.location.ifBlank { label })
                 .setContentText(text)
                 .setContentIntent(weatherNotificationIntent(context, DailyWeatherNotification.ID))

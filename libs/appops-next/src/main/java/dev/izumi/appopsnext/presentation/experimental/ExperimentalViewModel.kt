@@ -1,7 +1,6 @@
 package dev.izumi.appopsnext.presentation.experimental
 
 import android.app.Application
-import android.content.Context
 import android.os.PowerManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope

@@ -1,9 +1,6 @@
 package de.mm20.launcher2.sdk
 
-import android.app.PendingIntent
 import android.content.Intent
-import android.os.Bundle
-import de.mm20.launcher2.sdk.base.BasePluginProvider
 
 
 sealed class PluginState {
