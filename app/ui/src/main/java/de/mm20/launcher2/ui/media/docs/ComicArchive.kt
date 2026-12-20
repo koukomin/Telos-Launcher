@@ -12,8 +12,6 @@ import java.util.Locale
 internal object ComicArchive {
     private val images = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "jxl")
 
-    fun isComic(name: String) = DocumentTypes.ext(name) in setOf("cbz", "cbr", "cbt", "cb7")
-
     /** First image of a comic, for Files thumbnails, without unpacking the whole archive. */
     fun firstImageBytes(file: File, name: String, maxBytes: Int): ByteArray? = runCatching {
         when (DocumentTypes.ext(name)) {
@@ -83,12 +81,12 @@ internal object ComicArchive {
         return null
     }
 
+    private val nameParts = Regex("(\\d+)|(\\D+)")
     private val naturalName = Comparator<String> { a, b ->
         val x = a.lowercase(Locale.ROOT)
         val y = b.lowercase(Locale.ROOT)
-        val rx = Regex("(\\d+)|(\\D+)")
-        val ax = rx.findAll(x).map { it.value }.toList()
-        val ay = rx.findAll(y).map { it.value }.toList()
+        val ax = nameParts.findAll(x).map { it.value }.toList()
+        val ay = nameParts.findAll(y).map { it.value }.toList()
         val n = minOf(ax.size, ay.size)
         for (i in 0 until n) {
             val da = ax[i].toIntOrNull()
