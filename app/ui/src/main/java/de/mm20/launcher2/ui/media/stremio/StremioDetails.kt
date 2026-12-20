@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
