@@ -173,8 +173,8 @@
     <string name="telos_apps_tab_virtual_apps">Virtual Apps</string>
     <string name="telos_cloned_apps_empty">No cloned apps found.</string>
     <string name="telos_cloned_apps_engine">Engine: %1$s</string>
-    <string name="telos_cloned_apps_launch">Launch</string>
-    <string name="telos_cloned_apps_remove">Remove</string>
+    <string name="telos_cloned_apps_launch">@string/menu_launch</string>
+    <string name="telos_cloned_apps_remove">@string/menu_remove</string>
     <string name="telos_cloned_apps_create">Create Clone</string>
     <string name="telos_settings_appearance_category">Appearance &amp; Font Size</string>
     <string name="telos_settings_security_category">Security &amp; App Lock</string>

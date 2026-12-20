@@ -941,4 +941,11 @@
     <string name="weather_dashboard_daily">Previsió diària</string>
     <string name="weather_dashboard_dew">Punt de rosada</string>
     <string name="weather_dashboard_probability">Probabilitat de precipitació</string>
+    <string name="telos_apps_tab_favorite_media">Multimèdia preferida</string>
+    <string name="telos_apps_tab_virtual_apps">Aplicacions virtuals</string>
+    <string name="telos_cloned_apps_empty">No s’han trobat aplicacions clonades.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Crea un clon</string>
+    <string name="telos_settings_appearance_category">Aspecte i mida de la lletra</string>
+    <string name="telos_settings_security_category">Seguretat i bloqueig d’aplicacions</string>
 </resources>
