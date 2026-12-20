@@ -1517,4 +1517,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotos: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Mídias favoritas</string>
+    <string name="telos_apps_tab_virtual_apps">Apps virtuais</string>
+    <string name="telos_cloned_apps_empty">Nenhum app clonado encontrado.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Criar clone</string>
+    <string name="telos_settings_appearance_category">Aparência e tamanho da fonte</string>
+    <string name="telos_settings_security_category">Segurança e bloqueio de apps</string>
 </resources>

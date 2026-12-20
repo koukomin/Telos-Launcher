@@ -2009,4 +2009,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Nuotraukos: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Mėgstami medijos failai</string>
+    <string name="telos_apps_tab_virtual_apps">Virtualios programos</string>
+    <string name="telos_cloned_apps_empty">Klonuotų programų nerasta.</string>
+    <string name="telos_cloned_apps_engine">Variklis: %1$s</string>
+    <string name="telos_cloned_apps_create">Sukurti kloną</string>
+    <string name="telos_settings_appearance_category">Išvaizda ir šrifto dydis</string>
+    <string name="telos_settings_security_category">Sauga ir programų užraktas</string>
 </resources>
