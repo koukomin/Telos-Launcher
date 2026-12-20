@@ -1,6 +1,11 @@
 """Shared rules for Android translation resources."""
 
-FORMAT_TOKEN_PATTERN = r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\{(?:name|ext|n(?::\d+)?)\}"
+import sys
+from pathlib import Path
+
+# Translation scripts run directly, with only tools/translations on the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "i18n"))
+from resource_catalog import FORMAT_TOKEN_PATTERN as FORMAT_TOKEN_PATTERN
 
 
 def locale_folder(locale: str, *, appops: bool) -> str:

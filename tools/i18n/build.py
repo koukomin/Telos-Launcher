@@ -6,11 +6,11 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation, is_string_alias
+from resource_catalog import FORMAT_TOKEN_PATTERN, RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation, is_string_alias
 
 
 def placeholders(text):
-    return sorted(re.findall(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|<[^>]+>', text))
+    return sorted(re.findall(FORMAT_TOKEN_PATTERN + r"|<[^>]+>", text))
 
 
 def escape(text):

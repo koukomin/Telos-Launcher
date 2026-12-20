@@ -3,6 +3,9 @@
 import os
 import re
 
+# INVARIANT: keep printf placeholders and the literal tokens interpreted by Files and PDF tools.
+FORMAT_TOKEN_PATTERN = r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\{(?:name|ext|total|n(?::\d+)?)\}"
+
 RESOURCE_ROOT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core', 'i18n', 'src', 'main', 'res'
 )
