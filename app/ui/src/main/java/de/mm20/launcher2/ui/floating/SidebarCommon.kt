@@ -10,6 +10,7 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.DragAndDropTarget
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -274,6 +278,30 @@ internal fun SidebarToolsOverlay(onTool: (SidebarTool) -> Unit, onDismiss: () ->
  * arbitrary external content meant for the File Dock.
  */
 internal const val APP_DRAG_CLIP_LABEL = "kvaesitso_app_icon"
+
+internal fun Modifier.sidebarDropTarget(
+    onAppDropped: (String) -> Unit,
+    onExternalContentDropped: (ClipData) -> Unit,
+    onHighlightChanged: (Boolean) -> Unit,
+): Modifier = dragAndDropTarget(
+    shouldStartDragAndDrop = { true },
+    target = object : DragAndDropTarget {
+        override fun onEntered(event: DragAndDropEvent) { onHighlightChanged(true) }
+        override fun onExited(event: DragAndDropEvent) { onHighlightChanged(false) }
+        override fun onEnded(event: DragAndDropEvent) { onHighlightChanged(false) }
+        override fun onDrop(event: DragAndDropEvent): Boolean {
+            onHighlightChanged(false)
+            val clipData = event.toAndroidDragEvent().clipData?.takeIf { it.itemCount > 0 } ?: return false
+            if (clipData.description.label == APP_DRAG_CLIP_LABEL) {
+                val key = clipData.getItemAt(0)?.text?.toString() ?: return false
+                onAppDropped(key)
+            } else {
+                onExternalContentDropped(clipData)
+            }
+            return true
+        }
+    },
+)
 
 /**
  * Something dragged onto the floating launcher from another app and held temporarily - OxygenOS

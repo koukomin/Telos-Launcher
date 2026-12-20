@@ -6,7 +6,6 @@ import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draganddrop.DragAndDropEvent
-import androidx.compose.ui.draganddrop.DragAndDropTarget
-import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -199,25 +195,7 @@ private fun SidebarCard(
                 .widthIn(max = if (hasWidget) 320.dp else sidebarCell() * columns + 24.dp)
                 .heightIn(max = minOf(maxCardHeight, sidebarCell() * maxPerColumn + 160.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
-                .dragAndDropTarget(
-                    shouldStartDragAndDrop = { true },
-                    target = object : DragAndDropTarget {
-                        override fun onEntered(event: DragAndDropEvent) { isDropTarget = true }
-                        override fun onExited(event: DragAndDropEvent) { isDropTarget = false }
-                        override fun onEnded(event: DragAndDropEvent) { isDropTarget = false }
-                        override fun onDrop(event: DragAndDropEvent): Boolean {
-                            isDropTarget = false
-                            val clipData = event.toAndroidDragEvent().clipData?.takeIf { it.itemCount > 0 } ?: return false
-                            if (clipData.description.label == APP_DRAG_CLIP_LABEL) {
-                                val key = clipData.getItemAt(0)?.text?.toString() ?: return false
-                                onAppDropped(key)
-                            } else {
-                                onExternalContentDropped(clipData)
-                            }
-                            return true
-                        }
-                    },
-                ),
+                .sidebarDropTarget(onAppDropped, onExternalContentDropped) { isDropTarget = it },
             color = if (isDropTarget) {
                 MaterialTheme.colorScheme.secondaryContainer.copy(alpha = (style.panelAlpha + 0.07f).coerceAtMost(1f))
             } else {

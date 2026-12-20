@@ -82,6 +82,7 @@ import androidx.compose.ui.graphics.Shadow
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.component.LocalIconShape
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
+import de.mm20.launcher2.ui.floating.APP_DRAG_CLIP_LABEL
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.search.apps.AppItemGridPopup
 import de.mm20.launcher2.ui.launcher.search.calendar.CalendarItemGridPopup
@@ -231,7 +232,7 @@ fun GridItem(
                             // The clip label (not the label callers see) doubles as a marker so
                             // FloatingLauncherService can tell "one of our own app icons" apart
                             // from arbitrary external content dropped for its File Dock.
-                            clipData = ClipData.newPlainText("kvaesitso_app_icon", item.key),
+                            clipData = ClipData.newPlainText(APP_DRAG_CLIP_LABEL, item.key),
                             flags = View.DRAG_FLAG_GLOBAL,
                         )
                     }
