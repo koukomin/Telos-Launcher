@@ -143,8 +143,8 @@ class WeatherOngoingNotifier(
                 if (humidity != null && humidityDescription != null) {
                     metric(BaseR.drawable.humidity_percentage_20px, humidity, humidityDescription)
                 }
-                uv?.let { metric(BaseR.drawable.light_mode_20px, current.uvIndex?.roundToInt().toString(), it) }
-                pressure?.let { metric(BaseR.drawable.speed_24px, current.pressure?.roundToInt().toString(), it) }
+                uv?.let { metric(BaseR.drawable.light_mode_20px, current.uvIndex.roundToInt().toString(), it) }
+                pressure?.let { metric(BaseR.drawable.speed_24px, current.pressure.roundToInt().toString(), it) }
             } else {
                 setViewVisibility(R.id.weather_notif_metrics, if (metrics.isBlank()) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.weather_notif_metrics, metrics)

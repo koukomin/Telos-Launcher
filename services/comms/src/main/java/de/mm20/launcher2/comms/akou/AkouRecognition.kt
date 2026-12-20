@@ -93,7 +93,7 @@ object AkouRecognition {
                     try {
                         val song = response.use {
                             check(it.isSuccessful) { "Shazam HTTP ${it.code}" }
-                            val input = it.body?.byteStream() ?: error("Empty recognition response")
+                            val input = it.body.byteStream()
                             val bytes = input.readBytesBounded(256 * 1024)
                             parseResponse(bytes.toString(Charsets.UTF_8))
                         }

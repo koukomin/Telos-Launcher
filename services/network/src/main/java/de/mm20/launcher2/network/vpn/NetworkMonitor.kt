@@ -114,16 +114,13 @@ internal class NetworkMonitor(context: Context) {
             lastGoodWifiAt = now
         }
         val sticky = lastGoodWifi
-        val keepWifi = sticky != null && now - lastGoodWifiAt < WIFI_STICKY_MS
-        val merged = if (keepWifi && sticky != null) {
+        val merged = if (sticky != null && now - lastGoodWifiAt < WIFI_STICKY_MS) {
             val withoutUnvalidatedMobile = infos.filterNot {
                 it.type == ConnectionType.Mobile && !it.validated
             }
-            val hasWifi = withoutUnvalidatedMobile.any { it.type == ConnectionType.Wifi }
-            val withWifi = if (!hasWifi || wifi?.validated == false) {
+            if (wifi == null || !wifi.validated) {
                 listOf(sticky) + withoutUnvalidatedMobile.filter { it.network != sticky.network }
             } else withoutUnvalidatedMobile
-            withWifi
         } else infos
         _snapshot.value = NetSnapshot(
             merged.sortedWith(compareByDescending<NetInfo> { it.validated }.thenBy { priority(it.type) }),
