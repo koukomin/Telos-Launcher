@@ -1759,4 +1759,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Zdjęcia: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Ulubione multimedia</string>
+    <string name="telos_apps_tab_virtual_apps">Aplikacje wirtualne</string>
+    <string name="telos_cloned_apps_empty">Nie znaleziono sklonowanych aplikacji.</string>
+    <string name="telos_cloned_apps_engine">Silnik: %1$s</string>
+    <string name="telos_cloned_apps_create">Utwórz klon</string>
+    <string name="telos_settings_appearance_category">Wygląd i rozmiar czcionki</string>
 </resources>

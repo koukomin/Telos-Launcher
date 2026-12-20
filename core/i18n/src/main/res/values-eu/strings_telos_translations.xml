@@ -941,4 +941,10 @@
     <string name="weather_dashboard_daily">Eguneko iragarpena</string>
     <string name="weather_dashboard_dew">Ihintz-puntua</string>
     <string name="weather_dashboard_probability">Prezipitazio-probabilitatea</string>
+    <string name="telos_apps_tab_favorite_media">Gogoko multimedia</string>
+    <string name="telos_apps_tab_virtual_apps">Aplikazio birtualak</string>
+    <string name="telos_cloned_apps_empty">Ez da klonatutako aplikaziorik aurkitu.</string>
+    <string name="telos_cloned_apps_engine">Motorra: %1$s</string>
+    <string name="telos_cloned_apps_create">Sortu klona</string>
+    <string name="telos_settings_appearance_category">Itxura eta letra-tamaina</string>
 </resources>

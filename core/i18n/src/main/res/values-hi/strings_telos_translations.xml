@@ -2466,4 +2466,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">पसंदीदा मीडिया</string>
+    <string name="telos_apps_tab_virtual_apps">वर्चुअल ऐप्लिकेशन</string>
+    <string name="telos_cloned_apps_empty">कोई क्लोन किया गया ऐप्लिकेशन नहीं मिला।</string>
+    <string name="telos_cloned_apps_engine">इंजन: %1$s</string>
+    <string name="telos_cloned_apps_create">क्लोन बनाएँ</string>
+    <string name="telos_settings_appearance_category">दिखावट और फ़ॉन्ट का आकार</string>
 </resources>

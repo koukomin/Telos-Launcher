@@ -1869,4 +1869,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Bilder: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Favorittmedier</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuelle apper</string>
+    <string name="telos_cloned_apps_empty">Fant ingen klonede apper.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Opprett klone</string>
+    <string name="telos_settings_appearance_category">Utseende og skriftstørrelse</string>
 </resources>

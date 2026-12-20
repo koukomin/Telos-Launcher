@@ -1628,4 +1628,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotók: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Kedvenc médiatartalmak</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuális alkalmazások</string>
+    <string name="telos_cloned_apps_empty">Nem találhatók klónozott alkalmazások.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Klón létrehozása</string>
+    <string name="telos_settings_appearance_category">Megjelenés és betűméret</string>
 </resources>
