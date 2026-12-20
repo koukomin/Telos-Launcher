@@ -33,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -171,7 +170,7 @@ fun StremioScreen(
             IconButton(onClick = { showActions = true }) {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
-            androidx.compose.material3.DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
+            TelosDropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
                 de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { showActions = false }
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.settings)) },

@@ -51,6 +51,25 @@ class CheckUiContractTest(unittest.TestCase):
         self.assertEqual(len(v), 1)
         self.assertIn("TelosDropdownMenu", v[0])
 
+    def test_qualified_material_menu_needs_its_own_color(self):
+        code = """
+        androidx.compose.material3.DropdownMenu (
+            expanded = true,
+            // containerColor = virtualAppPopup(),
+            onDismissRequest = { log(")") },
+        ) {}
+        """
+        self.assertEqual(len(MOD.check_kotlin_source(pathlib.Path("Menu.kt"), code)), 1)
+        self.assertEqual(MOD.check_kotlin_source(pathlib.Path("Menu.kt"), code.replace("// ", "")), [])
+
+    def test_comments_and_literals_do_not_create_calls(self):
+        code = """
+        // ModalBottomSheet()
+        val example = "DropdownMenu(expanded = true)"
+        /* AlertDialog(onDismissRequest = {}) */
+        """
+        self.assertEqual(MOD.check_kotlin_source(pathlib.Path("Example.kt"), code), [])
+
     def test_orientation_check_fails(self):
         code = "val land = LocalConfiguration.current.orientation == 2"
         v = MOD.check_kotlin_source(pathlib.Path("BadOrientation.kt"), code)

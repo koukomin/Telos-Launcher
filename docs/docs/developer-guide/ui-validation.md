@@ -3,7 +3,26 @@
 This record distinguishes source-level implementation, automated checks and observed rendering.
 It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff22`, head `211d1fac`).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6582334fe749948562110e400e1eef1397e4c262e60b10f51dfd988153dc7a4e -->
+
+## Opaque menu coverage
+
+On top of `74968e78e`, Contact Details, Desktop Start, Media Hub and Stremio use
+`TelosDropdownMenu` for the four menus previously missed by the static check.
+`python3 -m unittest discover -s tools/validation -p test_check_ui_contract.py`
+passed eight cases. `python3 tools/validation/check-ui-contract.py` reported the
+four calls before migration and zero violations afterward.
+
+Device checks remain outstanding: open, select and dismiss each menu with
+light and dark themes, wallpaper transparency, enlarged fonts and short landscape
+windows. Verify focus return and contrast in each available host. No screenshots
+were captured in the build sandbox.
+
 ## Implemented patterns
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

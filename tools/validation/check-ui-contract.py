@@ -20,53 +20,22 @@ ROOT_DIR = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_UI_ROOT = ROOT_DIR / "app" / "ui" / "src" / "main" / "java"
 
 
+# Keep offsets and line numbers stable for diagnostics and argument parsing.
+_NON_CODE = re.compile(
+    r'//[^\n]*|/\*.*?\*/|""".*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'',
+    re.DOTALL,
+)
+
+
 def _find_matching_paren(source: str, open_idx: int) -> int:
     depth = 0
-    i = open_idx
-    n = len(source)
-    while i < n:
-        c = source[i]
-        if c == "/" and i + 1 < n and source[i + 1] == "/":
-            nl = source.find("\n", i)
-            i = n if nl == -1 else nl + 1
-            continue
-        if c == "/" and i + 1 < n and source[i + 1] == "*":
-            end = source.find("*/", i + 2)
-            i = n if end == -1 else end + 2
-            continue
-        if source[i : i + 3] == '"""':
-            end = source.find('"""', i + 3)
-            i = n if end == -1 else end + 3
-            continue
-        if c == '"':
-            i += 1
-            while i < n:
-                if source[i] == "\\":
-                    i += 2
-                    continue
-                if source[i] == '"':
-                    i += 1
-                    break
-                i += 1
-            continue
-        if c == "'":
-            i += 1
-            while i < n:
-                if source[i] == "\\":
-                    i += 2
-                    continue
-                if source[i] == "'":
-                    i += 1
-                    break
-                i += 1
-            continue
-        if c == "(":
+    for i in range(open_idx, len(source)):
+        if source[i] == "(":
             depth += 1
-        elif c == ")":
+        elif source[i] == ")":
             depth -= 1
             if depth == 0:
                 return i
-        i += 1
     return -1
 
 
@@ -96,13 +65,14 @@ def _line_number(source: str, offset: int) -> int:
 
 
 def check_kotlin_source(path: pathlib.Path, source: str) -> list[str]:
+    source = _NON_CODE.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), source)
     violations: list[str] = []
     name = path.name
     is_popups = name == "TelosPopups.kt"
 
     # 1. Raw ModalBottomSheet outside TelosPopups.kt
     if not is_popups:
-        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_])ModalBottomSheet\(", source):
+        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_])ModalBottomSheet\s*\(", source):
             line = _line_number(source, m.start())
             violations.append(
                 f"{path}:{line}: raw ModalBottomSheet(...) forbidden; use TelosBottomSheet(...)"
@@ -110,7 +80,7 @@ def check_kotlin_source(path: pathlib.Path, source: str) -> list[str]:
 
     # 2. Raw AlertDialog without containerColor
     if not is_popups:
-        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_])AlertDialog\(", source):
+        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_])AlertDialog\s*\(", source):
             open_idx = m.end() - 1
             close_idx = _find_matching_paren(source, open_idx)
             if close_idx == -1:
@@ -124,7 +94,7 @@ def check_kotlin_source(path: pathlib.Path, source: str) -> list[str]:
 
     # 3. Raw DropdownMenu without containerColor outside TelosPopups.kt
     if not is_popups:
-        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_.])DropdownMenu\(", source):
+        for m in re.finditer(r"(?<!fun )(?<![A-Za-z0-9_.])(?:androidx\.compose\.material3\.)?DropdownMenu\s*\(", source):
             open_idx = m.end() - 1
             close_idx = _find_matching_paren(source, open_idx)
             if close_idx == -1:

@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.hub
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import androidx.compose.foundation.layout.heightIn
@@ -540,7 +541,7 @@ private fun HubToolbar(
             }
         },
         sourceMenu = {
-            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (!compactSources || current.group != "listen") androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },

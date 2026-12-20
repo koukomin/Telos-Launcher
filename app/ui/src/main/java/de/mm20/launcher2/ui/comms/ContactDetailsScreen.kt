@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -188,7 +189,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
                     IconButton(onClick = { more = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                     }
-                    androidx.compose.material3.DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    TelosDropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                         if (inContactsTask && contact != null && contact.id > 0) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.hc_search_online)) },

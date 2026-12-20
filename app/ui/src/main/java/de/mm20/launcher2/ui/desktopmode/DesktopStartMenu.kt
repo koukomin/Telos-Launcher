@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.desktopmode
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -186,7 +187,7 @@ internal fun DesktopStartMenu(onDismiss: () -> Unit) {
                                             )
                                         }
 
-                                        androidx.compose.material3.DropdownMenu(
+                                        TelosDropdownMenu(
                                             expanded = appContextMenuOpen,
                                             onDismissRequest = { appContextMenuOpen = false }
                                         ) {
