@@ -1,8 +1,5 @@
 package de.mm20.launcher2.ui.launcher.sheets
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -12,14 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isUnspecified
-import androidx.compose.ui.zIndex
-import androidx.core.net.toUri
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
-import de.mm20.launcher2.themes.colors.atTone
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
-import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropListState
-import de.mm20.launcher2.ui.ktx.toDp
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.AtAGlanceWidget
@@ -33,7 +23,6 @@ import de.mm20.launcher2.widgets.RemindersWidget
 import de.mm20.launcher2.widgets.SystemWidget
 import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
-import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun ConfigureWidgetSheet(

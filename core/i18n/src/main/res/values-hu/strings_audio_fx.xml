@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Hangeffektusok</string>
+    <string name="audio_fx_volume">Hangerő növelése</string>
+    <string name="audio_fx_bass">Basszuskiemelés</string>
+    <string name="audio_fx_pitch">Hangmagasság</string>
+    <string name="audio_fx_spatial">Térhangzás</string>
+</resources>

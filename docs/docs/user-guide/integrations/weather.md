@@ -19,8 +19,16 @@ location so pick whatever is working best for you.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-You can either use your current location automatically (you need to grant location permission for
-this) or set a fixed location manually.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d5dac8335cdbe68e3d058a1afba1bcc8b77adb7c05b1b1401f4266172c238793 -->
+
+Choose a fixed location or grant location permission to use your current location.
+If the provider cannot resolve a place name, the default label shows latitude first
+(N or S), then longitude (E or W). For example, `51.5 -0.25` appears as `51°30'N 0°15'W`.
+The label rounds to the nearest minute without changing the forecast location.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Cannot find any locations!
 
@@ -56,9 +64,9 @@ The daily strip starts with the current available forecast day and keeps that da
 
 <!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:46a4356603cadb23e25ad3035f628444f93bb130f0fe56428066157f5206fddf -->
+<!-- coderabbit-ai-generated-section:v1:7dd5fc5ff101ccc191743aea1896f51ab82bba79056dfa32709918dad15a2102 -->
 
-The provider controls how frequently those entries are spaced and which measurements are available. Tap **Weather charts** for up to 24 hours of temperature, wind, humidity and UV readings. Missing readings are left blank.
+The provider controls how frequently the forecast entries are spaced and which measurements are available. Open **Weather charts** for a full screen view of the next 24 hours, including precipitation chance and rate, temperature, wind, humidity, UV and pressure. Move the time slider to highlight the same reading on every chart. **Details** opens that forecast entry; **Share** sends the available readings for the selected time as text. Missing readings appear as gaps, and measurements the provider does not supply are omitted.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -86,9 +94,11 @@ Use **Choose image** in the Weather menu to add a local photo to the current con
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:0481c51b39e1aa06a3a3df2c846e3085a99076b4e401b799de68fa20561db3ea -->
+<!-- coderabbit-ai-generated-section:v1:77bec4608e2dc0e3a7e4bfef43ab4ad8df74360554c17c585e3165545b2ed751 -->
 
-In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts. The ongoing notification shows current conditions and a compact hourly strip; fewer hours are shown at larger text sizes. Android and the device manufacturer control the application name and header icon in the notification shade.
+In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts.
+
+Expand the ongoing notification to see the Telos Weather badge, current conditions, the daily high and low, available weather metrics and hourly forecast columns. Hour labels follow your device's 12/24-hour setting. At larger text sizes there are fewer hours, and Android lays out the Refresh and Weather settings actions below the card. Refresh is only available for providers Telos can refresh itself. Android and the device manufacturer control the separate application name and icon in the notification shade's system header.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

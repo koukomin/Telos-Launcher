@@ -41,6 +41,9 @@ class WeatherNotificationViewsTest {
         val hours = result.findViewById<LinearLayout>(WeatherR.id.weather_notif_hours)
         assertEquals(2, hours.childCount)
         assertEquals("21:00", hours.getChildAt(1).findViewById<TextView>(WeatherR.id.weather_hour_time).text.toString())
+        val badge = result.findViewById<android.widget.ImageView>(WeatherR.id.weather_notif_brand)
+        assertNotNull(badge.drawable)
+        assertEquals(context.getString(de.mm20.launcher2.i18n.R.string.widget_name_weather), badge.contentDescription)
         assertNotNull(result.findViewById<android.widget.ImageView>(WeatherR.id.weather_notif_icon))
     }
 }
