@@ -2392,6 +2392,10 @@ adapted, the original license is respected.
 
 <!-- coderabbit-ai-generated-section:v1:1927fc5c9a3ea867747aa9dd8b9e865c9c67ff88dbbeda808f6e2522644f8878 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09c30b9d350974a943452b683c943a377bec9fb2d90bc050c929cad1923d9753 -->
+
 | Project | License | What Telos uses it for |
 | --- | --- | --- |
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
@@ -2438,7 +2442,8 @@ adapted, the original license is respected.
 | [Jakarta Mail / Activation for Android](https://github.com/eclipse-ee4j/mail) | EPL-2.0 / secondary GPL-2.0 with Classpath Exception | Native Ermis IMAP, SMTP and MIME transports |
 | [Termux](https://github.com/termux/termux-app) | GPL-3.0-only (upstream app) | External Store recommendation and optional external-app launch; no upstream app source or runtime bundled |
 | [Tor Android](https://github.com/guardianproject/tor-android) / [Tor](https://www.torproject.org/) | BSD-3-Clause | Embedded Tor client, used unchanged as `info.guardianproject:tor-android:0.4.9.14`; notices bundled in the license screen |
-| [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeePass database engine. Telos relocates the Commons Lang classes bundled by Kotpass at build time. |\\n| [firestack 525c343dde](https://github.com/celzero/firestack/tree/525c343dde) | MPL-2.0 | The Go network engine behind Telos Network, used unchanged as a Maven dependency (`com.celzero:firestack`) |
+| [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeePass database engine. Telos relocates the Commons Lang classes bundled by Kotpass at build time. |
+| [firestack c4a33649be](https://github.com/celzero/firestack/tree/c4a33649be) | MPL-2.0 | The Go network engine behind Telos Network, used unchanged as a Maven dependency (`com.celzero:firestack`) |
 | [WireGuard](https://www.wireguard.com) | MIT / GPL-2.0 (see project) | The tunnel protocol of Telos Network, implemented inside firestack (WireGuard is a registered trademark of Jason A. Donenfeld; Telos is not affiliated) |
 | [Transistor](https://codeberg.org/y20k/transistor) | MIT | Radio player behaviour |
 | [Radio-Browser](https://www.radio-browser.info/) | public API | Radio station directory |
@@ -2467,6 +2472,8 @@ adapted, the original license is respected.
 | [Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2) and [MiXplorer](https://forum.xda-developers.com/t/app-2-2-mixplorer-v6-x-released-fully-featured-file-manager.1523691/) | proprietary / freeware | Layout and feature ideas for Telos Files (no code) |
 | [sshj](https://github.com/hierynomus/sshj), [smbj](https://github.com/hierynomus/smbj), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), [Zip4j](https://github.com/srikanth-lingala/zip4j), [XZ for Java](https://tukaani.org/xz/java.html), [OkHttp](https://square.github.io/okhttp/), [Bouncy Castle](https://www.bouncycastle.org/) | Apache-2.0 / MIT / 0BSD | SFTP, SMB, FTP, archives (password-protected zip, xz and LZMA), WebDAV and cloud HTTP, cryptography (libraries) |
 | [Cryptomator](https://cryptomator.org) vault format | specification (GPL-3.0 reference code, none used) | Reading Cryptomator vaults, implemented from the published format description |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

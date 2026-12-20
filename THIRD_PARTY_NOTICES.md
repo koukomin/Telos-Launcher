@@ -39,6 +39,10 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 
 <!-- coderabbit-ai-generated-section:v1:c6c276498d01936ccf5770ec32c3ab51dcbd76d00208f49349c82a7ae16a7c68 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4849ae09bf5d6a7923f4cd00dc5609446e4035b08bbb02d4f281bf29f93e6d55 -->
+
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
 | [Essentials](https://github.com/sameerasw/essentials) | MIT | Copyright (c) 2025 Sameera Sandakelum. Hub layout ideas (device hero, searchable feature cards) adapted in Telos System; no Essentials source or assets were copied. |
@@ -84,7 +88,7 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 | [FairEmail](https://github.com/M66B/FairEmail) | GPL-3.0 | Copyright © 2018–2026 Marcel Bokhorst. Feature ideas only for Ermis; no FairEmail source was copied |
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) | GPL-3.0 | Copyright the SD Maid SE authors (d4rken). Feature ideas for Fill the bin (caches, leftovers, scheduler); no SD Maid source was copied |
 | [GAMA](https://github.com/palincat/gama) | see project | Copyright the GAMA authors (palincat). Feature idea for the Vulkan/OpenGL HWUI switch; no GAMA source was copied |
-| [firestack 525c343dde](https://github.com/celzero/firestack/tree/525c343dde) | MPL-2.0 | Copyright (c) Celzero / The Rethink DNS Open Source Project; used unchanged as a Maven dependency |
+| [firestack c4a33649be](https://github.com/celzero/firestack/tree/c4a33649be) | MPL-2.0 | Copyright (c) Celzero / The Rethink DNS Open Source Project; used unchanged as a Maven dependency |
 | [WireGuard](https://www.wireguard.com) | see project | Implemented inside firestack; WireGuard is a registered trademark of Jason A. Donenfeld |
 | [Transistor](https://codeberg.org/y20k/transistor) | MIT | Copyright (c) 2015-22 - Y20K.org (full notice below) |
 | [TagLib](https://github.com/taglib/taglib) | LGPL-2.1 / MPL-1.1 | Audio tag library bundled by the Kyant0 wrapper below |
@@ -106,6 +110,8 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 | [Papirus icon theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) | GPL-3.0 | Copyright (C) Papirus Development Team. Optional desktop download catalog entry only; not bundled. |
 | [Tela icon theme](https://github.com/vinceliuice/Tela-icon-theme) | GPL-3.0 | Copyright (C) vinceliuice. Optional desktop download catalog entry only; not bundled. |
 | [candy-icons](https://github.com/EliverLara/candy-icons) | GPL-3.0 | Copyright (C) Eliver Lara. Optional desktop download catalog entry only; not bundled. Distinct from Telos built-in CandyCyber Compose glyphs. |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

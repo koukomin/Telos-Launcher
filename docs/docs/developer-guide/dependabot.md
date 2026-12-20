@@ -279,9 +279,16 @@ upgrading Kotpass.
 
 ### Firestack
 
-Telos tracks the Firestack revision pinned by upstream Rethink. Revision
-`525c343dde` preserves the DNS measurement API. Its VPN callbacks include an
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9431bb14119ebaf86361a026dddcf685d9162db2194473438f825c5510580efd -->
+
+The network module selects the Firestack revision from the `firestack` entry in
+`gradle/libs.versions.toml`. When updating it, check the DNS measurement API
+and VPN callback signatures. The current callbacks include an
 engine connection ID, DoH bootstrap IPs use `addDoHTransport2`, and custom
 servers take a type and a separate identifier. The Maven POM advertises a JAR
 so the dependency selects the published Android artifact with `@aar`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
