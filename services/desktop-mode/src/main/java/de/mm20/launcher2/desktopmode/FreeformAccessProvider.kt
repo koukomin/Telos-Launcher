@@ -41,12 +41,6 @@ internal class FreeformAccessProvider(private val context: Context) {
         private const val PERMISSION = "android.permission.WRITE_SECURE_SETTINGS"
     }
 
-    private val isRoot: Boolean
-        get() = runCatching { Shizuku.getUid() == 0 }.getOrDefault(false)
-
-    private val callerPackage: String
-        get() = if (isRoot) context.packageName else "com.android.shell"
-
     private val userId: Int
         get() = Process.myUid() / 100000
 

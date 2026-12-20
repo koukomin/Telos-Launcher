@@ -4,7 +4,6 @@
   <string name="alert_delete_directory">The directory %1$s and all its content will be deleted permanently. Proceed\?</string>
   <string name="alert_delete_file">The file %1$s will be deleted permanently. Proceed\?</string>
   <string name="alert_delete_shortcut">The shortcut %1$s will be removed permanently. Proceed\?</string>
-  <string name="android_webview_name">Android WebView</string>
   <string name="au21_arch_ok">@android:string/ok</string>
   <string name="au22_stremio_label">Stremio Fork</string>
   <string name="au22_stremio_save">@string/hc_save</string>

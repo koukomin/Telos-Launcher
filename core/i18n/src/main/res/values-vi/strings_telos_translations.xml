@@ -807,4 +807,7 @@
     <string name="tsync_capability_server">Việc di chuyển và sao chép phía máy chủ phụ thuộc vào dịch vụ lưu trữ và quyền của bạn.</string>
     <string name="tsync_capability_history">Lịch sử phiên bản là tùy chọn và phải được kích hoạt cho công việc này. Khôi phục tập tin yêu cầu quyền ghi và giữ lại các bản sao.</string>
     <string name="tsync_capability_comparison">Nếu cả hai dịch vụ không cung cấp cùng một tổng kiểm tra, việc so sánh tệp có thể sử dụng kích thước hoặc thời gian sửa đổi.</string>
+    <string name="weather_dashboard_daily">Dự báo hằng ngày</string>
+    <string name="weather_dashboard_dew">Điểm sương</string>
+    <string name="weather_dashboard_probability">Khả năng có mưa hoặc tuyết</string>
 </resources>
