@@ -1705,4 +1705,10 @@
     <string name="telos_cloned_apps_create">Создать клон</string>
     <string name="telos_settings_appearance_category">Внешний вид и размер шрифта</string>
     <string name="telos_settings_security_category">Безопасность и блокировка приложений</string>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">имперская пинта</item>
+        <item quantity="few">имперские пинты</item>
+        <item quantity="many">имперских пинт</item>
+        <item quantity="other">имперской пинты</item>
+    </plurals>
 </resources>
