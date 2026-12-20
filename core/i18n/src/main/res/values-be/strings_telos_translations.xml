@@ -941,4 +941,13 @@
     <string name="weather_dashboard_daily">Прагноз па днях</string>
     <string name="weather_dashboard_dew">Кропка расы</string>
     <string name="weather_dashboard_probability">Імавернасць ападкаў</string>
+    <string name="telos_apps_tab_favorite_media">Абраныя медыяфайлы</string>
+    <string name="telos_apps_tab_virtual_apps">Віртуальныя праграмы</string>
+    <string name="telos_cloned_apps_empty">Кланаваных праграм не знойдзена.</string>
+    <string name="telos_cloned_apps_engine">Рухавік: %1$s</string>
+    <string name="telos_cloned_apps_launch">Запусціць</string>
+    <string name="telos_cloned_apps_remove">Выдаліць</string>
+    <string name="telos_cloned_apps_create">Стварыць клон</string>
+    <string name="telos_settings_appearance_category">Выгляд і памер шрыфту</string>
+    <string name="telos_settings_security_category">Бяспека і блакіроўка праграм</string>
 </resources>
