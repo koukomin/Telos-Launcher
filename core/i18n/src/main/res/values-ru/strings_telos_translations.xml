@@ -1698,4 +1698,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Фото: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Избранные медиафайлы</string>
+    <string name="telos_apps_tab_virtual_apps">Виртуальные приложения</string>
+    <string name="telos_cloned_apps_empty">Клонированные приложения не найдены.</string>
+    <string name="telos_cloned_apps_engine">Движок: %1$s</string>
+    <string name="telos_cloned_apps_create">Создать клон</string>
+    <string name="telos_settings_appearance_category">Оформление и размер шрифта</string>
+    <string name="telos_settings_security_category">Безопасность и блокировка приложений</string>
 </resources>

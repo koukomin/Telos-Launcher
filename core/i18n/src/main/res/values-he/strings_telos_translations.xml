@@ -7004,4 +7004,13 @@
     <string name="weather_dashboard_daily">תחזית יומית</string>
     <string name="weather_dashboard_dew">נקודת הטל</string>
     <string name="weather_dashboard_probability">סיכוי למשקעים</string>
+    <string name="telos_apps_tab_favorite_media">מדיה מועדפת</string>
+    <string name="telos_apps_tab_virtual_apps">אפליקציות וירטואליות</string>
+    <string name="telos_cloned_apps_empty">לא נמצאו אפליקציות משוכפלות.</string>
+    <string name="telos_cloned_apps_engine">מנוע: %1$s</string>
+    <string name="telos_cloned_apps_create">יצירת עותק</string>
+    <string name="telos_settings_appearance_category">מראה וגודל גופן</string>
+    <string name="telos_settings_security_category">אבטחה ונעילת אפליקציות</string>
+    <string name="telos_cloned_apps_launch">פתיחה</string>
+    <string name="telos_cloned_apps_remove">הסרה</string>
 </resources>

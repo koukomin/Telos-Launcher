@@ -2246,4 +2246,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">写真：%1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">お気に入りのメディア</string>
+    <string name="telos_apps_tab_virtual_apps">仮想アプリ</string>
+    <string name="telos_cloned_apps_empty">複製されたアプリはありません。</string>
+    <string name="telos_cloned_apps_engine">エンジン：%1$s</string>
+    <string name="telos_cloned_apps_create">クローンを作成</string>
+    <string name="telos_settings_appearance_category">外観とフォントサイズ</string>
+    <string name="telos_settings_security_category">セキュリティとアプリロック</string>
 </resources>

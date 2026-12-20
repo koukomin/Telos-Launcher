@@ -2708,4 +2708,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Grianghraif: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Meáin is fearr leat</string>
+    <string name="telos_apps_tab_virtual_apps">Aipeanna fíorúla</string>
+    <string name="telos_cloned_apps_empty">Níor aimsíodh aon aipeanna clónáilte.</string>
+    <string name="telos_cloned_apps_engine">Inneall: %1$s</string>
+    <string name="telos_cloned_apps_create">Cruthaigh clón</string>
+    <string name="telos_settings_appearance_category">Cuma agus clómhéid</string>
+    <string name="telos_settings_security_category">Slándáil agus glas aipeanna</string>
+    <string name="telos_cloned_apps_launch">Seol</string>
+    <string name="telos_cloned_apps_remove">Bain</string>
 </resources>
