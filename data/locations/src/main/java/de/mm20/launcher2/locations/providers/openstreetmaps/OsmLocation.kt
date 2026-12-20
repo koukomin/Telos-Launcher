@@ -2,9 +2,6 @@ package de.mm20.launcher2.locations.providers.openstreetmaps
 import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.Context
-import de.mm20.launcher2.ktx.ifNullOrEmpty
-import de.mm20.launcher2.ktx.into
-import de.mm20.launcher2.ktx.map
 import de.mm20.launcher2.ktx.stripStartOrNull
 import de.mm20.launcher2.locations.OsmLocationSerializer
 import de.mm20.launcher2.search.Location
@@ -35,7 +32,6 @@ import de.westnordost.osm_opening_hours.model.Week
 import de.westnordost.osm_opening_hours.model.WeekRange
 import de.westnordost.osm_opening_hours.model.Weekday
 import de.westnordost.osm_opening_hours.model.WeekdayRange
-import de.westnordost.osm_opening_hours.model.WeekdaysSelector
 import de.westnordost.osm_opening_hours.model.Year
 import de.westnordost.osm_opening_hours.model.YearRange
 import de.westnordost.osm_opening_hours.parser.toOpeningHoursOrNull
@@ -46,9 +42,7 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.temporal.ChronoUnit
 import java.time.temporal.IsoFields
-import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.min
 
@@ -409,28 +403,16 @@ internal fun parseOpeningSchedule(
         }
     }
 
-    // Filter out rules that are not valid for the current year, month, and weekday occurrence.
-    val applicableRules = rulesMap.flatMap { (day, rules) ->
-        rules.filterYears(localTime)
-            .filterMonths(localTime)
-            .filterNthDays(localTime)
-            .map { it.copy(weekdays = listOf(day)) }
-    }
-
     val hours = mutableSetOf<OpeningHours>()
-
-    for (range in applicableRules) {
-
-        val localTimesWithDuration =
-            range.times?.mapNotNull { it.toLocalTimeWithDuration() } ?: continue
-        val daysOfWeek = range.weekdays
-            .ifNullOrEmpty { Weekday.entries.toList() }
-            .flatMap { it.toDaysOfWeek() }
-
-        hours += daysOfWeek.flatMap { dow ->
-            localTimesWithDuration.map {
-                val (start, dur) = it
-                OpeningHours(dow, start, dur)
+    for ((day, rules) in rulesMap) {
+        val weekday = day.toDayOfWeek()
+        val applicableRules = rules.filterYears(localTime)
+            .filterMonths(localTime)
+            .filterNthDays(localTime, weekday)
+        for (rule in applicableRules) {
+            for (time in rule.times.orEmpty()) {
+                val (start, duration) = time.toLocalTimeWithDuration() ?: continue
+                hours += OpeningHours(weekday, start, duration)
             }
         }
     }
@@ -495,62 +477,36 @@ private fun List<Range>.filterMonths(localTime: LocalDateTime): List<Range> {
     return filter { it.months.isNullOrEmpty() }
 }
 
-/**
- * Returns only the rules that are valid for the given week.
- * (i.e. if the given week is the 2nd week of the month, it will return only the rules that are
- * valid for the 2nd week of the month)
- */
-private fun List<Range>.filterNthDays(localTime: LocalDateTime): List<Range> {
+private fun List<Range>.filterNthDays(localTime: LocalDateTime, weekday: DayOfWeek): List<Range> {
     if (none { it.weekdays?.any { it is SpecificWeekdays } == true }) return this
 
-    val currentWeek = localTime.getNthWeekdaysOfCurrentWeek()
-
-    val specific = mapNotNull { range ->
-        (range.weekdays?.singleOrNull() as? SpecificWeekdays)?.let {
-            range to it
-        }
-    }
-
-    val rule = specific.firstOrNull { (_, specific) ->
-        currentWeek.any { (dow, nthFwd, nthBwd) ->
-            specific.weekday.ordinal == dow.ordinal && specific.nths.any {
-                when (it) {
-                    is Nth -> it.nth == nthFwd
-                    is NthRange -> nthFwd in it.start..it.end
-                    is LastNth -> it.nth == nthBwd
-                }
+    // INVARIANT: count occurrences in the selected weekday's month, even across a month boundary.
+    val date = localTime.toLocalDate().with(weekday)
+    val nth = (date.dayOfMonth - 1) / 7 + 1
+    val nthLast = (date.lengthOfMonth() - date.dayOfMonth) / 7 + 1
+    val rule = firstOrNull { range ->
+        val selector = range.weekdays?.singleOrNull() as? SpecificWeekdays ?: return@firstOrNull false
+        selector.nths.any {
+            when (it) {
+                is Nth -> it.nth == nth
+                is NthRange -> nth in it.start..it.end
+                is LastNth -> it.nth == nthLast
             }
         }
     }
 
-    if (rule != null) return listOf(rule.first)
-
-    return listOfNotNull(
-        singleOrNull { it.weekdays?.singleOrNull() !is SpecificWeekdays }
-    )
+    return listOfNotNull(rule ?: singleOrNull { it.weekdays?.singleOrNull() !is SpecificWeekdays })
 }
 
-private fun WeekdaysSelector.toDaysOfWeek(): List<DayOfWeek> {
-    return when (this) {
-        is Weekday -> listOf(
-            when (this) {
-                Weekday.Monday -> DayOfWeek.MONDAY
-                Weekday.Tuesday -> DayOfWeek.TUESDAY
-                Weekday.Wednesday -> DayOfWeek.WEDNESDAY
-                Weekday.Thursday -> DayOfWeek.THURSDAY
-                Weekday.Friday -> DayOfWeek.FRIDAY
-                Weekday.Saturday -> DayOfWeek.SATURDAY
-                Weekday.Sunday -> DayOfWeek.SUNDAY
-            }
-        )
-
-        is WeekdayRange -> (start to end).map { it.toDaysOfWeek().single().value }
-            .into { start, end -> (start..end).map { DayOfWeek.of(it) } }
-
-        is SpecificWeekdays -> weekday.toDaysOfWeek()
-    }
+private fun Weekday.toDayOfWeek(): DayOfWeek = when (this) {
+    Weekday.Monday -> DayOfWeek.MONDAY
+    Weekday.Tuesday -> DayOfWeek.TUESDAY
+    Weekday.Wednesday -> DayOfWeek.WEDNESDAY
+    Weekday.Thursday -> DayOfWeek.THURSDAY
+    Weekday.Friday -> DayOfWeek.FRIDAY
+    Weekday.Saturday -> DayOfWeek.SATURDAY
+    Weekday.Sunday -> DayOfWeek.SUNDAY
 }
-
 
 private fun TimesSelector.toLocalTimeWithDuration(): Pair<LocalTime, Duration>? {
     if (this !is TimeSpan) return null
@@ -567,38 +523,4 @@ private fun TimesSelector.toLocalTimeWithDuration(): Pair<LocalTime, Duration>? 
             24
         ) * 60 + end.minutes - start.minutes).toLong()
     )
-}
-
-/**
- * Calculates the ordinal position of each day of the current week (Monday to Sunday) within the month.
- *
- * @receiver LocalDateTime The current date and time.
- * @return A list of triples, where each triple contains:
- * - The `DayOfWeek` (e.g., Monday, Tuesday, etc.).
- * - The forward ordinal position of the day in the month (e.g., 1st Monday, 2nd Tuesday, etc.).
- * - The backward ordinal position of the day in the month (e.g., last Monday, 2nd last Tuesday, etc.).
- *
- * Example:
- * If today is the 15th of a month (Wednesday), the function will return:
- * - For Monday: `(DayOfWeek.MONDAY, 3, 2)` (3rd Monday of the month, 2nd last Monday of the month).
- * - For Wednesday: `(DayOfWeek.WEDNESDAY, 3, 2)` (3rd Wednesday of the month, 2nd last Wednesday of the month).
- */
-private fun LocalDateTime.getNthWeekdaysOfCurrentWeek(): List<Triple<DayOfWeek, Int, Int>> {
-    val monday = with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    return (0 until 7).map { i ->
-        val (nth, nthLast) = monday.plusDays(i.toLong()).let { weekday ->
-            (
-                    ChronoUnit.WEEKS.between(
-                        with(TemporalAdjusters.firstInMonth(weekday.dayOfWeek)),
-                        weekday
-                    ).toInt() + 1
-                    ) to (
-                    ChronoUnit.WEEKS.between(
-                        weekday,
-                        with(TemporalAdjusters.lastInMonth(weekday.dayOfWeek))
-                    ).toInt() + 1
-                    )
-        }
-        Triple(DayOfWeek.entries[i], nth, nthLast)
-    }
 }

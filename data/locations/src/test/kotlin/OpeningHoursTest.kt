@@ -215,6 +215,20 @@ class OpeningHoursTest {
     }
 
     @Test
+    fun testWeekdayOccurrencesAcrossMonths() {
+        val schedule = "Mo[-1] 08:00-10:00; Fr[1] 09:00-12:00"
+        val expected = OpeningSchedule.Hours(
+            setOf(
+                OpeningHours(DayOfWeek.MONDAY, LocalTime.of(8, 0), Duration.ofHours(2)),
+                OpeningHours(DayOfWeek.FRIDAY, LocalTime.of(9, 0), Duration.ofHours(3))
+            )
+        )
+        // Monday 29 June and Friday 3 July are in the same week.
+        expected assertEqualTo scheduleAt(schedule, month = Month.JUNE, dayOfMonth = 29)
+        expected assertEqualTo scheduleAt(schedule, month = Month.JULY, dayOfMonth = 3)
+    }
+
+    @Test
     fun testMondayOnDecember() {
         val december = setOf(
             OpeningHours(DayOfWeek.MONDAY, LocalTime.of(8,0), Duration.ofHours(4)),

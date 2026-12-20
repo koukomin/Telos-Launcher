@@ -817,9 +817,9 @@ If you switch online results on in the default filter, every query is sent to ex
 - **Contacts:** display, alternative, phonetic name and sort key; optional **tap to call**. **Calendar:** any synced account (including DAVx5 and Fossify Calendar), pick which calendars are searched. **Tasks:** Tasks.org.
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:2a97d38765f8077a164409a56615d0b002b9e6788a71f342b96abf154b6bc34e -->
+<!-- coderabbit-ai-generated-section:v1:804c57ddfc2063c1d65a22802c6cb0c0b88dab1c99df3f4616aa7de082e4d8db -->
 
-- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart. Opening hours follow the current ISO week for places with alternating schedules.
+- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart. Opening hours follow the current ISO week for places with alternating schedules. For rules such as “first Friday,” Telos counts from the start of the month containing that weekday.
 - **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, scheduled to refresh every 12 hours when connected and the battery is not low.
 
 <!-- /coderabbit-ai-generated:v1 -->

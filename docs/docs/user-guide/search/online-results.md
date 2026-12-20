@@ -2,11 +2,13 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f3464bbe5685acf85cf239470b836c8773628500f0c7fff83ee92190d32c9312 -->
+<!-- coderabbit-ai-generated-section:v1:5bcfcb00130708de232c0b3a5f0ac95103eae6982968ad279731b0cd0ed9c35e -->
 
 Telos integrates with Wikipedia and OpenStreetMap. Plugins can add other online services.
 
 OpenStreetMap places can have different opening hours on alternating weeks. Telos uses the current ISO week number to select the applicable hours. For example, a place open only on odd weeks will not show those hours in an even week.
+
+For rules such as “first Friday” or “last Monday,” Telos uses the month of the day shown. A week that starts on Monday, June 29 and ends on Sunday, July 5 includes both the last Monday of June and the first Friday of July.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
