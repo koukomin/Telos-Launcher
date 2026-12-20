@@ -23,7 +23,10 @@ class CatalogTest(unittest.TestCase):
                 <string name="old">Old</string>
                 <string name="alias">@string/old</string>
                 <string name="new">New</string>
-                <plurals name="count"><item quantity="other">%1$d photos</item></plurals>
+                <plurals name="count">
+                    <item quantity="one"><b>%1$d</b> photo</item>
+                    <item quantity="other">%1$d photos</item>
+                </plurals>
             </resources>""")
             target = res / 'values-fr/strings_telos_translations.xml'
             target.write_text('<resources><!-- keep --><string name="old">Ancien</string></resources>')
@@ -38,8 +41,12 @@ class CatalogTest(unittest.TestCase):
             forms.write_text('{"count":{"other":"%1$s photos"}}')
             run('build.py')
             self.assertIsNone(ET.parse(target).find('plurals'))
-            forms.write_text('{"count":{"other":"%1$d photos"}}')
+            forms.write_text('{"count":{"one":"<b>%1$d</b> photo","other":"%1$d photos"}}')
             run('build.py')
+            item = ET.parse(target).find('plurals/item[@quantity="one"]')
+            self.assertIsNotNone(item)
+            self.assertEqual(item.findtext('b'), '%1$d')
+            self.assertEqual(item.find('b').tail, ' photo')
             first = target.read_bytes()
             run('build.py')
             self.assertEqual(target.read_bytes(), first)

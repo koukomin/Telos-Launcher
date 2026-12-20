@@ -62,23 +62,17 @@ def fetch_paginated_alerts(api_url, token):
 
     while next_url:
         req = urllib.request.Request(next_url, headers=headers)
-        try:
-            with urllib.request.urlopen(req) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                if isinstance(data, list):
-                    alerts.extend(data)
-                elif isinstance(data, dict) and "alerts" in data:
-                    alerts.extend(data.get("alerts", []))
-                else:
-                    break
+        with urllib.request.urlopen(req) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, list):
+                alerts.extend(data)
+            elif isinstance(data, dict) and isinstance(data.get("alerts"), list):
+                alerts.extend(data["alerts"])
+            else:
+                raise ValueError("Unexpected alert response")
 
-                link_header = resp.headers.get("Link")
-                next_url = parse_next_link(link_header)
-        except urllib.error.HTTPError as e:
-            if e.code == 404 and "code-scanning" in api_url:
-                # CodeQL not initialized yet
-                break
-            raise e
+            link_header = resp.headers.get("Link")
+            next_url = parse_next_link(link_header)
     return alerts
 
 
@@ -97,6 +91,7 @@ def check_security_gate(repo, require_full_access=False, advisory=False):
 
     total_alerts = 0
     failures = []
+    skipped = []
 
     print(f"🔒 Checking GitHub Security & Quality Gate for {repo}...")
 
@@ -122,7 +117,10 @@ def check_security_gate(repo, require_full_access=False, advisory=False):
             else:
                 print(f"✅ {category}: 0 open alerts")
         except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
+            skipped.append(category)
+            if e.code == 404 and category == "Code Scanning" and not require_full_access:
+                print("::warning:: Code Scanning unavailable (HTTP 404).")
+            elif e.code in (401, 403):
                 if not is_full_access and not advisory:
                     print(
                         f"::warning:: {category} API returned {e.code} (restricted/missing token or fork PR). "
@@ -139,12 +137,23 @@ def check_security_gate(repo, require_full_access=False, advisory=False):
                 else:
                     print(f"❌ {category} API error: HTTP {e.code} - {e.reason}")
                     sys.exit(1)
+        except ValueError as e:
+            if not advisory:
+                sys.exit(f"❌ {category}: {e}")
+            skipped.append(category)
+            print(f"⚠️ {category}: {e}")
         except urllib.error.URLError as e:
+            skipped.append(category)
             if advisory or (not os.environ.get("CI") and not require_full_access):
                 print(f"⚠️ {category} API offline/unreachable: {e.reason}")
             else:
                 print(f"❌ {category} API unreachable (offline): {e.reason}")
                 sys.exit(1)
+
+    if skipped:
+        print(f"⚠️ SECURITY GATE INCOMPLETE: Could not verify {', '.join(skipped)}.")
+        if not total_alerts:
+            sys.exit(0)
 
     if total_alerts > 0:
         if advisory:
