@@ -25,6 +25,23 @@ def previous(directory, base):
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
+def translation_keys(current, keys):
+    """Follow Android aliases to translatable text, never send references to inference."""
+    pending = list(keys)
+    seen = set()
+    result = set()
+    while pending:
+        name = pending.pop()
+        if name in seen or name not in current:
+            continue
+        seen.add(name)
+        alias = re.fullmatch(r'@(android:)?string/([\w.]+)', current[name]['text'].strip())
+        if not alias:
+            result.add(name)
+        elif not alias.group(1):
+            pending.append(alias.group(2))
+    return result
+
 def inventory(base):
     current, old, core_sources = {}, {}, {}
     for module, root in RESOURCE_MODULES.items():
@@ -35,7 +52,7 @@ def inventory(base):
     delta = subprocess.check_output(['git','diff',base,'--','app/ui/src/main/java','libs/appops-next/src/main/java','core/base/src/main/java/de/mm20/launcher2/search/TelosAppLabels.kt'],text=True)
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
-    keys &= current.keys()
+    keys = translation_keys(current, keys)
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))

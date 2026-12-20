@@ -1,8 +1,12 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7dba355cab0aea7e5dad15549299f260151d9ebf13daf93a5a3de50ebea91394 -->
+
 # Final Telos translation preparation
 
-Run `python tools/translations/prepare.py` to inventory changed/new strings and strings newly exposed by UI changes relative to the handoff base. Base locales inherit gender-specific resources; regional English inherits default English. Existing translations unchanged since the base are flagged again when their English source changed. Greek is checked alongside the other locales.
+Run `python tools/translations/prepare.py` to inventory changed/new strings and strings newly exposed by UI changes relative to the handoff base. Base locales inherit gender-specific resources; regional English inherits default English. Existing translations unchanged since the base are flagged again when their English source changed. Greek is checked alongside the other locales. The inventory follows local string aliases to their targets and skips Android framework references.
 
-The **Prepare final Telos translations** workflow defaults to inventory only. PR generation is enabled only when its last commit changes `tools/translations/activation.json` containing `{"generate": true, "functional_changes_complete": true}`. No activation file is checked in by default. Ordinary later pushes do not repeat inference. Manual dispatch is also supported. Enable `generate` **only after the functional changes are finished**, choosing the actual final branch/commit. It never modifies or commits resources automatically. The public runner must have at least 12 GiB RAM. Do not run the 3B model on the interactive development executor.
+The **Prepare final Telos translations** workflow defaults to inventory only. PR generation is enabled only when its last commit changes `tools/translations/activation.json` containing `{"generate": true, "functional_changes_complete": true}`. The checked-in activation file alone does not start generation. Ordinary later pushes do not repeat inference. Manual dispatch is also supported. Enable `generate` **only after the functional changes are finished**, choosing the actual final branch/commit. It never modifies or commits resources automatically. The public runner must have at least 12 GiB RAM. Do not run the 3B model on the interactive development executor.
 
 Inference uses Google's Apache-2.0 MADLAD-400 3B model at pinned revision `fa184c675da0b5c9e1c8694fccd4e12e2d422094`, BF16 CPU weights, sixteen independent locale partitions, two threads per runner, one string per batch and no oneDNN weight packing. Formats, rename templates, escaped characters and product names are protected. Failed/styled strings are reported for manual translation; there are no English fallback placeholders. XML files, cache, missing-key inventory and model/source provenance are uploaded even if generation fails.
 
@@ -12,7 +16,9 @@ Before copying generated resources into `core/i18n/src/main/res`, review meaning
 
 Run `python tools/translations/validate.py` to check coverage, XML, duplicate IDs, Android quoting and format tokens. English regional variants and gender variants inherit their base resources. Generated artifacts still require semantic review and merging; a running generation job does not mean resource coverage is complete.
 
-CI checks changed strings against the pull request base (`TELOS_TRANSLATION_BASE`), plus resource syntax across locales. Without the environment variable, the historical full-audit baseline is retained.
+Set `TELOS_TRANSLATION_BASE` to the pull request base commit when running the validator to check changes since that revision. Without it, validation uses the historical audit baseline. Resolve coverage errors before checking syntax: the validator stops on unexpected gaps.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Embedded AppOps coverage
 
