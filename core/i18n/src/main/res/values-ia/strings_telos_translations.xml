@@ -818,4 +818,13 @@
     <string name="weather_dashboard_daily">Prevision quotidian</string>
     <string name="weather_dashboard_dew">Puncto de rore</string>
     <string name="weather_dashboard_probability">Probabilitate de precipitation</string>
+    <string name="telos_apps_tab_favorite_media">Multimedia favorite</string>
+    <string name="telos_apps_tab_virtual_apps">Applicationes virtual</string>
+    <string name="telos_cloned_apps_empty">Nulle application clonate trovate.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_launch">Lancear</string>
+    <string name="telos_cloned_apps_remove">Remover</string>
+    <string name="telos_cloned_apps_create">Crear clon</string>
+    <string name="telos_settings_appearance_category">Apparentia e dimension del litteras</string>
+    <string name="telos_settings_security_category">Securitate e blocage de applicationes</string>
 </resources>
