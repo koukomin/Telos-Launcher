@@ -2,7 +2,7 @@
 """Inventory changed host and embedded AppOps resources without running inference."""
 from io import BytesIO
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
-from android_resources import locale_folder
+from android_resources import is_string_alias, locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
 RES = pathlib.Path('core/i18n/src/main/res')
@@ -48,6 +48,24 @@ def previous(directory, base):
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
+def inherits_translation(key, current, localized):
+    # INVARIANT: only omit absent aliases that actually resolve to localized text.
+    # Never hide a stale local override, a cycle or an unresolved reference.
+    seen = set()
+    while key not in seen:
+        seen.add(key)
+        value = localized.get(key, current.get(key))
+        if value is None:
+            return False
+        text = value['text'].strip()
+        if not is_string_alias(text):
+            return key in localized and bool(text) and not text.startswith('@')
+        if text.startswith('@android:'):
+            return True
+        key = text.removeprefix('@string/')
+    return False
+
+
 def inventory(base):
     current, old, core_sources = {}, {}, {}
     for module, root in RESOURCE_MODULES.items():
@@ -72,7 +90,8 @@ def inventory(base):
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+        absent = keys - localized.keys()
+        missing = sorted(stale | {k for k in absent if not inherits_translation(k, current, localized)})
         rows = {}
         for key in missing:
             row = dict(current[key])

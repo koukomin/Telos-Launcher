@@ -5,7 +5,7 @@ from pathlib import Path
 
 # Translation scripts run directly, with only tools/translations on the import path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "i18n"))
-from resource_catalog import FORMAT_TOKEN_PATTERN as FORMAT_TOKEN_PATTERN
+from resource_catalog import FORMAT_TOKEN_PATTERN, is_string_alias
 
 
 def locale_folder(locale: str, *, appops: bool) -> str:
