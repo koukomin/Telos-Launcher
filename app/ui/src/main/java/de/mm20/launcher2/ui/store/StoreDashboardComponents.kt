@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.store
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
-import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
