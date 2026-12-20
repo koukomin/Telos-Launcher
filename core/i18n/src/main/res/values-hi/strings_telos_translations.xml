@@ -9,7 +9,7 @@
     <string name="action_clear">Clear</string>
     <string name="action_install">Install</string>
     <string name="action_quit">Quit</string>
-    <string name="menu_remove">Remove</string>
+    <string name="menu_remove">@string/hc_remove</string>
     <string name="menu_contacts_open_externally">Open in contacts app</string>
     <string name="menu_calendar_open_externally">Open in calendar app</string>
     <string name="search_bar_placeholder">Search</string>
