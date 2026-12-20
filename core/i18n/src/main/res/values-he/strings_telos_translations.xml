@@ -14,7 +14,7 @@
     <string name="menu_favorites_unpin">Unpin</string>
     <string name="menu_back">Back</string>
     <string name="menu_app_info">App info</string>
-    <string name="menu_launch">Launch</string>
+    <string name="menu_launch">הפעלה</string>
     <string name="menu_customize">Customize</string>
     <string name="menu_open_file">Open</string>
     <string name="menu_map">View on map</string>
@@ -34,7 +34,7 @@
     <string name="backup_group_virtual_apps">Telos Virtual Apps</string>
     <string name="backup_group_virtual_apps_summary">Configurations for Telos Sync, Viewer, Calculator, etc.</string>
     <string name="action_quit">Quit</string>
-    <string name="menu_remove">Remove</string>
+    <string name="menu_remove">הסרה</string>
     <string name="menu_contacts_open_externally">Open in contacts app</string>
     <string name="menu_calendar_open_externally">Open in calendar app</string>
     <string name="search_bar_placeholder">Search</string>
@@ -7004,4 +7004,11 @@
     <string name="weather_dashboard_daily">תחזית יומית</string>
     <string name="weather_dashboard_dew">נקודת הטל</string>
     <string name="weather_dashboard_probability">סיכוי למשקעים</string>
+    <string name="telos_apps_tab_favorite_media">מדיה מועדפת</string>
+    <string name="telos_apps_tab_virtual_apps">אפליקציות וירטואליות</string>
+    <string name="telos_cloned_apps_empty">לא נמצאו אפליקציות משוכפלות.</string>
+    <string name="telos_cloned_apps_engine">מנוע: %1$s</string>
+    <string name="telos_cloned_apps_create">יצירת עותק</string>
+    <string name="telos_settings_appearance_category">מראה וגודל גופן</string>
+    <string name="telos_settings_security_category">אבטחה ונעילת יישומים</string>
 </resources>
