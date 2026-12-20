@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Pista audio implicită video</string>
     <string name="stremio_audio_no_primary">Fără limbă audio principală</string>
     <string name="stremio_audio_media_default_summary">Folosește pista audio marcată ca implicită în videoclip, atunci când este disponibilă.</string>
+    <string name="telos_apps_tab_favorite_media">Conținut media preferat</string>
+    <string name="telos_apps_tab_virtual_apps">Aplicații virtuale</string>
+    <string name="telos_cloned_apps_empty">Nu s-au găsit aplicații clonate.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Creează o clonă</string>
+    <string name="telos_settings_appearance_category">Aspect și dimensiunea fontului</string>
+    <string name="telos_settings_security_category">Securitate și blocarea aplicațiilor</string>
 </resources>

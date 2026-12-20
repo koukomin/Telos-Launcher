@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Predvolená zvuková stopa videa</string>
     <string name="stremio_audio_no_primary">Žiadny primárny jazyk zvuku</string>
     <string name="stremio_audio_media_default_summary">Použije zvukovú stopu označenú ako predvolenú vo videu, ak je k dispozícii.</string>
+    <string name="telos_apps_tab_favorite_media">Obľúbené médiá</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuálne aplikácie</string>
+    <string name="telos_cloned_apps_empty">Nenašli sa žiadne klonované aplikácie.</string>
+    <string name="telos_cloned_apps_engine">Modul: %1$s</string>
+    <string name="telos_cloned_apps_create">Vytvoriť klon</string>
+    <string name="telos_settings_appearance_category">Vzhľad a veľkosť písma</string>
+    <string name="telos_settings_security_category">Zabezpečenie a zámok aplikácií</string>
 </resources>

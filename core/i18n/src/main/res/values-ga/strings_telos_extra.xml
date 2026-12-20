@@ -162,4 +162,11 @@
     <string name="media_settings_ui_appearance">Comhéadan agus cuma</string>
     <string name="media_settings_search_youtube">Cuardach agus YouTube</string>
     <string name="media_settings_playback_audio">Athsheinm agus fuaim</string>
+    <string name="telos_apps_tab_favorite_media">Na meáin is ansa liom</string>
+    <string name="telos_apps_tab_virtual_apps">Aipeanna fíorúla</string>
+    <string name="telos_cloned_apps_empty">Níor aimsíodh aon aipeanna clónáilte.</string>
+    <string name="telos_cloned_apps_engine">Inneall: %1$s</string>
+    <string name="telos_cloned_apps_create">Cruthaigh clón</string>
+    <string name="telos_settings_appearance_category">Cuma agus clómhéid</string>
+    <string name="telos_settings_security_category">Slándáil agus glas aipeanna</string>
 </resources>

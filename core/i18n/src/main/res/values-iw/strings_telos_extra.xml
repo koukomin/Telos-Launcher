@@ -100,4 +100,11 @@
         <item quantity="other">תמונות: %1$d</item>
     </plurals>
     <string name="weather_dashboard_wind_from">מ־%1$d°</string>
+    <string name="telos_apps_tab_favorite_media">מדיה מועדפת</string>
+    <string name="telos_apps_tab_virtual_apps">אפליקציות וירטואליות</string>
+    <string name="telos_cloned_apps_empty">לא נמצאו אפליקציות משוכפלות.</string>
+    <string name="telos_cloned_apps_engine">מנוע: %1$s</string>
+    <string name="telos_cloned_apps_create">יצירת עותק</string>
+    <string name="telos_settings_appearance_category">מראה וגודל גופן</string>
+    <string name="telos_settings_security_category">אבטחה ונעילת אפליקציות</string>
 </resources>

@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">Standaard audiospoor van video</string>
     <string name="stremio_audio_no_primary">Geen primaire audiotaal</string>
     <string name="stremio_audio_media_default_summary">Gebruikt het audiospoor dat in de video als standaard is gemarkeerd, indien beschikbaar.</string>
+    <string name="telos_apps_tab_favorite_media">Favoriete media</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuele apps</string>
+    <string name="telos_cloned_apps_empty">Geen gekloonde apps gevonden.</string>
+    <string name="telos_cloned_apps_engine">Engine: %1$s</string>
+    <string name="telos_cloned_apps_create">Kloon maken</string>
+    <string name="telos_settings_appearance_category">Uiterlijk en lettergrootte</string>
+    <string name="telos_settings_security_category">Beveiliging en appvergrendeling</string>
 </resources>

@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Videon oletusääniraita</string>
     <string name="stremio_audio_no_primary">Ei ensisijaista äänen kieltä</string>
     <string name="stremio_audio_media_default_summary">Käyttää videossa oletukseksi merkittyä ääniraitaa, jos se on saatavilla.</string>
+    <string name="telos_apps_tab_favorite_media">Suosikkimedia</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuaalisovellukset</string>
+    <string name="telos_cloned_apps_empty">Kloonattuja sovelluksia ei löytynyt.</string>
+    <string name="telos_cloned_apps_engine">Moottori: %1$s</string>
+    <string name="telos_cloned_apps_create">Luo klooni</string>
+    <string name="telos_settings_appearance_category">Ulkoasu ja fonttikoko</string>
+    <string name="telos_settings_security_category">Suojaus ja sovelluslukko</string>
 </resources>

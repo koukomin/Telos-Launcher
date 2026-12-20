@@ -108,4 +108,11 @@
         <item quantity="other">Ảnh: %1$d</item>
     </plurals>
     <string name="weather_dashboard_wind_from">Từ %1$d°</string>
+    <string name="telos_apps_tab_favorite_media">Nội dung đa phương tiện yêu thích</string>
+    <string name="telos_apps_tab_virtual_apps">Ứng dụng ảo</string>
+    <string name="telos_cloned_apps_empty">Không tìm thấy ứng dụng nhân bản.</string>
+    <string name="telos_cloned_apps_engine">Công cụ: %1$s</string>
+    <string name="telos_cloned_apps_create">Tạo bản sao</string>
+    <string name="telos_settings_appearance_category">Giao diện và cỡ chữ</string>
+    <string name="telos_settings_security_category">Bảo mật và khóa ứng dụng</string>
 </resources>

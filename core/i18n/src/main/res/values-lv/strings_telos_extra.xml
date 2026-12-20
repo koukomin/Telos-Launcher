@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Video noklusējuma audio celiņš</string>
     <string name="stremio_audio_no_primary">Nav galvenās audio valodas</string>
     <string name="stremio_audio_media_default_summary">Izmanto audio celiņu, kas videoklipā ir atzīmēts kā noklusējuma celiņš, ja tas ir pieejams.</string>
+    <string name="telos_apps_tab_favorite_media">Izlases multivide</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuālās lietotnes</string>
+    <string name="telos_cloned_apps_empty">Nav atrasta neviena klonēta lietotne.</string>
+    <string name="telos_cloned_apps_engine">Dzinējs: %1$s</string>
+    <string name="telos_cloned_apps_create">Izveidot klonu</string>
+    <string name="telos_settings_appearance_category">Izskats un fonta lielums</string>
+    <string name="telos_settings_security_category">Drošība un lietotņu bloķēšana</string>
 </resources>

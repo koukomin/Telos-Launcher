@@ -162,4 +162,11 @@
     <string name="media_settings_ui_appearance">Interfaċċa u dehra</string>
     <string name="media_settings_search_youtube">Tiftix u YouTube</string>
     <string name="media_settings_playback_audio">Daqq u awdjo</string>
+    <string name="telos_apps_tab_favorite_media">Midja favorita</string>
+    <string name="telos_apps_tab_virtual_apps">Apps virtwali</string>
+    <string name="telos_cloned_apps_empty">Ma nstabet l-ebda app ikklonata.</string>
+    <string name="telos_cloned_apps_engine">Magna: %1$s</string>
+    <string name="telos_cloned_apps_create">Oħloq klonu</string>
+    <string name="telos_settings_appearance_category">Dehra u daqs tat-tipa</string>
+    <string name="telos_settings_security_category">Sigurtà u qfil tal-apps</string>
 </resources>

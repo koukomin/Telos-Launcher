@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">Звукова доріжка відео за замовчуванням</string>
     <string name="stremio_audio_no_primary">Немає основної мови звуку</string>
     <string name="stremio_audio_media_default_summary">Використовує звукову доріжку, позначену за умовчанням у відео, якщо доступна.</string>
+    <string name="telos_apps_tab_favorite_media">Улюблені медіафайли</string>
+    <string name="telos_apps_tab_virtual_apps">Віртуальні застосунки</string>
+    <string name="telos_cloned_apps_empty">Клонованих застосунків не знайдено.</string>
+    <string name="telos_cloned_apps_engine">Рушій: %1$s</string>
+    <string name="telos_cloned_apps_create">Створити клон</string>
+    <string name="telos_settings_appearance_category">Вигляд і розмір шрифту</string>
+    <string name="telos_settings_security_category">Безпека й блокування застосунків</string>
 </resources>

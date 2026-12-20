@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">مسار الصوت الافتراضي للفيديو</string>
     <string name="stremio_audio_no_primary">لا توجد لغة صوتية أساسية</string>
     <string name="stremio_audio_media_default_summary">يستخدم المسار الصوتي المعيّن كافتراضي في الفيديو عند توفره.</string>
+    <string name="telos_apps_tab_favorite_media">الوسائط المفضلة</string>
+    <string name="telos_apps_tab_virtual_apps">التطبيقات الافتراضية</string>
+    <string name="telos_cloned_apps_empty">لم يتم العثور على تطبيقات مستنسخة.</string>
+    <string name="telos_cloned_apps_engine">المحرك: %1$s</string>
+    <string name="telos_cloned_apps_create">إنشاء نسخة</string>
+    <string name="telos_settings_appearance_category">المظهر وحجم الخط</string>
+    <string name="telos_settings_security_category">الأمان وقفل التطبيقات</string>
 </resources>

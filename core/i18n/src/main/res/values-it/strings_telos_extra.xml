@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">Traccia audio predefinita del video</string>
     <string name="stremio_audio_no_primary">Nessuna lingua audio principale</string>
     <string name="stremio_audio_media_default_summary">Utilizza la traccia audio contrassegnata come predefinita nel video, quando disponibile.</string>
+    <string name="telos_apps_tab_favorite_media">Contenuti multimediali preferiti</string>
+    <string name="telos_apps_tab_virtual_apps">App virtuali</string>
+    <string name="telos_cloned_apps_empty">Nessuna app clonata trovata.</string>
+    <string name="telos_cloned_apps_engine">Motore: %1$s</string>
+    <string name="telos_cloned_apps_create">Crea clone</string>
+    <string name="telos_settings_appearance_category">Aspetto e dimensioni del testo</string>
+    <string name="telos_settings_security_category">Sicurezza e blocco app</string>
 </resources>

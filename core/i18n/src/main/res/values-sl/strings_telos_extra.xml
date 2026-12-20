@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Privzeti zvočni posnetek videa</string>
     <string name="stremio_audio_no_primary">Ni primarnega zvočnega jezika</string>
     <string name="stremio_audio_media_default_summary">Uporabi zvočni posnetek, ki je v videu označen kot privzeti, ko je na voljo.</string>
+    <string name="telos_apps_tab_favorite_media">Priljubljena predstavnost</string>
+    <string name="telos_apps_tab_virtual_apps">Navidezne aplikacije</string>
+    <string name="telos_cloned_apps_empty">Ni kloniranih aplikacij.</string>
+    <string name="telos_cloned_apps_engine">Pogon: %1$s</string>
+    <string name="telos_cloned_apps_create">Ustvari klon</string>
+    <string name="telos_settings_appearance_category">Videz in velikost pisave</string>
+    <string name="telos_settings_security_category">Varnost in zaklepanje aplikacij</string>
 </resources>

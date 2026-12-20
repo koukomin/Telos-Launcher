@@ -157,4 +157,11 @@
     <string name="stremio_audio_media_default">Video standard lydspor</string>
     <string name="stremio_audio_no_primary">Ikke noe primært lydspråk</string>
     <string name="stremio_audio_media_default_summary">Bruker lydsporet som er merket som standard i videoen, når det er tilgjengelig.</string>
+    <string name="telos_apps_tab_favorite_media">Favorittmedier</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuelle apper</string>
+    <string name="telos_cloned_apps_empty">Fant ingen klonede apper.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Opprett klone</string>
+    <string name="telos_settings_appearance_category">Utseende og skriftstørrelse</string>
+    <string name="telos_settings_security_category">Sikkerhet og applås</string>
 </resources>

@@ -162,4 +162,11 @@
     <string name="media_settings_ui_appearance">ইন্টারফেস ও চেহারা</string>
     <string name="media_settings_search_youtube">অনুসন্ধান ও YouTube</string>
     <string name="media_settings_playback_audio">প্লেব্যাক ও অডিও</string>
+    <string name="telos_apps_tab_favorite_media">প্রিয় মিডিয়া</string>
+    <string name="telos_apps_tab_virtual_apps">ভার্চুয়াল অ্যাপ</string>
+    <string name="telos_cloned_apps_empty">কোনো ক্লোন করা অ্যাপ পাওয়া যায়নি।</string>
+    <string name="telos_cloned_apps_engine">ইঞ্জিন: %1$s</string>
+    <string name="telos_cloned_apps_create">ক্লোন তৈরি করুন</string>
+    <string name="telos_settings_appearance_category">চেহারা ও ফন্টের আকার</string>
+    <string name="telos_settings_security_category">নিরাপত্তা ও অ্যাপ লক</string>
 </resources>

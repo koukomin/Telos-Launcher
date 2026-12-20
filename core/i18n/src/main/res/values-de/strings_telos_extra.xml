@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">Standard-Audiospur für Video</string>
     <string name="stremio_audio_no_primary">Keine primäre Audiosprache</string>
     <string name="stremio_audio_media_default_summary">Verwendet die im Video als Standard markierte Audiospur, sofern verfügbar.</string>
+    <string name="telos_apps_tab_favorite_media">Favorisierte Medien</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuelle Apps</string>
+    <string name="telos_cloned_apps_empty">Keine geklonten Apps gefunden.</string>
+    <string name="telos_cloned_apps_engine">Engine: %1$s</string>
+    <string name="telos_cloned_apps_create">Klon erstellen</string>
+    <string name="telos_settings_appearance_category">Darstellung und Schriftgröße</string>
+    <string name="telos_settings_security_category">Sicherheit und App-Sperre</string>
 </resources>

@@ -95,4 +95,11 @@
         <item quantity="other">Argazkiak: %1$d</item>
     </plurals>
     <string name="weather_dashboard_wind_from">%1$d°-tik</string>
+    <string name="telos_apps_tab_favorite_media">Gogoko multimedia</string>
+    <string name="telos_apps_tab_virtual_apps">Aplikazio birtualak</string>
+    <string name="telos_cloned_apps_empty">Ez da klonatutako aplikaziorik aurkitu.</string>
+    <string name="telos_cloned_apps_engine">Motorra: %1$s</string>
+    <string name="telos_cloned_apps_create">Sortu klona</string>
+    <string name="telos_settings_appearance_category">Itxura eta letra-tamaina</string>
+    <string name="telos_settings_security_category">Segurtasuna eta aplikazioen blokeoa</string>
 </resources>

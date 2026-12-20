@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">影片預設音軌</string>
     <string name="stremio_audio_no_primary">無主要音訊語言</string>
     <string name="stremio_audio_media_default_summary">使用影片中標記為預設的音軌（如果可用）。</string>
+    <string name="telos_apps_tab_favorite_media">喜愛的媒體</string>
+    <string name="telos_apps_tab_virtual_apps">虛擬應用程式</string>
+    <string name="telos_cloned_apps_empty">找不到複製的應用程式。</string>
+    <string name="telos_cloned_apps_engine">引擎：%1$s</string>
+    <string name="telos_cloned_apps_create">建立分身</string>
+    <string name="telos_settings_appearance_category">外觀和字型大小</string>
+    <string name="telos_settings_security_category">安全性與應用程式鎖定</string>
 </resources>

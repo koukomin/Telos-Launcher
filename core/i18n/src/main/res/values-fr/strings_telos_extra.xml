@@ -165,4 +165,11 @@
     <string name="stremio_audio_media_default">Piste audio vidéo par défaut</string>
     <string name="stremio_audio_no_primary">Aucune langue audio principale</string>
     <string name="stremio_audio_media_default_summary">Utilise la piste audio marquée par défaut dans la vidéo, lorsqu\'elle est disponible.</string>
+    <string name="telos_apps_tab_favorite_media">Médias favoris</string>
+    <string name="telos_apps_tab_virtual_apps">Applications virtuelles</string>
+    <string name="telos_cloned_apps_empty">Aucune application clonée trouvée.</string>
+    <string name="telos_cloned_apps_engine">Moteur : %1$s</string>
+    <string name="telos_cloned_apps_create">Créer un clone</string>
+    <string name="telos_settings_appearance_category">Apparence et taille de la police</string>
+    <string name="telos_settings_security_category">Sécurité et verrouillage des applications</string>
 </resources>
