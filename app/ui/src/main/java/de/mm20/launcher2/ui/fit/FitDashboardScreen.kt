@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.fit
 
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -27,7 +26,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.telosTechCard
-import de.mm20.launcher2.ui.component.VirtualAppWindow
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
