@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Sťahovania</string>
     <string name="dl_search">Hľadať v sťahovaniach</string>
     <string name="dl_tab_all">Všetky</string>
     <string name="dl_tab_active">Aktívne</string>

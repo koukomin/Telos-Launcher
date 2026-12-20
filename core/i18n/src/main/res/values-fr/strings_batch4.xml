@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Téléchargements</string>
     <string name="dl_search">Rechercher dans les téléchargements</string>
     <string name="dl_tab_all">Tous</string>
     <string name="dl_tab_active">Actifs</string>

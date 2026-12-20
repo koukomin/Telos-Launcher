@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Изтегляния</string>
     <string name="dl_search">Търсене в изтеглянията</string>
     <string name="dl_tab_all">Всички</string>
     <string name="dl_tab_active">Активни</string>

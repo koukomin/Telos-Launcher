@@ -1,6 +1,14 @@
-# Telos Downloads
+<!-- coderabbit-ai-generated:v1 -->
 
-![Telos Downloads](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
+<!-- coderabbit-ai-generated-section:v1:e9ebe53b14226c03412fd04e5d5ff3acebb06a97289dce402510eea94793d422 -->
+
+# Telos Transfer
+
+Search for **Telos Transfer** in the launcher. Some menus still call it **Telos Downloads**. Both names refer to the same download queue.
+
+![Telos Transfer](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 A download manager for links: several connections per file, resume, a queue and a folder of your choice.

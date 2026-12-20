@@ -3728,7 +3728,6 @@
     <string name="desktop_wallpaper_tonal_enable">Accent from wallpaper</string>
     <string name="desktop_wallpaper_tonal_hint">Samples the vault or portable wallpaper on this device and derives a Material tonal seed locally. Pixels are never uploaded. If sampling fails, chrome falls back to neon cyan.</string>
     <string name="desktop_wallpaper_tonal_accent_wallpaper">theme.accent=wallpaper — local seed active</string>
-    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Search downloads</string>
     <string name="dl_tab_all">All</string>
     <string name="dl_tab_active">Active</string>

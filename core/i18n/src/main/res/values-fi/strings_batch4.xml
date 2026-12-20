@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Lataukset</string>
     <string name="dl_search">Hae latauksista</string>
     <string name="dl_tab_all">Kaikki</string>
     <string name="dl_tab_active">Aktiiviset</string>

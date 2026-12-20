@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Lejupielādes</string>
     <string name="dl_search">Meklēt lejupielādēs</string>
     <string name="dl_tab_all">Visas</string>
     <string name="dl_tab_active">Aktīvās</string>

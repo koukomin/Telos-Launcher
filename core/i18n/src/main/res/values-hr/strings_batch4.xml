@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Preuzimanja</string>
     <string name="dl_search">Pretraži preuzimanja</string>
     <string name="dl_tab_all">Sva</string>
     <string name="dl_tab_active">Aktivna</string>

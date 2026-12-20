@@ -1815,9 +1815,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:051f248a75e58a68dceef03ce19d7c4beb002d2f36ccaf1eb04fedd073dc6abe -->
+
 ### Telos Downloads
 
-Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
+The launcher now lists this app as **[Telos Transfer](docs/docs/user-guide/telos/downloads/index.md)**. Links from Video, Stremio and Telos web apps open the existing download queue for confirmation. Sending the same link again reopens the confirmation sheet.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">下載</string>
     <string name="dl_search">搜尋下載項目</string>
     <string name="dl_tab_all">全部</string>
     <string name="dl_tab_active">進行中</string>
