@@ -6,7 +6,8 @@ import de.mm20.launcher2.base.R as BaseR
 internal fun notificationHourCount(widthDp: Int, fontScale: Float): Int {
     val width = if (widthDp > 0) widthDp else 320
     val scale = fontScale.takeIf { it.isFinite() && it >= 1f } ?: 1f
-    return ((width - 112).coerceAtLeast(0) / (52f * scale)).toInt().coerceIn(2, 6)
+    // Reserve the shade's margins and template chrome before budgeting columns.
+    return ((width - 80).coerceAtLeast(0) / (50f * scale)).toInt().coerceIn(2, 6)
 }
 
 internal fun notificationWeatherIcon(icon: Int, night: Boolean): Int = when (icon) {
@@ -24,4 +25,10 @@ internal fun notificationDay(cached: List<Forecast>, current: Forecast, zone: ja
         it.updateTime == current.updateTime && it.location == current.location &&
             java.time.Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate() == today
     }
+}
+
+/** Prefer provider bounds when available; interpolate nothing for missing forecasts. */
+internal fun notificationTemperatureRange(cached: List<Forecast>, current: Forecast, zone: java.time.ZoneId): Pair<Double, Double> {
+    val readings = notificationDay(cached, current, zone).ifEmpty { listOf(current) }
+    return readings.minOf { it.minTemp ?: it.temperature } to readings.maxOf { it.maxTemp ?: it.temperature }
 }

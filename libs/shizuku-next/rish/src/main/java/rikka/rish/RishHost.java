@@ -82,7 +82,9 @@ public class RishHost {
      * Fork and execute, start transfer threads.
      */
     public void start() {
-        Log.d(TAG, "start");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "start");
+        }
 
 
         byte[] argBlock = createCBytesForStringArray(args);
@@ -110,7 +112,9 @@ public class RishHost {
     }
 
     public void setWindowSize(long size) {
-        Log.d(TAG, "setWindowSize");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "setWindowSize");
+        }
 
         setWindowSize(ptmx, size);
     }

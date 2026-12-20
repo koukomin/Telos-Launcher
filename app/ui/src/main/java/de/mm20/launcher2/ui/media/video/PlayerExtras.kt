@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackParameters
+import de.mm20.launcher2.ui.media.music.AudioFxDialog
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.util.UnstableApi
@@ -205,6 +207,8 @@ internal fun attachGestures(
 internal fun PlaybackMenu(
     player: Player,
     playerView: PlayerView?,
+    speed: Float,
+    onSpeed: (Float) -> Unit,
     sleepMinutes: Int,
     onSleep: (Int) -> Unit,
     subDelayMs: Long,
@@ -335,7 +339,18 @@ internal fun PlaybackMenu(
 
                 var showAudioFx by remember { mutableStateOf(false) }
                 if (showAudioFx) {
-                    de.mm20.launcher2.ui.media.music.AudioFxDialog(onDismiss = { showAudioFx = false })
+                    var pitch by remember(player) { mutableStateOf(player.playbackParameters.pitch) }
+                    AudioFxDialog(
+                        speed = speed,
+                        pitch = pitch,
+                        onSpeed = onSpeed,
+                        onPitch = {
+                            player.playbackParameters = PlaybackParameters(player.playbackParameters.speed, it)
+                            pitch = it
+                        },
+                        onDismiss = { showAudioFx = false },
+                        speedRange = 0.25f..4f,
+                    )
                 }
                 androidx.compose.material3.OutlinedButton(
                     onClick = { showAudioFx = true },
@@ -343,7 +358,7 @@ internal fun PlaybackMenu(
                 ) {
                     Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = null)
                     Spacer(Modifier.padding(horizontal = 4.dp))
-                    Text("Audio Effects & 200% Boost")
+                    Text(stringResource(I18nR.string.audio_fx_title))
                 }
 
                 val audio = groups.filter { it.type == C.TRACK_TYPE_AUDIO }

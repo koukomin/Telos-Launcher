@@ -17,12 +17,11 @@ import de.mm20.launcher2.sdk.base.BasePluginProvider
 import de.mm20.launcher2.sdk.config.toBundle
 import de.mm20.launcher2.sdk.ktx.formatToString
 import de.mm20.launcher2.sdk.utils.launchWithCancellationSignal
+import de.mm20.launcher2.weather.formatWeatherCoordinates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.Locale
-import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
 
 abstract class WeatherProvider(
     private val config: WeatherPluginConfig,
@@ -214,36 +213,17 @@ abstract class WeatherProvider(
      * If the Geocoder is not available, the lat/lon coordinates are formatted as a string.
      */
     open suspend fun getLocationName(lat: Double, lon: Double): String {
-        val context = context ?: return formatLatLon(lat, lon)
-        if (!Geocoder.isPresent()) return formatLatLon(lat, lon)
+        val context = context ?: return formatWeatherCoordinates(lat, lon)
+        if (!Geocoder.isPresent()) return formatWeatherCoordinates(lat, lon)
         return withContext(Dispatchers.IO) {
             try {
                 Geocoder(context).getFromLocation(lat, lon, 1)
                     ?.firstOrNull()
-                    ?.formatToString() ?: formatLatLon(lat, lon)
+                    ?.formatToString() ?: formatWeatherCoordinates(lat, lon)
             } catch (e: IOException) {
-                formatLatLon(lat, lon)
+                formatWeatherCoordinates(lat, lon)
             }
         }
-    }
-
-    private fun formatLatLon(lat: Double, lon: Double): String {
-        val absLat = lat.absoluteValue
-        val absLon = lon.absoluteValue
-
-        val dLat = absLat.toInt()
-        val dLon = absLon.toInt()
-
-        val mLat = ((absLat - dLat) * 60).roundToInt()
-
-        val mLon = ((absLon - dLon) * 60).roundToInt()
-
-
-        val dmsLat = "$dLat°$mLat'${if (lat >= 0) "N" else "S"}"
-
-        val dmsLon = "$dLon°$mLon'${if (lat >= 0) "E" else "W"}"
-
-        return "$dmsLat $dmsLon"
     }
 
     /**
