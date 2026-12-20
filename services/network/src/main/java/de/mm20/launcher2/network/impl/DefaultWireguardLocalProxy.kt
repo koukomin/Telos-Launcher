@@ -40,6 +40,7 @@ internal class DefaultWireguardLocalProxy(
     /** What is running now; only touched from the single collector below. */
     private var runningTunnel: Tunnel? = null
     private var runningConfig: Int? = null
+    private var sessionId = 0L
 
     init {
         scope.launch {
@@ -61,11 +62,6 @@ internal class DefaultWireguardLocalProxy(
     }
 
     override suspend fun onTunnelConnected(tunnel: Tunnel) {
-        // a new tunnel has new servers; the old server (if any) died with the old tunnel
-        if (runningTunnel !== tunnel) {
-            runningTunnel = null
-            runningConfig = null
-        }
         this.tunnel.value = tunnel
     }
 
@@ -76,8 +72,8 @@ internal class DefaultWireguardLocalProxy(
     private fun reconcile(s: Snapshot) {
         val sel = s.selected
         if (sel == null) {
-            stop()
             _state.value = LocalProxyState.Off
+            stop()
             return
         }
         val t = s.tunnel
@@ -89,15 +85,19 @@ internal class DefaultWireguardLocalProxy(
             else -> null
         }
         if (block != null || t == null || s.config == null) {
-            if (t != null) stop(t) else forget()
             _state.value = LocalProxyState.Blocked(block ?: LocalProxyBlock.VpnOff)
+            stop()
             return
         }
         val current = _state.value
         if (runningTunnel === t && runningConfig == sel && current is LocalProxyState.Ready && current.configId == sel) return
-        stop(t)
+        _state.value = LocalProxyState.Blocked(LocalProxyBlock.TunnelDown)
+        stop()
         _state.value = try {
-            LocalProxyState.Ready(sel, start(t, s.config.proxyId).also { runningTunnel = t; runningConfig = sel })
+            val endpoint = start(t, s.config.proxyId)
+            runningTunnel = t
+            runningConfig = sel
+            LocalProxyState.Ready(sel, endpoint, ++sessionId)
         } catch (e: Throwable) {
             Log.w(TAG, "Could not start the local proxy", e)
             stop(t)

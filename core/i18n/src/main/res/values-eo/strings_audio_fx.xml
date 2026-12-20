@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Sonefektoj</string>
+    <string name="audio_fx_volume">Pliigo de laŭteco</string>
+    <string name="audio_fx_bass">Plifortigo de basoj</string>
+    <string name="audio_fx_pitch">Tonalto</string>
+    <string name="audio_fx_spatial">Spaca sono</string>
+</resources>

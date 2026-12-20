@@ -34,7 +34,6 @@
     <string name="backup_group_virtual_apps">Telos Virtual Apps</string>
     <string name="backup_group_virtual_apps_summary">Configurations for Telos Sync, Viewer, Calculator, etc.</string>
     <string name="action_quit">Quit</string>
-    <string name="menu_delete">\@string/hc_delete</string>
     <string name="menu_remove">Remove</string>
     <string name="menu_contacts_open_externally">Open in contacts app</string>
     <string name="menu_calendar_open_externally">Open in calendar app</string>
@@ -225,7 +224,7 @@
     <string name="desktop_mode_freeform_shizuku_unavailable">Shizuku is not running or not installed. Install and start Shizuku, then try again.</string>
     <string name="desktop_mode_freeform_shizuku_denied">Shizuku permission was denied.</string>
     <string name="freeze_widget_freeze_now">Freeze now</string>
-    <string name="freeze_ready_notification_channel">Ready to freeze</string>
+    <string name="freeze_ready_notification_channel">אפליקציות מוכנות להקפאה</string>
     <string name="freeze_ready_notification_text">Tap to freeze now, without waiting for screen off</string>
     <string name="freeze_widget_candidates_summary">%1$d apps selected</string>
     <string name="freeze_widget_no_candidates">No apps selected. Choose apps to freeze in settings.</string>
@@ -249,17 +248,14 @@
     <string name="widget_removed">Widget removed</string>
     <string name="notes_widget_placeholder">Write a note</string>
     <string name="notes_widget_action_new">New note</string>
-    <string name="notes_widget_action_save">\@string/hc_save</string>
     <string name="notes_widget_export_filename">Note_%1$s</string>
     <string name="notes_widget_action_dismiss">Dismiss</string>
     <string name="notes_widget_dismissed">Note dismissed</string>
     <string name="shortcut_summary">By %1$s</string>
     <string name="close">Close</string>
     <string name="no_selection">No selection</string>
-    <string name="save">\@string/hc_save</string>
     <string name="save_as_file">Save as file</string>
     <string name="duplicate">Duplicate</string>
-    <string name="edit">\@string/hc_edit</string>
     <string name="skip">Skip</string>
     <string name="action_next">Next</string>
     <string name="turn_off">Turn off</string>
@@ -699,7 +695,6 @@
     <string name="preference_floating_launcher_tools">Quick tools</string>
     <string name="preference_floating_launcher_tools_summary">Show screenshot, calculator and quick settings buttons in the panel. The screenshot button needs the accessibility service</string>
     <string name="floating_launcher_title">Smart functions</string>
-    <string name="floating_launcher_edit">\@string/hc_edit</string>
     <string name="floating_launcher_recent_files">Recent files</string>
     <string name="floating_launcher_recent_files_empty">No recent files. Telos needs access to files for this, you can allow it when you open Telos Files.</string>
     <string name="floating_launcher_recent_files_no_app">No app can open this file</string>
@@ -743,10 +738,8 @@
     <string name="floating_launcher_folder_name">Folder name</string>
     <string name="floating_launcher_folder_select_apps">Choose at least 2 apps to group</string>
     <string name="floating_launcher_create">Create</string>
-    <string name="floating_launcher_cancel">\@string/hc_cancel</string>
     <string name="floating_launcher_rename_folder">Rename folder</string>
     <string name="floating_launcher_delete_folder">Delete folder</string>
-    <string name="floating_launcher_save">\@string/hc_save</string>
     <string name="floating_launcher_open_folder">Open folder</string>
     <string name="floating_launcher_all_apps">All apps</string>
     <string name="floating_launcher_file_dock">File Dock</string>
@@ -1248,12 +1241,12 @@
     <string name="preference_app_lock_accessibility">Accessibility service</string>
     <string name="preference_app_lock_accessibility_summary_granted">Enabled - locked apps are caught instantly instead of a moment later.</string>
     <string name="preference_app_lock_accessibility_summary_not_granted">Optional: enabling this catches locked apps the instant they open, instead of a moment later. App Lock still works without it.</string>
-    <string name="preference_category_app_lock_apps">Locked apps</string>
+    <string name="preference_category_app_lock_apps">אפליקציות נעולות</string>
     <string name="missing_permission_app_lock">Blocking a locked app\'s content requires the display-over-other-apps permission.</string>
     <string name="app_lock_notification_channel">App Lock</string>
     <string name="app_lock_notification_title">App Lock is active</string>
     <string name="app_lock_notification_text">Watching for locked apps</string>
-    <string name="preference_category_app_lock_web_apps">Web apps</string>
+    <string name="preference_category_app_lock_web_apps">אפליקציות אינטרנט</string>
     <string name="preference_app_lock_default_grace_period">Auto-lock timing</string>
     <string name="preference_app_lock_grace_period_override">Auto-lock timing for this app</string>
     <string name="app_lock_grace_period_use_default">Use default</string>
@@ -1810,7 +1803,6 @@
     <string name="comms_unblock_number">Unblock number</string>
     <string name="comms_no_previous_calls">No previous calls</string>
     <string name="comms_clear_history">Clear call history?</string>
-    <string name="comms_clear_history_confirm">\@string/hc_delete</string>
     <string name="comms_messengers">Messaging apps</string>
     <string name="comms_reply">Reply</string>
     <string name="comms_menu">Menu</string>
@@ -1870,7 +1862,6 @@
     <string name="comms_answer">Answer</string>
     <string name="comms_reject">Reject</string>
     <string name="comms_hangup">Hang up</string>
-    <string name="comms_add_call">\@string/hc_add</string>
     <string name="comms_merge">Merge</string>
     <string name="comms_swap">Swap</string>
     <string name="preference_grid_glass_summary">Blurred transparent background for the drawer and app grid, on light and dark wallpapers</string>
@@ -2345,7 +2336,6 @@
     <string name="au21_arch_failed">Could not open the archive</string>
     <string name="au21_arch_pw_title">Password required</string>
     <string name="au21_arch_pw_info">%1$s is password-protected. Enter its password to open or unpack it. The password is only kept in memory while you are inside the archive and is never saved.</string>
-    <string name="au21_arch_ok">\@android:string/ok</string>
     <string name="au21_arch_checking">Checking…</string>
     <string name="au21_arch_show">Show</string>
     <string name="au21_arch_hide">Hide</string>
@@ -2381,7 +2371,6 @@
     <string name="au22_stremio_continue">Continue watching</string>
     <string name="au22_stremio_no_results">Nothing found</string>
     <string name="au22_stremio_library_empty">Your library is empty. Open a title and save it here.</string>
-    <string name="au22_stremio_save">\@string/hc_save</string>
     <string name="au22_stremio_saved">Saved</string>
     <string name="au22_stremio_season">Season %d</string>
     <string name="au22_stremio_streams">Choose a stream</string>
@@ -2485,7 +2474,6 @@
     <string name="au2_netsec_confirm_clear">Clear</string>
     <string name="au2_netsec_reset_message">The firewall rules of the %1$d apps currently shown will be reset to the defaults.</string>
     <string name="au2_netsec_confirm_reset">Reset</string>
-    <string name="au2_netsec_cancel">\@string/hc_cancel</string>
     <string name="au2_radio2_record">Record</string>
     <string name="au2_radio2_stop_recording">Stop recording</string>
     <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
@@ -2696,7 +2684,6 @@
     <string name="au3_sysb_normalizer_title">String normalization test</string>
     <string name="au3_sysb_normalizer_summary">Test string transliteration and normalization</string>
     <string name="au4_confirms_confirm">Confirm</string>
-    <string name="au4_confirms_cancel">\@string/hc_cancel</string>
     <string name="au4_confirms_nc_title">Sign out of Nextcloud?</string>
     <string name="au4_confirms_nc_message">Your Nextcloud account will be removed from this launcher. You can sign in again at any time.</string>
     <string name="au4_confirms_oc_title">Sign out of ownCloud?</string>
@@ -2712,7 +2699,6 @@
     <string name="au4_confirms_bulk_block_mobile">Block mobile data access for %1$d apps?</string>
     <string name="au4_noteslink_link_existing">Link existing file</string>
     <string name="au4_noteslink_create_new">Create new file</string>
-    <string name="au4_noteslink_cancel">\@string/hc_cancel</string>
     <string name="au4_settingsnew1_redial_attempts">Redial attempts</string>
     <string name="au4_settingsnew1_redial_delay">Delay between attempts</string>
     <string name="au4_settingsnew1_seconds">%1$d s</string>
@@ -3157,8 +3143,6 @@
     <string name="blocklists_remove">Remove list</string>
     <string name="blocklists_custom_name">Name</string>
     <string name="blocklists_custom_url">Address (https)</string>
-    <string name="blocklists_add">\@string/hc_add</string>
-    <string name="blocklists_cancel">\@string/hc_cancel</string>
     <string name="blocklists_invalid_url">Only https addresses are accepted</string>
     <string name="blocklists_import_failed">The file contains no usable entries or could not be read</string>
     <string name="blocklists_schedule">Automatic update</string>
@@ -3240,9 +3224,6 @@
     <string name="cal_no_events">No events</string>
     <string name="cal_no_title">(no title)</string>
     <string name="cal_all_day">All day</string>
-    <string name="cal_cancel">\@string/hc_cancel</string>
-    <string name="cal_delete">\@string/hc_delete</string>
-    <string name="cal_save">\@string/hc_save</string>
     <string name="cal_title">Title</string>
     <string name="cal_location">Location</string>
     <string name="cal_description">Description</string>
@@ -3259,7 +3240,6 @@
     <string name="cal_series_note">Changes and deleting apply to the whole series.</string>
     <string name="cal_on_phone">On this phone</string>
     <string name="cal_new_local">New local calendar</string>
-    <string name="cal_ok">\@android:string/ok</string>
     <string name="cal_sync_note">Google, CalDAV (DAVx5) and Exchange calendars are synced by the system through their account. Local calendars stay on the phone and are in the Telos backup.</string>
     <string name="cal_view_agenda">Next 30 days</string>
     <string name="cal_view_month">Month view</string>
@@ -3760,7 +3740,6 @@
     <string name="dl_empty_text">Tap Add and paste a link, or share a link to Telos Downloads.</string>
     <string name="dl_empty_filter_title">Nothing here</string>
     <string name="dl_empty_filter_text">No downloads match this filter.</string>
-    <string name="dl_add">\@string/hc_add</string>
     <string name="dl_add_title">Add download</string>
     <string name="dl_links_hint">Links, one per line</string>
     <string name="dl_invalid_links">No valid link. Only http and https links can be downloaded.</string>
@@ -3812,8 +3791,6 @@
     <string name="dl_delete_text_partial">Remove %1$s? The part that was downloaded is deleted.</string>
     <string name="dl_delete_with_file">Remove and delete file</string>
     <string name="dl_delete_keep_file">Remove, keep file</string>
-    <string name="dl_cancel">\@string/hc_cancel</string>
-    <string name="dl_save">\@string/hc_save</string>
     <string name="dl_no_app">No app can open this file</string>
     <string name="dl_pause_all">Pause all</string>
     <string name="dl_resume_all">Resume all</string>
@@ -3947,7 +3924,6 @@
     <string name="dl_p3_detect_clipboard">Detect links in the clipboard</string>
     <string name="dl_p3_detect_clipboard_sum">When you open Downloads, offer a link, a video site address or a magnet link that you copied. Android may tell you that the app read the clipboard.</string>
     <string name="dl_p3_clip_found">In the clipboard: %1$s</string>
-    <string name="dl_p3_clip_add">\@string/hc_add</string>
     <string name="dl_p3_schedule_title">Schedule</string>
     <string name="dl_p3_schedule_enable">Only download at certain times</string>
     <string name="dl_p3_schedule_sum">Outside the time window downloads wait in the queue.</string>
@@ -4235,7 +4211,6 @@
     <string name="telos_files_toolbar_up">Move %1$s up</string>
     <string name="telos_files_toolbar_down">Move %1$s down</string>
     <string name="telos_files_toolbar_reset">Restore defaults</string>
-    <string name="telos_files_toolbar_save">\@string/hc_save</string>
     <string name="telos_files_transfers_title">File transfers</string>
     <string name="telos_files_transfers_note">Local transfers are queued one at a time and continue when you close a tab. After restarting Telos, resume them here. Remote, root and archive operations use the existing transfer controls.</string>
     <string name="telos_files_transfers_empty">No file transfers yet</string>
@@ -5019,7 +4994,6 @@
     <string name="net_dns_nextdns_id">Configuration ID</string>
     <string name="net_dns_nextdns_device">Device name (optional)</string>
     <string name="net_dns_nextdns_bad_id">A configuration ID consists of 4 to 12 letters and digits.</string>
-    <string name="net_dns_nextdns_add">\@string/hc_add</string>
     <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Provider</string>
     <string name="net_dns_detail_protocol">Protocol</string>
@@ -5031,10 +5005,7 @@
     <string name="net_dns_action_use">Use this server</string>
     <string name="net_dns_action_test">Test</string>
     <string name="net_dns_action_copy">Copy as custom server</string>
-    <string name="net_dns_action_edit">\@string/hc_edit</string>
     <string name="net_dns_action_remove">Remove</string>
-    <string name="net_dns_save">\@string/hc_save</string>
-    <string name="net_dns_cancel">\@string/hc_cancel</string>
     <string name="net_dns_test_running">Testing…</string>
     <string name="net_dns_test_ok">Answered in %1$d ms</string>
     <string name="net_dns_test_fail">Test failed: %1$s</string>
@@ -5434,9 +5405,6 @@
     <string name="nwg_remove_peer">Remove peer</string>
     <string name="nwg_mobile_only">Only on mobile data</string>
     <string name="nwg_lockdown">Block the apps while the tunnel is down</string>
-    <string name="nwg_save">\@string/hc_save</string>
-    <string name="nwg_cancel">\@string/hc_cancel</string>
-    <string name="nwg_delete">\@string/hc_delete</string>
     <string name="nwg_share">Share config</string>
     <string name="nwg_share_warning">The exported config contains the private key.</string>
     <string name="nwg_import">Import</string>
@@ -5504,8 +5472,6 @@
     <string name="notes_title_hint">Title</string>
     <string name="notes_body_hint">Note</string>
     <string name="notes_labels_hint">work, home</string>
-    <string name="notes_ok">\@android:string/ok</string>
-    <string name="notes_cancel">\@string/hc_cancel</string>
     <string name="notes_imported">%d notes imported</string>
     <string name="notes_synced">Synced: %1$d sent, %2$d received</string>
     <string name="notes_sync_failed">Sync failed: %s</string>
@@ -5574,7 +5540,6 @@
     <string name="od_cell_value">Value</string>
     <string name="od_cell_hint">Text, number, or formula starting with =</string>
     <string name="od_formula_replaced">This cell contains a formula (%1$s). A new value replaces it.</string>
-    <string name="od_ok">\@android:string/ok</string>
     <string name="od_sheet_n">Sheet %1$d</string>
     <string name="od_slide_of">Slide %1$d of %2$d</string>
     <string name="od_delete_slide">Delete slide</string>
@@ -5588,11 +5553,9 @@
     <string name="pdft_no_files">No files added yet.</string>
     <string name="pdft_add_pdf">Add PDF</string>
     <string name="pdft_add_images">Add images</string>
-    <string name="pdft_add">\@string/hc_add</string>
     <string name="pdft_group_organize">Organize</string>
     <string name="pdft_group_optimize">Optimize</string>
     <string name="pdft_group_security">Security</string>
-    <string name="pdft_group_edit">\@string/hc_edit</string>
     <string name="pdft_group_convert">Convert</string>
     <string name="pdft_group_view">View and compare</string>
     <string name="pdft_tool_merge">Merge</string>
@@ -5640,8 +5603,6 @@
     <string name="pdft_back">Back</string>
     <string name="pdft_back_to_tools">Back to the tools</string>
     <string name="pdft_close">Close</string>
-    <string name="pdft_cancel">\@string/hc_cancel</string>
-    <string name="pdft_ok">\@android:string/ok</string>
     <string name="pdft_apply">Apply</string>
     <string name="pdft_change">Change</string>
     <string name="pdft_remove">Remove</string>
@@ -5692,7 +5653,6 @@
     <string name="pdft_done">Done</string>
     <string name="pdft_compress_result">From %1$s to %2$s (%3$d%% smaller)</string>
     <string name="pdft_compress_no_gain">The result (%2$s) is not smaller than the original (%1$s). The file mostly contains text and vector graphics.</string>
-    <string name="pdft_save">\@string/hc_save</string>
     <string name="pdft_save_to">Save to %1$s</string>
     <string name="pdft_save_choose_folder">Choose a folder...</string>
     <string name="pdft_save_as">Save as...</string>
@@ -5918,7 +5878,6 @@
     <string name="screenshot_cannot_open">The picture could not be opened</string>
     <string name="screenshot_notification_channel">Screenshots</string>
     <string name="screenshot_notification_text">Tap to edit</string>
-    <string name="screenshot_edit">\@string/hc_edit</string>
     <string name="screenshot_screenshots">Screenshots</string>
     <string name="screenshot_none">No screenshots yet</string>
     <string name="screenshot_undo">Undo</string>
@@ -6024,7 +5983,6 @@
     <string name="floating_launcher_section_widgets">Widgets</string>
     <string name="floating_launcher_section_apps">Apps</string>
     <string name="floating_launcher_done">Done</string>
-    <string name="floating_launcher_add">\@string/hc_add</string>
     <string name="preference_category_floating_bar">Floating bar</string>
     <string name="preference_category_sidebar_style">Sidebar style</string>
     <string name="preference_floating_launcher_side">Side of the screen</string>
@@ -6549,10 +6507,7 @@
     <string name="voice_start_failed">The recording could not be started</string>
     <string name="voice_rename">Rename</string>
     <string name="voice_rename_failed">The name is empty or already used</string>
-    <string name="voice_save">\@string/hc_save</string>
-    <string name="voice_cancel">\@string/hc_cancel</string>
     <string name="voice_delete_title">Delete this recording?</string>
-    <string name="voice_delete">\@string/hc_delete</string>
     <string name="voice_share">Share</string>
     <string name="voice_share_failed">The recording could not be shared</string>
     <string name="voice_play">Play</string>
@@ -6649,7 +6604,6 @@
     <string name="web_app_preset_category_messaging">Messaging</string>
     <string name="web_app_preset_category_video">Video &amp; Music</string>
     <string name="web_app_preset_category_work">Productivity &amp; Work</string>
-    <string name="web_app_preset_add">\@string/hc_add</string>
     <string name="web_app_preset_dialog_title">Add %1$s</string>
     <string name="web_app_preset_dialog_summary">Choose the web apps to add. They are saved like any web app you create yourself.</string>
     <string name="web_app_preset_exists">Already in your web apps, will be reused</string>
@@ -7035,4 +6989,19 @@
     <string name="tsync_capability_server">מהלכים והעתקים בצד השרת תלויים בשירות האחסון ובהרשאות שלך.</string>
     <string name="tsync_capability_history">היסטוריית גרסאות היא אופציונלית ויש להפעיל אותה עבור עבודה זו. שחזור קבצים דורש גישת כתיבה ועותקים שמורים.</string>
     <string name="tsync_capability_comparison">אם שני השירותים אינם מספקים את אותו סכום בדיקה, השוואת קבצים עשויה להשתמש בגודל או בזמן שינוי.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">אפליקציות מוכנות להקפאה: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">אפליקציות נעולות: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">אפליקציות אינטרנט נעולות: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">תמונות: %1$d</item>
+    </plurals>
+    <string name="weather_dashboard_daily">תחזית יומית</string>
+    <string name="weather_dashboard_dew">נקודת הטל</string>
+    <string name="weather_dashboard_probability">סיכוי למשקעים</string>
 </resources>

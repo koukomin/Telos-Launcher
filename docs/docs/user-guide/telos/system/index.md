@@ -2,15 +2,12 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:3236540bb2f20de86e982df1da680adc6104f778ac26ffe93a7b18ce05871c65 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:26b2cedabfc417d611dc6366c69b59b787df5fc143c9c7ac8b6b4d51442f4afc -->
+<!-- coderabbit-ai-generated-section:v1:ad13fa4340fa2d8318394a4c1e10080cc735c009ca8d072dcb65ff8b7b8e8080 -->
 
 Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. Its **Your Android** home has a device card, RAM/storage and feature cards that open Tweaks, Security, Shizuku, Battery, Applications, Network, Flashlight, Keyboard and Dynamic Island. Open the three-dot menu for search or text size; use Back to return from a feature page. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
 
-<!-- /coderabbit-ai-generated:v1 -->
+The device card shows the installed Telos version. Tap it to open the Store and read the latest available release notes. The latest release can differ from the installed version; an internet connection is needed to retrieve its notes.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
 

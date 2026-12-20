@@ -1,1 +1,12 @@
-- chore(deps): bump the gradle group with 2 updates (#188)
+• Voice, Sync, filters: accessible. System: release notes.
+• YouTube Music retries expired links on resume.
+• Music restores songs in long queues.
+• Headset double tap resumes Telos Media.
+• Media: clearer mini player with large text.
+• Stremio: hide Play if unsupported.
+• Web apps: lighter checks stop on deletion.
+• Weather: expanded notification.
+• System: display text size.
+• Tor: reconnect. Reader: limit redirects.
+• Shizuku: Binder and logging fixes.
+• Gradle updates (#188).

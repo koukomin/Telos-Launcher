@@ -31,6 +31,8 @@ import de.westnordost.osm_opening_hours.model.StartingAtYear
 import de.westnordost.osm_opening_hours.model.TimeSpan
 import de.westnordost.osm_opening_hours.model.TimesSelector
 import de.westnordost.osm_opening_hours.model.TwentyFourSeven
+import de.westnordost.osm_opening_hours.model.Week
+import de.westnordost.osm_opening_hours.model.WeekRange
 import de.westnordost.osm_opening_hours.model.Weekday
 import de.westnordost.osm_opening_hours.model.WeekdayRange
 import de.westnordost.osm_opening_hours.model.WeekdaysSelector
@@ -45,6 +47,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.time.temporal.IsoFields
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.min
@@ -376,7 +379,9 @@ internal fun parseOpeningSchedule(
         Weekday.Sunday to mutableListOf()
     )
 
+    val week = localTime.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
     for (rule in rangeRules) {
+        if (!rule.appliesToWeek(week)) continue
         if (rule.weekdays != null) {
             for (selector in rule.weekdays!!) {
                 when (selector) {
@@ -404,7 +409,7 @@ internal fun parseOpeningSchedule(
         }
     }
 
-    // Filter out rules that are not valid for the current year, month, and week.
+    // Filter out rules that are not valid for the current year, month, and weekday occurrence.
     val applicableRules = rulesMap.flatMap { (day, rules) ->
         rules.filterYears(localTime)
             .filterMonths(localTime)
@@ -431,6 +436,19 @@ internal fun parseOpeningSchedule(
     }
 
     return OpeningSchedule.Hours(hours)
+}
+
+private fun Range.appliesToWeek(week: Int): Boolean {
+    val selectors = weeks
+    return selectors.isNullOrEmpty() || selectors.any {
+        when (it) {
+            is Week -> week == it.week
+            is WeekRange -> {
+                val interval = it.step ?: 1
+                interval > 0 && week in it.start..it.end step interval
+            }
+        }
+    }
 }
 
 /**
