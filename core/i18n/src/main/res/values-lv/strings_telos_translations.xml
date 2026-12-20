@@ -2649,4 +2649,12 @@
     <string name="telos_cloned_apps_create">Izveidot klonu</string>
     <string name="telos_settings_appearance_category">Izskats un fonta lielums</string>
     <string name="telos_settings_security_category">Drošība un lietotņu bloķēšana</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ēdamkarote (ASV)</item>
+        <item quantity="other">ēdamkarotes (ASV)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tējkarote (ASV)</item>
+        <item quantity="other">tējkarotes (ASV)</item>
+    </plurals>
 </resources>

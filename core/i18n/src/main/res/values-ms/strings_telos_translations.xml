@@ -825,4 +825,15 @@
     <string name="telos_cloned_apps_create">Cipta klon</string>
     <string name="telos_settings_appearance_category">Rupa dan saiz fon</string>
     <string name="telos_settings_security_category">Keselamatan dan kunci aplikasi</string>
+    <string name="video_tap_to_unlock">Ketik untuk membuka kunci</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d saluran)</string>
+    <string name="profile_locked_hint">Dikunci - Ketik untuk membuka kunci</string>
+    <string name="profile_unlocked_hint">Tidak dikunci - Ketik untuk menyemak imbas</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">sudu besar (AS)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">sudu kecil (AS)</item>
+    </plurals>
 </resources>

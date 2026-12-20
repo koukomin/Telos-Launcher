@@ -2027,4 +2027,12 @@
     <string name="telos_cloned_apps_create">Creează o clonă</string>
     <string name="telos_settings_appearance_category">Aspect și dimensiunea fontului</string>
     <string name="telos_settings_security_category">Securitate și blocarea aplicațiilor</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">lingură (SUA)</item>
+        <item quantity="other">linguri (SUA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">linguriță (SUA)</item>
+        <item quantity="other">lingurițe (SUA)</item>
+    </plurals>
 </resources>

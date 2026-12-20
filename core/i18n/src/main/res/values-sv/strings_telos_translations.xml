@@ -2252,4 +2252,12 @@
     <string name="telos_cloned_apps_create">Skapa klon</string>
     <string name="telos_settings_appearance_category">Utseende och teckenstorlek</string>
     <string name="telos_settings_security_category">Säkerhet och applås</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">matsked (USA)</item>
+        <item quantity="other">matskedar (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tesked (USA)</item>
+        <item quantity="other">teskedar (USA)</item>
+    </plurals>
 </resources>

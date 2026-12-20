@@ -2268,4 +2268,16 @@
     <string name="telos_cloned_apps_create">Створити клон</string>
     <string name="telos_settings_appearance_category">Вигляд і розмір шрифту</string>
     <string name="telos_settings_security_category">Безпека й блокування застосунків</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">столова ложка (США)</item>
+        <item quantity="few">столові ложки (США)</item>
+        <item quantity="many">столових ложок (США)</item>
+        <item quantity="other">столової ложки (США)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">чайна ложка (США)</item>
+        <item quantity="few">чайні ложки (США)</item>
+        <item quantity="many">чайних ложок (США)</item>
+        <item quantity="other">чайної ложки (США)</item>
+    </plurals>
 </resources>

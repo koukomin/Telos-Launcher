@@ -948,4 +948,12 @@
     <string name="telos_cloned_apps_create">Crea un clon</string>
     <string name="telos_settings_appearance_category">Aparença i mida de la lletra</string>
     <string name="telos_settings_security_category">Seguretat i bloqueig d’aplicacions</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">cullerada (EUA)</item>
+        <item quantity="other">cullerades (EUA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">culleradeta (EUA)</item>
+        <item quantity="other">culleradetes (EUA)</item>
+    </plurals>
 </resources>

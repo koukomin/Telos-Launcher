@@ -2649,4 +2649,16 @@
     <string name="telos_cloned_apps_create">Ustvari klon</string>
     <string name="telos_settings_appearance_category">Videz in velikost pisave</string>
     <string name="telos_settings_security_category">Varnost in zaklepanje aplikacij</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">jedilna žlica (ZDA)</item>
+        <item quantity="two">jedilni žlici (ZDA)</item>
+        <item quantity="few">jedilne žlice (ZDA)</item>
+        <item quantity="other">jedilnih žlic (ZDA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajna žlička (ZDA)</item>
+        <item quantity="two">čajni žlički (ZDA)</item>
+        <item quantity="few">čajne žličke (ZDA)</item>
+        <item quantity="other">čajnih žličk (ZDA)</item>
+    </plurals>
 </resources>

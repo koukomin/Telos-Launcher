@@ -948,4 +948,10 @@
     <string name="telos_cloned_apps_create">Sortu klona</string>
     <string name="telos_settings_appearance_category">Itxura eta letra-tamaina</string>
     <string name="telos_settings_security_category">Segurtasuna eta aplikazioen blokeoa</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">koilarakada (AEB)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">koilaratxokada (AEB)</item>
+    </plurals>
 </resources>

@@ -2016,4 +2016,14 @@
     <string name="telos_cloned_apps_create">Sukurti kloną</string>
     <string name="telos_settings_appearance_category">Išvaizda ir šrifto dydis</string>
     <string name="telos_settings_security_category">Sauga ir programų užraktas</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">valgomasis šaukštas (JAV)</item>
+        <item quantity="few">valgomieji šaukštai (JAV)</item>
+        <item quantity="other">valgomųjų šaukštų (JAV)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">arbatinis šaukštelis (JAV)</item>
+        <item quantity="few">arbatiniai šaukšteliai (JAV)</item>
+        <item quantity="other">arbatinių šaukštelių (JAV)</item>
+    </plurals>
 </resources>

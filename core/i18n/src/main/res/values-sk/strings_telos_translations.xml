@@ -2649,4 +2649,14 @@
     <string name="telos_cloned_apps_create">Vytvoriť klon</string>
     <string name="telos_settings_appearance_category">Vzhľad a veľkosť písma</string>
     <string name="telos_settings_security_category">Zabezpečenie a zámok aplikácií</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">polievková lyžica (USA)</item>
+        <item quantity="few">polievkové lyžice (USA)</item>
+        <item quantity="other">polievkových lyžíc (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajová lyžička (USA)</item>
+        <item quantity="few">čajové lyžičky (USA)</item>
+        <item quantity="other">čajových lyžičiek (USA)</item>
+    </plurals>
 </resources>
