@@ -815,4 +815,7 @@
     <string name="tsync_capability_server">Pergerakan dan salinan sisi pelayan bergantung pada perkhidmatan storan dan kebenaran anda.</string>
     <string name="tsync_capability_history">Sejarah versi adalah pilihan dan mesti didayakan untuk kerja ini. Memulihkan fail memerlukan akses tulis dan salinan yang disimpan.</string>
     <string name="tsync_capability_comparison">Jika kedua-dua perkhidmatan tidak menyediakan jumlah semak yang sama, perbandingan fail mungkin menggunakan saiz atau masa pengubahsuaian.</string>
+    <string name="weather_dashboard_daily">Ramalan harian</string>
+    <string name="weather_dashboard_dew">Takat embun</string>
+    <string name="weather_dashboard_probability">Kebarangkalian kerpasan</string>
 </resources>

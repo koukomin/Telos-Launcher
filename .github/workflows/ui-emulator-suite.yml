@@ -13,6 +13,7 @@ on:
       - 'core/ktx/**'
       - 'core/permissions/**'
       - 'core/preferences/**'
+      - 'core/i18n/**'
       - 'app/app/src/**'
       - 'services/app-management/**'
       - 'services/comms/**'
@@ -95,10 +96,17 @@ jobs:
           )
 
           for path in changed:
-              if path in shared or path.startswith(("gradle/wrapper/", ".github/workflows/")):
+              if path in shared or path.startswith(("gradle/wrapper/", ".github/workflows/", "core/i18n/")):
                   core_ui = media = True
               elif path.startswith("app/ui/"):
-                  if "/ui/media/" in path:
+                  if path.startswith((
+                      "app/ui/src/main/java/de/mm20/launcher2/ui/component/",
+                      "app/ui/src/main/java/de/mm20/launcher2/ui/layout/",
+                      "app/ui/src/main/java/de/mm20/launcher2/ui/theme/",
+                      "app/ui/src/main/res/",
+                  )):
+                      core_ui = media = True
+                  elif "/ui/media/" in path:
                       media = True
                   else:
                       core_ui = True
@@ -151,7 +159,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             set -e
-            ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.performance.DrawerBaselineStoreTest,de.mm20.launcher2.ui.performance.DrawerFrameMonitorTest,de.mm20.launcher2.ui.launcher.search.DrawerAlphabetBarTest,de.mm20.launcher2.ui.launcher.search.common.grid.GridResultsIdentityTest,de.mm20.launcher2.ui.launcher.search.DrawerAdaptiveContentTest,de.mm20.launcher2.ui.freeze.IslandIntentContractTest,de.mm20.launcher2.ui.sync.SyncUiTest,de.mm20.launcher2.ui.component.AdaptiveTelosIconTest,de.mm20.launcher2.ui.component.SearchEmptyStateTest,de.mm20.launcher2.ui.component.HudDiscoveryTest,de.mm20.launcher2.ui.ermis.ErmisComposeSubmissionTest,de.mm20.launcher2.ui.notes.NotesSyncStatusTest,de.mm20.launcher2.ui.voice.VoicePermissionGuideTest,de.mm20.launcher2.ui.files.ListDensityTest,de.mm20.launcher2.ui.store.StoreDensityHudTest,de.mm20.launcher2.ui.files.FileErrorPageTest,de.mm20.launcher2.ui.component.TelosCommandHudAdaptiveTest,de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest,de.mm20.launcher2.ui.freeze.AutoFreezeImportDialogTest,de.mm20.launcher2.ui.freeze.RecentsBridgeTest,de.mm20.launcher2.ui.component.PerAppFontDragTest,de.mm20.launcher2.ui.component.HardwareIconRenderingTest,de.mm20.launcher2.ui.component.KeyboardTouchTest,de.mm20.launcher2.ui.component.KeyboardImeTest,de.mm20.launcher2.ui.apps.DexOptimizationTabTest,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#navigationLabelsGrowAndSelectedStateIsExposed,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#dialpadDigitsAndLettersGrowWithSystemFontScale,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#ermisSearchAndAccountActionFitCompactLargeText --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
+            ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.performance.DrawerBaselineStoreTest,de.mm20.launcher2.ui.performance.DrawerFrameMonitorTest,de.mm20.launcher2.ui.launcher.search.DrawerAlphabetBarTest,de.mm20.launcher2.ui.launcher.search.common.grid.GridResultsIdentityTest,de.mm20.launcher2.ui.launcher.search.DrawerAdaptiveContentTest,de.mm20.launcher2.ui.freeze.IslandIntentContractTest,de.mm20.launcher2.ui.sync.SyncUiTest,de.mm20.launcher2.ui.component.AdaptiveTelosIconTest,de.mm20.launcher2.ui.component.SearchEmptyStateTest,de.mm20.launcher2.ui.component.HudDiscoveryTest,de.mm20.launcher2.ui.ermis.ErmisComposeSubmissionTest,de.mm20.launcher2.ui.notes.NotesSyncStatusTest,de.mm20.launcher2.ui.voice.VoicePermissionGuideTest,de.mm20.launcher2.ui.files.ListDensityTest,de.mm20.launcher2.ui.store.StoreDensityHudTest,de.mm20.launcher2.ui.files.FileErrorPageTest,de.mm20.launcher2.ui.component.TelosCommandHudAdaptiveTest,de.mm20.launcher2.ui.weather.WeatherDashboardLargeTextTest,de.mm20.launcher2.ui.weather.ForecastDetailsLargeTextTest,de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest,de.mm20.launcher2.ui.freeze.AutoFreezeImportDialogTest,de.mm20.launcher2.ui.freeze.RecentsBridgeTest,de.mm20.launcher2.ui.component.PerAppFontDragTest,de.mm20.launcher2.ui.component.HardwareIconRenderingTest,de.mm20.launcher2.ui.component.KeyboardTouchTest,de.mm20.launcher2.ui.component.KeyboardImeTest,de.mm20.launcher2.ui.apps.DexOptimizationTabTest,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#navigationLabelsGrowAndSelectedStateIsExposed,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#dialpadDigitsAndLettersGrowWithSystemFontScale,de.mm20.launcher2.ui.layout.PreferenceAdaptiveTest#ermisSearchAndAccountActionFitCompactLargeText --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
             python3 tools/validation/check-core-ui-results.py
             ./gradlew :data:comms:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
             adb shell getprop ro.product.cpu.abilist | tr -d '\r' | grep -Eq '(^|,)arm64-v8a(,|$)'
@@ -198,7 +206,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.media.hub.MediaChromeTest,de.mm20.launcher2.ui.media.video.VideoTransportControlsTest,de.mm20.launcher2.ui.media.stremio.StremioLibraryIsolationTest,de.mm20.launcher2.ui.media.photos.PhotoSharingDeviceTest,de.mm20.launcher2.ui.media.photos.PhotoEditorCropTest,de.mm20.launcher2.ui.media.photos.PhotoViewerSessionTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+            ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.media.hub.MediaChromeTest,de.mm20.launcher2.ui.media.video.VideoTransportControlsTest,de.mm20.launcher2.ui.media.stremio.StremioLibraryIsolationTest,de.mm20.launcher2.ui.media.photos.PhotoSharingDeviceTest,de.mm20.launcher2.ui.media.photos.PhotoEditorCropTest,de.mm20.launcher2.ui.media.photos.PhotoViewerSessionTest,de.mm20.launcher2.ui.media.photos.ViewerChromeLargeTextTest,de.mm20.launcher2.ui.media.stremio.StremioStreamRowTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
             ./gradlew :services:wallpapers:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
             ./gradlew :services:comms:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
