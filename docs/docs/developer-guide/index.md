@@ -4,7 +4,13 @@ sidebar_position: 0
 
 # Developer Guide
 
-You want to build Kvaesitso from source? Fix some bugs, develop new features or simply explore Kvaesitso's source code? Read this guide to learn how to setup the build environment and source code and to learn about the structure and organization of the source code.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:082c2279432b14f24e216a4fbb927f22dc1ec6c5a21b16469feff024c5d0990d -->
+
+Start with the [build setup](./setup.md) to clone Telos Launcher, configure Android Studio and build a debug APK. The rest of this guide covers the project structure, integrations and plugin APIs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 New Telos virtual apps include a [Rondo icon](./rondo-icons.md) in the same change. The visual templates are in [ICON_DESIGN.md](/ICON_DESIGN.md).
 

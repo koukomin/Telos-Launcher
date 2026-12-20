@@ -272,7 +272,7 @@ open class SettingsActivity : BaseActivity() {
                 IconsSettingsScreen()
             }
             entry<StoreDashboardRoute> {
-                StoreDashboardScreen(it.addUrl, it.initialQuery, it.recommendedCategory)
+                StoreDashboardScreen(it.addUrl, it.initialQuery, it.recommendedCategory, it.openTelosChangelog, it.changelogRequestId)
             }
             entry<de.mm20.launcher2.ui.games.GamesRoute> {
                 de.mm20.launcher2.ui.games.GamesScreen()
@@ -288,6 +288,9 @@ open class SettingsActivity : BaseActivity() {
             }
             entry<ContactDetailsRoute> {
                 ContactDetailsScreen(it.contactId, it.phoneNumber)
+            }
+            entry<de.mm20.launcher2.ui.store.TelosReleaseNotesRoute> {
+                de.mm20.launcher2.ui.store.TelosReleaseNotesScreen()
             }
             entry<AppDetailsRoute> {
                 AppDetailsScreen(it.itemId)
@@ -372,6 +375,9 @@ open class SettingsActivity : BaseActivity() {
             }
             entry<de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute> {
                 de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen()
+            }
+            entry<de.mm20.launcher2.ui.network.NetworkWebAppsRoute> {
+                de.mm20.launcher2.ui.network.NetworkWebAppsScreen()
             }
             entry<de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesRoute> {
                 de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesScreen()

@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Kako koristiti Telos aplikacije i njihove značajke.</string>
     <string name="telos_help_start_tutorial">Pokreni vodič</string>
     <string name="telos_help_tutorial">Vodič</string>
-    <string name="telos_help_preview_body">Vodič za %1$s još nije spreman. Aplikaciju možete otvoriti odavde.</string>
     <string name="telos_help_open_app">Otvori %1$s</string>
     <string name="telos_calculator_help_desc">Izračuni, pretvorbe jedinica i PDV.</string>
     <string name="telos_media_help_desc">Glazba, video i knjižnica.</string>

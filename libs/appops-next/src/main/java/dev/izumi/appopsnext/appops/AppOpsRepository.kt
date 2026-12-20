@@ -584,12 +584,6 @@ class AppOpsRepository(
             )
         }.getOrNull()?.isSuccessful == true
 
-    private suspend fun readPackageMode(
-        packageName: String,
-        operation: AppOpIdentifier,
-    ): AppOpMode? =
-        readMode(packageName, operation, AppOpScope.PACKAGE)
-
     suspend fun readMode(
         packageName: String,
         operation: AppOpIdentifier,
