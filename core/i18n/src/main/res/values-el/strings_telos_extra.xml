@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="android_webview_name">Android WebView</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
     <string name="ermis_cloud_empty">No cloud or network storages yet. Add them in Telos Files.</string>

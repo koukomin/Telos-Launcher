@@ -4,11 +4,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.mm20.launcher2.themes.colors.merge
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
-import de.mm20.launcher2.ui.theme.colorscheme.darkColorSchemeOf
-import de.mm20.launcher2.ui.theme.colorscheme.lightColorSchemeOf
-import de.mm20.launcher2.ui.theme.colorscheme.systemCorePalette
 import hct.Hct
 import scheme.SchemeExpressive
 

@@ -14,8 +14,10 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
@@ -54,12 +56,47 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
             .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_NETWORK).build()
         player.addListener(object : Player.Listener {
             private var effectSession = -1
+            private val streamRecovery = YouTubeStreamRecovery()
+            private var refresh: Job? = null
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 de.mm20.launcher2.comms.media.MediaAudioFx.detachFromSession(effectSession)
                 effectSession = audioSessionId
                 de.mm20.launcher2.comms.media.MediaAudioFx.attachToSession(audioSessionId)
             }
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { advance?.cancel() }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                advance?.cancel()
+                refresh?.cancel()
+                streamRecovery.onTrackChanged(mediaItem?.mediaId)
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                val item = player.currentMediaItem ?: return
+                val extras = item.mediaMetadata.extras ?: return
+                val response = generateSequence<Throwable>(error) { it.cause }.take(8)
+                    .filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
+                val sourceUrl = extras.getString(EXTRA_SOURCE_URL) ?: item.mediaId
+                val entry = library.lastMusic.value?.takeIf { it.url == sourceUrl } ?: return
+                if (!streamRecovery.claim(item.mediaId, extras.getBoolean("audioOnly"), player.playWhenReady, response)) return
+                val position = player.currentPosition.coerceAtLeast(0L)
+                refresh = playbackScope.launch {
+                    try {
+                        val resolved = withTimeoutOrNull(15_000) { repository.resolve(entry, audioOnly = true) }
+                            ?: return@launch
+                        if (player.currentMediaItem !== item || !player.playWhenReady || player.playerError !== error) return@launch
+                        val replacementExtras = Bundle(extras).apply {
+                            remove(EXTRA_AUDIO_URL)
+                            resolved.audioUrl?.let { putString(EXTRA_AUDIO_URL, it) }
+                        }
+                        val replacement = item.buildUpon().setUri(resolved.streamUrl)
+                            .setMediaMetadata(item.mediaMetadata.buildUpon().setExtras(replacementExtras).build())
+                            .build()
+                        refresh = null
+                        player.setMediaItem(replacement, position)
+                        player.prepare()
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { /* Keep the existing playback error visible. */ }
+                }
+            }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState != Player.STATE_ENDED) return
                 val old = player.currentMediaItem ?: return
@@ -75,6 +112,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
                         if (player.currentMediaItem !== old || player.playbackState != Player.STATE_ENDED) return@launch
                         val nextExtras = Bundle(extras).apply {
                             putInt(EXTRA_QUEUE_INDEX, index)
+                            putString(EXTRA_SOURCE_URL, next.entry.url)
                             remove(EXTRA_AUDIO_URL)
                             next.audioUrl?.let { putString(EXTRA_AUDIO_URL, it) }
                         }
@@ -91,7 +129,10 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 handler.removeCallbacks(idleStop)
-                if (!playWhenReady) handler.postDelayed(idleStop, 5 * 60 * 1000L)
+                if (!playWhenReady) {
+                    refresh?.cancel()
+                    handler.postDelayed(idleStop, 5 * 60 * 1000L)
+                }
                 PlaybackCoordinator.onAudioPlayWhenReadyChanged(KIND, playWhenReady, reason)
             }
         })
@@ -142,5 +183,5 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
         session?.run { de.mm20.launcher2.comms.media.MediaAudioFx.detachFromSession((player as? ExoPlayer)?.audioSessionId ?: -1); player.release(); release() }; session = null
         super.onDestroy()
     }
-    companion object { const val EXTRA_QUEUE = "telos.youtube.queue"; const val EXTRA_QUEUE_INDEX = "telos.youtube.queue_index"; const val EXTRA_AUDIO_URL = "telos.youtube.audio_url"; const val KIND = "youtube" }
+    companion object { const val EXTRA_QUEUE = "telos.youtube.queue"; const val EXTRA_QUEUE_INDEX = "telos.youtube.queue_index"; const val EXTRA_AUDIO_URL = "telos.youtube.audio_url"; const val EXTRA_SOURCE_URL = "telos.youtube.source_url"; const val KIND = "youtube" }
 }

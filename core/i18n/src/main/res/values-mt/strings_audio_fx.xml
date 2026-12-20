@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Effetti tal-awdjo</string>
+    <string name="audio_fx_volume">Żieda fil-volum</string>
+    <string name="audio_fx_bass">Tisħiħ tal-bass</string>
+    <string name="audio_fx_pitch">Għoli tat-ton</string>
+    <string name="audio_fx_spatial">Awdjo spazjali</string>
+</resources>

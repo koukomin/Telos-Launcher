@@ -86,7 +86,6 @@ import de.mm20.launcher2.ui.ktx.conditional
 import de.mm20.launcher2.ui.launcher.transitions.EnterHomeTransitionParams
 import de.mm20.launcher2.ui.launcher.transitions.HandleEnterHomeTransition
 import de.mm20.launcher2.ui.locals.LocalWindowSize
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.widgets.MusicWidget
 import kotlin.math.min
 

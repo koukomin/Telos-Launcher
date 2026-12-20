@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Telos アプリとその機能の使い方。</string>
     <string name="telos_help_start_tutorial">チュートリアルを開始</string>
     <string name="telos_help_tutorial">チュートリアル</string>
-    <string name="telos_help_preview_body">%1$s の案内はまだ準備できていません。ここからアプリを開けます。</string>
     <string name="telos_help_open_app">%1$s を開く</string>
     <string name="telos_calculator_help_desc">計算、単位換算、VAT。</string>
     <string name="telos_media_help_desc">音楽と動画の再生、ライブラリ管理。</string>
