@@ -47,7 +47,6 @@ import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 
