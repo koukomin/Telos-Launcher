@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Kuidas kasutada Telose rakendusi ja nende funktsioone.</string>
     <string name="telos_help_start_tutorial">Alusta juhendit</string>
     <string name="telos_help_tutorial">Juhend</string>
-    <string name="telos_help_preview_body">%1$s ülevaade pole veel valmis. Rakenduse saab avada siit.</string>
     <string name="telos_help_open_app">Ava %1$s</string>
     <string name="telos_calculator_help_desc">Arvutused, ühikute teisendus ja käibemaks.</string>
     <string name="telos_media_help_desc">Muusika, video ja teek.</string>

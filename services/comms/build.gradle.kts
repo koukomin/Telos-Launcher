@@ -102,11 +102,9 @@ dependencies {
     implementation(project(":core:crashreporter"))
     implementation(project(":core:preferences"))
     implementation(libs.androidx.biometric)
-    implementation(libs.androidx.work)
     implementation(libs.shizuku.api)
     implementation(libs.taglib)
     
-    testImplementation(libs.bundles.tests)
     testImplementation("org.json:json:20261213")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     implementation(libs.androidx.media3.exoplayer)

@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,7 @@ internal fun Field(label: String, value: String, secret: Boolean = false, lines:
 internal fun Toggle(label: String, on: Boolean, change: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().semantics {}, verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(on, change)
+        Switch(on, change, modifier = Modifier.semantics { contentDescription = label })
     }
 }
 @Composable

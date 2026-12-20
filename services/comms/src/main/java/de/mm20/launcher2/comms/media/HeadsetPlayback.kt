@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.AtomicFile
 import android.view.KeyEvent
+import android.view.ViewConfiguration
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
@@ -33,7 +34,7 @@ object HeadsetPlayback {
         AtomicFile(File(context.filesDir, "headset_playback.json"))
 
     fun load(context: Context): Options = runCatching {
-        val data = JSONObject(optionsFile(context).baseFile.readBytes().decodeToString())
+        val data = JSONObject(optionsFile(context).openRead().bufferedReader().use { it.readText() })
         Options(data.optBoolean("enabled", true), Source.entries.filter {
             data.optBoolean(it.name, it.enabledByDefault)
         }.toSet())
@@ -65,6 +66,7 @@ object HeadsetPlayback {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var sequence = 0L
     private val mediaKeys = Mutex()
+    private val resumeBurst = HeadsetResumeBurst(ViewConfiguration.getDoubleTapTimeout().toLong())
 
     /** All session lifecycle operations and player calls run on the main looper. */
     fun register(session: MediaSession, source: Source) = register(session) { source }
@@ -104,11 +106,15 @@ object HeadsetPlayback {
         val event = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
         val toggle = event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
             event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK
-        if (!toggle && event.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY) return false
+        val next = event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT
+        if (!toggle && !next && event.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY) return false
         val current = sessions[session] ?: return false
-        // Keep Media3's normal button and skip handling for a player already playing.
-        if (current.player.playWhenReady) return false
+        if (toggle && resumeBurst.contains(event.deviceId, event.eventTime)) return true
+        val alreadyPlaying = sessions.values.any { it.player.playWhenReady }
+        // Preserve normal Next/skip behavior while anything is playing.
+        if (current.player.playWhenReady || next && alreadyPlaying) return false
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return true
+        if (toggle && !alreadyPlaying) resumeBurst.start(event.deviceId, event.eventTime)
         val app = context.applicationContext
         scope.launch {
             mediaKeys.withLock {
@@ -119,12 +125,14 @@ object HeadsetPlayback {
                 if (toggle && active != null) {
                     (if (options.enabled) active else origin).player.pause()
                 } else {
-                    val selected = if (!options.enabled) origin else if (active != null) null else
-                        sessions.values.filter {
+                    val selected = if (!options.enabled && !next) origin else if (!options.enabled || active != null) null else
+                        latestHeadsetResume(sessions.values, origin, explicitPlay = !next, played = Entry::played) {
                             it.source(it.player) in options.sources && it.player.isCommandAvailable(Player.COMMAND_PLAY_PAUSE) &&
-                                it.player.mediaItemCount > 0 &&
-                                (it.played > 0L || it === origin)
-                        }.maxByOrNull { it.played }
+                                it.player.mediaItemCount > 0
+                        }
+                    if (next && selected == null && origin.player.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT)) {
+                        origin.player.seekToNext()
+                    }
                     selected?.player?.let { player ->
                         if (player.playbackState == Player.STATE_IDLE && player.isCommandAvailable(Player.COMMAND_PREPARE)) {
                             player.prepare()
