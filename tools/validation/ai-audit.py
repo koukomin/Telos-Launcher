@@ -60,18 +60,20 @@ def main():
     success = True
     validation = ROOT_DIR / "tools" / "validation"
     if args.pre_push:
-        paths = set()
+        # Git supplies the pushed refs on stdin once. Reuse their paths for Gradle.
+        changed_paths = set()
         for base, head in pushed_ranges(args.remote):
-            paths.update(git("diff", "--name-only", "-z", base, head, "--").split("\0"))
+            changed_paths.update(git("diff", "--name-only", "-z", base, head, "--").split("\0"))
             success &= run_command(
                 "Committed diff safety",
                 [sys.executable, str(validation / "check-diff-safety.py"), "--base", base, "--head", head],
                 show_summary=True,
             )
-        if paths:
+        changed_paths.discard("")
+        if changed_paths:
             success &= run_command(
                 "Changed Kotlin file sizes",
-                [sys.executable, str(validation / "check-file-sizes.py"), *sorted(paths - {""})],
+                [sys.executable, str(validation / "check-file-sizes.py"), *sorted(changed_paths)],
                 show_summary=True,
             )
     else:
@@ -151,13 +153,9 @@ for locale in ['en-US', 'el-GR']:
     # 7. Smart Module-Scoped Unit Tests / Compilation
     gradlew = ROOT_DIR / "gradlew"
     if gradlew.exists():
-        changed_paths = set()
-        if args.pre_push:
-            for base, head in pushed_ranges(args.remote):
-                changed_paths.update(git("diff", "--name-only", base, head, "--").splitlines())
-        else:
-            changed_paths.update(git("diff", "--name-only", "HEAD", "--").splitlines())
-            changed_paths.update(git("diff", "--name-only", "--cached", "--").splitlines())
+        if not args.pre_push:
+            changed_paths = set(git("diff", "--name-only", "-z", "HEAD", "--").split("\0"))
+            changed_paths.update(git("diff", "--cached", "--name-only", "-z", "--").split("\0"))
 
         tasks = set()
         for p in changed_paths:
