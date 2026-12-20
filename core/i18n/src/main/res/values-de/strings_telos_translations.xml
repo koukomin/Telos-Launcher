@@ -1665,4 +1665,11 @@
     <string name="tsync_capability_server">Serverseitige Verschiebungen und Kopien hängen vom Speicherdienst und Ihren Berechtigungen ab.</string>
     <string name="tsync_capability_history">Der Versionsverlauf ist optional und muss für diesen Job aktiviert werden. Für die Wiederherstellung von Dateien sind Schreibzugriff und Aufbewahrungskopien erforderlich.</string>
     <string name="tsync_capability_comparison">Wenn beide Dienste nicht die gleiche Prüfsumme bereitstellen, kann es sein, dass beim Dateivergleich die Größe oder die Änderungszeit berücksichtigt wird.</string>
+    <string name="telos_apps_tab_favorite_media">Lieblingsmedien</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuelle Apps</string>
+    <string name="telos_cloned_apps_empty">Keine geklonten Apps gefunden.</string>
+    <string name="telos_cloned_apps_engine">Engine: %1$s</string>
+    <string name="telos_cloned_apps_create">Klon erstellen</string>
+    <string name="telos_settings_appearance_category">Darstellung und Schriftgröße</string>
+    <string name="telos_settings_security_category">Sicherheit und App-Sperre</string>
 </resources>

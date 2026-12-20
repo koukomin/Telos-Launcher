@@ -1948,4 +1948,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">사진: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">즐겨찾는 미디어</string>
+    <string name="telos_apps_tab_virtual_apps">가상 앱</string>
+    <string name="telos_cloned_apps_empty">복제된 앱이 없습니다.</string>
+    <string name="telos_cloned_apps_engine">엔진: %1$s</string>
+    <string name="telos_cloned_apps_create">복제본 만들기</string>
+    <string name="telos_settings_appearance_category">화면 모양 및 글꼴 크기</string>
+    <string name="telos_settings_security_category">보안 및 앱 잠금</string>
 </resources>

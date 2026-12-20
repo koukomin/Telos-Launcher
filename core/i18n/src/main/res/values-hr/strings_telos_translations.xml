@@ -2642,4 +2642,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografije: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Omiljeni mediji</string>
+    <string name="telos_apps_tab_virtual_apps">Virtualne aplikacije</string>
+    <string name="telos_cloned_apps_empty">Nisu pronađene klonirane aplikacije.</string>
+    <string name="telos_cloned_apps_engine">Pogon: %1$s</string>
+    <string name="telos_cloned_apps_create">Izradi klon</string>
+    <string name="telos_settings_appearance_category">Izgled i veličina fonta</string>
+    <string name="telos_settings_security_category">Sigurnost i zaključavanje aplikacija</string>
+    <string name="telos_cloned_apps_launch">Pokreni</string>
 </resources>
