@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -78,9 +79,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.search.WebAppShortcut
+import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.preferences.ui.WebAppBrowsingSettings
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.ui.applock.WebAppLockActivity
@@ -99,9 +103,12 @@ import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
 import de.mm20.launcher2.webapp.WebAppLaunchContract
 import de.mm20.launcher2.webapp.WebAppLockLaunchContract
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.koin.core.component.get
@@ -116,6 +123,8 @@ import org.koin.android.ext.android.inject
  */
 class WebAppActivity : BaseActivity() {
     private val appLockSettings: AppLockSettings by inject()
+    private val savedShortcuts: SavableSearchableRepository by inject()
+    private val browsingSettings: WebAppBrowsingSettings by inject()
     private var authenticatedKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -227,38 +236,33 @@ class WebAppActivity : BaseActivity() {
     ) {
         @JavascriptInterface
         fun showNotification(title: String, body: String, tag: String?) {
+            val key = shortcutKey ?: return
+            val canPost = runCatching {
+                // Removing a JavaScript interface only takes effect after the next page load.
+                kotlinx.coroutines.runBlocking {
+                    val current = savedShortcuts.getByKeys(listOf(key)).first().singleOrNull() as? WebAppShortcut
+                    if (!canPostWebAppNotification(current, shortcutUrl)) return@runBlocking false
+                    !browsingSettings.groupsEnabled.first() ||
+                        browsingSettings.groups.first().firstOrNull { key in it.appKeys }?.notificationsEnabled != false
+                }
+            }.getOrDefault(false)
+            if (!canPost) return
+
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            
-            val browsingSettings: WebAppBrowsingSettings = org.koin.java.KoinJavaComponent.getKoin().get()
-
-            val isGroupEnabled = kotlinx.coroutines.runBlocking { browsingSettings.groupsEnabled.first() }
-            if (isGroupEnabled && shortcutKey != null) {
-                val groups = kotlinx.coroutines.runBlocking { browsingSettings.groups.first() }
-                val group = groups.find { it.appKeys.contains(shortcutKey) }
-                if (group != null && !group.notificationsEnabled) {
-                    return
-                }
-            }
-
-            val launchIntent = if (shortcutKey == null) {
-                Intent(this@WebAppActivity, WebAppActivity::class.java).apply { putExtras(intent) }
-            } else {
-                Intent(this@WebAppActivity, WebAppLockActivity::class.java).apply {
-                    putExtra(WebAppLockLaunchContract.EXTRA_KEY, shortcutKey)
-                    putExtra(WebAppLockLaunchContract.EXTRA_URL, shortcutUrl)
-                    putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
-                    putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, shortcutCss)
-                }
-            }.apply {
+            val launchIntent = Intent(this@WebAppActivity, WebAppLockActivity::class.java).apply {
+                putExtra(WebAppLockLaunchContract.EXTRA_KEY, key)
+                putExtra(WebAppLockLaunchContract.EXTRA_URL, shortcutUrl)
+                putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
+                putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, shortcutCss)
                 action = Intent.ACTION_VIEW
                 data = android.net.Uri.Builder().scheme("telos-webapp-notification")
-                    .authority(packageName).appendPath(shortcutKey ?: shortcutUrl).build()
+                    .authority(packageName).appendPath(key).build()
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
-            
+
             val pendingIntent = PendingIntent.getActivity(
                 this@WebAppActivity,
-                shortcutKey?.hashCode() ?: 0,
+                key.hashCode(),
                 launchIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -273,7 +277,7 @@ class WebAppActivity : BaseActivity() {
                 .setAutoCancel(true)
                 .build()
 
-            nm.notify(tag?.hashCode() ?: (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
+            runCatching { nm.notify(webAppNotificationTag(key, shortcutUrl, tag), 0, notification) }
         }
     }
 
@@ -301,10 +305,7 @@ private fun WebAppScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showAppMenu by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
-    /** Index into [shortcuts] the user has swiped to, or null while still showing the shortcut
-     * this screen was originally launched with (see [WebAppScreen]'s doc on why the initial load
-     * doesn't just start from this list instead). */
-    var swipeIndex by remember { mutableStateOf<Int?>(null) }
+    var swipedKey by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val switchScope = rememberCoroutineScope()
@@ -348,15 +349,16 @@ private fun WebAppScreen(
     // only changes which already-created WebView is attached to the container below; it's never a
     // shared loadUrl() the way it used to be. Only shortcuts using the embedded renderer are
     // included - one configured for Custom Tabs can't be shown here at all.
-    val shortcuts by webAppShortcutRepository.search("", false)
-        .collectAsStateWithLifecycle(emptyList())
+    val shortcutUpdates = remember(webAppShortcutRepository) { webAppShortcutRepository.search("", false) }
+    val shortcuts by shortcutUpdates.collectAsStateWithLifecycle(emptyList())
     val savedItems: de.mm20.launcher2.searchable.SavableSearchableRepository = koinInject()
-    val visibleKeys by remember(savedItems) {
+    val visibilityUpdates = remember(savedItems) {
         savedItems.getKeys(
             includeTypes = listOf("webappshortcut"),
             minVisibility = de.mm20.launcher2.searchable.VisibilityLevel.Default,
         ).map { it.toSet() }
-    }.collectAsStateWithLifecycle(emptySet())
+    }
+    val visibleKeys by visibilityUpdates.collectAsStateWithLifecycle(emptySet())
     val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey, visibleKeys) {
         val allEmbedded = shortcuts.filter {
             it.rendererPackage == null && (it.key == shortcutKey || it.key in visibleKeys)
@@ -376,7 +378,7 @@ private fun WebAppScreen(
     val initialIndex = remember(embeddedShortcuts, shortcutKey) {
         embeddedShortcuts.indexOfFirst { it.key == shortcutKey }.coerceAtLeast(0)
     }
-    val activeShortcut = swipeIndex?.let { embeddedShortcuts.getOrNull(it) }?.takeIf {
+    val activeShortcut = embeddedShortcuts.firstOrNull { it.key == swipedKey }?.takeIf {
         it.key == shortcutKey || (lockedShortcuts != null && it.key !in lockedShortcuts!!)
     }
     val editTarget = activeShortcut
@@ -461,14 +463,40 @@ private fun WebAppScreen(
     var activeWebView by remember { mutableStateOf<WebView?>(null) }
     val activeKeyState = rememberUpdatedState(activeKey)
 
-    DisposableEffect(Unit) {
-        onDispose {
-            webViewEntries.values.forEach {
-                (it.parent as? ViewGroup)?.removeView(it)
-                it.destroy()
+    // Observe policy for the entire lifetime of these WebViews. An offscreen app can still
+    // have in-flight loads while the activity is stopped or another shortcut is displayed.
+    var permittedKeys by remember { mutableStateOf(emptySet<String>()) }
+    fun releaseView(key: String) {
+        val view = webViewEntries.remove(key) ?: return
+        if (activeWebView === view) activeWebView = null
+        profileCookieManagers.remove(key)
+        view.stopLoading()
+        view.removeJavascriptInterface("WebAppNotificationBridge")
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.destroy()
+    }
+    LaunchedEffect(shortcutUpdates, visibilityUpdates, appLockSettings, shortcutKey, initialAuthenticated) {
+        combine(shortcutUpdates, visibilityUpdates, appLockSettings.lockedWebAppShortcuts) { apps, visible, locks ->
+            buildSet {
+                if (shortcutKey == null) add(initialKey)
+                apps.forEach { app ->
+                    if (canKeepEmbeddedWebApp(
+                            renderer = app.rendererPackage,
+                            isInitialShortcut = app.key == shortcutKey,
+                            visible = app.key in visible,
+                            locked = app.key in locks,
+                            initialAuthenticated = initialAuthenticated,
+                        )
+                    ) add(app.key)
+                }
             }
-            webViewEntries.clear()
+        }.catch { emit(emptySet()) }.collect { permitted ->
+            permittedKeys = permitted
+            webViewEntries.keys.filterNot(permitted::contains).forEach(::releaseView)
         }
+    }
+    DisposableEffect(Unit) {
+        onDispose { webViewEntries.keys.toList().forEach(::releaseView) }
     }
 
     BackHandler(enabled = true) {
@@ -485,15 +513,14 @@ private fun WebAppScreen(
     fun switchTo(index: Int) {
         val target = embeddedShortcuts.getOrNull(index) ?: return
         if (target.key == shortcutKey) {
-            swipeIndex = index
+            swipedKey = target.key
         } else {
             switchScope.launch {
                 try {
                     if (target.key in appLockSettings.lockedWebAppShortcuts.first()) {
                         target.launch(context, null)
                     } else {
-                        val currentIndex = currentEmbeddedShortcuts.value.indexOfFirst { it.key == target.key }
-                        if (currentIndex >= 0) swipeIndex = currentIndex
+                        if (currentEmbeddedShortcuts.value.any { it.key == target.key }) swipedKey = target.key
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -531,7 +558,7 @@ private fun WebAppScreen(
                         ) { change, dragAmount ->
                             change.consume()
                             dragAccumulator += dragAmount
-                            val base = swipeIndex ?: initialIndex
+                            val base = embeddedShortcuts.indexOfFirst { it.key == swipedKey }.takeIf { it >= 0 } ?: initialIndex
                             if (dragAccumulator > swipeThresholdPx) {
                                 dragAccumulator = 0f
                                 switchTo((base - 1 + embeddedShortcuts.size) % embeddedShortcuts.size)
@@ -602,14 +629,16 @@ private fun WebAppScreen(
                                 text = { Text(stringResource(I18nR.string.web_app_open_externally)) },
                                 onClick = {
                                     showMenu = false
-                                    onOpenExternally(currentUrl)
+                                    if (activeKey in permittedKeys && activeWebView != null) onOpenExternally(currentUrl)
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.dl_p3_download_with_telos)) },
                                 onClick = {
                                     showMenu = false
-                                    de.mm20.launcher2.ui.downloads.openInTelosDownloads(context, currentUrl)
+                                    if (activeKey in permittedKeys && activeWebView != null) {
+                                        de.mm20.launcher2.ui.downloads.openInTelosDownloads(context, currentUrl)
+                                    }
                                 },
                             )
                             DropdownMenuItem(
@@ -627,6 +656,24 @@ private fun WebAppScreen(
                                 },
                             )
                             if (editTarget != null) {
+                                var watchEnabled by remember(editTarget.key) {
+                                    mutableStateOf(WebAppPageWatch.enabled(context, editTarget.key))
+                                }
+                                if (watchEnabled || (editTarget.key in visibleKeys &&
+                                        editTarget.key !in lockedShortcuts.orEmpty() && WebAppPageWatch.eligible(editTarget))) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(I18nR.string.hc_check_for_updates) + " · " +
+                                            stringResource(I18nR.string.hc_background)) },
+                                        trailingIcon = { Checkbox(checked = watchEnabled, onCheckedChange = null) },
+                                        onClick = {
+                                            runCatching {
+                                                WebAppPageWatch.setEnabled(context, editTarget, !watchEnabled)
+                                            }
+                                            watchEnabled = WebAppPageWatch.enabled(context, editTarget.key)
+                                            showMenu = false
+                                        },
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(I18nR.string.web_app_shortcut_edit)) },
                                     onClick = {
@@ -671,6 +718,10 @@ private fun WebAppScreen(
                         applyCookiePolicy(entryKey, it)
                     }
                     val key = activeKey
+                    if (key !in permittedKeys) {
+                        container.removeAllViews()
+                        return@AndroidView
+                    }
                     val isNewWebView = key !in webViewEntries
                     val wv = webViewEntries.getOrPut(key) {
                         val keyNotificationsEnabled = notificationsEnabledForKey(key)
@@ -695,14 +746,37 @@ private fun WebAppScreen(
 
                             if (keyNotificationsEnabled) {
                                 val bridgeKey = if (key == initialKey) shortcutKey else key
-                                addJavascriptInterface(
-                                    activity.WebAppNotificationBridge(
-                                        labelForKey(key), bridgeKey,
-                                        if (key == initialKey) url else shortcutForKey(key)?.url ?: url,
-                                        cssForKey(key),
-                                    ),
-                                    "WebAppNotificationBridge"
+                                val bridgeUrl = if (key == initialKey) url else shortcutForKey(key)?.url ?: url
+                                val bridge = activity.WebAppNotificationBridge(
+                                    labelForKey(key), bridgeKey, bridgeUrl, cssForKey(key),
                                 )
+                                addJavascriptInterface(bridge, "WebAppNotificationBridge")
+                                val origin = webAppNotificationOrigin(bridgeUrl)
+                                if (origin != null &&
+                                    WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) &&
+                                    WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                                ) {
+                                    // WebView places this channel before document-start scripts.
+                                    // Keep the later bridge for older WebViews and redirected pages.
+                                    runCatching {
+                                        WebViewCompat.addWebMessageListener(this, "TelosEarlyNotification", setOf(origin)) {
+                                                _, message, _, isMainFrame, _ ->
+                                            if (isMainFrame) {
+                                                val payload = runCatching {
+                                                    message.data?.takeIf { it.length <= 32_768 }?.let(::JSONObject)
+                                                }.getOrNull()
+                                                if (payload != null) {
+                                                    activity.lifecycleScope.launch(Dispatchers.IO) {
+                                                        bridge.showNotification(
+                                                            payload.optString("title"), payload.optString("body"), payload.optString("tag"),
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        WebViewCompat.addDocumentStartJavaScript(this, notificationPolyfillScript(), setOf(origin))
+                                    }
+                                }
                             }
 
                             webViewClient = object : WebViewClient() {
@@ -861,48 +935,63 @@ private fun injectCssScript(css: String): String {
 private fun notificationPolyfillScript(): String {
     return """
         (function() {
+            if (window !== window.top) return;
             if (window.Notification && window.Notification.__kvaesitso_polyfill) return;
 
-            var NativeNotification = window.Notification;
+            var early = window.TelosEarlyNotification;
+            if (!early && typeof WebAppNotificationBridge === 'undefined') return;
+
+            function notify(title, options) {
+                var payload = {
+                    title: String(title),
+                    body: options && options.body != null ? String(options.body) : '',
+                    tag: options && options.tag != null ? String(options.tag) : ''
+                };
+                if (early) {
+                    early.postMessage(JSON.stringify(payload));
+                } else {
+                    WebAppNotificationBridge.showNotification(payload.title, payload.body, payload.tag);
+                }
+            }
 
             window.Notification = function(title, options) {
                 this.title = title;
-                this.body = options ? options.body : '';
-                this.tag = options ? options.tag : '';
-                
-                if (typeof WebAppNotificationBridge !== 'undefined') {
-                    WebAppNotificationBridge.showNotification(this.title, this.body, this.tag);
-                } else if (NativeNotification) {
-                    new NativeNotification(title, options);
-                }
+                this.body = options && options.body != null ? options.body : '';
+                this.tag = options && options.tag != null ? options.tag : '';
+                notify(title, options);
             };
 
             window.Notification.__kvaesitso_polyfill = true;
-            window.Notification.permission = 'granted';
             window.Notification.requestPermission = function(callback) {
                 var promise = Promise.resolve('granted');
                 if (callback) promise.then(callback);
                 return promise;
             };
-            
-            // Handle Notification.permission read
             Object.defineProperty(window.Notification, 'permission', {
                 get: function() { return 'granted'; }
             });
 
-            // For older apps using navigator.serviceWorker.ready.then(reg => reg.showNotification(...))
-            if (navigator.serviceWorker) {
-                var originalRegister = navigator.serviceWorker.register;
-                navigator.serviceWorker.register = function() {
-                    return originalRegister.apply(this, arguments).then(function(reg) {
-                        var originalShow = reg.showNotification;
-                        reg.showNotification = function(title, options) {
-                            window.Notification(title, options);
-                        };
-                        return reg;
-                    });
+            // Registration objects returned by ready, getRegistration, and register share this prototype.
+            // This script runs in the loaded page; independent background workers are unchanged.
+            if (typeof ServiceWorkerRegistration !== 'undefined' &&
+                    typeof ServiceWorkerRegistration.prototype.showNotification === 'function') {
+                ServiceWorkerRegistration.prototype.showNotification = function(title, options) {
+                    return Promise.resolve().then(function() { notify(title, options); });
                 };
             }
         })();
     """.trimIndent()
+}
+
+
+internal fun canKeepEmbeddedWebApp(
+    renderer: String?,
+    isInitialShortcut: Boolean,
+    visible: Boolean,
+    locked: Boolean,
+    initialAuthenticated: Boolean,
+): Boolean {
+    if (de.mm20.launcher2.search.WebReader.reserved(renderer)) return false
+    if (isInitialShortcut) return !locked || initialAuthenticated
+    return renderer == null && visible && !locked
 }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Kesan audio</string>
+    <string name="audio_fx_volume">Penguatan kelantangan</string>
+    <string name="audio_fx_bass">Penguatan bes</string>
+    <string name="audio_fx_pitch">Pic</string>
+    <string name="audio_fx_spatial">Audio ruang</string>
+</resources>

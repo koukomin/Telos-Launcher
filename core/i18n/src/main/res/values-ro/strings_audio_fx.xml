@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Efecte audio</string>
+    <string name="audio_fx_volume">Amplificarea volumului</string>
+    <string name="audio_fx_bass">Amplificarea basului</string>
+    <string name="audio_fx_pitch">Înălțimea sunetului</string>
+    <string name="audio_fx_spatial">Sunet spațial</string>
+</resources>

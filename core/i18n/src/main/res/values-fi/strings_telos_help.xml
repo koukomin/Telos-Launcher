@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Telos-sovellusten ja niiden ominaisuuksien käyttö.</string>
     <string name="telos_help_start_tutorial">Aloita opastus</string>
     <string name="telos_help_tutorial">Opastus</string>
-    <string name="telos_help_preview_body">%1$s-esittely ei ole vielä valmis. Voit avata sovelluksen täältä.</string>
     <string name="telos_help_open_app">Avaa %1$s</string>
     <string name="telos_calculator_help_desc">Laskenta, yksikkömuunnokset ja ALV.</string>
     <string name="telos_media_help_desc">Musiikki, video ja kirjasto.</string>

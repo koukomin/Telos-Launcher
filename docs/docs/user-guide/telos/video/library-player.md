@@ -139,7 +139,15 @@ and stays on while the player is open.
 **Subtitles** in the bottom bar adds an external file or searches online, see
 [Subtitles](./streams-torrents-subtitles#subtitles).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4a84da1f19bfcfb9bfa70a69b09530119ffd38af25ca7d9c02fdf7548304589e -->
+
 Choose **Speed** in the bottom bar for 0.25× to 4× playback in Telos Video and Stremio. The **Skip credits** button appears when a video exposes a named credits chapter. If another chapter follows, the player jumps to that chapter so you can watch the remaining scene. For seekable videos without a marker, **Skip to end** is available near the end and only acts when tapped.
+
+In **Audio effects**, the speed slider controls the same setting as **Speed** on the bottom bar. Adjust **Pitch** separately from 50% to 200%. Set pitch to 100% to restore the original tone.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
