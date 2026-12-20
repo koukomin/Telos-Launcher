@@ -52,6 +52,7 @@ import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsRoute
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsScreenVM
 import de.mm20.launcher2.ui.settings.webapps.PanelDirection
+import de.mm20.launcher2.webappshortcuts.webAppIconData
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -287,7 +288,7 @@ fun WebAppsSettingsScreen() {
                 for (shortcut in shortcuts) {
                     Preference(
                         icon = {
-                            val model = shortcut.iconUri ?: shortcut.faviconUrl
+                            val model = webAppIconData(shortcut.rendererPackage, shortcut.iconUri, shortcut.faviconUrl)
                             if (model != null) {
                                 AsyncImage(
                                     model = model,
@@ -382,17 +383,7 @@ fun WebAppsSettingsScreen() {
         onFindFavicon = { url -> viewModel.findFavicon(url) },
         onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
     )
-    EditWebAppShortcutSheet(
-        expanded = editShortcut != null,
-        existing = editShortcut,
-        onSave = { label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions ->
-            viewModel.save(editShortcut, label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions)
-        },
-        onDismiss = { viewModel.dismissDialogs() },
-        onImportIcon = { uri, sizePx -> viewModel.importIcon(uri, sizePx) },
-        onFindFavicon = { url -> viewModel.findFavicon(url) },
-        onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
-    )
+    SavedWebAppEditSheet(viewModel, editShortcut)
 
     if (showCustomUserAgentDialog) {
         var userAgentText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(customUserAgent) }
@@ -627,4 +618,25 @@ fun WebAppsSettingsScreen() {
             }
         )
     }
+}
+
+@Composable
+internal fun SavedWebAppEditSheet(
+    viewModel: WebAppsSettingsScreenVM,
+    editShortcut: de.mm20.launcher2.search.WebAppShortcut?,
+    onDismiss: () -> Unit = viewModel::dismissDialogs,
+    onSaved: () -> Unit = {},
+) {
+    EditWebAppShortcutSheet(
+        expanded = editShortcut != null,
+        existing = editShortcut,
+        onSave = { label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions ->
+            viewModel.save(editShortcut, label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions)
+            onSaved()
+        },
+        onDismiss = onDismiss,
+        onImportIcon = { uri, sizePx -> viewModel.importIcon(uri, sizePx) },
+        onFindFavicon = { url -> viewModel.findFavicon(url) },
+        onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
+    )
 }

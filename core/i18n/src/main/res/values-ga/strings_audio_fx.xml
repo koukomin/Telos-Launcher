@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Maisíochtaí fuaime</string>
+    <string name="audio_fx_volume">Treisiú airde fuaime</string>
+    <string name="audio_fx_bass">Treisiú dord</string>
+    <string name="audio_fx_pitch">Tuinairde</string>
+    <string name="audio_fx_spatial">Fuaim spásúil</string>
+</resources>

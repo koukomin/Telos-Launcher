@@ -815,4 +815,7 @@
     <string name="tsync_capability_server">מהלכים והעתקים בצד השרת תלויים בשירות האחסון ובהרשאות שלך.</string>
     <string name="tsync_capability_history">היסטוריית גרסאות היא אופציונלית ויש להפעיל אותה עבור עבודה זו. שחזור קבצים דורש גישת כתיבה ועותקים שמורים.</string>
     <string name="tsync_capability_comparison">אם שני השירותים אינם מספקים את אותו סכום בדיקה, השוואת קבצים עשויה להשתמש בגודל או בזמן שינוי.</string>
+    <string name="weather_dashboard_daily">תחזית יומית</string>
+    <string name="weather_dashboard_dew">נקודת הטל</string>
+    <string name="weather_dashboard_probability">סיכוי למשקעים</string>
 </resources>

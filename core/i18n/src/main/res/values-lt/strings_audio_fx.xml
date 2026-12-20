@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Garso efektai</string>
+    <string name="audio_fx_volume">Garsumo stiprinimas</string>
+    <string name="audio_fx_bass">Žemųjų dažnių stiprinimas</string>
+    <string name="audio_fx_pitch">Tono aukštis</string>
+    <string name="audio_fx_spatial">Erdvinis garsas</string>
+</resources>

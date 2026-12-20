@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Zvukové efekty</string>
+    <string name="audio_fx_volume">Zesílení hlasitosti</string>
+    <string name="audio_fx_bass">Zesílení basů</string>
+    <string name="audio_fx_pitch">Výška tónu</string>
+    <string name="audio_fx_spatial">Prostorový zvuk</string>
+</resources>

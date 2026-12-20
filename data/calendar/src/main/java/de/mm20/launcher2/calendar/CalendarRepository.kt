@@ -100,8 +100,8 @@ internal class CalendarRepositoryImpl(
         )
         return combineTransform(hasCalendarPermission, hasTasksPermission, plugins) { calPerm, taskPerm, plugins ->
             val providers = buildList {
-                if (calPerm) add(AndroidCalendarProvider(context)) else null
-                if (taskPerm) add(TasksCalendarProvider(context)) else null
+                if (calPerm) add(AndroidCalendarProvider(context))
+                if (taskPerm) add(TasksCalendarProvider(context))
                 addAll(
                     plugins.map {
                         PluginCalendarProvider(context, it.authority)
