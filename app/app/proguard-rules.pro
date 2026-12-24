@@ -26,13 +26,7 @@
 -dontwarn android.os.SystemProperties
 -dontwarn rikka.hidden.**
 
-# Preserve Compose Material Icons nested objects. In keep patterns `$` is the
-# end-of-name token, so a literal inner-class `$` is written as `$$`. Empty
-# marker objects such as Icons$AutoMirrored$Rounded are otherwise stripped
-# after inlining, and Compose looks them up by Class.forName during dispatchDraw.
--keep class androidx.compose.material.icons.** { *; }
--keep class androidx.compose.material.icons.Icons { *; }
--keep class androidx.compose.material.icons.Icons$$** { *; }
+# Material Icons are served via BaseR.drawable.* vector drawables; no reflection keep needed.
 -dontwarn androidx.compose.material.icons.**
 
 -keep public class de.mm20.launcher2.ui.launcher.search.common.SearchableItemVM {
@@ -49,10 +43,10 @@
 # Telos Files: SSH, SMB and FTP clients use reflection and optional libraries that Android does not have
 -keep class net.schmizz.** { *; }
 -keep class com.hierynomus.** { *; }
-# BouncyCastleProvider loads its algorithm classes by name; everything else is reached from code
+# BouncyCastleProvider loads its JCE/JCAJCE algorithm classes by name; PQC post-quantum
+# providers are unused in Telos and left eligible for R8 shrinking.
 -keep class org.bouncycastle.jce.provider.** { *; }
 -keep class org.bouncycastle.jcajce.provider.** { *; }
--keep class org.bouncycastle.pqc.jcajce.provider.** { *; }
 -dontwarn net.schmizz.**
 -dontwarn com.hierynomus.**
 -dontwarn org.bouncycastle.**
