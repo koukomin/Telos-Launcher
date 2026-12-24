@@ -35,10 +35,7 @@ internal object TelosShizukuStatusNotifier {
             .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_SYSTEM)
             .putExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB, "shizuku")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val pending = PendingIntent.getActivity(
-            app, 6, open,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pending = PendingIntent.getActivity(app, 6, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(app, CHANNEL)
             .setSmallIcon(BaseR.drawable.ic_glyph_system)
             .setContentTitle(app.getString(I18nR.string.telos_shizuku_started_title))

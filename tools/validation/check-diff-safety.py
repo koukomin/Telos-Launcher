@@ -123,11 +123,16 @@ def check_git_diff_content(base: str | None = None, head: str = "HEAD") -> bool:
         failed = True
 
     # CodeQL Guard 1: Implicit/Mutable PendingIntent missing FLAG_IMMUTABLE
-    pending_intent_matches = re.findall(r"(?m)^\+.*PendingIntent\.get(?:Activity|Broadcast|Service|ForegroundService)\(.*", added_lines)
-    for match in pending_intent_matches:
-        if "FLAG_IMMUTABLE" not in match and "codeql-safe:" not in match:
-            print(f"❌ CodeQL Security Violation: PendingIntent lacks FLAG_IMMUTABLE -> {match.strip()}")
-            failed = True
+    added = [line for line in result.stdout.splitlines() if line.startswith("+") and not line.startswith("+++")]
+    i = 0
+    while i < len(added):
+        line = added[i]
+        if re.search(r"PendingIntent\.get(?:Activity|Broadcast|Service|ForegroundService)\(", line):
+            window = "\n".join(added[i : i + 8])
+            if "FLAG_IMMUTABLE" not in window and "codeql-safe:" not in window:
+                print(f"❌ CodeQL Security Violation: PendingIntent lacks FLAG_IMMUTABLE -> {line.strip()}")
+                failed = True
+        i += 1
 
     # CodeQL Guard 2: Zip Slip (missing canonicalPath validation)
     # Imports and putNextEntry only describe/write archives. For a fixed-name read,
