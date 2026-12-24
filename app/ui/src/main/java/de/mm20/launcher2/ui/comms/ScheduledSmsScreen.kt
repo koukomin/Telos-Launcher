@@ -74,17 +74,15 @@ fun ScheduledSmsScreen() {
         if (!smsGranted) {
             item {
                 ListItem(
-                    headlineContent = { Text(stringResource(I18nR.string.au_messages_scheduled_permission)) },
                     trailingContent = {
                         TextButton(onClick = { smsLauncher.launch(Manifest.permission.SEND_SMS) }) { Text(stringResource(I18nR.string.hc_allow)) }
                     },
-                )
+                ) { Text(stringResource(I18nR.string.au_messages_scheduled_permission)) }
             }
         }
         if (!exact) {
             item {
                 ListItem(
-                    headlineContent = { Text(stringResource(I18nR.string.hc_exact_time)) },
                     supportingContent = { Text(stringResource(I18nR.string.hf_sms_exact_alarm_hint)) },
                     trailingContent = {
                         TextButton(onClick = {
@@ -98,7 +96,7 @@ fun ScheduledSmsScreen() {
                             }
                         }) { Text(stringResource(I18nR.string.hc_allow)) }
                     },
-                )
+                ) { Text(stringResource(I18nR.string.hc_exact_time)) }
             }
         }
         item {
@@ -183,7 +181,6 @@ fun ScheduledSmsScreen() {
         items.forEach { sms ->
             item {
                 ListItem(
-                    headlineContent = { Text(sms.number) },
                     supportingContent = {
                         val simLabel = sims.firstOrNull { it.subId == sms.subId }?.label
                         Text("${fmt.format(Date(sms.atEpochMs))}${if (simLabel != null) " · $simLabel" else ""} · ${sms.body}")
@@ -194,7 +191,7 @@ fun ScheduledSmsScreen() {
                             items = ScheduledSmsStore.list(context)
                         }) { Text(stringResource(I18nR.string.hc_cancel)) }
                     },
-                )
+                ) { Text(sms.number) }
             }
         }
     }

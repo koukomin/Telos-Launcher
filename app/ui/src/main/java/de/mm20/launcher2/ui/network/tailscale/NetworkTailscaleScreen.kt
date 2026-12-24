@@ -174,7 +174,6 @@ fun NetworkTailscaleScreen() {
 @Composable
 private fun PeerRow(peer: TailscalePeer, onCopy: (String) -> Unit) {
     ListItem(
-        headlineContent = { Text(peer.name.ifBlank { peer.dnsName.ifBlank { peer.ips.firstOrNull().orEmpty() } }) },
         supportingContent = {
             Column {
                 if (peer.dnsName.isNotBlank()) Text(peer.dnsName, style = MaterialTheme.typography.bodySmall)
@@ -194,5 +193,5 @@ private fun PeerRow(peer: TailscalePeer, onCopy: (String) -> Unit) {
             }
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    )
+    ) { Text(peer.name.ifBlank { peer.dnsName.ifBlank { peer.ips.firstOrNull().orEmpty() } }) }
 }

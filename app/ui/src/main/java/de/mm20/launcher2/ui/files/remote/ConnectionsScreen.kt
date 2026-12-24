@@ -110,11 +110,10 @@ fun ConnectionsScreen() {
             item(key = "remote_previews") { RemotePreviewSettings() }
             items(shownList, key = { it.id }) { c ->
                 ListItem(
-                    headlineContent = { Text(c.name) },
                     supportingContent = { Text(c.type.label + if (c.host.isNotEmpty()) " · ${c.host}" else if (c.user.isNotEmpty()) " · ${c.user}" else "") },
                     leadingContent = { Icon(painterResource(if (c.type.cloud) Icons.cloud_20px else Icons.storage_24px), contentDescription = null) },
                     modifier = Modifier.clickable { editing = c },
-                )
+                ) { Text(c.name) }
             }
           }
         }

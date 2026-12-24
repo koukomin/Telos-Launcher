@@ -33,12 +33,11 @@ fun CallerNotesScreen() {
         notes.forEach { (number, note) ->
             item {
                 ListItem(
-                    headlineContent = { Text(number) },
                     supportingContent = { Text(note) },
                     modifier = Modifier.clickable {
                         backStack.add(ContactDetailsRoute(phoneNumber = number))
                     },
-                )
+                ) { Text(number) }
             }
         }
     }

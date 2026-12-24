@@ -169,7 +169,6 @@ fun NetworkWireguardScreen() {
                 val localProxy: de.mm20.launcher2.network.api.WireguardLocalProxy = koinInject()
                 val localProxyState by localProxy.state.collectAsState()
                 ListItem(
-                    headlineContent = { Text("Local SOCKS5 / HTTP Proxy Mode") },
                     supportingContent = {
                         val text = when (val s = localProxyState) {
                             is de.mm20.launcher2.network.api.LocalProxyState.Ready -> "Active on ${s.endpoint.host}:${s.endpoint.port} (Tunnel #${s.configId})"
@@ -180,16 +179,15 @@ fun NetworkWireguardScreen() {
                     },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.language_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+                ) { Text("Local SOCKS5 / HTTP Proxy Mode") }
             }
             item {
                 ListItem(
-                    headlineContent = { Text(stringResource(I18nR.string.nwg_apps)) },
                     supportingContent = { Text(stringResource(I18nR.string.nwg_apps_summary)) },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.apps_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { backStack.add(NetworkWireguardAppsRoute) },
-                )
+                ) { Text(stringResource(I18nR.string.nwg_apps)) }
                 HorizontalDivider()
             }
             item {
@@ -213,7 +211,6 @@ fun NetworkWireguardScreen() {
                 val st = status[c.id] ?: WgStatus.Off
                 val s = stats[c.id]
                 ListItem(
-                    headlineContent = { Text(c.name) },
                     supportingContent = {
                         Column {
                             Text(statusText(st), color = if (st == WgStatus.Up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -230,7 +227,7 @@ fun NetworkWireguardScreen() {
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { editingIsNew = false; editing = c },
-                )
+                ) { Text(c.name) }
             }
             item {
                 if (configs.any { it.enabled } && status.isEmpty()) {

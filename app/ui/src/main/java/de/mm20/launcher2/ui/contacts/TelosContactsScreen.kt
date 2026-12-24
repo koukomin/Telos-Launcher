@@ -131,7 +131,6 @@ internal fun TelosContactsScreen() {
         Column(Modifier.fillMaxSize()) {
             androidx.compose.material3.ListItem(
                 colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = virtualAppPopup()),
-                headlineContent = { TelosCyberHeading { Text(stringResource(I18nR.string.preference_search_contacts)) } },
                 leadingContent = {
                     IconButton(onClick = { backStack.removeLastOrNull() }) {
                         Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back))
@@ -181,7 +180,7 @@ internal fun TelosContactsScreen() {
                         )
                     }
                 },
-            )
+            ) { TelosCyberHeading { Text(stringResource(I18nR.string.preference_search_contacts)) } }
             androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
                 ContactsScreen(standalone = true)
             }
