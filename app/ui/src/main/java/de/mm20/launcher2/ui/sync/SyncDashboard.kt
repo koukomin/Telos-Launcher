@@ -205,7 +205,19 @@ internal fun SyncDashboard() {
                             TextButton({ context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                                 Uri.parse("package:${context.packageName}"))) }) { Text(stringResource(I18nR.string.hc_allow_access) + " · " + stringResource(I18nR.string.pdft_files)) }
                         }
-                        if (running == null && mode.contains("—")) Text(stringResource(I18nR.string.tsync_binary_unavailable), color = MaterialTheme.colorScheme.error)
+                        if (running == null && mode.contains("—")) {
+                            Column(
+                                Modifier.fillMaxWidth().telosTechSurface(borderColor = TelosCyber.NeonOrange).padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(stringResource(I18nR.string.tsync_binary_unavailable), color = MaterialTheme.colorScheme.error)
+                                Button(
+                                    onClick = { scope.syncAction(context) { AndroidCli(context).update() } },
+                                ) {
+                                    Text(stringResource(I18nR.string.dl_m_add_one) + " · rclone (SHA-256)")
+                                }
+                            }
+                        }
                         if (setup?.jobs?.isEmpty() == true) {
                             Column(Modifier.fillMaxWidth().telosTechSurface().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SyncIcon(BaseR.drawable.folder_24px)

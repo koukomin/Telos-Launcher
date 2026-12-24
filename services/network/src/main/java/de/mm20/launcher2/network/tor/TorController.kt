@@ -140,6 +140,7 @@ class TorController internal constructor(private val context: Context, private v
                     "VirtualAddrNetworkIPv4 ${TorPolicy.VIRTUAL_V4}\nVirtualAddrNetworkIPv6 ${TorPolicy.VIRTUAL_V6}\n" +
                     "ClientOnly 1\nAvoidDiskWrites 1\nUseEntryGuards 1\nNumEntryGuards 2\n" +
                     "CircuitBuildTimeout 10\nLearnCircuitBuildTimeout 1\nDormantCanceledByStartup 1\n" +
+                    TorGeoIpManager.torrcLines(context) +
                     bridgeExtra
             )
             bound = context.bindService(Intent(context, TorService::class.java), connection, Context.BIND_AUTO_CREATE)

@@ -74,6 +74,7 @@ fun NetworkPrivacyScreen() {
                 )
                 Preference(title = stringResource(I18nR.string.nt_apps), summary = config.torAppIds.size.toString(),
                     enabled = config.torEnabled, onClick = { backStack.add(NetworkTorAppsRoute) })
+                TorGeoIpRow()
             }
         }
         item { NetworkRouteChooser() }
@@ -108,6 +109,36 @@ fun NetworkTorAppsScreen() {
                 })
         }
     }
+}
+
+@Composable
+private fun TorGeoIpRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val geoState by de.mm20.launcher2.network.tor.TorGeoIpManager.state.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        de.mm20.launcher2.network.tor.TorGeoIpManager.refresh(context)
+    }
+    val summary = when (val s = geoState) {
+        is de.mm20.launcher2.network.tor.TorGeoIpState.NotInstalled ->
+            stringResource(I18nR.string.dl_m_add_one) + " (Tor GeoIP · SHA-256)"
+        is de.mm20.launcher2.network.tor.TorGeoIpState.Downloading -> s.step
+        is de.mm20.launcher2.network.tor.TorGeoIpState.Installed ->
+            "SHA-256: ${s.sha256Short}… · ${android.text.format.Formatter.formatFileSize(context, s.sizeBytes)}"
+        is de.mm20.launcher2.network.tor.TorGeoIpState.Error -> s.message
+    }
+    Preference(
+        title = "Tor GeoIP (IPv4 + IPv6)",
+        summary = summary,
+        enabled = geoState !is de.mm20.launcher2.network.tor.TorGeoIpState.Downloading,
+        onClick = {
+            if (geoState is de.mm20.launcher2.network.tor.TorGeoIpState.Installed) {
+                de.mm20.launcher2.network.tor.TorGeoIpManager.remove(context)
+            } else {
+                scope.launch { de.mm20.launcher2.network.tor.TorGeoIpManager.download(context) }
+            }
+        },
+    )
 }
 
 @Composable
