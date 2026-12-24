@@ -489,29 +489,74 @@ private fun CalendarContent(vm: CalendarViewModel) {
             val dayEvents = remember(events, selected) {
                 events.filter { selected in it.firstDay..it.lastDay }.sortedWith(compareByDescending<CalEvent> { it.allDay }.thenBy { it.begin })
             }
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "month") { MonthGrid(month, selected, events, onSelect = {
-                vm.selected.value = it
-                // a day of the previous or next month shown in the grid: move to that month
-                if (YearMonth.from(it) != month) vm.go(YearMonth.from(it))
-            }) }
-            item(key = "selected-day") {
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(selected.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
-            }
-            if (calendars.isEmpty()) {
-                item(key = "no-calendars") { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(I18nR.string.cal_no_calendars), textAlign = TextAlign.Center)
-                    Button(onClick = { vm.io { vm.repo.createLocalCalendar("Telos", 0xFF1E88E5.toInt()) } }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(I18nR.string.cal_create_local)) }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                    maxWidth.value,
+                    maxHeight.value,
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale,
+                )
+                if (sideBySide) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                            MonthGrid(month, selected, events, onSelect = {
+                                vm.selected.value = it
+                                if (YearMonth.from(it) != month) vm.go(YearMonth.from(it))
+                            })
+                        }
+                        LazyColumn(
+                            modifier = Modifier.weight(1f).fillMaxSize(),
+                            contentPadding = PaddingValues(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            item(key = "selected-day") {
+                                Text(selected.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
+                                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                            }
+                            if (calendars.isEmpty()) {
+                                item(key = "no-calendars") {
+                                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(stringResource(I18nR.string.cal_no_calendars), textAlign = TextAlign.Center)
+                                        Button(onClick = { vm.io { vm.repo.createLocalCalendar("Telos", 0xFF1E88E5.toInt()) } }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(I18nR.string.cal_create_local)) }
+                                    }
+                                }
+                            } else if (dayEvents.isEmpty()) {
+                                item(key = "no-events") { Text(stringResource(I18nR.string.cal_no_events), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            } else {
+                                items(dayEvents, key = { "${it.id}-${it.begin}" }) { ev ->
+                                    EventRow(ev, writable.any { it.id == ev.calendarId }) { openEvent(ev) }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    LazyColumn(contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item(key = "month") { MonthGrid(month, selected, events, onSelect = {
+                            vm.selected.value = it
+                            // a day of the previous or next month shown in the grid: move to that month
+                            if (YearMonth.from(it) != month) vm.go(YearMonth.from(it))
+                        }) }
+                        item(key = "selected-day") {
+                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                            Text(selected.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                        if (calendars.isEmpty()) {
+                            item(key = "no-calendars") { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(I18nR.string.cal_no_calendars), textAlign = TextAlign.Center)
+                                Button(onClick = { vm.io { vm.repo.createLocalCalendar("Telos", 0xFF1E88E5.toInt()) } }, modifier = Modifier.padding(top = 12.dp)) { Text(stringResource(I18nR.string.cal_create_local)) }
+                            }
+                            }
+                        } else if (dayEvents.isEmpty()) {
+                            item(key = "no-events") { Text(stringResource(I18nR.string.cal_no_events), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        } else {
+                            items(dayEvents, key = { "${it.id}-${it.begin}" }) { ev ->
+                                EventRow(ev, writable.any { it.id == ev.calendarId }) { openEvent(ev) }
+                            }
+                        }
+                    }
                 }
-                }
-            } else if (dayEvents.isEmpty()) {
-                item(key = "no-events") { Text(stringResource(I18nR.string.cal_no_events), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            } else {
-                items(dayEvents, key = { "${it.id}-${it.begin}" }) { ev ->
-                    EventRow(ev, writable.any { it.id == ev.calendarId }) { openEvent(ev) }
-                }
-            }
             }
         }
     }

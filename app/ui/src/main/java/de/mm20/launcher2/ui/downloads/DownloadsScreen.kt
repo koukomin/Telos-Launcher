@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -323,6 +324,10 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                     else EmptyState(I18nR.string.dl_empty_filter_title, I18nR.string.dl_empty_filter_text)
                 } else {
                     LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.CenterHorizontally)
+                            .widthIn(max = 840.dp),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                         verticalArrangement = Arrangement.spacedBy(if (compactList) 4.dp else 10.dp),
                     ) {

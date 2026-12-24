@@ -140,7 +140,14 @@ fun KeePassDashboardScreen() {
                 )
             },
         ) { paddingValues ->
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                modifier = Modifier.fillMaxSize().padding(paddingValues)
+            ) {
+                val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                    maxWidth.value,
+                    maxHeight.value,
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale,
+                )
                 when {
                     !isUnlocked -> UnlockPane(
                         password = password,
@@ -149,6 +156,68 @@ fun KeePassDashboardScreen() {
                         onOpenKdbx = { kdbxLauncher.launch(arrayOf("*/*")) },
                         onOpenStego = { imageLauncher.launch("image/png") },
                     )
+                    sideBySide -> Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        LazyColumn(modifier = Modifier.weight(1f).fillMaxSize()) {
+                            currentGroup?.groups?.let { groups ->
+                                items(items = groups, key = { it.uuid.toString() }) { group ->
+                                    ListItem(
+                                        headlineContent = { Text(group.name) },
+                                        leadingContent = {
+                                            Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
+                                        },
+                                        modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                    )
+                                    HorizontalDivider()
+                                }
+                            }
+                            currentGroup?.entries?.let { entries ->
+                                items(items = entries, key = { it.uuid.toString() }) { entry ->
+                                    val title = entryPlain(entry, "Title")
+                                        ?: stringResource(I18nR.string.keepass_unnamed)
+                                    val username = entryPlain(entry, "UserName").orEmpty()
+                                    ListItem(
+                                        headlineContent = { Text(title) },
+                                        supportingContent = {
+                                            if (username.isNotEmpty()) Text(username)
+                                        },
+                                        leadingContent = {
+                                            Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
+                                        },
+                                        modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                    )
+                                    HorizontalDivider()
+                                }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxSize()
+                                .padding(vertical = 8.dp)
+                                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
+                                .padding(16.dp),
+                            contentAlignment = Alignment.TopStart,
+                        ) {
+                            if (selectedEntry != null) {
+                                EntryDetailInlinePane(
+                                    entry = selectedEntry,
+                                    onCopy = { text -> copyText(context, text) },
+                                    onClose = { viewModel.closeEntry() },
+                                )
+                            } else {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        stringResource(I18nR.string.keepass_title),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     selectedEntry != null -> EntryDetailPane(
                         entry = selectedEntry,
                         onCopy = { text -> copyText(context, text) },
@@ -251,6 +320,54 @@ private fun UnlockPane(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EntryDetailInlinePane(
+    entry: Entry,
+    onCopy: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val title = entryPlain(entry, "Title") ?: stringResource(I18nR.string.keepass_unnamed)
+    val username = entryPlain(entry, "UserName")
+    val password = entryPlain(entry, "Password")
+    val url = entryPlain(entry, "URL")
+    val notes = entryPlain(entry, "Notes")
+    var revealPassword by remember(entry.uuid) { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TelosCyberHeading { Text(title, style = MaterialTheme.typography.titleLarge) }
+            TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_close)) }
+        }
+        HorizontalDivider()
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_username), username, onCopy = onCopy)
+        EntryFieldRow(
+            label = stringResource(I18nR.string.keepass_entry_password),
+            value = password,
+            masked = !revealPassword,
+            onCopy = onCopy,
+            trailing = {
+                TextButton(onClick = { revealPassword = !revealPassword }) {
+                    Text(
+                        if (revealPassword) stringResource(I18nR.string.keepass_entry_hide)
+                        else stringResource(I18nR.string.keepass_entry_reveal),
+                    )
+                }
+            },
+        )
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_url), url, onCopy = onCopy)
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_notes), notes, onCopy = onCopy)
     }
 }
 
