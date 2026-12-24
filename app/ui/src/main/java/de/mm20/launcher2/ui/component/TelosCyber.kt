@@ -133,10 +133,15 @@ fun TelosCyberSectionLabel(
     accent: Color = TelosCyber.NeonCyan,
     modifier: Modifier = Modifier,
 ) {
+    val resolvedAccent = readableTechTextColor(
+        TelosSurfaceTokens.cardOpaque(),
+        accent,
+        MaterialTheme.colorScheme.primary,
+    )
     TelosDotMatrixText(
         text = text.uppercase(),
         modifier = modifier.padding(vertical = 4.dp),
-        color = accent,
+        color = resolvedAccent,
         fontSize = 11.sp,
     )
 }
@@ -224,12 +229,17 @@ fun TelosCyberMetricRow(
     modifier: Modifier = Modifier,
     accent: Color = TelosCyber.NeonGreen,
 ) {
+    val resolvedAccent = readableTechTextColor(
+        TelosSurfaceTokens.cardOpaque(),
+        accent,
+        MaterialTheme.colorScheme.primary,
+    )
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TelosDotMatrixText(label.uppercase(), fontSize = 10.sp, color = accent)
+        TelosDotMatrixText(label.uppercase(), fontSize = 10.sp, color = resolvedAccent)
         Spacer(Modifier.width(8.dp))
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }

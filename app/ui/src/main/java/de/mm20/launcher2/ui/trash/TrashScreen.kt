@@ -131,7 +131,7 @@ fun TrashScreen() {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background.copy(alpha = t.background))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = t.background))
                 .blur(28.dp),
         )
         Scaffold(

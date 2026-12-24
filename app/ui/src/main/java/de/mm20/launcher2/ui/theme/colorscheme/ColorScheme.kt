@@ -37,18 +37,27 @@ fun darkColorSchemeOf(colors: ThemeColors): ColorScheme {
 @Composable
 fun colorSchemeOf(dark: Boolean, colorScheme: ThemeColorScheme, corePalette: CorePalette): ColorScheme {
     val defaultPalette = systemCorePalette(dark)
-    return remember(colorScheme, corePalette, defaultPalette) {
+    return remember(dark, colorScheme, corePalette, defaultPalette) {
         val mergedCorePalette = corePalette.merge(defaultPalette)
+        val primaryTone = Color(colorScheme.primary.get(mergedCorePalette))
+        val secondaryTone = Color(colorScheme.secondary.get(mergedCorePalette))
+        val tertiaryTone = Color(colorScheme.tertiary.get(mergedCorePalette))
+        val fixedScheme = SchemeTonalSpot(
+            Hct.fromInt(primaryTone.toArgb()),
+            dark,
+            0.0,
+            ColorSpec.SpecVersion.SPEC_2025,
+        )
         ColorScheme(
-            primary = Color(colorScheme.primary.get(mergedCorePalette)),
+            primary = primaryTone,
             onPrimary = Color(colorScheme.onPrimary.get(mergedCorePalette)),
             primaryContainer = Color(colorScheme.primaryContainer.get(mergedCorePalette)),
             onPrimaryContainer = Color(colorScheme.onPrimaryContainer.get(mergedCorePalette)),
-            secondary = Color(colorScheme.secondary.get(mergedCorePalette)),
+            secondary = secondaryTone,
             onSecondary = Color(colorScheme.onSecondary.get(mergedCorePalette)),
             secondaryContainer = Color(colorScheme.secondaryContainer.get(mergedCorePalette)),
             onSecondaryContainer = Color(colorScheme.onSecondaryContainer.get(mergedCorePalette)),
-            tertiary = Color(colorScheme.tertiary.get(mergedCorePalette)),
+            tertiary = tertiaryTone,
             onTertiary = Color(colorScheme.onTertiary.get(mergedCorePalette)),
             tertiaryContainer = Color(colorScheme.tertiaryContainer.get(mergedCorePalette)),
             onTertiaryContainer = Color(colorScheme.onTertiaryContainer.get(mergedCorePalette)),
@@ -76,6 +85,18 @@ fun colorSchemeOf(dark: Boolean, colorScheme: ThemeColorScheme, corePalette: Cor
             onBackground = Color(colorScheme.onBackground.get(mergedCorePalette)),
             scrim = Color(colorScheme.scrim.get(mergedCorePalette)),
             surfaceVariant = Color(colorScheme.surfaceVariant.get(mergedCorePalette)),
+            primaryFixed = Color(fixedScheme.primaryFixed),
+            primaryFixedDim = Color(fixedScheme.primaryFixedDim),
+            onPrimaryFixed = Color(fixedScheme.onPrimaryFixed),
+            onPrimaryFixedVariant = Color(fixedScheme.onPrimaryFixedVariant),
+            secondaryFixed = Color(fixedScheme.secondaryFixed),
+            secondaryFixedDim = Color(fixedScheme.secondaryFixedDim),
+            onSecondaryFixed = Color(fixedScheme.onSecondaryFixed),
+            onSecondaryFixedVariant = Color(fixedScheme.onSecondaryFixedVariant),
+            tertiaryFixed = Color(fixedScheme.tertiaryFixed),
+            tertiaryFixedDim = Color(fixedScheme.tertiaryFixedDim),
+            onTertiaryFixed = Color(fixedScheme.onTertiaryFixed),
+            onTertiaryFixedVariant = Color(fixedScheme.onTertiaryFixedVariant),
         )
     }
 }
@@ -99,7 +120,7 @@ fun systemCorePalette(dark: Boolean): CorePalette {
         )
     }
     val wallpaperColors = LocalWallpaperColors.current
-    return remember(wallpaperColors) {
+    return remember(wallpaperColors, dark) {
         val corePalette = SchemeTonalSpot(
             Hct.fromInt(
                 wallpaperColors.primary.toArgb()),

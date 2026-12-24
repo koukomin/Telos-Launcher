@@ -448,7 +448,7 @@ fun MusicScreen(
                         )
                         tab == 1 -> TrackList(filtered, nowPlaying?.mediaId, playing, reduceAnimations, headers = true, onPlay = { i -> viewModel.play(filtered, i) }, onShare = { shareTrack(it) }, onDeleted = { viewModel.loadLibrary(context) })
                         tab == 2 -> LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
+                            columns = GridCells.Adaptive(minSize = 160.dp),
                             contentPadding = PaddingValues(20.dp, 8.dp, 20.dp, 112.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -25,7 +25,6 @@ kotlinx-serialization = "1.13.0"
 jetbrains-markdown = "0.7.18"
 
 androidx-compose = "1.12.1"
-androidx-compose-material2 = "1.7.0"
 androidx-compose-material3 = "1.6.0-alpha03"
 androidx-compose-material3adaptive = "1.3.0"
 androidx-lifecycle = "2.11.0"
@@ -47,7 +46,6 @@ androidx-constraint-layout = "1.1.2"
 androidx-emojipicker = "1.7.0"
 androidx-health-connect = "1.1.0"
 
-accompanist = "0.36.0"
 coil = "2.7.0"
 okhttp = "5.5.1"
 sshj = "0.50.0"
@@ -131,7 +129,6 @@ androidx-compose-uitestmanifest = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-uitooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "androidx-compose" }
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation", version.ref = "androidx-compose" }
 androidx-compose-animationgraphics = { group = "androidx.compose.animation", name = "animation-graphics", version.ref = "androidx-compose" }
-androidx-compose-material2 = { group = "androidx.compose.material", name = "material", version.ref = "androidx-compose-material2" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "androidx-compose-material3" }
 androidx-compose-material3adaptive-navigation3 = { group = "androidx.compose.material3.adaptive", name = "adaptive-navigation3", version.ref = "androidx-compose-material3adaptive" }
 
@@ -178,7 +175,6 @@ androidx-media3-transformer = { group = "androidx.media3", name = "media3-transf
 litert-camera = { group = "com.google.ai.edge.litert", name = "litert", version = "2.5.0" }
 androidx-media3-effect = { group = "androidx.media3", name = "media3-effect", version.ref = "media3" }
 
-accompanist-systemuicontroller = { group = "com.google.accompanist", name = "accompanist-systemuicontroller", version.ref = "accompanist" }
 
 androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "androidx-constraint-layout" }
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version = "1.4.2" }

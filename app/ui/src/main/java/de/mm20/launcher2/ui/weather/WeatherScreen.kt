@@ -491,7 +491,7 @@ private fun WeatherCities(
     var editing by remember { mutableStateOf<WeatherSavedLocation?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().clickable(onClick = onDismiss)) {
-            Surface(Modifier.fillMaxHeight().fillMaxWidth(.8f), color = MaterialTheme.colorScheme.background) {
+            Surface(Modifier.fillMaxHeight().fillMaxWidth(.8f), color = MaterialTheme.colorScheme.surfaceContainer) {
                 LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
@@ -765,7 +765,7 @@ private fun DailyOverview(
     onSelect: (Long) -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back, onClick = onDismiss)

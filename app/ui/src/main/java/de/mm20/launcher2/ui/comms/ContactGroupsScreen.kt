@@ -150,9 +150,6 @@ fun ContactGroupsScreen() {
         shownGroups.forEach { group ->
             item(key = "group-${group.id}") {
                 ListItem(
-                    headlineContent = {
-                        Text(group.title.ifBlank { stringResource(I18nR.string.au_phonea_untitled_group) })
-                    },
                     supportingContent = if (!contactsTask) {
                         { Text(pluralStringResource(I18nR.plurals.au_phonea_group_contacts, group.count, group.count)) }
                     } else if (group.label.account.name != null) {
@@ -161,7 +158,9 @@ fun ContactGroupsScreen() {
                     modifier = Modifier.clickable {
                         expandedGroup = if (expandedGroup == group.id) -1L else group.id
                     },
-                )
+                ) {
+                        Text(group.title.ifBlank { stringResource(I18nR.string.au_phonea_untitled_group) })
+                    }
             }
             if (expandedGroup == group.id) {
                 if (contactsTask && group.label.editable) {
@@ -192,7 +191,6 @@ fun ContactGroupsScreen() {
                 shownMembers.forEach { member ->
                     item(key = "group-${group.id}-member-${member.contactId}") {
                         ListItem(
-                            headlineContent = { Text(member.name) },
                             trailingContent = if (contactsTask && group.label.editable) {
                                 {
                                     TextButton(onClick = { edit = ContactLabelEdit.RemoveMember(group.label, member.contactId, member.name) }) {
@@ -203,7 +201,7 @@ fun ContactGroupsScreen() {
                             modifier = Modifier
                                 .padding(start = 16.dp)
                                 .clickable { backStack.add(ContactDetailsRoute(contactId = member.contactId)) },
-                        )
+                        ) { Text(member.name) }
                     }
                 }
             }

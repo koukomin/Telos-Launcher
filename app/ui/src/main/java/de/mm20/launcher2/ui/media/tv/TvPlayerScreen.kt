@@ -168,13 +168,12 @@ fun TvPlayerDialog(
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp).navigationBarsPadding()) {
                 items(matching, key = { it.id }) { candidate ->
                     ListItem(
-                        headlineContent = { Text(candidate.name) },
                         leadingContent = { TvLogo(candidate, Modifier.size(40.dp), corner = 10.dp) },
                         trailingContent = { if (candidate.id == channel?.id) Icon(painterResource(BaseR.drawable.check_24px), null) },
                         modifier = Modifier.clickable {
                             viewModel.play(candidate, channels); channelSheet = false; controls = true
                         },
-                    )
+                    ) { Text(candidate.name) }
                 }
             }
         }

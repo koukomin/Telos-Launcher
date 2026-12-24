@@ -274,7 +274,7 @@ fun ContactsScreen(
                 Box(Modifier.weight(1f)) {
                     if (gridMode) {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
+                            columns = GridCells.Adaptive(minSize = 108.dp),
                             contentPadding = PaddingValues(12.dp, 8.dp, 12.dp, 80.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
@@ -321,7 +321,7 @@ fun ContactsScreen(
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(MaterialTheme.colorScheme.background)
+                                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                             .padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
                                 }
@@ -507,7 +507,7 @@ fun ContactRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
                 .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp, end = 4.dp, top = if (compact) 2.dp else 8.dp, bottom = if (compact) 2.dp else 8.dp),

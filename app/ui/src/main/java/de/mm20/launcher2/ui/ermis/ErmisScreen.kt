@@ -338,11 +338,10 @@ private fun ErmisMailbox() {
             }
             if (!showingDrafts && visible.isEmpty() && state.accounts.isNotEmpty() && !state.loading) item { Text(stringResource(I18nR.string.ermis_empty), Modifier.padding(24.dp)) }
             if (showingDrafts) items(visibleDrafts, key = { "draft:${it.id}" }) { draft ->
-                ListItem(headlineContent = { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
-                    supportingContent = { Text(draft.to.ifBlank { draft.cc.ifBlank { draft.bcc } } + "\n" + draft.body.take(160), maxLines = 3) },
+                ListItem(supportingContent = { Text(draft.to.ifBlank { draft.cc.ifBlank { draft.bcc } } + "\n" + draft.body.take(160), maxLines = 3) },
                     leadingContent = { Icon(painterResource(BaseR.drawable.draft_24px), null) },
                     trailingContent = { IconButton(onClick = { task { repository.deleteDraft(draft.id) } }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) } },
-                    modifier = Modifier.clickable { editingDraft = draft; reply = null; replyAll = false; forwarding = draft.forwardSource; composing = true })
+                    modifier = Modifier.clickable { editingDraft = draft; reply = null; replyAll = false; forwarding = draft.forwardSource; composing = true }) { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) }
             }
             if (!showingDrafts) items(conversations, key = { "${it.first().accountId}:${it.first().folder}:${it.first().uid}" }) { conversation ->
                 val message = conversation.first()

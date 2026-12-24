@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -100,9 +101,23 @@ internal fun DesktopWorkspace(
                         contextMenuOffset = IntOffset(offset.x.toInt(), offset.y.toInt())
                         showContextMenu = true
                     },
-                    // Secondary click (mouse right-click) naturally falls through here or via custom gesture logic
-                    // To handle mouse secondary clicks precisely in Compose 1.4+, we can use onClick with PointerEventPass
                 )
+            }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press &&
+                            event.buttons.isSecondaryPressed
+                        ) {
+                            val pos = event.changes.firstOrNull()?.position
+                            if (pos != null) {
+                                contextMenuOffset = IntOffset(pos.x.toInt(), pos.y.toInt())
+                                showContextMenu = true
+                            }
+                        }
+                    }
+                }
             }
     ) {
         LazyVerticalGrid(

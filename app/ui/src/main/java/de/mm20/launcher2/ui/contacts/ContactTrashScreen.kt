@@ -102,7 +102,6 @@ internal fun ContactTrashScreen() {
         }
         items(shown, key = { it.token }) { entry ->
             ListItem(
-                headlineContent = { Text(entry.displayName) },
                 supportingContent = {
                     Column {
                         Text(stringResource(
@@ -119,7 +118,7 @@ internal fun ContactTrashScreen() {
                         }
                     }
                 },
-            )
+            ) { Text(entry.displayName) }
         }
     }
 

@@ -411,7 +411,7 @@ fun DockSlot(
         modifier = Modifier
             .size(64.dp)
             .clip(LocalIconShape.current)
-            .background(if (isDragged) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+            .background(if (isDragged) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {

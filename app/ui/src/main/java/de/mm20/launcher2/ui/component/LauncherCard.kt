@@ -40,11 +40,15 @@ fun LauncherCard(
             if (chooseContrast(minOf(a, b), maxOf(a, b)).darkText) Color.Black else Color.White
         }
     }
-    // Both inherited content and explicit onSurface usages follow the final composited surface.
+    // Both inherited content and explicit onSurface usages follow the final composited surface,
+    // while preserving visual hierarchy for secondary/variant text.
     val base = MaterialTheme.colorScheme
     val colors = remember(base, resolvedContent) {
-        base.copy(onSurface = resolvedContent, onSurfaceVariant = resolvedContent,
-            onBackground = resolvedContent)
+        base.copy(
+            onSurface = resolvedContent,
+            onSurfaceVariant = resolvedContent.copy(alpha = 0.74f),
+            onBackground = resolvedContent,
+        )
     }
     CompositionLocalProvider(LocalOnWallpaper provides false, LocalSurfaceRange provides range) {
         MaterialTheme(colorScheme = colors) {
@@ -52,7 +56,7 @@ fun LauncherCard(
                 modifier = if (frosted) modifier.frostedGlass(color, shape) else modifier,
                 shape = shape,
                 border = if (color.alpha > 0f) androidx.compose.foundation.BorderStroke(
-                    1.dp, TelosCyber.NeonCyan.copy(alpha = 0.48f),
+                    1.dp, base.outlineVariant.copy(alpha = 0.55f),
                 ) else null,
                 content = content,
                 contentColor = resolvedContent,

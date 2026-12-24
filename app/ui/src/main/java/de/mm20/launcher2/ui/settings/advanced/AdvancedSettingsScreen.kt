@@ -287,7 +287,13 @@ private fun ChecklistItem(label: String, passed: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(if (passed) "✅" else "❌")
+        androidx.compose.material3.Icon(
+            painter = androidx.compose.ui.res.painterResource(
+                if (passed) BaseR.drawable.check_24px else BaseR.drawable.close_24px
+            ),
+            contentDescription = null,
+            tint = if (passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
         Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }

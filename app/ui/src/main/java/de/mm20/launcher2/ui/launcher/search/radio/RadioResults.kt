@@ -60,7 +60,7 @@ fun LazyListScope.RadioResults(stations: List<RadioStation>, reverse: Boolean) {
                 ) {
                     Box(Modifier.size(44.dp)) {
                         Box(
-                            Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+                            Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (station.faviconUrl.isNotBlank()) {

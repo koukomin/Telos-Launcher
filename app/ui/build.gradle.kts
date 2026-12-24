@@ -112,7 +112,6 @@ dependencies {
     implementation(libs.androidx.compose.foundationlayout)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.uitooling)
-    implementation(libs.androidx.compose.material2)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationgraphics)
@@ -123,8 +122,6 @@ dependencies {
     implementation(libs.androidx.compose.material3adaptive.navigation3)
 
     implementation(libs.markdown)
-
-    implementation(libs.accompanist.systemuicontroller)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.activitycompose)

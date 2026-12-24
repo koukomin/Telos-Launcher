@@ -213,7 +213,7 @@ fun MusicWidget(widget: MusicWidget) {
                                     .padding(vertical = 8.dp, horizontal = 16.dp)
                                     .height(4.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             )
                         }
                         Row(

@@ -132,7 +132,7 @@ fun ClockWidget(
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shadowElevation = 2.dp,
                     tonalElevation = 2.dp,
                 ) {

@@ -129,7 +129,6 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                 }
                 items(numbers, key = { "n$it" }) { n ->
                     ListItem(
-                        headlineContent = { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = if (SmsThreads.displayNameOf(context, n) != null) ({ Text(n) }) else null,
                         trailingContent = {
                             TextButton(onClick = {
@@ -142,7 +141,7 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                                 }
                             }) { Text(stringResource(I18nR.string.au2_msg2_unblock_number)) }
                         },
-                    )
+                    ) { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 item {
                     Text(
@@ -159,13 +158,6 @@ fun BlockedMessagesView(onBack: () -> Unit) {
             }
             items(messages, key = { "m${it.id}" }) { m ->
                 ListItem(
-                    headlineContent = {
-                        Text(
-                            SmsThreads.displayNameOf(context, m.address) ?: m.address,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
                     trailingContent = {
                         TextButton(onClick = {
                             scope.launch {
@@ -186,7 +178,13 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                             Text(shortDate(m.date), style = MaterialTheme.typography.labelSmall)
                         }
                     },
-                )
+                ) {
+                    Text(
+                        SmsThreads.displayNameOf(context, m.address) ?: m.address,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -392,7 +390,13 @@ fun MessagesScreen(
         all?.firstOrNull { it.address == address && (unlocked || !isHidden(it)) }
             ?: conversationFor(address)
     }
-    if (current != null) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+        maxWidth.value,
+        maxHeight.value,
+        androidx.compose.ui.platform.LocalDensity.current.fontScale,
+    )
+    if (current != null && !sideBySide) {
         val address = current.address
         val draft = drafts.get(address)
         BackHandler { openAddress = null; refresh++ }
@@ -407,15 +411,17 @@ fun MessagesScreen(
             onBack = { openAddress = null; refresh++ },
             initialSearchQuery = openSearchQuery,
         )
-        return
+        return@BoxWithConstraints
     }
 
     BackHandler(enabled = showArchived) { showArchived = false }
     var inboxMenuOpen by remember { mutableStateOf(false) }
     val showRootBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
     val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
+    Row(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(if (sideBySide) 0.42f else 1f).fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         topBar = {
             Column(
                 modifier = Modifier.windowInsetsPadding(
@@ -715,6 +721,37 @@ fun MessagesScreen(
             },
             dismissButton = { TextButton(onClick = { newMessage = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
+    }
+    }
+    }
+    if (sideBySide) {
+        androidx.compose.material3.VerticalDivider()
+        Box(Modifier.weight(0.58f).fillMaxSize()) {
+            if (current != null) {
+                val address = current.address
+                val draft = drafts.get(address)
+                ThreadView(
+                    conversation = current,
+                    isDefault = isDefault,
+                    draftSaveFailed = drafts.saveFailed,
+                    body = draft.body,
+                    onBody = { drafts.setBody(address, it) },
+                    attachments = draft.attachments,
+                    onAttachments = { drafts.setAttachments(address, it) },
+                    onBack = { openAddress = null; refresh++ },
+                    initialSearchQuery = openSearchQuery,
+                )
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        stringResource(I18nR.string.hc_messages),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
     }
     }
 }

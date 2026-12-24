@@ -236,9 +236,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             if (currentTab == 1) {
                 de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
             } else if (currentTab == 2) {
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize()) {
-                    item { de.mm20.launcher2.ui.settings.security.TelosSecurityHubBody() }
-                }
+                de.mm20.launcher2.ui.settings.security.TelosSecurityHubBody(Modifier.fillMaxSize())
             } else if (currentTab == 3) {
                 SystemShizukuTab()
             } else if (currentTab == 4) {
@@ -313,9 +311,10 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                 }
                 item {
                     val security = listOf(
-                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.privacy_watchdog_title), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
-                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_title), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
+                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
+                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
                         TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) },
+                        TelosHubFeature("dhizuku", "Dhizuku", stringResource(I18nR.string.preference_screen_freeze_summary), "dhizuku device owner freeze", BaseR.drawable.ac_unit_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute) },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), security, hubQuery, TelosCyber.NeonMagenta)
                 }

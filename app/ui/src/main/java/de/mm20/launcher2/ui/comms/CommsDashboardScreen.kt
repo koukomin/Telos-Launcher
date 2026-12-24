@@ -281,8 +281,17 @@ fun CommsDashboardScreen(
             }
         }
     ) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val showNav = !messagesEntry || selectedTab != CommsTab.Messages
+        val showRail = showNav && maxWidth >= 600.dp
+        val navTabs = buildList {
+            add(CommsTab.Recents to BaseR.drawable.home_24px)
+            add(CommsTab.Keypad to BaseR.drawable.dialpad_24px)
+            add(CommsTab.Contacts to BaseR.drawable.person_24px)
+            if (showSmsTab) add(CommsTab.Messages to BaseR.drawable.sms_24px)
+        }
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             topBar = {
                 if (selectedTab != CommsTab.Messages && selectedTab != CommsTab.Keypad) {
                     TelosSearchBar(
@@ -318,14 +327,9 @@ fun CommsDashboardScreen(
                 }
             },
             bottomBar = {
-                if (!messagesEntry || selectedTab != CommsTab.Messages) {
+                if (showNav && !showRail) {
                     AdaptiveNavigationBar {
-                        buildList {
-                            add(CommsTab.Recents to BaseR.drawable.home_24px)
-                            add(CommsTab.Keypad to BaseR.drawable.dialpad_24px)
-                            add(CommsTab.Contacts to BaseR.drawable.person_24px)
-                            if (showSmsTab) add(CommsTab.Messages to BaseR.drawable.sms_24px)
-                        }.forEach { (tab, icon) ->
+                        navTabs.forEach { (tab, icon) ->
                             AdaptiveNavigationItem(
                                 selected = selectedTab == tab,
                                 onClick = { tabHistory.select(tab) },
@@ -370,7 +374,35 @@ fun CommsDashboardScreen(
             androidx.compose.runtime.CompositionLocalProvider(
                 de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner provides true,
             ) {
-            Box(modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).fillMaxSize()) {
+            Row(modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).fillMaxSize()) {
+                if (showRail) {
+                    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                        navTabs.forEach { (tab, icon) ->
+                            NavigationRailItem(
+                                selected = selectedTab == tab,
+                                onClick = { tabHistory.select(tab) },
+                                icon = {
+                                    TelosCyberIcon(
+                                        painter = painterResource(icon),
+                                        contentDescription = null,
+                                        isSelected = selectedTab == tab,
+                                        accentColor = when (tab) {
+                                            CommsTab.Recents -> TelosCyber.NeonGreen
+                                            CommsTab.Keypad -> TelosCyber.NeonOrange
+                                            CommsTab.Messages -> TelosCyber.NeonMagenta
+                                            else -> TelosCyber.NeonCyan
+                                        },
+                                        iconSize = 22.dp,
+                                        showIndicator = false,
+                                        foregroundColor = LocalContentColor.current,
+                                    )
+                                },
+                                label = { Text(stringResource(tab.label)) },
+                            )
+                        }
+                    }
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                 when (selectedTab) {
                     CommsTab.Recents -> RecentsScreen(searchQuery = searchQuery, showFilters = showFilters, onClearSearch = { searchQuery = "" })
                     CommsTab.Recordings -> de.mm20.launcher2.ui.component.AuthGate(
@@ -403,8 +435,10 @@ fun CommsDashboardScreen(
                         onClearSearch = { searchQuery = "" },
                     )
                 }
+                }
             }
             }
+        }
         }
     }
     }

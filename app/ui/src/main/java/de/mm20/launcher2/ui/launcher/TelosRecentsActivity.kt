@@ -64,7 +64,6 @@ class TelosRecentsActivity : BaseActivity() {
                                     val label = task.label?.toString()?.ifBlank { null }
                                         ?: task.packageName
                                     ListItem(
-                                        headlineContent = { Text(label) },
                                         supportingContent = { Text(task.packageName) },
                                         modifier = Modifier.clickable {
                                             val launch = packageManager.getLaunchIntentForPackage(task.packageName)
@@ -74,7 +73,7 @@ class TelosRecentsActivity : BaseActivity() {
                                                 finish()
                                             }
                                         },
-                                    )
+                                    ) { Text(label) }
                                 }
                             }
                         }

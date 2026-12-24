@@ -135,7 +135,7 @@ private fun SegmentBars(task: DownloadTask) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         for (s in task.segments.sortedBy { it.start }) {
             val f = if (s.length > 0) (s.downloaded.toFloat() / s.length).coerceIn(0f, 1f) else 0f
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                 Box(Modifier.fillMaxWidth(f).height(6.dp).background(MaterialTheme.colorScheme.primary))
             }
         }

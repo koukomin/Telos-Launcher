@@ -280,25 +280,67 @@ fun StoreDashboardScreen(
                     }
                 }
                 if (tab == 0) {
-                    AppsTab(
-                        rows = rows,
-                        totalCount = allRows.size,
-                        updateCount = allRows.count { it.updateAvailable },
-                        installStates = installStates,
-                        query = query,
-                        filter = filter,
-                        category = category,
-                        categories = categories,
-                        onQuery = { viewModel.query.value = it },
-                        onFilter = { viewModel.filter.value = it },
-                        onCategory = { viewModel.category.value = it },
-                        onOpen = { backStack.add(AppDetailsRoute(itemId = it.item.id)) },
-                        onAction = { viewModel.onAppActionClicked(it.item) },
-                        onUpdateAll = { viewModel.updateAll() },
-                        checking = checking,
-                        onRefresh = { viewModel.checkAll() },
-                        lastCheck = global.lastCheckMillis,
-                    )
+                    var selectedDetailId by rememberSaveable { mutableStateOf<String?>(null) }
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                            maxWidth.value,
+                            maxHeight.value,
+                            androidx.compose.ui.platform.LocalDensity.current.fontScale,
+                        )
+                        val openApp: (StoreRow) -> Unit = { row ->
+                            if (sideBySide) selectedDetailId = row.item.id
+                            else backStack.add(AppDetailsRoute(itemId = row.item.id))
+                        }
+                        if (sideBySide && selectedDetailId != null) {
+                            Row(Modifier.fillMaxSize()) {
+                                Box(Modifier.weight(0.46f).fillMaxSize()) {
+                                    AppsTab(
+                                        rows = rows,
+                                        totalCount = allRows.size,
+                                        updateCount = allRows.count { it.updateAvailable },
+                                        installStates = installStates,
+                                        query = query,
+                                        filter = filter,
+                                        category = category,
+                                        categories = categories,
+                                        onQuery = { viewModel.query.value = it },
+                                        onFilter = { viewModel.filter.value = it },
+                                        onCategory = { viewModel.category.value = it },
+                                        onOpen = openApp,
+                                        onAction = { viewModel.onAppActionClicked(it.item) },
+                                        onUpdateAll = { viewModel.updateAll() },
+                                        checking = checking,
+                                        onRefresh = { viewModel.checkAll() },
+                                        lastCheck = global.lastCheckMillis,
+                                    )
+                                }
+                                androidx.compose.material3.VerticalDivider()
+                                Box(Modifier.weight(0.54f).fillMaxSize()) {
+                                    AppDetailsScreen(itemId = selectedDetailId!!)
+                                }
+                            }
+                        } else {
+                            AppsTab(
+                                rows = rows,
+                                totalCount = allRows.size,
+                                updateCount = allRows.count { it.updateAvailable },
+                                installStates = installStates,
+                                query = query,
+                                filter = filter,
+                                category = category,
+                                categories = categories,
+                                onQuery = { viewModel.query.value = it },
+                                onFilter = { viewModel.filter.value = it },
+                                onCategory = { viewModel.category.value = it },
+                                onOpen = openApp,
+                                onAction = { viewModel.onAppActionClicked(it.item) },
+                                onUpdateAll = { viewModel.updateAll() },
+                                checking = checking,
+                                onRefresh = { viewModel.checkAll() },
+                                lastCheck = global.lastCheckMillis,
+                            )
+                        }
+                    }
                 } else if (tab == 1) {
                     TelosAppsTab(
                         disabled = disabledTelos,

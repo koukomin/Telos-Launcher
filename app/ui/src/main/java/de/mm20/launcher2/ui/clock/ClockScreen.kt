@@ -607,7 +607,7 @@ private fun TimerTab(
             Button(
                 onClick = { onCountdownChange(ClockCountdown(duration)) },
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             ) {
                 Text(stringResource(I18nR.string.clock_reset), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -656,7 +656,7 @@ private fun StopwatchTab(
                 Button(
                     onClick = onReset,
                     modifier = Modifier.heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Text(stringResource(I18nR.string.clock_reset), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

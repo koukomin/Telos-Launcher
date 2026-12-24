@@ -194,7 +194,7 @@ internal fun SearchActionIconTile(
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
             .then(
-                if (filled) Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                if (filled) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 else Modifier.border(
                     1.dp,
                     MaterialTheme.colorScheme.outline,

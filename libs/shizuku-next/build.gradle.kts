@@ -107,8 +107,10 @@ android {
     sourceSets {
         getByName("main") {
             manifest.srcFile("src/main/AndroidManifest.xml")
-            java.setSrcDirs(serverJavaSources)
-            kotlin.setSrcDirs(serverJavaSources)
+            java.directories.clear()
+            java.directories.addAll(serverJavaSources)
+            kotlin.directories.clear()
+            kotlin.directories.addAll(serverJavaSources)
         }
     }
 }

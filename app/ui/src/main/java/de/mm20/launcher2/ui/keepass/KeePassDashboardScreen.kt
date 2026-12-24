@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -110,13 +111,20 @@ fun KeePassDashboardScreen() {
                         )
                     },
                     navigationIcon = {
-                        if (isUnlocked && (selectedEntry != null || viewModel.canNavigateUp)) {
-                            IconButton(onClick = { viewModel.navigateUp() }) {
-                                Icon(
-                                    painterResource(BaseR.drawable.arrow_back_24px),
-                                    contentDescription = stringResource(I18nR.string.hc_back),
-                                )
+                        val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
+                        IconButton(
+                            onClick = {
+                                if (isUnlocked && (selectedEntry != null || viewModel.canNavigateUp)) {
+                                    viewModel.navigateUp()
+                                } else {
+                                    backStack.removeLastOrNull()
+                                }
                             }
+                        ) {
+                            Icon(
+                                painterResource(BaseR.drawable.arrow_back_24px),
+                                contentDescription = stringResource(I18nR.string.hc_back),
+                            )
                         }
                     },
                     actions = {
@@ -132,7 +140,14 @@ fun KeePassDashboardScreen() {
                 )
             },
         ) { paddingValues ->
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                modifier = Modifier.fillMaxSize().padding(paddingValues)
+            ) {
+                val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                    maxWidth.value,
+                    maxHeight.value,
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale,
+                )
                 when {
                     !isUnlocked -> UnlockPane(
                         password = password,
@@ -141,6 +156,66 @@ fun KeePassDashboardScreen() {
                         onOpenKdbx = { kdbxLauncher.launch(arrayOf("*/*")) },
                         onOpenStego = { imageLauncher.launch("image/png") },
                     )
+                    sideBySide -> Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        LazyColumn(modifier = Modifier.weight(1f).fillMaxSize()) {
+                            currentGroup?.groups?.let { groups ->
+                                items(items = groups, key = { it.uuid.toString() }) { group ->
+                                    ListItem(
+                                        leadingContent = {
+                                            Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
+                                        },
+                                        modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                    ) { Text(group.name) }
+                                    HorizontalDivider()
+                                }
+                            }
+                            currentGroup?.entries?.let { entries ->
+                                items(items = entries, key = { it.uuid.toString() }) { entry ->
+                                    val title = entryPlain(entry, "Title")
+                                        ?: stringResource(I18nR.string.keepass_unnamed)
+                                    val username = entryPlain(entry, "UserName").orEmpty()
+                                    ListItem(
+                                        supportingContent = {
+                                            if (username.isNotEmpty()) Text(username)
+                                        },
+                                        leadingContent = {
+                                            Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
+                                        },
+                                        modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                    ) { Text(title) }
+                                    HorizontalDivider()
+                                }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxSize()
+                                .padding(vertical = 8.dp)
+                                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
+                                .padding(16.dp),
+                            contentAlignment = Alignment.TopStart,
+                        ) {
+                            if (selectedEntry != null) {
+                                EntryDetailInlinePane(
+                                    entry = selectedEntry,
+                                    onCopy = { text -> copyText(context, text) },
+                                    onClose = { viewModel.closeEntry() },
+                                )
+                            } else {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        stringResource(I18nR.string.keepass_title),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     selectedEntry != null -> EntryDetailPane(
                         entry = selectedEntry,
                         onCopy = { text -> copyText(context, text) },
@@ -150,12 +225,11 @@ fun KeePassDashboardScreen() {
                         currentGroup?.groups?.let { groups ->
                             items(items = groups, key = { it.uuid.toString() }) { group ->
                                 ListItem(
-                                    headlineContent = { Text(group.name) },
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                     },
                                     modifier = Modifier.clickable { viewModel.openGroup(group) },
-                                )
+                                ) { Text(group.name) }
                                 HorizontalDivider()
                             }
                         }
@@ -165,7 +239,6 @@ fun KeePassDashboardScreen() {
                                     ?: stringResource(I18nR.string.keepass_unnamed)
                                 val username = entryPlain(entry, "UserName").orEmpty()
                                 ListItem(
-                                    headlineContent = { Text(title) },
                                     supportingContent = {
                                         if (username.isNotEmpty()) Text(username)
                                     },
@@ -173,7 +246,7 @@ fun KeePassDashboardScreen() {
                                         Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                     },
                                     modifier = Modifier.clickable { viewModel.openEntry(entry) },
-                                )
+                                ) { Text(title) }
                                 HorizontalDivider()
                             }
                         }
@@ -184,6 +257,7 @@ fun KeePassDashboardScreen() {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun UnlockPane(
     password: String,
@@ -193,14 +267,18 @@ private fun UnlockPane(
     onOpenStego: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Column(
             modifier = Modifier
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = RoundedCornerShape(18.dp))
+                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -226,7 +304,10 @@ private fun UnlockPane(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Button(onClick = onOpenKdbx, enabled = password.isNotEmpty()) {
                     Text(stringResource(I18nR.string.keepass_open_kdbx))
                 }
@@ -235,6 +316,54 @@ private fun UnlockPane(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EntryDetailInlinePane(
+    entry: Entry,
+    onCopy: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val title = entryPlain(entry, "Title") ?: stringResource(I18nR.string.keepass_unnamed)
+    val username = entryPlain(entry, "UserName")
+    val password = entryPlain(entry, "Password")
+    val url = entryPlain(entry, "URL")
+    val notes = entryPlain(entry, "Notes")
+    var revealPassword by remember(entry.uuid) { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TelosCyberHeading { Text(title, style = MaterialTheme.typography.titleLarge) }
+            TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_close)) }
+        }
+        HorizontalDivider()
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_username), username, onCopy = onCopy)
+        EntryFieldRow(
+            label = stringResource(I18nR.string.keepass_entry_password),
+            value = password,
+            masked = !revealPassword,
+            onCopy = onCopy,
+            trailing = {
+                TextButton(onClick = { revealPassword = !revealPassword }) {
+                    Text(
+                        if (revealPassword) stringResource(I18nR.string.keepass_entry_hide)
+                        else stringResource(I18nR.string.keepass_entry_reveal),
+                    )
+                }
+            },
+        )
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_url), url, onCopy = onCopy)
+        EntryFieldRow(stringResource(I18nR.string.keepass_entry_notes), notes, onCopy = onCopy)
     }
 }
 

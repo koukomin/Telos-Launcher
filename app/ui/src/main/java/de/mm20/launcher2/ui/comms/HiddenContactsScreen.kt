@@ -54,7 +54,6 @@ fun HiddenContactsScreen() {
         groups.forEach { (key, name, numbers) ->
             item(key = key) {
                 ListItem(
-                    headlineContent = { Text(name) },
                     supportingContent = { Text(numbers.joinToString(" · ")) },
                     trailingContent = {
                         TextButton(onClick = { commsSettings.setHiddenNumbers(numbers, false) }) {
@@ -62,7 +61,7 @@ fun HiddenContactsScreen() {
                         }
                     },
                     modifier = Modifier.padding(0.dp),
-                )
+                ) { Text(name) }
             }
         }
         item {

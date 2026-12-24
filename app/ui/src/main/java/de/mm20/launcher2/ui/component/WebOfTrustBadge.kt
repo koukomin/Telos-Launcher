@@ -41,7 +41,7 @@ fun WebOfTrustBadge(
         TrustLevel.High -> Triple(Color(0xFF0D47A1), Color(0xFF64B5F6), BaseR.drawable.info_20px)
         TrustLevel.Medium -> Triple(Color(0xFFE65100), Color(0xFFFFB74D), BaseR.drawable.info_20px)
         TrustLevel.Low -> Triple(Color(0xFFB71C1C), Color(0xFFE57373), BaseR.drawable.info_20px)
-        TrustLevel.Unknown -> Triple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, BaseR.drawable.info_20px)
+        TrustLevel.Unknown -> Triple(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant, BaseR.drawable.info_20px)
     }
 
     Row(

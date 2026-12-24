@@ -259,6 +259,12 @@ open class SettingsActivity : BaseActivity() {
             entry<AppearanceSettingsRoute> {
                 AppearanceSettingsScreen()
             }
+            entry<de.mm20.launcher2.ui.settings.appearance.PerAppFontsSettingsRoute> {
+                de.mm20.launcher2.ui.settings.appearance.PerAppFontsSettingsScreen()
+            }
+            entry<de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute> {
+                de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsScreen()
+            }
             entry<ExportThemeSettingsRoute> {
                 ExportThemeSettingsScreen()
             }
@@ -757,11 +763,8 @@ open class SettingsActivity : BaseActivity() {
                 } else backStack
             }
 
-            androidx.activity.compose.BackHandler(
-                enabled = this@SettingsActivity is TelosAppActivity && backStack.size == 1,
-            ) {
-                this@SettingsActivity.finish()
-            }
+            // Let Android handle root-level back natively so Android 14–17 predictive back-to-home
+            // animations work for standalone TelosAppActivity document tasks.
 
             LaunchedEffect(initialRoute) {
                 if (initialRoute != null) {
@@ -905,6 +908,7 @@ open class SettingsActivity : BaseActivity() {
             SettingsDeepLinkContract.ROUTE_FIT -> "telos_fit_app"
             SettingsDeepLinkContract.ROUTE_KEYBOARD -> "telos_keyboard_app"
             SettingsDeepLinkContract.ROUTE_KEEPASS -> "telos_keepass_app"
+            SettingsDeepLinkContract.ROUTE_TELOS_PAGE -> "telos_help_app"
             else -> return
         }
         de.mm20.launcher2.search.VirtualAppAppearance.applyRecents(this, domain)

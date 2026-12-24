@@ -1,0 +1,4 @@
+- feat(ui): Comms NavigationRail on large screens, VirtualSettingsApp pinning, and Gradle 9 API cleanup
+- feat(ui): hardware keyboard shortcuts, Desktop right-click menu, and SecurityHub empty states
+- feat(ui): 2-pane adaptive split layouts for KeePass & Calendar and wide-screen caps for Store & Downloads
+- feat(ui): M3 Expressive theming, adaptive layouts, predictive back, and legacy cleanup

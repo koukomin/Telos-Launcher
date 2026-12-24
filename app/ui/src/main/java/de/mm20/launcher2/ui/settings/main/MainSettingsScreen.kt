@@ -3,9 +3,12 @@ package de.mm20.launcher2.ui.settings.main
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,16 +29,24 @@ import de.mm20.launcher2.ui.ermis.PrivacyMailboxesRoute
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute
+import de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute
+import de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
+import de.mm20.launcher2.ui.settings.contextprofiles.ContextProfilesSettingsRoute
+import de.mm20.launcher2.ui.settings.debug.DebugSettingsRoute
+import de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute
+import de.mm20.launcher2.ui.settings.floating.FloatingLauncherSettingsRoute
 import de.mm20.launcher2.ui.settings.gestures.GesturesSettingsRoute
 import de.mm20.launcher2.ui.settings.homescreen.HomescreenSettingsRoute
 import de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
 import de.mm20.launcher2.ui.settings.integrations.IntegrationsSettingsRoute
 import de.mm20.launcher2.ui.settings.locale.LocaleSettingsRoute
+import de.mm20.launcher2.ui.settings.performance.PerformanceSettingsRoute
+import de.mm20.launcher2.ui.settings.plugins.PluginsSettingsRoute
 import de.mm20.launcher2.ui.settings.search.SearchSettingsRoute
-import de.mm20.launcher2.ui.system.SystemDashboardRoute
+import de.mm20.launcher2.ui.settings.stealth.StealthCloakRoute
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsRoute
-import de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute
-import de.mm20.launcher2.ui.settings.floating.FloatingLauncherSettingsRoute
+import de.mm20.launcher2.ui.settings.workprofile.WorkProfileSettingsRoute
+import de.mm20.launcher2.ui.system.SystemDashboardRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -55,7 +67,8 @@ private data class SettingGroup(
 @Composable
 fun MainSettingsScreen() {
     val backStack = LocalBackStack.current
-    var query by rememberSaveable { mutableStateOf("") }
+    val queryState = androidx.compose.foundation.text.input.rememberTextFieldState()
+    val query = queryState.text.toString()
 
     val groups = listOf(
         SettingGroup(
@@ -71,6 +84,11 @@ fun MainSettingsScreen() {
             titleRes = I18nR.string.preference_screen_search,
             items = listOf(
                 SettingItem(BaseR.drawable.search_24px, I18nR.string.preference_screen_search, I18nR.string.preference_screen_search_summary, SearchSettingsRoute),
+            )
+        ),
+        SettingGroup(
+            titleRes = I18nR.string.preference_screen_gestures,
+            items = listOf(
                 SettingItem(BaseR.drawable.gesture_24px, I18nR.string.preference_screen_gestures, I18nR.string.preference_screen_gestures_summary, GesturesSettingsRoute),
                 SettingItem(BaseR.drawable.widgets_24px, I18nR.string.preference_screen_floating_launcher, I18nR.string.preference_screen_floating_launcher_summary, FloatingLauncherSettingsRoute),
                 SettingItem(BaseR.drawable.language_24px, I18nR.string.preference_screen_web_app_shortcuts, I18nR.string.preference_screen_web_app_shortcuts_summary, WebAppsSettingsRoute),
@@ -80,9 +98,17 @@ fun MainSettingsScreen() {
             titleRes = I18nR.string.telos_system_label,
             items = listOf(
                 SettingItem(BaseR.drawable.settings_24px, I18nR.string.telos_system_label, I18nR.string.telos_system_help_desc, SystemDashboardRoute()),
-                SettingItem(BaseR.drawable.mail_24px, I18nR.string.privacy_mailboxes_title, I18nR.string.privacy_mailboxes_summary, PrivacyMailboxesRoute),
+                SettingItem(BaseR.drawable.lock_24px, I18nR.string.preference_screen_app_lock, I18nR.string.preference_screen_app_lock_summary, AppLockSettingsRoute),
+                SettingItem(BaseR.drawable.encrypted_24px, I18nR.string.stealth_cloak_title, I18nR.string.stealth_cloak_summary, StealthCloakRoute),
+                SettingItem(BaseR.drawable.speed_24px, I18nR.string.preference_screen_performance, I18nR.string.preference_screen_performance_summary, PerformanceSettingsRoute),
+                SettingItem(BaseR.drawable.dashboard_2_24px, I18nR.string.preference_screen_context_profiles, I18nR.string.preference_screen_context_profiles_summary, ContextProfilesSettingsRoute),
+                SettingItem(BaseR.drawable.enterprise_24px, I18nR.string.preference_screen_work_profile, I18nR.string.preference_screen_work_profile_summary, WorkProfileSettingsRoute),
+                SettingItem(BaseR.drawable.settings_backup_restore_24px, I18nR.string.preference_screen_backup, I18nR.string.preference_screen_backup_summary, BackupSettingsRoute),
+                SettingItem(BaseR.drawable.extension_24px, I18nR.string.preference_screen_plugins, I18nR.string.preference_screen_plugins_summary, PluginsSettingsRoute),
                 SettingItem(BaseR.drawable.power_24px, I18nR.string.preference_screen_integrations, I18nR.string.preference_screen_integrations_summary, IntegrationsSettingsRoute),
+                SettingItem(BaseR.drawable.mail_24px, I18nR.string.privacy_mailboxes_title, I18nR.string.privacy_mailboxes_summary, PrivacyMailboxesRoute),
                 SettingItem(BaseR.drawable.translate_24px, I18nR.string.preference_screen_locale, I18nR.string.preference_screen_locale_summary, LocaleSettingsRoute),
+                SettingItem(BaseR.drawable.bug_report_24px, I18nR.string.preference_screen_debug, I18nR.string.preference_screen_debug_summary, DebugSettingsRoute),
             )
         ),
         SettingGroup(
@@ -100,21 +126,43 @@ fun MainSettingsScreen() {
                 stringResource(item.summaryRes).contains(query, ignoreCase = true)
         }
     }
+    val hasAnyMatches = matchingGroups.any { it.second.isNotEmpty() }
 
     PreferenceScreen(
         title = stringResource(I18nR.string.settings),
     ) {
         item {
             OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
+                state = queryState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
                 leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) },
-                singleLine = true
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             )
+        }
+        if (!hasAnyMatches && query.isNotBlank()) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp, horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(BaseR.drawable.search_24px),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(I18nR.string.od_no_results),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
         for ((group, matchingItems) in matchingGroups) {
             if (matchingItems.isNotEmpty()) {

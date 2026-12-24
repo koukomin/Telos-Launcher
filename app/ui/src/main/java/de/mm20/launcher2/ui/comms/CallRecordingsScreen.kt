@@ -130,7 +130,6 @@ private fun RecordingRow(rec: CallRecordingFile, contactName: String?, onChanged
     // the recorder names a recording without a number "Unknown"
     val title = contactName ?: if (rec.number == "Unknown") stringResource(I18nR.string.widget_name_unknown) else rec.number
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = {
             Column {
                 if (contactName != null) Text(rec.number)
@@ -168,7 +167,7 @@ private fun RecordingRow(rec: CallRecordingFile, contactName: String?, onChanged
                 Icon(painterResource(BaseR.drawable.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete))
             }
         },
-    )
+    ) { Text(title) }
     if (confirmDelete) de.mm20.launcher2.ui.trash.UriDeleteDialog(android.net.Uri.fromFile(rec.file),
         onDeleted = onChanged, onDismiss = { confirmDelete = false })
 

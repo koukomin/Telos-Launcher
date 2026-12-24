@@ -529,7 +529,7 @@ fun WidgetPickerSheet(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height((it.minHeight / density.density).dp.coerceIn(60.dp, 200.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                         .padding(16.dp),
                                     model = previewImage, contentDescription = null
                                 )

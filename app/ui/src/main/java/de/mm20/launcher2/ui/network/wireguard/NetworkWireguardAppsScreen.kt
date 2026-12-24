@@ -184,7 +184,6 @@ private fun AppRow(
     }
     Box {
         ListItem(
-            headlineContent = { Text(app.label, maxLines = 1) },
             supportingContent = {
                 Text(current, color = if (assignment == WgAssignment.SystemDefault) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
             },
@@ -197,7 +196,7 @@ private fun AppRow(
                 onClick = { if (selecting) onToggleSelect() else menu = true },
                 onLongClick = onToggleSelect,
             ),
-        )
+        ) { Text(app.label, maxLines = 1) }
         TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             assignmentChoices(configs).forEach { (label, a) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; onAssign(a) })

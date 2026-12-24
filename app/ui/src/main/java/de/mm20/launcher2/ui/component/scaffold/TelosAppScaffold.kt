@@ -27,6 +27,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -71,6 +78,7 @@ fun TelosAppScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     subHeader: (@Composable () -> Unit)? = null,
     embeddedHeader: (@Composable () -> Unit)? = null,
+    navigationRail: (@Composable () -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
@@ -99,8 +107,30 @@ fun TelosAppScaffold(
 
     ProvidePerAppFontScale(appKey) {
         VirtualAppWindow {
-            BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                modifier = modifier
+                    .fillMaxSize()
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when {
+                            event.key == Key.Escape && resolvedShowBack -> {
+                                resolvedOnBack()
+                                true
+                            }
+                            event.isAltPressed && event.key == Key.DirectionLeft && resolvedShowBack -> {
+                                resolvedOnBack()
+                                true
+                            }
+                            event.isCtrlPressed && event.key == Key.Comma && onOpenSettings != null -> {
+                                onOpenSettings()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+            ) {
                 val compactHeight = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
+                val showRail = navigationRail != null && maxWidth >= 600.dp
                 val blur = rememberVirtualAppBlur()
                 val barColor = virtualAppElevated()
 
@@ -138,17 +168,30 @@ fun TelosAppScaffold(
                             }
                         }
                     },
-                    bottomBar = bottomBar,
+                    bottomBar = { if (!showRail) bottomBar() },
                     floatingActionButton = floatingActionButton,
                     snackbarHost = snackbarHost,
                 ) { innerPadding ->
                     CompositionLocalProvider(LocalTelosChromeOwner provides true) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .consumeWindowInsets(innerPadding)
-                        ) {
-                            content(innerPadding)
+                        if (showRail) {
+                            Row(
+                                Modifier
+                                    .fillMaxSize()
+                                    .consumeWindowInsets(innerPadding)
+                            ) {
+                                navigationRail()
+                                Box(Modifier.weight(1f).fillMaxSize()) {
+                                    content(innerPadding)
+                                }
+                            }
+                        } else {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .consumeWindowInsets(innerPadding)
+                            ) {
+                                content(innerPadding)
+                            }
                         }
                     }
                 }

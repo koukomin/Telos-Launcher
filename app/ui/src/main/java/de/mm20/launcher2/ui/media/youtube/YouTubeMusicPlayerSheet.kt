@@ -167,10 +167,10 @@ internal fun YouTubeMusicPlayerContent(
                 if (!sideBySide) item { artwork() }
                 item { controls() }
                 itemsIndexed(tracks, key = { at, track -> "$at:${track.url}" }) { at, track ->
-                    ListItem(headlineContent = { Text(track.title) }, supportingContent = { Text(track.artist) },
+                    ListItem(supportingContent = { Text(track.artist) },
                         leadingContent = { if (at == index) Icon(painterResource(BaseR.drawable.play_arrow_24px), null) else Text((at + 1).toString()) },
                         modifier = Modifier.selectable(selected = at == index, role = Role.Button, onClick = { onTrack(at) }),
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer))
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) { Text(track.title) }
                 }
             }
         }
