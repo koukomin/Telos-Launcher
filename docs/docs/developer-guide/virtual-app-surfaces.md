@@ -96,7 +96,9 @@ their standalone and embedded hosts. External app and web content keep their own
 - **Adapt to the task:** Base one or two panes on available width and height after
   insets and at the active font scale using `AdaptiveLayoutPolicy`. Let text wrap,
   use 48dp minimum touch targets and scroll when needed. Keep critical actions
-  reachable, and apply system-bar, cutout and keyboard insets once. Preserve the
+  reachable, and apply system-bar, cutout and keyboard insets once. Library
+  kind/category filters use `TelosCommandHud`; thumbnail grids use
+  `AdaptiveLayoutPolicy.thumbnailGridColumns`. Preserve the
   specialized interaction of the keypad, file workspace, editor, camera and player.
 <!-- coderabbit-ai-generated:v1 -->
 

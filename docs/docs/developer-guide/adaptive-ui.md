@@ -102,7 +102,9 @@ Settings in every Telos app should use the shared preference cards, colors and t
 
 ## Layout rules
 
-In the image-first Viewer, use a rounded floating action bar over still photos. Blur a small local rendering only where supported and provide an opaque, theme-paired fallback for older devices and video. Let actions scroll horizontally when needed, preserve touch targets and font scaling, and apply navigation insets once.
+In the image-first Viewer, use a rounded floating action bar over still photos. Blur a small local rendering only where supported and provide an opaque, theme-paired fallback for older devices and video. Let actions scroll horizontally when needed, preserve touch targets and font scaling, and apply navigation insets once. Selection bars (share, copy, cut, delete) use `FileSelectionBar`: keep the surface edge-to-edge and put `navigationBarsPadding()` on the icon row so controls sit above the system navigation bar.
+
+Library apps (Viewer photos/documents, YouTube shelves, Media lists) use one header plus `TelosCommandHud` for kind/category filters. Do not stack a second row of `MediaFilterButton` chips under a `titleLarge` card. Square photo/album cells use `AdaptiveLayoutPolicy.thumbnailGridColumns` so image size follows window width, not font scale. At `compactLibraryChrome` (short height or font ≥ 1.3), document rows stay compact list rows.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -126,7 +128,7 @@ content constraints. Display scaling changes available dp; do not apply it a sec
 
 <!-- coderabbit-ai-generated-section:v1:1131da5c488cf4e41df087ff4047edb751af36a934efbc8e5c4547d451b309c5 -->
 
-3. **Protect safe areas exactly once.** Standalone and embedded hosts and their screens must coordinate system bars, cutouts and IME insets so content and interactive controls remain reachable without duplicate padding.
+3. **Protect safe areas exactly once.** Standalone and embedded hosts and their screens must coordinate system bars, cutouts and IME insets so content and interactive controls remain reachable without duplicate padding. A nested `Scaffold` with `WindowInsets(0)` still needs the bottom chrome itself to pad for the navigation bar (`FileSelectionBar`, `AdaptiveNavigationBar`).
 
 <!-- /coderabbit-ai-generated:v1 -->
 

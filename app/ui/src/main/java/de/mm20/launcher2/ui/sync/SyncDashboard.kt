@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import de.mm20.launcher2.base.R as BaseR
@@ -53,6 +54,7 @@ internal fun SyncDashboard() {
     var provider by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var configPass by remember { mutableStateOf("") }
+    var engine by rememberSaveable { mutableStateOf("cloud") }
     var pendingSync by remember { mutableStateOf<SyncJob?>(null) }
     var reviewing by remember { mutableStateOf<PreviewEntry?>(null) }
     var previewRequest by remember { mutableStateOf<java.util.UUID?>(null) }
@@ -137,7 +139,7 @@ internal fun SyncDashboard() {
                 SyncIcon(BaseR.drawable.arrow_back_24px, stringResource(I18nR.string.hc_back))
             }
             val title = when (page) {
-                Page.HOME -> "Telos Sync"
+                Page.HOME -> stringResource(I18nR.string.telos_sync_app_label)
                 Page.GALLERY, Page.REMOTE -> stringResource(I18nR.string.hc_cloud_and_network_storage)
                 Page.JOB -> if (editing.name.isBlank()) "+ " + stringResource(I18nR.string.ermis_sync) else editing.name
                 Page.HISTORY -> stringResource(I18nR.string.hf_store_versions)
@@ -163,6 +165,25 @@ internal fun SyncDashboard() {
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (page) {
                     Page.HOME -> {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            EngineCard(
+                                icon = BaseR.drawable.cloud_20px,
+                                title = stringResource(I18nR.string.telos_sync_engine_cloud),
+                                summary = stringResource(I18nR.string.telos_sync_engine_cloud_sum),
+                                selected = engine == "cloud",
+                                modifier = Modifier.weight(1f),
+                            ) { engine = "cloud" }
+                            EngineCard(
+                                icon = BaseR.drawable.share_24px,
+                                title = stringResource(I18nR.string.telos_sync_engine_devices),
+                                summary = stringResource(I18nR.string.telos_sync_engine_devices_sum),
+                                selected = engine == "devices",
+                                modifier = Modifier.weight(1f),
+                            ) { engine = "devices" }
+                        }
+                        if (engine == "devices") {
+                            SyncthingHome()
+                        } else {
                         Column(
                             Modifier.fillMaxWidth().telosTechSurface().padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -170,8 +191,8 @@ internal fun SyncDashboard() {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 SyncIcon(BaseR.drawable.cloud_20px)
                                 Column(Modifier.weight(1f)) {
-                                    Text(stringResource(I18nR.string.notes_sync_settings), style = MaterialTheme.typography.titleLarge)
-                                    Text("rclone", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(I18nR.string.telos_sync_app_label), style = MaterialTheme.typography.titleLarge)
+                                    Text(stringResource(I18nR.string.telos_sync_engine_cloud_sum), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             TelosTechPill(mode, true, { scope.syncAction(context) { AndroidCli(context).update() } })
@@ -203,6 +224,7 @@ internal fun SyncDashboard() {
                                     move = { editing = job; page = Page.DELETE },
                                 )
                             }
+                        }
                         }
                     }
                     Page.GALLERY -> {
@@ -272,6 +294,8 @@ internal fun SyncDashboard() {
                         } }, enabled = runCatching { relative(path) }.isSuccess) { Text(stringResource(I18nR.string.telos_trash_move)) }
                     }
                     Page.SETUP -> {
+                        de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference(appId = "sync")
+                        de.mm20.launcher2.ui.component.PerAppFontScaleSetting(appKey = "sync")
                         var global by remember(setup?.global) { mutableStateOf(setup?.global) }
                         RetentionPicker(global) { global = it }
                         Button({ persist { global?.expires(0); it.copy(global = global) } }) { Text(stringResource(I18nR.string.hc_save)) }

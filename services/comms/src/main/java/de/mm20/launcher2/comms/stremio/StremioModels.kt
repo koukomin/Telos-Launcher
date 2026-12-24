@@ -145,14 +145,16 @@ data class StreamItem(
     val fileMustInclude: List<String> = emptyList(),
     val userAgent: String? = null,
 ) {
-    val playableUrl: String? get() = StremioStreamTargets.playerUrl(url, externalUrl)
+    val playableUrl: String? get() = StremioStreamTargets.playbackHttpUrl(url)
+        ?: StremioStreamTargets.playerUrl(url, externalUrl)
 
     /** What Telos can do with it; other kinds (Usenet, archives) are not supported */
     val kind: Kind
         get() = when {
-            StremioStreamTargets.playerUrl(url) != null -> Kind.Web
-            !infoHash.isNullOrBlank() -> Kind.Torrent
-            !ytId.isNullOrBlank() -> Kind.YouTube
+            StremioStreamTargets.magnetInfoHash(infoHash) != null ||
+                StremioStreamTargets.magnetInfoHash(url) != null -> Kind.Torrent
+            !ytId.isNullOrBlank() || StremioStreamTargets.youtubeVideoId(ytId) != null ||
+                StremioStreamTargets.youtubeVideoId(url) != null -> Kind.YouTube
             playableUrl != null -> Kind.Web
             StremioStreamTargets.httpUrl(externalUrl) != null -> Kind.External
             else -> Kind.Unsupported

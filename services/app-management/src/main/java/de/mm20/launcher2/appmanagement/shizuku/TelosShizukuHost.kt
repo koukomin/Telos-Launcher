@@ -74,6 +74,7 @@ object TelosShizukuHost {
     private val startMutex = kotlinx.coroutines.sync.Mutex()
     private val pairingMutex = kotlinx.coroutines.sync.Mutex()
     private var pairingDiscovery: TelosAdbPairingDiscovery? = null
+    @Volatile private var observedStopped = false
 
     fun starterFile(context: Context): File {
         val extracted = File(context.applicationInfo.nativeLibraryDir, "libshizuku.so")
@@ -131,6 +132,8 @@ object TelosShizukuHost {
     }
 
     fun lastPort(context: Context): Int = prefs(context).getInt("last_port", 0)
+
+    fun wirelessConnectReady(context: Context): Boolean = TelosWirelessAdb.connectServiceReachable(context)
 
     fun saveLastPort(context: Context, port: Int) {
         if (port > 0) prefs(context).edit().putInt("last_port", port).apply()
@@ -312,6 +315,11 @@ object TelosShizukuHost {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
         if (binder) rememberBinder(app)
+        val wasRunning = _status.value.running
+        if (!binder) observedStopped = true
+        if (binder && !wasRunning && observedStopped) {
+            TelosShizukuStatusNotifier.notifyStarted(app)
+        }
         _status.value = _status.value.copy(
             running = binder,
             authorized = authorized,

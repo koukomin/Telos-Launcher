@@ -27,4 +27,12 @@ class PairingCodeParserTest {
         assertTrue(PairingCodeParser.looksLikePairingDialog("Pair device with pairing code"))
         assertFalse(PairingCodeParser.looksLikePairingDialog("IP address and port"))
     }
+
+    @Test fun pairDeviceRowMatchesSettingsActionNotTheSixDigitCode() {
+        assertTrue(WirelessDebuggingNavigator.looksLikePairDeviceRow("Pair device with pairing code"))
+        assertTrue(WirelessDebuggingNavigator.looksLikePairDeviceRow("Σύζευξη συσκευής με κωδικό σύζευξης"))
+        assertFalse(WirelessDebuggingNavigator.looksLikePairDeviceRow("012345"))
+        assertTrue(WirelessDebuggingNavigator.pairingDialogOpen(listOf("Wi-Fi pairing code", "012345")))
+        assertFalse(WirelessDebuggingNavigator.pairingDialogOpen(listOf("Wireless debugging")))
+    }
 }

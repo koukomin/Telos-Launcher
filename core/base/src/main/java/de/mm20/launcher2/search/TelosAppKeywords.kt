@@ -69,7 +69,11 @@ object TelosAppKeywords {
         "telos_trash_app" to listOf("trash", "bin", "recycle", "κάδος", "ανακύκλωση"),
         "telos_voice_recorder_app" to listOf("recorder", "recording", "dictaphone", "audio", "καταγραφή ήχου", "εγγραφή φωνής"),
         "telos_akou_app" to listOf("akou", "shazam", "identify", "song finder", "music recognition", "άκου", "αναγνώριση μουσικής"),
-        "telos_sync_app" to listOf("sync", "syncthing", "decentralized", "peers", "backup", "συγχρονισμός", "αρχεία"),
+        "telos_sync_app" to listOf(
+            "sync", "synchronize", "synchronise", "rclone", "syncthing", "cloud", "backup",
+            "συγχρονισμός", "συγχρονισμος", "συγχρονισμο", "synchronismos", "sygchronismos",
+            "αρχεία", "αρχεια",
+        ),
         "telos_backup_app" to listOf("backup", "restore", "titanium", "swift", "cloud", "αντίγραφα", "επαναφορά"),
         "telos_keyboard_app" to listOf("keyboard", "ime", "typing", "input", "gboard", "florisboard", "anysoftkeyboard", "heliboard", "futo", "πληκτρολόγιο", "πληκτρολογιο", "πληκτρολογηση", "pliktrologio"),
         "telos_keepass_app" to listOf("keepass", "password", "passwords", "manager", "autofill", "vault", "κωδικοί", "κωδικοι", "ασφάλεια"),

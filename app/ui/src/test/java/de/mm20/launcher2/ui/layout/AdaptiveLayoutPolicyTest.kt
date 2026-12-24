@@ -89,6 +89,17 @@ class AdaptiveLayoutPolicyTest {
     }
 
     @Test
+    fun thumbnailGridIgnoresFontScaleAndFitsPhoneWidth() {
+        assertEquals(96f, AdaptiveLayoutPolicy.thumbnailMinDp(360f))
+        assertEquals(3, AdaptiveLayoutPolicy.thumbnailGridColumns(360f))
+        assertEquals(3, AdaptiveLayoutPolicy.thumbnailGridColumns(360f, preferred = 5))
+        assertEquals(2, AdaptiveLayoutPolicy.thumbnailGridColumns(200f, preferred = 4))
+        assertTrue(AdaptiveLayoutPolicy.compactLibraryChrome(400f, 1f))
+        assertTrue(AdaptiveLayoutPolicy.compactLibraryChrome(800f, 1.3f))
+        assertFalse(AdaptiveLayoutPolicy.compactLibraryChrome(800f, 1f))
+    }
+
+    @Test
     fun hingeOnStartEdgePadsStart() {
         val pad = AdaptiveLayoutPolicy.hingeHorizontalPadding(840f, 0f, 40f)
         assertEquals(40f + AdaptiveLayoutPolicy.MinimumTouchTarget, pad.first)

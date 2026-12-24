@@ -8,6 +8,7 @@ Enforces the unified UI, theme, and responsive architecture rules in AGENTS.md:
 3. No raw DropdownMenu(...) without an explicit containerColor outside TelosPopups.kt (use TelosDropdownMenu).
 4. No LocalConfiguration.current.orientation layout checks (use BoxWithConstraints / LocalWindowInfo / AdaptiveLayoutPolicy).
 5. No phantom back-button checks using `backStack.isNotEmpty()` in UI screens (use canShowTelosBackButton / rememberTelosNavigateBack).
+6. FileSelectionBar.kt and AdaptiveNavigationBar.kt must call navigationBarsPadding() so bottom chrome sits above the system navigation bar.
 """
 
 from __future__ import annotations
@@ -151,6 +152,22 @@ def check_kotlin_source(path: pathlib.Path, source: str) -> list[str]:
             violations.append(
                 f"{path}:{line}: backStack.isNotEmpty() shows phantom back arrows on embedded launcher pages; use canShowTelosBackButton(...)"
             )
+
+    # 6. Edge-to-edge selection / destination bars must lift their controls above the nav bar.
+    if name in {"FileSelectionBar.kt", "AdaptiveNavigationBar.kt"}:
+        if "navigationBarsPadding" not in source:
+            violations.append(
+                f"{path}:1: bottom chrome in {name} must call navigationBarsPadding() on the control row so share/copy/icons sit above the system navigation bar"
+            )
+
+    if name == "PhotosScreen.kt" and "MediaLibraryFilters" in source:
+        violations.append(
+            f"{path}:1: photo kind filters (Images/Video/GIF) must use TelosCommandHud, not MediaLibraryFilters"
+        )
+    if name == "YouTubeScreen.kt" and "MediaFilterButton" in source:
+        violations.append(
+            f"{path}:1: YouTube Home/Favorites filters must use TelosCommandHud, not MediaFilterButton rows"
+        )
 
     return violations
 

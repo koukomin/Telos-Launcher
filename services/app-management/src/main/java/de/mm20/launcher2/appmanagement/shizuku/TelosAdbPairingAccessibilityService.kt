@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
+import java.util.ArrayDeque
 import de.mm20.launcher2.i18n.R as I18nR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,10 +50,16 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
         if (!PairingCodeParser.hostsPairingDialog(pkg)) return
         val age = android.os.SystemClock.elapsedRealtime() - TelosShizukuHost.wirelessNavigationRequestedAt
         val now = android.os.SystemClock.elapsedRealtime()
-        if (age in 0..15_000 && TelosShizukuHost.wirelessNavigationRequestedAt != 0L && now - lastNavigationAttempt >= 500) {
+        if (age in 0..20_000 && TelosShizukuHost.wirelessNavigationRequestedAt != 0L && now - lastNavigationAttempt >= 500) {
             lastNavigationAttempt = now
             rootInActiveWindow?.takeIf { PairingCodeParser.hostsPairingDialog(it.packageName?.toString()) }?.let { root ->
-                clickWirelessDebuggingRow(root)
+                val texts = mutableListOf<String>()
+                collectText(root, texts)
+                if (!WirelessDebuggingNavigator.pairingDialogOpen(texts)) {
+                    clickWirelessDebuggingRow(root)
+                    clickEnableWirelessSwitch(root)
+                    if (TelosShizukuHost.status.value.pairing.automatic) clickPairDeviceRow(root)
+                }
             }
         }
         val phase = TelosShizukuHost.status.value.pairing.phase
@@ -65,19 +72,83 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
     }
 
     private fun clickWirelessDebuggingRow(root: AccessibilityNodeInfo) {
+        clickByResourceNames(root, WirelessDebuggingNavigator.wirelessToggleResourceNames) { row ->
+            row.isCheckable == false && row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
+        val label = getString(I18nR.string.telos_shizuku_wireless)
+        clickLabeled(root, label) { row ->
+            row.isCheckable == false && row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
+    }
+
+    private fun clickEnableWirelessSwitch(root: AccessibilityNodeInfo) {
+        clickByResourceNames(root, WirelessDebuggingNavigator.wirelessToggleResourceNames) { row ->
+            clickUncheckedSwitch(row)
+        }
+        val label = getString(I18nR.string.telos_shizuku_wireless)
+        clickLabeled(root, label) { row -> clickUncheckedSwitch(row) }
+    }
+
+    private fun clickPairDeviceRow(root: AccessibilityNodeInfo) {
+        if (clickByResourceNames(root, WirelessDebuggingNavigator.pairDeviceResourceNames) { row ->
+                row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+        ) return
+        val nodes = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeFirst()
+            val text = listOfNotNull(node.text?.toString(), node.contentDescription?.toString())
+            if (text.any { WirelessDebuggingNavigator.looksLikePairDeviceRow(it) }) {
+                var row: AccessibilityNodeInfo? = node
+                while (row != null && !row.isClickable) row = row.parent
+                if (row != null && row.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
+            }
+            for (i in 0 until node.childCount) node.getChild(i)?.let(nodes::add)
+        }
+    }
+
+    private fun clickByResourceNames(
+        root: AccessibilityNodeInfo,
+        names: List<String>,
+        action: (AccessibilityNodeInfo) -> Boolean,
+    ): Boolean {
         val packages = listOf("com.android.settings", root.packageName?.toString().orEmpty())
         for (pkg in packages.distinct()) {
             if (pkg.isEmpty()) continue
             val resources = runCatching { packageManager.getResourcesForApplication(pkg) }.getOrNull() ?: continue
-            val id = resources.getIdentifier("enable_adb_wireless", "string", pkg)
-            val label = if (id != 0) resources.getString(id) else getString(I18nR.string.telos_shizuku_wireless)
-            for (node in root.findAccessibilityNodeInfosByText(label)) {
-                if (node.text?.toString() != label) continue
-                var row: AccessibilityNodeInfo? = node
-                while (row != null && !row.isClickable) row = row.parent
-                if (row?.isCheckable == false) row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            for (name in names) {
+                val id = resources.getIdentifier(name, "string", pkg)
+                if (id == 0) continue
+                val label = resources.getString(id)
+                if (clickLabeled(root, label, action)) return true
             }
         }
+        return false
+    }
+
+    private fun clickLabeled(
+        root: AccessibilityNodeInfo,
+        label: String,
+        action: (AccessibilityNodeInfo) -> Boolean,
+    ): Boolean {
+        for (node in root.findAccessibilityNodeInfosByText(label)) {
+            if (node.text?.toString() != label && node.contentDescription?.toString() != label) continue
+            var row: AccessibilityNodeInfo? = node
+            while (row != null && !row.isClickable) row = row.parent
+            if (row != null && action(row)) return true
+        }
+        return false
+    }
+
+    private fun clickUncheckedSwitch(row: AccessibilityNodeInfo): Boolean {
+        if (row.isCheckable && !row.isChecked) return row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        val nodes = ArrayDeque<AccessibilityNodeInfo>().apply { add(row) }
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeFirst()
+            if (node.isCheckable && !node.isChecked) return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            for (i in 0 until node.childCount) node.getChild(i)?.let(nodes::add)
+        }
+        return false
     }
 
     override fun onInterrupt() = Unit

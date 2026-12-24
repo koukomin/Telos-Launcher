@@ -80,6 +80,7 @@ import de.mm20.launcher2.ui.settings.security.TelosShizukuAppsPanel
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -185,8 +186,23 @@ fun SystemShizukuTab() {
                 return
             }
 
-            // Try existing authorized ADB (wireless or classic ADB/TCP) first before launching pairing.
-            val quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
+            // Open Wireless debugging when the connect service is down so the user can enable it.
+            if (!TelosShizukuHost.wirelessConnectReady(context)) {
+                TelosAdbPairingService.openWirelessDebugging(context)
+            }
+            var quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
+            if (!quick.isSuccess) {
+                for (ignored in 0 until 4) {
+                    delay(1_200)
+                    if (TelosShizukuHost.status.value.running) {
+                        quick = Result.success("")
+                        break
+                    }
+                    if (!TelosShizukuHost.wirelessConnectReady(context)) continue
+                    quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
+                    if (quick.isSuccess) break
+                }
+            }
             if (quick.isSuccess) {
                 log = quick.getOrDefault("")
                 Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()

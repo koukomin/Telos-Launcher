@@ -27,11 +27,30 @@ import kotlin.coroutines.resume
 internal object TelosWirelessAdb {
     private const val TAG = "TelosWirelessAdb"
 
+    fun adbWifiEnabled(context: Context): Boolean = runCatching {
+        Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == 1
+    }.getOrDefault(false)
+
+    fun connectServiceReachable(context: Context): Boolean {
+        val hosts = rememberedHosts()
+        val last = TelosShizukuHost.lastPort(context)
+        if (last in 1..65535 && hosts.any { tcpOpen(it, last) }) return true
+        return classicTcpPorts().any { port -> hosts.any { tcpOpen(it, port) } }
+    }
+
     suspend fun start(context: Context, prepare: String, launch: String): Result<String> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < 30) return@withContext Result.failure(
             IllegalStateException("Wireless pairing requires Android 11; use computer ADB or root"),
         )
         enableWirelessDebuggingBestEffort(context)
+        if (!connectServiceReachable(context) && !adbWifiEnabled(context)) {
+            delay(400)
+        }
+        if (!connectServiceReachable(context) && !adbWifiEnabled(context)) {
+            return@withContext Result.failure(
+                IllegalStateException("Wireless debugging is off; enable it in Developer options"),
+            )
+        }
         val key = TelosAdbKey(context)
         val failedEndpoints = linkedSetOf<Pair<String, Int>>()
         val errors = StringBuilder()

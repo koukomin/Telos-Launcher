@@ -2250,4 +2250,27 @@
     <string name="tsync_capability_server">サーバー側の移動とコピーは、ストレージ サービスとユーザーの権限に応じて異なります。</string>
     <string name="tsync_capability_history">バージョン履歴はオプションであり、このジョブに対して有効にする必要があります。ファイルを復元するには、書き込みアクセスと保持されたコピーが必要です。</string>
     <string name="tsync_capability_comparison">両方のサービスが同じチェックサムを提供しない場合、ファイル比較ではサイズまたは変更時間が使用される可能性があります。</string>
+    <string name="telos_shizuku_started_channel">Shizuku を開始しました</string>
+    <string name="telos_shizuku_started_title">Shizuku を開始しました</string>
+    <string name="telos_shizuku_started_text">Telos Shizuku サーバーが実行中です。</string>
+    <string name="telos_sync_app_label">同期</string>
+    <string name="telos_sync_engine_cloud">クラウド</string>
+    <string name="telos_sync_engine_cloud_sum">Copy folders to Drive, NAS, S3 and other storage</string>
+    <string name="telos_sync_engine_devices">Devices</string>
+    <string name="telos_sync_engine_devices_sum">Share folders with other phones and computers</string>
+    <string name="telos_sync_share_local">Share a folder from this phone</string>
+    <string name="telos_sync_receive_remote">Save a folder from another device</string>
+    <string name="telos_sync_entire_internal">Entire phone storage</string>
+    <string name="telos_sync_entire_sd">Entire SD card</string>
+    <string name="telos_sync_folder_send">Send only</string>
+    <string name="telos_sync_folder_receive">Receive only</string>
+    <string name="telos_sync_folder_both">Keep both sides the same</string>
+    <string name="telos_sync_this_device">This phone</string>
+    <string name="telos_sync_copy_id">Copy device ID</string>
+    <string name="telos_sync_add_device_hint">Paste the other device’s ID. Both devices must add each other once.</string>
+    <string name="telos_sync_pending_folders">Folders waiting on this phone</string>
+    <string name="telos_sync_syncthing_starting">Starting device sync…</string>
+    <string name="telos_sync_syncthing_error">Device sync could not start. Check the network and try again.</string>
+    <string name="telos_sync_pick_storage">Where to keep the files</string>
+    <string name="telos_sync_sd_missing">No SD card is inserted</string>
 </resources>

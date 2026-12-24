@@ -29,7 +29,7 @@ Authorize those apps on **Telos System → Shizuku → Shizuku apps** (the switc
 | Method | What you do |
 | --- | --- |
 | **Root** | **Start with root**. Turn on Autostart. |
-| **Wireless (phone)** | Enable pairing accessibility, tap **Wait for pairing code**, then Pair device with pairing code. Stay on that Settings dialog. Telos reads the 6 digits automatically; otherwise use the notification reply. Then Start server and Autostart. Pairing is once per ADB key. |
+| **Wireless (phone)** | Tap **Start**. Telos opens Wireless debugging when it is off. Pairing accessibility can enable the switch and open Pair device with pairing code, then read the 6 digits. Otherwise use the notification reply. A notification is posted when the server starts. Pairing is once per ADB key. |
 | **Computer ADB** | USB debugging on, then the command on the Shizuku tab. |
 
 ## Computer ADB

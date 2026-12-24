@@ -222,7 +222,7 @@ fun StremioScreen(
     }
     if (showAddons && accepted) AddonsSheet(vm, onDismiss = { showAddons = false })
     if (showProfiles && email == null) StremioProfilesDialog(vm) { showProfiles = false }
-    streams?.let { s -> StreamsSheet(vm, s) }
+    streams?.takeIf { it.sheet }?.let { s -> StreamsSheet(vm, s) }
 }
 
 @Composable

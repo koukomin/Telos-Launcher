@@ -311,7 +311,7 @@ Open **Launcher Settings → Advanced → Google / microG sign-in** to add an An
 
 <!-- coderabbit-ai-generated-section:v1:8bdb29f9c11aa93a70a6fc65958e801b6132c53d5b2fb0fa8f8d003e36838449 -->
 
-Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
+Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. **Start** opens Wireless debugging when it is off; pairing accessibility can enable it and read the pairing code. A status notification is posted when the server starts. Wireless setup also uses a high-priority pairing notification with inline reply. There is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1602,7 +1602,7 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 <!-- coderabbit-ai-generated-section:v1:a19d0b24553cc3d61f0171a68490a145accb37ea845229499daac75813fd985b -->
 
-Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Guided setup includes NAS, FTPS, S3 service presets and additional cloud providers. A job can connect local or cloud folders on either side. Check saved connections and view reported backend capabilities before running. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies. Conflict details show file sizes and optional text samples; the selected policy applies to the whole job.
+Search **sync** to open Telos Sync (label **Sync** in English, **Συγχρονισμός** in Greek). **Cloud** uses rclone; **Devices** uses Syncthing. Open **Remotes** to add storage or import an rclone configuration. Guided setup includes NAS, FTPS, S3 service presets and additional cloud providers. A job can connect local or cloud folders on either side. Check saved connections and view reported backend capabilities before running. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies. Conflict details show file sizes and optional text samples; the selected policy applies to the whole job.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -938,4 +938,27 @@
     <string name="tsync_capability_server">Els moviments i les còpies al costat del servidor depenen del servei d\'emmagatzematge i dels vostres permisos.</string>
     <string name="tsync_capability_history">L\'historial de versions és opcional i s\'ha d\'habilitar per a aquesta tasca. La restauració de fitxers requereix accés d\'escriptura i còpies conservades.</string>
     <string name="tsync_capability_comparison">Si els dos serveis no proporcionen la mateixa suma de verificació, la comparació de fitxers pot utilitzar la mida o el temps de modificació.</string>
+    <string name="telos_shizuku_started_channel">Shizuku s\'ha iniciat</string>
+    <string name="telos_shizuku_started_title">Shizuku s\'ha iniciat</string>
+    <string name="telos_shizuku_started_text">El servidor Telos Shizuku s\'està executant.</string>
+    <string name="telos_sync_app_label">Sincronitza</string>
+    <string name="telos_sync_engine_cloud">Núvol</string>
+    <string name="telos_sync_engine_cloud_sum">Copy folders to Drive, NAS, S3 and other storage</string>
+    <string name="telos_sync_engine_devices">Devices</string>
+    <string name="telos_sync_engine_devices_sum">Share folders with other phones and computers</string>
+    <string name="telos_sync_share_local">Share a folder from this phone</string>
+    <string name="telos_sync_receive_remote">Save a folder from another device</string>
+    <string name="telos_sync_entire_internal">Entire phone storage</string>
+    <string name="telos_sync_entire_sd">Entire SD card</string>
+    <string name="telos_sync_folder_send">Send only</string>
+    <string name="telos_sync_folder_receive">Receive only</string>
+    <string name="telos_sync_folder_both">Keep both sides the same</string>
+    <string name="telos_sync_this_device">This phone</string>
+    <string name="telos_sync_copy_id">Copy device ID</string>
+    <string name="telos_sync_add_device_hint">Paste the other device’s ID. Both devices must add each other once.</string>
+    <string name="telos_sync_pending_folders">Folders waiting on this phone</string>
+    <string name="telos_sync_syncthing_starting">Starting device sync…</string>
+    <string name="telos_sync_syncthing_error">Device sync could not start. Check the network and try again.</string>
+    <string name="telos_sync_pick_storage">Where to keep the files</string>
+    <string name="telos_sync_sd_missing">No SD card is inserted</string>
 </resources>

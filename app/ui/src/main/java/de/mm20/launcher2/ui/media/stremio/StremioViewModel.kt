@@ -82,6 +82,7 @@ data class StreamsState(
     val items: List<StreamItem> = emptyList(),
     val loading: Boolean = true,
     val lastUsed: String? = null,
+    val sheet: Boolean = false,
 )
 
 /**
@@ -375,7 +376,11 @@ class StremioViewModel : ViewModel(), KoinComponent {
             val videoId = current?.resumeVideoId
             if (current?.preview?.id == preview.id && loaded != null && !videoId.isNullOrBlank()) {
                 val video = loaded.videos.firstOrNull { it.id == videoId }
-                showStreams(loaded, if (videoId == loaded.id) video else video ?: Video(videoId, ""))
+                showStreams(
+                    loaded,
+                    if (videoId == loaded.id) video else video ?: Video(videoId, ""),
+                    sheet = false,
+                )
             }
         }
     }
@@ -388,6 +393,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
     )
 
     fun closeDetail() {
+        closeStreams()
         _detail.value = null
     }
 
@@ -465,7 +471,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
     private var streamsJob: Job? = null
 
     /** Asks all stream add-ons for [video] (or for the movie itself when [video] is null) */
-    fun showStreams(meta: Meta, video: Video?) {
+    fun showStreams(meta: Meta, video: Video?, sheet: Boolean = true) {
         val videoId = video?.id ?: meta.defaultVideoId ?: meta.id
         val title = if (video == null) meta.name else listOfNotNull(
             meta.name,
@@ -473,7 +479,10 @@ class StremioViewModel : ViewModel(), KoinComponent {
             video.title.takeIf { it.isNotBlank() },
         ).joinToString(" · ")
         val last = library.lastStream(meta.id)
-        _streams.value = StreamsState(meta.type, meta.id, videoId, meta.name, meta.poster, title, lastUsed = last)
+        _streams.value = StreamsState(
+            meta.type, meta.id, videoId, meta.name, meta.poster, title,
+            lastUsed = last, sheet = sheet,
+        )
         findStreams(_streams.value ?: return)
     }
 
@@ -506,7 +515,11 @@ class StremioViewModel : ViewModel(), KoinComponent {
      * add-ons (asked for a few seconds at most), go along. [onDone] says whether Telos could open this kind of stream.
      */
     fun play(context: Context, stream: StreamItem, state: StreamsState, onDone: (Boolean) -> Unit) {
-        if (stream.kind == StreamItem.Kind.Unsupported) {
+        if (stream.kind == StreamItem.Kind.Unsupported &&
+            StremioStreamTargets.playbackHttpUrl(stream.url) == null &&
+            StremioStreamTargets.magnetInfoHash(stream.infoHash ?: stream.url) == null &&
+            StremioStreamTargets.youtubeVideoId(stream.ytId ?: stream.url) == null
+        ) {
             onDone(false)
             return
         }
@@ -581,7 +594,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
             val opened = try {
                 when (stream.kind) {
                     StreamItem.Kind.Web -> {
-                        val sourceUrl = stream.playableUrl
+                        val sourceUrl = stream.playableUrl ?: StremioStreamTargets.playbackHttpUrl(stream.url)
                         if (sourceUrl == null) false else {
                             context.startActivity(
                                 withSubtitles(
@@ -614,7 +627,8 @@ class StremioViewModel : ViewModel(), KoinComponent {
                         }
                     }
                     StreamItem.Kind.YouTube -> {
-                        val ytId = stream.ytId?.takeIf { YOUTUBE_ID.matches(it) }
+                        val ytId = StremioStreamTargets.youtubeVideoId(stream.ytId)
+                            ?: StremioStreamTargets.youtubeVideoId(stream.url)
                         val playback = if (ytId == null) null else try {
                             youtube.resolve(
                                 YouTubeEntry("https://www.youtube.com/watch?v=$ytId", state.title, "", null, 0),

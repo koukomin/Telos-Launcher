@@ -201,7 +201,8 @@ object StremioProtocol {
                 // `title` is the older name of `description`
                 description = s.str("description") ?: s.str("title"),
                 url = s.str("url"),
-                infoHash = s.str("infoHash"),
+                infoHash = s.str("infoHash")
+                    ?: StremioStreamTargets.magnetInfoHash(s.str("url")),
                 fileIdx = if (s.has("fileIdx") && !s.isNull("fileIdx")) s.optInt("fileIdx") else null,
                 ytId = s.str("ytId"),
                 externalUrl = s.str("externalUrl"),
@@ -227,7 +228,8 @@ object StremioProtocol {
 
     /** A magnet link for a torrent stream: the info hash, a name and the trackers the add-on named */
     fun magnet(stream: StreamItem, title: String): String? {
-        val hash = stream.infoHash?.trim()?.takeIf { Regex("^[0-9a-fA-F]{40}$|^[A-Za-z2-7]{32}$").matches(it) } ?: return null
+        val hash = StremioStreamTargets.magnetInfoHash(stream.infoHash)
+            ?: StremioStreamTargets.magnetInfoHash(stream.url) ?: return null
         return buildString {
             append("magnet:?xt=urn:btih:").append(hash)
             if (title.isNotBlank()) append("&dn=").append(seg(title))

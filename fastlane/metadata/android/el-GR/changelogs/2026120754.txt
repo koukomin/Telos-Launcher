@@ -1,0 +1,8 @@
+- feat: Sync app, Stremio playback, Viewer HUD, and Shizuku pairing
+- feat: Sync app, Stremio playback, Viewer HUD, and Shizuku pairing
+- chore(deps): bump the gradle group across 1 directory with 10 updates
+- chore(docs): bump the docs-npm group across 1 directory with 2 updates
+- chore(ci): Automated daily library & dependency check - 2026-12-23
+- chore(ci): Automated daily library & dependency check - 2026-12-22
+- chore(ci): Automated daily library & dependency check - 2026-12-21
+- chore(cata
