@@ -1,0 +1,2 @@
+- feat(ui): wide-screen constraints for Help & ScreenRecorder and HardwareTriggers empty state
+- fix(ui): dynamic VirtualTools labels, Help task alias, opaque surfaces, and AGP 9 sourceSets
