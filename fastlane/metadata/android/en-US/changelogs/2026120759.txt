@@ -1,0 +1,2 @@
+- feat(theme): M3 Expressive grouped cards, specular glass rims, morphing pills, tabular metrics, and 3 signature 2026 presets
+- perf(apk): on-demand SHA-256 downloads for librclone.so (-29 MB) and Tor GeoIP (-4.7 MB)

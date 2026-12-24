@@ -569,6 +569,34 @@ arbitrary TextUnit: it only accepts sp. For header/toolbar sizing, measure text
 with the actual TextStyle and font scale; cover em, sp and unspecified heights in
 Settings regression tests, including the real MainSettingsScreen.
 
+## 2026 UI, M3 Expressive, Adaptive & APK Size Standards (Mandatory)
+
+All coding agents must strictly follow these repo-wide standards:
+
+- **Zero Legacy & Deprecated APIs**:
+  - Never re-add `androidx-compose-material2` or `accompanist-systemuicontroller`.
+  - Never use `MaterialTheme.colorScheme.surfaceVariant` (use `surfaceContainerHigh` / `surfaceContainer*`) or `MaterialTheme.colorScheme.background` inside Virtual Apps (use `surfaceContainerLow` / `surfaceContainer` so `VirtualAppTheme` never makes surfaces unexpectedly transparent).
+  - Use M3 1.6 trailing `content` lambda for `ListItem(...)` (never deprecated `headlineContent =`), prefer `TextFieldState` for new text fields, and guard `window.navigationBarColor` with `SDK_INT < 35`.
+  - In Gradle 9 / AGP 9 build scripts, use `tasks.register<Type>(name)` and `directories.add/addAll` (never deprecated `by tasks.registering`, `srcDir`, or `setSrcDirs`).
+- **M3 Expressive & Precision Glass Theming**:
+  - Keep all 12 `*Fixed*` color roles populated in `ColorScheme.kt` and include `dark` in `systemCorePalette` `remember` keys. AMOLED Battery Saver presets must always force `darkTheme = true`.
+  - Preserve `onSurfaceVariant` hierarchy in `LauncherCard` (never flatten it to solid `onSurface`) and pass all Cyber-Tech accent text through `readableTechTextColor(...)`.
+  - Use `PreferenceCategory` expressive grouped cards (`20.dp` rounded + `0.75.dp` specular rim + `2.dp` gap), `TelosTechPill` spring corner-morphing (`fastSpatialSpec`), `TelosConnectedButtonGroup`, `TelosFloatingGlassToolbar`, and `tabularNumbers()` (`fontFeatureSettings = "tnum"`) on live numbers/metrics/speeds.
+  - Keep `TelosTechBorder` sweeps harmonized with `MaterialTheme.colorScheme` plus a subtle top specular rim on dark cards.
+- **Multi-Form-Factor, Predictive Back & Desktop UX**:
+  - Switch bottom bars to `NavigationRail` on windows `>= 600.dp` (`TelosAppScaffold(navigationRail = ...)` / `CommsDashboardScreen`), use `AdaptiveLayoutPolicy.sideBySide(...)` 2-pane split layouts on wide screens (KeePass, Calendar, Messages, Store), cap single-column lists at `widthIn(max = 840.dp)`, and use `GridCells.Adaptive(...)` instead of `GridCells.Fixed(...)`.
+  - Use `heightIn(min, max)` instead of hardcoded `.height(...)` on scrollable sheets/lists so short landscape windows never clip.
+  - Never register an active root `BackHandler` on `TelosAppActivity` (`backStack.size == 1`) — let Android handle Android 14–17 Predictive Back-to-Home natively. Keep `density|fontScale|locale|layoutDirection` in `configChanges` for `TelosAppActivity` and `SettingsActivity`.
+  - Preserve hardware keyboard shortcuts (`Esc`/`Alt+Left` back, `Ctrl+,` settings in `TelosAppScaffold`) and mouse right-click (`isSecondaryPressed`) in Desktop Mode.
+- **Routing, Virtual Apps & List Performance**:
+  - Never create duplicate `NavKey` route files; keep every route registered in both `SettingsActivity` and `TelosAppPageComponent`, and every `SettingsSearchRepository` route handled in `SettingsStartRoute.kt`.
+  - All built-in Virtual Apps must implement `VirtualApplication` with dynamic `get()` labels (never `NullSerializer()` or eager `val` labels).
+  - Never render unbounded app lists with `forEach` inside a `Column`; always use `LazyColumn` with stable `key`s and explicit empty states.
+- **APK Size, R8 & On-Demand Runtimes**:
+  - Keep `android.enableR8.fullMode=true`, `android.enableResourceOptimizations=true`, `android.r8.optimizedResourceShrinking=true`, and `app/ui/compose_stability.conf` enabled.
+  - Never re-add broad ProGuard wildcard keeps (`androidx.compose.material.icons.**`, `org.bouncycastle.pqc.**`).
+  - Keep heavy optional runtimes (`librclone.so` behind `-Ptelos.rclone=true`, Tor `geoip`/`geoip6` via `TorGeoIpManager` with 0-byte `res/raw` placeholders) out of the default APK using HTTPS + SHA-256 on-demand downloads.
+
 ## Pre-Submit Checklist
 
 - [ ] Synchronization: Ran `git fetch origin main release` and confirmed zero remote conflicts with cloud agents.
