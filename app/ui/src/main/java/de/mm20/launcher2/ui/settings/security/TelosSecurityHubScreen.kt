@@ -457,6 +457,14 @@ private fun HardwareTriggersTab() {
             singleLine = true,
             label = { Text(stringResource(I18nR.string.hardware_search)) },
         )
+        if (visible.isEmpty()) {
+            Text(
+                stringResource(I18nR.string.od_no_results),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         visible.forEach { row ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

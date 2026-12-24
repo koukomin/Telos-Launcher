@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -167,7 +168,11 @@ fun ScreenRecorderScreen() {
     de.mm20.launcher2.ui.component.VirtualAppWindow {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         LazyColumn(
-            modifier = Modifier.weight(1f).dragSelectList(listState, shownRecordings.map { it.uri.toString() }) { keys ->
+            modifier = Modifier
+                .weight(1f)
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = 840.dp)
+                .dragSelectList(listState, shownRecordings.map { it.uri.toString() }) { keys ->
                 selectedForShare = selectedForShare + keys.map(Uri::parse)
             },
             state = listState,
