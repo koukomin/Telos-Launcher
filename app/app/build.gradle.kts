@@ -281,14 +281,14 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 
 // Keep prebuilt executables out of the source-only F-Droid flavor.
 val rcloneJni = layout.buildDirectory.dir("generated/rclone/jniLibs")
-val bundleRclone by tasks.registering(Exec::class) {
+val bundleRclone = tasks.register<Exec>("bundleRclone") {
     val script = rootProject.file("tools/rclone-bundle.py")
     val binary = rcloneJni.get().file("arm64-v8a/librclone.so").asFile
     inputs.files(script, rootProject.file("tools/rclone.properties"))
     outputs.file(binary)
     commandLine("python3", script, binary)
 }
-android.sourceSets.getByName("default").jniLibs.srcDir(rcloneJni.get().asFile)
+android.sourceSets.getByName("default").jniLibs.directories.add(rcloneJni.get().asFile.path)
 tasks.configureEach {
     if (name.startsWith("mergeDefault") && name.endsWith("JniLibFolders")) dependsOn(bundleRclone)
 }

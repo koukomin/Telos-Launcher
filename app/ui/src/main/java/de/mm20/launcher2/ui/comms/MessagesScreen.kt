@@ -415,7 +415,7 @@ fun MessagesScreen(
     val showRootBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
     val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         topBar = {
             Column(
                 modifier = Modifier.windowInsetsPadding(

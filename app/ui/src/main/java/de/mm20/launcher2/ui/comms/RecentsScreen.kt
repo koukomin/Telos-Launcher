@@ -455,7 +455,7 @@ internal fun RecentCallRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .combinedClickable(onClick = onCall, onLongClick = onLongPress)
                 .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp),
