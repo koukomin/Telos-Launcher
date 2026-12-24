@@ -27,6 +27,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -100,7 +107,28 @@ fun TelosAppScaffold(
 
     ProvidePerAppFontScale(appKey) {
         VirtualAppWindow {
-            BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                modifier = modifier
+                    .fillMaxSize()
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when {
+                            event.key == Key.Escape && resolvedShowBack -> {
+                                resolvedOnBack()
+                                true
+                            }
+                            event.isAltPressed && event.key == Key.DirectionLeft && resolvedShowBack -> {
+                                resolvedOnBack()
+                                true
+                            }
+                            event.isCtrlPressed && event.key == Key.Comma && onOpenSettings != null -> {
+                                onOpenSettings()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+            ) {
                 val compactHeight = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
                 val showRail = navigationRail != null && maxWidth >= 600.dp
                 val blur = rememberVirtualAppBlur()

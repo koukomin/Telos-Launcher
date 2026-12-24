@@ -300,6 +300,14 @@ private fun BankingCloakTab() {
             singleLine = true,
             label = { Text(stringResource(I18nR.string.stealth_cloak_search)) },
         )
+        if (visible.isEmpty()) {
+            Text(
+                stringResource(I18nR.string.od_no_results),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         visible.forEach { row ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -371,6 +379,14 @@ private fun ClipboardShieldTab() {
             singleLine = true,
             label = { Text(stringResource(I18nR.string.security_hub_search_blocked)) },
         )
+        if (visible.isEmpty()) {
+            Text(
+                stringResource(I18nR.string.od_no_results),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         visible.forEach { row ->
             val on = row.packageName in blocked
             Row(
