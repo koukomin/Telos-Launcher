@@ -115,17 +115,39 @@ fun Modifier.telosTechCard(
                 animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
                 label = "borderPhase",
             )
-            val dim = borderColor.copy(alpha = alpha * 0.2f)
+            val scheme = MaterialTheme.colorScheme
+            val dim = borderColor.copy(alpha = alpha * 0.22f)
             val colors = if (effect == TelosTechBorderEffect.Chase) {
-                listOf(dim, borderColor.copy(alpha = alpha), TelosCyber.NeonMagenta.copy(alpha = alpha), dim,
+                listOf(dim, borderColor.copy(alpha = alpha), scheme.tertiary.copy(alpha = alpha), dim,
                     borderColor.copy(alpha = alpha))
-            } else NeonStops.map { it.copy(alpha = alpha) }
+            } else {
+                // Harmonized expressive gradient anchored in the active Material 3 scheme + requested accent
+                listOf(
+                    borderColor.copy(alpha = alpha),
+                    scheme.primary.copy(alpha = alpha * 0.85f),
+                    scheme.tertiary.copy(alpha = alpha * 0.85f),
+                    scheme.secondary.copy(alpha = alpha * 0.7f),
+                )
+            }
             Brush.sweepGradient(orbitingBorderColors(colors, phase))
         }
     }
 
     val fill = if (backgroundColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceContainerLow else backgroundColor
-    this.clip(shape).background(fill).border(borderWidth, brush, shape)
+    val isDarkSurface = fill.luminance() < 0.35f
+    val specularOverlay = if (isDarkSurface) {
+        Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0.08f),
+            0.35f to Color.Transparent,
+        )
+    } else {
+        SolidColor(Color.Transparent)
+    }
+    this
+        .clip(shape)
+        .background(fill)
+        .background(specularOverlay)
+        .border(borderWidth, brush, shape)
 }
 
 /** Keep text readable against the actual opaque pill fill, including custom themes. */
@@ -175,14 +197,24 @@ fun TelosTechPill(
         else -> colors.onSurfaceVariant
     }
     val textCol = readableTechTextColor(bg, preferredText, colors.onSurface)
+    val cornerRadius by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (isSelected) 12.dp else 24.dp,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "pillCornerMorph",
+    )
+    val pillShape = RoundedCornerShape(cornerRadius)
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     Surface(
         modifier = modifier
             .heightIn(min = UiSpacing.TouchTarget)
-            .clip(CircleShape)
-            .border(if (isSelected) 2.dp else 1.2.dp, borderCol, CircleShape)
+            .clip(pillShape)
+            .border(if (isSelected) 1.6.dp else 1.dp, borderCol, pillShape)
             .semantics { selected = isSelected }
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button) {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                onClick()
+            },
         color = bg
     ) {
         Row(

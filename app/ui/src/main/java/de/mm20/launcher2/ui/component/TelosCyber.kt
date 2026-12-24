@@ -210,7 +210,7 @@ fun TelosCyberStatChip(
     ) {
         Text(
             value,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
             color = readableTechTextColor(fill, accent, colors.primary),
         )
@@ -241,6 +241,10 @@ fun TelosCyberMetricRow(
     ) {
         TelosDotMatrixText(label.uppercase(), fontSize = 10.sp, color = resolvedAccent)
         Spacer(Modifier.width(8.dp))
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }

@@ -1,10 +1,14 @@
 package de.mm20.launcher2.ui.component.preferences
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -15,6 +19,13 @@ fun PreferenceCategory(
     iconPadding: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val groupShape = RoundedCornerShape(20.dp)
+    val rimBrush = Brush.verticalGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.14f),
+        )
+    )
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title != null) {
             Row(
@@ -28,8 +39,10 @@ fun PreferenceCategory(
             }
         }
         Column(
-            modifier = Modifier.clip(MaterialTheme.shapes.medium),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .clip(groupShape)
+                .border(0.75.dp, rimBrush, groupShape),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             content()
         }
