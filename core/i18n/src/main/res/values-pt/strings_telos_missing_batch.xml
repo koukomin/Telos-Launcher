@@ -91,7 +91,6 @@
     <string name="alert_delete_shortcut">O atalho %1$s será removido permanentemente. Continuar?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">O marcador \'${1}\' está em falta neste URL</string>
     <string name="websearch_dialog_replace_icon">Substituir ícone</string>
@@ -100,7 +99,6 @@
     <string name="websearch_dialog_advanced">Avançado</string>
     <string name="websearch_dialog_query_encoding">Codificação da consulta</string>
     <string name="websearch_dialog_query_encoding_url">Codificação percentual</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Nenhuma</string>
     <string name="menu_edit_widgets">Editar widgets</string>
     <string name="widget_name_weather">Meteorologia</string>
@@ -248,10 +246,7 @@
     <string name="preference_screen_about_summary">Informações da aplicação e das licenças</string>
     <string name="preference_screen_appearance_summary">Personalizar o aspeto e a sensação</string>
     <string name="preference_weather_provider">Fornecedor</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (apenas Alemanha)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Localização</string>
     <string name="preference_automatic_location">Localização automática</string>
@@ -284,7 +279,6 @@
     <string name="preference_icon_shape">Forma</string>
     <string name="preference_icon_shape_square">Quadrado</string>
     <string name="preference_icon_shape_rounded_square">Quadrado arredondado</string>
-    <string name="preference_icon_shape_squircle">Squircle</string>
     <string name="preference_icon_shape_triangle">Triângulo de Reuleaux</string>
     <string name="preference_icon_shape_circle">Círculo</string>
     <string name="preference_icon_shape_teardrop">Lágrima</string>
@@ -301,11 +295,6 @@
     <string name="menu_force_stop">Forçar paragem</string>
     <string name="menu_clear_cache">Limpar cache</string>
     <string name="preference_freeze_backend">Backend de congelamento</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Estado da aplicação</string>
     <string name="freeze_dashboard_app_status_summary">Cada aplicação, há quanto tempo correu hoje e se está a ser executada neste momento</string>
     <string name="freeze_dashboard_state_normal">Normal</string>
@@ -314,8 +303,6 @@
     <string name="freeze_dashboard_running_now">Em execução agora</string>
     <string name="freeze_dashboard_not_used_today">Não utilizada hoje</string>
     <string name="freeze_dashboard_runtime_today">%1$s hoje</string>
-    <string name="freeze_dashboard_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Menos de 1 m</string>
     <string name="freeze_dashboard_refresh">Atualizar</string>
     <string name="freeze_dashboard_no_apps_in_category">Nenhuma aplicação nesta categoria</string>
@@ -325,7 +312,6 @@
     <string name="preference_freeze_exclude_network_summary">Impede o congelamento se a aplicação estiver a transferir ou enviar dados ativamente</string>
     <string name="preference_freeze_network_threshold">Limiar de rede</string>
     <string name="preference_freeze_network_threshold_summary">Kilobytes por segundo</string>
-    <string name="preference_screen_plugins">Plugins</string>
     <string name="preference_screen_plugins_summary">Gerir as extensões instaladas</string>
     <string name="preference_category_enabled_plugins">Ativados</string>
     <string name="preference_category_installed_plugins">Instalados</string>
@@ -378,8 +364,6 @@
     <string name="web_app_shortcut_icon_source_custom">Ícone personalizado</string>
     <string name="preference_nextcloud_signin">Iniciar sessão no Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Inicie sessão para pesquisar o seu servidor Nextcloud</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Iniciar sessão no Owncloud</string>
     <string name="preference_owncloud_signin_summary">Inicie sessão para pesquisar o seu servidor Owncloud</string>
     <string name="preference_enforce_icon_shape">Impor forma</string>
@@ -398,7 +382,6 @@
     <string name="preference_grid_list_icons_summary">Mostrar ícones na vista de lista</string>
     <string name="preference_screen_debug">Depuração</string>
     <string name="preference_screen_debug_summary">Ferramentas de resolução de problemas</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_screen_weatherwidget">Meteorologia</string>
     <string name="preference_category_media_apps">Aplicações multimédia</string>
     <string name="preference_screen_clockwidget">Relógio</string>
@@ -419,7 +402,6 @@
     <string name="preference_clockwidget_dynamic_zone">Zona dinâmica</string>
     <string name="preference_clockwidget_date_part">Data</string>
     <string name="preference_clockwidget_date_part_summary">Mostrar a data atual</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Mostrar itens afixados no dock</string>
     <string name="preference_clockwidget_dock_rows">Filas do dock</string>
     <string name="preference_clockwidget_music_part">Multimédia</string>
@@ -461,7 +443,6 @@
     <string name="preference_search_currencyconverter">Conversor de moedas</string>
     <string name="preference_search_currencyconverter_summary">Transferir periodicamente as taxas de câmbio para converter moedas</string>
     <string name="preference_search_supportedunits">Unidades suportadas</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Pesquisar a enciclopédia livre</string>
     <string name="preference_search_websites">Sítios Web</string>
     <string name="preference_search_locations">Locais</string>
@@ -514,7 +495,6 @@
     <string name="preference_tasks_integration_description">Tasks é uma aplicação de lista de tarefas e lembretes gratuita e de código aberto. Se estiver instalada, o %1$s pode mostrar e pesquisar as suas tarefas da aplicação Tasks.</string>
     <string name="preference_tasks_integration_ready">A integração com Tasks está completamente configurada e pronta a usar.</string>
     <string name="preference_launch_tasks_app">Abrir a aplicação Tasks</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather é uma aplicação meteorológica gratuita e de código aberto. Se estiver instalada, o %1$s pode usar o Breezy Weather como fonte de dados meteorológicos.</string>
     <string name="preference_breezyweather_integration_instructions">Para usar o Breezy Weather como fornecedor meteorológico:\n\n1. Vá a Breezy Weather &gt; Definições &gt; Widgets e papel de parede animado &gt; Enviar dados Gadgetbridge &gt; Ativar %1$s\n\n2. No %1$s, selecione Breezy Weather como fornecedor meteorológico</string>
     <string name="preference_launch_breezyweather_app">Abrir Breezy Weather</string>
@@ -566,14 +546,12 @@
     <string name="search_action_websearch_url">Modelo de URL</string>
     <string name="search_action_websearch_url_hint">O modelo de URL usado para construir o URL da pesquisa Web. Use ‘${1}’ como marcador para o termo de pesquisa real</string>
     <string name="more_information">Mais informações</string>
-    <string name="experimental_feature">Experimental</string>
     <string name="tag_exists_error">Já existe uma etiqueta com este nome</string>
     <string name="tag_exists_message">Já existe uma etiqueta com este nome. Se continuar, as duas etiquetas serão unidas</string>
     <string name="tag_no_items_message">Nenhum item está atribuído a esta etiqueta. Se continuar, a etiqueta será eliminada</string>
     <string name="tag_select_items">Selecionar itens</string>
     <string name="tag_name">Nome da etiqueta</string>
     <string name="tag_icon_customicon">Ícone</string>
-    <string name="tag_icon_emoji">Emoji</string>
     <string name="preference_layout_open_search">Pesquisa e gaveta de aplicações</string>
     <string name="open_search_pull_down">Deslizar para baixo</string>
     <string name="open_search_swipe_left">Deslizar para a esquerda</string>
@@ -655,7 +633,6 @@
     <string name="shortcut_unavailable_description">Este atalho está indisponível porque o %1$s não é o launcher predefinido</string>
     <string name="preference_plugin_enable">Ativar plugin</string>
     <string name="length_unit">Unidade de comprimento</string>
-    <string name="imperial">Imperial</string>
     <string name="metric">Métrico</string>
     <string name="preference_search_location_custom_overpass_url">URL Overpass</string>
     <string name="preference_search_locations_hide_uncategorized">Ocultar locais sem categoria</string>
@@ -702,22 +679,17 @@
     <string name="preference_customize_filter_bar">Personalizar barra de filtros</string>
     <string name="preference_customize_filter_bar_summary">Personalizar que itens são incluídos na barra de filtros</string>
     <string name="filter_settings_network_warning">O filtro atual ativa resultados online por predefinição. As suas consultas de pesquisa podem ser enviadas involuntariamente para serviços Web externos. Por razões de privacidade, isto não é recomendado.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Pesquisar no OpenStreetMap lojas e outros locais na área local</string>
     <string name="poi_category_restaurant">Restaurante</string>
     <string name="poi_category_fast_food">Comida rápida</string>
-    <string name="poi_category_bar">Bar</string>
     <string name="poi_category_cafe">Café</string>
-    <string name="poi_category_hotel">Hotel</string>
     <string name="poi_category_supermarket">Supermercado</string>
     <string name="poi_category_school">Escola</string>
     <string name="poi_category_parking">Estacionamento</string>
     <string name="poi_category_fuel">Posto de combustível</string>
     <string name="poi_category_toilets">Casa de banho</string>
     <string name="poi_category_pharmacy">Farmácia</string>
-    <string name="poi_category_hospital">Hospital</string>
     <string name="poi_category_post_office">Correios</string>
-    <string name="poi_category_pub">Pub</string>
     <string name="poi_category_doctors">Consultório médico</string>
     <string name="poi_category_police">Polícia</string>
     <string name="poi_category_dentist">Dentista</string>
@@ -773,7 +745,6 @@
     <string name="poi_category_amusement_park">Parque de diversões</string>
     <string name="poi_category_concert_hall">Sala de concertos</string>
     <string name="poi_category_stadium">Estádio</string>
-    <string name="poi_category_casino">Casino</string>
     <string name="poi_category_discount_store">Loja de descontos</string>
     <string name="poi_category_pet">Loja de animais</string>
     <string name="poi_category_shopping">Compras</string>
@@ -796,7 +767,6 @@
     <string name="poi_category_townhall">Câmara municipal</string>
     <string name="poi_category_stationery">Papelaria</string>
     <string name="poi_category_climbing_gym">Ginásio de escalada</string>
-    <string name="poi_category_hackerspace">Hackerspace</string>
     <string name="customize_item_label">Etiqueta</string>
     <string name="customize_item_tags">Etiquetas</string>
     <string name="customize_item_visibility">Mostrar em</string>

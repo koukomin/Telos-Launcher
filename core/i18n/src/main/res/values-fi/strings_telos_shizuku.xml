@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Sisäänrakennettu palvelin: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">Sisäänrakennettu palvelin: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Käynnistin: %1$s</string>
     <string name="telos_shizuku_start">Käynnistä palvelin</string>
     <string name="telos_shizuku_start_root">Käynnistä rootilla</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">Suorita</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku-vahti</string>
     <string name="telos_shizuku_watchdog_title">Teloksen Shizuku-palvelin</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Käynnistä rootilla.
 Langaton: ota pariliitoksen esteettömyys käyttöön, napauta Odota pariliitoskoodia, sitten Kehittäjäasetukset → Langaton virheenkorjaus → Liitä laite koodilla. Pysy siinä valintaikkunassa. Telos lukee 6-numeroisen koodin ja näyttää kelluvan kentän sekä ilmoituksen, jotta voit kirjoittaa sen poistumatta Asetuksista (poistuminen peruuttaa koodin).
 Tietokone: USB-virheenkorjaus ja alla oleva adb-komento.</string>
     <string name="telos_shizuku_pair_prompt_body">Kirjoita 6-numeroinen langaton ADB-koodi tähän. Pidä Asetusten pariliitosikkuna näytöllä; poistuminen peruuttaa koodin.</string>
     <string name="telos_shizuku_copy_adb">Kopioi adb-komento</string>
     <string name="telos_shizuku_copied">Kopioitu</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Pariliitoskoodi</string>
     <string name="telos_shizuku_pair_searching">Etsitään pariliitospalvelua… Jätä Asetusten valintaikkuna auki.</string>
     <string name="telos_shizuku_pair_found">Pariliitospalvelu %1$s:%2$d. Anna 6-numeroinen koodi tai jätä ikkuna auki.</string>

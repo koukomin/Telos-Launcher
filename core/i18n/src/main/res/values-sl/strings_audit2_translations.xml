@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Snemaj</string>
     <string name="au2_radio2_stop_recording">Ustavi snemanje</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Pred snemanjem zaženite postajo</string>
     <string name="au2_radio2_hls">Te vrste pretoka ni mogoče posneti</string>
     <string name="au2_radio2_saved">Posnetek shranjen: %1$s</string>

@@ -7,6 +7,6 @@
     <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">This channel is temporarily offline</string>
     <string name="au13_tvextraui_offline_hint">We tried every available stream and checked for an updated list. Try again later.</string>
-    <string name="au13_tvextraui_offline_back">Back</string>
-    <string name="au13_tvextraui_static_description">TV static: no signal</string>
+    <string name="au13_tvextraui_offline_back">@string/hc_back</string>
+<string name="au13_tvextraui_static_description">TV static: no signal</string>
 </resources>

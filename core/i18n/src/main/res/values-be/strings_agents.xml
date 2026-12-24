@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Галасавы ўвод у радку пошуку</string>
     <string name="preference_search_bar_voice_summary">Мікрафон выкарыстоўвае распазнаванне маўлення на прыладзе, калі тэлефон гэта падтрымлівае</string>
     <string name="search_bar_voice">Галасавы пошук</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Праграма, потым сайт</string>
     <string name="agent_transport_app">Праграма агента</string>
     <string name="agent_transport_web">Сайт</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Спытаць %1$s</string>
     <string name="agent_launch_failed">Не ўдалося адкрыць агента</string>
     <string name="preference_keyboard_shortcuts">Спалучэнні клавіш</string>

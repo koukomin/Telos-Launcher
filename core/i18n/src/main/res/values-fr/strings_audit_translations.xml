@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Enregistrer</string>
+<string name="au_capture_record">Enregistrer</string>
     <string name="au_files_internal_storage">Stockage interne</string>
     <string name="au_files_sd_usb">Carte SD / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Impossible d’ouvrir ce dossier</string>
@@ -41,7 +40,6 @@
     <string name="au_files_kind_document">Document</string>
     <string name="au_files_kind_archive">Archive</string>
     <string name="au_files_kind_app">Application</string>
-    <string name="au_files_kind_code">Code</string>
     <string name="au_files_kind_file">Fichier</string>
     <string name="au_files_sort_name">Nom</string>
     <string name="au_files_sort_date">Date</string>
@@ -92,9 +90,7 @@
     <string name="au_music_pause">Pause</string>
     <string name="au_music_field_title">Titre</string>
     <string name="au_music_field_artist">Artiste</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Artiste de l’album</string>
-    <string name="au_music_field_genre">Genre</string>
     <string name="au_music_field_year">Année</string>
     <string name="au_music_field_track">Numéro de piste</string>
     <string name="au_music_tags_saved">Balises enregistrées</string>
@@ -108,7 +104,6 @@
     <string name="au_music_listenbrainz_saved">ListenBrainz enregistré</string>
     <string name="au_music_login_failed">%1$s : %2$s</string>
     <string name="au_music_login_failed_generic">Échec de la connexion</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Autre réseau</string>
     <string name="au_netui_net_none">Aucun réseau</string>
     <string name="au_netui_export_failed">Impossible d’écrire le fichier</string>
@@ -144,9 +139,7 @@
     <string name="au_phoneb_ringing">Sonnerie…</string>
     <string name="au_phoneb_call_ended">Appel terminé</string>
     <string name="au_phoneb_private_caller">Privé</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Enregistrer</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">L’autorisation du microphone est nécessaire pour enregistrer les appels</string>
     <string name="au_phoneb_record_failed">Impossible de démarrer l’enregistrement</string>
     <string name="au_phoneb_decline">Refuser</string>
@@ -183,7 +176,6 @@
     <string name="au_planner_archived">Note archivée</string>
     <string name="au_planner_unarchived">Note remise dans les notes</string>
     <string name="au_planner_undo">Annuler</string>
-    <string name="au_radio_tab_collection">Collection</string>
     <string name="au_radio_tab_history">Historique</string>
     <string name="au_radio_unknown_station">Station inconnue</string>
     <string name="au_radio_cannot_play">Cette station ne peut pas être lue pour le moment</string>
@@ -253,9 +245,6 @@
     <string name="au_video_downloads_count">%1$d téléchargements</string>
     <string name="au_video_hearing_impaired_short">SM</string>
     <string name="au_video_brightness">Luminosité %1$d%%</string>
-    <string name="au_video_volume">Volume %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Ajuster</string>
     <string name="au_video_fill">Remplir</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +252,6 @@
     <string name="au_video_subtitle_n">Sous-titres %1$d</string>
     <string name="au_video_channels">%1$d c.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Contact de Trakt…</string>
     <string name="au_video_trakt_connected">Connecté</string>
     <string name="au_video_trakt_signin_failed">Échec de la connexion</string>
@@ -279,7 +267,6 @@
     <string name="au_viewer_saving">Enregistrement…</string>
     <string name="au_viewer_save_copy">Enregistrer une copie</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Sépia</string>
     <string name="au_viewer_filter_warm">Chaud</string>
     <string name="au_viewer_filter_cool">Froid</string>
@@ -291,12 +278,10 @@
     <string name="au_viewer_exif_lens">Objectif</string>
     <string name="au_viewer_exif_exposure">Exposition</string>
     <string name="au_viewer_exif_aperture">Ouverture</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Focale</string>
     <string name="au_viewer_exif_software">Logiciel</string>
     <string name="au_viewer_exif_artist">Artiste</string>
     <string name="au_viewer_exif_description">Description</string>
-    <string name="au_viewer_exif_copyright">Copyright</string>
     <plurals name="au_phonea_group_contacts">
         <item quantity="one">%1$d contact</item>
         <item quantity="many">%1$d de contacts</item>

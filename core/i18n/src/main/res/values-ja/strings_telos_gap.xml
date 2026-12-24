@@ -17,13 +17,11 @@
     <string name="telos_backup_tab_system">システムデータ</string>
     <string name="telos_backup_tab_schedules">スケジュール</string>
     <string name="telos_backup_schedules_heading">スケジュール済みバックアップ（夜間 / 毎週）</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">データ</string>
     <string name="telos_backup_none">バックアップなし</string>
     <string name="telos_backup_apk_and_data">APK とデータをバックアップ</string>
     <string name="telos_backup_restore_data">データを復元</string>
     <string name="telos_backup_all">すべてバックアップ</string>
-    <string name="telos_sync_web_ui">Web UI</string>
     <string name="telos_sync_folders">共有フォルダ（%1$d）</string>
     <string name="telos_sync_devices">デバイス（%1$d）</string>
     <string name="telos_sync_add_folder">共有フォルダを追加</string>

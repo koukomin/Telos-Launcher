@@ -113,7 +113,6 @@
     <string name="telos_torrent_connecting">Conectando ao torrent</string>
     <string name="telos_torrent_dht">Nós DHT: %1$d · Tempo decorrido: %2$d s</string>
     <string name="telos_torrent_peers">Pares: %1$d · Fontes completas: %2$d</string>
-    <string name="telos_torrent_speed">Download: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Trackers respondendo: %1$d / %2$d · Erros: %3$d</string>
     <string name="telos_trash_android_retention">O Android gerencia esta lixeira de mídia e mantém os itens por 30 dias.</string>
     <string name="telos_trash_delete_title">Excluir %1$d itens?</string>
@@ -139,8 +138,6 @@
     <string name="telos_youtube_browser_unavailable">Nenhum navegador compatível está disponível. Instale ou ative um navegador com suporte a abas personalizadas (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Abrir YouTube</string>
     <string name="telos_youtube_intro">Descubra vídeos e música ou cole um link do YouTube. A reprodução continua em segundo plano.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Não foi possível reproduzir este stream. Tente novamente ou escolha outro vídeo.</string>
     <string name="telos_youtube_player_error">A reprodução parou. Tente abrir o item novamente ou escolha outro vídeo.</string>
     <string name="telos_youtube_preparing">Preparando reprodução…</string>

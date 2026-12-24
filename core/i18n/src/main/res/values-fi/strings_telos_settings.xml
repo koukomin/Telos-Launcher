@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Piilota eleiden navigointipalkki</string>
     <string name="tweaks_peak_refresh">Pakota suurin virkistystaajuus (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Pitää näytön suurimmalla virkistystaajuudella kaikissa sovelluksissa</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Ottaa aina päällä olevan näytön käyttöön tai pois</string>
     <string name="tweaks_volume_30">Äänenvoimakkuus 30 askeleella</string>
     <string name="tweaks_disable_safe_volume">Poista kuulonsuojaus käytöstä suurella äänenvoimakkuudella</string>

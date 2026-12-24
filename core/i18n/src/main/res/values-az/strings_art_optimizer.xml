@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline ve Cloud Profil Tanısı</string>
     <string name="art_optimizer_profile_diag_ok">Geçerli profil bulundu — Speed Profile sık metotları etkili biçimde derleyecektir.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof boş ve Baseline/Cloud profili yok. Tam Speed (AOT) derlemesi önerilir.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Evet</string>
     <string name="art_optimizer_no">Hayır</string>
     <string name="art_optimizer_benchmark_title">Soğuk Başlatma Hız Testi</string>

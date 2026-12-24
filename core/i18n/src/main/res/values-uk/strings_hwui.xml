@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Відтворювач</string>
     <string name="hc_graphics_renderer_summary">Потрібні Shizuku, root або ADB (скопіюйте команду нижче)</string>
     <string name="hc_graphics_default">Системне значення</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Активний відтворювач</string>
     <string name="hc_graphics_unknown">Невідомо</string>
     <string name="hc_graphics_priv_ok">Shizuku або root готові</string>

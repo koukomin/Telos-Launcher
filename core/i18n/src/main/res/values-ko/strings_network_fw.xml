@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">%1$s까지 허용</string>
     <string name="netfw_new_app_blocked">새 앱, 허용하기 전까지 차단됨</string>
     <string name="netfw_new_app_allow">이 새 앱 허용</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">모바일 데이터</string>
     <string name="netfw_t_roaming">로밍</string>
     <string name="netfw_t_lan">로컬 네트워크</string>

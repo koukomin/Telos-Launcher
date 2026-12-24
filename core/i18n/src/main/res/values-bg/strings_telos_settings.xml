@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Скриване на лентата за жестова навигация</string>
     <string name="tweaks_peak_refresh">Принудителна максимална честота на опресняване (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Държи екрана на максимална честота във всички приложения</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Включва или изключва винаги активния екран</string>
     <string name="tweaks_volume_30">Сила на звука на 30 стъпки</string>
     <string name="tweaks_disable_safe_volume">Изключване на защитата на слуха при висока сила</string>

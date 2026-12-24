@@ -11,7 +11,6 @@
     <string name="nsp_cancel">Atšaukti testą</string>
     <string name="nsp_invalid_url">Įveskite tinkamą „LibreSpeed“ HTTPS adresą.</string>
     <string name="nsp_error">Testas nepavyko. Patikrinkite serverį ir ryšį, tada bandykite dar kartą.</string>
-    <string name="nsp_ping">Ping</string>
     <string name="nsp_jitter">Dreba</string>
     <string name="nsp_download">Atsisiuntimas</string>
     <string name="nsp_upload">Įkėlimas</string>

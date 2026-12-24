@@ -24,9 +24,7 @@
     <string name="web_app_group_name">Isem il-folder</string>
     <string name="web_app_group_create_confirm">Oħloq</string>
     <string name="web_app_group_rename_confirm">Semmi mill-ġdid</string>
-    <string name="web_app_group_apps_count">%1$d web apps</string>
     <string name="web_app_group_notifications">Notifiki</string>
-    <string name="web_app_group_label">Folder</string>
     <string name="web_app_group_none">L-ebda wieħed</string>
     <string name="web_app_group_delete_title">Tħassar il-folder?</string>
     <string name="web_app_group_delete_message">Il-folder \"%1$s\" se jitħassar. Il-web apps ġewwa jinżammu u jsiru mhux miġbura f\'grupp.</string>

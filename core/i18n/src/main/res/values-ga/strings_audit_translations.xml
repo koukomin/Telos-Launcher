@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Taifead</string>
+<string name="au_capture_record">Taifead</string>
     <string name="au_files_internal_storage">Stóras inmheánach</string>
     <string name="au_files_sd_usb">Cárta SD / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Ní féidir an fillteán seo a oscailt</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Theip ar shíniú isteach: %1$s</string>
     <string name="au_freeze_filter_user">Úsáideoir</string>
     <string name="au_freeze_filter_system">Córas</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Gan comhráite</string>
     <string name="au_messages_no_conversations_hint">Taispeánfar do theachtaireachtaí anseo.</string>
     <string name="au_messages_not_sent">níor seoladh</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm ceangailte</string>
     <string name="au_music_librefm_connected">Libre.fm ceangailte</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz sábháilte</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Theip ar an logáil isteach</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Líonra eile</string>
     <string name="au_netui_net_none">Gan líonra</string>
     <string name="au_netui_export_failed">Níorbh fhéidir an comhad a scríobh</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Ag glaoch…</string>
     <string name="au_phoneb_call_ended">Glao críochnaithe</string>
     <string name="au_phoneb_private_caller">Príobháideach</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Taifead</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Teastaíonn cead micreafóin chun glaonna a thaifeadadh</string>
     <string name="au_phoneb_record_failed">Níorbh fhéidir an taifeadadh a thosú</string>
     <string name="au_phoneb_decline">Diúltaigh</string>
@@ -254,8 +248,6 @@
     <string name="au_video_hearing_impaired_short">LÉ</string>
     <string name="au_video_brightness">Gile %1$d%%</string>
     <string name="au_video_volume">Airde fuaime %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Oiriúnaigh</string>
     <string name="au_video_fill">Líon</string>
     <string name="au_video_zoom">Súmáil</string>
@@ -263,7 +255,6 @@
     <string name="au_video_subtitle_n">Fotheideal %1$d</string>
     <string name="au_video_channels">%1$d cn</string>
     <string name="au_video_minutes">%1$d nóim</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Ag dul i dteagmháil le Trakt…</string>
     <string name="au_video_trakt_connected">Ceangailte</string>
     <string name="au_video_trakt_signin_failed">Theip ar an síniú isteach</string>
@@ -291,7 +282,6 @@
     <string name="au_viewer_exif_lens">Lionsa</string>
     <string name="au_viewer_exif_exposure">Nochtadh</string>
     <string name="au_viewer_exif_aperture">Cró</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Fad fócasach</string>
     <string name="au_viewer_exif_software">Bogearraí</string>
     <string name="au_viewer_exif_artist">Ealaíontóir</string>

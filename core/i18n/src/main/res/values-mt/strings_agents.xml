@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Input bil-vuċi fuq il-bar tat-tfittxija</string>
     <string name="preference_search_bar_voice_summary">Il-mikrofonu juża rikonoxximent tad-diskors fuq l-apparat meta t-telefon jappoġġjah</string>
     <string name="search_bar_voice">Tfittxija bil-vuċi</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">App, imbagħad sit</string>
     <string name="agent_transport_app">App tal-aġent</string>
     <string name="agent_transport_web">Sit web</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Staqsi lil %1$s</string>
     <string name="agent_launch_failed">Ma setax jinfetaħ l-aġent</string>
     <string name="preference_keyboard_shortcuts">Shortcuts tat-tastiera fiżika</string>

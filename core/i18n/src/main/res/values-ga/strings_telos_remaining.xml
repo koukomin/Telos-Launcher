@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Níl brabhsálaí comhoiriúnach ar fáil. Suiteáil nó cumasaigh brabhsálaí a thacaíonn le Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Oscail YouTube</string>
     <string name="telos_youtube_intro">Aimsigh físeáin agus ceol, nó greamaigh nasc YouTube. Leanann an t-athsheinm sa chúlra.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Níorbh fhéidir an sruth seo a sheinm. Bain triail eile as nó roghnaigh físeán eile.</string>
     <string name="telos_youtube_player_error">Stopadh an t-athsheinm. Bain triail as an mír a oscailt arís nó roghnaigh físeán eile.</string>
     <string name="telos_youtube_preparing">Athsheinm á ullmhú…</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Fittex applikazzjonijiet</string>
+<string name="netfw_search_apps">Fittex applikazzjonijiet</string>
     <string name="netfw_universal_rules">Regoli għall-applikazzjonijiet kollha</string>
     <string name="netfw_universal_rules_summary">Wi-Fi, data mobbli, netwerk lokali, applikazzjonijiet ġodda u aktar</string>
     <string name="netfw_custom_rules">Regoli tal-IP u tad-dominji</string>
@@ -24,9 +23,7 @@
     <string name="netfw_temp_allowed_until">Ippermessa sa %1$s</string>
     <string name="netfw_new_app_blocked">Applikazzjoni ġdida, imblukkata sakemm tippermettiha</string>
     <string name="netfw_new_app_allow">Ippermetti din l-applikazzjoni l-ġdida</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Data mobbli</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Netwerk lokali</string>
     <string name="netfw_t_vpn">VPN ieħor</string>
     <string name="netfw_t_background">Isfel</string>
@@ -123,10 +120,8 @@
     <string name="netfw_g_gambling">Logħob tal-azzard</string>
     <string name="netfw_g_services">Servizzi</string>
     <string name="netfw_g_threat">Intelliġenza dwar theddid</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Metodi ta’ evitar</string>
     <string name="netfw_g_safesearch">Tfittxija sigura</string>
-    <string name="netfw_g_dating">Dating</string>
     <string name="netfw_g_social">Netwerks soċjali</string>
     <string name="netfw_g_tracking">Dominji ta’ traċċar</string>
     <string name="netfw_g_recommended">Rakkomandati</string>

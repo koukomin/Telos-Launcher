@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline &amp; Cloud プロファイル診断</string>
     <string name="art_optimizer_profile_diag_ok">有効なプロファイルを検出 — Speed Profile でホットメソッドを効果的にコンパイルできます。</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof が空で Baseline/Cloud プロファイルもありません。完全な Speed (AOT) コンパイルを推奨します。</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">あり</string>
     <string name="art_optimizer_no">なし</string>
     <string name="art_optimizer_benchmark_title">コールドスタート計測</string>

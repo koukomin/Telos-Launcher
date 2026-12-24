@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au22_files_view_grid_large">Kisi, pratinjau besar</string>
+<string name="au22_files_view_grid_large">Kisi, pratinjau besar</string>
     <string name="au22_files_view_grid_medium">Kisi, pratinjau sedang</string>
     <string name="au22_files_view_list">Daftar</string>
     <string name="au22_files_view_mode">Mode tampilan</string>
@@ -9,7 +8,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork menghadirkan akun Stremio Anda di Telos Media: jelajahi katalog, film, dan serial, gunakan pengaya dan pustaka Anda, serta lihat tanda sudah ditonton dari Stremio dan akun Trakt yang terhubung. Ini adalah klien independen tidak resmi dan tidak berafiliasi dengan Stremio. Masuk di bawah untuk memulai.</string>
     <string name="au22_stremio_sign_out">Keluar</string>
     <string name="au22_stremio_watched_sources">✓ Sudah ditonton · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Video</string>
     <string name="au_files_cancelled">Dibatalkan</string>
     <string name="au_files_cannot_open_folder">Tidak dapat membuka folder ini</string>
@@ -107,7 +105,6 @@
     <string name="telos_files_sharing_start">Mulai berbagi</string>
     <string name="telos_files_sharing_stop">Hentikan berbagi</string>
     <string name="telos_files_sharing_title">Bagikan folder di jaringan lokal</string>
-    <string name="telos_files_tab">Tab %1$d</string>
     <string name="telos_files_task_busy">Tunggu operasi berkas saat ini selesai atau gunakan tab lain.</string>
     <string name="telos_files_toolbar_down">Pindahkan %1$s ke bawah</string>
     <string name="telos_files_toolbar_info">Pilih hingga %1$d pintasan dan ubah urutannya. Navigasi, pencarian, dan menu tetap tersedia. Semua tindakan tetap ada di menu.</string>
@@ -175,8 +172,6 @@
     <string name="telos_youtube_browser_unavailable">Tidak ada peramban yang kompatibel. Instal atau aktifkan peramban yang mendukung tab khusus (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Buka YouTube</string>
     <string name="telos_youtube_intro">Temukan video dan musik, atau tempel tautan YouTube. Pemutaran tetap berjalan di latar belakang.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Streaming ini tidak dapat diputar. Coba lagi atau pilih video lain.</string>
     <string name="telos_youtube_player_error">Pemutaran terhenti. Coba buka item lagi atau pilih video lain.</string>
     <string name="telos_youtube_preparing">Menyiapkan pemutaran…</string>

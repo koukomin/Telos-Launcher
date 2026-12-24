@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Geri</string>
+<string name="nwg_back">Geri</string>
     <string name="nwg_add">Tünel ekle</string>
     <string name="nwg_add_new">Yeni oluştur</string>
     <string name="nwg_add_file">.conf dosyasını içe aktar</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adresler (virgülle ayrılmış)</string>
     <string name="nwg_dns">DNS sunucuları (virgülle ayrılmış)</string>
     <string name="nwg_mtu">MTU (0 = otomatik)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peer genel anahtarı</string>
     <string name="nwg_preshared">Önceden paylaşılan anahtar (isteğe bağlı)</string>
     <string name="nwg_endpoint">Endpoint (ana makine:bağlantı noktası)</string>

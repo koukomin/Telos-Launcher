@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">允许至 %1$s</string>
     <string name="netfw_new_app_blocked">新应用，在你允许之前已被阻止</string>
     <string name="netfw_new_app_allow">允许此新应用</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">移动数据</string>
     <string name="netfw_t_roaming">漫游</string>
     <string name="netfw_t_lan">本地网络</string>

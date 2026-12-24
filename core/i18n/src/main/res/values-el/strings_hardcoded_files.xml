@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Τοποθεσία</string>
     <string name="hf_files_prop_size">Μέγεθος</string>
     <string name="hf_files_unknown">Άγνωστο</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Υπολογισμός…</string>
     <string name="hf_files_prop_contains">Στοιχεία μέσα</string>
     <string name="hf_files_prop_modified">Τροποποιήθηκε</string>

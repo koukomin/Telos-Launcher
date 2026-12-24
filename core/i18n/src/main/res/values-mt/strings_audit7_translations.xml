@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">Il-kju tħassar</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm u ListenBrainz għal Telos Music, YouTube Music u Telos Radio</string>
     <string name="au7_trakt_open_settings">Scrobbling ta\' Trakt</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt jeħtieġ applikazzjoni tiegħek stess. Idħol fuq trakt.tv, iftaħ trakt.tv/oauth/applications, agħżel New Application, daħħal kwalunkwe isem u l-indirizz ta\' tidderieġi urn:ietf:wg:oauth:2.0:oob, issejvjah, u daħħal hawn il-client id u l-client secret tiegħu.</string>
     <string name="au7_trakt_privacy">Waqt li l-iscrobbling ikun mixgħul, it-titli tal-films u tal-episodji li tara, u kemm wasalt, jintbagħtu lil Trakt. Jintbagħtu biss il-vidjows li jiġu rikonoxxuti bħala film jew episodju.</string>
     <string name="au7_trakt_signed_in">Illoggjat f\'Trakt</string>

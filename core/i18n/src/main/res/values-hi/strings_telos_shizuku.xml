@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">अंतर्निहित सर्वर: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">अंतर्निहित सर्वर: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">वायरलेस डिबगिंग खोलें</string>
     <string name="telos_shizuku_stop">सर्वर बंद करें</string>
     <string name="telos_shizuku_open_devopts">डेवलपर विकल्प खोलें</string>
     <string name="telos_shizuku_settings">सर्वर सेटिंग्स</string>
     <string name="telos_shizuku_autostart_summary">बूट पर Telos Shizuku सर्वर शुरू करें और बंद होने पर फिर से चालू करें</string>
     <string name="telos_shizuku_labs">प्रयोगशाला</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">शेल</string>
     <string name="telos_shizuku_run">चलाएं</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: रूट से शुरू करें.
 वायरलेस: पेयरिंग सुलभता चालू करें, पेयरिंग कोड की प्रतीक्षा पर टैप करें, फिर डेवलपर विकल्प → वायरलेस डीबगिंग → कोड से डिवाइस पेयर करें। उसी डायलॉग पर रहें। Telos 6 अंकों का कोड पढ़ता है और सेटिंग्स छोड़े बिना लिखने के लिए तैरता फ़ील्ड और सूचना दिखाता है (छोड़ने से कोड रद्द हो जाता है)।
 कंप्यूटर: USB डीबगिंग और नीचे adb कमांड।</string>
     <string name="telos_shizuku_pair_prompt_body">यहाँ 6 अंकों का वायरलेस ADB कोड लिखें। सेटिंग्स का पेयरिंग डायलॉग स्क्रीन पर रखें; छोड़ने से कोड रद्द हो जाता है।</string>
     <string name="telos_shizuku_copy_adb">adb कमांड कॉपी करें</string>
     <string name="telos_shizuku_copied">कॉपी किया गया</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">पेयरिंग कोड</string>
     <string name="telos_shizuku_pair_searching">पेयरिंग सेवा खोज रहे हैं… सेटिंग संवाद खुला रखें।</string>
     <string name="telos_shizuku_pair_found">पेयरिंग सेवा %1$s:%2$d. 6 अंकों का कोड लिखें या संवाद खुला रखें।</string>

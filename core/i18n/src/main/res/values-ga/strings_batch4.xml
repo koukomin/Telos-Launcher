@@ -7,7 +7,6 @@
     <string name="dl_tab_queued">I scuaine</string>
     <string name="dl_tab_completed">Críochnaithe</string>
     <string name="dl_tab_failed">Teipthe</string>
-    <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Níl aon íoslódáil ann fós</string>
     <string name="dl_empty_text">Tapáil Cuir leis agus greamaigh nasc, nó comhroinn nasc le Telos Downloads.</string>
     <string name="dl_empty_filter_title">Rud ar bith anseo</string>
@@ -19,7 +18,6 @@
     <string name="dl_paste">Greamaigh</string>
     <string name="dl_clipboard_link">Nasc sa ghearrthaisce: %1$s</string>
     <string name="dl_folder">Sábháil in</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Roghnaigh fillteán</string>
     <string name="dl_reset">Athshocraigh</string>
     <string name="dl_category">Catagóir</string>
@@ -34,8 +32,6 @@
     <string name="dl_connections_count">Naisc: %1$d</string>
     <string name="dl_advanced">Tuilleadh roghanna</string>
     <string name="dl_name">Ainm comhaid (roghnach)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Fianáin</string>
     <string name="dl_headers">Ceannteidil (Ainm: luach, ceann amháin an líne)</string>
     <string name="dl_mirrors">Scáthscáileáin (naisc, ceann amháin an líne)</string>
@@ -122,11 +118,9 @@
     <string name="dl_proxy">Seachfhreastalaí</string>
     <string name="dl_proxy_none">Gan seachfhreastalaí</string>
     <string name="dl_proxy_host">Óstríomhaire</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Taispeáin fógraí</string>
     <string name="dl_t_empty_title">Níl aon torrent ann fós</string>
     <string name="dl_t_empty_text">Tapáil Cuir leis agus greamaigh nasc maighnéad, nó roghnaigh comhad .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Cóimheas %1$s</string>
     <string name="dl_t_peers">Síolóirí %1$d · Piaraí %2$d</string>
     <string name="dl_t_state_seeding">Ag síolú</string>
@@ -184,7 +178,6 @@
     <string name="dl_t_tracker_idle">Níor déanadh teagmháil fós</string>
     <string name="dl_t_tracker_error">Earráid (%1$d teip)</string>
     <string name="dl_t_piece_map">Píosaí</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Píosaí</string>
     <string name="dl_t_info_private">Torrent príobháideach</string>
     <string name="dl_t_info_uploaded">Uaslódáilte</string>
@@ -198,13 +191,11 @@
     <string name="dl_t_open_folder">Oscail an fillteán</string>
     <string name="dl_t_seed_edit">Athraigh teorainneacha síolaithe</string>
     <string name="dl_t_settings_title">Torrents</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Faigh piaraí gan rianaire</string>
     <string name="dl_t_set_pex">Malartú piaraí (PEX)</string>
     <string name="dl_t_set_pex_s">Baineann sé le torrents a thosaíonn tar éis an athraithe</string>
     <string name="dl_t_set_lsd">Fáil piaraí áitiúil</string>
     <string name="dl_t_set_lsd_s">Faigh piaraí ar an líonra céanna</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Naisc thar UDP a thugann slí do thrácht eile</string>
     <string name="dl_t_set_enc">Criptiú</string>
     <string name="dl_t_enc_prefer">Roghnaigh criptithe</string>
@@ -212,12 +203,9 @@
     <string name="dl_t_enc_disable">Díchumasaithe</string>
     <string name="dl_t_set_port">Port éisteachta</string>
     <string name="dl_t_port_random">Randamach</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (folamh: randamach)</string>
     <string name="dl_t_port_info">1024 go 65535. Is fusa port seasta a sheoladh ar aghaidh ar do ródaire.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Iarr ar an ródaire an port a oscailt</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Teorainneacha</string>
     <string name="dl_t_set_down_limit">Teorainn íoslódála</string>
     <string name="dl_t_set_up_limit">Teorainn uaslódála</string>

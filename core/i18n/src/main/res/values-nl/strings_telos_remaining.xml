@@ -103,7 +103,6 @@
     <string name="telos_store_auto_explanation">Automatische updates inschakelen voor de geselecteerde apps? Toekomstige updates worden automatisch geïnstalleerd als Shizuku of root stille installatie toestaat. Anders ontvang je een updatemelding. Je kunt dit voor elke app wijzigen in de instellingen.</string>
     <string name="telos_store_auto_title">Automatische updates</string>
     <string name="telos_store_download_failed">De APK kon niet worden gedownload. Probeer opnieuw om de download te hervatten.</string>
-    <string name="telos_store_filters">Filters</string>
     <string name="telos_store_pause">Pauzeren</string>
     <string name="telos_store_paused">Download gepauzeerd</string>
     <string name="telos_store_resume">Hervatten</string>
@@ -112,8 +111,6 @@
     <string name="telos_store_waiting_network">Wachten op verbinding · Wordt automatisch hervat</string>
     <string name="telos_torrent_connecting">Verbinding maken met de torrent</string>
     <string name="telos_torrent_dht">DHT-nodes: %1$d · Verstreken: %2$d s</string>
-    <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>
-    <string name="telos_torrent_speed">Download: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Trackers die reageren: %1$d / %2$d · Fouten: %3$d</string>
     <string name="telos_trash_android_retention">Android beheert deze mediaprullenbak en bewaart items 30 dagen.</string>
     <string name="telos_trash_delete_title">%1$d items verwijderen?</string>
@@ -131,7 +128,6 @@
     <string name="telos_trash_title">Prullenbak</string>
     <string name="telos_trash_unavailable">De prullenbak is niet beschikbaar voor deze bron. Alleen definitief verwijderen is mogelijk.</string>
     <string name="telos_trash_working">Bestand verwerken…</string>
-    <string name="telos_youtube_browser_account">Account in browser</string>
     <string name="telos_youtube_browser_account_info">Open YouTube of YouTube Music en meld je aan op de officiële website. Beide worden in dezelfde browser geopend, zodat je hetzelfde Google-account kunt gebruiken. Wissel van account of meld je af via de website.</string>
     <string name="telos_youtube_browser_close">Sluiten</string>
     <string name="telos_youtube_browser_music">YouTube Music openen</string>
@@ -139,8 +135,6 @@
     <string name="telos_youtube_browser_unavailable">Er is geen compatibele browser beschikbaar. Installeer of schakel een browser in die Custom Tabs ondersteunt.</string>
     <string name="telos_youtube_browser_video">YouTube openen</string>
     <string name="telos_youtube_intro">Ontdek video\'s en muziek of plak een YouTube-link. Het afspelen gaat door op de achtergrond.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Deze stream kon niet worden afgespeeld. Probeer opnieuw of kies een andere video.</string>
     <string name="telos_youtube_player_error">Het afspelen is gestopt. Open het item opnieuw of kies een andere video.</string>
     <string name="telos_youtube_preparing">Afspelen voorbereiden…</string>

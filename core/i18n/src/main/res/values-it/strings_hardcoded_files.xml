@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Posizione</string>
     <string name="hf_files_prop_size">Dimensione</string>
     <string name="hf_files_unknown">Sconosciuto</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Calcolo in corso…</string>
     <string name="hf_files_prop_contains">Elementi contenuti</string>
     <string name="hf_files_prop_modified">Modificato</string>
@@ -36,7 +35,6 @@
     <string name="hf_files_quick_access">Accesso rapido</string>
     <string name="hf_files_root_on_hint">L’accesso da superutente è attivo. Apri / per sfogliare tutto.</string>
     <string name="hf_files_root_off_hint">Attiva l’esplora risorse root dal menu o dal pannello di archiviazione.</string>
-    <string name="hf_files_home">Home</string>
     <string name="hf_files_add_or_manage">Aggiungi o gestisci…</string>
     <string name="hf_files_root_explorer_on">Esplora risorse root: attivo</string>
     <string name="hf_files_tap_to_turn_off">Tocca per disattivare</string>
@@ -77,7 +75,6 @@
     <string name="hf_store_source">Origine</string>
     <string name="hf_store_downloading_dots">Download in corso…</string>
     <string name="hf_store_installing_dots">Installazione in corso…</string>
-    <string name="hf_store_title">Store</string>
     <string name="hf_store_search">Cerca app</string>
     <string name="hf_store_filter_all">Tutte</string>
     <string name="hf_store_filter_updates">Aggiornamenti (%1$d)</string>

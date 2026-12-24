@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos تجميد الآن</string>
     <string name="tile_freeze_thawed">غير مجمّدة: %1$d</string>
     <string name="tile_freeze_result">مجمّدة: %1$d · غير مجمّدة: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">تجميد التطبيقات المرشحة عند تفعيل الملف الشخصي</string>
     <string name="context_profile_freeze_exit">تجميد التطبيقات المرشحة عند مغادرة الملف الشخصي</string>
     <string name="link_router_title">موجّه روابط Telos</string>

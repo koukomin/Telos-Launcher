@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Ierakstīt</string>
     <string name="au2_radio2_stop_recording">Apturēt ierakstīšanu</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Pirms ierakstīšanas sāciet atskaņot staciju</string>
     <string name="au2_radio2_hls">Šāda veida straumi nevar ierakstīt</string>
     <string name="au2_radio2_saved">Ieraksts saglabāts: %1$s</string>

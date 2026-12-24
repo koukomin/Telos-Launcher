@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">कोई संगत ब्राउज़र उपलब्ध नहीं है। Custom Tabs का समर्थन करने वाला ब्राउज़र इंस्टॉल या सक्षम करें।</string>
     <string name="telos_youtube_browser_video">YouTube खोलें</string>
     <string name="telos_youtube_intro">वीडियो और संगीत खोजें या YouTube लिंक पेस्ट करें। प्लेबैक बैकग्राउंड में जारी रहता है।</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">यह स्ट्रीम चलाई नहीं जा सकी। दोबारा कोशिश करें या अन्य वीडियो चुनें।</string>
     <string name="telos_youtube_player_error">प्लेबैक रुक गया। आइटम फिर खोलने की कोशिश करें या अन्य वीडियो चुनें।</string>
     <string name="telos_youtube_preparing">प्लेबैक तैयार हो रहा है…</string>

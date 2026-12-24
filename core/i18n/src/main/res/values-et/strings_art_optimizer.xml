@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline ja Cloud profiili diagnostika</string>
     <string name="art_optimizer_profile_diag_ok">Leiti kehtiv profiil — Speed Profile kompileerib olulised meetodid tõhusalt.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof on tühi ja Baseline/Cloud profiil puudub. Soovitatav on täielik Speed (AOT).</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Jah</string>
     <string name="art_optimizer_no">Ei</string>
     <string name="art_optimizer_benchmark_title">Külmkäivituse Benchmark</string>

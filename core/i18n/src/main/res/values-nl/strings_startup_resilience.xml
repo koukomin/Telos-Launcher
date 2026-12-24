@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Nu bevriezen</string>
     <string name="tile_freeze_thawed">%1$d ontdooid</string>
     <string name="tile_freeze_result">%1$d bevroren · %2$d ontdooid</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Geselecteerde apps bevriezen bij activering</string>
     <string name="context_profile_freeze_exit">Geselecteerde apps bevriezen bij het verlaten van het profiel</string>
     <string name="link_router_title">Telos-linkrouter</string>

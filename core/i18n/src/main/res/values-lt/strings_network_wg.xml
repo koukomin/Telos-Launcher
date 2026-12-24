@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Atgal</string>
+<string name="nwg_back">Atgal</string>
     <string name="nwg_add">Pridėti tunelį</string>
     <string name="nwg_add_new">Sukurti naują</string>
     <string name="nwg_add_file">Importuoti .conf failą</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adresai (atskirti kableliais)</string>
     <string name="nwg_dns">DNS serveriai (atskirti kableliais)</string>
     <string name="nwg_mtu">MTU (0 = automatiškai)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peer viešasis raktas</string>
     <string name="nwg_preshared">Iš anksto bendrintas raktas (nebūtina)</string>
     <string name="nwg_endpoint">Endpoint (pagrindinis kompiuteris:prievadas)</string>

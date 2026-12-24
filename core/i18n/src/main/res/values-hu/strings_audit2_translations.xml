@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Felvétel</string>
     <string name="au2_radio2_stop_recording">Felvétel leállítása</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Indítson el egy adót a felvétel előtt</string>
     <string name="au2_radio2_hls">Ez a közvetítéstípus nem rögzíthető</string>
     <string name="au2_radio2_saved">Felvétel mentve: %1$s</string>

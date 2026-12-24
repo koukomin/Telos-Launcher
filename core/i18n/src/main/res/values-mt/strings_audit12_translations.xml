@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Uri l-kanali tat-TV favoriti, personalizzati u dawk li raqbu reċentement li jaqblu mat-tiftix. Tapp jibda l-kanal f\'Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Qabel tibda</string>
     <string name="au12_tvui_disclaimer_text">Il-kanali ġejjin minn iptv-org, lista miftuħa ta\' strimmijiet disponibbli pubblikament. L-istrimmijiet jappartjenu lil terzi; id-disponibbiltà u l-legalità jiddependu mill-pajjiż tiegħek. Xejn ma jitniżżel qabel ma taċċetta.</string>
     <string name="au12_tvui_accept">Aċċetta</string>

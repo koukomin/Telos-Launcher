@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">対応するブラウザーがありません。Custom Tabsに対応するブラウザーをインストールするか、有効にしてください。</string>
     <string name="telos_youtube_browser_video">YouTubeを開く</string>
     <string name="telos_youtube_intro">動画や音楽を探したり、YouTubeのリンクを貼り付けたりできます。再生はバックグラウンドでも続きます。</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">このストリームを再生できませんでした。もう一度試すか、別の動画を選択してください。</string>
     <string name="telos_youtube_player_error">再生が停止しました。項目をもう一度開くか、別の動画を選択してください。</string>
     <string name="telos_youtube_preparing">再生を準備中…</string>

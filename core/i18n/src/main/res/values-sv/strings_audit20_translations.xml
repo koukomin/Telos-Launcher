@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">Sök i dokument</string>
     <string name="au20_viewer_cat_all">Alla</string>
     <string name="au20_viewer_cat_documents">Dokument</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Kalkylblad</string>
     <string name="au20_viewer_cat_slides">Presentationer</string>
     <string name="au20_viewer_cat_ebooks">E-böcker</string>

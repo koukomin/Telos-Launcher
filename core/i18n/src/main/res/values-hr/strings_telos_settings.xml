@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Sakrij traku navigacije gestama</string>
     <string name="tweaks_peak_refresh">Prisili najveću brzinu osvježavanja (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Drži zaslon na najvećoj brzini u svim aplikacijama</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Uključuje ili isključuje zaslon uvijek uključen</string>
     <string name="tweaks_volume_30">Glasnoća u 30 koraka</string>
     <string name="tweaks_disable_safe_volume">Isključi zaštitu sluha pri visokoj glasnoći</string>
@@ -31,7 +30,6 @@
     <string name="battery_health_line">Zdravlje: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Pojedinosti i zdravlje baterije</string>
     <string name="battery_charge_level">Razina napunjenosti</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Zdravlje</string>
     <string name="battery_power_source">Izvor napajanja</string>
     <string name="battery_temperature">Temperatura</string>

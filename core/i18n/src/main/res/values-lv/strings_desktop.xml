@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: piesaista AWT sistēmas kursoriem. XCursor/Plasma tēmas netiek lietotas Win32 rādītājam.</string>
     <string name="desktop_cursor_limit_macos">macOS: piesaista AWT sistēmas kursoriem. XCursor/Plasma tēmas netiek lietotas Cocoa rādītājam.</string>
     <string name="desktop_day_night_title">Dienas / nakts tēma</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">Izslēgts</string>
     <string name="desktop_day_night_auto">Auto</string>
     <string name="desktop_day_night_light">Light</string>
     <string name="desktop_day_night_dark">Dark</string>
     <string name="desktop_day_night_timezone">Laika josla</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">Failu nosaukumu indekss</string>
     <string name="desktop_file_index_enable">Failu nosaukumu indekss ierīcē</string>
     <string name="desktop_file_index_hint">Pēc izvēles. Indeksē tikai failu nosaukumus zem vault HOME vai Portable Data saknes (nekad resursdatora profilu, izņemot Host Home). Glabājas šifrēts .cache/telos/file-index ar tikai īpašnieka atļaujām. Bez failu satura un bez augšupielādes mākonī.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">Fails</string>
     <string name="desktop_helix_palette_no_results">Nav rezultātu</string>
     <string name="desktop_helix_snap_title">Snap zonas</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 režģis</string>
     <string name="desktop_helix_snap_left">Piesaistīt pa kreisi</string>
     <string name="desktop_helix_snap_right">Piesaistīt pa labi</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">Instalēts</string>
     <string name="desktop_icons_apply">Lietot</string>
     <string name="desktop_icons_source_system">Sistēma</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Iebūvēts</string>
     <string name="desktop_icons_path">Ikonu pakešu mape: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Darbvirsmas freedesktop ikonu tēmas (ne Android ADW pakotnes).</string>
@@ -84,7 +70,6 @@
     <string name="desktop_net_dns_pref_hint">Saglabāts seifā. Linuxā Telos lieto DoT ar resolvectl, ja tas ir pieejams; DoH paliek tikai kā preferences.</string>
     <string name="desktop_net_profiles_sum">Seifa profilu mapes vietā ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Atļauju saraksta fails</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Ieslēgt kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Izslēgt kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Piemērots: neatļautā izejošā plūsma tiek atmesta (nftables inet telos_session)</string>
@@ -128,7 +113,6 @@
     <string name="desktop_settings_windows">Logi</string>
     <string name="desktop_settings_portable">Portatīvs</string>
     <string name="desktop_settings_vault">Seifs</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Droša starpliktuve</string>
     <string name="desktop_opsec_clipboard_title">Starpliktuve</string>
     <string name="desktop_opsec_clipboard_hint">Jutīgs teksts (atslegas, IBAN, WireGuard) tiek izņemts no vēstures, glabāts tikai šajā sesijā un notīrīts no sistēmas starpliktuves. Vēsture paliek vault — bez mākoņa sinhronizācijas.</string>
@@ -162,9 +146,6 @@
     <string name="desktop_perm_filesystem_home">Mājas mape</string>
     <string name="desktop_perm_filesystem_host">Saimnieka failu sistēma</string>
     <string name="desktop_perm_network">Tīkls</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Audio</string>
     <string name="desktop_perm_notifications">Paziņojumi</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +156,6 @@
     <string name="desktop_flatpak_reset_overrides">Atiestatīt pārrakstījumus</string>
     <string name="desktop_deeplink_handler_hint">telos:// atver Telos lietotnes un Kickoff meklēšanu (reģistrējas, startējot darbvirsmu).</string>
     <string name="desktop_store_backends">Źródła pakietów</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop działają tylko w Windows; ten host nie wykonuje akcji pakietów Windows.</string>
     <string name="desktop_store_windows_unavailable">Nie znaleziono winget ani scoop w PATH.</string>
     <string name="desktop_store_windows_installed">Pakiety Windows (zainstalowane)</string>
@@ -217,7 +195,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Fona attēls (vault ceļš)</string>
     <string name="desktop_wallpaper_path_hint">Relatīvi pret vault montēšanas punktu (piem. Pictures/wall.jpg). Nekad netiek rādīts bloķētajā pirmsboot ekrānā.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — atbloķējiet, lai atklātu fona attēlu</string>
     <string name="desktop_unlock_theatre_hint">Bloķētais boot paliek Quiet Ops tikai ar vault glifu. Pēc atbloķēšanas Telos pāriet uz vault fonu un izvēlēto intensitāti — bez daļiņām.</string>
     <string name="desktop_sandbox_tint_hint">Akcenta gredzena krāsa ir tikai vizuāls OpSec (Host = oranža piesardzība, Net-isolated = ciāna, Vault FS = zaļa, Standard = magenta).</string>
@@ -239,9 +216,6 @@
     <string name="desktop_theme_studio_title">Tēmu studija</string>
     <string name="desktop_theme_studio_hint">Quiet Ops ir noklusējums. Vault Neon pastiprina Cyber-Tech malas un HUD rādītājus. Paper Ops ir gaiša dienas izvēle. Uznirstošie logi paliek necaurspīdīgi; otra izplūduma nav.</string>
     <string name="desktop_theme_intensity">Intensitāte</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Akcents</string>
     <string name="desktop_theme_from_wallpaper">Akcents no fona</string>
     <string name="desktop_theme_from_wallpaper_hint">Lokāli ņem vault/pārnēsājamo fonu Material tonālajam sēklam. Nekas netiek augšupielādēts.</string>
@@ -253,25 +227,7 @@
     <string name="desktop_theme_panel_icon">Paneļa ikonas: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Darbvirsmu toņu joslas</string>
     <string name="desktop_theme_workspace_tints_hint">Smalki neona akcenti zem paneļa cipariem 1–4. Paslēpti panic mute laikā. Izslēgt: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automātiska importēšana startējot, ja saglabāta sync atslēga</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Nepieciešama sync paroles frāze</string>
     <string name="desktop_session_sync_imported">Sesijas sync komplekts importēts</string>
     <string name="desktop_session_sync_key_stored">Sync atslēga saglabāta importam startējot bez uzvednes</string>

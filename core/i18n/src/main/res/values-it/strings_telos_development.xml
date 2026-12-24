@@ -2,7 +2,6 @@
 <resources>
     <string name="telos_torrent_connecting">Connessione al torrent</string>
     <string name="telos_torrent_peers">Peer: %1$d · Seed: %2$d</string>
-    <string name="telos_torrent_speed">Download: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Tracker che rispondono: %1$d / %2$d · Errori: %3$d</string>
     <string name="telos_torrent_dht">Nodi DHT: %1$d · Tempo: %2$d s</string>
     <string name="telos_store_filters">Filtri</string>

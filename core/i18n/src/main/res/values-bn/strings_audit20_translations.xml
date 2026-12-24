@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">নথি অনুসন্ধান করুন</string>
     <string name="au20_viewer_cat_all">সব</string>
     <string name="au20_viewer_cat_documents">নথি</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">স্প্রেডশিট</string>
     <string name="au20_viewer_cat_slides">উপস্থাপনা</string>
     <string name="au20_viewer_cat_ebooks">ই-বুক</string>

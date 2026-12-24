@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">录制</string>
     <string name="au2_radio2_stop_recording">停止录制</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">请先开始播放电台再录制</string>
     <string name="au2_radio2_hls">无法录制此类型的流</string>
     <string name="au2_radio2_saved">录音已保存：%1$s</string>

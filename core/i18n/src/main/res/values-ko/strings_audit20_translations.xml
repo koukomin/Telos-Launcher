@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">문서 검색</string>
     <string name="au20_viewer_cat_all">전체</string>
     <string name="au20_viewer_cat_documents">문서</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">스프레드시트</string>
     <string name="au20_viewer_cat_slides">프레젠테이션</string>
     <string name="au20_viewer_cat_ebooks">전자책</string>

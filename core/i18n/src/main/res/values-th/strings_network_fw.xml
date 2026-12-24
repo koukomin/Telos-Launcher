@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">อนุญาตถึง %1$s</string>
     <string name="netfw_new_app_blocked">แอปใหม่ ถูกบล็อกจนกว่าคุณจะอนุญาต</string>
     <string name="netfw_new_app_allow">อนุญาตแอปใหม่นี้</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">ข้อมูลมือถือ</string>
     <string name="netfw_t_roaming">โรมมิ่ง</string>
     <string name="netfw_t_lan">เครือข่ายภายใน</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">การพนัน</string>
     <string name="netfw_g_services">บริการ</string>
     <string name="netfw_g_threat">ข้อมูลภัยคุกคาม</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">วิธีหลบเลี่ยง</string>
     <string name="netfw_g_safesearch">ค้นหาอย่างปลอดภัย</string>
     <string name="netfw_g_dating">หาคู่</string>

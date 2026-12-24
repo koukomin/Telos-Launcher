@@ -7,7 +7,6 @@
     <string name="hc_restore">คืนค่า</string>
     <string name="hf_freeze_frozen_apps">แอปที่แช่แข็ง</string>
     <string name="freeze_backend_device_owner">เจ้าของอุปกรณ์</string>
-    <string name="freeze_backend_root">Root</string>
     <string name="freeze_backend_shizuku">Shizuku</string>
 
     

@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Freqüència de parpelleig</string>
   <string name="app_polish_morse">Codi Morse</string>
   <string name="app_polish_message">Missatge per transmetre</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Reinicia les aplicacions afectades per utilitzar el renderitzador seleccionat.</string>
   <string name="app_polish_restart_notice">Mostra l’avís de reinici del renderitzador</string>
 

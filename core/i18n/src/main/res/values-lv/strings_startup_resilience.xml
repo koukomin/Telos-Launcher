@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Iesaldēt tagad</string>
     <string name="tile_freeze_thawed">Atsaldētas: %1$d</string>
     <string name="tile_freeze_result">Iesaldētas: %1$d · atsaldētas: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Iesaldēt atlasītās lietotnes, aktivizējot profilu</string>
     <string name="context_profile_freeze_exit">Iesaldēt atlasītās lietotnes, izejot no profila</string>
     <string name="link_router_title">Telos saišu maršrutētājs</string>

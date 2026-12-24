@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au21_arch_wrong_password">Wrong password</string>
-    <string name="au21_arch_password_needed">This archive is password-protected</string>
+    <string name="au21_arch_wrong_password">@string/pdft_password_wrong</string>
+<string name="au21_arch_password_needed">This archive is password-protected</string>
     <string name="au21_arch_failed">Could not open the archive</string>
     <string name="au21_arch_pw_title">Password required</string>
     <string name="au21_arch_pw_info">%1$s is password-protected. Enter its password to open or unpack it. The password is only kept in memory while you are inside the archive and is never saved.</string>
-    <string name="au21_arch_ok">@android:string/ok</string>
-    <string name="au21_arch_checking">Checking…</string>
+    <string name="au21_arch_ok">@string/od_ok</string>
+<string name="au21_arch_checking">Checking…</string>
     <string name="au21_arch_show">Show</string>
     <string name="au21_arch_hide">Hide</string>
     <string name="au21_arch_compress">Compress…</string>

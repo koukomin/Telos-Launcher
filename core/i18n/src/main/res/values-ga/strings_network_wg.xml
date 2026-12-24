@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Siar</string>
+<string name="nwg_back">Siar</string>
     <string name="nwg_add">Cuir tollán leis</string>
     <string name="nwg_add_new">Cruthaigh nua</string>
     <string name="nwg_add_file">Iompórtáil comhad .conf</string>

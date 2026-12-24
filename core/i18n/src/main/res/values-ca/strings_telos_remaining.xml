@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au22_files_view_grid_large">Quadrícula, previsualitzacions grans</string>
+<string name="au22_files_view_grid_large">Quadrícula, previsualitzacions grans</string>
     <string name="au22_files_view_grid_medium">Quadrícula, previsualitzacions mitjanes</string>
     <string name="au22_files_view_list">Llista</string>
     <string name="au22_files_view_mode">Mode de visualització</string>
@@ -9,7 +8,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork porta el teu compte de Stremio a Telos Media: explora catàlegs, pel·lícules i sèries, utilitza els complements i la biblioteca, i consulta les marques de contingut vist de Stremio i del teu compte de Trakt connectat. És un client independent i no oficial, sense afiliació amb Stremio. Inicia sessió a continuació per començar.</string>
     <string name="au22_stremio_sign_out">Tanca la sessió</string>
     <string name="au22_stremio_watched_sources">✓ Vist · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Vídeo</string>
     <string name="au_files_cancelled">Cancel·lat</string>
     <string name="au_files_cannot_open_folder">No es pot obrir aquesta carpeta</string>
@@ -175,8 +173,6 @@
     <string name="telos_youtube_browser_unavailable">No hi ha cap navegador compatible disponible. Instal·la o activa un navegador que admeti Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Obre YouTube</string>
     <string name="telos_youtube_intro">Descobreix vídeos i música o enganxa un enllaç de YouTube. La reproducció continua en segon pla.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">No s\'ha pogut reproduir aquest flux. Torna-ho a provar o tria un altre vídeo.</string>
     <string name="telos_youtube_player_error">La reproducció s\'ha aturat. Prova d\'obrir l\'element de nou o tria un altre vídeo.</string>
     <string name="telos_youtube_preparing">S\'està preparant la reproducció…</string>

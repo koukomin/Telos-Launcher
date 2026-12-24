@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">搜尋列語音輸入</string>
     <string name="preference_search_bar_voice_summary">手機支援時，麥克風使用裝置上的語音辨識</string>
     <string name="search_bar_voice">語音搜尋</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">應用程式，然後網站</string>
     <string name="agent_transport_app">智慧體應用程式</string>
     <string name="agent_transport_web">網站</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">詢問 %1$s</string>
     <string name="agent_launch_failed">無法開啟智慧體</string>
     <string name="preference_keyboard_shortcuts">實體鍵盤快速鍵</string>

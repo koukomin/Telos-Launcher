@@ -35,9 +35,7 @@
     <string name="net_dns_nextdns_device">Nom del dispositiu (opcional)</string>
     <string name="net_dns_nextdns_bad_id">Un identificador de configuració consta de 4 a 12 lletres i xifres.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Proveïdor</string>
-    <string name="net_dns_detail_protocol">Protocol</string>
     <string name="net_dns_detail_address">Adreça</string>
     <string name="net_dns_detail_bootstrap">Adreces IP d’arrencada (bootstrap)</string>
     <string name="net_dns_detail_relay">Relé</string>

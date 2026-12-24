@@ -3,7 +3,6 @@
     <string name="web_app_presets_title">Categorie suggerite</string>
     <string name="web_app_presets_summary">Aggiungi una cartella già pronta con siti web popolari come web app. Non viene aggiunto nulla finché non la scegli, e ogni cartella e web app potrà essere modificata o eliminata in seguito.</string>
     <string name="web_app_presets_login_note">Accedi su ciascun sito web. Gli accessi vengono conservati dal browser integrato. Questo vale solo per le web app che si aprono nel browser integrato; quelle aperte in un browser esterno usano l\'accesso del browser stesso.</string>
-    <string name="web_app_preset_category_social">Social</string>
     <string name="web_app_preset_category_email">Email</string>
     <string name="web_app_preset_category_messaging">Messaggistica</string>
     <string name="web_app_preset_category_video">Video e musica</string>

@@ -1,30 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Máy chủ tích hợp: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Máy chủ tích hợp: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Start with wireless debugging</string>
     <string name="telos_shizuku_stop">Dừng máy chủ</string>
     <string name="telos_shizuku_open_devopts">Mở tùy chọn nhà phát triển</string>
     <string name="telos_shizuku_settings">Cài đặt máy chủ</string>
     <string name="telos_shizuku_autostart_summary">Khởi động máy chủ Telos Shizuku khi khởi động máy và khởi động lại nếu bị dừng</string>
     <string name="telos_shizuku_labs">Thử nghiệm</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Trình bao</string>
     <string name="telos_shizuku_run">Chạy</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: tap Start with root.\nWireless (no PC after the first pair): enable the Telos pairing accessibility service, open Developer options → Wireless debugging → Pair device with pairing code. Telos reads the 6-digit code from that Settings dialog only.\nComputer: USB debugging on, then run the adb command below (paths are for this install).</string>
     <string name="telos_shizuku_copy_adb">Sao chép lệnh adb</string>
     <string name="telos_shizuku_copied">Đã sao chép</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Mã ghép nối</string>
     <string name="telos_shizuku_pair_searching">Đang tìm dịch vụ ghép nối… Để hộp thoại Cài đặt mở.</string>
     <string name="telos_shizuku_pair_found">Dịch vụ ghép nối tại %1$s:%2$d. Nhập mã 6 chữ số hoặc để hộp thoại mở.</string>
@@ -37,15 +24,6 @@
     <string name="telos_shizuku_pair_start">Chờ mã ghép nối</string>
     <string name="telos_shizuku_pair_stop">Dừng chờ</string>
     <string name="telos_shizuku_pair_open">Mở gỡ lỗi không dây</string>
-    <string name="telos_shizuku_perm_title">Allow Shizuku access</string>
-    <string name="telos_shizuku_perm_body">%1$s wants to use the Telos Shizuku server.</string>
-    <string name="telos_shizuku_perm_once">Allow once</string>
-    <string name="telos_shizuku_grant_failed">Could not update Shizuku access. Start the Telos Shizuku server first.</string>
-    <string name="telos_shizuku_diag_builtin">Built-in Telos Shizuku server</string>
-    <string name="telos_shizuku_diag_ready">Status: ready (WRITE_SECURE_SETTINGS granted)</string>
-    <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
-    <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
-    <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
     <string name="telos_shizuku_devopts_dialog_title">Bật tùy chọn cho nhà phát triển</string>
     <string name="telos_shizuku_devopts_steps_generic">1. Mở Giới thiệu về điện thoại.\n2. Chạm vào Số bản dựng 7 lần cho đến khi thấy “Bạn đã là nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
     <string name="telos_shizuku_devopts_steps_samsung">1. Mở Thông tin điện thoại → Thông tin phần mềm.\n2. Chạm vào Số hiệu bản tạo 7 lần cho đến khi thấy “Chế độ nhà phát triển đã được bật”.\n3. Quay lại Telos và chạm Bắt đầu.</string>

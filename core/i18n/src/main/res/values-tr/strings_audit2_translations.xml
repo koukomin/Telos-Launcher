@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Kaydet</string>
     <string name="au2_radio2_stop_recording">Kaydı durdur</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Kayıttan önce bir istasyon başlatın</string>
     <string name="au2_radio2_hls">Bu akış türü kaydedilemez</string>
     <string name="au2_radio2_saved">Kayıt kaydedildi: %1$s</string>

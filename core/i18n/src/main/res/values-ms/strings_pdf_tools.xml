@@ -41,7 +41,6 @@
     <string name="pdft_tool_page_numbers_desc">Nomborkan halaman</string>
     <string name="pdft_tool_sign">Tandatangan</string>
     <string name="pdft_tool_sign_desc">Lukis atau sisipkan tandatangan anda</string>
-    <string name="pdft_tool_metadata">Metadata</string>
     <string name="pdft_tool_metadata_desc">Lihat dan sunting tajuk, pengarang dan lain-lain</string>
     <string name="pdft_tool_images_to_pdf">Imej ke PDF</string>
     <string name="pdft_tool_images_to_pdf_desc">Cipta PDF daripada foto dan imej</string>
@@ -210,7 +209,6 @@
     <string name="pdft_images_hint">Tambah foto atau imej yang akan menjadi halaman.</string>
     <string name="pdft_images_page_size">Saiz halaman</string>
     <string name="pdft_page_size_fit">Muat dengan imej</string>
-    <string name="pdft_images_margin">Margin</string>
     <string name="pdft_margin_none">Tiada</string>
     <string name="pdft_margin_small">Kecil</string>
     <string name="pdft_margin_medium">Sederhana</string>

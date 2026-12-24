@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="per_app_font_size">Dimensiune text</string>
-    <string name="per_app_font_scale_percent">%1$d%%</string>
     <string name="per_app_font_reset">Resetare</string>
     <string name="per_app_font_preview">Textul din această aplicație urmează glisorul imediat.</string>
     <string name="per_app_font_dialog_title">Dimensiune text: %1$s</string>

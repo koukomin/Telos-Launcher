@@ -20,7 +20,6 @@
     <string name="menu_map">Zobrazit na mapě</string>
     <string name="menu_website">Otevřít web</string>
     <string name="action_undo">Zrušit</string>
-    <string name="action_import">Import</string>
     <string name="action_done">Hotovo</string>
     <string name="action_more_actions">Další akce</string>
     <string name="action_clear">Vymazat</string>
@@ -51,12 +50,10 @@
     <string name="wind_west_north_west">Západní severozápad</string>
     <string name="wind_north_west">Severozápad</string>
     <string name="wind_north_north_west">Severní severozápad</string>
-    <string name="uv_index">UV %1$d</string>
     <string name="wikipedia_url">https://cs.wikipedia.org</string>
     <string name="wikipedia_source">Z Wikipedie</string>
     <string name="file_meta_title">Název: %1$s</string>
     <string name="file_meta_artist">Umělec: %1$s</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_duration">Délka: %1$s</string>
     <string name="file_meta_year">Rok: %1$s</string>
     <string name="file_meta_size">Velikost: %1$s</string>
@@ -76,7 +73,6 @@
     <string name="file_type_document">Dokument</string>
     <string name="file_type_spreadsheet">Tabulka</string>
     <string name="file_type_music">Zvuk</string>
-    <string name="file_type_video">Video</string>
     <string name="file_type_image">Obrázek</string>
     <string name="file_type_none">Soubor</string>
     <string name="file_type_presentation">Prezentace</string>
@@ -92,9 +88,6 @@
     <string name="alert_delete_file">Soubor %1$s bude nenávratně smazán. Pokračovat\?</string>
     <string name="alert_delete_shortcut">Zkratka %1$s bude nenávratně odstraněna. Pokračovat\?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="websearch_dialog_url_error">V této URL chybí proměnná ‚${1}‘</string>
     <string name="websearch_dialog_replace_icon">Nahradit ikonu</string>
     <string name="websearch_dialog_delete_icon">Odstranit ikonu</string>
@@ -102,7 +95,6 @@
     <string name="websearch_dialog_advanced">Pokročilé</string>
     <string name="websearch_dialog_query_encoding">Kódování dotazu</string>
     <string name="websearch_dialog_query_encoding_url">Procentové kódování</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Žádné</string>
     <string name="menu_edit_widgets">Upravit widgety</string>
     <string name="widget_name_weather">Počasí</string>
@@ -270,10 +262,7 @@
     <string name="preference_screen_about_summary">Informace o aplikaci a licencích</string>
     <string name="preference_screen_appearance_summary">Přizpůsobení vzhledu a chování</string>
     <string name="preference_weather_provider">Poskytovatel</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (pouze Německo)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Poloha</string>
     <string name="preference_automatic_location">Automatická poloha</string>
@@ -323,11 +312,6 @@
     <string name="menu_force_stop">Vynutit ukončení</string>
     <string name="menu_clear_cache">Vymazat mezipaměť</string>
     <string name="preference_freeze_backend">Backend zmrazení</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Stav aplikace</string>
     <string name="freeze_dashboard_app_status_summary">Každá aplikace, jak dlouho dnes běžela a zda právě běží</string>
     <string name="freeze_dashboard_state_normal">Normální</string>
@@ -336,8 +320,6 @@
     <string name="freeze_dashboard_running_now">Právě běží</string>
     <string name="freeze_dashboard_not_used_today">Dnes nepoužita</string>
     <string name="freeze_dashboard_runtime_today">%1$s dnes</string>
-    <string name="freeze_dashboard_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Méně než 1m</string>
     <string name="freeze_dashboard_refresh">Obnovit</string>
     <string name="freeze_dashboard_no_apps_in_category">V této kategorii nejsou žádné aplikace</string>
@@ -374,7 +356,6 @@
     <string name="preference_signin_user">Přihlášen jako %1$s</string>
     <string name="preference_signout">Odhlásit se</string>
     <string name="preference_summary_not_logged_in">Nejste přihlášeni</string>
-    <string name="preference_icon_shape_pentagon">Pentagon</string>
     <string name="preference_category_wallpaper">Pozadí</string>
     <string name="preference_dim_wallpaper">Ztmavit pozadí</string>
     <string name="preference_dim_wallpaper_summary">Na tmavých motivech ztmavit pozadí</string>
@@ -400,8 +381,6 @@
     <string name="web_app_shortcut_icon_source_custom">Vlastní ikona</string>
     <string name="preference_nextcloud_signin">Přihlásit se k Nextcloudu</string>
     <string name="preference_nextcloud_signin_summary">Přihlaste se pro prohledání vašeho Nextcloud serveru</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Přihlásit se k Owncloudu</string>
     <string name="preference_owncloud_signin_summary">Přihlaste se pro prohledání vašeho Owncloud serveru</string>
     <string name="preference_enforce_icon_shape">Vynutit tvar</string>
@@ -442,7 +421,6 @@
     <string name="preference_clockwidget_smartspacer">Spravováno aplikací Smartspacer</string>
     <string name="preference_clockwidget_date_part">Datum</string>
     <string name="preference_clockwidget_date_part_summary">Zobrazit aktuální datum</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Zobrazit připnuté položky v docku</string>
     <string name="preference_clockwidget_dock_rows">Řádky doku</string>
     <string name="preference_clockwidget_music_part">Média</string>
@@ -543,11 +521,9 @@
     <string name="preference_tasks_integration_description">Tasks je bezplatná a otevřená aplikace pro seznam úkolů připomínky. Pokud je nainstalována, %1$s může zobrazovat a vyhledávat vaše úkoly.</string>
     <string name="preference_tasks_integration_ready">Integrace Tasks je plně nastavena a připravena k použití.</string>
     <string name="preference_launch_tasks_app">Otevřít aplikaci Tasks</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather je bezplatná a otevřená aplikace pro počasí. Pokud je nainstalována, může %1$s používat Breezy Weather jako zdroj dat o počasí.</string>
     <string name="preference_breezyweather_integration_instructions">Pro použití Breezy Weather jako poskytovatele počasí:\n\n1. Přejděte do Breezy Weather &gt; Nastavení &gt; Widgety a živá tapeta &gt; Posílat data o počasí do Gadgetbridge &gt; Povolte %1$s\n\n2. V aplikaci %1$s zvolte Breezy Weather jako poskytovatele počasí</string>
     <string name="preference_launch_breezyweather_app">Otevřít Breezy Weather</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer je bezplatný a open-source widget Přehledu událostí. Pokud je nainstalovaný, můžete jej integrovat do dynamické oblasti widgetu hodin</string>
     <string name="preference_smartspacer_enable">Povolit integraci Smartspacer</string>
     <string name="preference_launch_smartspacer_app">Otevřít Smartspacer</string>
@@ -753,14 +729,10 @@
     <string name="preference_customize_filter_bar">Přizpůsobit lištu filtrů</string>
     <string name="preference_customize_filter_bar_summary">Přizpůsobte si, které položky mají být zahrnuty na liště filtrů</string>
     <string name="filter_settings_network_warning">Aktuální filtr má ve výchozím nastavení povolené online výsledky. Vaše dotazy mohou být neúmyslně odesílány na externí webové služby. Z důvodu ochrany soukromí toto není doporučeno.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Hledat obchody a další místa ve vaší oblasti ve službě OpenStreetMap</string>
     <string name="poi_category_restaurant">Restaurace</string>
     <string name="poi_category_fast_food">Rychlé občerstvení</string>
-    <string name="poi_category_bar">Bar</string>
     <string name="poi_category_cafe">Kavárna</string>
-    <string name="poi_category_hotel">Hotel</string>
-    <string name="poi_category_supermarket">Supermarket</string>
     <string name="poi_category_school">Škola</string>
     <string name="poi_category_parking">Parkoviště</string>
     <string name="poi_category_fuel">Čerpací stanice</string>
@@ -839,7 +811,6 @@
     <string name="poi_category_volleyball">Volejbalové hřiště</string>
     <string name="poi_category_skiing">Lyžování</string>
     <string name="poi_category_cricket">Kriketové hřiště</string>
-    <string name="poi_category_park">Park</string>
     <string name="poi_category_monument">Památník</string>
     <string name="poi_category_government_building">Vládní budova</string>
     <string name="poi_category_fire_station">Požární stanice</string>
@@ -847,7 +818,6 @@
     <string name="poi_category_townhall">Radnice</string>
     <string name="poi_category_stationery">Papírnictví</string>
     <string name="poi_category_climbing_gym">Lezecká stěna</string>
-    <string name="poi_category_hackerspace">Hackerspace</string>
     <string name="customize_item_label">Značka</string>
     <string name="customize_item_tags">Štítky</string>
     <string name="customize_item_visibility">Zobrazit v</string>
@@ -917,10 +887,6 @@
     <string name="create_tag_title">Nový štítek</string>
     <string name="edit_tag_title">Upravit štítek</string>
     <string name="dialog_discard_unsaved">Ukončit bez uložení?</string>
-    <string name="typo_preview_extra_short">Aa</string>
-    <string name="typo_preview_short1">Ava</string>
-    <string name="typo_preview_short2">Typ</string>
-    <string name="typo_preview_medium1">Hamburg</string>
     <string name="typo_preview_medium2">Náhled</string>
     <string name="typo_preview_long">Hleď, příliš žluťoučký kůň úpěl ďábelské ódy.\n1234567890</string>
     <string name="preference_wallpaper_select_image">Vybrat obrázek</string>

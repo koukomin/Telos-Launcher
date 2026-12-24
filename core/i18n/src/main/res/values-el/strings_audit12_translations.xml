@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Εμφάνιση των αγαπημένων, προσαρμοσμένων και πρόσφατα προβεβλημένων καναλιών TV που ταιριάζουν με την αναζήτηση. Με ένα πάτημα το κανάλι ξεκινά στο Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Πριν ξεκινήσετε</string>
     <string name="au12_tvui_disclaimer_text">Τα κανάλια προέρχονται από το iptv-org, μια ανοιχτή λίστα δημόσια διαθέσιμων ροών. Οι ροές ανήκουν σε τρίτους· η διαθεσιμότητα και η νομιμότητα εξαρτώνται από τη χώρα σας. Τίποτα δεν λαμβάνεται μέχρι να αποδεχτείτε.</string>
     <string name="au12_tvui_accept">Αποδοχή</string>

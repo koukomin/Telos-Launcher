@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">جهات الاتصال المدرجة فقط</string>
     <string name="au3_commsfreeze_net_auto">تلقائي من النظام</string>
     <string name="au3_commsfreeze_net_lte">4G / LTE فقط</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">5G فقط</string>
     <string name="au3_commsfreeze_backend_auto">تلقائي (Shizuku ← Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">اسأل دائمًا</string>
     <string name="au3_commsfreeze_sim_last">آخر SIM مستخدمة</string>
     <string name="au3_commsfreeze_sim_log">نفس SIM المستخدمة في آخر مكالمة لهذا الرقم</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">غير مُعيَّن</string>
     <string name="au3_commsfreeze_backup_restored">تمت استعادة النسخة الاحتياطية</string>
     <string name="au3_commsfreeze_backup_failed">كلمة المرور خاطئة أو الملف تالف</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">الولايات المتحدة/كندا *67</string>
     <string name="au3_commsfreeze_clir_uk">المملكة المتحدة 141</string>
     <string name="au3_commsfreeze_clir_jp">اليابان 1831</string>

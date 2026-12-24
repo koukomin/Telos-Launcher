@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Częstotliwość migania</string>
   <string name="app_polish_morse">Kod Morse’a</string>
   <string name="app_polish_message">Wiadomość do nadania</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Uruchom ponownie odpowiednie aplikacje, aby użyć wybranego renderera.</string>
   <string name="app_polish_restart_notice">Pokazuj powiadomienie o ponownym uruchomieniu renderera</string>
 

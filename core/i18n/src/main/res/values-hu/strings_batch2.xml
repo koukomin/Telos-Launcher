@@ -395,7 +395,6 @@
     <string name="hc_tap_to_call">Koppintás a híváshoz</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Egy legutóbbi hívásra vagy névjegyre koppintva hívás indul</string>
     <string name="hc_telos_apps">Telos alkalmazások</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">A Telos Files rendszergazdai hozzáférést kér, hogy láthasd és módosíthasd azokat a fájlokat, amelyeket az alkalmazások általában nem érnek el, például a /system, /data és /vendor mappákat.</string>
     <string name="hc_test">Teszt</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">A Telos részét képező alkalmazások. Egy alkalmazás telepítése megjeleníti az ikonját az alkalmazásrácson és a keresésben, az eltávolítás újra elrejti az ikont. Semmi sem töltődik le: az alkalmazások a Telosban maradnak.</string>

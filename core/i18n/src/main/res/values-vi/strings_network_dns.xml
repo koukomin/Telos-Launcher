@@ -35,12 +35,10 @@
     <string name="net_dns_nextdns_device">Tên thiết bị (không bắt buộc)</string>
     <string name="net_dns_nextdns_bad_id">ID cấu hình gồm 4 đến 12 chữ cái và chữ số.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Nhà cung cấp</string>
     <string name="net_dns_detail_protocol">Giao thức</string>
     <string name="net_dns_detail_address">Địa chỉ</string>
     <string name="net_dns_detail_bootstrap">Địa chỉ IP khởi tạo (bootstrap)</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Các truy vấn tới máy chủ này không được mã hóa.</string>
     <string name="net_dns_odoh_note">Không có relay, máy chủ đích sẽ thấy địa chỉ IP của bạn. Hãy thêm máy chủ ODoH tùy chỉnh có relay để ẩn địa chỉ này.</string>
     <string name="net_dns_action_use">Dùng máy chủ này</string>

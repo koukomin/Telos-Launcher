@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Cealaigh an tástáil</string>
     <string name="nsp_invalid_url">Cuir isteach URL HTTPS bailí LibreSpeed.</string>
     <string name="nsp_error">Theip ar an tástáil. Seiceáil an freastalaí agus an nasc, ansin bain triail eile as.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Íoslódáil</string>
     <string name="nsp_upload">Uaslódáil</string>
 

@@ -106,7 +106,6 @@
     <string name="netstats_day">24 heures</string>
     <string name="netstats_unmetered">Non mesuré</string>
     <string name="netstats_metered">Mesuré</string>
-    <string name="netstats_total">Total</string>
     <string name="netstats_unknown">Mesure inconnue</string>
     <string name="netstats_note">Les totaux utilisent les journaux de connexion conservés, groupés par heure de début. Les octets arrivent à la fermeture d’une connexion. Les réglages de journalisation et de conservation influencent les totaux ; ce ne sont pas des compteurs d’usage système.</string>
     <string name="stremio_shared_cache">Utiliser le cache Stremio partagé</string>

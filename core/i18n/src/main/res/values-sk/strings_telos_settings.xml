@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Skryť lištu gest</string>
     <string name="tweaks_peak_refresh">Vynútiť maximálnu obnovovaciu frekvenciu (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Udržiava displej na maximálnej frekvencii vo všetkých aplikáciách</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Zapína alebo vypína vždy zapnutý displej</string>
     <string name="tweaks_volume_30">Hlasitosť po 30 krokoch</string>
     <string name="tweaks_disable_safe_volume">Vypnúť ochranu sluchu pri vysokej hlasitosti</string>
@@ -52,13 +51,11 @@
     <string name="battery_plugged_unplugged">Odpojené</string>
     <string name="weather_metric_wind">Vietor</string>
     <string name="weather_metric_humidity">Vlhkosť</string>
-    <string name="weather_metric_uv">UV index</string>
     <string name="weather_metric_pressure">Tlak</string>
     <string name="weather_wind_gusts">Nárazy až %1$d km/h</string>
     <string name="weather_dew_point">Rosný bod: %1$s</string>
     <string name="weather_uv_high">Vysoký — použite krém na opaľovanie</string>
     <string name="weather_uv_moderate">Mierny</string>
-    <string name="weather_barometer">Barometer</string>
     <string name="settings_shizuku_check_android11">Android 11+ (bezdrôtové ladenie)</string>
     <string name="settings_shizuku_check_dev_opts">Možnosti pre vývojárov zapnuté</string>
     <string name="settings_shizuku_check_wifi">Wi‑Fi pripojené</string>

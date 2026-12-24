@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">متوقف</string>
+<string name="net_hub_state_off">متوقف</string>
     <string name="net_hub_state_starting">جارٍ البدء…</string>
     <string name="net_hub_state_on">قيد التشغيل</string>
     <string name="net_hub_state_error">توقف</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">الاتصالات المحظورة</string>
     <string name="net_hub_stats_note">تُحتسب منذ آخر مسح للسجلات.</string>
     <string name="net_hub_cat_dns">DNS والأنفاق</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">اختر خادم DNS، بما في ذلك DNS المشفّر وخوادمك الخاصة.</string>
     <string name="net_hub_wg_sum">مرّر التطبيقات المحددة عبر نفق WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard لكل تطبيق</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">يخبر Android أن بيانات الاتصال محدودة.</string>
     <string name="net_settings_stall">حجز حركة المرور بدون شبكة</string>
     <string name="net_settings_stall_sum">عند عدم توفر شبكة تُحظر حركة المرور حتى تعود. إيقاف: تستأنف حركة المرور تلقائيًا.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">تلقائي</string>
     <string name="net_settings_apply">إعادة التشغيل الآن</string>
     <string name="net_settings_apply_sum">تُطبَّق إعدادات الشبكة عند البدء التالي لـ Telos Network. أعد تشغيله لتطبيقها الآن.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">الحد الأقصى لعدد المدخلات</string>
     <string name="net_settings_log_days">الاحتفاظ بالسجلات (أيام)</string>
     <string name="net_settings_log_days_limit">حتى بلوغ الحد</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN دائم التشغيل</string>
     <string name="net_settings_always_on_sum">يفتح إعدادات VPN في Android لإبقاء Telos Network قيد التشغيل دائمًا. لا يفعل Telos ذلك بنفسه أبدًا. اترك القفل متوقفًا إن أردت استمرار عمل الإنترنت عند توقف Telos Network.</string>
     <string name="net_settings_battery">تحسين البطارية</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">الأقران وعقدة الخروج والاتصال</string>
     <string name="net_ts_need_app">ثبّت تطبيق Tailscale الرسمي. تلوس لا يشغّل VPN Tailscale ثانيًا.</string>
     <string name="net_ts_offline">Tailscale مثبت لكن لا عنوان 100.x بعد. اتصل من هنا أو من التطبيق.</string>

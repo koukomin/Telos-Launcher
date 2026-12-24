@@ -140,7 +140,6 @@
     <string name="pdft_bookmark_new">Nove marcalibro</string>
     <string name="pdft_indent">Augmentar le indentation</string>
     <string name="pdft_outdent">Reducer le indentation</string>
-    <string name="pdft_compress_level">Compression</string>
     <string name="pdft_compress_low">Leve</string>
     <string name="pdft_compress_medium">Equilibrate</string>
     <string name="pdft_compress_high">Forte</string>
@@ -171,14 +170,12 @@
     <string name="pdft_color">Color</string>
     <string name="pdft_size">Dimension</string>
     <string name="pdft_opacity">Opacitate</string>
-    <string name="pdft_rotation">Rotation</string>
     <string name="pdft_numbers_format">Formato</string>
     <string name="pdft_numbers_format_label">Formato de numeration</string>
     <string name="pdft_numbers_format_hint">Usa {n} pro le numero de pagina e {total} pro le numero de paginas.</string>
     <string name="pdft_numbers_sample">Exemplo: %1$s</string>
     <string name="pdft_numbers_start">Prime numero</string>
     <string name="pdft_numbers_skip">Numero de prime paginas a saltar</string>
-    <string name="pdft_position">Position</string>
     <string name="pdft_pos_top_left">In alto a sinistra</string>
     <string name="pdft_pos_top_center">In alto al centro</string>
     <string name="pdft_pos_top_right">In alto a dextra</string>
@@ -228,7 +225,6 @@
     <string name="pdft_page_marker">--- Pagina {n} ---</string>
     <string name="pdft_no_text">Iste PDF non contine texto legibile. Pote esser un scansion.</string>
     <string name="pdft_preview_hint">Tocca un pagina pro vider la a schermo plen.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revidite</string>
     <string name="pdft_compare_hint">Selige duo PDF pro comparar los.</string>
     <string name="pdft_compare_summary">Le texto differe sur paginas: %1$d de %2$d</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Vypnuto</string>
+<string name="net_hub_state_off">Vypnuto</string>
     <string name="net_hub_state_starting">Spouštění…</string>
     <string name="net_hub_state_on">Zapnuto</string>
     <string name="net_hub_state_error">Zastaveno</string>
@@ -17,14 +16,12 @@
     <string name="net_hub_dismiss">Zavřít</string>
     <string name="net_hub_permission_denied">Bez oprávnění VPN se Telos Network nemůže spustit.</string>
     <string name="net_hub_status">Stav</string>
-    <string name="net_hub_stat_dns">DNS server</string>
     <string name="net_hub_wireguard">WireGuard</string>
     <string name="net_hub_stat_wg_off">Nepoužívá se</string>
     <string name="net_hub_stat_blocked_dns">Blokované DNS dotazy</string>
     <string name="net_hub_stat_blocked_conn">Blokovaná připojení</string>
     <string name="net_hub_stats_note">Počítá se od posledního vymazání protokolů.</string>
     <string name="net_hub_cat_dns">DNS a tunely</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Vyberte DNS server, včetně šifrovaného DNS a vlastních serverů.</string>
     <string name="net_hub_wg_sum">Směrujte vybrané aplikace přes tunel WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard podle aplikace</string>
@@ -62,7 +59,6 @@
     <string name="net_settings_metered_sum">Sdělí Androidu, že připojení má omezená data.</string>
     <string name="net_settings_stall">Zadržet provoz bez sítě</string>
     <string name="net_settings_stall_sum">Dokud není síť, provoz se blokuje, než se vrátí. Vypnuto: provoz se obnoví sám.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automaticky</string>
     <string name="net_settings_apply">Restartovat nyní</string>
     <string name="net_settings_apply_sum">Nastavení sítě se použije při příštím spuštění Telos Network. Restartujte ho, aby se použilo hned.</string>
@@ -80,7 +76,6 @@
     <string name="net_settings_log_max">Maximální počet záznamů</string>
     <string name="net_settings_log_days">Uchovávat protokoly (dny)</string>
     <string name="net_settings_log_days_limit">Do dosažení limitu</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN vždy zapnuté</string>
     <string name="net_settings_always_on_sum">Otevře nastavení VPN v Androidu, aby byl Telos Network vždy zapnutý. Telos to nikdy nedělá sám. Nechte blokování vypnuté, pokud chcete, aby internet fungoval i po zastavení Telos Network.</string>
     <string name="net_settings_battery">Optimalizace baterie</string>
@@ -105,7 +100,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Węzły, exit node, połączenie</string>
     <string name="net_ts_need_app">Zainstaluj oficjalną aplikację Tailscale. Telos nie uruchamia drugiego VPN Tailscale.</string>
     <string name="net_ts_offline">Tailscale jest zainstalowany, ale nie ma jeszcze adresu 100.x. Połącz tutaj lub w aplikacji.</string>
@@ -115,12 +109,9 @@
     <string name="net_ts_self_ip">Ten węzeł %1$s</string>
     <string name="net_ts_connect">Połącz</string>
     <string name="net_ts_disconnect">Rozłącz</string>
-    <string name="net_ts_exit">Exit node</string>
     <string name="net_ts_open_app">Otwórz Tailscale</string>
     <string name="net_ts_install">Pobierz Tailscale</string>
     <string name="net_ts_online_only">Tylko węzły online</string>
     <string name="net_ts_hide_mullvad">Ukryj tagi Mullvad</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiuj</string>
 </resources>

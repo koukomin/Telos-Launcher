@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Дазволена да %1$s</string>
     <string name="netfw_new_app_blocked">Новая праграма, заблакаваная, пакуль вы яе не дазволіце</string>
     <string name="netfw_new_app_allow">Дазволіць гэту новую праграму</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Мабільныя даныя</string>
     <string name="netfw_t_roaming">Роўмінг</string>
     <string name="netfw_t_lan">Лакальная сетка</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Азартныя гульні</string>
     <string name="netfw_g_services">Сэрвісы</string>
     <string name="netfw_g_threat">Звесткі пра пагрозы</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Спосабы абыходу</string>
     <string name="netfw_g_safesearch">Бяспечны пошук</string>
     <string name="netfw_g_dating">Знаёмствы</string>

@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Trimite o căutare către Grok, Claude, ChatGPT și alții. Dezactivat implicit</string>
     <string name="preference_agents_enabled">Activează agenții în căutare</string>
     <string name="preference_agents_enabled_summary">Afișează un cip Întreabă. Telos nu stochează chei API; aplicația sau site-ul agentului folosește contul în care ești deja autentificat</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Cum se trimite</string>
     <string name="preference_agents_transport_summary">Auto deschide aplicația agentului dacă e instalată, altfel site-ul. Termux rulează CLI în aplicația oficială Termux</string>
     <string name="preference_agents_send_sentences">Trimite propozițiile cu Enter</string>
@@ -12,15 +11,9 @@
     <string name="preference_search_bar_voice">Introducere vocală pe bara de căutare</string>
     <string name="preference_search_bar_voice_summary">Microfonul folosește recunoașterea vorbirii pe dispozitiv când telefonul o suportă</string>
     <string name="search_bar_voice">Căutare vocală</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Aplicație, apoi site</string>
     <string name="agent_transport_app">Aplicația agentului</string>
     <string name="agent_transport_web">Site web</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Întreabă pe %1$s</string>
     <string name="agent_launch_failed">Nu s-a putut deschide agentul</string>
     <string name="preference_keyboard_shortcuts">Scurtături de tastatură fizică</string>

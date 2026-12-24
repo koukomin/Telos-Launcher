@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Näytä hakuun sopivat suosikki-, omat ja äskettäin katsotut TV-kanavat. Napautus käynnistää kanavan Telos Mediassa.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Ennen kuin aloitat</string>
     <string name="au12_tvui_disclaimer_text">Kanavat tulevat iptv-orgista, joka on avoin luettelo julkisesti saatavilla olevista suoratoistoista. Suoratoistot kuuluvat kolmansille osapuolille; saatavuus ja laillisuus riippuvat maastasi. Mitään ei ladata, ennen kuin hyväksyt.</string>
     <string name="au12_tvui_accept">Hyväksy</string>
@@ -65,7 +63,6 @@
     <string name="au12_tvui_favorite_remove">Poista suosikeista</string>
     <string name="au12_tvui_move_up">Siirrä ylös</string>
     <string name="au12_tvui_move_down">Siirrä alas</string>
-    <string name="au12_tvui_live">Live</string>
     <string name="au12_tvui_playing">Toistetaan</string>
     <string name="au12_tvui_mini_subtitle">Live-TV</string>
     <string name="au12_tvui_minimize">Pienennä soitin</string>

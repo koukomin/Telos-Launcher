@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Ahots sarrera bilaketa-barran</string>
     <string name="preference_search_bar_voice_summary">Mikrofonoak gailuko hizketa-ezagutza erabiltzen du telefonoak onartzen duenean</string>
     <string name="search_bar_voice">Ahots bidezko bilaketa</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Appa, gero webgunea</string>
     <string name="agent_transport_app">Agenteen app-a</string>
     <string name="agent_transport_web">Webgunea</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Galdetu %1$s-ri</string>
     <string name="agent_launch_failed">Ezin izan da agentea ireki</string>
     <string name="preference_keyboard_shortcuts">Teklatu fisikoko lasterbideak</string>

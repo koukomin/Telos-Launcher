@@ -7,7 +7,6 @@
     <string name="fit_fat_monounsaturated">Graisses mono-insaturées</string>
     <string name="fit_fat_polyunsaturated">Graisses polyinsaturées</string>
     <string name="fit_fat_trans">Graisses trans</string>
-    <string name="fit_choline">Choline</string>
     <string name="fit_caffeine">Caféine</string>
     <string name="fit_add_medication">Ajouter un médicament</string>
     <string name="fit_medical_read_only">Les données de médicaments de Health Connect sont en lecture seule et séparées de votre liste locale.</string>

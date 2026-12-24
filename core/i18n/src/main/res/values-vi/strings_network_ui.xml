@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Tắt</string>
+<string name="net_hub_state_off">Tắt</string>
     <string name="net_hub_state_starting">Đang khởi động…</string>
     <string name="net_hub_state_on">Bật</string>
     <string name="net_hub_state_error">Đã dừng</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Kết nối bị chặn</string>
     <string name="net_hub_stats_note">Được tính từ lần xóa nhật ký gần nhất.</string>
     <string name="net_hub_cat_dns">DNS và đường hầm</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Chọn máy chủ DNS, kể cả DNS mã hóa và máy chủ của riêng bạn.</string>
     <string name="net_hub_wg_sum">Chuyển hướng các ứng dụng đã chọn qua đường hầm WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard theo ứng dụng</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Cho Android biết kết nối có dữ liệu hạn chế.</string>
     <string name="net_settings_stall">Giữ lưu lượng khi không có mạng</string>
     <string name="net_settings_stall_sum">Khi không có mạng, lưu lượng bị chặn cho đến khi mạng trở lại. Tắt: lưu lượng tự tiếp tục.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Tự động</string>
     <string name="net_settings_apply">Khởi động lại ngay</string>
     <string name="net_settings_apply_sum">Cài đặt mạng được áp dụng ở lần khởi động Telos Network tiếp theo. Hãy khởi động lại để áp dụng ngay.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Số mục tối đa</string>
     <string name="net_settings_log_days">Giữ nhật ký (ngày)</string>
     <string name="net_settings_log_days_limit">Cho đến khi đạt giới hạn</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN luôn bật</string>
     <string name="net_settings_always_on_sum">Mở cài đặt VPN của Android để luôn bật Telos Network. Telos không bao giờ tự làm điều này. Hãy để chế độ khóa tắt nếu bạn muốn internet vẫn hoạt động khi Telos Network dừng.</string>
     <string name="net_settings_battery">Tối ưu hóa pin</string>
@@ -105,22 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
     <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Copy</string>
 </resources>

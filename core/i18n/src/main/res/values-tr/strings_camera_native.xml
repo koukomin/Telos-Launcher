@@ -11,7 +11,6 @@
     <string name="camera_native_iso">ISO duyarlılığı</string>
     <string name="camera_native_shutter">Enstantane süresi (ms)</string>
     <string name="camera_native_auto">Otomatik pozlama</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Mikrofon sesini kaydet</string>
     <string name="camera_native_discreet_hint">Önizleme gizlendi. Çekim yine açık bir işlem gerektirir; sistem kamera göstergeleri görünür kalır.</string>
     <string name="camera_native_capabilities">Kullanılabilir modlar bu kameraya bağlıdır. Fotoğraflar cihazda işlenir; özel mülkiyetli bir motor dahil değildir.</string>

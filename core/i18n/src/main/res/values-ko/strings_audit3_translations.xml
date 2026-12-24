@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">목록의 연락처만</string>
     <string name="au3_commsfreeze_net_auto">시스템 자동</string>
     <string name="au3_commsfreeze_net_lte">4G / LTE만</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">5G만</string>
     <string name="au3_commsfreeze_backend_auto">자동(Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">항상 묻기</string>
     <string name="au3_commsfreeze_sim_last">마지막으로 사용한 SIM</string>
     <string name="au3_commsfreeze_sim_log">이 번호로 마지막 통화한 SIM과 동일</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">지정되지 않음</string>
     <string name="au3_commsfreeze_backup_restored">백업을 복원했습니다</string>
     <string name="au3_commsfreeze_backup_failed">비밀번호가 틀렸거나 파일이 손상되었습니다</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">미국/캐나다 *67</string>
     <string name="au3_commsfreeze_clir_uk">영국 141</string>
     <string name="au3_commsfreeze_clir_jp">일본 1831</string>
@@ -153,14 +149,10 @@
     <string name="au3_searchset_intent_type">유형</string>
     <string name="au3_searchset_intent_package">패키지</string>
     <string name="au3_searchset_intent_class_name">클래스 이름</string>
-    <string name="au3_searchset_intent_extras">Extras</string>
     <string name="au3_searchset_intent_key">키</string>
     <string name="au3_searchset_icon_monochrome">단색</string>
     <string name="au3_searchset_type_string">문자열</string>
     <string name="au3_searchset_type_integer">정수</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">불리언</string>
     <string name="au3_searchset_more_options">옵션 더보기</string>
     <string name="au3_searchset_tag_delete_confirm">태그 “%1$s”을(를) 삭제하시겠습니까? 태그에 할당된 항목은 삭제되지 않습니다.</string>

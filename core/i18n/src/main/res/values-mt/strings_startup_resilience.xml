@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Iffriża issa</string>
     <string name="tile_freeze_thawed">%1$d imdewba</string>
     <string name="tile_freeze_result">%1$d iffriżati · %2$d imdewba</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Iffriża l-apps magħżula meta jiġi attivat il-profil</string>
     <string name="context_profile_freeze_exit">Iffriża l-apps magħżula meta toħroġ mill-profil</string>
     <string name="link_router_title">Router tal-links ta’ Telos</string>

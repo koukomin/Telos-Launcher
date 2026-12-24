@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Înapoi</string>
+<string name="nwg_back">Înapoi</string>
     <string name="nwg_add">Adaugă tunel</string>
     <string name="nwg_add_new">Creează nou</string>
     <string name="nwg_add_file">Importă fișier .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adrese (separate prin virgulă)</string>
     <string name="nwg_dns">Servere DNS (separate prin virgulă)</string>
     <string name="nwg_mtu">MTU (0 = automat)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Cheia publică a peer-ului</string>
     <string name="nwg_preshared">Cheie partajată în prealabil (opțional)</string>
     <string name="nwg_endpoint">Endpoint (gazdă:port)</string>

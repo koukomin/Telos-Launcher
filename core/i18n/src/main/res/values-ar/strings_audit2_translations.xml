@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">تسجيل</string>
     <string name="au2_radio2_stop_recording">إيقاف التسجيل</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">ابدأ تشغيل محطة قبل التسجيل</string>
     <string name="au2_radio2_hls">لا يمكن تسجيل هذا النوع من البث</string>
     <string name="au2_radio2_saved">تم حفظ التسجيل: %1$s</string>

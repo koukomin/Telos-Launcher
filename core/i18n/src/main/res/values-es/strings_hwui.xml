@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Renderizador</string>
     <string name="hc_graphics_renderer_summary">Necesita Shizuku, root o ADB (copia el comando de abajo)</string>
     <string name="hc_graphics_default">Predeterminado del sistema</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Renderizador activo</string>
     <string name="hc_graphics_unknown">Desconocido</string>
     <string name="hc_graphics_priv_ok">Shizuku o root listo</string>

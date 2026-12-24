@@ -41,7 +41,6 @@
     <string name="pdft_tool_page_numbers_desc">Numrera sidorna</string>
     <string name="pdft_tool_sign">Signera</string>
     <string name="pdft_tool_sign_desc">Rita eller lägg in din signatur</string>
-    <string name="pdft_tool_metadata">Metadata</string>
     <string name="pdft_tool_metadata_desc">Visa och redigera titel, författare med mera</string>
     <string name="pdft_tool_images_to_pdf">Bilder till PDF</string>
     <string name="pdft_tool_images_to_pdf_desc">Skapa en PDF av foton och bilder</string>
@@ -162,7 +161,6 @@
     <string name="pdft_unlock_hint_protected">Lösenordet godkändes. Spara en oskyddad kopia av filen.</string>
     <string name="pdft_unlock_hint_not_protected">Den här filen är inte lösenordsskyddad. Du kan ändå spara en ren kopia.</string>
     <string name="pdft_unlock_save">Spara oskyddad kopia</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Bild</string>
     <string name="pdft_watermark_text_label">Vattenstämpelns text</string>
     <string name="pdft_watermark_tiled">Upprepa över hela sidan</string>
@@ -171,7 +169,6 @@
     <string name="pdft_color">Färg</string>
     <string name="pdft_size">Storlek</string>
     <string name="pdft_opacity">Opacitet</string>
-    <string name="pdft_rotation">Rotation</string>
     <string name="pdft_numbers_format">Format</string>
     <string name="pdft_numbers_format_label">Numreringsformat</string>
     <string name="pdft_numbers_format_hint">Använd {n} för sidnumret och {total} för antal sidor.</string>
@@ -228,7 +225,6 @@
     <string name="pdft_page_marker">--- Sida {n} ---</string>
     <string name="pdft_no_text">Den här PDF-filen innehåller ingen läsbar text. Det kan vara en skanning.</string>
     <string name="pdft_preview_hint">Tryck på en sida för att se den i helskärm.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Reviderad</string>
     <string name="pdft_compare_hint">Välj två PDF-filer att jämföra.</string>
     <string name="pdft_compare_summary">Texten skiljer sig på %1$d av %2$d sidor</string>

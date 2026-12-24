@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Захаваць праз Android</string>
     <string name="snapshot_saf_import">Адкрыць праз Android</string>
     <string name="snapshot_schedule_saved">Расклад здымкаў захаваны.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

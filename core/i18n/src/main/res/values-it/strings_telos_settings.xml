@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Nascondi la barra di navigazione a gesti</string>
     <string name="tweaks_peak_refresh">Forza la frequenza di aggiornamento massima (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Mantiene lo schermo alla frequenza massima in tutte le app</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Attiva o disattiva lo schermo sempre attivo</string>
     <string name="tweaks_volume_30">Volume a 30 scatti</string>
     <string name="tweaks_disable_safe_volume">Disattiva la protezione dell’udito ad alto volume</string>

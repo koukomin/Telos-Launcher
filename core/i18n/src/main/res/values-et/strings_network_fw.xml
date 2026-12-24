@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Lubatud kuni %1$s</string>
     <string name="netfw_new_app_blocked">Uus rakendus, blokeeritud, kuni sa selle lubad</string>
     <string name="netfw_new_app_allow">Luba see uus rakendus</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobiilne andmeside</string>
     <string name="netfw_t_roaming">Rändlus</string>
     <string name="netfw_t_lan">Kohtvõrk</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Hasartmängud</string>
     <string name="netfw_g_services">Teenused</string>
     <string name="netfw_g_threat">Ohuteave</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Möödapääsumeetodid</string>
     <string name="netfw_g_safesearch">Turvaline otsing</string>
     <string name="netfw_g_dating">Tutvumine</string>

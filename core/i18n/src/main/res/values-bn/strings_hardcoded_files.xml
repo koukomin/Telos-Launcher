@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">অবস্থান</string>
     <string name="hf_files_prop_size">আকার</string>
     <string name="hf_files_unknown">অজানা</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">গণনা করা হচ্ছে…</string>
     <string name="hf_files_prop_contains">ভিতরের আইটেম</string>
     <string name="hf_files_prop_modified">পরিবর্তনের সময়</string>

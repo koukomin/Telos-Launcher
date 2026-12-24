@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Locație</string>
     <string name="hf_files_prop_size">Dimensiune</string>
     <string name="hf_files_unknown">Necunoscut</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Se calculează…</string>
     <string name="hf_files_prop_contains">Elemente în interior</string>
     <string name="hf_files_prop_modified">Modificat</string>

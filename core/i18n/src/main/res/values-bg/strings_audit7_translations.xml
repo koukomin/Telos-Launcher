@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">Опашката е изчистена</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm и ListenBrainz за Telos Music, YouTube Music и Telos Radio</string>
     <string name="au7_trakt_open_settings">Скроблиране в Trakt</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt изисква собствено приложение. Влезте в trakt.tv, отворете trakt.tv/oauth/applications, изберете New Application, въведете произволно име и адреса за пренасочване urn:ietf:wg:oauth:2.0:oob, запазете го и въведете тук неговите client id и client secret.</string>
     <string name="au7_trakt_privacy">Докато скроблирането е включено, заглавията на филмите и епизодите, които гледате, и докъде сте стигнали, се изпращат до Trakt. Изпращат се само видеа, разпознати като филм или епизод.</string>
     <string name="au7_trakt_signed_in">Вписани в Trakt</string>

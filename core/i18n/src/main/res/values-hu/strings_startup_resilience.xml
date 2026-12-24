@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Fagyasztás most</string>
     <string name="tile_freeze_thawed">%1$d feloldva</string>
     <string name="tile_freeze_result">%1$d fagyasztva · %2$d feloldva</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Kijelölt alkalmazások fagyasztása a profil aktiválásakor</string>
     <string name="context_profile_freeze_exit">Kijelölt alkalmazások fagyasztása a profil elhagyásakor</string>
     <string name="link_router_title">Telos hivatkozáskezelő</string>

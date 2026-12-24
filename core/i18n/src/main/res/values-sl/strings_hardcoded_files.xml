@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Lokacija</string>
     <string name="hf_files_prop_size">Velikost</string>
     <string name="hf_files_unknown">Neznano</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Izračunavanje …</string>
     <string name="hf_files_prop_contains">Elementi znotraj</string>
     <string name="hf_files_prop_modified">Spremenjeno</string>

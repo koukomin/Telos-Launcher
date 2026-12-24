@@ -31,9 +31,7 @@
     <string name="hc_api_key">API-Schlüssel</string>
     <string name="hc_apply">Anwenden</string>
     <string name="hc_apply_and_check">Anwenden und prüfen</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Kurzwahl zuweisen</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Anrufe automatisch aufzeichnen</string>
     <string name="hc_auto_redial">Automatische Wahlwiederholung</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Automatische Installationen erfolgen nur, wenn Shizuku oder Root die Installation ohne Nachfrage erlaubt. Andernfalls wirst du benachrichtigt und installierst mit einem Tipp.</string>
@@ -116,7 +114,6 @@
     <string name="hc_delay_seconds">Verzögerung (Sekunden)</string>
     <string name="hc_delete">Löschen</string>
     <string name="hc_delete_old_recordings">Alte Aufzeichnungen löschen</string>
-    <string name="hc_details">Details</string>
     <string name="hc_dial_pin_on_the_keypad_4_6_digits">Wähle #PIN# auf dem Tastenfeld. 4–6 Ziffern.</string>
     <string name="hc_dial_pin_on_the_keypad_to_unlock_hide_a">Wähle #PIN# auf dem Tastenfeld zum Entsperren. Blende einen Kontakt auf seiner Detailseite aus.</string>
     <string name="hc_dialpad">Tastenfeld</string>
@@ -156,7 +153,6 @@
     <string name="hc_favorites">Favoriten</string>
     <string name="hc_file_name_filter_regular_expression">Dateinamenfilter (regulärer Ausdruck)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Fülle dies aus, wenn die App bereits installiert ist, damit sie als installiert angezeigt wird</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Kontakte mit gleicher Nummer finden und bereinigen</string>
     <string name="hc_flip">Umdrehen</string>
     <string name="hc_flip_to_decline">Zum Abweisen umdrehen</string>
@@ -221,7 +217,6 @@
     <string name="hc_missed_call_popup">Popup bei verpasstem Anruf</string>
     <string name="hc_mobile">Mobil</string>
     <string name="hc_more">Mehr</string>
-    <string name="hc_name_optional">Name (optional)</string>
     <string name="hc_network">Netzwerk</string>
     <string name="hc_network_and_cloud">Netzwerk und Cloud</string>
     <string name="hc_new">Neu</string>
@@ -277,7 +272,6 @@
     <string name="hc_play_sound_tones_when_using_the_dialpad">Töne abspielen, wenn das Tastenfeld benutzt wird</string>
     <string name="hc_playback">Wiedergabe</string>
     <string name="hc_playback_options">Wiedergabeoptionen</string>
-    <string name="hc_player">Player</string>
     <string name="hc_pocket_mode">Hosentaschenmodus</string>
     <string name="hc_popup_after_every_call">Popup nach jedem Anruf</string>
     <string name="hc_posters_and_descriptions">Poster und Beschreibungen</string>
@@ -290,7 +284,6 @@
     <string name="hc_properties">Eigenschaften</string>
     <string name="hc_proximity_speaker">Lautsprecher per Näherung</string>
     <string name="hc_qr_code">QR-Code</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Regenmodus</string>
     <string name="hc_raise_to_answer">Zum Annehmen anheben</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Erhöht das GitHub-Limit von 60 auf 5000 Anfragen pro Stunde</string>
@@ -336,15 +329,12 @@
     <string name="hc_schedule_fake_call">Fake-Anruf planen</string>
     <string name="hc_scheduled_sms">Geplante SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbelt, was du schaust, markiert angesehene Videos und fügt Titel zu deiner Merkliste hinzu. Erstelle eine Anwendung unter trakt.tv/oauth/applications (Weiterleitungsadresse urn:ietf:wg:oauth:2.0:oob) und gib deren Client-ID und Secret ein.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Suchen</string>
     <string name="hc_search_in_this_folder">In diesem Ordner suchen</string>
     <string name="hc_search_online">Online suchen</string>
     <string name="hc_secure_call_screen">Gesicherter Anrufbildschirm</string>
     <string name="hc_select_all">Alle auswählen</string>
     <string name="hc_send">Senden</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Festlegen</string>
     <string name="hc_set_telos_phone_as_default_dialer">Telos Telefon als Standard-Telefon-App festlegen</string>
     <string name="hc_settings">Einstellungen</string>
@@ -395,7 +385,6 @@
     <string name="hc_tap_to_call">Zum Anrufen tippen</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Ein Tipp auf einen letzten Anruf oder Kontakt startet einen Anruf</string>
     <string name="hc_telos_apps">Telos-Apps</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files fragt nach Superuser-Zugriff, damit du Dateien sehen und ändern kannst, die Apps normalerweise nicht erreichen, etwa /system, /data und /vendor.</string>
     <string name="hc_test">Testen</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Die Apps, die zu Telos gehören. Wenn du eine installierst, erscheint ihr Symbol im App-Raster und in der Suche; beim Entfernen verschwindet es wieder. Es wird nichts heruntergeladen: Die Apps bleiben in Telos.</string>

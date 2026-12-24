@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Takaisin</string>
+<string name="nwg_back">Takaisin</string>
     <string name="nwg_add">Lisää tunneli</string>
     <string name="nwg_add_new">Luo uusi</string>
     <string name="nwg_add_file">Tuo .conf-tiedosto</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Osoitteet (pilkuilla erotettuina)</string>
     <string name="nwg_dns">DNS-palvelimet (pilkuilla erotettuina)</string>
     <string name="nwg_mtu">MTU (0 = automaattinen)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peerin julkinen avain</string>
     <string name="nwg_preshared">Esijaettu avain (valinnainen)</string>
     <string name="nwg_endpoint">Endpoint (isäntä:portti)</string>

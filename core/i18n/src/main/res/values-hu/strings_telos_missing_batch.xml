@@ -56,7 +56,6 @@
     <string name="wikipedia_source">Forrás: Wikipédia</string>
     <string name="file_meta_title">Cím: %1$s</string>
     <string name="file_meta_artist">Előadó: %1$s</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_duration">Időtartam: %1$s</string>
     <string name="file_meta_year">Év: %1$s</string>
     <string name="file_meta_size">Méret: %1$s</string>
@@ -92,9 +91,6 @@
     <string name="alert_delete_file">A(z) %1$s fájl véglegesen törlődni fog. Folytatja?</string>
     <string name="alert_delete_shortcut">A(z) %1$s parancsikon véglegesen el lesz távolítva. Folytatja?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="websearch_dialog_url_error">A(z) „${1}” helyőrző hiányzik ebből az webcímből</string>
     <string name="websearch_dialog_replace_icon">Ikon cseréje</string>
     <string name="websearch_dialog_delete_icon">Ikon törlése</string>
@@ -102,7 +98,6 @@
     <string name="websearch_dialog_advanced">Speciális</string>
     <string name="websearch_dialog_query_encoding">Lekérdezés kódolása</string>
     <string name="websearch_dialog_query_encoding_url">Százalékos-kódolás</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Nincs</string>
     <string name="menu_edit_widgets">Modulok szerkesztése</string>
     <string name="widget_name_weather">Időjárás</string>
@@ -270,10 +265,7 @@
     <string name="preference_screen_about_summary">Alkalmazás- és licencadatok</string>
     <string name="preference_screen_appearance_summary">Megjelenés testreszabása</string>
     <string name="preference_weather_provider">Szolgáltató</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (csak Németország)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Tartózkodási hely</string>
     <string name="preference_automatic_location">Automatikus helymeghatározás</string>
@@ -323,11 +315,6 @@
     <string name="menu_force_stop">Kényszerített leállítás</string>
     <string name="menu_clear_cache">Gyorsítótár törlése</string>
     <string name="preference_freeze_backend">Fagyasztási háttérrendszer</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Alkalmazás állapota</string>
     <string name="freeze_dashboard_app_status_summary">Minden alkalmazás, mennyi ideig futott ma, és hogy fut-e most</string>
     <string name="freeze_dashboard_state_normal">Normál</string>
@@ -400,8 +387,6 @@
     <string name="web_app_shortcut_icon_source_custom">Egyéni ikon</string>
     <string name="preference_nextcloud_signin">Bejelentkezés a Nextcloudba</string>
     <string name="preference_nextcloud_signin_summary">A Nextcloud kiszolgálón való kereséshez be kell jelentkezni</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Bejelentkezés az Owncloudba</string>
     <string name="preference_owncloud_signin_summary">Az Owncloud kiszolgálón való kereséshez be kell jelentkezni</string>
     <string name="preference_enforce_icon_shape">Kényszerített alakzat</string>
@@ -442,7 +427,6 @@
     <string name="preference_clockwidget_smartspacer">Kezelés ezzel: Smartspacer</string>
     <string name="preference_clockwidget_date_part">Dátum</string>
     <string name="preference_clockwidget_date_part_summary">Jelenlegi dátum megjelenítése</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Kitűzött elemek megjelenítése a dockban</string>
     <string name="preference_clockwidget_dock_rows">Dokksorok</string>
     <string name="preference_clockwidget_music_part">Média</string>
@@ -543,11 +527,9 @@
     <string name="preference_tasks_integration_description">A „Feladatok” egy szabad és nyílt forráskódú feladatlista- és emlékeztető alkalmazás. Ha telepítve van, akkor a(z) %1$s megjelenítheti és keresheti a feladatait a „Feladatok” alkalmazásból.</string>
     <string name="preference_tasks_integration_ready">A feladatok-integráció teljesen be van állítva és használatra kész.</string>
     <string name="preference_launch_tasks_app">„Feladatok” alkalmazás megnyitása</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">A Breezy Weather egy szabad és nyílt forráskódú időjárás-alkalmazás. Ha telepítve van, akkor a(z) %1$s az időjárásadatok adatforrásaként használhatja a Breezy Weathert.</string>
     <string name="preference_breezyweather_integration_instructions">A Breezy Weather időjárásszolgáltatóként való használatához:\n\n1. Menjen a Breezy Weather &gt; Beállítások &gt; Modulok és élő háttérképek &gt; Gadgetbridge adatok küldése &gt; %1$s engedélyezése\n\n2. A(z) %1$s mezőben válassza ki a Breezy Weathert időjárásszolgáltatóként</string>
     <string name="preference_launch_breezyweather_app">Breezy Weather megnyitása</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">A Smartspacer egy ingyenes és nyílt forráskódú gyorsnézeti modul. Telepítés után integrálható az óramodul dinamikus zónájába</string>
     <string name="preference_smartspacer_enable">Smartspacer integráció engedélyezése</string>
     <string name="preference_launch_smartspacer_app">Smartspacer megnyitása</string>
@@ -753,13 +735,11 @@
     <string name="preference_customize_filter_bar">Szűrősáv testreszabása</string>
     <string name="preference_customize_filter_bar_summary">Adja meg, hogy mely elemek szerepeljenek a szűrősávon</string>
     <string name="filter_settings_network_warning">A jelenlegi szűrő alapértelmezés szerint lehetővé teszi az internetes keresési találatokat. A keresési lekérdezések véletlenül külső webes szolgáltatásokra kerülhetnek. Adatvédelmi okokból ez nem ajánlott.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Üzletek és más helyek keresése a közelben az OpenStreetMapen</string>
     <string name="poi_category_restaurant">Étterem</string>
     <string name="poi_category_fast_food">Gyorsétterem</string>
     <string name="poi_category_bar">Bár</string>
     <string name="poi_category_cafe">Kávézó</string>
-    <string name="poi_category_hotel">Hotel</string>
     <string name="poi_category_supermarket">Szupermarket</string>
     <string name="poi_category_school">Iskola</string>
     <string name="poi_category_parking">Parkoló</string>
@@ -794,11 +774,9 @@
     <string name="poi_category_optician">Látszerész</string>
     <string name="poi_category_jewelry">Ékszerbolt</string>
     <string name="poi_category_laundry">Mosoda</string>
-    <string name="poi_category_bank">Bank</string>
     <string name="poi_category_soccer">Labdarúgópálya</string>
     <string name="poi_category_basketball">Kosárlabdapálya</string>
     <string name="poi_category_tennis">Teniszpálya</string>
-    <string name="poi_category_atm">ATM</string>
     <string name="poi_category_kiosk">Kioszk</string>
     <string name="poi_category_museum">Múzeum</string>
     <string name="poi_category_fitness_center">Fitneszközpont</string>
@@ -839,7 +817,6 @@
     <string name="poi_category_volleyball">Röplabdapálya</string>
     <string name="poi_category_skiing">Síelés</string>
     <string name="poi_category_cricket">Krikettpálya</string>
-    <string name="poi_category_park">Park</string>
     <string name="poi_category_monument">Emlékmű</string>
     <string name="poi_category_government_building">Kormányzati épület</string>
     <string name="poi_category_fire_station">Tűzoltóállomás</string>
@@ -917,7 +894,6 @@
     <string name="create_tag_title">Új címke</string>
     <string name="edit_tag_title">Címke szerkesztése</string>
     <string name="dialog_discard_unsaved">Kilépés mentés nélkül?</string>
-    <string name="typo_preview_extra_short">Aa</string>
     <string name="typo_preview_short1">Éva</string>
     <string name="typo_preview_short2">Típus</string>
     <string name="typo_preview_medium1">Budapest</string>

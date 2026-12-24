@@ -11,9 +11,6 @@
     <string name="au21_arch_hide">Απόκρυψη</string>
     <string name="au21_arch_compress">Συμπίεση…</string>
     <string name="au21_arch_format">Μορφή</string>
-    <string name="au21_arch_fmt_zip">ZIP</string>
-    <string name="au21_arch_fmt_7z">7z</string>
-    <string name="au21_arch_fmt_targz">tar.gz</string>
     <string name="au21_arch_pw_optional">Κωδικός (AES-256, προαιρετικός)</string>
     <string name="au21_arch_pw_repeat">Επανάληψη κωδικού</string>
     <string name="au21_arch_pw_mismatch">Οι κωδικοί δεν ταιριάζουν</string>

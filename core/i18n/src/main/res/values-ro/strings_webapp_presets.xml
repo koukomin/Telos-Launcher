@@ -3,7 +3,6 @@
     <string name="web_app_presets_title">Categorii sugerate</string>
     <string name="web_app_presets_summary">Adaugă un dosar gata făcut cu site-uri populare ca aplicații web. Nu se adaugă nimic până nu alegi tu, iar fiecare dosar și aplicație web poate fi editat sau șters ulterior.</string>
     <string name="web_app_presets_login_note">Autentifică-te pe fiecare site în parte. Autentificările sunt păstrate de browserul încorporat. Acest lucru se aplică doar aplicațiilor web care se deschid în browserul încorporat; aplicațiile web deschise într-un browser extern folosesc autentificarea proprie a acestuia.</string>
-    <string name="web_app_preset_category_social">Social</string>
     <string name="web_app_preset_category_email">E-mail</string>
     <string name="web_app_preset_category_messaging">Mesagerie</string>
     <string name="web_app_preset_category_video">Video și muzică</string>

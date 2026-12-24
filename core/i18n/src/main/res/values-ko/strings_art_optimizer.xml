@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline 및 Cloud 프로필 진단</string>
     <string name="art_optimizer_profile_diag_ok">유효한 프로필 감지됨 — Speed Profile이 핵심 메서드를 효과적으로 컴파일합니다.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof가 비어 있고 Baseline/Cloud 프로필이 없습니다. 전체 Speed (AOT) 컴파일을 권장합니다.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">예</string>
     <string name="art_optimizer_no">아니요</string>
     <string name="art_optimizer_benchmark_title">콜드 스타트 벤치마크</string>

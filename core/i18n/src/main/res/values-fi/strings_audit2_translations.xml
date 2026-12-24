@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Nauhoita</string>
     <string name="au2_radio2_stop_recording">Lopeta nauhoitus</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Käynnistä asema ennen nauhoitusta</string>
     <string name="au2_radio2_hls">Tämän tyyppistä suoratoistoa ei voi nauhoittaa</string>
     <string name="au2_radio2_saved">Nauhoitus tallennettu: %1$s</string>

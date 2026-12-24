@@ -96,7 +96,6 @@
     <string name="net_scan_stop">Interrompi scansione</string>
     <string name="net_scan_scanning">Scansione rete locale (%1$d/%2$d)… %3$d dispositivo/i trovato/i</string>
     <string name="net_scan_found_devices">Dispositivi trovati (%1$d)</string>
-    <string name="net_scan_gateway">Gateway</string>
     <string name="net_scan_open_ports">Porte aperte: %1$s</string>
     <string name="net_ping_title">Ping IP / dominio</string>
     <string name="net_ping_target_hint">Inserisci IP o dominio (es. 192.168.1.1, google.com)</string>

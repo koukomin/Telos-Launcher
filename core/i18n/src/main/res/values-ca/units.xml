@@ -5,14 +5,7 @@
         <item quantity="many">metres</item>
         <item quantity="other">metres</item>
     </plurals>
-    <string name="unit_kilometer_symbol">km</string>
-    <string name="unit_centimeter_symbol">cm</string>
-    <string name="unit_millimeter_symbol">mm</string>
-    <string name="unit_inch_symbol">in</string>
-    <string name="unit_foot_symbol">ft</string>
-    <string name="unit_yard_symbol">yd</string>
-    <string name="unit_mile_symbol">mi</string>
-    <plurals name="unit_kilometer">
+<plurals name="unit_kilometer">
         <item quantity="one">quilòmetre</item>
         <item quantity="many">quilòmetres</item>
         <item quantity="other">quilòmetres</item>
@@ -48,10 +41,6 @@
         <item quantity="other">milles</item>
     </plurals>
     <string name="unit_nautic_mile_symbol">NM</string>
-    <string name="unit_sqmeter_symbol">m²</string>
-    <string name="unit_sqkilometer_symbol">km²</string>
-    <string name="unit_sqcentimeter_symbol">cm²</string>
-    <string name="unit_sqmillimeter_symbol">mm²</string>
     <string name="unit_sqinch_symbol">sqin</string>
     <string name="unit_sqfoot_symbol">sqft</string>
     <string name="unit_sqyard_symbol">sqyd</string>
@@ -85,22 +74,7 @@
         <item quantity="many">peus al quadrat</item>
         <item quantity="other">peus al quadrat</item>
     </plurals>
-    <string name="unit_hectare_symbol">ha</string>
-    <string name="unit_acre_symbol">ac</string>
-    <string name="unit_second_symbol">s</string>
-    <string name="unit_millisecond_symbol">ms</string>
-    <string name="unit_minute_symbol">min</string>
-    <string name="unit_hour_symbol">h</string>
-    <string name="unit_day_symbol">d</string>
-    <string name="unit_year_symbol">a</string>
-    <string name="unit_byte_symbol">B</string>
-    <string name="unit_kilobyte_symbol">kB</string>
-    <string name="unit_megabyte_symbol">MB</string>
-    <string name="unit_gigabyte_symbol">GB</string>
-    <string name="unit_terabyte_symbol">TB</string>
-    <string name="unit_kibibyte_symbol">kiB</string>
-    <string name="unit_mebibyte_symbol">MiB</string>
-    <plurals name="unit_sqyard">
+<plurals name="unit_sqyard">
         <item quantity="one">iarda quadrada</item>
         <item quantity="many">iardes quadrades</item>
         <item quantity="other">iardes quadrades</item>
@@ -165,13 +139,7 @@
         <item quantity="many">mebibytes</item>
         <item quantity="other">mebibytes</item>
     </plurals>
-    <string name="unit_gibibyte_symbol">GiB</string>
-    <string name="unit_tebibyte_symbol">TiB</string>
-    <string name="unit_bit_symbol">bit</string>
-    <string name="unit_kilobit_symbol">kbit</string>
-    <string name="unit_megabit_symbol">Mbit</string>
-    <string name="unit_gigabit_symbol">Gbit</string>
-    <plurals name="unit_gibibyte">
+<plurals name="unit_gibibyte">
         <item quantity="one">gibiyte</item>
         <item quantity="many">gibibytes</item>
         <item quantity="other">gibibytes</item>
@@ -196,11 +164,7 @@
         <item quantity="many">megabits</item>
         <item quantity="other">megabits</item>
     </plurals>
-    <string name="unit_terabit_symbol">Tbit</string>
-    <string name="unit_meter_per_second_symbol">m/s</string>
-    <string name="unit_kilometer_per_hour_symbol">km/h</string>
-    <string name="unit_mile_per_hour_symbol">mph</string>
-    <plurals name="unit_gigabit">
+<plurals name="unit_gigabit">
         <item quantity="one">gigabit</item>
         <item quantity="many">gigabits</item>
         <item quantity="other">gigabits</item>
@@ -215,11 +179,7 @@
         <item quantity="many">quilòmetres per hora</item>
         <item quantity="other">quilòmetres per hora</item>
     </plurals>
-    <string name="unit_knot_symbol">kn</string>
-    <string name="unit_kilogram_symbol">kg</string>
-    <string name="unit_gram_symbol">g</string>
-    <string name="unit_metric_ton_symbol">t</string>
-    <string name="unit_long_ton_symbol">tn.l.</string>
+<string name="unit_long_ton_symbol">tn.l.</string>
     <string name="unit_stone_symbol">st.</string>
     <plurals name="unit_kilogram">
         <item quantity="one">quilogram</item>
@@ -244,9 +204,6 @@
     <string name="unit_pound_symbol">lb.</string>
     <string name="unit_ounce_symbol">oz.</string>
     <string name="unit_short_ton_symbol">tn.sh.</string>
-    <string name="unit_degree_celsius_symbol">°C</string>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <string name="unit_kelvin_symbol">K</string>
     <plurals name="unit_stone">
         <item quantity="one">pedra</item>
         <item quantity="many">pedres</item>
@@ -282,8 +239,7 @@
         <item quantity="many">kelvins</item>
         <item quantity="other">kelvins</item>
     </plurals>
-    <string name="unit_meter_symbol">m</string>
-    <plurals name="unit_year">
+<plurals name="unit_year">
         <item quantity="one">any</item>
         <item quantity="many">anys</item>
         <item quantity="other">anys</item>
@@ -318,8 +274,7 @@
         <item quantity="many">nusos</item>
         <item quantity="other">nusos</item>
     </plurals>
-    <string name="unit_decimeter_symbol">dm</string>
-    <plurals name="unit_decimeter">
+<plurals name="unit_decimeter">
         <item quantity="one">decímetre</item>
         <item quantity="many">decímetres</item>
         <item quantity="other">decímetres</item>

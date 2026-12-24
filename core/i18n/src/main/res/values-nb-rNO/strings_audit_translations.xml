@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Ta opp</string>
+<string name="au_capture_record">Ta opp</string>
     <string name="au_files_internal_storage">Intern lagring</string>
     <string name="au_files_sd_usb">SD-kort / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Kan ikke åpne denne mappen</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Innlogging mislyktes: %1$s</string>
     <string name="au_freeze_filter_user">Bruker</string>
     <string name="au_freeze_filter_system">System</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Ingen samtaler</string>
     <string name="au_messages_no_conversations_hint">Meldingene dine vises her.</string>
     <string name="au_messages_not_sent">ikke sendt</string>
@@ -91,8 +89,6 @@
     <string name="au_music_sleep_active">Søvntimer på</string>
     <string name="au_music_pause">Pause</string>
     <string name="au_music_field_title">Tittel</string>
-    <string name="au_music_field_artist">Artist</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albumartist</string>
     <string name="au_music_field_genre">Sjanger</string>
     <string name="au_music_field_year">År</string>
@@ -106,9 +102,7 @@
     <string name="au_music_lastfm_connected">Last.fm tilkoblet</string>
     <string name="au_music_librefm_connected">Libre.fm tilkoblet</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz lagret</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Innlogging mislyktes</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Annet nettverk</string>
     <string name="au_netui_net_none">Ingen nettverk</string>
     <string name="au_netui_export_failed">Filen kunne ikke skrives</string>
@@ -144,9 +138,7 @@
     <string name="au_phoneb_ringing">Ringer …</string>
     <string name="au_phoneb_call_ended">Samtalen er avsluttet</string>
     <string name="au_phoneb_private_caller">Privat</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Ta opp</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Mikrofontillatelse trengs for å ta opp samtaler</string>
     <string name="au_phoneb_record_failed">Kunne ikke starte opptaket</string>
     <string name="au_phoneb_decline">Avvis</string>
@@ -254,8 +246,6 @@
     <string name="au_video_hearing_impaired_short">HH</string>
     <string name="au_video_brightness">Lysstyrke %1$d%%</string>
     <string name="au_video_volume">Volum %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Tilpass</string>
     <string name="au_video_fill">Fyll</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +253,6 @@
     <string name="au_video_subtitle_n">Undertekst %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Kontakter Trakt …</string>
     <string name="au_video_trakt_connected">Tilkoblet</string>
     <string name="au_video_trakt_signin_failed">Innlogging mislyktes</string>
@@ -279,8 +268,6 @@
     <string name="au_viewer_saving">Lagrer …</string>
     <string name="au_viewer_save_copy">Lagre kopi</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
     <string name="au_viewer_filter_warm">Varm</string>
     <string name="au_viewer_filter_cool">Kjølig</string>
     <string name="au_viewer_filter_invert">Inverter</string>
@@ -291,7 +278,6 @@
     <string name="au_viewer_exif_lens">Objektiv</string>
     <string name="au_viewer_exif_exposure">Eksponering</string>
     <string name="au_viewer_exif_aperture">Blenderåpning</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Brennvidde</string>
     <string name="au_viewer_exif_software">Programvare</string>
     <string name="au_viewer_exif_artist">Artist</string>

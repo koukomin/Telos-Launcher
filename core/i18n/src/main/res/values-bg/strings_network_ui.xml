@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Изключено</string>
+<string name="net_hub_state_off">Изключено</string>
     <string name="net_hub_state_starting">Стартиране…</string>
     <string name="net_hub_state_on">Включено</string>
     <string name="net_hub_state_error">Спряно</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Блокирани връзки</string>
     <string name="net_hub_stats_note">Брои се от последното изчистване на дневниците.</string>
     <string name="net_hub_cat_dns">DNS и тунели</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Изберете DNS сървър, включително криптиран DNS и свои сървъри.</string>
     <string name="net_hub_wg_sum">Насочвайте избрани приложения през тунел WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard по приложение</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Казва на Android, че връзката е с ограничен трафик.</string>
     <string name="net_settings_stall">Задържане на трафика без мрежа</string>
     <string name="net_settings_stall_sum">Докато няма мрежа, трафикът се блокира, докато се върне. Изключено: трафикът продължава сам.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Автоматично</string>
     <string name="net_settings_apply">Рестартиране сега</string>
     <string name="net_settings_apply_sum">Мрежовите настройки се прилагат при следващото стартиране на Telos Network. Рестартирайте го, за да се приложат веднага.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Максимален брой записи</string>
     <string name="net_settings_log_days">Съхранение на дневниците (дни)</string>
     <string name="net_settings_log_days_limit">До достигане на лимита</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Винаги включен VPN</string>
     <string name="net_settings_always_on_sum">Отваря настройките на VPN в Android, за да е Telos Network винаги включен. Telos никога не го прави сам. Оставете блокирането изключено, ако искате интернетът да работи, когато Telos Network спре.</string>
     <string name="net_settings_battery">Оптимизация на батерията</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Узлы, exit node, подключение</string>
     <string name="net_ts_need_app">Установи официальное приложение Tailscale. Telos не запускает второй VPN Tailscale.</string>
     <string name="net_ts_offline">Tailscale установлен, но адреса 100.x ещё нет. Подключись здесь или в приложении.</string>
@@ -115,12 +110,10 @@
     <string name="net_ts_self_ip">Этот узел %1$s</string>
     <string name="net_ts_connect">Подключить</string>
     <string name="net_ts_disconnect">Отключить</string>
-    <string name="net_ts_exit">Exit node</string>
     <string name="net_ts_open_app">Открыть Tailscale</string>
     <string name="net_ts_install">Скачать Tailscale</string>
     <string name="net_ts_online_only">Только онлайн-узлы</string>
     <string name="net_ts_hide_mullvad">Скрыть теги Mullvad</string>
     <string name="net_ts_peer_online">В сети</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Копировать</string>
 </resources>

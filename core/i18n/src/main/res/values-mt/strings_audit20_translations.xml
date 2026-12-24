@@ -5,10 +5,7 @@
     <string name="au20_viewer_search_hint">Fittex id-dokumenti</string>
     <string name="au20_viewer_cat_all">Kollha</string>
     <string name="au20_viewer_cat_documents">Dokumenti</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
-    <string name="au20_viewer_cat_sheets">Spreadsheets</string>
     <string name="au20_viewer_cat_slides">Preżentazzjonijiet</string>
-    <string name="au20_viewer_cat_ebooks">E-books</string>
     <string name="au20_viewer_cat_other">Oħrajn</string>
     <string name="au20_viewer_recent">Reċenti</string>
     <string name="au20_viewer_clear_recent">Neħħi</string>

@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Нет совместимого браузера. Установите или включите браузер с поддержкой Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Открыть YouTube</string>
     <string name="telos_youtube_intro">Находите видео и музыку или вставьте ссылку YouTube. Воспроизведение продолжается в фоне.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Не удалось воспроизвести поток. Повторите попытку или выберите другое видео.</string>
     <string name="telos_youtube_player_error">Воспроизведение остановлено. Попробуйте открыть элемент снова или выберите другое видео.</string>
     <string name="telos_youtube_preparing">Подготовка воспроизведения…</string>

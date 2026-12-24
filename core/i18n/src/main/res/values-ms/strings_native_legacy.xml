@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS pada foto</string>
     <string name="camera_pano_done">Cantum panorama (%1$d)</string>
     <string name="camera_pano_hint">Ketik pengatup untuk setiap bahagian, kemudian Cantum</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">Kunci AE</string>
     <string name="camera_wb">Imbangan putih %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Cari mel</string>
     <string name="ermis_search_in_mail">Cari dalam mel</string>
     <string name="ermis_compose">Karang</string>

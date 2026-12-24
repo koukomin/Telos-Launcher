@@ -23,5 +23,5 @@
     <string name="snapshot_saf_import">Open with Android</string>
     <string name="snapshot_schedule_saved">Snapshot schedule saved.</string>
     <string name="snapshot_freeze">Smart Freeze</string>
-    <string name="snapshot_network">Telos Network</string>
+    <string name="snapshot_network">@string/net_hub_title</string>
 </resources>

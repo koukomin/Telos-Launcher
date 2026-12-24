@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">กลับ</string>
+<string name="nwg_back">กลับ</string>
     <string name="nwg_add">เพิ่มอุโมงค์</string>
     <string name="nwg_add_new">สร้างใหม่</string>
     <string name="nwg_add_file">นำเข้าไฟล์ .conf</string>

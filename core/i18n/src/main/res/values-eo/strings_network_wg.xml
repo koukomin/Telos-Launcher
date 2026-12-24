@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Reen</string>
+<string name="nwg_back">Reen</string>
     <string name="nwg_add">Aldoni tunelon</string>
     <string name="nwg_add_new">Krei novan</string>
     <string name="nwg_add_file">Importi dosieron .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adresoj (apartigitaj per komoj)</string>
     <string name="nwg_dns">DNS-serviloj (apartigitaj per komoj)</string>
     <string name="nwg_mtu">MTU (0 = aŭtomata)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Publika ŝlosilo de la peer</string>
     <string name="nwg_preshared">Antaŭdividita ŝlosilo (laŭvola)</string>
     <string name="nwg_endpoint">Endpoint (gastiganto:pordo)</string>

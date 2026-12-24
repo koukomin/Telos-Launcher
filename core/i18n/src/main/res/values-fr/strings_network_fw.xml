@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Autorisée jusqu’à %1$s</string>
     <string name="netfw_new_app_blocked">Nouvelle application, bloquée jusqu’à ce que vous l’autorisiez</string>
     <string name="netfw_new_app_allow">Autoriser cette nouvelle application</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Données mobiles</string>
     <string name="netfw_t_roaming">Itinérance</string>
     <string name="netfw_t_lan">Réseau local</string>
@@ -42,7 +41,6 @@
     <string name="netfw_bypass_firewall">Ignorer les règles du pare-feu et les listes de blocage</string>
     <string name="netfw_exclude_vpn">Exclure du VPN (s’applique après un redémarrage)</string>
     <string name="netfw_temp_allow">Autoriser temporairement</string>
-    <string name="netfw_temp_15m">15 minutes</string>
     <string name="netfw_temp_1h">1 heure</string>
     <string name="netfw_temp_8h">8 heures</string>
     <string name="netfw_temp_cancel">Terminer maintenant</string>
@@ -121,9 +119,7 @@
     <string name="netfw_g_porn">Contenu pour adultes</string>
     <string name="netfw_g_piracy">Piratage</string>
     <string name="netfw_g_gambling">Jeux d’argent</string>
-    <string name="netfw_g_services">Services</string>
     <string name="netfw_g_threat">Renseignements sur les menaces</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Méthodes de contournement</string>
     <string name="netfw_g_safesearch">Recherche sécurisée</string>
     <string name="netfw_g_dating">Rencontres</string>
@@ -148,7 +144,6 @@
     <string name="netfw_l_clear_app">Effacer les entrées de %1$s</string>
     <string name="netfw_l_app_summary">%1$d connexions (%2$d bloquées), %3$d requêtes DNS (%4$d bloquées)</string>
     <string name="netfw_l_d_app">Application</string>
-    <string name="netfw_l_d_destination">Destination</string>
     <string name="netfw_l_d_reason">Résultat</string>
     <string name="netfw_l_d_network">Réseau</string>
     <string name="netfw_l_d_lists">Listes de blocage</string>

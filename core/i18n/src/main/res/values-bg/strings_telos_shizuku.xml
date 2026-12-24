@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Вграден сървър: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">Вграден сървър: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Стартер: %1$s</string>
     <string name="telos_shizuku_start">Стартиране на сървъра</string>
     <string name="telos_shizuku_start_root">Старт с root</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">Изпълнение</string>
     <string name="telos_shizuku_watchdog_channel">Наблюдател Shizuku</string>
     <string name="telos_shizuku_watchdog_title">Сървър Shizuku на Telos</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Старт с root.
 Безжично: включете достъпността за сдвояване, докоснете Изчакване на код, после Опции за разработчици → Безжично отстраняване на грешки → Сдвояване с код. Останете в този диалог. Telos чете 6-цифрения код и показва плаващо поле и известие, за да го въведете без да напускате Настройки (излизането отменя кода).
 Компютър: USB отстраняване на грешки и командата adb по-долу.</string>
     <string name="telos_shizuku_pair_prompt_body">Въведете тук 6-цифрения код за безжичен ADB. Оставете диалога за сдвояване в Настройки на екрана; излизането отменя кода.</string>
     <string name="telos_shizuku_copy_adb">Копиране на adb командата</string>
     <string name="telos_shizuku_copied">Копирано</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Код за сдвояване</string>
     <string name="telos_shizuku_pair_searching">Търсене на услугата за сдвояване… Оставете диалога в Настройки отворен.</string>
     <string name="telos_shizuku_pair_found">Услуга за сдвояване на %1$s:%2$d. Въведете 6-цифрения код или оставете диалога отворен.</string>

@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">Buscar documentos</string>
     <string name="au20_viewer_cat_all">Todos</string>
     <string name="au20_viewer_cat_documents">Documentos</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Hojas de cálculo</string>
     <string name="au20_viewer_cat_slides">Presentaciones</string>
     <string name="au20_viewer_cat_ebooks">Libros electrónicos</string>

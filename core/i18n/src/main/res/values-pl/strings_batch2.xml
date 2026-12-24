@@ -215,7 +215,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Zarządzaj numerami zablokowanymi do dzwonienia i pisania do Ciebie</string>
     <string name="hc_mask_name_on_incoming_calls">Maskuj nazwę przy połączeniach przychodzących</string>
     <string name="hc_medium">Średni</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Wiadomość</string>
     <string name="hc_messages">Wiadomości</string>
     <string name="hc_missed_call_popup">Wyskakujące okno nieodebranego połączenia</string>
@@ -290,7 +289,6 @@
     <string name="hc_properties">Właściwości</string>
     <string name="hc_proximity_speaker">Głośnik przy zbliżeniu</string>
     <string name="hc_qr_code">Kod QR</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Tryb deszczu</string>
     <string name="hc_raise_to_answer">Podnieś, aby odebrać</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Podnosi limit GitHuba z 60 do 5000 żądań na godzinę</string>
@@ -336,7 +334,6 @@
     <string name="hc_schedule_fake_call">Zaplanuj fałszywe połączenie</string>
     <string name="hc_scheduled_sms">Zaplanowany SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbluje to, co oglądasz, oznacza obejrzane filmy i dodaje tytuły do listy obserwowanych. Utwórz aplikację na trakt.tv/oauth/applications (adres przekierowania urn:ietf:wg:oauth:2.0:oob) i wpisz jej identyfikator klienta oraz sekret.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Szukaj</string>
     <string name="hc_search_in_this_folder">Szukaj w tym folderze</string>
     <string name="hc_search_online">Szukaj online</string>
@@ -397,7 +394,6 @@
     <string name="hc_telos_apps">Aplikacje Telos</string>
     <string name="hc_telos_files">Pliki Telos</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Pliki Telos poproszą o dostęp superużytkownika, abyś mógł przeglądać i zmieniać pliki, do których aplikacje zwykle nie mają dostępu, takie jak /system, /data i /vendor.</string>
-    <string name="hc_test">Test</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Aplikacje wchodzące w skład Telos. Zainstalowanie jednej pokazuje jej ikonę w siatce aplikacji i w wyszukiwarce, a usunięcie ukrywa ją ponownie. Nic nie jest pobierane: aplikacje pozostają wewnątrz Telos.</string>
     <string name="hc_the_file_is_longer_only_the_first_2_mb_a">Plik jest dłuższy, pokazano tylko pierwsze 2 MB. Nie można go tutaj edytować, więc nic nie zostanie nadpisane.</string>
     <string name="hc_the_message_could_not_be_sent">Nie udało się wysłać wiadomości.</string>

@@ -7,7 +7,6 @@
     <string name="security_hub_active">Ενεργή</string>
     <string name="security_hub_inactive">Ανενεργή</string>
     <string name="security_hub_cloak_status">Απόκρυψη stealth: άμεση απόκρυψη 0,2 ms</string>
-    <string name="security_hub_selinux">SELinux: %1$s</string>
     <string name="security_hub_freeze_shizuku">Πάγωμα εξωτερικής εφαρμογής Shizuku</string>
     <string name="security_hub_freeze_shizuku_summary">Απενεργοποιεί ή κρύβει το moe.shizuku.privileged.api ενώ το Telos κρατά το κέλυφος</string>
     <string name="security_hub_grant_self">Χορήγηση προνομίων Telos</string>
@@ -19,7 +18,6 @@
     <string name="security_hub_tab_clipboard">Ασπίδα προχείρου</string>
     <string name="security_hub_search_clients">Αναζήτηση εφαρμογών Shizuku</string>
     <string name="security_hub_no_clients">Καμία εγκατεστημένη εφαρμογή δεν ζητά πρόσβαση Shizuku</string>
-    <string name="security_hub_client_meta">%1$s · AppOps %2$s</string>
     <string name="security_hub_allow">Αποδοχή</string>
     <string name="security_hub_deny">Άρνηση</string>
     <string name="security_hub_force_stop">Αναγκαστική διακοπή</string>

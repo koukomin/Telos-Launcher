@@ -41,7 +41,6 @@
     <string name="pdft_tool_page_numbers_desc">Nummerer sidene</string>
     <string name="pdft_tool_sign">Signer</string>
     <string name="pdft_tool_sign_desc">Tegn eller sett inn signaturen din</string>
-    <string name="pdft_tool_metadata">Metadata</string>
     <string name="pdft_tool_metadata_desc">Se og rediger tittel, forfatter og mer</string>
     <string name="pdft_tool_images_to_pdf">Bilder til PDF</string>
     <string name="pdft_tool_images_to_pdf_desc">Lag en PDF av bilder og foto</string>
@@ -228,7 +227,6 @@
     <string name="pdft_page_marker">--- Side {n} ---</string>
     <string name="pdft_no_text">Denne PDF-en inneholder ingen lesbar tekst. Det kan være en skanning.</string>
     <string name="pdft_preview_hint">Trykk på en side for å se den i fullskjerm.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revidert</string>
     <string name="pdft_compare_hint">Velg to PDF-er som skal sammenlignes.</string>
     <string name="pdft_compare_summary">Teksten er ulik på %1$d av %2$d sider</string>

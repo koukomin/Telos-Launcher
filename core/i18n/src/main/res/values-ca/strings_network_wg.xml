@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Enrere</string>
+<string name="nwg_back">Enrere</string>
     <string name="nwg_add">Afegeix un túnel</string>
     <string name="nwg_add_new">Crea’n un de nou</string>
     <string name="nwg_add_file">Importa un fitxer .conf</string>

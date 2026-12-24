@@ -19,7 +19,6 @@
     <string name="dl_paste">Vložit</string>
     <string name="dl_clipboard_link">Odkaz ve schránce: %1$s</string>
     <string name="dl_folder">Uložit do</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Vybrat složku</string>
     <string name="dl_reset">Obnovit</string>
     <string name="dl_category">Kategorie</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">Připojení: %1$d</string>
     <string name="dl_advanced">Další možnosti</string>
     <string name="dl_name">Název souboru (volitelné)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Hlavičky (Název: hodnota, jedna na řádek)</string>
     <string name="dl_mirrors">Zrcadla (odkazy, jeden na řádek)</string>
     <string name="dl_checksum">Kontrolní součet (MD5, SHA-1 nebo SHA-256)</string>
@@ -119,14 +115,11 @@
     <string name="dl_after_open">Otevřít soubor (když je tato obrazovka otevřená)</string>
     <string name="dl_after_share">Sdílet soubor (když je tato obrazovka otevřená)</string>
     <string name="dl_user_agent_default">Výchozí (jako prohlížeč)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Bez proxy</string>
     <string name="dl_proxy_host">Hostitel</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Zobrazovat oznámení</string>
     <string name="dl_t_empty_title">Zatím žádné torrenty</string>
     <string name="dl_t_empty_text">Klepněte na Přidat a vložte magnet odkaz, nebo vyberte soubor .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Poměr %1$s</string>
     <string name="dl_t_peers">Seedeři %1$d · Peeři %2$d</string>
     <string name="dl_t_state_seeding">Seedování</string>
@@ -153,8 +146,6 @@
     <string name="dl_t_ratio_limit">Zastavit při poměru</string>
     <string name="dl_t_time_limit">Zastavit po</string>
     <string name="dl_t_none">Bez omezení</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Stáhnout</string>
     <string name="dl_t_add_without_list">Přidat bez seznamu souborů</string>
     <string name="dl_t_duplicate">Tento torrent už v seznamu je</string>
@@ -184,7 +175,6 @@
     <string name="dl_t_tracker_idle">Ještě nekontaktován</string>
     <string name="dl_t_tracker_error">Chyba (počet selhání: %1$d)</string>
     <string name="dl_t_piece_map">Části</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Části</string>
     <string name="dl_t_info_private">Soukromý torrent</string>
     <string name="dl_t_info_uploaded">Odesláno</string>
@@ -198,13 +188,11 @@
     <string name="dl_t_open_folder">Otevřít složku</string>
     <string name="dl_t_seed_edit">Změnit limity seedování</string>
     <string name="dl_t_settings_title">Torrenty</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Hledání peerů bez trackeru</string>
     <string name="dl_t_set_pex">Výměna peerů (PEX)</string>
     <string name="dl_t_set_pex_s">Platí pro torrenty spuštěné po změně</string>
     <string name="dl_t_set_lsd">Místní vyhledávání peerů</string>
     <string name="dl_t_set_lsd_s">Hledání peerů ve stejné síti</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Připojení přes UDP, která ustupují jinému provozu</string>
     <string name="dl_t_set_enc">Šifrování</string>
     <string name="dl_t_enc_prefer">Upřednostňovat šifrované</string>
@@ -212,12 +200,9 @@
     <string name="dl_t_enc_disable">Vypnuto</string>
     <string name="dl_t_set_port">Naslouchací port</string>
     <string name="dl_t_port_random">Náhodný</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (prázdné: náhodný)</string>
     <string name="dl_t_port_info">1024 až 65535. Pevný port se na routeru přesměrovává snadněji.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Požádat router o otevření portu</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Omezení</string>
     <string name="dl_t_set_down_limit">Omezení stahování</string>
     <string name="dl_t_set_up_limit">Omezení odesílání</string>

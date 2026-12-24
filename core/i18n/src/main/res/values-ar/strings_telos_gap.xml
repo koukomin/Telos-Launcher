@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">بيانات النظام</string>
     <string name="telos_backup_tab_schedules">جداول</string>
     <string name="telos_backup_schedules_heading">نسخ مجدولة (ليلي / أسبوعي)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">بيانات</string>
     <string name="telos_backup_none">لا نسخة</string>
     <string name="telos_backup_apk_and_data">نسخ APK والبيانات</string>

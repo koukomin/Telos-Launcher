@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Issejvja permezz ta’ Android</string>
     <string name="snapshot_saf_import">Iftaħ permezz ta’ Android</string>
     <string name="snapshot_schedule_saved">L-iskeda tal-istampi tal-istat ġiet issejvjata.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

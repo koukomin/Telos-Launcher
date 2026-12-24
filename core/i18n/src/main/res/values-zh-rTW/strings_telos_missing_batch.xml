@@ -52,7 +52,6 @@
     <string name="create_search_action_title">新快速操作</string>
     <string name="create_search_action_type">您想建立什麼操作？</string>
     <string name="create_search_action_type_app">在應用程式中搜尋</string>
-    <string name="create_search_action_type_intent">Custom intent</string>
     <string name="create_search_action_type_web">在網站上搜尋</string>
     <string name="create_search_action_website_invalid_url">無法將此網站設定為搜尋引擎。您可以嘗試其他網站或在下一步手動輸入需要的資訊</string>
     <string name="create_search_action_website_url">輸入網站位址：</string>
@@ -64,7 +63,6 @@
     <string name="date_tomorrow">明日</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="departure_time_departed">已離開</string>
     <string name="departure_time_now">現在</string>
@@ -127,11 +125,6 @@
     <string name="font_name_device_headline">預設標題字體</string>
     <string name="freeze_app_state_candidate_disable">自動凍結（停用）</string>
     <string name="freeze_app_state_candidate_suspend">自動凍結（暫停）</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">應用程式狀態</string>
     <string name="freeze_dashboard_app_status_summary">每個應用程式、今日執行時長，以及目前是否正在執行</string>
     <string name="freeze_dashboard_no_apps_in_category">此分類中沒有應用程式</string>
@@ -277,7 +270,6 @@
     <string name="notes_widget_action_new">新筆記</string>
     <string name="notes_widget_action_save">@string/hc_save</string>
     <string name="notes_widget_dismissed">已刪除筆記</string>
-    <string name="notes_widget_export_filename">Note_%1$s</string>
     <string name="notes_widget_placeholder">建立一個筆記…</string>
     <string name="open_search_pull_down">向下滑動</string>
     <string name="open_search_swipe_left">向左滑動</string>
@@ -303,7 +295,6 @@
     <string name="poi_category_american_football">美式足球場</string>
     <string name="poi_category_amusement_park">遊樂園</string>
     <string name="poi_category_asian_restaurant">亞洲餐廳</string>
-    <string name="poi_category_atm">ATM</string>
     <string name="poi_category_bakery">麵包店</string>
     <string name="poi_category_bank">銀行</string>
     <string name="poi_category_bar">酒吧</string>
@@ -402,7 +393,6 @@
     <string name="preference_blur_wallpaper_radius">模糊半徑</string>
     <string name="preference_blur_wallpaper_summary">對桌布套用模糊效果</string>
     <string name="preference_blur_wallpaper_unsupported">不支援此裝置</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather 是一個開源的天氣應用程式。若已安裝，%1$s 可以取用 Breezy Weather 的天氣資料。</string>
     <string name="preference_breezyweather_integration_instructions">若要將 Breezy Weather 設為天氣資訊提供者：\n\n1. 開啟 Breezy Weather &gt; 設定 &gt; 小工具與動態桌布 &gt; 傳送天氣資料到 Gadgetbridge &gt; 開啟 %1$s\n\n2. 在 %1$s 中選擇 Breezy Weather 當作天氣資訊提供者</string>
     <string name="preference_calendar_calendars">日曆</string>
@@ -586,12 +576,10 @@
     <string name="preference_measurement_system_us">美制單位</string>
     <string name="preference_media_integration">媒體控制</string>
     <string name="preference_nav_bar_icons">導覽列圖示</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">登入到 Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">登入以查詢您的 Nextcloud 服務</string>
     <string name="preference_notification_badges">通知標記</string>
     <string name="preference_notification_badges_summary">為帶有未讀通知的應用程式顯示標記</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">登入到 Owncloud</string>
     <string name="preference_owncloud_signin_summary">登入以查詢您的 Owncloud 服務</string>
     <string name="preference_plugin_badges">外掛程式標記</string>
@@ -668,8 +656,6 @@
     <string name="preference_search_local_calendar_summary">在此裝置上搜尋日曆</string>
     <string name="preference_search_localfiles">本機檔案</string>
     <string name="preference_search_localfiles_summary">搜尋儲存在此裝置上的文件、照片與其它檔案</string>
-    <string name="preference_search_location_custom_overpass_url">Overpass URL</string>
-    <string name="preference_search_location_custom_tile_server_url">Tileserver URL</string>
     <string name="preference_search_locations">地點</string>
     <string name="preference_search_locations_hide_uncategorized">隱藏未分類地點</string>
     <string name="preference_search_locations_hide_uncategorized_summary">僅顯示分類明確的結果，例如咖啡廳或餐廳</string>
@@ -680,7 +666,6 @@
     <string name="preference_search_locations_theme_map">地圖主題</string>
     <string name="preference_search_locations_theme_map_summary">將啟動器的色彩方案應用至地圖</string>
     <string name="preference_search_nextcloud">Nextcloud</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">在 OpenStreetMap 上搜尋當地商店與其它地點</string>
     <string name="preference_search_owncloud">Owncloud</string>
     <string name="preference_search_result_ordering_weight_factor">排序靈敏度</string>
@@ -689,7 +674,6 @@
     <string name="preference_search_result_ordering_weight_factor_low">穩定</string>
     <string name="preference_search_search_actions_summary">設定快捷操作與搜尋欄捷徑</string>
     <string name="preference_search_supportedunits">支援的單位</string>
-    <string name="preference_search_tasks">Tasks</string>
     <string name="preference_search_tasks_summary">於 Tasks 應用程式搜尋任務</string>
     <string name="preference_search_unitconverter">單位轉換器</string>
     <string name="preference_search_unitconverter_summary">用法：1.5 kg 或者 4 cm &gt;&gt; in</string>
@@ -706,7 +690,6 @@
     <string name="preference_signin_user">以 %1$s 身份登入</string>
     <string name="preference_signout">登出</string>
     <string name="preference_smartspacer_enable">啟用 Smartspacer 整合</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer 是免費且開放原始碼的總覽小工具。可安裝 Smartspacer 並與時鐘小工具的動態整合</string>
     <string name="preference_status_bar_icons">狀態列圖示</string>
     <string name="preference_summary_not_logged_in">您尚未登入</string>
@@ -754,9 +737,6 @@
     <string name="profile_work_profile_state_locked">工作應用程式被暫停</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="provider_brightsky">Deutscher Wetterdienst（只限德國）</string>
-    <string name="provider_here">HERE</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="remove_font_style">移除此字型樣式</string>
     <string name="restore_complete">備份已還原。</string>
     <string name="restore_different_minor_version">此備份在不同的版本 %1$s 建立。可能無法正確還原某些資料。</string>
@@ -813,10 +793,7 @@
     <string name="theme_export_title">匯出主題</string>
     <string name="theme_import_title">匯入主題</string>
     <string name="turn_off">關閉</string>
-    <string name="typo_preview_extra_short">Aa</string>
-    <string name="typo_preview_short1">Ava</string>
     <string name="unavailable_searchable">此項目已不存在</string>
-    <string name="uv_index">UV %1$d</string>
     <string name="wallpaper">桌布</string>
     <string name="weather_condition_clearsky">晴朗無雲</string>
     <string name="weather_condition_cloudy">多雲</string>
@@ -880,7 +857,6 @@
     <string name="websearch_dialog_custom_icon">自訂圖示</string>
     <string name="websearch_dialog_delete_icon">刪除圖示</string>
     <string name="websearch_dialog_query_encoding">查詢的編碼方式</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">無</string>
     <string name="websearch_dialog_query_encoding_url">百分比編碼</string>
     <string name="websearch_dialog_replace_icon">變更圖示</string>

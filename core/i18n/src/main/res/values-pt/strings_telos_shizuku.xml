@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Servidor integrado: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Servidor integrado: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Abrir depuração sem fios</string>
     <string name="telos_shizuku_stop">Parar servidor</string>
     <string name="telos_shizuku_open_devopts">Abrir opções de programador</string>
     <string name="telos_shizuku_settings">Definições do servidor</string>
     <string name="telos_shizuku_autostart_summary">Iniciar o servidor Telos Shizuku no arranque e reiniciá-lo se parar</string>
     <string name="telos_shizuku_labs">Laboratório</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Consola</string>
     <string name="telos_shizuku_run">Executar</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Iniciar com root.
 Sem fios: ativa a acessibilidade de emparelhamento, toca em Aguardar código e depois Opções de programador → Depuração sem fios → Emparelhar dispositivo com código. Fica nesse diálogo. O Telos lê o código de 6 dígitos e mostra um campo flutuante e uma notificação para o escreveres sem sair das Definições (sair cancela o código).
 Computador: depuração USB e o comando adb abaixo.</string>
     <string name="telos_shizuku_pair_prompt_body">Escreve aqui o código ADB sem fios de 6 dígitos. Mantém o diálogo de emparelhamento das Definições no ecrã; sair cancela o código.</string>
     <string name="telos_shizuku_copy_adb">Copiar comando adb</string>
     <string name="telos_shizuku_copied">Copiado</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Código de emparelhamento</string>
     <string name="telos_shizuku_pair_searching">A procurar o serviço de emparelhamento… Deixa o diálogo das Definições aberto.</string>
     <string name="telos_shizuku_pair_found">Serviço de emparelhamento em %1$s:%2$d. Introduz o código de 6 dígitos ou deixa o diálogo aberto.</string>

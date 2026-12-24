@@ -112,7 +112,6 @@
     <string name="telos_store_waiting_network">Väntar på anslutning · Återupptas automatiskt</string>
     <string name="telos_torrent_connecting">Ansluter till torrenten</string>
     <string name="telos_torrent_dht">DHT-noder: %1$d · Förflutet: %2$d s</string>
-    <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>
     <string name="telos_torrent_speed">Nedladdning: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Svarande trackers: %1$d / %2$d · Fel: %3$d</string>
     <string name="telos_trash_android_retention">Android hanterar denna mediepapperskorg och behåller objekt i 30 dagar.</string>
@@ -139,8 +138,6 @@
     <string name="telos_youtube_browser_unavailable">Ingen kompatibel webbläsare är tillgänglig. Installera eller aktivera en webbläsare som stöder Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Öppna YouTube</string>
     <string name="telos_youtube_intro">Upptäck videor och musik, eller klistra in en YouTube-länk. Uppspelningen fortsätter i bakgrunden.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Denna ström kunde inte spelas upp. Försök igen eller välj en annan video.</string>
     <string name="telos_youtube_player_error">Uppspelningen stoppades. Försök öppna objektet igen eller välj en annan video.</string>
     <string name="telos_youtube_preparing">Förbereder uppspelning…</string>

@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Arama çubuğunda sesli giriş</string>
     <string name="preference_search_bar_voice_summary">Mikrofon, telefon destekliyorsa cihazdaki konuşma tanımayı kullanır</string>
     <string name="search_bar_voice">Sesli arama</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Uygulama, sonra site</string>
     <string name="agent_transport_app">Ajan uygulaması</string>
     <string name="agent_transport_web">Web sitesi</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s’e sor</string>
     <string name="agent_launch_failed">Ajan açılamadı</string>
     <string name="preference_keyboard_shortcuts">Donanım klavye kısayolları</string>

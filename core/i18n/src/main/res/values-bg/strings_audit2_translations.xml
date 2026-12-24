@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Запис</string>
     <string name="au2_radio2_stop_recording">Спиране на записа</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Стартирайте станция преди записа</string>
     <string name="au2_radio2_hls">Този тип поток не може да се записва</string>
     <string name="au2_radio2_saved">Записът е запазен: %1$s</string>

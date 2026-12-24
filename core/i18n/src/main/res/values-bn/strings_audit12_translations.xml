@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">অনুসন্ধানের সঙ্গে মেলে এমন প্রিয়, কাস্টম ও সম্প্রতি দেখা TV চ্যানেল দেখান। ট্যাপ করলে চ্যানেলটি Telos Media-তে শুরু হয়।</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">শুরু করার আগে</string>
     <string name="au12_tvui_disclaimer_text">চ্যানেলগুলো iptv-org থেকে আসে, যা সর্বজনের জন্য উপলব্ধ স্ট্রিমের একটি উন্মুক্ত তালিকা। স্ট্রিমগুলো তৃতীয় পক্ষের; উপলব্ধতা ও বৈধতা আপনার দেশের ওপর নির্ভর করে। আপনি গ্রহণ না করা পর্যন্ত কিছুই ডাউনলোড হয় না।</string>
     <string name="au12_tvui_accept">গ্রহণ করুন</string>

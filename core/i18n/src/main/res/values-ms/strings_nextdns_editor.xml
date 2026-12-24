@@ -11,7 +11,6 @@
     <string name="nd_denylist">Senarai disekat</string>
     <string name="nd_allow">Benarkan domain</string>
     <string name="nd_deny">Sekat domain</string>
-    <string name="nd_domain">Domain</string>
     <string name="nd_more">Muatkan lagi</string>
     <string name="nd_apply">Gunakan profil ini untuk DNS</string>
     <string name="nd_applied">Profil dipilih untuk Telos Network.</string>

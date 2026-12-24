@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Zobrazit oblíbené, vlastní a nedávno sledované TV kanály odpovídající hledání. Klepnutím se kanál spustí v Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Než začnete</string>
     <string name="au12_tvui_disclaimer_text">Kanály pocházejí z iptv-org, otevřeného seznamu veřejně dostupných streamů. Streamy patří třetím stranám; dostupnost a legálnost závisí na vaší zemi. Dokud nepřijmete, nic se nestahuje.</string>
     <string name="au12_tvui_accept">Přijmout</string>
@@ -69,7 +67,6 @@
     <string name="au12_tvui_playing">Přehrává se</string>
     <string name="au12_tvui_mini_subtitle">Živá TV</string>
     <string name="au12_tvui_minimize">Minimalizovat přehrávač</string>
-    <string name="au12_tvui_stream_info">Stream %1$d/%2$d</string>
     <string name="au12_tvui_import_m3u">Importovat playlist M3U</string>
     <string name="au12_tvui_import_failed">Tento soubor nelze přečíst</string>
     <string name="au12_tvui_export_tv">Exportovat TV kanály</string>

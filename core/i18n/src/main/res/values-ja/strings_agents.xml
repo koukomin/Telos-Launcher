@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">検索バーの音声入力</string>
     <string name="preference_search_bar_voice_summary">端末が対応していればマイクは端末上の音声認識を使います</string>
     <string name="search_bar_voice">音声検索</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">アプリ、次にウェブサイト</string>
     <string name="agent_transport_app">エージェントアプリ</string>
     <string name="agent_transport_web">ウェブサイト</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s に尋ねる</string>
     <string name="agent_launch_failed">エージェントを開けませんでした</string>
     <string name="preference_keyboard_shortcuts">ハードウェアキーボードのショートカット</string>

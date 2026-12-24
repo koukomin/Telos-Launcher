@@ -5,7 +5,6 @@
     <string name="ermis_body">Messaggio</string>
     <string name="ermis_compose">Scrivi</string>
     <string name="ermis_connect">Connetti</string>
-    <string name="ermis_email">Email</string>
     <string name="ermis_inbox">Posta in arrivo</string>
     <string name="ermis_no_subject">(nessun oggetto)</string>
     <string name="ermis_note">Nota</string>
@@ -17,7 +16,6 @@
     <string name="ermis_starred">Speciali</string>
     <string name="ermis_subject">Oggetto</string>
     <string name="ermis_sync">Sincronizza</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_to">A</string>
 
     

@@ -378,7 +378,6 @@
     <string name="hc_speed_dial_setup_long_press_1_9">Socrú glaoigh thapa (brúigh fada 1-9)</string>
     <string name="hc_start_recording_when_a_call_becomes_acti">Tosaigh ag taifeadadh nuair a bhíonn glaoch gníomhach. Gabhann innill phribhléideacha an dá thaobh nuair a cheadaíonn an córas é.</string>
     <string name="hc_stealth_privacy_hider_items_disappear_un">Folaigh: imíonn míreanna an fholaithe príobháideachta go dtí go ndiailíonn tú #PIN#</string>
-    <string name="hc_stop">Stop</string>
     <string name="hc_storage">Stóras</string>
     <string name="hc_store_settings">Socruithe stórais</string>
     <string name="hc_stream_or_playlist_address">Seoladh sruthaithe nó seinmliosta</string>

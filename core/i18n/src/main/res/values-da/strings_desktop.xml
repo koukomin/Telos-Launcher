@@ -14,7 +14,6 @@
     <string name="desktop_cursor_system_default">Systemstandard</string>
     <string name="desktop_cursor_preset_style">Compose-overlaystil (når XCursor ikke er tilgængelig)</string>
     <string name="desktop_cursor_download_section">Download markørtemaer (til portable/boks-icons)</string>
-    <string name="desktop_cursor_download_named">Download %1$s (%2$s)</string>
     <string name="desktop_cursor_download_ok">%1$s installeret</string>
     <string name="desktop_cursor_download_fail">Kunne ikke downloade markørtema: %1$s</string>
     <string name="desktop_cursor_limit_linux">Linux: underordnede apps får XCURSOR_THEME og XCURSOR_SIZE. Telos indlæser XCursor-rammer i en AWT-markør når muligt; ellers tegnes Compose Sweet/Breeze-overlay. Animerede XCursor-sekvenser afspilles ikke.</string>
@@ -55,8 +54,6 @@
     <string name="desktop_helix_palette_file">Fil</string>
     <string name="desktop_helix_palette_no_results">Ingen resultater</string>
     <string name="desktop_helix_snap_title">Snapzoner</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2-gitter</string>
     <string name="desktop_helix_snap_left">Snap til venstre</string>
     <string name="desktop_helix_snap_right">Snap til højre</string>
@@ -73,7 +70,6 @@
     <string name="desktop_icons_installed">Installeret</string>
     <string name="desktop_icons_apply">Anvend</string>
     <string name="desktop_icons_source_system">System</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Indbygget</string>
     <string name="desktop_icons_path">Mappe til ikonpakker: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Desktop freedesktop-ikontemaer (ikke Android ADW-pakker).</string>
@@ -84,7 +80,6 @@
     <string name="desktop_net_dns_pref_hint">Gemmes i vaulten. På Linux anvender Telos DoT via resolvectl, når det er tilgængeligt; DoH forbliver kun en præference.</string>
     <string name="desktop_net_profiles_sum">Vault-profilmapper under ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Allowlist-fil</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Aktivér kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Deaktivér kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Håndhævet: ikke-tilladt udgående trafik droppes (nftables inet telos_session)</string>
@@ -122,13 +117,11 @@
     <string name="desktop_night_light_cleared">Nattelys nulstillet</string>
     <string name="desktop_settings_search_hint">Søg i indstillinger</string>
     <string name="desktop_settings_search_empty">Ingen indstillinger matcher denne søgning</string>
-    <string name="desktop_settings_session">Session</string>
     <string name="desktop_settings_display">Skærm</string>
     <string name="desktop_settings_desktop">Skrivebord</string>
     <string name="desktop_settings_windows">Vinduer</string>
     <string name="desktop_settings_portable">Bærbar</string>
     <string name="desktop_settings_vault">Boks</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Sikker udklipsholder</string>
     <string name="desktop_opsec_clipboard_title">Udklipsholder</string>
     <string name="desktop_opsec_clipboard_hint">Følsom tekst (nøgler, IBAN, WireGuard) fjernes fra historikken, gemmes kun i denne session og ryddes fra systemets udklipsholder. Historikken forbliver vault-lokal — ingen cloud-synk.</string>
@@ -162,9 +155,6 @@
     <string name="desktop_perm_filesystem_home">Hjemmemappe</string>
     <string name="desktop_perm_filesystem_host">Værtsfilsystem</string>
     <string name="desktop_perm_network">Netværk</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Lyd</string>
     <string name="desktop_perm_notifications">Notifikationer</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +165,6 @@
     <string name="desktop_flatpak_reset_overrides">Nulstil overrides</string>
     <string name="desktop_deeplink_handler_hint">telos:// åbner Telos-apps og Kickoff-søgning (registreres ved desktopstart).</string>
     <string name="desktop_store_backends">Pakketbronnen</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop zijn alleen voor Windows; deze host voert geen Windows-pakketacties uit.</string>
     <string name="desktop_store_windows_unavailable">Noch winget noch scoop gevonden in PATH.</string>
     <string name="desktop_store_windows_installed">Windows-pakketten (geïnstalleerd)</string>
@@ -217,7 +204,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Baggrund (vault-sti)</string>
     <string name="desktop_wallpaper_path_hint">Relativ til vault-monteringspunktet (f.eks. Pictures/wall.jpg). Vises aldrig på den låste pre-boot-skærm.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — lås op for at vise din baggrund</string>
     <string name="desktop_unlock_theatre_hint">Låst boot forbliver Quiet Ops kun med vault-glyffen. Efter oplåsning crossfader Telos til din vault-baggrund og valgte intensitet — uden partikler.</string>
     <string name="desktop_sandbox_tint_hint">Accentringfarven er kun visuel OpSec (Host = orange forsigtighed, Net-isolated = cyan, Vault FS = grøn, Standard = magenta).</string>
@@ -239,39 +225,16 @@
     <string name="desktop_theme_studio_title">Temastudie</string>
     <string name="desktop_theme_studio_hint">Quiet Ops er standard. Vault Neon styrker Cyber-Tech-kanter og HUD-målere. Paper Ops er en lys dagsmulighed. Popups forbliver uigennemsigtige; der er ingen anden sløring.</string>
     <string name="desktop_theme_intensity">Intensitet</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
-    <string name="desktop_theme_accent">Accent</string>
     <string name="desktop_theme_from_wallpaper">Accent fra baggrund</string>
     <string name="desktop_theme_from_wallpaper_hint">Tager lokalt en prøve af vault-/portabel baggrund til et Material-tonalt seed. Intet uploades.</string>
     <string name="desktop_theme_density">Tæthed</string>
     <string name="desktop_theme_density_compact">Kompakt</string>
     <string name="desktop_theme_density_comfort">Komfort</string>
-    <string name="desktop_theme_density_touch">Touch</string>
     <string name="desktop_theme_panel_height">Panelhøjde: %1$d dp</string>
     <string name="desktop_theme_panel_icon">Panelikoner: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Arbejdsområde-farvestriber</string>
     <string name="desktop_theme_workspace_tints_hint">Subtile neon-accenter under panelcifre 1–4. Skjult under panic mute. Fra: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatisk import ved opstart, når en sync-nøgle er gemt</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync-adgangskode påkrævet</string>
     <string name="desktop_session_sync_imported">Session-sync-pakke importeret</string>
     <string name="desktop_session_sync_key_stored">Sync-nøgle gemt til import ved opstart uden prompt</string>

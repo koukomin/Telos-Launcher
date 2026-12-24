@@ -19,7 +19,6 @@
     <string name="dl_paste">Kleebi</string>
     <string name="dl_clipboard_link">Link lõikelaual: %1$s</string>
     <string name="dl_folder">Salvesta kausta</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Vali kaust</string>
     <string name="dl_reset">Lähtesta</string>
     <string name="dl_category">Kategooria</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Ühendusi: %1$d</string>
     <string name="dl_advanced">Rohkem valikuid</string>
     <string name="dl_name">Failinimi (valikuline)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Küpsised</string>
     <string name="dl_headers">Päised (Nimi: väärtus, üks rea kohta)</string>
     <string name="dl_mirrors">Peeglid (lingid, üks rea kohta)</string>
@@ -73,7 +70,6 @@
     <string name="dl_settings">Seaded</string>
     <string name="dl_yes">Jah</string>
     <string name="dl_no">Ei</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Aadress pärast ümbersuunamisi</string>
     <string name="dl_detail_mirrors">Peeglid</string>
     <string name="dl_detail_size">Suurus</string>
@@ -121,12 +117,9 @@
     <string name="dl_user_agent_default">Vaikimisi (brauseri sarnane)</string>
     <string name="dl_proxy">Puhverserver</string>
     <string name="dl_proxy_none">Puhverserverit pole</string>
-    <string name="dl_proxy_host">Host</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Kuva märguandeid</string>
     <string name="dl_t_empty_title">Torrente pole veel</string>
     <string name="dl_t_empty_text">Puuduta nuppu Lisa ja kleebi magnetlink või vali .torrent-fail.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Suhe %1$s</string>
     <string name="dl_t_peers">Külvajaid %1$d · Partnereid %2$d</string>
     <string name="dl_t_state_seeding">Külvamine</string>
@@ -153,8 +146,6 @@
     <string name="dl_t_ratio_limit">Peatu suhte juures</string>
     <string name="dl_t_time_limit">Peatu pärast</string>
     <string name="dl_t_none">Piirangut pole</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Laadi alla</string>
     <string name="dl_t_add_without_list">Lisa ilma faililoendita</string>
     <string name="dl_t_duplicate">See torrent on juba loendis</string>
@@ -198,13 +189,11 @@
     <string name="dl_t_open_folder">Ava kaust</string>
     <string name="dl_t_seed_edit">Muuda külvamise piiranguid</string>
     <string name="dl_t_settings_title">Torrentid</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Leia partnerid ilma trakerita</string>
     <string name="dl_t_set_pex">Partnerite vahetus (PEX)</string>
     <string name="dl_t_set_pex_s">Kehtib torrentitele, mis algavad pärast muudatust</string>
     <string name="dl_t_set_lsd">Kohaliku partneri tuvastus</string>
     <string name="dl_t_set_lsd_s">Leia partnerid samast võrgust</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP-ühendused, mis annavad teed muule liiklusele</string>
     <string name="dl_t_set_enc">Krüpteerimine</string>
     <string name="dl_t_enc_prefer">Eelista krüpteeritut</string>
@@ -212,12 +201,9 @@
     <string name="dl_t_enc_disable">Väljas</string>
     <string name="dl_t_set_port">Kuulamisport</string>
     <string name="dl_t_port_random">Juhuslik</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (tühi: juhuslik)</string>
     <string name="dl_t_port_info">1024 kuni 65535. Fikseeritud porti on ruuteris lihtsam edasi suunata.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Palu ruuteril port avada</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Piirangud</string>
     <string name="dl_t_set_down_limit">Allalaadimise piirang</string>
     <string name="dl_t_set_up_limit">Üleslaadimise piirang</string>

@@ -52,7 +52,6 @@
     <string name="create_search_action_title">新建快捷操作</string>
     <string name="create_search_action_type">你想创建哪种操作?</string>
     <string name="create_search_action_type_app">在应用程序中搜索</string>
-    <string name="create_search_action_type_intent">Custom intent</string>
     <string name="create_search_action_type_web">在网站上搜索</string>
     <string name="create_search_action_website_invalid_url">给定的网站不能自动导入成搜索引擎. 你可以尝试其它不同的网站或者在下一步手动输入必填的数据</string>
     <string name="create_search_action_website_url">输入网站地址:</string>
@@ -127,11 +126,6 @@
     <string name="font_name_device_headline">标题字体</string>
     <string name="freeze_app_state_candidate_disable">自动冻结（禁用）</string>
     <string name="freeze_app_state_candidate_suspend">自动冻结（挂起）</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">应用状态</string>
     <string name="freeze_dashboard_app_status_summary">每个应用、今日运行时长，以及当前是否正在运行</string>
     <string name="freeze_dashboard_no_apps_in_category">此分类中没有应用</string>
@@ -402,7 +396,6 @@
     <string name="preference_blur_wallpaper_radius">模糊半径</string>
     <string name="preference_blur_wallpaper_summary">在壁纸上 使用模糊效果</string>
     <string name="preference_blur_wallpaper_unsupported">在此设备上不受支持</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather 是一款免费的开源天气应用。安装后 %1$s 可将其作为天气数据的数据源。</string>
     <string name="preference_breezyweather_integration_instructions">要使用 Breezy Weather 作为天气数据源：\n\n1. 启用 Breezy Weather &gt; 设置 &gt; 微件与动态壁纸 &gt; 发送天气数据到 Gadgetbridge 中的 %1$s\n\n2. 在 %1$s 中将 Breezy Weather 设为天气数据源</string>
     <string name="preference_calendar_calendars">日历</string>
@@ -586,12 +579,10 @@
     <string name="preference_measurement_system_us">美制</string>
     <string name="preference_media_integration">媒体控制</string>
     <string name="preference_nav_bar_icons">导航栏图标</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">登陆到Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">登陆以查找你的Nextcloud服务</string>
     <string name="preference_notification_badges">通知角标</string>
     <string name="preference_notification_badges_summary">为带有未读通知的应用程序显示角标</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">登陆到Owncloud</string>
     <string name="preference_owncloud_signin_summary">登陆以查找你的Owncloud服务</string>
     <string name="preference_plugin_badges">插件徽章</string>
@@ -680,7 +671,6 @@
     <string name="preference_search_locations_theme_map">地图主题</string>
     <string name="preference_search_locations_theme_map_summary">将启动器的配色方案应用到地图</string>
     <string name="preference_search_nextcloud">Nextcloud</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">在OpenStreetMap上搜索当地的商店和其他地点</string>
     <string name="preference_search_owncloud">Owncloud</string>
     <string name="preference_search_result_ordering_weight_factor">排序灵活度</string>
@@ -706,7 +696,6 @@
     <string name="preference_signin_user">以 %1$s 身份登陆</string>
     <string name="preference_signout">登出</string>
     <string name="preference_smartspacer_enable">集成</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer 是一个免费且开源的直观小部件。如果安装了它，它可以被集成到时钟小部件的动态区域中</string>
     <string name="preference_status_bar_icons">状态栏图标</string>
     <string name="preference_summary_not_logged_in">您未登录</string>
@@ -755,7 +744,6 @@
     <string name="provider_breezy">Breezy Weather</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (只限德国)</string>
     <string name="provider_here">这里</string>
-    <string name="provider_metno">MET Norway</string>
     <string name="provider_openweathermap">OpenWeatherMap开源天气</string>
     <string name="remove_font_style">移除此字体样式</string>
     <string name="restore_complete">备份已恢复.</string>
@@ -813,14 +801,12 @@
     <string name="theme_export_title">导出样式</string>
     <string name="theme_import_title">导入样式</string>
     <string name="turn_off">关闭</string>
-    <string name="typo_preview_extra_short">Aa</string>
     <string name="typo_preview_long">汉字笔画结构多样\n1234567890，。！？</string>
     <string name="typo_preview_medium1">永字八法</string>
     <string name="typo_preview_medium2">预览文本</string>
     <string name="typo_preview_short1">文A</string>
     <string name="typo_preview_short2">永p</string>
     <string name="unavailable_searchable">此项目已不存在</string>
-    <string name="uv_index">UV %1$d</string>
     <string name="wallpaper">壁纸</string>
     <string name="weather_condition_clearsky">晴朗无云</string>
     <string name="weather_condition_cloudy">多云</string>
@@ -884,7 +870,6 @@
     <string name="websearch_dialog_custom_icon">自定义图标</string>
     <string name="websearch_dialog_delete_icon">删除图标</string>
     <string name="websearch_dialog_query_encoding">查询的编码方式</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">无</string>
     <string name="websearch_dialog_query_encoding_url">百分比编码</string>
     <string name="websearch_dialog_replace_icon">替换图标</string>
@@ -911,7 +896,6 @@
     <string name="widget_removed">组件已删除</string>
     <string name="widget_use_theme_colors">使用主题颜色</string>
     <string name="wikipedia_source">来自维基百科</string>
-    <string name="wikipedia_url">https://en.wikipedia.org</string>
     <string name="wind_east">东</string>
     <string name="wind_east_north_east">东北偏东</string>
     <string name="wind_east_south_east">东南偏东</string>

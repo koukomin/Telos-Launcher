@@ -7,7 +7,6 @@
     <string name="dl_tab_queued">Σε αναμονή</string>
     <string name="dl_tab_completed">Ολοκληρωμένες</string>
     <string name="dl_tab_failed">Αποτυχημένες</string>
-    <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Καμία λήψη ακόμη</string>
     <string name="dl_empty_text">Πατήστε Προσθήκη και επικολλήστε έναν σύνδεσμο, ή μοιραστείτε έναν σύνδεσμο στο Telos Downloads.</string>
     <string name="dl_empty_filter_title">Τίποτα εδώ</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">Συνδέσεις: %1$d</string>
     <string name="dl_advanced">Περισσότερες επιλογές</string>
     <string name="dl_name">Όνομα αρχείου (προαιρετικό)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Κεφαλίδες (Όνομα: τιμή, μία ανά γραμμή)</string>
     <string name="dl_mirrors">Mirrors (σύνδεσμοι, ένας ανά γραμμή)</string>
     <string name="dl_checksum">Άθροισμα ελέγχου (MD5, SHA-1 ή SHA-256)</string>
@@ -119,7 +115,6 @@
     <string name="dl_after_open">Άνοιγμα του αρχείου (όσο είναι ανοιχτή αυτή η οθόνη)</string>
     <string name="dl_after_share">Κοινοποίηση του αρχείου (όσο είναι ανοιχτή αυτή η οθόνη)</string>
     <string name="dl_user_agent_default">Προεπιλογή (σαν πρόγραμμα περιήγησης)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Χωρίς proxy</string>
     <string name="dl_proxy_host">Διακομιστής</string>
     <string name="dl_proxy_port">Θύρα</string>

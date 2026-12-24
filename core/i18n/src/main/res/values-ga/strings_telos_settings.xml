@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Folaigh barra nascleanúna na ngothaí</string>
     <string name="tweaks_peak_refresh">Cuir an ráta athnuachana is airde i bhfeidhm (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Coinníonn sé an taispeáint ar an ráta is airde i ngach aip</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Casann sé taispeáint i gcónaí ar siúl air nó as</string>
     <string name="tweaks_volume_30">Toirt 30 céim</string>
     <string name="tweaks_disable_safe_volume">Díchumasaigh cosaint éisteachta ag toirt ard</string>

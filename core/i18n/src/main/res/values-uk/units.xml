@@ -181,8 +181,7 @@
         <item quantity="many">гібібайтів</item>
         <item quantity="other">гібібайтів</item>
     </plurals>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <plurals name="unit_degree_fahrenheit">
+<plurals name="unit_degree_fahrenheit">
         <item quantity="one">градус Фаренгейта</item>
         <item quantity="few">градуси Фаренгейта</item>
         <item quantity="many">градусів Фаренгейта</item>
@@ -284,8 +283,7 @@
         <item quantity="many">коротких тонн</item>
         <item quantity="other">коротких тонн</item>
     </plurals>
-    <string name="unit_degree_celsius_symbol">°C</string>
-    <plurals name="unit_stone">
+<plurals name="unit_stone">
         <item quantity="one">стоун</item>
         <item quantity="few">стоуни</item>
         <item quantity="many">стоунів</item>

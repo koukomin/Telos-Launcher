@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Učestalost treptanja</string>
   <string name="app_polish_morse">Morseov kod</string>
   <string name="app_polish_message">Poruka za slanje</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Ponovno pokrenite odgovarajuće aplikacije za upotrebu odabranog prikazivača.</string>
   <string name="app_polish_restart_notice">Prikaži obavijest o ponovnom pokretanju prikazivača</string>
 

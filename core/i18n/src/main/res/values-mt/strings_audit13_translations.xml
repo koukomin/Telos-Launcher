@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Issa: %1$s</string>
     <string name="au13_tvextraui_player_now">Issa: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Li jmiss: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Dan il-kanal bla konnessjoni temporanjament</string>
     <string name="au13_tvextraui_offline_hint">Ippruvajna l-istreams kollha disponibbli u ċċekkjajna għal lista aġġornata. Erġa\' pprova aktar tard.</string>
     <string name="au13_tvextraui_offline_back">Lura</string>

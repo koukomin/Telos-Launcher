@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Сега: %1$s</string>
     <string name="au13_tvextraui_player_now">Сега: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Следва: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Този канал временно е офлайн</string>
     <string name="au13_tvextraui_offline_hint">Опитахме всички налични потоци и проверихме за обновен списък. Опитайте отново по-късно.</string>
     <string name="au13_tvextraui_offline_back">Назад</string>

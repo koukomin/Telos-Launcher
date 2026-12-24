@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Alle</string>
     <string name="photos_filter_images">Billeder</string>
     <string name="photos_filter_video">Video</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Mapper</string>
     <string name="viewer_add_to_wallpapers">Tilføj til baggrunde</string>
     <string name="viewer_remove_from_wallpapers">Fjern fra baggrunde</string>

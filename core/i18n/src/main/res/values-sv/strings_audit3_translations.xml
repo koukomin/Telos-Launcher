@@ -49,7 +49,6 @@
     <string name="au3_appearance_cs_tag">Tagg</string>
     <string name="au3_appearance_cs_menu">Meny</string>
     <string name="au3_appearance_cs_action">Åtgärd</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Rubrik</string>
     <string name="au3_appearance_cs_text">Text</string>
     <string name="au3_appearance_typo_body">Brödtext</string>
@@ -70,7 +69,6 @@
     <string name="au3_commsfreeze_answer_swipe">Svep</string>
     <string name="au3_commsfreeze_color_green">Grön</string>
     <string name="au3_commsfreeze_color_blue">Blå</string>
-    <string name="au3_commsfreeze_color_orange">Orange</string>
     <string name="au3_commsfreeze_color_red">Röd</string>
     <string name="au3_commsfreeze_color_purple">Lila</string>
     <string name="au3_commsfreeze_color_pink">Rosa</string>
@@ -80,7 +78,6 @@
     <string name="au3_commsfreeze_protect_listed">Endast listade kontakter</string>
     <string name="au3_commsfreeze_net_auto">Automatiskt (system)</string>
     <string name="au3_commsfreeze_net_lte">Endast 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Endast 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automatiskt (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,15 +94,11 @@
     <string name="au3_commsfreeze_sim_ask">Fråga alltid</string>
     <string name="au3_commsfreeze_sim_last">Senast använda SIM</string>
     <string name="au3_commsfreeze_sim_log">Samma SIM som vid senaste samtalet till detta nummer</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Inte tilldelad</string>
     <string name="au3_commsfreeze_backup_restored">Säkerhetskopia återställd</string>
     <string name="au3_commsfreeze_backup_failed">Fel lösenord eller skadad fil</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Storbritannien 141</string>
-    <string name="au3_commsfreeze_clir_jp">Japan 1831</string>
     <string name="au3_commsfreeze_clir_custom">Anpassad</string>
     <string name="au3_commsfreeze_dialer_is_default">Telos Phone är standardtelefonappen</string>
     <string name="au3_commsfreeze_dialer_required">Krävs för samtalsvyn, för att svara och för ljud av/högtalare</string>
@@ -153,14 +146,10 @@
     <string name="au3_searchset_intent_type">Typ</string>
     <string name="au3_searchset_intent_package">Paket</string>
     <string name="au3_searchset_intent_class_name">Klassnamn</string>
-    <string name="au3_searchset_intent_extras">Extras</string>
     <string name="au3_searchset_intent_key">Nyckel</string>
     <string name="au3_searchset_icon_monochrome">Monokrom</string>
     <string name="au3_searchset_type_string">Sträng</string>
     <string name="au3_searchset_type_integer">Heltal</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Boolesk</string>
     <string name="au3_searchset_more_options">Fler alternativ</string>
     <string name="au3_searchset_tag_delete_confirm">Ta bort taggen “%1$s”? Objekten som är tilldelade den tas inte bort.</string>

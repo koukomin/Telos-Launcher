@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network potřebuje oprávnění VPN</string>
     <string name="net_dns_filter_all">Vše</string>
     <string name="net_dns_filter_adblock">Blokování reklam</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Rodina</string>
     <string name="net_dns_filter_privacy">Soukromí</string>
     <string name="net_dns_filter_unfiltered">Nefiltrováno</string>
@@ -26,7 +25,6 @@
     <string name="net_dns_tag_privacy">Poskytovatel zaměřený na soukromí</string>
     <string name="net_dns_tag_unfiltered">Nic nefiltruje</string>
     <string name="net_dns_kind_plain">Běžné DNS (nešifrované)</string>
-    <string name="net_dns_kind_proxy">DNS proxy</string>
     <string name="net_dns_add_custom">Přidat vlastní server</string>
     <string name="net_dns_nextdns">Nastavit NextDNS</string>
     <string name="net_dns_nextdns_summary">Zadejte ID konfigurace</string>
@@ -35,12 +33,10 @@
     <string name="net_dns_nextdns_device">Název zařízení (volitelné)</string>
     <string name="net_dns_nextdns_bad_id">ID konfigurace se skládá ze 4 až 12 písmen a číslic.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Poskytovatel</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Adresa</string>
     <string name="net_dns_detail_bootstrap">Úvodní IP adresy (bootstrap)</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Dotazy na tento server nejsou šifrované.</string>
     <string name="net_dns_odoh_note">Bez relay vidí cílový server vaši IP adresu. Přidejte vlastní server ODoH s relay, abyste ji skryli.</string>
     <string name="net_dns_action_use">Použít tento server</string>

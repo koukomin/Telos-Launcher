@@ -7,7 +7,6 @@
     <string name="hc_restore">Khôi phục</string>
     <string name="hf_freeze_frozen_apps">Ứng dụng bị đóng băng</string>
     <string name="freeze_backend_device_owner">Chủ sở hữu thiết bị</string>
-    <string name="freeze_backend_root">Root</string>
     <string name="freeze_backend_shizuku">Shizuku</string>
 
     

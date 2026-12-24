@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Retro</string>
+<string name="nwg_back">Retro</string>
     <string name="nwg_add">Adder tunnel</string>
     <string name="nwg_add_new">Crear nove</string>
     <string name="nwg_add_file">Importar file .conf</string>
@@ -13,7 +12,6 @@
     <string name="nwg_direct">Directe (sin proxy)</string>
     <string name="nwg_apps">Assignation per application</string>
     <string name="nwg_apps_summary">Selige qual tunnel cata application usa</string>
-    <string name="nwg_configs">Tunnels</string>
     <string name="nwg_empty">Ancora nulle tunnel. Adde un con le button +.</string>
     <string name="nwg_status_off">Dishabilitate</string>
     <string name="nwg_status_connecting">Connectente</string>
@@ -31,8 +29,6 @@
     <string name="nwg_generate">Generar</string>
     <string name="nwg_addresses">Adresses (separate per commas)</string>
     <string name="nwg_dns">Servitores DNS (separate per commas)</string>
-    <string name="nwg_mtu">MTU (0 = automatic)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Clave public del peer</string>
     <string name="nwg_preshared">Clave pre-condividite (optional)</string>
     <string name="nwg_endpoint">Endpoint (host:porta)</string>

@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">%1$s まで許可</string>
     <string name="netfw_new_app_blocked">新しいアプリ。許可するまでブロックされます</string>
     <string name="netfw_new_app_allow">この新しいアプリを許可</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">モバイルデータ</string>
     <string name="netfw_t_roaming">ローミング</string>
     <string name="netfw_t_lan">ローカルネットワーク</string>

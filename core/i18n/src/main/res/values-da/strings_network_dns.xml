@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network har brug for VPN-tilladelse</string>
     <string name="net_dns_filter_all">Alle</string>
     <string name="net_dns_filter_adblock">Annonceblokering</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Familie</string>
     <string name="net_dns_filter_privacy">Privatliv</string>
     <string name="net_dns_filter_unfiltered">Ufiltreret</string>
@@ -35,12 +34,10 @@
     <string name="net_dns_nextdns_device">Enhedsnavn (valgfrit)</string>
     <string name="net_dns_nextdns_bad_id">Et konfigurations-id består af 4 til 12 bogstaver og cifre.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Udbyder</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Adresse</string>
     <string name="net_dns_detail_bootstrap">Bootstrap-IP-adresser</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Forespørgsler til denne server er ikke krypteret.</string>
     <string name="net_dns_odoh_note">Uden relay kan målserveren se din IP-adresse. Tilføj en egen ODoH-server med relay for at skjule den.</string>
     <string name="net_dns_action_use">Brug denne server</string>

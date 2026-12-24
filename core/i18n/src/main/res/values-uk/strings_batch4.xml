@@ -19,7 +19,6 @@
     <string name="dl_paste">Вставити</string>
     <string name="dl_clipboard_link">Посилання в буфері обміну: %1$s</string>
     <string name="dl_folder">Зберегти в</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Вибрати теку</string>
     <string name="dl_reset">Скинути</string>
     <string name="dl_category">Категорія</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">З’єднання: %1$d</string>
     <string name="dl_advanced">Додатково</string>
     <string name="dl_name">Назва файлу (необов’язково)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Заголовки (Назва: значення, по одному в рядку)</string>
     <string name="dl_mirrors">Дзеркала (посилання, по одному в рядку)</string>
     <string name="dl_checksum">Контрольна сума (MD5, SHA-1 або SHA-256)</string>
@@ -126,7 +122,6 @@
     <string name="dl_notifications">Показувати сповіщення</string>
     <string name="dl_t_empty_title">Торентів ще немає</string>
     <string name="dl_t_empty_text">Натисніть «Додати» та вставте magnet-посилання або виберіть файл .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Рейтинг %1$s</string>
     <string name="dl_t_peers">Сіди %1$d · Піри %2$d</string>
     <string name="dl_t_state_seeding">Роздача</string>
@@ -184,7 +179,6 @@
     <string name="dl_t_tracker_idle">Ще не опитувався</string>
     <string name="dl_t_tracker_error">Помилка (збоїв: %1$d)</string>
     <string name="dl_t_piece_map">Частини</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Частини</string>
     <string name="dl_t_info_private">Приватний торент</string>
     <string name="dl_t_info_uploaded">Віддано</string>
@@ -198,13 +192,11 @@
     <string name="dl_t_open_folder">Відкрити теку</string>
     <string name="dl_t_seed_edit">Змінити обмеження роздачі</string>
     <string name="dl_t_settings_title">Торенти</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Пошук пірів без трекера</string>
     <string name="dl_t_set_pex">Обмін пірами (PEX)</string>
     <string name="dl_t_set_pex_s">Діє для торентів, запущених після зміни</string>
     <string name="dl_t_set_lsd">Виявлення локальних пірів</string>
     <string name="dl_t_set_lsd_s">Пошук пірів у тій самій мережі</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">З’єднання через UDP, що поступаються іншому трафіку</string>
     <string name="dl_t_set_enc">Шифрування</string>
     <string name="dl_t_enc_prefer">Віддавати перевагу шифруванню</string>
@@ -215,9 +207,7 @@
     <string name="dl_t_port_fixed">Порт %1$d</string>
     <string name="dl_t_port_hint">Порт (порожньо: випадковий)</string>
     <string name="dl_t_port_info">Від 1024 до 65535. Фіксований порт легше прокинути на роутері.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Попросити роутер відкрити порт</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Обмеження</string>
     <string name="dl_t_set_down_limit">Обмеження завантаження</string>
     <string name="dl_t_set_up_limit">Обмеження віддачі</string>

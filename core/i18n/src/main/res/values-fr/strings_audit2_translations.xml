@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Enregistrer</string>
     <string name="au2_radio2_stop_recording">Arrêter l\'enregistrement</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Lancez une station avant d\'enregistrer</string>
     <string name="au2_radio2_hls">Ce type de flux ne peut pas être enregistré</string>
     <string name="au2_radio2_saved">Enregistrement sauvegardé : %1$s</string>

@@ -25,7 +25,6 @@
     <string name="vn_color_white">Blanc</string>
     <string name="vn_color_yellow">Jaune</string>
     <string name="vn_color_green">Vert</string>
-    <string name="vn_color_cyan">Cyan</string>
     <string name="vn_subtitle_edge">Contour des sous-titres</string>
     <string name="vn_edge_none">Aucun</string>
     <string name="vn_edge_outline">Contour</string>

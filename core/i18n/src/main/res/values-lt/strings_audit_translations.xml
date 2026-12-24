@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Įrašyti</string>
+<string name="au_capture_record">Įrašyti</string>
     <string name="au_files_internal_storage">Vidinė atmintis</string>
     <string name="au_files_sd_usb">SD kortelė / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Šio aplanko atidaryti nepavyksta</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Prisijungti nepavyko: %1$s</string>
     <string name="au_freeze_filter_user">Naudotojas</string>
     <string name="au_freeze_filter_system">Sistema</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Nėra pokalbių</string>
     <string name="au_messages_no_conversations_hint">Čia bus rodomos jūsų žinutės.</string>
     <string name="au_messages_not_sent">neišsiųsta</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm prijungtas</string>
     <string name="au_music_librefm_connected">Libre.fm prijungtas</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz išsaugotas</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Prisijungti nepavyko</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Kitas tinklas</string>
     <string name="au_netui_net_none">Nėra tinklo</string>
     <string name="au_netui_export_failed">Nepavyko įrašyti failo</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Skamba…</string>
     <string name="au_phoneb_call_ended">Skambutis baigtas</string>
     <string name="au_phoneb_private_caller">Privatus</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Įrašyti</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Skambučiams įrašyti reikia mikrofono leidimo</string>
     <string name="au_phoneb_record_failed">Nepavyko pradėti įrašymo</string>
     <string name="au_phoneb_decline">Atmesti</string>
@@ -251,11 +245,8 @@
     <string name="au_video_subtitle_failed">Nepavyko įkelti subtitrų failo</string>
     <string name="au_video_unknown_error">Nežinoma klaida</string>
     <string name="au_video_downloads_count">Atsisiuntimų: %1$d</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Ryškumas %1$d%%</string>
     <string name="au_video_volume">Garsumas %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Tilpdyti</string>
     <string name="au_video_fill">Užpildyti</string>
     <string name="au_video_zoom">Artinimas</string>
@@ -263,7 +254,6 @@
     <string name="au_video_subtitle_n">%1$d subtitrai</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min.</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Jungiamasi prie Trakt…</string>
     <string name="au_video_trakt_connected">Prisijungta</string>
     <string name="au_video_trakt_signin_failed">Prisijungti nepavyko</string>
@@ -279,7 +269,6 @@
     <string name="au_viewer_saving">Išsaugoma…</string>
     <string name="au_viewer_save_copy">Įrašyti kopiją</string>
     <string name="au_viewer_filter_original">Originalas</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Sepija</string>
     <string name="au_viewer_filter_warm">Šilta</string>
     <string name="au_viewer_filter_cool">Šalta</string>
@@ -291,7 +280,6 @@
     <string name="au_viewer_exif_lens">Objektyvas</string>
     <string name="au_viewer_exif_exposure">Ekspozicija</string>
     <string name="au_viewer_exif_aperture">Diafragma</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Židinio nuotolis</string>
     <string name="au_viewer_exif_software">Programinė įranga</string>
     <string name="au_viewer_exif_artist">Autorius</string>

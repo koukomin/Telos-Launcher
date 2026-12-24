@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="store_play_tab">Play Store</string>
-    <string name="store_play_update">আপডেট</string>
+<string name="store_play_update">আপডেট</string>
     <string name="store_play_update_available">আপডেট আছে</string>
     <string name="store_play_up_to_date">আপ টু ডেট</string>
     <string name="store_play_update_unknown">চেক করতে Play Store খুলুন</string>
@@ -17,13 +16,6 @@
     <string name="play_update_pause_title">Play Store আপডেটের অপেক্ষা</string>
     <string name="play_update_pause_text">Play নতুন ভার্সন ইনস্টল করলেই %2$d গলানো অ্যাপ আবার ফ্রিজ হবে (ব্যাকআপ %1$d ঘণ্টা)।</string>
 
-    <string name="store_checking_updates">Checking for updates…</string>
-    <string name="store_last_check">Last check: %1$s</string>
-    <string name="store_section_updates">Updates (%1$d)</string>
-    <string name="store_section_frozen">Frozen (%1$d)</string>
-    <string name="store_section_uptodate">Up to date (%1$d)</string>
-
-    <string name="call_block_outgoing">Block outgoing to listed numbers</string>
     <string name="call_block_outgoing_sum">Hang up immediately when you call a blocked number, prefix (800*) or regex (re:pattern).</string>
 
     

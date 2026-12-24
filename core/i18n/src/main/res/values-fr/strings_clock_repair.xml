@@ -13,7 +13,6 @@
     <string name="clock_sound_fallback">Alarme unique. En cas d’échec du média, le son par défaut retentit.</string>
     <string name="clock_exact">Autoriser les alarmes et rappels</string>
     <string name="clock_dismiss">Fermer</string>
-    <string name="clock_minutes">Minutes</string>
     <string name="clock_start">Démarrer</string>
     <string name="clock_reset">Réinitialiser</string>
     <string name="clock_lap">Tour</string>

@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">ドキュメントを検索</string>
     <string name="au20_viewer_cat_all">すべて</string>
     <string name="au20_viewer_cat_documents">ドキュメント</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">スプレッドシート</string>
     <string name="au20_viewer_cat_slides">プレゼンテーション</string>
     <string name="au20_viewer_cat_ebooks">電子書籍</string>

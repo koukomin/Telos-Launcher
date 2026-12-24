@@ -19,7 +19,6 @@
     <string name="dl_paste">Поставяне</string>
     <string name="dl_clipboard_link">Връзка в клипборда: %1$s</string>
     <string name="dl_folder">Запазване в</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Избор на папка</string>
     <string name="dl_reset">Нулиране</string>
     <string name="dl_category">Категория</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Връзки: %1$d</string>
     <string name="dl_advanced">Още опции</string>
     <string name="dl_name">Име на файла (по избор)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Бисквитки</string>
     <string name="dl_headers">Заглавки (Име: стойност, по една на ред)</string>
     <string name="dl_mirrors">Огледала (връзки, по една на ред)</string>
@@ -126,7 +123,6 @@
     <string name="dl_notifications">Показване на известия</string>
     <string name="dl_t_empty_title">Още няма торенти</string>
     <string name="dl_t_empty_text">Докоснете „Добавяне“ и поставете magnet връзка или изберете .torrent файл.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Съотношение %1$s</string>
     <string name="dl_t_peers">Сийдове %1$d · Пиъри %2$d</string>
     <string name="dl_t_state_seeding">Споделяне</string>
@@ -184,7 +180,6 @@
     <string name="dl_t_tracker_idle">Още няма контакт</string>
     <string name="dl_t_tracker_error">Грешка (%1$d неуспеха)</string>
     <string name="dl_t_piece_map">Части</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Части</string>
     <string name="dl_t_info_private">Частен торент</string>
     <string name="dl_t_info_uploaded">Качено</string>
@@ -198,13 +193,11 @@
     <string name="dl_t_open_folder">Отваряне на папката</string>
     <string name="dl_t_seed_edit">Промяна на ограниченията за споделяне</string>
     <string name="dl_t_settings_title">Торенти</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Намиране на пиъри без тракер</string>
     <string name="dl_t_set_pex">Обмен на пиъри (PEX)</string>
     <string name="dl_t_set_pex_s">Важи за торенти, стартирани след промяната</string>
     <string name="dl_t_set_lsd">Локално откриване на пиъри</string>
     <string name="dl_t_set_lsd_s">Намиране на пиъри в същата мрежа</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Връзки през UDP, които отстъпват място на друг трафик</string>
     <string name="dl_t_set_enc">Криптиране</string>
     <string name="dl_t_enc_prefer">Предпочитане на криптирани</string>
@@ -215,9 +208,7 @@
     <string name="dl_t_port_fixed">Порт %1$d</string>
     <string name="dl_t_port_hint">Порт (празно: случаен)</string>
     <string name="dl_t_port_info">От 1024 до 65535. Фиксиран порт е по-лесен за пренасочване в рутера.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Искане от рутера да отвори порта</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Ограничения</string>
     <string name="dl_t_set_down_limit">Ограничение на изтеглянето</string>
     <string name="dl_t_set_up_limit">Ограничение на качването</string>

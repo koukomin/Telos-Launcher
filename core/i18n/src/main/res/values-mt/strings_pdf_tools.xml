@@ -35,7 +35,6 @@
     <string name="pdft_tool_protect_desc">Aqfel PDF b\'password</string>
     <string name="pdft_tool_unlock">Iftaħ</string>
     <string name="pdft_tool_unlock_desc">Neħħi l-password minn PDF</string>
-    <string name="pdft_tool_watermark">Watermark</string>
     <string name="pdft_tool_watermark_desc">Imprimi test jew stampa fuq kull paġna</string>
     <string name="pdft_tool_page_numbers">Numri tal-paġni</string>
     <string name="pdft_tool_page_numbers_desc">Ennumera l-paġni</string>

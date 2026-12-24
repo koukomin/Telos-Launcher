@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">खोज बार पर आवाज़ इनपुट</string>
     <string name="preference_search_bar_voice_summary">फ़ोन समर्थन करे तो माइक्रोफ़ोन डिवाइस पर वाक् पहचान उपयोग करता है</string>
     <string name="search_bar_voice">आवाज़ से खोज</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">ऐप, फिर वेबसाइट</string>
     <string name="agent_transport_app">एजेंट ऐप</string>
     <string name="agent_transport_web">वेबसाइट</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s से पूछें</string>
     <string name="agent_launch_failed">एजेंट नहीं खुल सका</string>
     <string name="preference_keyboard_shortcuts">हार्डवेयर कीबोर्ड शॉर्टकट</string>

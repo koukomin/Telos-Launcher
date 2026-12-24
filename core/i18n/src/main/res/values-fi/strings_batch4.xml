@@ -19,7 +19,6 @@
     <string name="dl_paste">Liitä</string>
     <string name="dl_clipboard_link">Linkki leikepöydällä: %1$s</string>
     <string name="dl_folder">Tallennuskohde</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Valitse kansio</string>
     <string name="dl_reset">Palauta</string>
     <string name="dl_category">Luokka</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Yhteydet: %1$d</string>
     <string name="dl_advanced">Lisäasetukset</string>
     <string name="dl_name">Tiedostonimi (valinnainen)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Evästeet</string>
     <string name="dl_headers">Otsakkeet (Nimi: arvo, yksi riviä kohti)</string>
     <string name="dl_mirrors">Peilit (linkit, yksi riviä kohti)</string>
@@ -126,7 +123,6 @@
     <string name="dl_notifications">Näytä ilmoitukset</string>
     <string name="dl_t_empty_title">Ei torrentteja vielä</string>
     <string name="dl_t_empty_text">Napauta Lisää ja liitä magneettilinkki tai valitse .torrent-tiedosto.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Suhde %1$s</string>
     <string name="dl_t_peers">Seedejä %1$d · Vertaisia %2$d</string>
     <string name="dl_t_state_seeding">Jaetaan</string>
@@ -153,8 +149,6 @@
     <string name="dl_t_ratio_limit">Pysäytä suhteessa</string>
     <string name="dl_t_time_limit">Pysäytä jälkeen</string>
     <string name="dl_t_none">Ei rajaa</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Lataa</string>
     <string name="dl_t_add_without_list">Lisää ilman tiedostoluetteloa</string>
     <string name="dl_t_duplicate">Tämä torrentti on jo luettelossa</string>
@@ -198,13 +192,11 @@
     <string name="dl_t_open_folder">Avaa kansio</string>
     <string name="dl_t_seed_edit">Muuta jakorajoja</string>
     <string name="dl_t_settings_title">Torrentit</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Etsi vertaisia ilman trackeria</string>
     <string name="dl_t_set_pex">Vertaisten vaihto (PEX)</string>
     <string name="dl_t_set_pex_s">Koskee muutoksen jälkeen käynnistyviä torrentteja</string>
     <string name="dl_t_set_lsd">Paikallinen vertaishaku</string>
     <string name="dl_t_set_lsd_s">Etsi vertaisia samasta verkosta</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP-yhteydet, jotka väistävät muuta liikennettä</string>
     <string name="dl_t_set_enc">Salaus</string>
     <string name="dl_t_enc_prefer">Suosi salattua</string>
@@ -215,9 +207,7 @@
     <string name="dl_t_port_fixed">Portti %1$d</string>
     <string name="dl_t_port_hint">Portti (tyhjä: satunnainen)</string>
     <string name="dl_t_port_info">1024–65535. Kiinteä portti on helpompi ohjata reitittimessä.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Pyydä reititintä avaamaan portti</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Rajat</string>
     <string name="dl_t_set_down_limit">Latausraja</string>
     <string name="dl_t_set_up_limit">Lähetysraja</string>

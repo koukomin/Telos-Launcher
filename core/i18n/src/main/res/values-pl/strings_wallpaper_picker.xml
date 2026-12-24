@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Wszystko</string>
     <string name="photos_filter_images">Obrazy</string>
     <string name="photos_filter_video">Wideo</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Foldery</string>
     <string name="viewer_add_to_wallpapers">Dodaj do tapet</string>
     <string name="viewer_remove_from_wallpapers">Usuń z tapet</string>

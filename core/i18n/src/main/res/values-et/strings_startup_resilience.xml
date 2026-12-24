@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Külmuta kohe</string>
     <string name="tile_freeze_thawed">%1$d sulatatud</string>
     <string name="tile_freeze_result">%1$d külmutatud · %2$d sulatatud</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Külmuta valitud rakendused profiili aktiveerimisel</string>
     <string name="context_profile_freeze_exit">Külmuta valitud rakendused profiilist väljumisel</string>
     <string name="link_router_title">Telose lingisuunaja</string>

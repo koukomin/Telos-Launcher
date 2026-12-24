@@ -10,8 +10,8 @@
     <string name="au_store_msg_all_up_to_date">Everything is up to date</string>
     <string name="au_store_msg_source_unreachable">Could not reach the source of %1$s</string>
     <string name="au_store_msg_exported">Exported (Obtainium format)</string>
-    <string name="au_store_msg_export_failed">Export failed</string>
-    <string name="au_store_msg_read_failed">Could not read the file</string>
+    <string name="au_store_msg_export_failed">@string/hc_export_failed</string>
+<string name="au_store_msg_read_failed">Could not read the file</string>
     <string name="au_store_msg_imported_added">%1$d added</string>
     <string name="au_store_msg_imported_skipped">%1$d already there</string>
     <string name="au_store_msg_imported_unsupported">%1$d not supported</string>
@@ -21,10 +21,10 @@
     <string name="au_store_msg_installed_found">%1$d of %2$d found and added</string>
     <string name="au_store_pinned">Pinned</string>
     <string name="au_store_version_available">v%1$s available</string>
-    <string name="au_store_action_page">Page</string>
-    <string name="au_store_action_update">Update</string>
-    <string name="au_store_src_direct">Direct download</string>
-    <string name="au_store_src_play">Play Store</string>
-    <string name="au_store_hours_short">%1$d h</string>
-    <string name="au_store_no_installed_candidates">There are no other apps to add</string>
+    <string name="au_store_action_page">@string/pdft_page</string>
+<string name="au_store_action_update">@string/store_play_update</string>
+<string name="au_store_src_direct">Direct download</string>
+    <string name="au_store_src_play">@string/store_play_tab</string>
+<string name="au_store_hours_short">@string/dl_t_hours</string>
+<string name="au_store_no_installed_candidates">There are no other apps to add</string>
 </resources>

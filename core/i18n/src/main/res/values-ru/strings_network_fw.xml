@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Разрешено до %1$s</string>
     <string name="netfw_new_app_blocked">Новое приложение, заблокировано, пока вы его не разрешите</string>
     <string name="netfw_new_app_allow">Разрешить это новое приложение</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Мобильные данные</string>
     <string name="netfw_t_roaming">Роуминг</string>
     <string name="netfw_t_lan">Локальная сеть</string>

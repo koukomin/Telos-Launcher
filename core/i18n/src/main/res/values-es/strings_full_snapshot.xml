@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Guardar con Android</string>
     <string name="snapshot_saf_import">Abrir con Android</string>
     <string name="snapshot_schedule_saved">Programación de instantáneas guardada.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

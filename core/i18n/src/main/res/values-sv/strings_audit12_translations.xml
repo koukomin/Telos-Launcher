@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Visa dina favorit-, egna och nyligen tittade TV-kanaler som matchar sökningen. Ett tryck startar kanalen i Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Innan du börjar</string>
     <string name="au12_tvui_disclaimer_text">Kanalerna kommer från iptv-org, en öppen lista över allmänt tillgängliga strömmar. Strömmarna tillhör tredje part; tillgänglighet och laglighet beror på ditt land. Inget laddas ned förrän du godkänner.</string>
     <string name="au12_tvui_accept">Godkänn</string>
@@ -65,7 +63,6 @@
     <string name="au12_tvui_favorite_remove">Ta bort från favoriter</string>
     <string name="au12_tvui_move_up">Flytta upp</string>
     <string name="au12_tvui_move_down">Flytta ned</string>
-    <string name="au12_tvui_live">Live</string>
     <string name="au12_tvui_playing">Spelas</string>
     <string name="au12_tvui_mini_subtitle">Live-TV</string>
     <string name="au12_tvui_minimize">Minimera spelaren</string>

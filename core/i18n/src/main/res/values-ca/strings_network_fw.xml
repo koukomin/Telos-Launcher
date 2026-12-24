@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Permesa fins a les %1$s</string>
     <string name="netfw_new_app_blocked">Aplicació nova, bloquejada fins que la permetis</string>
     <string name="netfw_new_app_allow">Permet aquesta aplicació nova</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Dades mòbils</string>
     <string name="netfw_t_roaming">Itinerància</string>
     <string name="netfw_t_lan">Xarxa local</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Jocs d’atzar</string>
     <string name="netfw_g_services">Serveis</string>
     <string name="netfw_g_threat">Intel·ligència d’amenaces</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Mètodes d’elusió</string>
     <string name="netfw_g_safesearch">Cerca segura</string>
     <string name="netfw_g_dating">Cites</string>

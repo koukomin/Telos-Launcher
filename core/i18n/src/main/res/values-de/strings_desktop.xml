@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Datei</string>
     <string name="desktop_helix_palette_no_results">Keine Treffer</string>
     <string name="desktop_helix_snap_title">Snap-Zonen</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2-Raster</string>
     <string name="desktop_helix_snap_left">Links einrasten</string>
     <string name="desktop_helix_snap_right">Rechts einrasten</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Installiert</string>
     <string name="desktop_icons_apply">Anwenden</string>
     <string name="desktop_icons_source_system">System</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Integriert</string>
     <string name="desktop_icons_path">Ordner für Symbolpakete: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Desktop-Freedesktop-Symbolthemen (keine Android-ADW-Icon-Packs).</string>
@@ -128,7 +125,6 @@
     <string name="desktop_settings_windows">Fenster</string>
     <string name="desktop_settings_portable">Portabel</string>
     <string name="desktop_settings_vault">Tresor</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Sichere Zwischenablage</string>
     <string name="desktop_opsec_clipboard_title">Zwischenablage</string>
     <string name="desktop_opsec_clipboard_hint">Sensibler Text (Schlüssel, IBAN, WireGuard) wird aus der Historie entfernt, nur in dieser Sitzung verwahrt und aus der System-Zwischenablage gelöscht. Historie bleibt vault-lokal — kein Cloud-Sync.</string>
@@ -162,9 +158,6 @@
     <string name="desktop_perm_filesystem_home">Home-Ordner</string>
     <string name="desktop_perm_filesystem_host">Host-Dateisystem</string>
     <string name="desktop_perm_network">Netzwerk</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Audio</string>
     <string name="desktop_perm_notifications">Benachrichtigungen</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +168,6 @@
     <string name="desktop_flatpak_reset_overrides">Überschreibungen zurücksetzen</string>
     <string name="desktop_deeplink_handler_hint">telos:// öffnet Telos-Apps und die Kickoff-Suche (wird beim Desktop-Start registriert).</string>
     <string name="desktop_store_backends">Paketquellen</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop sind nur unter Windows; dieser Host führt keine Windows-Paketaktionen aus.</string>
     <string name="desktop_store_windows_unavailable">Weder winget noch scoop wurde im PATH gefunden.</string>
     <string name="desktop_store_windows_installed">Windows-Pakete (installiert)</string>
@@ -217,7 +207,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Hintergrundbild (Vault-Pfad)</string>
     <string name="desktop_wallpaper_path_hint">Relativ zum Vault-Mount (z. B. Pictures/wall.jpg). Wird nie auf dem gesperrten Pre-Boot-Bildschirm gezeigt.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — entsperren, um Ihr Hintergrundbild freizugeben</string>
     <string name="desktop_unlock_theatre_hint">Gesperrter Boot bleibt bei Quiet Ops nur mit dem Vault-Glyphen. Nach dem Entsperren blendet Telos zu Ihrem Vault-Hintergrund und der gewählten Intensität — ohne Partikeleffekte.</string>
     <string name="desktop_sandbox_tint_hint">Die Akzentringfarbe ist nur visuelles OpSec (Host = orangene Vorsicht, Net-isolated = cyan, Vault FS = grün, Standard = magenta).</string>
@@ -239,39 +228,17 @@
     <string name="desktop_theme_studio_title">Theme-Studio</string>
     <string name="desktop_theme_studio_hint">Quiet Ops ist die Voreinstellung. Vault Neon verstärkt Cyber-Tech-Rahmen und HUD-Anzeigen. Paper Ops ist eine helle Tagesoption. Popups bleiben undurchsichtig; es gibt keinen zweiten Weichzeichner.</string>
     <string name="desktop_theme_intensity">Intensität</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Akzent</string>
     <string name="desktop_theme_from_wallpaper">Akzent von der Tapete</string>
     <string name="desktop_theme_from_wallpaper_hint">Leitet lokal aus der Vault-/Portable-Tapete einen Material-Tonal-Seed ab. Nichts wird hochgeladen.</string>
     <string name="desktop_theme_density">Dichte</string>
     <string name="desktop_theme_density_compact">Kompakt</string>
     <string name="desktop_theme_density_comfort">Komfort</string>
-    <string name="desktop_theme_density_touch">Touch</string>
     <string name="desktop_theme_panel_height">Panelhöhe: %1$d dp</string>
     <string name="desktop_theme_panel_icon">Panel-Symbole: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Arbeitsflächen-Farbstreifen</string>
     <string name="desktop_theme_workspace_tints_hint">Dezente Neon-Akzente unter den Panel-Ziffern 1–4. Bei Panic-Mute ausgeblendet. Aus: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatischer Import beim Start, wenn ein Sync-Schlüssel gespeichert ist</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync-Passphrase erforderlich</string>
     <string name="desktop_session_sync_imported">Sitzungs-Sync-Paket importiert</string>
     <string name="desktop_session_sync_key_stored">Sync-Schlüssel für promptfreien Startimport gespeichert</string>

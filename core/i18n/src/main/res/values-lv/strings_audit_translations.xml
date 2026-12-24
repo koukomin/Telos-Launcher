@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Ierakstīt</string>
+<string name="au_capture_record">Ierakstīt</string>
     <string name="au_files_internal_storage">Iekšējā krātuve</string>
     <string name="au_files_sd_usb">SD karte / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Šo mapi nevar atvērt</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Pierakstīšanās neizdevās: %1$s</string>
     <string name="au_freeze_filter_user">Lietotājs</string>
     <string name="au_freeze_filter_system">Sistēma</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Nav sarunu</string>
     <string name="au_messages_no_conversations_hint">Šeit parādīsies jūsu ziņas.</string>
     <string name="au_messages_not_sent">nav nosūtīta</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm savienots</string>
     <string name="au_music_librefm_connected">Libre.fm savienots</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz saglabāts</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Pieteikšanās neizdevās</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Cits tīkls</string>
     <string name="au_netui_net_none">Nav tīkla</string>
     <string name="au_netui_export_failed">Neizdevās ierakstīt failu</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Zvana…</string>
     <string name="au_phoneb_call_ended">Zvans beidzies</string>
     <string name="au_phoneb_private_caller">Privāts</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Ierakstīt</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Zvanu ierakstīšanai ir nepieciešama mikrofona atļauja</string>
     <string name="au_phoneb_record_failed">Neizdevās sākt ierakstu</string>
     <string name="au_phoneb_decline">Noraidīt</string>
@@ -251,11 +245,8 @@
     <string name="au_video_subtitle_failed">Neizdevās ielādēt subtitru failu</string>
     <string name="au_video_unknown_error">Nezināma kļūda</string>
     <string name="au_video_downloads_count">Lejupielādes: %1$d</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Spilgtums %1$d%%</string>
     <string name="au_video_volume">Skaļums %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Ietilpināt</string>
     <string name="au_video_fill">Aizpildīt</string>
     <string name="au_video_zoom">Tālummaiņa</string>
@@ -263,7 +254,6 @@
     <string name="au_video_subtitle_n">Subtitri %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Sazinās ar Trakt…</string>
     <string name="au_video_trakt_connected">Savienots</string>
     <string name="au_video_trakt_signin_failed">Pierakstīšanās neizdevās</string>
@@ -279,7 +269,6 @@
     <string name="au_viewer_saving">Saglabā…</string>
     <string name="au_viewer_save_copy">Saglabāt kopiju</string>
     <string name="au_viewer_filter_original">Oriģināls</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Sēpija</string>
     <string name="au_viewer_filter_warm">Silts</string>
     <string name="au_viewer_filter_cool">Auksts</string>
@@ -291,7 +280,6 @@
     <string name="au_viewer_exif_lens">Objektīvs</string>
     <string name="au_viewer_exif_exposure">Ekspozīcija</string>
     <string name="au_viewer_exif_aperture">Atvērums</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Fokusa attālums</string>
     <string name="au_viewer_exif_software">Programmatūra</string>
     <string name="au_viewer_exif_artist">Autors</string>

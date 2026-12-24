@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Nama peranti (pilihan)</string>
     <string name="net_dns_nextdns_bad_id">ID konfigurasi terdiri daripada 4 hingga 12 huruf dan digit.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Penyedia</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Alamat</string>

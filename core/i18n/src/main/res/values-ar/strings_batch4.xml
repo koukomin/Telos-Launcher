@@ -19,7 +19,6 @@
     <string name="dl_paste">لصق</string>
     <string name="dl_clipboard_link">رابط في الحافظة: %1$s</string>
     <string name="dl_folder">الحفظ في</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">اختيار مجلد</string>
     <string name="dl_reset">إعادة تعيين</string>
     <string name="dl_category">الفئة</string>
@@ -126,7 +125,6 @@
     <string name="dl_notifications">إظهار الإشعارات</string>
     <string name="dl_t_empty_title">لا توجد ملفات تورنت بعد</string>
     <string name="dl_t_empty_text">اضغط على «إضافة» والصق رابط Magnet، أو اختر ملف .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">النسبة %1$s</string>
     <string name="dl_t_peers">المصادر %1$d · النظراء %2$d</string>
     <string name="dl_t_state_seeding">جارٍ البذر</string>
@@ -198,13 +196,11 @@
     <string name="dl_t_open_folder">فتح المجلد</string>
     <string name="dl_t_seed_edit">تغيير حدود البذر</string>
     <string name="dl_t_settings_title">التورنت</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">العثور على نظراء دون متتبّع</string>
     <string name="dl_t_set_pex">تبادل النظراء (PEX)</string>
     <string name="dl_t_set_pex_s">ينطبق على ملفات التورنت التي تبدأ بعد التغيير</string>
     <string name="dl_t_set_lsd">اكتشاف النظراء المحليين</string>
     <string name="dl_t_set_lsd_s">العثور على نظراء في الشبكة نفسها</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">اتصالات عبر UDP تفسح المجال لحركة البيانات الأخرى</string>
     <string name="dl_t_set_enc">التشفير</string>
     <string name="dl_t_enc_prefer">تفضيل التشفير</string>
@@ -215,9 +211,7 @@
     <string name="dl_t_port_fixed">المنفذ %1$d</string>
     <string name="dl_t_port_hint">المنفذ (فارغ: عشوائي)</string>
     <string name="dl_t_port_info">من 1024 إلى 65535. المنفذ الثابت أسهل في إعادة توجيهه على جهاز التوجيه.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">اطلب من جهاز التوجيه فتح المنفذ</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">الحدود</string>
     <string name="dl_t_set_down_limit">حد التنزيل</string>
     <string name="dl_t_set_up_limit">حد الرفع</string>

@@ -8,7 +8,6 @@
     <string name="tile_freeze_now">Άμεσο πάγωμα Telos</string>
     <string name="tile_freeze_thawed">%1$d αποψυγμένες</string>
     <string name="tile_freeze_result">%1$d παγωμένες · %2$d αποψυγμένες</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Πάγωμα υποψήφιων εφαρμογών κατά την ενεργοποίηση</string>
     <string name="context_profile_freeze_exit">Πάγωμα υποψήφιων εφαρμογών κατά την έξοδο</string>
     <string name="link_router_title">Δρομολόγηση συνδέσμων Telos</string>

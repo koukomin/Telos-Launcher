@@ -26,7 +26,6 @@
     <string name="net_dns_tag_privacy">Gizlilik odaklı sağlayıcı</string>
     <string name="net_dns_tag_unfiltered">Hiçbir şeyi filtrelemez</string>
     <string name="net_dns_kind_plain">Düz DNS (şifresiz)</string>
-    <string name="net_dns_kind_proxy">DNS proxy</string>
     <string name="net_dns_add_custom">Özel sunucu ekle</string>
     <string name="net_dns_nextdns">NextDNS kurulumu</string>
     <string name="net_dns_nextdns_summary">Yapılandırma kimliğinizi girin</string>
@@ -35,7 +34,6 @@
     <string name="net_dns_nextdns_device">Cihaz adı (isteğe bağlı)</string>
     <string name="net_dns_nextdns_bad_id">Yapılandırma kimliği 4 ila 12 harf ve rakamdan oluşur.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Sağlayıcı</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Adres</string>
@@ -58,7 +56,6 @@
     <string name="net_dns_field_name">Ad</string>
     <string name="net_dns_field_doh">DoH URL’si (https://…)</string>
     <string name="net_dns_field_dot">DoT ana bilgisayarı (dns.example.com veya tls://dns.example.com:853)</string>
-    <string name="net_dns_field_stamp">DNSCrypt stamp (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS proxy adresi (ana bilgisayar:bağlantı noktası)</string>
     <string name="net_dns_field_plain">IP adresleri (virgülle ayrılmış)</string>
     <string name="net_dns_field_odoh_target">ODoH hedef URL’si (https://…)</string>

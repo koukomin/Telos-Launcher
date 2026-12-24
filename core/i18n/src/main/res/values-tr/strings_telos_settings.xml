@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Hareket gezinme çubuğunu gizle</string>
     <string name="tweaks_peak_refresh">En yüksek yenileme hızını zorla (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Ekranı tüm uygulamalarda en yüksek yenileme hızında tutar</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Ortam / her zaman açık ekranı açar veya kapatır</string>
     <string name="tweaks_volume_30">30 adımlı ses denetimi</string>
     <string name="tweaks_disable_safe_volume">Yüksek seste işitme korumasını kapat</string>

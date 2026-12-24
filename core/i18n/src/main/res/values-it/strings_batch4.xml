@@ -19,7 +19,6 @@
     <string name="dl_paste">Incolla</string>
     <string name="dl_clipboard_link">Link negli appunti: %1$s</string>
     <string name="dl_folder">Salva in</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Scegli cartella</string>
     <string name="dl_reset">Ripristina</string>
     <string name="dl_category">Categoria</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Connessioni: %1$d</string>
     <string name="dl_advanced">Altre opzioni</string>
     <string name="dl_name">Nome del file (facoltativo)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Cookie</string>
     <string name="dl_headers">Intestazioni (Nome: valore, una per riga)</string>
     <string name="dl_mirrors">Mirror (link, uno per riga)</string>
@@ -72,8 +69,6 @@
     <string name="dl_clear_completed">Cancella completati</string>
     <string name="dl_settings">Impostazioni</string>
     <string name="dl_yes">Sì</string>
-    <string name="dl_no">No</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Indirizzo dopo i reindirizzamenti</string>
     <string name="dl_detail_mirrors">Mirror</string>
     <string name="dl_detail_size">Dimensione</string>
@@ -83,7 +78,6 @@
     <string name="dl_detail_created">Aggiunto</string>
     <string name="dl_detail_completed">Completato</string>
     <string name="dl_detail_retries">Tentativi</string>
-    <string name="dl_detail_checksum">Checksum</string>
     <string name="dl_detail_error">Errore</string>
     <string name="dl_detail_headers">Intestazioni</string>
     <string name="dl_detail_segments">Connessioni (%1$d parti)</string>
@@ -119,14 +113,11 @@
     <string name="dl_after_open">Apri il file (finché questa schermata è aperta)</string>
     <string name="dl_after_share">Condividi il file (finché questa schermata è aperta)</string>
     <string name="dl_user_agent_default">Predefinito (simile al browser)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Nessun proxy</string>
-    <string name="dl_proxy_host">Host</string>
     <string name="dl_proxy_port">Porta</string>
     <string name="dl_notifications">Mostra notifiche</string>
     <string name="dl_t_empty_title">Ancora nessun torrent</string>
     <string name="dl_t_empty_text">Tocca Aggiungi e incolla un magnet link, oppure scegli un file .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Rapporto %1$s</string>
     <string name="dl_t_peers">Seed %1$d · Peer %2$d</string>
     <string name="dl_t_state_seeding">In seeding</string>
@@ -148,13 +139,10 @@
     <string name="dl_t_keep_one_file">Almeno un file deve restare selezionato</string>
     <string name="dl_t_sequential">Scarica in ordine</string>
     <string name="dl_t_sequential_summary">I pezzi arrivano dall\'inizio dei file. Utile per guardare durante il download, ma più lento nel complesso.</string>
-    <string name="dl_t_seed_options">Seeding</string>
     <string name="dl_t_stop_at_done">Fermati al 100 %</string>
     <string name="dl_t_ratio_limit">Fermati al rapporto</string>
     <string name="dl_t_time_limit">Fermati dopo</string>
     <string name="dl_t_none">Nessun limite</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Scarica</string>
     <string name="dl_t_add_without_list">Aggiungi senza elenco file</string>
     <string name="dl_t_duplicate">Questo torrent è già nell\'elenco</string>
@@ -167,7 +155,6 @@
     <string name="dl_t_tab_files">File</string>
     <string name="dl_t_tab_peers">Peer</string>
     <string name="dl_t_tab_trackers">Tracker</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Ricontrolla i file</string>
     <string name="dl_t_reannounce">Riannuncia</string>
     <string name="dl_t_files_wait">L\'elenco dei file appare quando arrivano i metadati.</string>
@@ -184,7 +171,6 @@
     <string name="dl_t_tracker_idle">Non ancora contattato</string>
     <string name="dl_t_tracker_error">Errore (%1$d fallimenti)</string>
     <string name="dl_t_piece_map">Pezzi</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Pezzi</string>
     <string name="dl_t_info_private">Torrent privato</string>
     <string name="dl_t_info_uploaded">Inviato</string>
@@ -193,18 +179,15 @@
     <string name="dl_t_info_seeding_time">Tempo di seeding</string>
     <string name="dl_t_info_seed_limits">Limiti di seeding</string>
     <string name="dl_t_info_staging">Cartella di lavoro</string>
-    <string name="dl_t_info_magnet">Magnet link</string>
     <string name="dl_t_copy_magnet">Copia magnet link</string>
     <string name="dl_t_open_folder">Apri cartella</string>
     <string name="dl_t_seed_edit">Modifica i limiti di seeding</string>
     <string name="dl_t_settings_title">Torrent</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Trova peer senza tracker</string>
     <string name="dl_t_set_pex">Scambio di peer (PEX)</string>
     <string name="dl_t_set_pex_s">Vale per i torrent avviati dopo la modifica</string>
     <string name="dl_t_set_lsd">Rilevamento peer locale</string>
     <string name="dl_t_set_lsd_s">Trova peer nella stessa rete</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Connessioni su UDP che cedono il passo ad altro traffico</string>
     <string name="dl_t_set_enc">Cifratura</string>
     <string name="dl_t_enc_prefer">Preferisci cifrato</string>
@@ -215,9 +198,7 @@
     <string name="dl_t_port_fixed">Porta %1$d</string>
     <string name="dl_t_port_hint">Porta (vuoto: casuale)</string>
     <string name="dl_t_port_info">Da 1024 a 65535. Una porta fissa è più facile da inoltrare sul router.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Chiedi al router di aprire la porta</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Limiti</string>
     <string name="dl_t_set_down_limit">Limite di download</string>
     <string name="dl_t_set_up_limit">Limite di upload</string>

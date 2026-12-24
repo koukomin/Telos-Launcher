@@ -23,7 +23,6 @@
     <string name="store_section_frozen">مجمّدة (%1$d)</string>
     <string name="store_section_uptodate">محدّثة (%1$d)</string>
 
-    <string name="call_block_outgoing">Block outgoing to listed numbers</string>
     <string name="call_block_outgoing_sum">Hang up immediately when you call a blocked number, prefix (800*) or regex (re:pattern).</string>
 
     

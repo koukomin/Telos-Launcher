@@ -6,5 +6,4 @@
     <string name="camera_video_portrait">Porträttvideo</string>
     <string name="camera_nightscape_video">Nattvideo</string>
     <string name="camera_timelapse">Intervallfilm</string>
-    <string name="camera_hyperlapse">Hyperlapse</string>
-</resources>
+    </resources>

@@ -31,9 +31,7 @@
     <string name="hc_api_key">Clave de API</string>
     <string name="hc_apply">Aplicar</string>
     <string name="hc_apply_and_check">Aplicar y comprobar</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Asignar a marcación rápida</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Grabar llamadas automáticamente</string>
     <string name="hc_auto_redial">Remarcación automática</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Las instalaciones automáticas solo se producen cuando Shizuku o root permiten instalar sin preguntar. De lo contrario, recibirás un aviso e instalarás con un toque.</string>
@@ -290,7 +288,6 @@
     <string name="hc_properties">Propiedades</string>
     <string name="hc_proximity_speaker">Altavoz por proximidad</string>
     <string name="hc_qr_code">Código QR</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Modo lluvia</string>
     <string name="hc_raise_to_answer">Levantar para contestar</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Aumenta el límite de GitHub de 60 a 5000 solicitudes por hora</string>
@@ -336,7 +333,6 @@
     <string name="hc_schedule_fake_call">Programar llamada falsa</string>
     <string name="hc_scheduled_sms">SMS programado</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Hace scrobbling de lo que ves, marca los vídeos vistos y añade títulos a tu lista de seguimiento. Crea una aplicación en trakt.tv/oauth/applications (dirección de redirección urn:ietf:wg:oauth:2.0:oob) e introduce su ID de cliente y secreto.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Buscar</string>
     <string name="hc_search_in_this_folder">Buscar en esta carpeta</string>
     <string name="hc_search_online">Buscar en línea</string>
@@ -395,7 +391,6 @@
     <string name="hc_tap_to_call">Tocar para llamar</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Al tocar un reciente o un contacto se realiza una llamada</string>
     <string name="hc_telos_apps">Apps de Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files pedirá acceso de superusuario para que puedas ver y modificar archivos que las apps normalmente no pueden alcanzar, como /system, /data y /vendor.</string>
     <string name="hc_test">Probar</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Las apps que forman parte de Telos. Al instalar una, su icono aparece en la cuadrícula de apps y en la búsqueda; al quitarla, el icono se oculta de nuevo. No se descarga nada: las apps permanecen dentro de Telos.</string>

@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Mostra i tuoi canali TV preferiti, personalizzati e guardati di recente che corrispondono alla ricerca. Un tocco avvia il canale in Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Prima di iniziare</string>
     <string name="au12_tvui_disclaimer_text">I canali provengono da iptv-org, un elenco aperto di flussi disponibili pubblicamente. I flussi appartengono a terzi; disponibilità e legalità dipendono dal tuo paese. Non viene scaricato nulla finché non accetti.</string>
     <string name="au12_tvui_accept">Accetta</string>

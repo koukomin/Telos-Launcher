@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">Αναζήτηση εγγράφων</string>
     <string name="au20_viewer_cat_all">Όλα</string>
     <string name="au20_viewer_cat_documents">Έγγραφα</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Υπολογιστικά φύλλα</string>
     <string name="au20_viewer_cat_slides">Παρουσιάσεις</string>
     <string name="au20_viewer_cat_ebooks">Ηλεκτρονικά βιβλία</string>

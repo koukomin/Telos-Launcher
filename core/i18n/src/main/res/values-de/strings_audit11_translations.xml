@@ -5,7 +5,6 @@
     <string name="au10_music_quick_picks">Schnellauswahl</string>
     <string name="au10_music_recent">Zuletzt gespielt</string>
     <string name="au10_music_decades">Jahrzehnte</string>
-    <string name="au10_music_decade_format">%1$ds</string>
     <string name="au10_music_up_next">Als Nächstes</string>
     <string name="au10_music_lyrics">Songtext</string>
     <string name="au10_music_related">Ähnlich</string>

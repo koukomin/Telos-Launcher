@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">บันทึกผ่าน Android</string>
     <string name="snapshot_saf_import">เปิดผ่าน Android</string>
     <string name="snapshot_schedule_saved">บันทึกกำหนดเวลาสแนปช็อตแล้ว</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

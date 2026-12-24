@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">队列已清空</string>
     <string name="au7_scrobble_settings_summary">用于 Telos Music、YouTube Music 和 Telos Radio 的 Last.fm、Libre.fm 和 ListenBrainz</string>
     <string name="au7_trakt_open_settings">Trakt Scrobble</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt 需要你自己的应用。请登录 trakt.tv，打开 trakt.tv/oauth/applications，选择 New Application，输入任意名称和重定向地址 urn:ietf:wg:oauth:2.0:oob，保存后在此输入其 client id 和 client secret。</string>
     <string name="au7_trakt_privacy">开启 Scrobble 后，你观看的电影和剧集的标题以及观看进度会发送到 Trakt。仅发送被识别为电影或剧集的视频。</string>
     <string name="au7_trakt_signed_in">已登录 Trakt</string>

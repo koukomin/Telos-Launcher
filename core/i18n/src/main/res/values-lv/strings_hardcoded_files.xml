@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Atrašanās vieta</string>
     <string name="hf_files_prop_size">Izmērs</string>
     <string name="hf_files_unknown">Nezināms</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Notiek aprēķināšana…</string>
     <string name="hf_files_prop_contains">Vienumi iekšā</string>
     <string name="hf_files_prop_modified">Mainīts</string>

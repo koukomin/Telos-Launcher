@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline ir Cloud profilio diagnostika</string>
     <string name="art_optimizer_profile_diag_ok">Aptiktas tinkamas profilis — Speed Profile efektyviai sukompiliuos dažnus metodus.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof tuščias ir nėra Baseline/Cloud profilio. Rekomenduojamas pilnas Speed (AOT).</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Taip</string>
     <string name="art_optimizer_no">Ne</string>
     <string name="art_optimizer_benchmark_title">Šalto paleidimo Benchmark</string>

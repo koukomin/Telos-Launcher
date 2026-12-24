@@ -3,7 +3,6 @@
     <string name="photos_filter_all">すべて</string>
     <string name="photos_filter_images">画像</string>
     <string name="photos_filter_video">動画</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">フォルダ</string>
     <string name="viewer_add_to_wallpapers">壁紙に追加</string>
     <string name="viewer_remove_from_wallpapers">壁紙から削除</string>

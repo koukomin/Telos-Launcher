@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Datoteka</string>
     <string name="desktop_helix_palette_no_results">Ni zadetkov</string>
     <string name="desktop_helix_snap_title">Cone pripenjanja</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Mreža 2×2</string>
     <string name="desktop_helix_snap_left">Pripni levo</string>
     <string name="desktop_helix_snap_right">Pripni desno</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Nameščeno</string>
     <string name="desktop_icons_apply">Uporabi</string>
     <string name="desktop_icons_source_system">Sistem</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Vgrajeno</string>
     <string name="desktop_icons_path">Mapa paketov ikon: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Teme ikon freedesktop za namizje (ne paketi Android ADW).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">Shranjeno v trezorju. V Linuxu Telos uporabi DoT prek resolvectl, če je na voljo; DoH ostane le nastavitev.</string>
     <string name="desktop_net_profiles_sum">Mape profilov trezorja v ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Datoteka dovoljenega seznama</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Omogoči kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Onemogoči kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Uveljavljeno: nedovoljen odhodni promet se zavrže (nftables inet telos_session)</string>
@@ -128,7 +124,6 @@
     <string name="desktop_settings_windows">Okna</string>
     <string name="desktop_settings_portable">Prenosno</string>
     <string name="desktop_settings_vault">Trezor</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Varna odložišče</string>
     <string name="desktop_opsec_clipboard_title">Odložišče</string>
     <string name="desktop_opsec_clipboard_hint">Občutljivo besedilo (ključi, IBAN, WireGuard) se odstrani iz zgodovine, shrani le v tej seji in počisti iz sistemske odložišča. Zgodovina ostane v vaultu — brez sinhronizacije v oblaku.</string>
@@ -162,9 +157,6 @@
     <string name="desktop_perm_filesystem_home">Domača mapa</string>
     <string name="desktop_perm_filesystem_host">Datotečni sistem gostitelja</string>
     <string name="desktop_perm_network">Omrežje</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Zvok</string>
     <string name="desktop_perm_notifications">Obvestila</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +167,6 @@
     <string name="desktop_flatpak_reset_overrides">Ponastavi preglasitve</string>
     <string name="desktop_deeplink_handler_hint">telos:// odpre aplikacije Telos in iskanje Kickoff (registrira se ob zagonu namizja).</string>
     <string name="desktop_store_backends">Źródła pakietów</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop działają tylko w Windows; ten host nie wykonuje akcji pakietów Windows.</string>
     <string name="desktop_store_windows_unavailable">Nie znaleziono winget ani scoop w PATH.</string>
     <string name="desktop_store_windows_installed">Pakiety Windows (zainstalowane)</string>
@@ -217,7 +206,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Ozadje (pot vault)</string>
     <string name="desktop_wallpaper_path_hint">Relativno glede na priklop vault (npr. Pictures/wall.jpg). Nikoli ni prikazano na zaklenjenem predzagonskem zaslonu.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — odklenite za prikaz ozadja</string>
     <string name="desktop_unlock_theatre_hint">Zaklenjen zagon ostane v Quiet Ops samo z glifom vault. Po odklepu Telos prečisti v ozadje vault in izbrano intenziteto — brez delcev.</string>
     <string name="desktop_sandbox_tint_hint">Barva poudarjenega obroča je le vizualni OpSec (Host = oranžna previdnost, Net-isolated = cian, Vault FS = zelena, Standard = magenta).</string>
@@ -239,9 +227,6 @@
     <string name="desktop_theme_studio_title">Studio tem</string>
     <string name="desktop_theme_studio_hint">Quiet Ops je privzeto. Vault Neon okrepi robove Cyber-Tech in kazalnike HUD. Paper Ops je svetla dnevna možnost. Pojavna okna ostanejo neprosojna; drugega zabrisanja ni.</string>
     <string name="desktop_theme_intensity">Jakost</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Poudarek</string>
     <string name="desktop_theme_from_wallpaper">Poudarek iz ozadja</string>
     <string name="desktop_theme_from_wallpaper_hint">Lokalno vzorči ozadje trezorja ali prenosnih podatkov za Material tonski seed. Nič se ne naloži.</string>
@@ -253,25 +238,7 @@
     <string name="desktop_theme_panel_icon">Ikone plošče: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Barvni trakovi delovnih prostorov</string>
     <string name="desktop_theme_workspace_tints_hint">Diskretni neonski poudarki pod številkami 1–4 na plošči. Skriti pri panic mute. Izklop: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Samodejni uvoz ob zagonu, ko je shranjen sync ključ</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Zahtevana je sync geselska fraza</string>
     <string name="desktop_session_sync_imported">Paket sync seje je uvožen</string>
     <string name="desktop_session_sync_key_stored">Sync ključ shranjen za uvoz ob zagonu brez poziva</string>

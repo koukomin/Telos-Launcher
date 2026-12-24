@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">مسموح حتى %1$s</string>
     <string name="netfw_new_app_blocked">تطبيق جديد، محظور حتى تسمح به</string>
     <string name="netfw_new_app_allow">السماح بهذا التطبيق الجديد</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">بيانات الجوال</string>
     <string name="netfw_t_roaming">التجوال</string>
     <string name="netfw_t_lan">الشبكة المحلية</string>

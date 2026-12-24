@@ -69,10 +69,7 @@
     <string name="pdft_undo">Annuler</string>
     <string name="pdft_next">Suivant</string>
     <string name="pdft_previous">Précédent</string>
-    <string name="pdft_page">Page</string>
     <string name="pdft_page_of">Page %1$d sur %2$d</string>
-    <string name="pdft_pages_count">%1$d pages</string>
-    <string name="pdft_file_info">%1$d pages, %2$s</string>
     <string name="pdft_file_broken">Fichier endommagé, %1$s</string>
     <string name="pdft_progress">%1$d sur %2$d</string>
     <string name="pdft_working">Traitement en cours…</string>
@@ -140,7 +137,6 @@
     <string name="pdft_bookmark_new">Nouveau signet</string>
     <string name="pdft_indent">Augmenter le retrait</string>
     <string name="pdft_outdent">Réduire le retrait</string>
-    <string name="pdft_compress_level">Compression</string>
     <string name="pdft_compress_low">Légère</string>
     <string name="pdft_compress_medium">Équilibrée</string>
     <string name="pdft_compress_high">Forte</string>
@@ -171,14 +167,12 @@
     <string name="pdft_color">Couleur</string>
     <string name="pdft_size">Taille</string>
     <string name="pdft_opacity">Opacité</string>
-    <string name="pdft_rotation">Rotation</string>
     <string name="pdft_numbers_format">Format</string>
     <string name="pdft_numbers_format_label">Format de numérotation</string>
     <string name="pdft_numbers_format_hint">Utilisez {n} pour le numéro de page et {total} pour le nombre de pages.</string>
     <string name="pdft_numbers_sample">Exemple : %1$s</string>
     <string name="pdft_numbers_start">Premier numéro</string>
     <string name="pdft_numbers_skip">Ignorer les premières pages</string>
-    <string name="pdft_position">Position</string>
     <string name="pdft_pos_top_left">En haut à gauche</string>
     <string name="pdft_pos_top_center">En haut au centre</string>
     <string name="pdft_pos_top_right">En haut à droite</string>
@@ -195,8 +189,6 @@
     <string name="pdft_sign_scope_this">Cette page</string>
     <string name="pdft_sign_scope_all">Toutes les pages</string>
     <string name="pdft_sign_scope_last">Dernière page</string>
-    <string name="pdft_meta_info">Document</string>
-    <string name="pdft_meta_pages_version">%1$d pages, PDF %2$s</string>
     <string name="pdft_meta_created">Création : %1$s</string>
     <string name="pdft_meta_modified">Modification : %1$s</string>
     <string name="pdft_meta_unknown">inconnu</string>
@@ -215,7 +207,6 @@
     <string name="pdft_margin_small">Petite</string>
     <string name="pdft_margin_medium">Moyenne</string>
     <string name="pdft_images_action">Créer un PDF à partir de %1$d images</string>
-    <string name="pdft_default_name_images">images</string>
     <string name="pdft_default_name_merged">fusion</string>
     <string name="pdft_to_images_action">Convertir %1$d pages</string>
     <string name="pdft_images_zip">Regrouper toutes les images dans un fichier ZIP</string>
@@ -225,10 +216,8 @@
     <string name="pdft_no_images">Ce PDF ne contient aucune image.</string>
     <string name="pdft_extract_action">Extraire %1$d images</string>
     <string name="pdft_text_markers">Marquer le début de chaque page</string>
-    <string name="pdft_page_marker">--- Page {n} ---</string>
     <string name="pdft_no_text">Ce PDF ne contient aucun texte lisible. Il s\'agit peut-être d\'un scan.</string>
     <string name="pdft_preview_hint">Touchez une page pour l\'afficher en plein écran.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Révisé</string>
     <string name="pdft_compare_hint">Choisissez deux PDF à comparer.</string>
     <string name="pdft_compare_summary">Le texte diffère sur %1$d pages sur %2$d</string>

@@ -39,13 +39,11 @@
     <string name="telos_backup_tab_system">Δεδομένα συστήματος</string>
     <string name="telos_backup_tab_schedules">Προγράμματα</string>
     <string name="telos_backup_schedules_heading">Προγραμματισμένα αντίγραφα (κάθε νύχτα / εβδομάδα)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Δεδομένα</string>
     <string name="telos_backup_none">Χωρίς αντίγραφο</string>
     <string name="telos_backup_apk_and_data">Αντίγραφο APK και δεδομένων</string>
     <string name="telos_backup_restore_data">Επαναφορά δεδομένων</string>
     <string name="telos_backup_all">Αντίγραφο όλων</string>
-    <string name="telos_sync_web_ui">Web UI</string>
     <string name="telos_sync_folders">Κοινόχρηστοι φάκελοι (%1$d)</string>
     <string name="telos_sync_devices">Συσκευές (%1$d)</string>
     <string name="telos_sync_add_folder">Προσθήκη κοινόχρηστου φακέλου</string>

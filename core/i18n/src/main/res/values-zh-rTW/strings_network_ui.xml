@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">已關閉</string>
+<string name="net_hub_state_off">已關閉</string>
     <string name="net_hub_state_starting">正在啟動…</string>
     <string name="net_hub_state_on">已開啟</string>
     <string name="net_hub_state_error">已停止</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">已封鎖的連線</string>
     <string name="net_hub_stats_note">從上次清除記錄起計算。</string>
     <string name="net_hub_cat_dns">DNS 與通道</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">選擇 DNS 伺服器，包括加密 DNS 與您自己的伺服器。</string>
     <string name="net_hub_wg_sum">將選取的應用程式透過 WireGuard 通道轉送。</string>
     <string name="net_hub_wg_apps">依應用程式設定 WireGuard</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">告知 Android 此連線的流量有限。</string>
     <string name="net_settings_stall">無網路時暫扣流量</string>
     <string name="net_settings_stall_sum">沒有網路時，封鎖流量直到網路恢復。關閉：流量自動恢復。</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">自動</string>
     <string name="net_settings_apply">立即重新啟動</string>
     <string name="net_settings_apply_sum">網路設定將在 Telos Network 下次啟動時生效。重新啟動即可立即套用。</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">記錄項目上限</string>
     <string name="net_settings_log_days">記錄保留天數</string>
     <string name="net_settings_log_days_limit">直到達到上限</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">永遠開啟的 VPN</string>
     <string name="net_settings_always_on_sum">開啟 Android 的 VPN 設定，讓 Telos Network 永遠開啟。Telos 絕不會自行這麼做。如果希望 Telos Network 停止時仍能上網，請保持鎖定關閉。</string>
     <string name="net_settings_battery">電池最佳化</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">节点、出口节点、连接</string>
     <string name="net_ts_need_app">请安装官方 Tailscale 应用。Telos 不会再跑一条 Tailscale VPN。</string>
     <string name="net_ts_offline">已安装 Tailscale，但还没有 100.x 地址。请在此处或应用内连接。</string>

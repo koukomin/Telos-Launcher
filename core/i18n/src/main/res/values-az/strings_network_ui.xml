@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Söndürülüb</string>
+<string name="net_hub_state_off">Söndürülüb</string>
     <string name="net_hub_state_starting">Başladılır…</string>
     <string name="net_hub_state_on">Aktivdir</string>
     <string name="net_hub_state_error">Dayandırılıb</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Bloklanmış bağlantılar</string>
     <string name="net_hub_stats_note">Jurnallar sonuncu dəfə təmizləndikdən bəri sayılır.</string>
     <string name="net_hub_cat_dns">DNS və tunellər</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">DNS serverini seçin, şifrələnmiş DNS və öz serverləriniz daxil olmaqla.</string>
     <string name="net_hub_wg_sum">Seçilmiş tətbiqləri WireGuard tuneli ilə yönləndirin.</string>
     <string name="net_hub_wg_apps">Tətbiq üzrə WireGuard</string>
@@ -62,13 +60,11 @@
     <string name="net_settings_metered_sum">Android-ə bağlantının datasının məhdud olduğunu bildirir.</string>
     <string name="net_settings_stall">Şəbəkə olmadıqda trafiki saxla</string>
     <string name="net_settings_stall_sum">Şəbəkə olmayanda trafik qayıdana qədər bloklanır. Söndürülüb: trafik özü davam edir.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Avtomatik</string>
     <string name="net_settings_apply">İndi yenidən başlat</string>
     <string name="net_settings_apply_sum">Şəbəkə ayarları Telos Network-un növbəti başlamasında tətbiq olunur. İndi tətbiq etmək üçün yenidən başladın.</string>
     <string name="net_settings_cat_notif">Bildiriş</string>
     <string name="net_settings_notif_detail">Bildiriş təfərrüatları</string>
-    <string name="net_settings_notif_minimal">Minimal</string>
     <string name="net_settings_notif_counters">Bloklanmış bağlantıları göstər</string>
     <string name="net_settings_notif_lock">Kilid ekranında gizlət</string>
     <string name="net_settings_notif_lock_sum">Cihaz kilidli olduqda bildirişin məzmununu gizlədir.</string>
@@ -80,7 +76,6 @@
     <string name="net_settings_log_max">Maksimum qeyd sayı</string>
     <string name="net_settings_log_days">Jurnalları saxla (gün)</string>
     <string name="net_settings_log_days_limit">Limitə çatana qədər</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Həmişə aktiv VPN</string>
     <string name="net_settings_always_on_sum">Telos Network-u həmişə aktiv saxlamaq üçün Android-in VPN ayarlarını açır. Telos bunu heç vaxt özü etmir. Telos Network dayananda internetin işləməsini istəyirsinizsə, kilidləməni söndürülmüş saxlayın.</string>
     <string name="net_settings_battery">Batareya optimallaşdırması</string>
@@ -105,7 +100,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Eşler, çıkış düğümü, bağlan</string>
     <string name="net_ts_need_app">Resmi Tailscale uygulamasını kur. Telos ikinci bir Tailscale VPN çalıştırmaz.</string>
     <string name="net_ts_offline">Tailscale kurulu ama henüz 100.x adresi yok. Buradan veya uygulamadan bağlan.</string>

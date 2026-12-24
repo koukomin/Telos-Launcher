@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Taispeáin do chainéil TV is fearr leat, saincheaptha agus a bhféachadh orthu le déanaí a mheaitseálann an cuardach. Tosaíonn tapáil an cainéal i Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Sula dtosóidh tú</string>
     <string name="au12_tvui_disclaimer_text">Tagann na cainéil ó iptv-org, liosta oscailte de shruthanna atá ar fáil go poiblí. Is le tríú páirtithe na sruthanna; braitheann infhaighteacht agus dlíthiúlacht ar do thír. Ní dhéantar aon rud a íoslódáil go nglacfaidh tú leis.</string>
     <string name="au12_tvui_accept">Glac leis</string>

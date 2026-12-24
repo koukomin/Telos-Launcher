@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Dovoljeno do %1$s</string>
     <string name="netfw_new_app_blocked">Nova aplikacija, blokirana, dokler je ne dovolite</string>
     <string name="netfw_new_app_allow">Dovoli to novo aplikacijo</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobilni podatki</string>
     <string name="netfw_t_roaming">Gostovanje</string>
     <string name="netfw_t_lan">Lokalno omrežje</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Igre na srečo</string>
     <string name="netfw_g_services">Storitve</string>
     <string name="netfw_g_threat">Obveščevalni podatki o grožnjah</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Načini zaobidenja</string>
     <string name="netfw_g_safesearch">Varno iskanje</string>
     <string name="netfw_g_dating">Zmenki</string>

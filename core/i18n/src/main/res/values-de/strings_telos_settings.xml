@@ -31,7 +31,6 @@
     <string name="battery_health_line">Zustand: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Akkudetails und Zustand</string>
     <string name="battery_charge_level">Ladezustand</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Zustand</string>
     <string name="battery_power_source">Stromquelle</string>
     <string name="battery_temperature">Temperatur</string>
@@ -50,7 +49,6 @@
     <string name="battery_plugged_usb">USB-Kabel</string>
     <string name="battery_plugged_wireless">Kabellos</string>
     <string name="battery_plugged_unplugged">Nicht angeschlossen</string>
-    <string name="weather_metric_wind">Wind</string>
     <string name="weather_metric_humidity">Luftfeuchtigkeit</string>
     <string name="weather_metric_uv">UV-Index</string>
     <string name="weather_metric_pressure">Luftdruck</string>
@@ -58,7 +56,6 @@
     <string name="weather_dew_point">Taupunkt: %1$s</string>
     <string name="weather_uv_high">Hoch — Sonnenschutz verwenden</string>
     <string name="weather_uv_moderate">Mäßig</string>
-    <string name="weather_barometer">Barometer</string>
     <string name="settings_shizuku_check_android11">Android 11+ (Wireless Debugging)</string>
     <string name="settings_shizuku_check_dev_opts">Entwickleroptionen aktiviert</string>
     <string name="settings_shizuku_check_wifi">WLAN verbunden</string>

@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Išsaugoti per Android</string>
     <string name="snapshot_saf_import">Atidaryti per Android</string>
     <string name="snapshot_schedule_saved">Momentinių kopijų tvarkaraštis išsaugotas.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

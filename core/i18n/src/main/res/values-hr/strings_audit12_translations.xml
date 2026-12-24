@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Prikaži omiljene, vlastite i nedavno gledane TV kanale koji odgovaraju pretraživanju. Dodir pokreće kanal u Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Prije nego počnete</string>
     <string name="au12_tvui_disclaimer_text">Kanali dolaze s iptv-org, otvorenog popisa javno dostupnih streamova. Streamovi pripadaju trećim stranama; dostupnost i zakonitost ovise o vašoj državi. Ništa se ne preuzima dok ne prihvatite.</string>
     <string name="au12_tvui_accept">Prihvati</string>
@@ -69,7 +67,6 @@
     <string name="au12_tvui_playing">Reproducira se</string>
     <string name="au12_tvui_mini_subtitle">TV uživo</string>
     <string name="au12_tvui_minimize">Minimiziraj reproduktor</string>
-    <string name="au12_tvui_stream_info">Stream %1$d/%2$d</string>
     <string name="au12_tvui_import_m3u">Uvezi M3U popis za reprodukciju</string>
     <string name="au12_tvui_import_failed">Ta se datoteka ne može pročitati</string>
     <string name="au12_tvui_export_tv">Izvezi TV kanale</string>

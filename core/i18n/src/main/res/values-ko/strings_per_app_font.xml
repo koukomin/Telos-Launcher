@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="per_app_font_size">글자 크기</string>
-    <string name="per_app_font_scale_percent">%1$d%%</string>
     <string name="per_app_font_reset">재설정</string>
     <string name="per_app_font_preview">이 앱의 글자가 슬라이더를 바로 따릅니다.</string>
     <string name="per_app_font_dialog_title">글자 크기: %1$s</string>

@@ -127,11 +127,6 @@
     <string name="font_name_device_headline">العناوين</string>
     <string name="freeze_app_state_candidate_disable">تجميد تلقائي (تعطيل)</string>
     <string name="freeze_app_state_candidate_suspend">تجميد تلقائي (تعليق)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">حالة التطبيق</string>
     <string name="freeze_dashboard_app_status_summary">كل تطبيق، ومدة تشغيله اليوم، وما إذا كان يعمل الآن</string>
     <string name="freeze_dashboard_no_apps_in_category">لا توجد تطبيقات في هذه الفئة</string>
@@ -586,12 +581,10 @@
     <string name="preference_measurement_system_us">النظام الأمريكي</string>
     <string name="preference_media_integration">التحكم في الوسائط</string>
     <string name="preference_nav_bar_icons">رموز شريط التنقل</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">تسجيل الدخول إلى Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">سجّل الدخول للبحث في خادم Nextcloud الخاص بك</string>
     <string name="preference_notification_badges">شارات الإشعارات</string>
     <string name="preference_notification_badges_summary">إظهار شارة للتطبيقات التي تحتوي على إشعارات غير مقراءة</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">تسجيل الدخول إلى Owncloud</string>
     <string name="preference_owncloud_signin_summary">سجّل الدخول للبحث في خادم Owncloud الخاص بك</string>
     <string name="preference_plugin_badges">شارات المكونات الإضافية</string>
@@ -678,7 +671,6 @@
     <string name="preference_search_locations_theme_map">تلوين الخريطة</string>
     <string name="preference_search_locations_theme_map_summary">تطبيق نظام ألوان المشغل على الخريطة</string>
     <string name="preference_search_nextcloud">نكست كلاود Nextcloud</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">ابحث في OpenStreetMap عن المتاجر والأماكن الأخرى في المنطقة المحلية</string>
     <string name="preference_search_owncloud">أون كلاود Owncloud</string>
     <string name="preference_search_result_ordering_weight_factor">مرونة الترتيب</string>
@@ -704,7 +696,6 @@
     <string name="preference_signin_user">تم تسجيل الدخول باسم %1$s</string>
     <string name="preference_signout">تسجيل الخروج</string>
     <string name="preference_smartspacer_enable">تفعيل Smartspacer</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer أداة معلومات مجانية ومفتوحة المصدر. إن وُجدت، يمكن دمجها مع أداة الساعة</string>
     <string name="preference_status_bar_icons">رموز شريط الحالة</string>
     <string name="preference_summary_not_logged_in">أنت غير مسجل دخولك</string>
@@ -818,7 +809,6 @@
     <string name="typo_preview_short1">آفا</string>
     <string name="typo_preview_short2">يكتب</string>
     <string name="unavailable_searchable">لم يعد هذا العنصر موجودًا</string>
-    <string name="uv_index">UV %1$d</string>
     <string name="wallpaper">الخلفية</string>
     <string name="weather_condition_clearsky">سماء صافية</string>
     <string name="weather_condition_cloudy">غائم</string>

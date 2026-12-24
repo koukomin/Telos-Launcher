@@ -1,8 +1,5 @@
 <resources>
     <string name="clock_world">Waktu dunia</string>
-    <string name="clock_alarm">Alarm</string>
-    <string name="clock_timer">Timer</string>
-    <string name="clock_stopwatch">Stopwatch</string>
     <string name="clock_local">Waktu setempat</string>
     <string name="clock_city_search">Cari kota atau negara</string>
     <string name="clock_night">Jam malam</string>

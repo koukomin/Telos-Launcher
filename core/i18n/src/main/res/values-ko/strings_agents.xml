@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">검색창 음성 입력</string>
     <string name="preference_search_bar_voice_summary">휴대폰이 지원하면 마이크는 기기 음성 인식을 사용합니다</string>
     <string name="search_bar_voice">음성 검색</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">앱, 그다음 웹사이트</string>
     <string name="agent_transport_app">에이전트 앱</string>
     <string name="agent_transport_web">웹사이트</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s에게 묻기</string>
     <string name="agent_launch_failed">에이전트를 열 수 없습니다</string>
     <string name="preference_keyboard_shortcuts">하드웨어 키보드 단축키</string>

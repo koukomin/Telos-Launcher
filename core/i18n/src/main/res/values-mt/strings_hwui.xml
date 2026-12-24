@@ -3,11 +3,8 @@
     <string name="hc_graphics_api">API tal-grafika</string>
     <string name="hc_graphics_api_about">X’jagħmel dan</string>
     <string name="hc_graphics_api_about_summary">Iġġiegħel ir-renderer tal-interface tal-Android (HWUI / Skia) għal Vulkan jew OpenGL ES, l-istess swiċċ debug.hwui.renderer bħal GAMA. Vulkan ħafna drabi juża inqas enerġija u jibqa’ aktar frisk; OpenGL huwa l-fallback jekk Vulkan jieqaf. L-apps u l-logħob jistgħu jagħżlu l-API tagħhom. Restart ineħħi l-proprjetà sakemm ir-restawr wara l-istartjar ma jkunx mixgħul u Shizuku jew root ma jkunux disponibbli. Jekk l-iskrin jiffriża, żomm Volume isfel u Power.</string>
-    <string name="hc_graphics_renderer">Renderer</string>
     <string name="hc_graphics_renderer_summary">Jeħtieġ Shizuku, root jew ADB (ikkopja l-kmand hawn taħt)</string>
     <string name="hc_graphics_default">Default tas-sistema</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Renderer attiv</string>
     <string name="hc_graphics_unknown">Mhux magħruf</string>
     <string name="hc_graphics_priv_ok">Shizuku jew root lesti</string>

@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Navigatiebalk voor gebaren verbergen</string>
     <string name="tweaks_peak_refresh">Maximale verversingssnelheid forceren (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Houdt het scherm in alle apps op de maximale verversingssnelheid</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Schakelt always-on-display in of uit</string>
     <string name="tweaks_volume_30">Volumeregeling in 30 stappen</string>
     <string name="tweaks_disable_safe_volume">Gehoorbescherming bij hoog volume uitschakelen</string>
@@ -31,7 +30,6 @@
     <string name="battery_health_line">Gezondheid: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Batterijdetails en gezondheid</string>
     <string name="battery_charge_level">Laadniveau</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Gezondheid</string>
     <string name="battery_power_source">Stroombron</string>
     <string name="battery_temperature">Temperatuur</string>
@@ -50,7 +48,6 @@
     <string name="battery_plugged_usb">USB-kabel</string>
     <string name="battery_plugged_wireless">Draadloos</string>
     <string name="battery_plugged_unplugged">Niet aangesloten</string>
-    <string name="weather_metric_wind">Wind</string>
     <string name="weather_metric_humidity">Luchtvochtigheid</string>
     <string name="weather_metric_uv">UV-index</string>
     <string name="weather_metric_pressure">Luchtdruk</string>
@@ -58,7 +55,6 @@
     <string name="weather_dew_point">Dauwpunt: %1$s</string>
     <string name="weather_uv_high">Hoog — gebruik zonnebrandcrème</string>
     <string name="weather_uv_moderate">Matig</string>
-    <string name="weather_barometer">Barometer</string>
     <string name="settings_shizuku_check_android11">Android 11+ (draadloos debuggen)</string>
     <string name="settings_shizuku_check_dev_opts">Ontwikkelaarsopties ingeschakeld</string>
     <string name="settings_shizuku_check_wifi">Wifi verbonden</string>

@@ -395,7 +395,6 @@
     <string name="hc_tap_to_call">Aramak için dokun</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Son aramaya veya kişiye dokunmak arama yapar</string>
     <string name="hc_telos_apps">Telos uygulamaları</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files, uygulamaların normalde erişemediği /system, /data ve /vendor gibi dosyaları görebilmeniz ve değiştirebilmeniz için süper kullanıcı erişimi isteyecek.</string>
     <string name="hc_test">Dene</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Telos\'un parçası olan uygulamalar. Birini yüklemek simgesini uygulama ızgarasında ve aramada gösterir, kaldırmak simgeyi yeniden gizler. Hiçbir şey indirilmez: uygulamalar Telos içinde kalır.</string>

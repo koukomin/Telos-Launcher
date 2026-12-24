@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Bekukan sekarang</string>
     <string name="tile_freeze_thawed">%1$d dinyahbeku</string>
     <string name="tile_freeze_result">%1$d dibeku · %2$d dinyahbeku</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Bekukan aplikasi pilihan apabila profil diaktifkan</string>
     <string name="context_profile_freeze_exit">Bekukan aplikasi pilihan apabila meninggalkan profil</string>
     <string name="link_router_title">Penghala Pautan Telos</string>

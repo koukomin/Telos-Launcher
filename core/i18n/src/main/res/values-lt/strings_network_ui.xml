@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Išjungta</string>
+<string name="net_hub_state_off">Išjungta</string>
     <string name="net_hub_state_starting">Paleidžiama…</string>
     <string name="net_hub_state_on">Įjungta</string>
     <string name="net_hub_state_error">Sustabdyta</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Užblokuoti ryšiai</string>
     <string name="net_hub_stats_note">Skaičiuojama nuo paskutinio žurnalų išvalymo.</string>
     <string name="net_hub_cat_dns">DNS ir tuneliai</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Pasirinkite DNS serverį, įskaitant šifruotą DNS ir savo serverius.</string>
     <string name="net_hub_wg_sum">Nukreipkite pasirinktas programas per „WireGuard“ tunelį.</string>
     <string name="net_hub_wg_apps">„WireGuard“ kiekvienai programai</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Praneša „Android“, kad ryšio duomenų kiekis ribotas.</string>
     <string name="net_settings_stall">Sulaikyti srautą be tinklo</string>
     <string name="net_settings_stall_sum">Kol tinklo nėra, srautas blokuojamas, kol jis sugrįš. Išjungta: srautas atsinaujina pats.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatiškai</string>
     <string name="net_settings_apply">Paleisti iš naujo dabar</string>
     <string name="net_settings_apply_sum">Tinklo nustatymai įsigalioja kitą kartą paleidus „Telos Network“. Paleiskite iš naujo, kad įsigaliotų dabar.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Didžiausias įrašų skaičius</string>
     <string name="net_settings_log_days">Saugoti žurnalus (dienų)</string>
     <string name="net_settings_log_days_limit">Kol pasiekiama riba</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Visada įjungtas VPN</string>
     <string name="net_settings_always_on_sum">Atidaro „Android“ VPN nustatymus, kad „Telos Network“ būtų visada įjungta. „Telos“ to niekada nedaro pati. Palikite blokavimą išjungtą, jei norite, kad internetas veiktų sustojus „Telos Network“.</string>
     <string name="net_settings_battery">Akumuliatoriaus optimizavimas</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, exit-node, verbinden</string>
     <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
@@ -120,7 +115,5 @@
     <string name="net_ts_install">Tailscale ophalen</string>
     <string name="net_ts_online_only">Alleen online peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiëren</string>
 </resources>

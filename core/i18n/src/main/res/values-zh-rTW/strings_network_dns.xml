@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">裝置名稱（選填）</string>
     <string name="net_dns_nextdns_bad_id">設定 ID 由 4 到 12 個字母和數字組成。</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">供應商</string>
     <string name="net_dns_detail_protocol">通訊協定</string>
     <string name="net_dns_detail_address">位址</string>

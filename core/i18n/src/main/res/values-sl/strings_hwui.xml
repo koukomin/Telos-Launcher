@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Izrisovalnik</string>
     <string name="hc_graphics_renderer_summary">Potrebuje Shizuku, root ali ADB (kopirajte ukaz spodaj)</string>
     <string name="hc_graphics_default">Sistemsko privzeto</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Dejavni izrisovalnik</string>
     <string name="hc_graphics_unknown">Neznano</string>
     <string name="hc_graphics_priv_ok">Shizuku ali root pripravljen</string>

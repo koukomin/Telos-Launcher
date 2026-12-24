@@ -31,7 +31,6 @@
     <string name="hc_api_key">API-nøgle</string>
     <string name="hc_apply">Anvend</string>
     <string name="hc_apply_and_check">Anvend og kontroller</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Tildel til hurtigopkald</string>
     <string name="hc_audio">Lyd</string>
     <string name="hc_auto_record_calls">Optag opkald automatisk</string>
@@ -156,7 +155,6 @@
     <string name="hc_favorites">Favoritter</string>
     <string name="hc_file_name_filter_regular_expression">Filnavnsfilter (regulært udtryk)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Udfyld dette, hvis appen allerede er installeret, så den vises som installeret</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Find og ryd op i kontakter, der deler et nummer</string>
     <string name="hc_flip">Vend</string>
     <string name="hc_flip_to_decline">Vend for at afvise</string>
@@ -215,7 +213,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Administrer numre, der er blokeret fra at ringe eller skrive til dig</string>
     <string name="hc_mask_name_on_incoming_calls">Skjul navn ved indgående opkald</string>
     <string name="hc_medium">Mellem</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Besked</string>
     <string name="hc_messages">Beskeder</string>
     <string name="hc_missed_call_popup">Popup ved ubesvaret opkald</string>
@@ -241,7 +238,6 @@
     <string name="hc_no_stations_yet_search_for_a_station_add">Ingen stationer endnu. Søg efter en station, tilføj en med dens adresse, eller importér en afspilningsliste.</string>
     <string name="hc_no_videos_found_on_this_device">Ingen videoer fundet på denne enhed</string>
     <string name="hc_not_now">Ikke nu</string>
-    <string name="hc_note">Note</string>
     <string name="hc_notes">Noter</string>
     <string name="hc_notes_button_and_floating_note_when_you">Noteknap og flydende note, når du forlader opkaldsskærmen</string>
     <string name="hc_number">Nummer</string>
@@ -290,7 +286,6 @@
     <string name="hc_properties">Egenskaber</string>
     <string name="hc_proximity_speaker">Nærhedshøjttaler</string>
     <string name="hc_qr_code">QR-kode</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Regntilstand</string>
     <string name="hc_raise_to_answer">Løft for at besvare</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Hæver GitHubs grænse fra 60 til 5000 anmodninger i timen</string>
@@ -336,15 +331,11 @@
     <string name="hc_schedule_fake_call">Planlæg falsk opkald</string>
     <string name="hc_scheduled_sms">Planlagt sms</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbler det, du ser, markerer sete videoer og føjer titler til din overvågningsliste. Opret et program på trakt.tv/oauth/applications (omdirigeringsadresse urn:ietf:wg:oauth:2.0:oob) og indtast dets klient-id og hemmelighed.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Søg</string>
     <string name="hc_search_in_this_folder">Søg i denne mappe</string>
     <string name="hc_search_online">Søg online</string>
     <string name="hc_secure_call_screen">Sikker opkaldsskærm</string>
     <string name="hc_select_all">Vælg alle</string>
-    <string name="hc_send">Send</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Angiv</string>
     <string name="hc_set_telos_phone_as_default_dialer">Angiv Telos Phone som standardopkalder</string>
     <string name="hc_settings">Indstillinger</string>
@@ -378,7 +369,6 @@
     <string name="hc_speed_dial_setup_long_press_1_9">Opsætning af hurtigopkald (langt tryk på 1-9)</string>
     <string name="hc_start_recording_when_a_call_becomes_acti">Start optagelse, når et opkald bliver aktivt. Privilegerede backends optager begge sider, når systemet tillader det.</string>
     <string name="hc_stealth_privacy_hider_items_disappear_un">Stealth: Elementer i privatlivsskjuleren forsvinder, indtil du ringer #PIN#</string>
-    <string name="hc_stop">Stop</string>
     <string name="hc_storage">Lager</string>
     <string name="hc_store_settings">Store-indstillinger</string>
     <string name="hc_stream_or_playlist_address">Adresse på stream eller afspilningsliste</string>
@@ -395,9 +385,7 @@
     <string name="hc_tap_to_call">Tryk for at ringe</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Et tryk på et seneste opkald eller en kontakt foretager et opkald</string>
     <string name="hc_telos_apps">Telos-apps</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files vil bede om superbrugeradgang, så du kan se og ændre filer, som apps normalt ikke kan nå, f.eks. /system, /data og /vendor.</string>
-    <string name="hc_test">Test</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">De apps, der er en del af Telos. Når du installerer en, vises dens ikon i app-gitteret og i søgning, og når du fjerner den, skjules ikonet igen. Intet downloades: Apps\'ene forbliver i Telos.</string>
     <string name="hc_the_file_is_longer_only_the_first_2_mb_a">Filen er længere, kun de første 2 MB vises. Den kan ikke redigeres her, så intet overskrives.</string>
     <string name="hc_the_message_could_not_be_sent">Beskeden kunne ikke sendes.</string>

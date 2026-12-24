@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Tikai norādītie kontakti</string>
     <string name="au3_commsfreeze_net_auto">Sistēmas automātiski</string>
     <string name="au3_commsfreeze_net_lte">Tikai 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Tikai 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automātiski (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Vienmēr jautāt</string>
     <string name="au3_commsfreeze_sim_last">Pēdējā izmantotā SIM</string>
     <string name="au3_commsfreeze_sim_log">Tā pati SIM, kas pēdējā zvanā uz šo numuru</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Nav piešķirts</string>
     <string name="au3_commsfreeze_backup_restored">Dublējums atjaunots</string>
     <string name="au3_commsfreeze_backup_failed">Nepareiza parole vai bojāts fails</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">ASV/Kanāda *67</string>
     <string name="au3_commsfreeze_clir_uk">Apvienotā Karaliste 141</string>
     <string name="au3_commsfreeze_clir_jp">Japāna 1831</string>
@@ -158,9 +154,6 @@
     <string name="au3_searchset_icon_monochrome">Vienkrāsains</string>
     <string name="au3_searchset_type_string">Virkne</string>
     <string name="au3_searchset_type_integer">Vesels skaitlis</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Būla vērtība</string>
     <string name="au3_searchset_more_options">Papildu opcijas</string>
     <string name="au3_searchset_tag_delete_confirm">Vai dzēst atzīmi “%1$s”? Tai piešķirtie vienumi netiek dzēsti.</string>

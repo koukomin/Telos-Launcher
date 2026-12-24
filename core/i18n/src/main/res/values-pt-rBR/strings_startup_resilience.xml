@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Congelar agora</string>
     <string name="tile_freeze_thawed">%1$d descongelados</string>
     <string name="tile_freeze_result">%1$d congelados · %2$d descongelados</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Congelar apps candidatos ao ativar o perfil</string>
     <string name="context_profile_freeze_exit">Congelar apps candidatos ao sair do perfil</string>
     <string name="link_router_title">Roteador de links Telos</string>

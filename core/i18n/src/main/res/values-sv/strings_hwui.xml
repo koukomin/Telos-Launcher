@@ -3,11 +3,8 @@
     <string name="hc_graphics_api">Grafik-API</string>
     <string name="hc_graphics_api_about">Vad detta gör</string>
     <string name="hc_graphics_api_about_summary">Tvingar Androids gränssnittsrenderer (HWUI / Skia) till Vulkan eller OpenGL ES, samma debug.hwui.renderer-växel som GAMA. Vulkan använder ofta mindre ström och blir svalare; OpenGL är reserv om Vulkan strular. Appar och spel kan välja eget API. En omstart rensar egenskapen om inte återställ vid start är på och Shizuku eller root finns. Om skärmen fryser, håll Volym ner och Ström.</string>
-    <string name="hc_graphics_renderer">Renderer</string>
     <string name="hc_graphics_renderer_summary">Behöver Shizuku, root eller ADB (kopiera kommandot nedan)</string>
     <string name="hc_graphics_default">Systemstandard</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktiv renderer</string>
     <string name="hc_graphics_unknown">Okänt</string>
     <string name="hc_graphics_priv_ok">Shizuku eller root redo</string>

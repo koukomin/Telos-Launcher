@@ -35,12 +35,10 @@
     <string name="net_dns_nextdns_device">Gerätename (optional)</string>
     <string name="net_dns_nextdns_bad_id">Eine Konfigurations-ID besteht aus 4 bis 12 Buchstaben und Ziffern.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Anbieter</string>
     <string name="net_dns_detail_protocol">Protokoll</string>
     <string name="net_dns_detail_address">Adresse</string>
     <string name="net_dns_detail_bootstrap">Bootstrap-IP-Adressen</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Anfragen an diesen Server sind nicht verschlüsselt.</string>
     <string name="net_dns_odoh_note">Ohne Relay sieht der Zielserver deine IP-Adresse. Füge einen eigenen ODoH-Server mit Relay hinzu, um sie zu verbergen.</string>
     <string name="net_dns_action_use">Diesen Server verwenden</string>

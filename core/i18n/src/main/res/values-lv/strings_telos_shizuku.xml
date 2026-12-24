@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Iebūvētais serveris: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Iebūvētais serveris: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Atvērt bezvadu atkļūdošanu</string>
     <string name="telos_shizuku_stop">Apturēt serveri</string>
     <string name="telos_shizuku_open_devopts">Atvērt izstrādātāja opcijas</string>
     <string name="telos_shizuku_settings">Servera iestatījumi</string>
     <string name="telos_shizuku_autostart_summary">Palaist Telos Shizuku serveri sāknēšanas laikā un restartēt, ja tas apstājas</string>
     <string name="telos_shizuku_labs">Laboratorija</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Čaula</string>
     <string name="telos_shizuku_run">Palaist</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Sākt ar root.
 Bezvadu: ieslēdz savienošanas piekļūstamību, pieskaries Gaidīt savienošanas kodu, tad Izstrādātāja opcijas → Bezvadu atkļūdošana → Savienot ierīci ar kodu. Paliec šajā dialogā. Telos nolasīs 6 ciparu kodu un rādīs peldošu lauku un paziņojumu, lai to ievadītu, neatstājot Iestatījumus (aiziešana atceļ kodu).
 Dators: USB atkļūdošana un adb komanda zemāk.</string>
     <string name="telos_shizuku_pair_prompt_body">Ieraksti šeit 6 ciparu bezvadu ADB kodu. Turi Iestatījumu savienošanas dialogu uz ekrāna; aiziešana atceļ kodu.</string>
     <string name="telos_shizuku_copy_adb">Kopēt adb komandu</string>
     <string name="telos_shizuku_copied">Nokopēts</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Savienošanas kods</string>
     <string name="telos_shizuku_pair_searching">Meklē savienošanas pakalpojumu… Atstāj Iestatījumu dialogu atvērtu.</string>
     <string name="telos_shizuku_pair_found">Savienošanas pakalpojums %1$s:%2$d. Ievadi 6 ciparu kodu vai atstāj dialogu atvērtu.</string>

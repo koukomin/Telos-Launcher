@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Skrýt lištu gest</string>
     <string name="tweaks_peak_refresh">Vynutit maximální obnovovací frekvenci (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Udržuje displej na maximální frekvenci ve všech aplikacích</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Zapíná nebo vypíná vždy zapnutý displej</string>
     <string name="tweaks_volume_30">Hlasitost po 30 krocích</string>
     <string name="tweaks_disable_safe_volume">Vypnout ochranu sluchu při vysoké hlasitosti</string>
@@ -52,7 +51,6 @@
     <string name="battery_plugged_unplugged">Odpojeno</string>
     <string name="weather_metric_wind">Vítr</string>
     <string name="weather_metric_humidity">Vlhkost</string>
-    <string name="weather_metric_uv">UV index</string>
     <string name="weather_metric_pressure">Tlak</string>
     <string name="weather_wind_gusts">Poryvy až %1$d km/h</string>
     <string name="weather_dew_point">Rosný bod: %1$s</string>

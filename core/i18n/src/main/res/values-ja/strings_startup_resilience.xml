@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos 今すぐ凍結</string>
     <string name="tile_freeze_thawed">凍結解除済み %1$d 件</string>
     <string name="tile_freeze_result">凍結 %1$d 件・凍結解除 %2$d 件</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">プロファイルを有効にしたときに候補アプリを凍結</string>
     <string name="context_profile_freeze_exit">プロファイルを終了したときに候補アプリを凍結</string>
     <string name="link_router_title">Telos リンクルーター</string>

@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Ingebouwde server: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Ingebouwde server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Draadloos debuggen openen</string>
     <string name="telos_shizuku_stop">Server stoppen</string>
     <string name="telos_shizuku_open_devopts">Opties voor ontwikkelaars openen</string>
     <string name="telos_shizuku_settings">Serverinstellingen</string>
     <string name="telos_shizuku_autostart_summary">Start de Telos Shizuku-server bij opstarten en herstart als deze stopt</string>
     <string name="telos_shizuku_labs">Experimenten</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Opdrachtregel</string>
     <string name="telos_shizuku_run">Uitvoeren</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Starten met root.
 Draadloos: zet koppeltoegankelijkheid aan, tik op Wachten op koppelcode, daarna Opties voor ontwikkelaars → Draadloos debuggen → Koppelen met code. Blijf in dat dialoogvenster. Telos leest de 6-cijferige code en toont een zwevend veld plus melding zodat je hem kunt typen zonder Instellingen te verlaten (verlaten annuleert de code).
 Computer: USB-foutopsporing en het adb-commando hieronder.</string>
     <string name="telos_shizuku_pair_prompt_body">Typ hier de 6-cijferige draadloze ADB-code. Houd het koppelvenster in Instellingen zichtbaar; verlaten annuleert de code.</string>
     <string name="telos_shizuku_copy_adb">adb-opdracht kopiëren</string>
     <string name="telos_shizuku_copied">Gekopieerd</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Koppelcode</string>
     <string name="telos_shizuku_pair_searching">Zoeken naar de koppelservice… Laat het Instellingen-dialoog open.</string>
     <string name="telos_shizuku_pair_found">Koppelservice op %1$s:%2$d. Voer de 6-cijferige code in of laat het dialoog open.</string>

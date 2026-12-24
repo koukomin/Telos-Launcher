@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Atļauta līdz %1$s</string>
     <string name="netfw_new_app_blocked">Jauna lietotne, bloķēta, līdz to atļausi</string>
     <string name="netfw_new_app_allow">Atļaut šo jauno lietotni</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobilie dati</string>
     <string name="netfw_t_roaming">Viesabonēšana</string>
     <string name="netfw_t_lan">Vietējais tīkls</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Azartspēles</string>
     <string name="netfw_g_services">Pakalpojumi</string>
     <string name="netfw_g_threat">Informācija par apdraudējumiem</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Apiešanas metodes</string>
     <string name="netfw_g_safesearch">Drošā meklēšana</string>
     <string name="netfw_g_dating">Iepazīšanās</string>

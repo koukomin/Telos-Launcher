@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Lưu bằng Android</string>
     <string name="snapshot_saf_import">Mở bằng Android</string>
     <string name="snapshot_schedule_saved">Đã lưu lịch bản chụp.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

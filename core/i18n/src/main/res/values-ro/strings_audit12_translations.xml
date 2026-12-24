@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Afișează canalele TV favorite, personalizate și vizionate recent care se potrivesc căutării. O atingere pornește canalul în Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Înainte de a începe</string>
     <string name="au12_tvui_disclaimer_text">Canalele provin de la iptv-org, o listă deschisă de fluxuri disponibile public. Fluxurile aparțin unor terți; disponibilitatea și legalitatea depind de țara dvs. Nimic nu este descărcat până nu acceptați.</string>
     <string name="au12_tvui_accept">Acceptă</string>
@@ -65,7 +63,6 @@
     <string name="au12_tvui_favorite_remove">Elimină din favorite</string>
     <string name="au12_tvui_move_up">Mută în sus</string>
     <string name="au12_tvui_move_down">Mută în jos</string>
-    <string name="au12_tvui_live">Live</string>
     <string name="au12_tvui_playing">Se redă</string>
     <string name="au12_tvui_mini_subtitle">TV live</string>
     <string name="au12_tvui_minimize">Minimizează playerul</string>

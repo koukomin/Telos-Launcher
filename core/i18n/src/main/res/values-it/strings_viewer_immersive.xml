@@ -9,7 +9,6 @@
     <string name="viewer_pdf_highlight">Modalità evidenziazione</string>
     <string name="viewer_epub_larger">Testo più grande</string>
     <string name="viewer_epub_smaller">Testo più piccolo</string>
-    <string name="viewer_epub_serif">Serif / sans</string>
     <string name="viewer_epub_night">Tema notturno</string>
 
     <string name="au20_viewer_cat_comics">Fumetti</string>

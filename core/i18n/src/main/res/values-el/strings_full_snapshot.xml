@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Αποθήκευση μέσω Android</string>
     <string name="snapshot_saf_import">Άνοιγμα μέσω Android</string>
     <string name="snapshot_schedule_saved">Το πρόγραμμα στιγμιοτύπων αποθηκεύτηκε.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

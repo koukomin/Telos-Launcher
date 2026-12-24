@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Motor de randare</string>
     <string name="hc_graphics_renderer_summary">Necesită Shizuku, root sau ADB (copiați comanda de mai jos)</string>
     <string name="hc_graphics_default">Implicit sistem</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Motor activ</string>
     <string name="hc_graphics_unknown">Necunoscut</string>
     <string name="hc_graphics_priv_ok">Shizuku sau root gata</string>

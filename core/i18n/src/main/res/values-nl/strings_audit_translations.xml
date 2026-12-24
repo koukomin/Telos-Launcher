@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Opnemen</string>
+<string name="au_capture_record">Opnemen</string>
     <string name="au_files_internal_storage">Interne opslag</string>
     <string name="au_files_sd_usb">SD-kaart / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Deze map kan niet worden geopend</string>
@@ -41,7 +40,6 @@
     <string name="au_files_kind_document">Document</string>
     <string name="au_files_kind_archive">Archief</string>
     <string name="au_files_kind_app">App</string>
-    <string name="au_files_kind_code">Code</string>
     <string name="au_files_kind_file">Bestand</string>
     <string name="au_files_sort_name">Naam</string>
     <string name="au_files_sort_date">Datum</string>
@@ -64,7 +62,6 @@
     <string name="au_files_oauth_failed">Inloggen mislukt: %1$s</string>
     <string name="au_freeze_filter_user">Gebruiker</string>
     <string name="au_freeze_filter_system">Systeem</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Geen gesprekken</string>
     <string name="au_messages_no_conversations_hint">Je berichten verschijnen hier.</string>
     <string name="au_messages_not_sent">niet verzonden</string>
@@ -92,9 +89,7 @@
     <string name="au_music_pause">Pauzeren</string>
     <string name="au_music_field_title">Titel</string>
     <string name="au_music_field_artist">Artiest</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albumartiest</string>
-    <string name="au_music_field_genre">Genre</string>
     <string name="au_music_field_year">Jaar</string>
     <string name="au_music_field_track">Tracknummer</string>
     <string name="au_music_tags_saved">Tags opgeslagen</string>
@@ -106,9 +101,7 @@
     <string name="au_music_lastfm_connected">Last.fm verbonden</string>
     <string name="au_music_librefm_connected">Libre.fm verbonden</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz opgeslagen</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Inloggen mislukt</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Ander netwerk</string>
     <string name="au_netui_net_none">Geen netwerk</string>
     <string name="au_netui_export_failed">Het bestand kon niet worden geschreven</string>
@@ -144,9 +137,7 @@
     <string name="au_phoneb_ringing">Overgaan…</string>
     <string name="au_phoneb_call_ended">Gesprek beëindigd</string>
     <string name="au_phoneb_private_caller">Privé</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Opnemen</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Microfoontoestemming is nodig om gesprekken op te nemen</string>
     <string name="au_phoneb_record_failed">Opname kon niet worden gestart</string>
     <string name="au_phoneb_decline">Weigeren</string>
@@ -163,7 +154,6 @@
     <string name="au_phoneb_sip_registered">Geregistreerd, klaar voor gesprekken</string>
     <string name="au_phoneb_sip_connecting">Verbinden…</string>
     <string name="au_phoneb_sip_reg_failed">Registratie mislukt: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Gemist SIP-gesprek</string>
     <string name="au_phoneb_sip_err_mic">Microfoontoestemming is nodig voor SIP-gesprekken</string>
     <string name="au_phoneb_sip_err_busy">Er is al een SIP-gesprek bezig</string>
@@ -232,7 +222,6 @@
     <string name="au_video_title">Video\'s</string>
     <string name="au_video_tab_library">Bibliotheek</string>
     <string name="au_video_tab_movies">Films</string>
-    <string name="au_video_tab_series">Series</string>
     <string name="au_video_tab_folders">Mappen</string>
     <string name="au_video_episodes_count">Afleveringen: %1$d</string>
     <string name="au_video_files_count">Bestanden: %1$d</string>
@@ -250,12 +239,8 @@
     <string name="au_video_playback_error">Deze video kon niet worden afgespeeld</string>
     <string name="au_video_subtitle_failed">Het ondertitelbestand kon niet worden geladen</string>
     <string name="au_video_unknown_error">Onbekende fout</string>
-    <string name="au_video_downloads_count">%1$d downloads</string>
     <string name="au_video_hearing_impaired_short">SH</string>
     <string name="au_video_brightness">Helderheid %1$d%%</string>
-    <string name="au_video_volume">Volume %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Passend</string>
     <string name="au_video_fill">Vullen</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +248,6 @@
     <string name="au_video_subtitle_n">Ondertitel %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Verbinden met Trakt…</string>
     <string name="au_video_trakt_connected">Verbonden</string>
     <string name="au_video_trakt_signin_failed">Inloggen mislukt</string>
@@ -271,7 +255,6 @@
     <string name="au_video_trakt_open_and_enter">Open %1$s en voer de code in</string>
     <string name="au_viewer_yesterday">Gisteren</string>
     <string name="au_viewer_other">Overig</string>
-    <string name="au_viewer_items">%1$d items</string>
     <string name="au_viewer_location">Locatie: %1$s</string>
     <string name="au_viewer_metadata_unsupported">Dit bestandsformaat ondersteunt geen wijzigingen van metadata</string>
     <string name="au_viewer_saved_to_telos">Opgeslagen in Pictures/Telos</string>
@@ -279,24 +262,17 @@
     <string name="au_viewer_saving">Opslaan…</string>
     <string name="au_viewer_save_copy">Kopie opslaan</string>
     <string name="au_viewer_filter_original">Origineel</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
-    <string name="au_viewer_filter_warm">Warm</string>
     <string name="au_viewer_filter_cool">Koel</string>
     <string name="au_viewer_filter_invert">Omkeren</string>
     <string name="au_viewer_aspect_free">Vrij</string>
     <string name="au_viewer_exif_date_taken">Opnamedatum</string>
     <string name="au_viewer_exif_make">Cameramerk</string>
     <string name="au_viewer_exif_model">Cameramodel</string>
-    <string name="au_viewer_exif_lens">Lens</string>
     <string name="au_viewer_exif_exposure">Belichting</string>
     <string name="au_viewer_exif_aperture">Diafragma</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Brandpuntsafstand</string>
-    <string name="au_viewer_exif_software">Software</string>
     <string name="au_viewer_exif_artist">Artiest</string>
     <string name="au_viewer_exif_description">Beschrijving</string>
-    <string name="au_viewer_exif_copyright">Copyright</string>
     <plurals name="au_phonea_group_contacts">
         <item quantity="one">%1$d contact</item>
         <item quantity="other">%1$d contacten</item>

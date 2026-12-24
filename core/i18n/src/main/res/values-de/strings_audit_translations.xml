@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Aufnehmen</string>
+<string name="au_capture_record">Aufnehmen</string>
     <string name="au_files_internal_storage">Interner Speicher</string>
     <string name="au_files_sd_usb">SD-Karte / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Dieser Ordner kann nicht geöffnet werden</string>
@@ -41,7 +40,6 @@
     <string name="au_files_kind_document">Dokument</string>
     <string name="au_files_kind_archive">Archiv</string>
     <string name="au_files_kind_app">App</string>
-    <string name="au_files_kind_code">Code</string>
     <string name="au_files_kind_file">Datei</string>
     <string name="au_files_sort_name">Name</string>
     <string name="au_files_sort_date">Datum</string>
@@ -64,7 +62,6 @@
     <string name="au_files_oauth_failed">Anmeldung fehlgeschlagen: %1$s</string>
     <string name="au_freeze_filter_user">Benutzer</string>
     <string name="au_freeze_filter_system">System</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Keine Unterhaltungen</string>
     <string name="au_messages_no_conversations_hint">Deine Nachrichten erscheinen hier.</string>
     <string name="au_messages_not_sent">nicht gesendet</string>
@@ -85,16 +82,13 @@
     <string name="au_music_unknown_album">Unbekanntes Album</string>
     <string name="au_music_unknown_artist">Unbekannter Interpret</string>
     <string name="au_music_songs_count">%1$d Titel</string>
-    <string name="au_music_show_cover">Cover</string>
     <string name="au_music_show_lyrics">Songtext</string>
     <string name="au_music_sleep">Schlafen</string>
     <string name="au_music_sleep_active">Schlaf-Timer aktiv</string>
     <string name="au_music_pause">Pause</string>
     <string name="au_music_field_title">Titel</string>
     <string name="au_music_field_artist">Interpret</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albuminterpret</string>
-    <string name="au_music_field_genre">Genre</string>
     <string name="au_music_field_year">Jahr</string>
     <string name="au_music_field_track">Titelnummer</string>
     <string name="au_music_tags_saved">Tags gespeichert</string>
@@ -106,9 +100,7 @@
     <string name="au_music_lastfm_connected">Last.fm verbunden</string>
     <string name="au_music_librefm_connected">Libre.fm verbunden</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz gespeichert</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Anmeldung fehlgeschlagen</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Anderes Netzwerk</string>
     <string name="au_netui_net_none">Kein Netzwerk</string>
     <string name="au_netui_export_failed">Die Datei konnte nicht geschrieben werden</string>
@@ -144,9 +136,7 @@
     <string name="au_phoneb_ringing">Es klingelt…</string>
     <string name="au_phoneb_call_ended">Anruf beendet</string>
     <string name="au_phoneb_private_caller">Privat</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Aufnehmen</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Zum Aufzeichnen von Anrufen wird die Mikrofonberechtigung benötigt</string>
     <string name="au_phoneb_record_failed">Aufnahme konnte nicht gestartet werden</string>
     <string name="au_phoneb_decline">Ablehnen</string>
@@ -163,7 +153,6 @@
     <string name="au_phoneb_sip_registered">Registriert, bereit für Anrufe</string>
     <string name="au_phoneb_sip_connecting">Verbindung wird hergestellt…</string>
     <string name="au_phoneb_sip_reg_failed">Registrierung fehlgeschlagen: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Verpasster SIP-Anruf</string>
     <string name="au_phoneb_sip_err_mic">Für SIP-Anrufe wird die Mikrofonberechtigung benötigt</string>
     <string name="au_phoneb_sip_err_busy">Ein SIP-Anruf läuft bereits</string>
@@ -229,14 +218,12 @@
     <string name="au_store_src_play">Play Store</string>
     <string name="au_store_hours_short">%1$d Std.</string>
     <string name="au_store_no_installed_candidates">Es gibt keine weiteren Apps zum Hinzufügen</string>
-    <string name="au_video_title">Videos</string>
     <string name="au_video_tab_library">Mediathek</string>
     <string name="au_video_tab_movies">Filme</string>
     <string name="au_video_tab_series">Serien</string>
     <string name="au_video_tab_folders">Ordner</string>
     <string name="au_video_episodes_count">Folgen: %1$d</string>
     <string name="au_video_files_count">Dateien: %1$d</string>
-    <string name="au_video_videos_count">Videos: %1$d</string>
     <string name="au_video_no_movies">Keine Filme gefunden</string>
     <string name="au_video_no_series">Keine Serien erkannt. Benenne Dateien z. B. Show.S01E02.mkv</string>
     <string name="au_video_watchlist_added">Zu deiner Trakt-Watchlist hinzugefügt</string>
@@ -251,11 +238,8 @@
     <string name="au_video_subtitle_failed">Die Untertiteldatei konnte nicht geladen werden</string>
     <string name="au_video_unknown_error">Unbekannter Fehler</string>
     <string name="au_video_downloads_count">%1$d Downloads</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Helligkeit %1$d%%</string>
     <string name="au_video_volume">Lautstärke %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Einpassen</string>
     <string name="au_video_fill">Füllen</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +247,6 @@
     <string name="au_video_subtitle_n">Untertitel %1$d</string>
     <string name="au_video_channels">%1$d Kan.</string>
     <string name="au_video_minutes">%1$d Min.</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Trakt wird kontaktiert…</string>
     <string name="au_video_trakt_connected">Verbunden</string>
     <string name="au_video_trakt_signin_failed">Anmeldung fehlgeschlagen</string>
@@ -279,9 +262,6 @@
     <string name="au_viewer_saving">Wird gespeichert…</string>
     <string name="au_viewer_save_copy">Kopie speichern</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
-    <string name="au_viewer_filter_warm">Warm</string>
     <string name="au_viewer_filter_cool">Kalt</string>
     <string name="au_viewer_filter_invert">Invertieren</string>
     <string name="au_viewer_aspect_free">Frei</string>
@@ -291,12 +271,9 @@
     <string name="au_viewer_exif_lens">Objektiv</string>
     <string name="au_viewer_exif_exposure">Belichtung</string>
     <string name="au_viewer_exif_aperture">Blende</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Brennweite</string>
-    <string name="au_viewer_exif_software">Software</string>
     <string name="au_viewer_exif_artist">Interpret</string>
     <string name="au_viewer_exif_description">Beschreibung</string>
-    <string name="au_viewer_exif_copyright">Copyright</string>
     <plurals name="au_phonea_group_contacts">
         <item quantity="one">%1$d Kontakt</item>
         <item quantity="other">%1$d Kontakte</item>

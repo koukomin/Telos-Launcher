@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Rodyti paiešką atitinkančius mėgstamus, pasirinktinius ir neseniai žiūrėtus TV kanalus. Bakstelėjus kanalas paleidžiamas programoje Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Prieš pradedant</string>
     <string name="au12_tvui_disclaimer_text">Kanalai gaunami iš iptv-org, atviro viešai prieinamų srautų sąrašo. Srautai priklauso trečiosioms šalims; prieinamumas ir teisėtumas priklauso nuo jūsų šalies. Nieko nebus atsisiųsta, kol nesutiksite.</string>
     <string name="au12_tvui_accept">Sutinku</string>

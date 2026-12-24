@@ -9,9 +9,9 @@
     <string name="telos_store_paused">Download paused</string>
     <string name="telos_store_waiting_network">Waiting for connection · Will resume automatically</string>
     <string name="telos_store_transfer">%1$d KiB/s · %2$d MiB downloaded</string>
-    <string name="telos_store_resume">Resume</string>
-    <string name="telos_store_pause">Pause</string>
-    <string name="telos_store_auto_title">Automatic updates</string>
+    <string name="telos_store_resume">@string/preference_wallpaper_start_behavior_resume</string>
+<string name="telos_store_pause">@string/dl_pause</string>
+<string name="telos_store_auto_title">Automatic updates</string>
     <string name="telos_store_auto_explanation">Enable automatic updates for the selected apps? Future updates install automatically when Shizuku or root permits silent installation. Otherwise you will receive an update notification. You can change this for each app in its settings.</string>
     <string name="telos_store_auto_enable">Enable and update</string>
     <string name="telos_store_update_once">Update this time only</string>

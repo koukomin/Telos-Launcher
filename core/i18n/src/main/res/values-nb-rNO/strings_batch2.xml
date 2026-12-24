@@ -156,7 +156,6 @@
     <string name="hc_favorites">Favoritter</string>
     <string name="hc_file_name_filter_regular_expression">Filnavnfilter (regulært uttrykk)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Fyll ut dette hvis appen allerede er installert, slik at den vises som installert</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Finn og rydd opp i kontakter som deler et nummer</string>
     <string name="hc_flip">Snu</string>
     <string name="hc_flip_to_decline">Snu for å avvise</string>
@@ -290,7 +289,6 @@
     <string name="hc_properties">Egenskaper</string>
     <string name="hc_proximity_speaker">Høyttaler ved nærhet</string>
     <string name="hc_qr_code">QR-kode</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Regnmodus</string>
     <string name="hc_raise_to_answer">Løft for å svare</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Hever GitHubs grense fra 60 til 5000 forespørsler per time</string>
@@ -336,15 +334,11 @@
     <string name="hc_schedule_fake_call">Planlegg falskt anrop</string>
     <string name="hc_scheduled_sms">Planlagt SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbler det du ser på, markerer sette videoer og legger titler til i visningslisten din. Opprett en applikasjon på trakt.tv/oauth/applications (omdirigeringsadresse urn:ietf:wg:oauth:2.0:oob) og skriv inn klient-ID og hemmelighet.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Søk</string>
     <string name="hc_search_in_this_folder">Søk i denne mappen</string>
     <string name="hc_search_online">Søk på nett</string>
     <string name="hc_secure_call_screen">Sikker samtaleskjerm</string>
     <string name="hc_select_all">Velg alle</string>
-    <string name="hc_send">Send</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Angi</string>
     <string name="hc_set_telos_phone_as_default_dialer">Angi Telos Phone som standard ringeapp</string>
     <string name="hc_settings">Innstillinger</string>
@@ -395,9 +389,7 @@
     <string name="hc_tap_to_call">Trykk for å ringe</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Et trykk på en nylig samtale eller kontakt starter et anrop</string>
     <string name="hc_telos_apps">Telos-apper</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files ber om superbrukertilgang slik at du kan se og endre filer som apper vanligvis ikke kommer til, for eksempel /system, /data og /vendor.</string>
-    <string name="hc_test">Test</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Appene som er en del av Telos. Når du installerer en, vises ikonet i appoversikten og i søk, og når du fjerner den, skjules ikonet igjen. Ingenting lastes ned: appene er en del av Telos.</string>
     <string name="hc_the_file_is_longer_only_the_first_2_mb_a">Filen er lengre, bare de første 2 MB vises. Den kan ikke redigeres her, så ingenting overskrives.</string>
     <string name="hc_the_message_could_not_be_sent">Meldingen kunne ikke sendes.</string>

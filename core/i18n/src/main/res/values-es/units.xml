@@ -1,37 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="unit_meter_symbol">m</string>
-    <plurals name="unit_meter">
+<plurals name="unit_meter">
         <item quantity="one">metro</item>
         <item quantity="many">metros</item>
         <item quantity="other">metros</item>
     </plurals>
-    <string name="unit_kilometer_symbol">km</string>
-    <string name="unit_centimeter_symbol">cm</string>
-    <string name="unit_millimeter_symbol">mm</string>
-    <string name="unit_inch_symbol">in</string>
-    <string name="unit_foot_symbol">ft</string>
-    <string name="unit_yard_symbol">yd</string>
-    <string name="unit_mile_symbol">mi</string>
-    <string name="unit_nautic_mile_symbol">M</string>
-    <string name="unit_sqmeter_symbol">m²</string>
-    <string name="unit_sqkilometer_symbol">km²</string>
-    <string name="unit_sqcentimeter_symbol">cm²</string>
-    <string name="unit_sqmillimeter_symbol">mm²</string>
+<string name="unit_nautic_mile_symbol">M</string>
     <string name="unit_sqinch_symbol">in²</string>
     <string name="unit_sqfoot_symbol">ft²</string>
     <string name="unit_sqyard_symbol">yd²</string>
-    <string name="unit_hectare_symbol">ha</string>
-    <string name="unit_acre_symbol">ac</string>
-    <string name="unit_millisecond_symbol">ms</string>
-    <string name="unit_minute_symbol">min</string>
-    <string name="unit_hour_symbol">h</string>
-    <string name="unit_day_symbol">d</string>
-    <string name="unit_year_symbol">a</string>
-    <string name="unit_byte_symbol">B</string>
-    <string name="unit_kilobyte_symbol">kB</string>
-    <string name="unit_megabyte_symbol">MB</string>
-    <string name="unit_gigabyte_symbol">GB</string>
     <plurals name="unit_gigabyte">
         <item quantity="one">gigabyte</item>
         <item quantity="many">gigabytes</item>
@@ -42,9 +19,7 @@
         <item quantity="many">megabytes</item>
         <item quantity="other">megabytes</item>
     </plurals>
-    <string name="unit_terabyte_symbol">TB</string>
-    <string name="unit_kibibyte_symbol">kiB</string>
-    <plurals name="unit_yard">
+<plurals name="unit_yard">
         <item quantity="one">yarda</item>
         <item quantity="many">yardas</item>
         <item quantity="other">yardas</item>
@@ -174,11 +149,7 @@
         <item quantity="many">terabytes</item>
         <item quantity="other">terabytes</item>
     </plurals>
-    <string name="unit_second_symbol">s</string>
-    <string name="unit_mebibyte_symbol">MiB</string>
-    <string name="unit_gibibyte_symbol">GiB</string>
-    <string name="unit_tebibyte_symbol">TiB</string>
-    <plurals name="unit_mebibyte">
+<plurals name="unit_mebibyte">
         <item quantity="one">mebibyte</item>
         <item quantity="many">mebibytes</item>
         <item quantity="other">mebibytes</item>
@@ -194,36 +165,22 @@
         <item quantity="other">acres</item>
     </plurals>
     <string name="unit_kilobit_symbol">kb</string>
-    <string name="unit_bit_symbol">bit</string>
     <string name="unit_megabit_symbol">Mb</string>
     <string name="unit_gigabit_symbol">Gb</string>
     <string name="unit_terabit_symbol">Tb</string>
-    <string name="unit_meter_per_second_symbol">m/s</string>
-    <string name="unit_kilometer_per_hour_symbol">km/h</string>
-    <string name="unit_mile_per_hour_symbol">mph</string>
-    <string name="unit_knot_symbol">kn</string>
-    <string name="unit_kilogram_symbol">kg</string>
-    <string name="unit_gram_symbol">g</string>
-    <string name="unit_metric_ton_symbol">t</string>
     <string name="unit_long_ton_symbol">ton imp</string>
-    <string name="unit_stone_symbol">st</string>
-    <string name="unit_pound_symbol">lb</string>
-    <string name="unit_ounce_symbol">oz</string>
     <string name="unit_short_ton_symbol">ton (EE. UU.)</string>
-    <string name="unit_degree_celsius_symbol">°C</string>
     <plurals name="unit_degree_celsius">
         <item quantity="one">grado Celsius</item>
         <item quantity="many">grados Celsius</item>
         <item quantity="other">grados Celsius</item>
     </plurals>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <plurals name="unit_degree_fahrenheit">
+<plurals name="unit_degree_fahrenheit">
         <item quantity="one">grado Fahrenheit</item>
         <item quantity="many">grados Fahrenheit</item>
         <item quantity="other">grados Fahrenheit</item>
     </plurals>
-    <string name="unit_kelvin_symbol">K</string>
-    <plurals name="unit_kelvin">
+<plurals name="unit_kelvin">
         <item quantity="one">grado Kelvin</item>
         <item quantity="many">grados Kelvin</item>
         <item quantity="other">grados Kelvin</item>
@@ -318,8 +275,7 @@
         <item quantity="many">metros por segundo</item>
         <item quantity="other">metros por segundo</item>
     </plurals>
-    <string name="unit_decimeter_symbol">dm</string>
-    <plurals name="unit_decimeter">
+<plurals name="unit_decimeter">
         <item quantity="one">decímetro</item>
         <item quantity="many">decímetros</item>
         <item quantity="other">decímetros</item>
@@ -337,19 +293,12 @@
     <string name="dimension_length">Longitud</string>
     <string name="dimension_data">Datos</string>
     <string name="dimension_bitrate">Velocidad de bits</string>
-    <string name="unit_cubic_inch_symbol">cu in</string>
-    <string name="unit_milliliter_symbol">mL</string>
-    <string name="unit_liter_symbol">L</string>
     <plurals name="unit_liter">
         <item quantity="one">litro</item>
         <item quantity="many">litros</item>
         <item quantity="other">litros</item>
     </plurals>
-    <string name="unit_cubic_meter_symbol">m³</string>
-    <string name="unit_cubic_centimeter_symbol">cm³</string>
-    <string name="unit_cubic_millimeter_symbol">mm³</string>
-    <string name="unit_cubic_foot_symbol">cu ft</string>
-    <plurals name="unit_cubic_meter">
+<plurals name="unit_cubic_meter">
         <item quantity="one">metro cubico</item>
         <item quantity="many">metros cubicos</item>
         <item quantity="other">metros cubicos</item>
@@ -396,11 +345,8 @@
     </plurals>
     <string name="unit_cubic_yard_symbol">yd³</string>
     <string name="unit_gallon_us_symbol">gal (EE. UU.)</string>
-    <string name="unit_gallon_imp_symbol">gal imp</string>
     <string name="unit_pint_us_symbol">pt (EE. UU.)</string>
-    <string name="unit_pint_imp_symbol">pt imp</string>
     <string name="unit_fluid_ounce_us_symbol">fl oz (EE. UU.)</string>
-    <string name="unit_fluid_ounce_imp_symbol">fl oz imp</string>
     <string name="unit_cup_symbol">taza</string>
     <string name="unit_teaspoon_symbol">cdta.</string>
     <string name="unit_tablespoon_symbol">cda.</string>

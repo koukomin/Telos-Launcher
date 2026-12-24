@@ -395,7 +395,6 @@
     <string name="hc_tap_to_call">Нажать для звонка</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Касание недавнего звонка или контакта совершает звонок</string>
     <string name="hc_telos_apps">Приложения Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files запросит доступ суперпользователя, чтобы вы могли видеть и изменять файлы, недоступные обычным приложениям, например /system, /data и /vendor.</string>
     <string name="hc_test">Проверить</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Приложения, входящие в Telos. После установки значок приложения появляется в сетке приложений и в поиске, после удаления значок снова скрывается. Ничего не скачивается: приложения остаются внутри Telos.</string>

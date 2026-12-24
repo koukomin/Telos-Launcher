@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS argazkietan</string>
     <string name="camera_pano_done">Elkartu panorama (%1$d)</string>
     <string name="camera_pano_hint">Sakatu obturadorea zati bakoitzerako, ondoren Elkartu</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">AE blokeoa</string>
     <string name="camera_wb">Zurien balantzea %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Bilatu posta</string>
     <string name="ermis_search_in_mail">Bilatu postan</string>
     <string name="ermis_compose">Idatzi</string>

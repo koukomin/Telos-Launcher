@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">ป้อนด้วยเสียงบนแถบค้นหา</string>
     <string name="preference_search_bar_voice_summary">ไมโครโฟนใช้การรู้จำเสียงบนเครื่องเมื่อโทรศัพท์รองรับ</string>
     <string name="search_bar_voice">ค้นหาด้วยเสียง</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">แอป แล้วเว็บไซต์</string>
     <string name="agent_transport_app">แอปเอเจนต์</string>
     <string name="agent_transport_web">เว็บไซต์</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">ถาม %1$s</string>
     <string name="agent_launch_failed">เปิดเอเจนต์ไม่ได้</string>
     <string name="preference_keyboard_shortcuts">ทางลัดแป้นพิมพ์ฮาร์ดแวร์</string>

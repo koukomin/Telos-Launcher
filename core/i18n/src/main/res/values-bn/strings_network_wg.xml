@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">পিছনে</string>
+<string name="nwg_back">পিছনে</string>
     <string name="nwg_add">টানেল যোগ করুন</string>
     <string name="nwg_add_new">নতুন তৈরি করুন</string>
     <string name="nwg_add_file">.conf ফাইল আমদানি করুন</string>

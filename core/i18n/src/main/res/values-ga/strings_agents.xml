@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Ionchur gutha ar an mbarra cuardaigh</string>
     <string name="preference_search_bar_voice_summary">Úsáideann an micreafón aithint cainte ar an ngléas nuair a thacaíonn an fón leis</string>
     <string name="search_bar_voice">Cuardach gutha</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Aip, ansin suíomh</string>
     <string name="agent_transport_app">Aip an ghníomhaire</string>
     <string name="agent_transport_web">Suíomh Gréasáin</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Fiafraigh de %1$s</string>
     <string name="agent_launch_failed">Níorbh fhéidir an gníomhaire a oscailt</string>
     <string name="preference_keyboard_shortcuts">Aicearraí méarchláir crua-earraí</string>

@@ -11,7 +11,6 @@
     <string name="camera_native_iso">Sensitivitas ISO</string>
     <string name="camera_native_shutter">Durasi rana (md)</string>
     <string name="camera_native_auto">Pencahayaan otomatis</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Rekam audio mikrofon</string>
     <string name="camera_native_discreet_hint">Pratinjau disembunyikan. Pengambilan tetap memerlukan tindakan eksplisit; indikator kamera sistem tetap terlihat.</string>
     <string name="camera_native_capabilities">Mode yang tersedia bergantung pada kamera ini. Foto diproses di perangkat; tidak ada mesin berpemilik yang disertakan.</string>

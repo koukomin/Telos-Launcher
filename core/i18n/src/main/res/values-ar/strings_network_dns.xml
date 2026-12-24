@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">اسم الجهاز (اختياري)</string>
     <string name="net_dns_nextdns_bad_id">يتكوّن معرّف الإعداد من 4 إلى 12 حرفًا ورقمًا.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">المزوّد</string>
     <string name="net_dns_detail_protocol">البروتوكول</string>
     <string name="net_dns_detail_address">العنوان</string>

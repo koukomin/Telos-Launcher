@@ -9,7 +9,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork-ek zure Stremio kontua Telos Media-ra ekartzen du: arakatu katalogoak, filmak eta telesailak, erabili gehigarriak eta liburutegia, eta ikusi Stremio-ren eta konektatutako Trakt kontuaren ikusitako markak. Bezero independente eta ez-ofiziala da, Stremio-rekin loturarik gabea. Hasteko, hasi saioa behean.</string>
     <string name="au22_stremio_sign_out">Amaitu saioa</string>
     <string name="au22_stremio_watched_sources">✓ Ikusita · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Bideoa</string>
     <string name="au_files_cancelled">Bertan behera utzita</string>
     <string name="au_files_cannot_open_folder">Ezin da karpeta hau ireki</string>
@@ -175,8 +174,6 @@
     <string name="telos_youtube_browser_unavailable">Ez dago arakatzaile bateragarririk erabilgarri. Instalatu edo gaitu Custom Tabs onartzen duen arakatzaile bat.</string>
     <string name="telos_youtube_browser_video">Ireki YouTube</string>
     <string name="telos_youtube_intro">Ezagutu bideoak eta musika edo itsatsi YouTube esteka bat. Erreprodukzioak atzeko planoan jarraitzen du.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Ezin izan da korronte hau erreproduzitu. Saiatu berriro edo aukeratu beste bideo bat.</string>
     <string name="telos_youtube_player_error">Erreprodukzioa gelditu da. Saiatu elementua berriz irekitzen edo aukeratu beste bideo bat.</string>
     <string name="telos_youtube_preparing">Erreprodukzioa prestatzen…</string>

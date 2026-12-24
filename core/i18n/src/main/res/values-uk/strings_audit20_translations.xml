@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">Пошук документів</string>
     <string name="au20_viewer_cat_all">Усі</string>
     <string name="au20_viewer_cat_documents">Документи</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Таблиці</string>
     <string name="au20_viewer_cat_slides">Презентації</string>
     <string name="au20_viewer_cat_ebooks">Електронні книги</string>

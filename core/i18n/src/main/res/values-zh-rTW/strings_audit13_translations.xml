@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">現在：%1$s</string>
     <string name="au13_tvextraui_player_now">現在：%1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">接下來：%1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">此頻道暫時離線</string>
     <string name="au13_tvextraui_offline_hint">我們已嘗試所有可用的串流，並檢查了更新的清單。請稍後再試。</string>
     <string name="au13_tvextraui_offline_back">返回</string>

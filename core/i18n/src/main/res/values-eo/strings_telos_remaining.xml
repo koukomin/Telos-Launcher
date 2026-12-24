@@ -9,7 +9,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork alportas vian Stremio-konton al Telos Media: foliumu katalogojn, filmojn kaj seriojn, uzu viajn aldonaĵojn kaj bibliotekon, kaj vidu spektomarkojn de Stremio kaj de via konektita Trakt-konto. Ĉi tiu estas sendependa, neoficiala kliento sen rilato al Stremio. Ensalutu sube por komenci.</string>
     <string name="au22_stremio_sign_out">Elsaluti</string>
     <string name="au22_stremio_watched_sources">✓ Spektita · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Video</string>
     <string name="au_files_cancelled">Nuligita</string>
     <string name="au_files_cannot_open_folder">Ne eblas malfermi ĉi tiun dosierujon</string>
@@ -175,8 +174,6 @@
     <string name="telos_youtube_browser_unavailable">Neniu kongrua retumilo disponeblas. Instalu aŭ ebligu retumilon, kiu subtenas Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Malfermi YouTube</string>
     <string name="telos_youtube_intro">Malkovru videojn kaj muzikon aŭ algluu YouTube-ligilon. Ludado daŭras en la fono.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Ĉi tiu fluo ne povis esti ludita. Provu denove aŭ elektu alian videon.</string>
     <string name="telos_youtube_player_error">Ludado haltis. Provu malfermi la eron denove aŭ elektu alian videon.</string>
     <string name="telos_youtube_preparing">Preparado de ludado…</string>

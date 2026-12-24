@@ -11,9 +11,6 @@
     <string name="au21_arch_hide">লুকান</string>
     <string name="au21_arch_compress">সংকুচিত করুন…</string>
     <string name="au21_arch_format">ফরম্যাট</string>
-    <string name="au21_arch_fmt_zip">ZIP</string>
-    <string name="au21_arch_fmt_7z">7z</string>
-    <string name="au21_arch_fmt_targz">tar.gz</string>
     <string name="au21_arch_pw_optional">পাসওয়ার্ড (AES-256, ঐচ্ছিক)</string>
     <string name="au21_arch_pw_repeat">পাসওয়ার্ড আবার দিন</string>
     <string name="au21_arch_pw_mismatch">পাসওয়ার্ড মিলছে না</string>

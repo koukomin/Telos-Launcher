@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Приховати панель навігації жестами</string>
     <string name="tweaks_peak_refresh">Примусово максимальна частота оновлення (120 Гц)</string>
     <string name="tweaks_peak_refresh_sum">Тримає екран на максимальній частоті в усіх програмах</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Вмикає або вимикає завжди активний екран</string>
     <string name="tweaks_volume_30">Гучність на 30 кроків</string>
     <string name="tweaks_disable_safe_volume">Вимкнути захист слуху за високої гучності</string>

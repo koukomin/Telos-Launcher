@@ -13,11 +13,9 @@
     <string name="telos_shizuku_wireless">Wireless Debugging</string>
     <string name="telos_backup_shizuku_required">Shizuku oder Root erforderlich</string>
     <string name="telos_backup_shizuku_body">App-Daten-Sicherung braucht erweiterte Rechte.</string>
-    <string name="telos_backup_tab_apps">Apps (%1$d)</string>
     <string name="telos_backup_tab_system">Systemdaten</string>
     <string name="telos_backup_tab_schedules">Zeitpläne</string>
     <string name="telos_backup_schedules_heading">Geplante Sicherungen (nächtlich / wöchentlich)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Daten</string>
     <string name="telos_backup_none">Keine Sicherung</string>
     <string name="telos_backup_apk_and_data">APK und Daten sichern</string>

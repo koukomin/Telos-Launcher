@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Oluşturucu</string>
     <string name="hc_graphics_renderer_summary">Shizuku, root veya ADB gerekir (aşağıdaki komutu kopyalayın)</string>
     <string name="hc_graphics_default">Sistem varsayılanı</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Etkin oluşturucu</string>
     <string name="hc_graphics_unknown">Bilinmiyor</string>
     <string name="hc_graphics_priv_ok">Shizuku veya root hazır</string>

@@ -7,7 +7,6 @@
     <string name="hc_restore">بازیابی</string>
     <string name="hf_freeze_frozen_apps">برنامه‌های منجمد</string>
     <string name="freeze_backend_device_owner">مالک دستگاه</string>
-    <string name="freeze_backend_root">Root</string>
     <string name="freeze_backend_shizuku">Shizuku</string>
 
     

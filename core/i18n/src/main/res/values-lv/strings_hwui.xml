@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Renderētājs</string>
     <string name="hc_graphics_renderer_summary">Nepieciešams Shizuku, root vai ADB (kopējiet komandu zemāk)</string>
     <string name="hc_graphics_default">Sistēmas noklusējums</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktīvais renderētājs</string>
     <string name="hc_graphics_unknown">Nezināms</string>
     <string name="hc_graphics_priv_ok">Shizuku vai root gatavs</string>

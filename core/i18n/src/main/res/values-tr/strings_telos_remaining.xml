@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Uyumlu tarayıcı yok. Custom Tabs destekleyen bir tarayıcı yükleyin veya etkinleştirin.</string>
     <string name="telos_youtube_browser_video">YouTube’u aç</string>
     <string name="telos_youtube_intro">Video ve müzik keşfedin veya bir YouTube bağlantısı yapıştırın. Oynatma arka planda devam eder.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Bu akış oynatılamadı. Yeniden deneyin veya başka bir video seçin.</string>
     <string name="telos_youtube_player_error">Oynatma durdu. Öğeyi yeniden açmayı deneyin veya başka bir video seçin.</string>
     <string name="telos_youtube_preparing">Oynatma hazırlanıyor…</string>

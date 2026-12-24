@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Quay lại</string>
+<string name="nwg_back">Quay lại</string>
     <string name="nwg_add">Thêm đường hầm</string>
     <string name="nwg_add_new">Tạo mới</string>
     <string name="nwg_add_file">Nhập tệp .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Địa chỉ (phân tách bằng dấu phẩy)</string>
     <string name="nwg_dns">Máy chủ DNS (phân tách bằng dấu phẩy)</string>
     <string name="nwg_mtu">MTU (0 = tự động)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Khóa công khai của peer</string>
     <string name="nwg_preshared">Khóa chia sẻ trước (tùy chọn)</string>
     <string name="nwg_endpoint">Endpoint (máy chủ:cổng)</string>

@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Отмени теста</string>
     <string name="nsp_invalid_url">Въведете валиден HTTPS адрес за LibreSpeed.</string>
     <string name="nsp_error">Тестът не бе успешен. Проверете сървъра и връзката и опитайте отново.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Изтегляне</string>
     <string name="nsp_upload">Качване</string>
 

@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">स्थान</string>
     <string name="hf_files_prop_size">आकार</string>
     <string name="hf_files_unknown">अज्ञात</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">गणना हो रही है…</string>
     <string name="hf_files_prop_contains">अंदर के आइटम</string>
     <string name="hf_files_prop_modified">बदलाव का समय</string>

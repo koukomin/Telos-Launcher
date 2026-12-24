@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="camera_need_permission">Permission de camera es requirite</string>
-    <string name="camera_mode_portrait">Portrait</string>
     <string name="camera_mode_night">Nocte</string>
     <string name="camera_mode_pro">Professional</string>
     <string name="camera_mode_pano">Panorama</string>
@@ -21,10 +20,8 @@
     <string name="camera_geotag">GPS sur photos</string>
     <string name="camera_pano_done">Junger panorama (%1$d)</string>
     <string name="camera_pano_hint">Tocca le obturator pro cata parte, postea Junger</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">Blocage AE</string>
     <string name="camera_wb">Balancia del blanco %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Cercar posta</string>
     <string name="ermis_search_in_mail">Cercar in posta</string>
     <string name="ermis_compose">Componer</string>

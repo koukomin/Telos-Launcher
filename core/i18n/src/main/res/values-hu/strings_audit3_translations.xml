@@ -49,7 +49,6 @@
     <string name="au3_appearance_cs_tag">Címke</string>
     <string name="au3_appearance_cs_menu">Menü</string>
     <string name="au3_appearance_cs_action">Művelet</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Főcím</string>
     <string name="au3_appearance_cs_text">Szöveg</string>
     <string name="au3_appearance_typo_body">Törzsszöveg</string>
@@ -80,7 +79,6 @@
     <string name="au3_commsfreeze_protect_listed">Csak a listán szereplő névjegyek</string>
     <string name="au3_commsfreeze_net_auto">Rendszer automatikus</string>
     <string name="au3_commsfreeze_net_lte">Csak 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Csak 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automatikus (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +95,9 @@
     <string name="au3_commsfreeze_sim_ask">Mindig kérdezzen</string>
     <string name="au3_commsfreeze_sim_last">Legutóbb használt SIM</string>
     <string name="au3_commsfreeze_sim_log">Ugyanaz a SIM, mint az utolsó hívásnál erre a számra</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Nincs hozzárendelve</string>
     <string name="au3_commsfreeze_backup_restored">Biztonsági mentés visszaállítva</string>
     <string name="au3_commsfreeze_backup_failed">Hibás jelszó vagy sérült fájl</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Egyesült Királyság 141</string>
     <string name="au3_commsfreeze_clir_jp">Japán 1831</string>
@@ -158,9 +153,6 @@
     <string name="au3_searchset_icon_monochrome">Egyszínű</string>
     <string name="au3_searchset_type_string">Szöveg</string>
     <string name="au3_searchset_type_integer">Egész szám</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Logikai</string>
     <string name="au3_searchset_more_options">További lehetőségek</string>
     <string name="au3_searchset_tag_delete_confirm">Törlöd a(z) „%1$s” címkét? A hozzárendelt elemek nem törlődnek.</string>

@@ -44,12 +44,10 @@
     <string name="au3_appearance_cs_inverse_colors">Inverzné farby</string>
     <string name="au3_appearance_cs_inverse_surface">Inverzný povrch</string>
     <string name="au3_appearance_cs_inverse_primary">Inverzná primárna</string>
-    <string name="au3_appearance_cs_banner">Banner</string>
     <string name="au3_appearance_cs_button">Tlačidlo</string>
     <string name="au3_appearance_cs_tag">Štítok</string>
     <string name="au3_appearance_cs_menu">Ponuka</string>
     <string name="au3_appearance_cs_action">Akcia</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Nadpis</string>
     <string name="au3_appearance_cs_text">Text</string>
     <string name="au3_appearance_typo_body">Telo</string>
@@ -80,7 +78,6 @@
     <string name="au3_commsfreeze_protect_listed">Iba vybrané kontakty</string>
     <string name="au3_commsfreeze_net_auto">Automaticky podľa systému</string>
     <string name="au3_commsfreeze_net_lte">Iba 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Iba 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automaticky (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +94,9 @@
     <string name="au3_commsfreeze_sim_ask">Vždy sa opýtať</string>
     <string name="au3_commsfreeze_sim_last">Naposledy použitá SIM</string>
     <string name="au3_commsfreeze_sim_log">Rovnaká SIM ako pri poslednom hovore na toto číslo</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Nepriradené</string>
     <string name="au3_commsfreeze_backup_restored">Záloha bola obnovená</string>
     <string name="au3_commsfreeze_backup_failed">Nesprávne heslo alebo poškodený súbor</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Spojené kráľovstvo 141</string>
     <string name="au3_commsfreeze_clir_jp">Japonsko 1831</string>
@@ -158,10 +152,6 @@
     <string name="au3_searchset_icon_monochrome">Monochromatická</string>
     <string name="au3_searchset_type_string">Reťazec</string>
     <string name="au3_searchset_type_integer">Celé číslo</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Ďalšie možnosti</string>
     <string name="au3_searchset_tag_delete_confirm">Odstrániť štítok „%1$s“? Priradené položky sa neodstránia.</string>
     <string name="au3_secplug_wrong_pin">Nesprávny PIN</string>

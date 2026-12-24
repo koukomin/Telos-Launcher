@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="camera_title">Camera</string>
-    <string name="camera_need_permission">Camera permission is required</string>
+    <string name="camera_title">@string/preference_font_scale_preview_label</string>
+<string name="camera_need_permission">Camera permission is required</string>
     <string name="camera_mode_photo">Photo</string>
-    <string name="camera_mode_video">Video</string>
-    <string name="camera_mode_portrait">Portrait</string>
+    <string name="camera_mode_video">@string/file_type_video</string>
+<string name="camera_mode_portrait">Portrait</string>
     <string name="camera_mode_night">Night</string>
     <string name="camera_mode_pro">Pro</string>
     <string name="camera_mode_pano">Pano</string>
@@ -15,8 +15,8 @@
     <string name="camera_exif">Keep EXIF</string>
     <string name="camera_silent">Silent shutter</string>
     <string name="camera_hide_folder">Hidden album (.nomedia)</string>
-    <string name="camera_grid">Grid</string>
-    <string name="camera_burst">Burst ×%1$d</string>
+    <string name="camera_grid">@string/preference_category_grid</string>
+<string name="camera_burst">Burst ×%1$d</string>
     <string name="camera_webcam_start">Start IP webcam</string>
     <string name="camera_webcam_stop">Stop webcam</string>
     <string name="camera_usb_hint">USB webcam needs OEM gadget support (ColorOS USB webcam). IP MJPEG works on any LAN.</string>

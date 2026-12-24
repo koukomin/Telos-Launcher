@@ -13,11 +13,9 @@
     <string name="telos_shizuku_wireless">Depuración inalámbrica</string>
     <string name="telos_backup_shizuku_required">Se requiere Shizuku o Root</string>
     <string name="telos_backup_shizuku_body">La copia de datos de apps necesita permisos elevados.</string>
-    <string name="telos_backup_tab_apps">Apps (%1$d)</string>
     <string name="telos_backup_tab_system">Datos del sistema</string>
     <string name="telos_backup_tab_schedules">Programaciones</string>
     <string name="telos_backup_schedules_heading">Copias programadas (nocturnas / semanales)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Datos</string>
     <string name="telos_backup_none">Sin copia</string>
     <string name="telos_backup_apk_and_data">Copiar APK y datos</string>

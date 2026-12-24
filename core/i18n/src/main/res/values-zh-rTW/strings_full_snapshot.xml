@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">透過 Android 儲存</string>
     <string name="snapshot_saf_import">透過 Android 開啟</string>
     <string name="snapshot_schedule_saved">已儲存快照排程。</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Cerca app</string>
+<string name="netfw_search_apps">Cerca app</string>
     <string name="netfw_universal_rules">Regole per tutte le app</string>
     <string name="netfw_universal_rules_summary">Wi-Fi, dati mobili, rete locale, nuove app e altro</string>
     <string name="netfw_custom_rules">Regole IP e di dominio</string>
@@ -24,9 +23,7 @@
     <string name="netfw_temp_allowed_until">Consentita fino alle %1$s</string>
     <string name="netfw_new_app_blocked">Nuova app, bloccata finché non la consenti</string>
     <string name="netfw_new_app_allow">Consenti questa nuova app</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Dati mobili</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Rete locale</string>
     <string name="netfw_t_vpn">Altra VPN</string>
     <string name="netfw_t_background">Background</string>
@@ -123,7 +120,6 @@
     <string name="netfw_g_gambling">Gioco d’azzardo</string>
     <string name="netfw_g_services">Servizi</string>
     <string name="netfw_g_threat">Intelligence sulle minacce</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Metodi di elusione</string>
     <string name="netfw_g_safesearch">Ricerca sicura</string>
     <string name="netfw_g_dating">Incontri</string>

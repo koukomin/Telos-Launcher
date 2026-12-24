@@ -162,7 +162,6 @@
     <string name="pdft_unlock_hint_protected">S\'ha acceptat la contrasenya. Deseu una còpia sense protecció d\'aquest fitxer.</string>
     <string name="pdft_unlock_hint_not_protected">Aquest fitxer no està protegit amb contrasenya. Tot i així, podeu desar-ne una còpia neta.</string>
     <string name="pdft_unlock_save">Desa una còpia sense protecció</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Imatge</string>
     <string name="pdft_watermark_text_label">Text de la marca d\'aigua</string>
     <string name="pdft_watermark_tiled">Repeteix per tota la pàgina</string>
@@ -195,7 +194,6 @@
     <string name="pdft_sign_scope_this">Aquesta pàgina</string>
     <string name="pdft_sign_scope_all">Totes les pàgines</string>
     <string name="pdft_sign_scope_last">Última pàgina</string>
-    <string name="pdft_meta_info">Document</string>
     <string name="pdft_meta_pages_version">%1$d pàgines, PDF %2$s</string>
     <string name="pdft_meta_created">Creat: %1$s</string>
     <string name="pdft_meta_modified">Modificat: %1$s</string>
@@ -228,7 +226,6 @@
     <string name="pdft_page_marker">--- Pàgina {n} ---</string>
     <string name="pdft_no_text">Aquest PDF no conté text llegible. Pot ser un escàner.</string>
     <string name="pdft_preview_hint">Toqueu una pàgina per veure-la a pantalla completa.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revisat</string>
     <string name="pdft_compare_hint">Trieu dos PDF per comparar-los.</string>
     <string name="pdft_compare_summary">El text és diferent a %1$d de %2$d pàgines</string>

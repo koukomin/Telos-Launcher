@@ -2,7 +2,6 @@
 <resources>
     <string name="alert_delete_directory">Katalogen %1$s och dess innehåll kommer raderas permanent. Vill du fortsätta?</string>
     <string name="alert_delete_file">Filen %1$s kommer raderas permanent. Vill du fortsätta?</string>
-    <string name="app_info_version">Version %1$s</string>
     <string name="battery_part_charging">Laddar</string>
     <string name="calendar_event_allday">Hela dagen</string>
     <string name="calendar_widget_no_events">Inga aktiviteter idag</string>
@@ -13,19 +12,14 @@
     <string name="date_tomorrow">Imorgon</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.se/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
-    <string name="disclaimer">Disclaimer</string>
     <string name="disclaimer_currency_converter">Valutakursen publiceras en gång per dag av den Europeiska centralbanken. All information anges därefter utan någon form av garanti. Vi frånsäger oss ansvaret för nämnd information.\n\n\n\nSenaste uppdateringen: %1$s</string>
     <string name="edit_favorites_dialog_pinned_sorted">Fästa – manuellt sorterade</string>
     <string name="edit_favorites_dialog_pinned_unsorted">Fästa – automatiskt sorterade</string>
     <string name="edit_favorites_dialog_unpinned">Ej fästa – ofta använda</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_app_min_sdk">Lägsta SDK-version: %1$s</string>
     <string name="file_meta_app_name">Appnamn: %1$s</string>
     <string name="file_meta_app_pkgname">Paketnamn: %1$s</string>
-    <string name="file_meta_app_version">Version: %1$s</string>
-    <string name="file_meta_artist">Artist: %1$s</string>
     <string name="file_meta_dimensions">Dimensioner: %1$s</string>
     <string name="file_meta_duration">Längd: %1$s</string>
     <string name="file_meta_location">Plats: %1$s</string>
@@ -42,23 +36,15 @@
     <string name="file_type_document">Dokument</string>
     <string name="file_type_drawing">Ritning</string>
     <string name="file_type_ebook">E-bok</string>
-    <string name="file_type_form">Form</string>
     <string name="file_type_generic">%1$s-fil</string>
     <string name="file_type_image">Bild</string>
     <string name="file_type_music">Musikfil</string>
     <string name="file_type_none">Fil</string>
-    <string name="file_type_presentation">Presentation</string>
     <string name="file_type_source_code">Källkodfil</string>
     <string name="file_type_spreadsheet">Kalkylark</string>
     <string name="file_type_text">Textfil</string>
-    <string name="file_type_video">Video</string>
     <string name="freeze_app_state_candidate_disable">Frys automatiskt (inaktivera)</string>
     <string name="freeze_app_state_candidate_suspend">Frys automatiskt (pausa)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Appstatus</string>
     <string name="freeze_dashboard_app_status_summary">Varje app, hur länge den har körts idag och om den körs just nu</string>
     <string name="freeze_dashboard_no_apps_in_category">Inga appar i den här kategorin</string>
@@ -66,7 +52,6 @@
     <string name="freeze_dashboard_refresh">Uppdatera</string>
     <string name="freeze_dashboard_running_now">Körs nu</string>
     <string name="freeze_dashboard_runtime_hours_minutes">%1$dt %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_today">%1$s idag</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Under 1 m</string>
     <string name="freeze_dashboard_state_disabled">Inaktiverad</string>
@@ -140,7 +125,6 @@
     <string name="preference_category_searchbar">Sökfält</string>
     <string name="preference_category_system_bars">Systemfält</string>
     <string name="preference_category_wallpaper">Bakgrund</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_clockwidget_alarm_part">Alarm</string>
     <string name="preference_clockwidget_alarm_part_summary">Visa alarm som ringer inom de närmsta 15 minuterna</string>
     <string name="preference_clockwidget_battery_part">Batteri</string>
@@ -179,8 +163,6 @@
     <string name="preference_icon_pack_summary_empty">Inga ikonpaket installerade</string>
     <string name="preference_icon_shape">Form</string>
     <string name="preference_icon_shape_circle">Cirkel</string>
-    <string name="preference_icon_shape_hexagon">Hexagon</string>
-    <string name="preference_icon_shape_pentagon">Pentagon</string>
     <string name="preference_icon_shape_rounded_square">Rundad fyrkant</string>
     <string name="preference_icon_shape_square">Fyrkant</string>
     <string name="preference_icon_shape_squircle">Kvirkel</string>
@@ -188,12 +170,10 @@
     <string name="preference_imperial_units">Brittiska måttenheter</string>
     <string name="preference_imperial_units_summary">Använd Fahrenheit och miles per hour</string>
     <string name="preference_location">Plats</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">Logga in på Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Logga in för att söka i din Nextcloud-server</string>
     <string name="preference_notification_badges">Aviseringsprickar</string>
     <string name="preference_notification_badges_summary">Appar med olästa notifikationer märks med en prick</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Logga in på Owncloud</string>
     <string name="preference_owncloud_signin_summary">Logga in för att söka i din Owncloud-server</string>
     <string name="preference_screen_about">Om</string>
@@ -233,7 +213,6 @@
     <string name="preference_search_unitconverter_summary">Användning: 1.5 kg eller 4 cm &gt;&gt; in</string>
     <string name="preference_search_websites">Hemsidor</string>
     <string name="preference_search_websites_summary">Förhandsvisa hemsida om söktermen är en URL</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Sök i den fria encyklopedin</string>
     <string name="preference_shortcut_badges">Genvägsprickar</string>
     <string name="preference_shortcut_badges_summary">Prick som visar vilken app en genväg hör till</string>
@@ -247,7 +226,6 @@
     <string name="preference_theme_system">Följ systemet</string>
     <string name="preference_themed_icons">Färglagda ikoner</string>
     <string name="preference_themed_icons_summary">Färglägg ikoner med appens färgschema</string>
-    <string name="preference_version">Version</string>
     <string name="preference_wallpaper_select_file">Bläddra i filsystemet</string>
     <string name="preference_wallpaper_select_file_summary">Välj valfri mediefil från lagringen</string>
     <string name="preference_wallpaper_select_image">Välj bild</string>
@@ -258,9 +236,6 @@
     <string name="preference_weather_provider">Leverantör</string>
     <string name="preference_wikipedia_customurl">Wikipedia-länk</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (endast Tyskland)</string>
-    <string name="provider_here">HERE</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="search_bar_placeholder">Sök</string>
     <string name="settings">Inställningar</string>
     <string name="shortcut_summary">Från %1$s</string>

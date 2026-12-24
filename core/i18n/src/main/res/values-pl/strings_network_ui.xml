@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Wyłączone</string>
+<string name="net_hub_state_off">Wyłączone</string>
     <string name="net_hub_state_starting">Uruchamianie…</string>
     <string name="net_hub_state_on">Włączone</string>
     <string name="net_hub_state_error">Zatrzymane</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Zablokowane połączenia</string>
     <string name="net_hub_stats_note">Liczone od ostatniego wyczyszczenia dzienników.</string>
     <string name="net_hub_cat_dns">DNS i tunele</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Wybierz serwer DNS, także szyfrowany DNS i własne serwery.</string>
     <string name="net_hub_wg_sum">Kieruj wybrane aplikacje przez tunel WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard dla aplikacji</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Informuje Android, że połączenie ma ograniczony transfer danych.</string>
     <string name="net_settings_stall">Wstrzymuj ruch bez sieci</string>
     <string name="net_settings_stall_sum">Gdy nie ma sieci, ruch jest blokowany do jej powrotu. Wyłączone: ruch wznawia się sam.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatycznie</string>
     <string name="net_settings_apply">Uruchom ponownie teraz</string>
     <string name="net_settings_apply_sum">Ustawienia sieci obowiązują od następnego uruchomienia Telos Network. Uruchom go ponownie, aby zastosować je teraz.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Maksymalna liczba wpisów</string>
     <string name="net_settings_log_days">Przechowuj dzienniki (dni)</string>
     <string name="net_settings_log_days_limit">Do osiągnięcia limitu</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Stały VPN</string>
     <string name="net_settings_always_on_sum">Otwiera ustawienia VPN Androida, aby Telos Network był zawsze włączony. Telos nigdy nie robi tego sam. Zostaw blokadę wyłączoną, jeśli chcesz, by internet działał po zatrzymaniu Telos Network.</string>
     <string name="net_settings_battery">Optymalizacja baterii</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Węzły, exit node, połączenie</string>
     <string name="net_ts_need_app">Zainstaluj oficjalną aplikację Tailscale. Telos nie uruchamia drugiego VPN Tailscale.</string>
     <string name="net_ts_offline">Tailscale jest zainstalowany, ale nie ma jeszcze adresu 100.x. Połącz tutaj lub w aplikacji.</string>
@@ -115,12 +110,9 @@
     <string name="net_ts_self_ip">Ten węzeł %1$s</string>
     <string name="net_ts_connect">Połącz</string>
     <string name="net_ts_disconnect">Rozłącz</string>
-    <string name="net_ts_exit">Exit node</string>
     <string name="net_ts_open_app">Otwórz Tailscale</string>
     <string name="net_ts_install">Pobierz Tailscale</string>
     <string name="net_ts_online_only">Tylko węzły online</string>
     <string name="net_ts_hide_mullvad">Ukryj tagi Mullvad</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiuj</string>
 </resources>

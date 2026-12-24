@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Ime naprave (neobvezno)</string>
     <string name="net_dns_nextdns_bad_id">ID konfiguracije je sestavljen iz 4 do 12 črk in števk.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Ponudnik</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Naslov</string>

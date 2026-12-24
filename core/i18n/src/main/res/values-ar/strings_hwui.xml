@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">المُصيِّر</string>
     <string name="hc_graphics_renderer_summary">يحتاج إلى Shizuku أو root أو ADB (انسخ الأمر أدناه)</string>
     <string name="hc_graphics_default">افتراضي النظام</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">المُصيِّر النشط</string>
     <string name="hc_graphics_unknown">غير معروف</string>
     <string name="hc_graphics_priv_ok">Shizuku أو root جاهز</string>

@@ -7,7 +7,6 @@
     <string name="hc_restore">Restaurar</string>
     <string name="hf_freeze_frozen_apps">Apps congelate</string>
     <string name="freeze_backend_device_owner">Proprietario del dispositivo</string>
-    <string name="freeze_backend_root">Root</string>
     <string name="freeze_backend_shizuku">Shizuku</string>
 
     

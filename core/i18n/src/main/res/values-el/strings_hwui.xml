@@ -3,11 +3,8 @@
     <string name="hc_graphics_api">API γραφικών</string>
     <string name="hc_graphics_api_about">Τι κάνει αυτό</string>
     <string name="hc_graphics_api_about_summary">Επιβάλλει τον renderer διεπαφής του Android (HWUI / Skia) σε Vulkan ή OpenGL ES, τον ίδιο διακόπτη debug.hwui.renderer που χρησιμοποιεί το GAMA. Το Vulkan συχνά καταναλώνει λιγότερη ενέργεια και μένει πιο δροσερό· το OpenGL είναι η εναλλακτική αν το Vulkan παρουσιάζει προβλήματα. Οι εφαρμογές και τα παιχνίδια μπορούν να επιλέξουν το δικό τους API. Η επανεκκίνηση καθαρίζει την ιδιότητα εκτός αν είναι ενεργή η επαναφορά μετά την εκκίνηση και υπάρχει Shizuku ή root. Αν παγώσει η οθόνη, κρατήστε Volume κάτω και Power.</string>
-    <string name="hc_graphics_renderer">Renderer</string>
     <string name="hc_graphics_renderer_summary">Χρειάζεται Shizuku, root ή ADB (αντιγράψτε την εντολή παρακάτω)</string>
     <string name="hc_graphics_default">Προεπιλογή συστήματος</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Ενεργός renderer</string>
     <string name="hc_graphics_unknown">Άγνωστο</string>
     <string name="hc_graphics_priv_ok">Shizuku ή root έτοιμο</string>

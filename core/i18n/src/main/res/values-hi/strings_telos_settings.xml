@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">जेस्चर नेविगेशन बार छिपाएँ</string>
     <string name="tweaks_peak_refresh">अधिकतम रिफ़्रेश दर बाध्य करें (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">सभी ऐप्स में डिस्प्ले को अधिकतम रिफ़्रेश दर पर रखता है</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">हमेशा चालू डिस्प्ले चालू या बंद करता है</string>
     <string name="tweaks_volume_30">30-चरण वॉल्यूम नियंत्रण</string>
     <string name="tweaks_disable_safe_volume">ऊँची आवाज़ पर श्रवण सुरक्षा बंद करें</string>

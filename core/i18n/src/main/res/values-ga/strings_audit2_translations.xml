@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Taifead</string>
     <string name="au2_radio2_stop_recording">Stop an taifeadadh</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Tosaigh stáisiún sula ndéanann tú taifeadadh</string>
     <string name="au2_radio2_hls">Ní féidir an cineál sruthanna seo a thaifeadadh</string>
     <string name="au2_radio2_saved">Taifead sábháilte: %1$s</string>

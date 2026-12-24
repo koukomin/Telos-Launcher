@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="per_app_font_size">Размер на текста</string>
-    <string name="per_app_font_scale_percent">%1$d%%</string>
     <string name="per_app_font_reset">Нулиране</string>
     <string name="per_app_font_preview">Текстът в това приложение следва плъзгача веднага.</string>
     <string name="per_app_font_dialog_title">Размер на текста: %1$s</string>

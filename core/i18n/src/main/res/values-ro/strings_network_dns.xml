@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network are nevoie de permisiunea VPN</string>
     <string name="net_dns_filter_all">Toate</string>
     <string name="net_dns_filter_adblock">Blocare reclame</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Familie</string>
     <string name="net_dns_filter_privacy">Confidențialitate</string>
     <string name="net_dns_filter_unfiltered">Nefiltrat</string>
@@ -35,9 +34,7 @@
     <string name="net_dns_nextdns_device">Numele dispozitivului (opțional)</string>
     <string name="net_dns_nextdns_bad_id">ID-ul configurației are între 4 și 12 litere și cifre.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Furnizor</string>
-    <string name="net_dns_detail_protocol">Protocol</string>
     <string name="net_dns_detail_address">Adresă</string>
     <string name="net_dns_detail_bootstrap">Adrese IP de bootstrap</string>
     <string name="net_dns_detail_relay">Releu</string>

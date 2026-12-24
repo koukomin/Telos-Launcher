@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">रेंडरर</string>
     <string name="hc_graphics_renderer_summary">Shizuku, root या ADB चाहिए (नीचे कमांड कॉपी करें)</string>
     <string name="hc_graphics_default">सिस्टम डिफ़ॉल्ट</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">सक्रिय रेंडरर</string>
     <string name="hc_graphics_unknown">अज्ञात</string>
     <string name="hc_graphics_priv_ok">Shizuku या root तैयार</string>

@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos הקפאה עכשיו</string>
     <string name="tile_freeze_thawed">%1$d הופשרו</string>
     <string name="tile_freeze_result">%1$d הוקפאו · %2$d הופשרו</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">הקפאת יישומים נבחרים בעת הפעלת הפרופיל</string>
     <string name="context_profile_freeze_exit">הקפאת יישומים נבחרים בעת יציאה מהפרופיל</string>
     <string name="link_router_title">נתב הקישורים של Telos</string>

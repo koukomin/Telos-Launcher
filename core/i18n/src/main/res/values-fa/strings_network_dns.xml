@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">نام دستگاه (اختیاری)</string>
     <string name="net_dns_nextdns_bad_id">شناسه پیکربندی از ۴ تا ۱۲ حرف و رقم تشکیل می‌شود.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">ارائه‌دهنده</string>
     <string name="net_dns_detail_protocol">پروتکل</string>
     <string name="net_dns_detail_address">نشانی</string>

@@ -9,7 +9,7 @@
     <string name="au7_trakt_queue">%1$d scrobbles waiting to be sent</string>
     <string name="au7_trakt_clear_queue">Clear queue</string>
     <string name="au7_trakt_sign_in">Sign in</string>
-    <string name="au7_trakt_sign_out">Sign out</string>
-    <string name="au7_trakt_copy">Copy code</string>
+    <string name="au7_trakt_sign_out">@string/hc_sign_out</string>
+<string name="au7_trakt_copy">Copy code</string>
     <string name="au7_trakt_waiting">Waiting until you enter the code at %1$s…</string>
 </resources>

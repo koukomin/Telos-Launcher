@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Teagmhálaithe liostaithe amháin</string>
     <string name="au3_commsfreeze_net_auto">Uathoibríoch an chórais</string>
     <string name="au3_commsfreeze_net_lte">4G / LTE amháin</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">5G amháin</string>
     <string name="au3_commsfreeze_backend_auto">Uathoibríoch (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Fiafraigh i gcónaí</string>
     <string name="au3_commsfreeze_sim_last">SIM a úsáideadh go deireanach</string>
     <string name="au3_commsfreeze_sim_log">An SIM céanna leis an nglao deireanach chuig an uimhir seo</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Gan sannadh</string>
     <string name="au3_commsfreeze_backup_restored">Cúltaca athchóirithe</string>
     <string name="au3_commsfreeze_backup_failed">Focal faire mícheart nó comhad truaillithe</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">SAM/Ceanada *67</string>
     <string name="au3_commsfreeze_clir_uk">RA 141</string>
     <string name="au3_commsfreeze_clir_jp">An tSeapáin 1831</string>
@@ -158,7 +154,6 @@
     <string name="au3_searchset_icon_monochrome">Aondathach</string>
     <string name="au3_searchset_type_string">Teaghrán</string>
     <string name="au3_searchset_type_integer">Slánuimhir</string>
-    <string name="au3_searchset_type_long">Long</string>
     <string name="au3_searchset_type_float">Snámhphointe</string>
     <string name="au3_searchset_type_double">Dúbailte</string>
     <string name="au3_searchset_type_boolean">Booleach</string>

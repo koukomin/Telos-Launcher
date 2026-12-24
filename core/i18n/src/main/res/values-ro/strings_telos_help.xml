@@ -3,7 +3,6 @@
     <string name="telos_help_title">Ajutor</string>
     <string name="telos_help_subtitle">Cum să folosiți aplicațiile Telos și funcțiile lor.</string>
     <string name="telos_help_start_tutorial">Pornește tutorialul</string>
-    <string name="telos_help_tutorial">Tutorial</string>
     <string name="telos_help_preview_body">Ghidul pentru %1$s nu este gata. Puteți deschide aplicația de aici.</string>
     <string name="telos_help_open_app">Deschide %1$s</string>
     <string name="telos_calculator_help_desc">Calcule, conversii de unități și TVA.</string>

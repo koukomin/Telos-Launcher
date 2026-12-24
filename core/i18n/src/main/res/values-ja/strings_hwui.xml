@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">レンダラー</string>
     <string name="hc_graphics_renderer_summary">Shizuku、root、または ADB が必要です（下のコマンドをコピー）</string>
     <string name="hc_graphics_default">システムの既定</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">使用中のレンダラー</string>
     <string name="hc_graphics_unknown">不明</string>
     <string name="hc_graphics_priv_ok">Shizuku または root の準備完了</string>

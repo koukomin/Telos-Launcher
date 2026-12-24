@@ -64,8 +64,6 @@
     <string name="telos_youtube_browser_native_limit">Questo accesso vale per i siti nel browser. La riproduzione in Telos continua senza account; le tue iscrizioni, playlist e raccomandazioni non vengono sincronizzate in Telos.</string>
     <string name="telos_youtube_browser_unavailable">Nessun browser compatibile disponibile. Installa o abilita un browser che supporti le schede personalizzate (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Apri YouTube</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_player_error">Riproduzione interrotta. Prova a riaprire l’elemento o scegli un altro video.</string>
 
     

@@ -336,7 +336,6 @@
     <string name="hc_schedule_fake_call">Насрочване на фалшиво обаждане</string>
     <string name="hc_scheduled_sms">Насрочен SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobble-ва какво гледате, отбелязва гледаните видеа и добавя заглавия в списъка ви за гледане. Създайте приложение на trakt.tv/oauth/applications (адрес за пренасочване urn:ietf:wg:oauth:2.0:oob) и въведете неговия ID на клиента и тайна.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Търсене</string>
     <string name="hc_search_in_this_folder">Търсене в тази папка</string>
     <string name="hc_search_online">Търсене онлайн</string>

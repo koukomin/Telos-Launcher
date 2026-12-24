@@ -7,7 +7,6 @@
     <string name="dl_tab_queued">Na fila</string>
     <string name="dl_tab_completed">Concluídos</string>
     <string name="dl_tab_failed">Com falha</string>
-    <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Ainda não há downloads</string>
     <string name="dl_empty_text">Toque em Adicionar e cole um link, ou compartilhe um link com o Telos Downloads.</string>
     <string name="dl_empty_filter_title">Nada aqui</string>
@@ -19,7 +18,6 @@
     <string name="dl_paste">Colar</string>
     <string name="dl_clipboard_link">Link na área de transferência: %1$s</string>
     <string name="dl_folder">Salvar em</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Escolher pasta</string>
     <string name="dl_reset">Redefinir</string>
     <string name="dl_category">Categoria</string>
@@ -34,9 +32,6 @@
     <string name="dl_connections_count">Conexões: %1$d</string>
     <string name="dl_advanced">Mais opções</string>
     <string name="dl_name">Nome do arquivo (opcional)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Cabeçalhos (Nome: valor, um por linha)</string>
     <string name="dl_mirrors">Espelhos (links, um por linha)</string>
     <string name="dl_checksum">Checksum (MD5, SHA-1 ou SHA-256)</string>
@@ -73,7 +68,6 @@
     <string name="dl_settings">Configurações</string>
     <string name="dl_yes">Sim</string>
     <string name="dl_no">Não</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Endereço após redirecionamentos</string>
     <string name="dl_detail_mirrors">Espelhos</string>
     <string name="dl_detail_size">Tamanho</string>
@@ -83,7 +77,6 @@
     <string name="dl_detail_created">Adicionado</string>
     <string name="dl_detail_completed">Concluído</string>
     <string name="dl_detail_retries">Tentativas</string>
-    <string name="dl_detail_checksum">Checksum</string>
     <string name="dl_detail_error">Erro</string>
     <string name="dl_detail_headers">Cabeçalhos</string>
     <string name="dl_detail_segments">Conexões (%1$d partes)</string>
@@ -119,16 +112,12 @@
     <string name="dl_after_open">Abrir o arquivo (enquanto esta tela estiver aberta)</string>
     <string name="dl_after_share">Compartilhar o arquivo (enquanto esta tela estiver aberta)</string>
     <string name="dl_user_agent_default">Padrão (como um navegador)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Sem proxy</string>
-    <string name="dl_proxy_host">Host</string>
     <string name="dl_proxy_port">Porta</string>
     <string name="dl_notifications">Mostrar notificações</string>
     <string name="dl_t_empty_title">Ainda não há torrents</string>
     <string name="dl_t_empty_text">Toque em Adicionar e cole um link magnet, ou escolha um arquivo .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Proporção %1$s</string>
-    <string name="dl_t_peers">Seeds %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Semeando</string>
     <string name="dl_t_state_queue">Aguardando na fila de torrents</string>
     <string name="dl_t_state_moving">Copiando para a pasta</string>
@@ -148,13 +137,10 @@
     <string name="dl_t_keep_one_file">Pelo menos um arquivo precisa continuar selecionado</string>
     <string name="dl_t_sequential">Baixar em ordem</string>
     <string name="dl_t_sequential_summary">As partes chegam desde o início dos arquivos. Bom para assistir durante o download, mas mais lento no total.</string>
-    <string name="dl_t_seed_options">Seeding</string>
     <string name="dl_t_stop_at_done">Parar em 100 %</string>
     <string name="dl_t_ratio_limit">Parar na proporção</string>
     <string name="dl_t_time_limit">Parar após</string>
     <string name="dl_t_none">Sem limite</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Baixar</string>
     <string name="dl_t_add_without_list">Adicionar sem lista de arquivos</string>
     <string name="dl_t_duplicate">Este torrent já está na lista</string>
@@ -165,9 +151,6 @@
     <string name="dl_t_prio_high">Alta</string>
     <string name="dl_t_prio_max">Máxima</string>
     <string name="dl_t_tab_files">Arquivos</string>
-    <string name="dl_t_tab_peers">Peers</string>
-    <string name="dl_t_tab_trackers">Trackers</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Verificar arquivos novamente</string>
     <string name="dl_t_reannounce">Anunciar novamente</string>
     <string name="dl_t_files_wait">A lista de arquivos aparece quando os metadados chegarem.</string>
@@ -184,7 +167,6 @@
     <string name="dl_t_tracker_idle">Ainda não contatado</string>
     <string name="dl_t_tracker_error">Erro (%1$d falhas)</string>
     <string name="dl_t_piece_map">Partes</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Partes</string>
     <string name="dl_t_info_private">Torrent privado</string>
     <string name="dl_t_info_uploaded">Enviado</string>
@@ -198,13 +180,11 @@
     <string name="dl_t_open_folder">Abrir pasta</string>
     <string name="dl_t_seed_edit">Alterar limites de seeding</string>
     <string name="dl_t_settings_title">Torrents</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Encontrar peers sem tracker</string>
     <string name="dl_t_set_pex">Troca de peers (PEX)</string>
     <string name="dl_t_set_pex_s">Vale para torrents iniciados após a alteração</string>
     <string name="dl_t_set_lsd">Detecção de peers locais</string>
     <string name="dl_t_set_lsd_s">Encontrar peers na mesma rede</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Conexões por UDP que cedem a vez a outro tráfego</string>
     <string name="dl_t_set_enc">Criptografia</string>
     <string name="dl_t_enc_prefer">Preferir criptografado</string>
@@ -215,9 +195,7 @@
     <string name="dl_t_port_fixed">Porta %1$d</string>
     <string name="dl_t_port_hint">Porta (vazio: aleatória)</string>
     <string name="dl_t_port_info">1024 a 65535. Uma porta fixa é mais fácil de redirecionar no roteador.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Pedir ao roteador que abra a porta</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Limites</string>
     <string name="dl_t_set_down_limit">Limite de download</string>
     <string name="dl_t_set_up_limit">Limite de upload</string>

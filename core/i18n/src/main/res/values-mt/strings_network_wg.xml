@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Lura</string>
+<string name="nwg_back">Lura</string>
     <string name="nwg_add">Żid tunnel</string>
     <string name="nwg_add_new">Oħloq ġdid</string>
     <string name="nwg_add_file">Importa fajl .conf</string>
@@ -13,7 +12,6 @@
     <string name="nwg_direct">Direttament (mingħajr proxy)</string>
     <string name="nwg_apps">Assenjazzjoni għal kull applikazzjoni</string>
     <string name="nwg_apps_summary">Agħżel liema tunnel juża kull applikazzjoni</string>
-    <string name="nwg_configs">Tunnels</string>
     <string name="nwg_empty">Għad m’hemm l-ebda tunnel. Żid wieħed bil-buttuna +.</string>
     <string name="nwg_status_off">Mitfi</string>
     <string name="nwg_status_connecting">Qed jgħaqqad</string>
@@ -32,10 +30,8 @@
     <string name="nwg_addresses">Indirizzi (separati b’virgola)</string>
     <string name="nwg_dns">Servers DNS (separati b’virgola)</string>
     <string name="nwg_mtu">MTU (0 = awtomatiku)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Iċ-ċavetta pubblika tal-peer</string>
     <string name="nwg_preshared">Ċavetta maqsuma minn qabel (mhux obbligatorju)</string>
-    <string name="nwg_endpoint">Endpoint (host:port)</string>
     <string name="nwg_allowed_ips">IPs permessi (separati b’virgola)</string>
     <string name="nwg_keepalive">Persistent keepalive f’sekondi (0 = mitfi)</string>
     <string name="nwg_add_peer">Żid peer</string>

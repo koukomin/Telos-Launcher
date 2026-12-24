@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Megjelenítő</string>
     <string name="hc_graphics_renderer_summary">Shizuku, root vagy ADB kell (másolja az alábbi parancsot)</string>
     <string name="hc_graphics_default">Rendszer alapértelmezett</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktív megjelenítő</string>
     <string name="hc_graphics_unknown">Ismeretlen</string>
     <string name="hc_graphics_priv_ok">Shizuku vagy root kész</string>

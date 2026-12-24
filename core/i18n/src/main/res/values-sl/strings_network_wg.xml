@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Nazaj</string>
+<string name="nwg_back">Nazaj</string>
     <string name="nwg_add">Dodaj tunel</string>
     <string name="nwg_add_new">Ustvari novega</string>
     <string name="nwg_add_file">Uvozi datoteko .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Naslovi (ločeni z vejicami)</string>
     <string name="nwg_dns">Strežniki DNS (ločeni z vejicami)</string>
     <string name="nwg_mtu">MTU (0 = samodejno)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Javni ključ peera</string>
     <string name="nwg_preshared">Vnaprej deljeni ključ (neobvezno)</string>
     <string name="nwg_endpoint">Endpoint (gostitelj:vrata)</string>

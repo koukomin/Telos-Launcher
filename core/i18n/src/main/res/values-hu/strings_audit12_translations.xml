@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">A keresésnek megfelelő kedvenc, egyéni és nemrég nézett TV-csatornák megjelenítése. Koppintásra a csatorna elindul a Telos Media alkalmazásban.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Mielőtt elkezdesz</string>
     <string name="au12_tvui_disclaimer_text">A csatornák az iptv-org-tól származnak, amely nyilvánosan elérhető adatfolyamok nyílt listája. Az adatfolyamok harmadik felekhez tartoznak; az elérhetőség és a jogszerűség az országodtól függ. Az elfogadásig semmi sem töltődik le.</string>
     <string name="au12_tvui_accept">Elfogadom</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">वापस</string>
+<string name="nwg_back">वापस</string>
     <string name="nwg_add">टनल जोड़ें</string>
     <string name="nwg_add_new">नया बनाएँ</string>
     <string name="nwg_add_file">.conf फ़ाइल आयात करें</string>

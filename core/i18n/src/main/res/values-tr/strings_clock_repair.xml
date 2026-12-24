@@ -1,6 +1,5 @@
 <resources>
     <string name="clock_world">Dünya saati</string>
-    <string name="clock_alarm">Alarm</string>
     <string name="clock_timer">Zamanlayıcı</string>
     <string name="clock_stopwatch">Kronometre</string>
     <string name="clock_local">Yerel saat</string>

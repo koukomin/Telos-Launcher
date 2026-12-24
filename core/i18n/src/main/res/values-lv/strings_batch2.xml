@@ -33,7 +33,6 @@
     <string name="hc_apply_and_check">Lietot un pārbaudīt</string>
     <string name="hc_apps">Lietotnes</string>
     <string name="hc_assign_to_speed_dial">Piešķirt ātrajam zvanam</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Automātiski ierakstīt zvanus</string>
     <string name="hc_auto_redial">Automātiska atkārtota zvanīšana</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Automātiska instalēšana notiek tikai tad, ja Shizuku vai root ļauj instalēt bez apstiprinājuma. Pretējā gadījumā saņemsiet paziņojumu un instalēsiet ar pieskārienu.</string>
@@ -290,7 +289,6 @@
     <string name="hc_properties">Rekvizīti</string>
     <string name="hc_proximity_speaker">Tuvuma skaļrunis</string>
     <string name="hc_qr_code">QR kods</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Lietus režīms</string>
     <string name="hc_raise_to_answer">Pacelt, lai atbildētu</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Palielina GitHub ierobežojumu no 60 līdz 5000 pieprasījumiem stundā</string>

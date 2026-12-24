@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Teszt megszakítása</string>
     <string name="nsp_invalid_url">Adj meg egy érvényes HTTPS LibreSpeed-címet.</string>
     <string name="nsp_error">A teszt nem sikerült. Ellenőrizd a szervert és a kapcsolatot, majd próbáld újra.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Letöltés</string>
     <string name="nsp_upload">Feltöltés</string>
 

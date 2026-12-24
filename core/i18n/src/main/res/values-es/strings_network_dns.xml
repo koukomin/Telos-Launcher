@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network necesita el permiso de VPN</string>
     <string name="net_dns_filter_all">Todos</string>
     <string name="net_dns_filter_adblock">Bloqueo de anuncios</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Familia</string>
     <string name="net_dns_filter_privacy">Privacidad</string>
     <string name="net_dns_filter_unfiltered">Sin filtrar</string>
@@ -35,7 +34,6 @@
     <string name="net_dns_nextdns_device">Nombre del dispositivo (opcional)</string>
     <string name="net_dns_nextdns_bad_id">Un ID de configuración consta de 4 a 12 letras y dígitos.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Proveedor</string>
     <string name="net_dns_detail_protocol">Protocolo</string>
     <string name="net_dns_detail_address">Dirección</string>

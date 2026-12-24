@@ -26,11 +26,6 @@
     <string name="menu_force_stop">ज़बरदस्ती रोकें</string>
     <string name="menu_clear_cache">कैश साफ़ करें</string>
     <string name="preference_freeze_backend">फ़्रीज़ बैकएंड</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">ऐप स्थिति</string>
     <string name="freeze_dashboard_app_status_summary">हर ऐप, आज कितनी देर चला, और क्या अभी चल रहा है</string>
     <string name="freeze_dashboard_state_normal">सामान्य</string>

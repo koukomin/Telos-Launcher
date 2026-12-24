@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Media (yt-dlp) -->
-    <string name="dl_m_tab">Media</string>
-    <string name="dl_m_title">Video and audio from sites</string>
+    <string name="dl_m_tab">@string/preference_dynamic_island_media</string>
+<string name="dl_m_title">Video and audio from sites</string>
     <string name="dl_m_open">Video or audio from a site</string>
     <string name="dl_m_url_hint">Link of a video, audio or playlist page</string>
     <string name="dl_m_analyze">Analyze</string>
@@ -12,17 +12,17 @@
     <string name="dl_m_missing_text">It adds about 70 MB to the app, so it is optional. Builds made with the media option include it. See the documentation.</string>
     <string name="dl_m_notice">You are responsible for what you download and for the terms of use of the sites. Download only what you have the right to.</string>
     <string name="dl_m_playlist">Playlist with %1$d items</string>
-    <string name="dl_m_select_all">Select all</string>
-    <string name="dl_m_select_none">Select none</string>
+    <string name="dl_m_select_all">@string/hc_select_all</string>
+<string name="dl_m_select_none">Select none</string>
     <string name="dl_m_quality">Quality</string>
     <string name="dl_m_quality_best">Best</string>
     <string name="dl_m_quality_p">%1$dp or lower</string>
     <string name="dl_m_audio_only">Audio only</string>
     <string name="dl_m_audio_format">Audio format</string>
     <string name="dl_m_container">Video container</string>
-    <string name="dl_m_container_auto">Automatic</string>
-    <string name="dl_m_subtitles">Subtitles</string>
-    <string name="dl_m_sub_off">None</string>
+    <string name="dl_m_container_auto">@string/preference_transliteration_auto</string>
+<string name="dl_m_subtitles">@string/hc_subtitles</string>
+<string name="dl_m_sub_off">None</string>
     <string name="dl_m_sub_files">Separate files</string>
     <string name="dl_m_sub_embed">Embed in the video</string>
     <string name="dl_m_sub_langs">Languages (for example en.*,el)</string>
@@ -42,12 +42,12 @@
     <string name="dl_m_add_one">Download</string>
     <string name="dl_m_add_n">Download %1$d items</string>
     <string name="dl_m_stage_starting">Starting the downloader</string>
-    <string name="dl_m_stage_downloading">Downloading</string>
-    <string name="dl_m_stage_merging">Merging video and audio</string>
+    <string name="dl_m_stage_downloading">@string/au_files_downloading</string>
+<string name="dl_m_stage_merging">Merging video and audio</string>
     <string name="dl_m_stage_audio">Extracting audio</string>
     <string name="dl_m_stage_embedding">Adding thumbnail, subtitles and metadata</string>
-    <string name="dl_m_stage_copying">Copying to the folder</string>
-    <string name="dl_m_err_notinstalled">The video downloader is not part of this build.</string>
+    <string name="dl_m_stage_copying">@string/dl_t_state_moving</string>
+<string name="dl_m_err_notinstalled">The video downloader is not part of this build.</string>
     <string name="dl_m_err_unsupported">This address is not supported. Check the list of supported sites.</string>
     <string name="dl_m_err_login">The site wants you to log in (or to prove that you are not a robot). Import your cookies in the settings.</string>
     <string name="dl_m_err_private">This video is private.</string>
@@ -79,11 +79,11 @@
     <string name="dl_p3_detect_clipboard_sum">When you open Downloads, offer a link, a video site address or a magnet link that you copied. Android may tell you that the app read the clipboard.</string>
     <string name="dl_p3_clip_found">In the clipboard: %1$s</string>
     <string name="dl_p3_clip_add">@string/hc_add</string>
-    <string name="dl_p3_schedule_title">Schedule</string>
-    <string name="dl_p3_schedule_enable">Only download at certain times</string>
+    <string name="dl_p3_schedule_title">@string/comms_schedule_send</string>
+<string name="dl_p3_schedule_enable">Only download at certain times</string>
     <string name="dl_p3_schedule_sum">Outside the time window downloads wait in the queue.</string>
-    <string name="dl_p3_schedule_from">From %1$s</string>
-    <string name="dl_p3_schedule_to">To %1$s</string>
+    <string name="dl_p3_schedule_from">@string/weather_alert_from</string>
+<string name="dl_p3_schedule_to">To %1$s</string>
     <string name="dl_p3_schedule_days">Days</string>
     <string name="dl_p3_day_1">Mon</string>
     <string name="dl_p3_day_2">Tue</string>
@@ -94,16 +94,16 @@
     <string name="dl_p3_day_7">Sun</string>
     <string name="dl_p3_auto_extract">Extract archives</string>
     <string name="dl_p3_auto_extract_sum">Unpack finished zip files into a folder next to them.</string>
-    <string name="dl_p3_extract">Extract here</string>
-    <string name="dl_p3_extract_running">Extracting</string>
-    <string name="dl_p3_extract_done">Extracted</string>
+    <string name="dl_p3_extract">@string/hc_extract_here</string>
+<string name="dl_p3_extract_running">@string/au_files_extracting</string>
+<string name="dl_p3_extract_done">Extracted</string>
     <string name="dl_p3_extract_failed">Extraction failed</string>
     <string name="dl_p3_move_top">Move to the top of the queue</string>
     <string name="dl_p3_move_bottom">Move to the bottom of the queue</string>
     <string name="dl_p3_torrent_limit">Speed limit of this torrent (KB/s, 0 = none)</string>
     <string name="dl_p3_file_missing">File missing</string>
-    <string name="dl_p3_backup_group_downloads">Downloads</string>
-    <string name="dl_p3_backup_group_downloads_summary">The list of downloads and the settings of Telos Downloads (not the downloaded files, not cookies)</string>
+    <string name="dl_p3_backup_group_downloads">@string/hf_files_dir_downloads</string>
+<string name="dl_p3_backup_group_downloads_summary">The list of downloads and the settings of Telos Downloads (not the downloaded files, not cookies)</string>
     <string name="dl_p3_download_with_telos">Download with Telos</string>
     <string name="dl_m_auto_update">Update yt-dlp automatically</string>
     <string name="dl_m_auto_update_sum">Fetches the newest yt-dlp once a day on Wi-Fi, so downloads keep working when sites change</string>

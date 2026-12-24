@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">File d’attente vidée</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm et ListenBrainz pour Telos Music, YouTube Music et Telos Radio</string>
     <string name="au7_trakt_open_settings">Scrobbling Trakt</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt nécessite votre propre application. Connectez-vous à trakt.tv, ouvrez trakt.tv/oauth/applications, choisissez New Application, saisissez un nom quelconque et l’adresse de redirection urn:ietf:wg:oauth:2.0:oob, enregistrez-la, puis saisissez ici son client id et son client secret.</string>
     <string name="au7_trakt_privacy">Tant que le scrobbling est activé, les titres des films et épisodes que vous regardez, ainsi que votre progression, sont envoyés à Trakt. Seules les vidéos reconnues comme un film ou un épisode sont envoyées.</string>
     <string name="au7_trakt_signed_in">Connecté à Trakt</string>

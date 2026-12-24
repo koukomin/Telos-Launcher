@@ -64,8 +64,6 @@
     <string name="telos_youtube_browser_native_limit">Este inicio de sesión se aplica a los sitios web del navegador. La reproducción en Telos continúa sin una cuenta; tus suscripciones, listas de reproducción y recomendaciones no se sincronizan con Telos.</string>
     <string name="telos_youtube_browser_unavailable">No hay ningún navegador compatible disponible. Instala o habilita un navegador que admita Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Abrir YouTube</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_player_error">La reproducción se ha detenido. Intenta abrir el elemento de nuevo o elige otro vídeo.</string>
 
     

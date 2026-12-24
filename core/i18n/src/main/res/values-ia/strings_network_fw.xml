@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Cercar applicationes</string>
+<string name="netfw_search_apps">Cercar applicationes</string>
     <string name="netfw_universal_rules">Regulas pro tote le applicationes</string>
     <string name="netfw_universal_rules_summary">Wi-Fi, datos mobile, rete local, applicationes nove e plus</string>
     <string name="netfw_custom_rules">Regulas de IP e de dominios</string>
@@ -24,9 +23,7 @@
     <string name="netfw_temp_allowed_until">Permittite usque a %1$s</string>
     <string name="netfw_new_app_blocked">Application nove, blocate usque tu la permitte</string>
     <string name="netfw_new_app_allow">Permitter iste application nove</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Datos mobile</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Rete local</string>
     <string name="netfw_t_vpn">Altere VPN</string>
     <string name="netfw_t_background">Fundo</string>
@@ -123,7 +120,6 @@
     <string name="netfw_g_gambling">Joco de azardo</string>
     <string name="netfw_g_services">Servicios</string>
     <string name="netfw_g_threat">Intelligentia de menacias</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Methodos de evitation</string>
     <string name="netfw_g_safesearch">Recerca secur</string>
     <string name="netfw_g_dating">Rendez-vous</string>
@@ -148,7 +144,6 @@
     <string name="netfw_l_clear_app">Rader le entratas de %1$s</string>
     <string name="netfw_l_app_summary">%1$d connexiones (%2$d blocate), %3$d demandas DNS (%4$d blocate)</string>
     <string name="netfw_l_d_app">Application</string>
-    <string name="netfw_l_d_destination">Destination</string>
     <string name="netfw_l_d_reason">Resultato</string>
     <string name="netfw_l_d_network">Rete</string>
     <string name="netfw_l_d_lists">Listas de blocada</string>

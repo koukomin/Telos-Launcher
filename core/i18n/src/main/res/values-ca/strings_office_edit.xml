@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="od_default_name">document</string>
-    <string name="od_saved">Desat</string>
+<string name="od_saved">Desat</string>
     <string name="od_save_failed">No s’ha pogut desar</string>
     <string name="od_nothing_to_show">No hi ha res per mostrar en aquest fitxer. Fes servir «Obre amb» per obrir-lo en una altra aplicació.</string>
     <string name="od_pdf_protected">Aquest PDF està protegit amb contrasenya.</string>
@@ -46,7 +45,6 @@
     <string name="od_cell_value">Valor</string>
     <string name="od_cell_hint">Text, número o fórmula que comença per =</string>
     <string name="od_formula_replaced">Aquesta cel·la conté una fórmula (%1$s). Un valor nou la substitueix.</string>
-    <string name="od_ok">@android:string/ok</string>
     <string name="od_sheet_n">Full %1$d</string>
     <string name="od_slide_of">Diapositiva %1$d de %2$d</string>
     <string name="od_delete_slide">Elimina la diapositiva</string>

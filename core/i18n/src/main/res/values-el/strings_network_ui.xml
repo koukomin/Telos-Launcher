@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Ανενεργό</string>
+<string name="net_hub_state_off">Ανενεργό</string>
     <string name="net_hub_state_starting">Εκκίνηση…</string>
     <string name="net_hub_state_on">Ενεργό</string>
     <string name="net_hub_state_error">Σταμάτησε</string>
@@ -26,7 +25,6 @@
     <string name="net_hub_status">Κατάσταση</string>
     <string name="net_hub_stat_dns">Διακομιστής DNS</string>
     <string name="net_hub_wireguard">WireGuard</string>
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Κόμβοι, exit node, σύνδεση</string>
     <string name="net_ts_need_app">Εγκατάστησε την επίσημη εφαρμογή Tailscale. Το Telos δεν τρέχει δεύτερο VPN Tailscale.</string>
     <string name="net_ts_offline">Το Tailscale είναι εγκατεστημένο αλλά δεν υπάρχει ακόμα διεύθυνση 100.x. Σύνδεσε από εδώ ή από την εφαρμογή.</string>
@@ -36,20 +34,17 @@
     <string name="net_ts_self_ip">Αυτός ο κόμβος %1$s</string>
     <string name="net_ts_connect">Σύνδεση</string>
     <string name="net_ts_disconnect">Αποσύνδεση</string>
-    <string name="net_ts_exit">Exit node</string>
     <string name="net_ts_open_app">Άνοιγμα Tailscale</string>
     <string name="net_ts_install">Λήψη Tailscale</string>
     <string name="net_ts_online_only">Μόνο online κόμβοι</string>
     <string name="net_ts_hide_mullvad">Απόκρυψη ετικετών Mullvad</string>
     <string name="net_ts_peer_online">Σε σύνδεση</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Αντιγραφή</string>
     <string name="net_hub_stat_wg_off">Δεν χρησιμοποιείται</string>
     <string name="net_hub_stat_blocked_dns">Αποκλεισμένα ερωτήματα DNS</string>
     <string name="net_hub_stat_blocked_conn">Αποκλεισμένες συνδέσεις</string>
     <string name="net_hub_stats_note">Μετρώνται από την τελευταία εκκαθάριση των αρχείων καταγραφής.</string>
     <string name="net_hub_cat_dns">DNS και τούνελ</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Επιλέξτε τον διακομιστή DNS, συμπεριλαμβανομένου κρυπτογραφημένου DNS και δικών σας διακομιστών.</string>
     <string name="net_hub_wg_sum">Δρομολογήστε επιλεγμένες εφαρμογές μέσω τούνελ WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard ανά εφαρμογή</string>
@@ -87,7 +82,6 @@
     <string name="net_settings_metered_sum">Ενημερώνει το Android ότι η σύνδεση έχει περιορισμένα δεδομένα.</string>
     <string name="net_settings_stall">Αναμονή κίνησης χωρίς δίκτυο</string>
     <string name="net_settings_stall_sum">Όσο δεν υπάρχει δίκτυο, η κίνηση αποκλείεται μέχρι να επανέλθει. Απενεργοποιημένο: η κίνηση συνεχίζεται μόνη της.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Αυτόματα</string>
     <string name="net_settings_apply">Επανεκκίνηση τώρα</string>
     <string name="net_settings_apply_sum">Οι ρυθμίσεις δικτύου εφαρμόζονται στην επόμενη εκκίνηση του Telos Network. Κάντε επανεκκίνηση για να εφαρμοστούν τώρα.</string>
@@ -105,7 +99,6 @@
     <string name="net_settings_log_max">Μέγιστος αριθμός εγγραφών</string>
     <string name="net_settings_log_days">Διατήρηση αρχείων (ημέρες)</string>
     <string name="net_settings_log_days_limit">Μέχρι να συμπληρωθεί το όριο</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN πάντα ενεργό</string>
     <string name="net_settings_always_on_sum">Ανοίγει τις ρυθμίσεις VPN του Android για να έχετε το Telos Network πάντα ενεργό. Το Telos δεν το κάνει ποτέ από μόνο του. Αφήστε το lockdown απενεργοποιημένο αν θέλετε το διαδίκτυο να συνεχίζει να δουλεύει όταν σταματά το Telos Network.</string>
     <string name="net_settings_battery">Βελτιστοποίηση μπαταρίας</string>

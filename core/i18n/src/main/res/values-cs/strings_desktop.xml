@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Soubor</string>
     <string name="desktop_helix_palette_no_results">Žádné výsledky</string>
     <string name="desktop_helix_snap_title">Přichytávací zóny</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Mřížka 2×2</string>
     <string name="desktop_helix_snap_left">Přichytit vlevo</string>
     <string name="desktop_helix_snap_right">Přichytit vpravo</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Nainstalováno</string>
     <string name="desktop_icons_apply">Použít</string>
     <string name="desktop_icons_source_system">Systém</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Vestavěné</string>
     <string name="desktop_icons_path">Složka balíčků ikon: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Motivy ikon freedesktop pro plochu (ne balíčky Android ADW).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">Ukládá se do trezoru. Na Linuxu Telos použije DoT přes resolvectl, pokud je k dispozici; DoH zůstává jen jako preference.</string>
     <string name="desktop_net_profiles_sum">Složky profilů trezoru v ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Soubor seznamu povolených</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Zapnout kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Vypnout kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Vynuceno: nepovolený odchozí provoz je zahozen (nftables inet telos_session)</string>
@@ -128,7 +124,6 @@
     <string name="desktop_settings_windows">Okna</string>
     <string name="desktop_settings_portable">Přenosné</string>
     <string name="desktop_settings_vault">Trezor</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Bezpečná schránka</string>
     <string name="desktop_opsec_clipboard_title">Schránka</string>
     <string name="desktop_opsec_clipboard_hint">Citlivý text (klíče, IBAN, WireGuard) se z historie odstraní, uloží jen v této relaci a vymaže ze systémové schránky. Historie zůstává ve vaultu — bez cloudové synchronizace.</string>
@@ -162,9 +157,6 @@
     <string name="desktop_perm_filesystem_home">Domovská složka</string>
     <string name="desktop_perm_filesystem_host">Souborový systém hostitele</string>
     <string name="desktop_perm_network">Síť</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Zvuk</string>
     <string name="desktop_perm_notifications">Oznámení</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +167,6 @@
     <string name="desktop_flatpak_reset_overrides">Obnovit přepisy</string>
     <string name="desktop_deeplink_handler_hint">telos:// otevírá aplikace Telos a hledání Kickoff (registruje se při spuštění plochy).</string>
     <string name="desktop_store_backends">Źródła pakietów</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop działają tylko w Windows; ten host nie wykonuje akcji pakietów Windows.</string>
     <string name="desktop_store_windows_unavailable">Nie znaleziono winget ani scoop w PATH.</string>
     <string name="desktop_store_windows_installed">Pakiety Windows (zainstalowane)</string>
@@ -217,7 +206,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Tapeta (cesta vault)</string>
     <string name="desktop_wallpaper_path_hint">Relativní k připojení vault (např. Pictures/wall.jpg). Nikdy se nezobrazí na uzamčené předbootovací obrazovce.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — odemkněte pro zobrazení tapety</string>
     <string name="desktop_unlock_theatre_hint">Uzamčený boot zůstává v Quiet Ops pouze s glyfem vault. Po odemčení Telos plynule přejde na tapetu vault a zvolenou intenzitu — bez částic.</string>
     <string name="desktop_sandbox_tint_hint">Barva akcentového prstence je pouze vizuální OpSec (Host = oranžová opatrnost, Net-isolated = azurová, Vault FS = zelená, Standard = purpurová).</string>
@@ -239,9 +227,6 @@
     <string name="desktop_theme_studio_title">Studio motivů</string>
     <string name="desktop_theme_studio_hint">Quiet Ops je výchozí. Vault Neon posiluje rámečky Cyber-Tech a ukazatele HUD. Paper Ops je světlá denní volba. Vyskakovací okna zůstávají neprůhledná; druhé rozostření není.</string>
     <string name="desktop_theme_intensity">Intenzita</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Akcent</string>
     <string name="desktop_theme_from_wallpaper">Akcent z tapety</string>
     <string name="desktop_theme_from_wallpaper_hint">Lokálně vzorkuje tapetu vaultu nebo přenosných dat pro Material tonální seed. Nic se neodesílá.</string>
@@ -253,25 +238,7 @@
     <string name="desktop_theme_panel_icon">Ikony panelu: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Barevné proužky ploch</string>
     <string name="desktop_theme_workspace_tints_hint">Jemné neonové akcenty pod číslicemi 1–4 na panelu. Skryté při panic mute. Vypnout: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatický import při spuštění, když je uložen sync klíč</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Je vyžadována sync přístupová fráze</string>
     <string name="desktop_session_sync_imported">Balíček sync relace byl importován</string>
     <string name="desktop_session_sync_key_stored">Sync klíč uložen pro import při spuštění bez výzvy</string>

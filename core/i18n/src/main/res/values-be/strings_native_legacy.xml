@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS на фотаздымках</string>
     <string name="camera_pano_done">Злучыць панараму (%1$d)</string>
     <string name="camera_pano_hint">Націскайце затвор для кожнай часткі, потым «Злучыць»</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">Блакіроўка AE</string>
     <string name="camera_wb">Баланс белага %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Пошук пошты</string>
     <string name="ermis_search_in_mail">Шукаць у пошце</string>
     <string name="ermis_compose">Напісаць</string>

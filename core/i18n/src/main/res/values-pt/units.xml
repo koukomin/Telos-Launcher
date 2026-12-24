@@ -5,11 +5,7 @@
         <item quantity="many">metros quadrados</item>
         <item quantity="other">metros quadrados</item>
     </plurals>
-    <string name="unit_meter_symbol">m</string>
-    <string name="unit_kilometer_symbol">km</string>
-    <string name="unit_decimeter_symbol">dm</string>
-    <string name="unit_centimeter_symbol">cm</string>
-    <plurals name="unit_kilometer">
+<plurals name="unit_kilometer">
         <item quantity="one">quilómetro</item>
         <item quantity="many">quilómetros</item>
         <item quantity="other">quilómetros</item>
@@ -29,15 +25,10 @@
         <item quantity="many">polegadas</item>
         <item quantity="other">polegadas</item>
     </plurals>
-    <string name="unit_millimeter_symbol">mm</string>
-    <string name="unit_inch_symbol">pol</string>
+<string name="unit_inch_symbol">pol</string>
     <string name="unit_foot_symbol">p</string>
     <string name="unit_yard_symbol">jd</string>
-    <string name="unit_mile_symbol">mi</string>
     <string name="unit_nautic_mile_symbol">mn</string>
-    <string name="unit_sqmeter_symbol">m²</string>
-    <string name="unit_sqkilometer_symbol">km²</string>
-    <string name="unit_sqcentimeter_symbol">cm²</string>
     <plurals name="unit_mile">
         <item quantity="one">milha</item>
         <item quantity="many">milhas</item>
@@ -78,45 +69,16 @@
         <item quantity="many">milhas náuticas</item>
         <item quantity="other">milhas náuticas</item>
     </plurals>
-    <string name="unit_sqmillimeter_symbol">mm²</string>
-    <string name="unit_sqinch_symbol">mq</string>
+<string name="unit_sqinch_symbol">mq</string>
     <string name="unit_sqfoot_symbol">ft²</string>
     <string name="unit_sqyard_symbol">yd²</string>
-    <string name="unit_hectare_symbol">ha</string>
     <string name="unit_acre_symbol">acre</string>
-    <string name="unit_second_symbol">s</string>
-    <string name="unit_millisecond_symbol">ms</string>
-    <string name="unit_minute_symbol">min</string>
-    <string name="unit_hour_symbol">h</string>
-    <string name="unit_day_symbol">d</string>
-    <string name="unit_year_symbol">a</string>
-    <string name="unit_byte_symbol">B</string>
-    <string name="unit_kilobyte_symbol">kB</string>
-    <string name="unit_megabyte_symbol">MB</string>
-    <string name="unit_gigabyte_symbol">GB</string>
-    <string name="unit_terabyte_symbol">TB</string>
-    <string name="unit_kibibyte_symbol">kiB</string>
-    <string name="unit_mebibyte_symbol">MiB</string>
-    <string name="unit_gibibyte_symbol">GiB</string>
-    <string name="unit_tebibyte_symbol">TiB</string>
-    <string name="unit_bit_symbol">bit</string>
-    <string name="unit_kilobit_symbol">kbit</string>
-    <string name="unit_megabit_symbol">Mbit</string>
-    <string name="unit_gigabit_symbol">Gbit</string>
-    <string name="unit_terabit_symbol">Tbit</string>
     <plurals name="unit_gigabit">
         <item quantity="one">gigabit</item>
         <item quantity="many">gigabits</item>
         <item quantity="other"/>
     </plurals>
-    <string name="unit_meter_per_second_symbol">m/s</string>
-    <string name="unit_kilometer_per_hour_symbol">km/h</string>
-    <string name="unit_mile_per_hour_symbol">mph</string>
-    <string name="unit_knot_symbol">kn</string>
-    <string name="unit_kilogram_symbol">kg</string>
-    <string name="unit_gram_symbol">g</string>
-    <string name="unit_metric_ton_symbol">t</string>
-    <plurals name="unit_sqmillimeter">
+<plurals name="unit_sqmillimeter">
         <item quantity="one">milímetro quadrado</item>
         <item quantity="many">milímetros quadrados</item>
         <item quantity="other"/>
@@ -272,8 +234,6 @@
         <item quantity="other"/>
     </plurals>
     <string name="unit_long_ton_symbol">tonelada longa</string>
-    <string name="unit_stone_symbol">st</string>
-    <string name="unit_pound_symbol">lb</string>
     <plurals name="unit_long_ton">
         <item quantity="one">tonelada longa</item>
         <item quantity="many">toneladas longas</item>
@@ -289,17 +249,13 @@
         <item quantity="many">libra</item>
         <item quantity="other"/>
     </plurals>
-    <string name="unit_ounce_symbol">oz</string>
-    <string name="unit_short_ton_symbol">tonelada reduzida</string>
-    <string name="unit_degree_celsius_symbol">°C</string>
+<string name="unit_short_ton_symbol">tonelada reduzida</string>
     <plurals name="unit_short_ton">
         <item quantity="one">tonelada reduzida</item>
         <item quantity="many">toneladas reduzidas</item>
         <item quantity="other">toneladas reduzidas</item>
     </plurals>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <string name="unit_kelvin_symbol">K</string>
-    <plurals name="unit_degree_celsius">
+<plurals name="unit_degree_celsius">
         <item quantity="one">grau celsius</item>
         <item quantity="many">graus celsius</item>
         <item quantity="other">graus celsius</item>
@@ -327,7 +283,6 @@
     </plurals>
     <string name="dimension_mass">Massa</string>
     <string name="dimension_velocity">Velocidade</string>
-    <string name="dimension_volume">Volume</string>
     <string name="dimension_area">Área</string>
     <string name="dimension_currency">Moeda</string>
     <string name="dimension_data">Dados</string>
@@ -337,7 +292,6 @@
     <string name="dimension_frequency">Frequência</string>
     <string name="dimension_temperature">Temperatura</string>
     <string name="dimension_time">Tempo</string>
-    <string name="unit_liter_symbol">L</string>
     <plurals name="unit_liter">
         <item quantity="one">litro</item>
         <item quantity="many">litros</item>
@@ -349,20 +303,17 @@
         <item quantity="many">mililitros</item>
         <item quantity="other">mililitros</item>
     </plurals>
-    <string name="unit_cubic_meter_symbol">m³</string>
-    <plurals name="unit_cubic_meter">
+<plurals name="unit_cubic_meter">
         <item quantity="one">metro cúbico</item>
         <item quantity="many">metros cúbicos</item>
         <item quantity="other">metros cúbicos</item>
     </plurals>
-    <string name="unit_cubic_centimeter_symbol">cm³</string>
-    <plurals name="unit_cubic_centimeter">
+<plurals name="unit_cubic_centimeter">
         <item quantity="one">centímetro cúbico</item>
         <item quantity="many">centímetros cúbicos</item>
         <item quantity="other">centímetros cúbicos</item>
     </plurals>
-    <string name="unit_cubic_millimeter_symbol">mm³</string>
-    <plurals name="unit_cubic_millimeter">
+<plurals name="unit_cubic_millimeter">
         <item quantity="one">milímetro cúbico</item>
         <item quantity="many">milímetros cúbicos</item>
         <item quantity="other">milímetros cúbicos</item>
@@ -427,14 +378,12 @@
         <item quantity="many">½ pinto (EUA)</item>
         <item quantity="other">½ pinto (EUA)</item>
     </plurals>
-    <string name="unit_tablespoon_symbol">tbsp</string>
-    <plurals name="unit_tablespoon">
+<plurals name="unit_tablespoon">
         <item quantity="one">tablespoon (EUA)</item>
         <item quantity="many">tablespoons (EUA)</item>
         <item quantity="other">tablespoons (EUA)</item>
     </plurals>
-    <string name="unit_teaspoon_symbol">tsp</string>
-    <plurals name="unit_teaspoon">
+<plurals name="unit_teaspoon">
         <item quantity="one">teaspoon (EUA)</item>
         <item quantity="many">teaspoons (EUA)</item>
         <item quantity="other">teaspoons (EUA)</item>

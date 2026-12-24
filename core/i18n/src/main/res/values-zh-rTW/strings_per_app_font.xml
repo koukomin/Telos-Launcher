@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="per_app_font_size">文字大小</string>
-    <string name="per_app_font_scale_percent">%1$d%%</string>
     <string name="per_app_font_reset">重設</string>
     <string name="per_app_font_preview">此應用程式中的文字會立刻跟隨滑桿。</string>
     <string name="per_app_font_dialog_title">文字大小：%1$s</string>

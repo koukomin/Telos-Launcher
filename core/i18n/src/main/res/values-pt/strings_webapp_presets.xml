@@ -3,7 +3,6 @@
     <string name="web_app_presets_title">Categorias sugeridas</string>
     <string name="web_app_presets_summary">Adicione uma pasta pré-definida com sites populares como aplicações web. Nada é adicionado até a escolher, e cada pasta e aplicação web pode ser editada ou eliminada depois.</string>
     <string name="web_app_presets_login_note">Inicie sessão no próprio site. As sessões são mantidas pelo navegador incorporado. Isto aplica-se apenas às aplicações web abertas no navegador incorporado; as abertas num navegador externo usam o início de sessão desse navegador.</string>
-    <string name="web_app_preset_category_social">Social</string>
     <string name="web_app_preset_category_email">E-mail</string>
     <string name="web_app_preset_category_messaging">Mensagens</string>
     <string name="web_app_preset_category_video">Vídeo e música</string>

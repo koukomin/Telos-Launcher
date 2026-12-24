@@ -11,7 +11,6 @@
     <string name="nd_denylist">Tiltólista</string>
     <string name="nd_allow">Domain engedélyezése</string>
     <string name="nd_deny">Domain tiltása</string>
-    <string name="nd_domain">Domain</string>
     <string name="nd_more">Továbbiak betöltése</string>
     <string name="nd_apply">E profil használata DNS-hez</string>
     <string name="nd_applied">Profil kiválasztva a Telos Network számára.</string>

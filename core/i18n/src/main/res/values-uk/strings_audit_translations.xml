@@ -106,9 +106,7 @@
     <string name="au_music_lastfm_connected">Last.fm підключено</string>
     <string name="au_music_librefm_connected">Libre.fm підключено</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz збережено</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Не вдалося увійти</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Інша мережа</string>
     <string name="au_netui_net_none">Немає мережі</string>
     <string name="au_netui_export_failed">Не вдалося записати файл</string>
@@ -144,7 +142,6 @@
     <string name="au_phoneb_ringing">Виклик…</string>
     <string name="au_phoneb_call_ended">Дзвінок завершено</string>
     <string name="au_phoneb_private_caller">Приватний</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Записати</string>
     <string name="au_phoneb_recording_short">ЗАП</string>
     <string name="au_phoneb_mic_needed">Для запису дзвінків потрібен дозвіл на мікрофон</string>
@@ -291,7 +288,6 @@
     <string name="au_viewer_exif_lens">Об’єктив</string>
     <string name="au_viewer_exif_exposure">Витримка</string>
     <string name="au_viewer_exif_aperture">Діафрагма</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Фокусна відстань</string>
     <string name="au_viewer_exif_software">Програмне забезпечення</string>
     <string name="au_viewer_exif_artist">Виконавець</string>

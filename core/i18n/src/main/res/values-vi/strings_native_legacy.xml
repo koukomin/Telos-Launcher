@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS trên ảnh</string>
     <string name="camera_pano_done">Ghép toàn cảnh (%1$d)</string>
     <string name="camera_pano_hint">Nhấn màn trập cho từng phần, rồi chọn Ghép</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">Khóa AE</string>
     <string name="camera_wb">Cân bằng trắng %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Tìm thư</string>
     <string name="ermis_search_in_mail">Tìm trong thư</string>
     <string name="ermis_compose">Soạn</string>
@@ -46,7 +44,6 @@
     <string name="ermis_add_account_sum">Dùng tài khoản Google từ microG hoặc dịch vụ Play khi đã cài đặt, hoặc mật khẩu ứng dụng Gmail. Nhà cung cấp khác: IMAP và SMTP với TLS. Mật khẩu được giữ trong Android Keystore.</string>
     <string name="ermis_microg_sign_in">Đăng nhập bằng microG / Google</string>
     <string name="ermis_use_google">Dùng %1$s</string>
-    <string name="ermis_email">Email</string>
     <string name="ermis_password">Mật khẩu</string>
     <string name="ermis_connect">Kết nối</string>
     <string name="ermis_attach">Đính kèm từ điện thoại này</string>

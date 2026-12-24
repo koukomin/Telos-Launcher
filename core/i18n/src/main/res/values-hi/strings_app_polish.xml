@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">चमकने की आवृत्ति</string>
   <string name="app_polish_morse">मोर्स कोड</string>
   <string name="app_polish_message">भेजने वाला संदेश</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">चुने गए रेंडरर का उपयोग करने के लिए संबंधित ऐप फिर से शुरू करें।</string>
   <string name="app_polish_restart_notice">रेंडरर फिर से शुरू करने की सूचना दिखाएँ</string>
 

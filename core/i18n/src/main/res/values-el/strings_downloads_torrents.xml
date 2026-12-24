@@ -2,7 +2,6 @@
 <resources>
     <string name="dl_t_empty_title">Δεν υπάρχουν torrents ακόμα</string>
     <string name="dl_t_empty_text">Πατήστε Προσθήκη και επικολλήστε έναν σύνδεσμο magnet ή επιλέξτε ένα αρχείο .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Λόγος %1$s</string>
     <string name="dl_t_peers">Seeders %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Σπορά (seeding)</string>
@@ -41,8 +40,6 @@
     <string name="dl_t_prio_high">Υψηλή</string>
     <string name="dl_t_prio_max">Μέγιστη</string>
     <string name="dl_t_tab_files">Αρχεία</string>
-    <string name="dl_t_tab_peers">Peers</string>
-    <string name="dl_t_tab_trackers">Trackers</string>
     <string name="dl_t_tab_info">Πληροφορίες</string>
     <string name="dl_t_recheck">Επανέλεγχος αρχείων</string>
     <string name="dl_t_reannounce">Νέα ανακοίνωση</string>
@@ -60,7 +57,6 @@
     <string name="dl_t_tracker_idle">Δεν έχει επικοινωνήσει ακόμα</string>
     <string name="dl_t_tracker_error">Σφάλμα (%1$d αποτυχίες)</string>
     <string name="dl_t_piece_map">Κομμάτια</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Κομμάτια</string>
     <string name="dl_t_info_private">Ιδιωτικό torrent</string>
     <string name="dl_t_info_uploaded">Στάλθηκαν</string>
@@ -74,13 +70,11 @@
     <string name="dl_t_open_folder">Άνοιγμα φακέλου</string>
     <string name="dl_t_seed_edit">Αλλαγή ορίων σποράς</string>
     <string name="dl_t_settings_title">Torrents</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Εύρεση peers χωρίς tracker</string>
     <string name="dl_t_set_pex">Ανταλλαγή peers (PEX)</string>
     <string name="dl_t_set_pex_s">Ισχύει για torrents που ξεκινούν μετά την αλλαγή</string>
     <string name="dl_t_set_lsd">Τοπική ανακάλυψη peers</string>
     <string name="dl_t_set_lsd_s">Εύρεση peers στο ίδιο δίκτυο</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Συνδέσεις μέσω UDP που παραχωρούν προτεραιότητα σε άλλη κίνηση</string>
     <string name="dl_t_set_enc">Κρυπτογράφηση</string>
     <string name="dl_t_enc_prefer">Προτίμηση κρυπτογραφημένων</string>
@@ -91,9 +85,7 @@
     <string name="dl_t_port_fixed">Θύρα %1$d</string>
     <string name="dl_t_port_hint">Θύρα (κενό: τυχαία)</string>
     <string name="dl_t_port_info">1024 έως 65535. Μια σταθερή θύρα προωθείται πιο εύκολα στον δρομολογητή σας.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Αίτημα στον δρομολογητή να ανοίξει τη θύρα</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Όρια</string>
     <string name="dl_t_set_down_limit">Όριο λήψης</string>
     <string name="dl_t_set_up_limit">Όριο αποστολής</string>

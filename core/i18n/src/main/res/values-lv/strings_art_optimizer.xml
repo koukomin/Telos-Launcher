@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline un Cloud profila diagnostika</string>
     <string name="art_optimizer_profile_diag_ok">Atrasts derīgs profils — Speed Profile efektīvi kompilēs svarīgās metodes.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof ir tukšs un nav Baseline/Cloud profila. Ieteicama pilna Speed (AOT) kompilācija.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Jā</string>
     <string name="art_optimizer_no">Nē</string>
     <string name="art_optimizer_benchmark_title">Aukstā starta Benchmark</string>

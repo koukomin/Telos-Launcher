@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Kõik</string>
     <string name="photos_filter_images">Pildid</string>
     <string name="photos_filter_video">Video</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Kaustad</string>
     <string name="viewer_add_to_wallpapers">Lisa taustapiltidesse</string>
     <string name="viewer_remove_from_wallpapers">Eemalda taustapiltidest</string>

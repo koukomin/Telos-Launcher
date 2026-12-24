@@ -44,12 +44,10 @@
     <string name="au3_appearance_cs_inverse_colors">Ters renkler</string>
     <string name="au3_appearance_cs_inverse_surface">Ters Yüzey</string>
     <string name="au3_appearance_cs_inverse_primary">Ters Birincil</string>
-    <string name="au3_appearance_cs_banner">Banner</string>
     <string name="au3_appearance_cs_button">Düğme</string>
     <string name="au3_appearance_cs_tag">Etiket</string>
     <string name="au3_appearance_cs_menu">Menü</string>
     <string name="au3_appearance_cs_action">Eylem</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Başlık</string>
     <string name="au3_appearance_cs_text">Metin</string>
     <string name="au3_appearance_typo_body">Gövde</string>
@@ -80,7 +78,6 @@
     <string name="au3_commsfreeze_protect_listed">Yalnızca listedeki kişiler</string>
     <string name="au3_commsfreeze_net_auto">Sistem otomatik</string>
     <string name="au3_commsfreeze_net_lte">Yalnızca 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Yalnızca 5G</string>
     <string name="au3_commsfreeze_backend_auto">Otomatik (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,14 +94,10 @@
     <string name="au3_commsfreeze_sim_ask">Her zaman sor</string>
     <string name="au3_commsfreeze_sim_last">Son kullanılan SIM</string>
     <string name="au3_commsfreeze_sim_log">Bu numaraya yapılan son aramayla aynı SIM</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Atanmadı</string>
     <string name="au3_commsfreeze_backup_restored">Yedek geri yüklendi</string>
     <string name="au3_commsfreeze_backup_failed">Yanlış parola veya bozuk dosya</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">ABD/Kanada *67</string>
-    <string name="au3_commsfreeze_clir_uk">UK 141</string>
     <string name="au3_commsfreeze_clir_jp">Japonya 1831</string>
     <string name="au3_commsfreeze_clir_custom">Özel</string>
     <string name="au3_commsfreeze_dialer_is_default">Telos Telefon varsayılan telefon uygulaması</string>
@@ -158,10 +151,6 @@
     <string name="au3_searchset_icon_monochrome">Tek renkli</string>
     <string name="au3_searchset_type_string">Dize</string>
     <string name="au3_searchset_type_integer">Tamsayı</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Daha fazla seçenek</string>
     <string name="au3_searchset_tag_delete_confirm">“%1$s” etiketi silinsin mi? Etikete atanan öğeler silinmez.</string>
     <string name="au3_secplug_wrong_pin">Yanlış PIN</string>

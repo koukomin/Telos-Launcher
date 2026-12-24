@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Innebygd server: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Innebygd server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Åpne trådløs feilsøking</string>
     <string name="telos_shizuku_stop">Stopp server</string>
     <string name="telos_shizuku_open_devopts">Åpne utvikleralternativer</string>
     <string name="telos_shizuku_settings">Serverinnstillinger</string>
     <string name="telos_shizuku_autostart_summary">Start Telos Shizuku-serveren ved oppstart og start den på nytt hvis den stopper</string>
     <string name="telos_shizuku_labs">Eksperimenter</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Kommandolinje</string>
     <string name="telos_shizuku_run">Kjør</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Start med root.
 Trådløst: slå på paringstilgjengelighet, trykk Vent på paringskode, deretter Utvikleralternativer → Trådløs feilsøking → Par enhet med kode. Bli i den dialogen. Telos leser den 6-sifrede koden og viser et flytende felt pluss et varsel slik at du kan taste den uten å forlate Innstillinger (å forlate avbryter koden).
 Datamaskin: USB-feilsøking og adb-kommandoen under.</string>
     <string name="telos_shizuku_pair_prompt_body">Skriv den 6-sifrede trådløse ADB-koden her. Hold paringsdialogen i Innstillinger synlig; å forlate avbryter koden.</string>
     <string name="telos_shizuku_copy_adb">Kopier adb-kommando</string>
     <string name="telos_shizuku_copied">Kopiert</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Paringskode</string>
     <string name="telos_shizuku_pair_searching">Søker etter paringstjenesten… La innstillingsdialogen stå åpen.</string>
     <string name="telos_shizuku_pair_found">Paringstjeneste på %1$s:%2$d. Skriv inn den 6-sifrede koden, eller la dialogen stå åpen.</string>

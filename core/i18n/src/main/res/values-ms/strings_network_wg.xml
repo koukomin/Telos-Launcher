@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Kembali</string>
+<string name="nwg_back">Kembali</string>
     <string name="nwg_add">Tambah terowong</string>
     <string name="nwg_add_new">Cipta baharu</string>
     <string name="nwg_add_file">Import fail .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Alamat (dipisahkan dengan koma)</string>
     <string name="nwg_dns">Pelayan DNS (dipisahkan dengan koma)</string>
     <string name="nwg_mtu">MTU (0 = automatik)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Kunci awam peer</string>
     <string name="nwg_preshared">Kunci pra-kongsi (pilihan)</string>
     <string name="nwg_endpoint">Endpoint (hos:port)</string>

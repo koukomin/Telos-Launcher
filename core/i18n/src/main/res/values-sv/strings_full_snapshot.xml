@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Spara med Android</string>
     <string name="snapshot_saf_import">Öppna med Android</string>
     <string name="snapshot_schedule_saved">Schemat för ögonblicksbilder sparades.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

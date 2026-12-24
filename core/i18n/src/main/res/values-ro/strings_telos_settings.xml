@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Ascunde bara de navigare prin gesturi</string>
     <string name="tweaks_peak_refresh">Forțează rata maximă de reîmprospătare (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Păstrează ecranul la rata maximă în toate aplicațiile</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Pornește sau oprește ecranul mereu activ</string>
     <string name="tweaks_volume_30">Volum în 30 de trepte</string>
     <string name="tweaks_disable_safe_volume">Dezactivează protecția auzului la volum ridicat</string>

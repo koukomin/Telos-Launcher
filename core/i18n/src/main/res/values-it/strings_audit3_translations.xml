@@ -44,12 +44,9 @@
     <string name="au3_appearance_cs_inverse_colors">Colori inversi</string>
     <string name="au3_appearance_cs_inverse_surface">Superficie inversa</string>
     <string name="au3_appearance_cs_inverse_primary">Primario inverso</string>
-    <string name="au3_appearance_cs_banner">Banner</string>
     <string name="au3_appearance_cs_button">Pulsante</string>
-    <string name="au3_appearance_cs_tag">Tag</string>
     <string name="au3_appearance_cs_menu">Menu</string>
     <string name="au3_appearance_cs_action">Azione</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Titolo</string>
     <string name="au3_appearance_cs_text">Testo</string>
     <string name="au3_appearance_typo_body">Corpo</string>
@@ -80,9 +77,7 @@
     <string name="au3_commsfreeze_protect_listed">Solo contatti in elenco</string>
     <string name="au3_commsfreeze_net_auto">Automatico di sistema</string>
     <string name="au3_commsfreeze_net_lte">Solo 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Solo 5G</string>
-    <string name="au3_commsfreeze_backend_auto">Auto (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
     <string name="au3_commsfreeze_backend_root">Root</string>
     <string name="au3_commsfreeze_never">Mai</string>
@@ -97,12 +92,9 @@
     <string name="au3_commsfreeze_sim_ask">Chiedi sempre</string>
     <string name="au3_commsfreeze_sim_last">Ultima SIM usata</string>
     <string name="au3_commsfreeze_sim_log">Stessa SIM dell\'ultima chiamata a questo numero</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Non assegnato</string>
     <string name="au3_commsfreeze_backup_restored">Backup ripristinato</string>
     <string name="au3_commsfreeze_backup_failed">Password errata o file danneggiato</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Canada *67</string>
     <string name="au3_commsfreeze_clir_uk">Regno Unito 141</string>
     <string name="au3_commsfreeze_clir_jp">Giappone 1831</string>
@@ -139,7 +131,6 @@
     <string name="au3_launcher3_tutorial_add_text">Scegli «Aggiungi widget» dal menu accanto alla barra di ricerca, o dal menu che si apre premendo a lungo sulla schermata Home, per inserire un nuovo widget.</string>
     <string name="au3_launcher4b_collapse">Comprimi</string>
     <string name="au3_launcher4b_edit_favorites">Modifica preferiti</string>
-    <string name="au3_searchset_intent_query">Query</string>
     <string name="au3_searchset_intent_data">Dati</string>
     <string name="au3_searchset_intent_string_extra">Extra stringa</string>
     <string name="au3_searchset_intent_extra_key">Chiave extra</string>
@@ -158,9 +149,6 @@
     <string name="au3_searchset_icon_monochrome">Monocromatico</string>
     <string name="au3_searchset_type_string">Stringa</string>
     <string name="au3_searchset_type_integer">Intero</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Booleano</string>
     <string name="au3_searchset_more_options">Altre opzioni</string>
     <string name="au3_searchset_tag_delete_confirm">Eliminare il tag “%1$s”? Gli elementi assegnati non vengono eliminati.</string>
@@ -175,7 +163,6 @@
     <string name="au3_sysb_no">No</string>
     <string name="au3_sysb_unknown">Sconosciuto</string>
     <string name="au3_sysb_crash_type_exception">Eccezione</string>
-    <string name="au3_sysb_crash_type_crash">Crash</string>
     <string name="au3_sysb_crash_device_info">Informazioni sul dispositivo</string>
     <string name="au3_sysb_crash_share_via">Condividi tramite</string>
     <string name="au3_sysb_crash_create_issue">Segnala su GitHub</string>

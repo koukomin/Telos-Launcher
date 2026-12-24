@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Файл</string>
     <string name="desktop_helix_palette_no_results">Няма съвпадения</string>
     <string name="desktop_helix_snap_title">Зони за прикрепяне</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Мрежа 2×2</string>
     <string name="desktop_helix_snap_left">Прикрепи вляво</string>
     <string name="desktop_helix_snap_right">Прикрепи вдясно</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Инсталирано</string>
     <string name="desktop_icons_apply">Прилагане</string>
     <string name="desktop_icons_source_system">Система</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Вградена</string>
     <string name="desktop_icons_path">Папка с пакети икони: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Теми на икони freedesktop за работен плот (не Android ADW пакети).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">Запазва се в трезора. На Linux Telos прилага DoT чрез resolvectl, когато е наличен; DoH остава само предпочитание.</string>
     <string name="desktop_net_profiles_sum">Папки на профили на трезора в ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Файл със списък за разрешаване</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Включване на kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Изключване на kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Приложено: неразрешеният изходящ трафик се отхвърля (nftables inet telos_session)</string>
@@ -128,7 +124,6 @@
     <string name="desktop_settings_windows">Прозорци</string>
     <string name="desktop_settings_portable">Преносимо</string>
     <string name="desktop_settings_vault">Хранилище</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Сигурен клипборд</string>
     <string name="desktop_opsec_clipboard_title">Клипборд</string>
     <string name="desktop_opsec_clipboard_hint">Чувствителният текст (ключове, IBAN, WireGuard) се премахва от историята, пази се само в тази сесия и се изчиства от системния клипборд. Историята остава във vault — без облачна синхронизация.</string>
@@ -162,9 +157,6 @@
     <string name="desktop_perm_filesystem_home">Домашна папка</string>
     <string name="desktop_perm_filesystem_host">Файлова система на хоста</string>
     <string name="desktop_perm_network">Мрежа</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Аудио</string>
     <string name="desktop_perm_notifications">Известия</string>
     <string name="desktop_perm_camera">Камера</string>
@@ -175,9 +167,6 @@
     <string name="desktop_flatpak_reset_overrides">Нулиране на презаписванията</string>
     <string name="desktop_deeplink_handler_hint">telos:// отваря приложения на Telos и Kickoff търсене (регистрира се при старт на работния плот).</string>
     <string name="desktop_store_backends">Источники пакетов</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop только для Windows; на этом узле действия с пакетами Windows не выполняются.</string>
     <string name="desktop_store_windows_unavailable">Ни winget, ни scoop не найдены в PATH.</string>
     <string name="desktop_store_windows_installed">Пакеты Windows (установленные)</string>
@@ -217,7 +206,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Тапет (път във vault)</string>
     <string name="desktop_wallpaper_path_hint">Относително към точката на монтиране на vault (напр. Pictures/wall.jpg). Никога не се показва на заключен pre-boot екран.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — отключете, за да се покаже тапетът</string>
     <string name="desktop_unlock_theatre_hint">Заключеният boot остава в Quiet Ops само с глифа на vault. След отключване Telos прави преход към тапета на vault и избрания интензитет — без частици.</string>
     <string name="desktop_sandbox_tint_hint">Цветът на акцентния пръстен е само визуален OpSec (Host = оранжево внимание, Net-isolated = циан, Vault FS = зелено, Standard = магента).</string>
@@ -239,9 +227,6 @@
     <string name="desktop_theme_studio_title">Студио за теми</string>
     <string name="desktop_theme_studio_hint">Quiet Ops е по подразбиране. Vault Neon усилва Cyber-Tech рамките и HUD индикаторите. Paper Ops е светъл дневен вариант. Изскачащите прозорци остават непрозрачни; няма второ замъгляване.</string>
     <string name="desktop_theme_intensity">Интензивност</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Акцент</string>
     <string name="desktop_theme_from_wallpaper">Акцент от тапет</string>
     <string name="desktop_theme_from_wallpaper_hint">Локално взема проба от тапета на vault/преносими данни за Material тонален seed. Нищо не се качва.</string>
@@ -253,25 +238,7 @@
     <string name="desktop_theme_panel_icon">Икони на панела: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Цветни ленти на работните плотове</string>
     <string name="desktop_theme_workspace_tints_hint">Дискретни неонови акценти под цифрите 1–4 на панела. Скрити при panic mute. Изкл.: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Автоматичен импорт при старт, когато е съхранен sync ключ</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Изисква се sync паролна фраза</string>
     <string name="desktop_session_sync_imported">Пакетът за sync на сесията е импортиран</string>
     <string name="desktop_session_sync_key_stored">Sync ключът е съхранен за импорт при старт без подкана</string>

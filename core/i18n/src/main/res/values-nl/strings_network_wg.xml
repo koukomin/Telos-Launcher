@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Terug</string>
+<string name="nwg_back">Terug</string>
     <string name="nwg_add">Tunnel toevoegen</string>
     <string name="nwg_add_new">Nieuwe maken</string>
     <string name="nwg_add_file">.conf-bestand importeren</string>
@@ -13,7 +12,6 @@
     <string name="nwg_direct">Rechtstreeks (geen proxy)</string>
     <string name="nwg_apps">Toewijzing per app</string>
     <string name="nwg_apps_summary">Kies welke tunnel elke app gebruikt</string>
-    <string name="nwg_configs">Tunnels</string>
     <string name="nwg_empty">Nog geen tunnels. Voeg er een toe met de knop +.</string>
     <string name="nwg_status_off">Uit</string>
     <string name="nwg_status_connecting">Verbinden</string>
@@ -32,7 +30,6 @@
     <string name="nwg_addresses">Adressen (gescheiden door komma’s)</string>
     <string name="nwg_dns">DNS-servers (gescheiden door komma’s)</string>
     <string name="nwg_mtu">MTU (0 = automatisch)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Openbare sleutel van de peer</string>
     <string name="nwg_preshared">Vooraf gedeelde sleutel (optioneel)</string>
     <string name="nwg_endpoint">Endpoint (host:poort)</string>

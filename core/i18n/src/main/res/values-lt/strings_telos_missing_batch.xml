@@ -30,7 +30,6 @@
     <string name="date_tomorrow">Rytoj</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="disclaimer">Atsisakymas</string>
     <string name="disclaimer_currency_converter">Mainų vertė yra paskelbta kasdien pagal Centrinį Europos banką.Visa informacija yra pateikiama\" kaip ir yra\" be jokios garantijos .Mes neatsakingi už šią informaciją.\n\n\n\nPaskutinis atnaujinimas: %1$s</string>
@@ -83,11 +82,6 @@
     <string name="file_type_video">Vaizdelis</string>
     <string name="freeze_app_state_candidate_disable">Automatinis užšaldymas (išjungti)</string>
     <string name="freeze_app_state_candidate_suspend">Automatinis užšaldymas (sustabdyti)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Programos būsena</string>
     <string name="freeze_dashboard_app_status_summary">Kiekviena programa, kiek ji veikė šiandien ir ar veikia dabar</string>
     <string name="freeze_dashboard_no_apps_in_category">Šioje kategorijoje programų nėra</string>
@@ -331,16 +325,13 @@
     <string name="preference_layout_search_bar_position">Ieškos lauko pozicija</string>
     <string name="preference_layout_search_results">Paieškos rezultatų išdėstymas</string>
     <string name="preference_location">Vietovė</string>
-    <string name="preference_logs">Logs</string>
     <string name="preference_logs_summary">Žiurėti ir eksportuoti programos logs</string>
     <string name="preference_media_integration">Medijos kontrolė</string>
     <string name="preference_nav_bar_icons">Navigacinio lauko ikonos</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">Prisijungti su Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Prisijunkite ,kad ieškoti Nextcloud serverį</string>
     <string name="preference_notification_badges">Pranešimų ženkeliai</string>
     <string name="preference_notification_badges_summary">Rodyti ženklelį programom su neperskaitytais pranešimais</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Prisijunkite su Owncloud</string>
     <string name="preference_owncloud_signin_summary">Prisijunkite ,kad ieškoti Owncloud serverį</string>
     <string name="preference_restore">Atstatyti</string>
@@ -444,9 +435,7 @@
     <string name="preference_widgets_edit_button_summary">Rodyti mygtuką pridėti ,pašalinti ir perstatyti valdiklius</string>
     <string name="preference_wikipedia_customurl">Vikipedija URL</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (tik Vokietijai)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_metno">MET Norvegija</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="restore_complete">Atsarginė kopija buvo atstatyta.</string>
     <string name="restore_different_minor_version">Ši atsarginė kopija buvo sukurta %1$s versijoje. Kažkurie duomenys gali būti neteisingai atstatyti.</string>
     <string name="restore_incompatible_file">Ši atsarginė kopija buvo sukurta %1$s versijoje ir ji negali būti atstatyta šioje versijoje.</string>
@@ -542,7 +531,6 @@
     <string name="websearch_dialog_custom_icon">Tinkinta ikona</string>
     <string name="websearch_dialog_delete_icon">Pašalinti ikoną</string>
     <string name="websearch_dialog_query_encoding">Query užkodavimas</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Nėvienas</string>
     <string name="websearch_dialog_query_encoding_url">Procentų-kodavimas</string>
     <string name="websearch_dialog_replace_icon">Pakeisti ikoną</string>

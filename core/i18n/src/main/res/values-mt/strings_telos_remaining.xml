@@ -71,7 +71,6 @@
     <string name="telos_files_sharing_start">Ibda l-kondiviżjoni</string>
     <string name="telos_files_sharing_stop">Waqqaf il-kondiviżjoni</string>
     <string name="telos_files_sharing_title">Aqsam il-folder fuq in-netwerk lokali</string>
-    <string name="telos_files_tab">Tab %1$d</string>
     <string name="telos_files_task_busy">Stenna li titlesta l-operazzjoni attwali jew uża tab oħra.</string>
     <string name="telos_files_toolbar_down">Mexxi %1$s ’l isfel</string>
     <string name="telos_files_toolbar_info">Agħżel sa %1$d shortcut u ibdel l-ordni tagħhom. In-navigazzjoni, it-tfittxija u l-menu jibqgħu disponibbli. L-azzjonijiet kollha jibqgħu fil-menu.</string>
@@ -112,7 +111,6 @@
     <string name="telos_store_waiting_network">Jistenna konnessjoni · Ikompli awtomatikament</string>
     <string name="telos_torrent_connecting">Qed jaqbad mat-torrent</string>
     <string name="telos_torrent_dht">Nodi DHT: %1$d · Ħin li għadda: %2$d s</string>
-    <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>
     <string name="telos_torrent_speed">Tniżżil: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Trackers li jwieġbu: %1$d / %2$d · Żbalji: %3$d</string>
     <string name="telos_trash_android_retention">Android jimmaniġġja dan il-kontenitur tal-iskart tal-midja u jżomm l-elementi għal 30 jum.</string>
@@ -139,8 +137,6 @@
     <string name="telos_youtube_browser_unavailable">M’hemmx browser kompatibbli disponibbli. Installa jew attiva browser li jappoġġja tabs personalizzati (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Iftaħ YouTube</string>
     <string name="telos_youtube_intro">Skopri vidjows u mużika jew waħħal link ta’ YouTube. Id-daqq ikompli fl-isfond.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Dan l-istream ma setax jindaqq. Erġa’ pprova jew agħżel vidjow ieħor.</string>
     <string name="telos_youtube_player_error">Id-daqq waqaf. Erġa’ pprova iftaħ l-element jew agħżel vidjow ieħor.</string>
     <string name="telos_youtube_preparing">Qed jitħejja d-daqq…</string>

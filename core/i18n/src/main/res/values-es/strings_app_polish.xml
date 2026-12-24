@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Frecuencia de parpadeo</string>
   <string name="app_polish_morse">Código morse</string>
   <string name="app_polish_message">Mensaje para transmitir</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Reinicia las aplicaciones afectadas para usar el renderizador seleccionado.</string>
   <string name="app_polish_restart_notice">Mostrar aviso de reinicio del renderizador</string>
 

@@ -1,23 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="unit_meter_symbol">m</string>
-    <string name="unit_kilometer_symbol">km</string>
-    <string name="unit_centimeter_symbol">cm</string>
-    <plurals name="unit_acre">
+<plurals name="unit_acre">
         <item quantity="one">akre</item>
         <item quantity="other">akre</item>
     </plurals>
-    <string name="unit_kelvin_symbol">K</string>
-    <string name="unit_millimeter_symbol">mm</string>
-    <string name="unit_sqmeter_symbol">m²</string>
-    <string name="unit_sqkilometer_symbol">km²</string>
-    <string name="unit_sqcentimeter_symbol">cm²</string>
-    <string name="unit_sqmillimeter_symbol">mm²</string>
-    <string name="unit_hectare_symbol">ha</string>
-    <string name="unit_millisecond_symbol">ms</string>
-    <string name="unit_hour_symbol">h</string>
-    <string name="unit_minute_symbol">min</string>
-    <plurals name="unit_meter">
+<plurals name="unit_meter">
         <item quantity="one">metro</item>
         <item quantity="other">metro</item>
     </plurals>
@@ -37,24 +24,19 @@
         <item quantity="one">hazbete</item>
         <item quantity="other">hazbete</item>
     </plurals>
-    <string name="unit_inch_symbol">in</string>
-    <string name="unit_foot_symbol">ft</string>
-    <plurals name="unit_foot">
+<plurals name="unit_foot">
         <item quantity="one">oin</item>
         <item quantity="other">oin</item>
     </plurals>
-    <string name="unit_yard_symbol">yd</string>
-    <plurals name="unit_yard">
+<plurals name="unit_yard">
         <item quantity="one">yarda</item>
         <item quantity="other">yarda</item>
     </plurals>
-    <string name="unit_mile_symbol">mi</string>
-    <plurals name="unit_mile">
+<plurals name="unit_mile">
         <item quantity="one">milia</item>
         <item quantity="other">milia</item>
     </plurals>
-    <string name="unit_nautic_mile_symbol">nmi</string>
-    <plurals name="unit_nautic_mile">
+<plurals name="unit_nautic_mile">
         <item quantity="one">itsas milia</item>
         <item quantity="other">itsas milia</item>
     </plurals>
@@ -74,18 +56,15 @@
         <item quantity="one">milimetro karratu</item>
         <item quantity="other">milimetro karratu</item>
     </plurals>
-    <string name="unit_sqinch_symbol">sq in</string>
-    <plurals name="unit_sqinch">
+<plurals name="unit_sqinch">
         <item quantity="one">hazbete karratu</item>
         <item quantity="other">hazbete karratu</item>
     </plurals>
-    <string name="unit_sqfoot_symbol">sq ft</string>
-    <plurals name="unit_sqfoot">
+<plurals name="unit_sqfoot">
         <item quantity="one">oin karratu</item>
         <item quantity="other">oin karratu</item>
     </plurals>
-    <string name="unit_sqyard_symbol">sq yd</string>
-    <plurals name="unit_sqyard">
+<plurals name="unit_sqyard">
         <item quantity="one">yarda karratu</item>
         <item quantity="other">yarda karratu</item>
     </plurals>
@@ -93,9 +72,7 @@
         <item quantity="one">hektarea</item>
         <item quantity="other">hektarea</item>
     </plurals>
-    <string name="unit_acre_symbol">ac</string>
-    <string name="unit_second_symbol">s</string>
-    <plurals name="unit_second">
+<plurals name="unit_second">
         <item quantity="one">segundo</item>
         <item quantity="other">segundo</item>
     </plurals>
@@ -111,36 +88,15 @@
         <item quantity="one">ordu</item>
         <item quantity="other">ordu</item>
     </plurals>
-    <string name="unit_day_symbol">d</string>
-    <plurals name="unit_day">
+<plurals name="unit_day">
         <item quantity="one">egun</item>
         <item quantity="other">egun</item>
     </plurals>
-    <string name="unit_year_symbol">a</string>
-    <plurals name="unit_year">
+<plurals name="unit_year">
         <item quantity="one">urte</item>
         <item quantity="other">urte</item>
     </plurals>
-    <string name="unit_meter_per_second_symbol">m/s</string>
-    <string name="unit_kilometer_per_hour_symbol">km/h</string>
-    <string name="unit_byte_symbol">B</string>
-    <string name="unit_kilobyte_symbol">kB</string>
-    <string name="unit_megabyte_symbol">MB</string>
-    <string name="unit_gigabyte_symbol">GB</string>
-    <string name="unit_terabyte_symbol">TB</string>
-    <string name="unit_kibibyte_symbol">kiB</string>
-    <string name="unit_mebibyte_symbol">MiB</string>
-    <string name="unit_gibibyte_symbol">GiB</string>
-    <string name="unit_tebibyte_symbol">TiB</string>
-    <string name="unit_bit_symbol">bit</string>
-    <string name="unit_kilobit_symbol">kbit</string>
-    <string name="unit_megabit_symbol">Mbit</string>
-    <string name="unit_gigabit_symbol">Gbit</string>
-    <string name="unit_terabit_symbol">Tbit</string>
-    <string name="unit_kilogram_symbol">kg</string>
-    <string name="unit_gram_symbol">g</string>
-    <string name="unit_metric_ton_symbol">t</string>
-    <plurals name="unit_byte">
+<plurals name="unit_byte">
         <item quantity="one">byte</item>
         <item quantity="other">byte</item>
     </plurals>
@@ -208,9 +164,7 @@
         <item quantity="one">milia orduko</item>
         <item quantity="other">milia orduko</item>
     </plurals>
-    <string name="unit_mile_per_hour_symbol">mph</string>
-    <string name="unit_knot_symbol">kn</string>
-    <plurals name="unit_knot">
+<plurals name="unit_knot">
         <item quantity="one">korapilo</item>
         <item quantity="other">korapilo</item>
     </plurals>
@@ -226,25 +180,19 @@
         <item quantity="one">tona</item>
         <item quantity="other">tona</item>
     </plurals>
-    <string name="unit_long_ton_symbol">long ton</string>
-    <plurals name="unit_long_ton">
+<plurals name="unit_long_ton">
         <item quantity="one">tona luze</item>
         <item quantity="other">tona luze</item>
     </plurals>
-    <string name="unit_pound_symbol">lb</string>
-    <plurals name="unit_pound">
+<plurals name="unit_pound">
         <item quantity="one">libra</item>
         <item quantity="other">libra</item>
     </plurals>
-    <string name="unit_degree_celsius_symbol">°C</string>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <string name="unit_ounce_symbol">oz</string>
-    <plurals name="unit_ounce">
+<plurals name="unit_ounce">
         <item quantity="one">ontza</item>
         <item quantity="other">ontza</item>
     </plurals>
-    <string name="unit_short_ton_symbol">short ton</string>
-    <plurals name="unit_short_ton">
+<plurals name="unit_short_ton">
         <item quantity="one">tona motz</item>
         <item quantity="other">tona motz</item>
     </plurals>
@@ -260,8 +208,7 @@
         <item quantity="one">kelvin</item>
         <item quantity="other">kelvin</item>
     </plurals>
-    <string name="unit_decimeter_symbol">dm</string>
-    <plurals name="unit_decimeter">
+<plurals name="unit_decimeter">
         <item quantity="one">dezimetro</item>
         <item quantity="other">dezimetro</item>
     </plurals>
@@ -278,18 +225,15 @@
     <string name="dimension_mass">Masa</string>
     <string name="dimension_bitrate">Bit-tasa</string>
     <string name="dimension_data">Datuak</string>
-    <string name="unit_liter_symbol">L</string>
     <plurals name="unit_liter">
         <item quantity="one">litro</item>
         <item quantity="other">litro</item>
     </plurals>
-    <string name="unit_milliliter_symbol">mL</string>
-    <plurals name="unit_milliliter">
+<plurals name="unit_milliliter">
         <item quantity="one">mililitro</item>
         <item quantity="other">mililitro</item>
     </plurals>
-    <string name="unit_cubic_meter_symbol">m³</string>
-    <plurals name="unit_cubic_meter">
+<plurals name="unit_cubic_meter">
         <item quantity="one">metro kubiko</item>
         <item quantity="other">metro kubiko</item>
     </plurals>
@@ -298,29 +242,24 @@
         <item quantity="one">zentimetro kubiko</item>
         <item quantity="other">zentimetro kubiko</item>
     </plurals>
-    <string name="unit_cubic_millimeter_symbol">mm³</string>
-    <plurals name="unit_cubic_millimeter">
+<plurals name="unit_cubic_millimeter">
         <item quantity="one">milimetro kubiko</item>
         <item quantity="other">milimetro kubiko</item>
     </plurals>
-    <string name="unit_cubic_inch_symbol">cu in</string>
-    <plurals name="unit_cubic_inch">
+<plurals name="unit_cubic_inch">
         <item quantity="one">hazbete kubiko</item>
         <item quantity="other">hazbete kubiko</item>
     </plurals>
-    <string name="unit_cubic_foot_symbol">cu ft</string>
-    <plurals name="unit_cubic_foot">
+<plurals name="unit_cubic_foot">
         <item quantity="one">oin kubiko</item>
         <item quantity="other">oin kubiko</item>
     </plurals>
-    <string name="unit_cubic_yard_symbol">cu yd</string>
-    <string name="unit_gallon_us_symbol">gal AEB</string>
+<string name="unit_gallon_us_symbol">gal AEB</string>
     <plurals name="unit_gallon_us">
         <item quantity="one">galoi (AEB)</item>
         <item quantity="other">galoi (AEB)</item>
     </plurals>
-    <string name="unit_gallon_imp_symbol">gal imp</string>
-    <plurals name="unit_gallon_imp">
+<plurals name="unit_gallon_imp">
         <item quantity="one">galoi (inperiala)</item>
         <item quantity="other">galoi (inperiala)</item>
     </plurals>
@@ -329,8 +268,7 @@
         <item quantity="one">pinta (AEB)</item>
         <item quantity="other">pinta (AEB)</item>
     </plurals>
-    <string name="unit_pint_imp_symbol">pt imp</string>
-    <plurals name="unit_pint_imp">
+<plurals name="unit_pint_imp">
         <item quantity="one">pinta (inperiala)</item>
         <item quantity="other">pinta (inperiala)</item>
     </plurals>

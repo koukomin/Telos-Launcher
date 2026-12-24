@@ -19,7 +19,6 @@
     <string name="dl_paste">貼り付け</string>
     <string name="dl_clipboard_link">クリップボードのリンク：%1$s</string>
     <string name="dl_folder">保存先</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">フォルダを選択</string>
     <string name="dl_reset">リセット</string>
     <string name="dl_category">カテゴリ</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">接続数：%1$d</string>
     <string name="dl_advanced">その他のオプション</string>
     <string name="dl_name">ファイル名（任意）</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">ヘッダー（名前: 値、1行に1つ）</string>
     <string name="dl_mirrors">ミラー（リンク、1行に1つ）</string>
     <string name="dl_checksum">チェックサム（MD5、SHA-1、SHA-256）</string>
@@ -126,7 +122,6 @@
     <string name="dl_notifications">通知を表示</string>
     <string name="dl_t_empty_title">トレントはまだありません</string>
     <string name="dl_t_empty_text">「追加」をタップしてマグネットリンクを貼り付けるか、.torrent ファイルを選択してください。</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">共有率 %1$s</string>
     <string name="dl_t_peers">シード %1$d · ピア %2$d</string>
     <string name="dl_t_state_seeding">シード中</string>
@@ -184,7 +179,6 @@
     <string name="dl_t_tracker_idle">未接続</string>
     <string name="dl_t_tracker_error">エラー（%1$d 回失敗）</string>
     <string name="dl_t_piece_map">ピース</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">ピース</string>
     <string name="dl_t_info_private">プライベートトレント</string>
     <string name="dl_t_info_uploaded">アップロード済み</string>
@@ -198,13 +192,11 @@
     <string name="dl_t_open_folder">フォルダを開く</string>
     <string name="dl_t_seed_edit">シードの制限を変更</string>
     <string name="dl_t_settings_title">トレント</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">トラッカーなしでピアを探します</string>
     <string name="dl_t_set_pex">ピア交換（PEX）</string>
     <string name="dl_t_set_pex_s">変更後に開始するトレントに適用されます</string>
     <string name="dl_t_set_lsd">ローカルピア検出</string>
     <string name="dl_t_set_lsd_s">同じネットワーク上のピアを探します</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP を使う接続で、他の通信に帯域を譲ります</string>
     <string name="dl_t_set_enc">暗号化</string>
     <string name="dl_t_enc_prefer">暗号化を優先</string>
@@ -215,9 +207,7 @@
     <string name="dl_t_port_fixed">ポート %1$d</string>
     <string name="dl_t_port_hint">ポート（空欄：ランダム）</string>
     <string name="dl_t_port_info">1024 〜 65535。固定ポートの方がルーターでポート転送しやすくなります。</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">ルーターにポートの開放を要求します</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">制限</string>
     <string name="dl_t_set_down_limit">ダウンロード制限</string>
     <string name="dl_t_set_up_limit">アップロード制限</string>

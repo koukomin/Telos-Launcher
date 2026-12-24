@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Diagnostika Baseline a Cloud profilu</string>
     <string name="art_optimizer_profile_diag_ok">Platný profil nalezen — Speed Profile efektivně zkompiluje klíčové metody.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof je prázdný a chybí Baseline/Cloud profil. Doporučuje se plná kompilace Speed (AOT).</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Ano</string>
     <string name="art_optimizer_no">Ne</string>
     <string name="art_optimizer_benchmark_title">Benchmark studeného startu</string>

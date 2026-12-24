@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Yanıb-sönmə tezliyi</string>
   <string name="app_polish_morse">Morze kodu</string>
   <string name="app_polish_message">Göndəriləcək mesaj</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Seçilmiş renderləyicidən istifadə etmək üçün aidiyyəti tətbiqləri yenidən başladın.</string>
   <string name="app_polish_restart_notice">Renderləyicinin yenidən başladılması bildirişini göstər</string>
 

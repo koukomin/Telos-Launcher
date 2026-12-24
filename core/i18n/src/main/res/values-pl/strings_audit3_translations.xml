@@ -46,10 +46,8 @@
     <string name="au3_appearance_cs_inverse_primary">Podstawowy odwrócony</string>
     <string name="au3_appearance_cs_banner">Baner</string>
     <string name="au3_appearance_cs_button">Przycisk</string>
-    <string name="au3_appearance_cs_tag">Tag</string>
     <string name="au3_appearance_cs_menu">Menu</string>
     <string name="au3_appearance_cs_action">Akcja</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Nagłówek</string>
     <string name="au3_appearance_cs_text">Tekst</string>
     <string name="au3_appearance_typo_body">Treść</string>
@@ -80,7 +78,6 @@
     <string name="au3_commsfreeze_protect_listed">Tylko kontakty z listy</string>
     <string name="au3_commsfreeze_net_auto">Automatycznie przez system</string>
     <string name="au3_commsfreeze_net_lte">Tylko 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Tylko 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automatycznie (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +94,9 @@
     <string name="au3_commsfreeze_sim_ask">Zawsze pytaj</string>
     <string name="au3_commsfreeze_sim_last">Ostatnio używana karta SIM</string>
     <string name="au3_commsfreeze_sim_log">Ta sama karta SIM co przy ostatnim połączeniu z tym numerem</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Nie przypisano</string>
     <string name="au3_commsfreeze_backup_restored">Przywrócono kopię zapasową</string>
     <string name="au3_commsfreeze_backup_failed">Nieprawidłowe hasło lub uszkodzony plik</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Wielka Brytania 141</string>
     <string name="au3_commsfreeze_clir_jp">Japonia 1831</string>
@@ -156,12 +150,6 @@
     <string name="au3_searchset_intent_extras">Dodatki</string>
     <string name="au3_searchset_intent_key">Klucz</string>
     <string name="au3_searchset_icon_monochrome">Monochromatyczna</string>
-    <string name="au3_searchset_type_string">String</string>
-    <string name="au3_searchset_type_integer">Integer</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Więcej opcji</string>
     <string name="au3_searchset_tag_delete_confirm">Usunąć tag „%1$s”? Przypisane do niego elementy nie zostaną usunięte.</string>
     <string name="au3_secplug_wrong_pin">Nieprawidłowy PIN</string>

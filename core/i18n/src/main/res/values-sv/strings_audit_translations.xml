@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Spela in</string>
+<string name="au_capture_record">Spela in</string>
     <string name="au_files_internal_storage">Internt lagringsutrymme</string>
     <string name="au_files_sd_usb">SD-kort / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Det går inte att öppna mappen</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Inloggningen misslyckades: %1$s</string>
     <string name="au_freeze_filter_user">Användare</string>
     <string name="au_freeze_filter_system">System</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Inga konversationer</string>
     <string name="au_messages_no_conversations_hint">Dina meddelanden visas här.</string>
     <string name="au_messages_not_sent">inte skickat</string>
@@ -91,10 +89,7 @@
     <string name="au_music_sleep_active">Insomningstimer på</string>
     <string name="au_music_pause">Pausa</string>
     <string name="au_music_field_title">Titel</string>
-    <string name="au_music_field_artist">Artist</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albumartist</string>
-    <string name="au_music_field_genre">Genre</string>
     <string name="au_music_field_year">År</string>
     <string name="au_music_field_track">Spårnummer</string>
     <string name="au_music_tags_saved">Taggar sparade</string>
@@ -106,9 +101,7 @@
     <string name="au_music_lastfm_connected">Last.fm anslutet</string>
     <string name="au_music_librefm_connected">Libre.fm anslutet</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz sparat</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Inloggningen misslyckades</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Annat nätverk</string>
     <string name="au_netui_net_none">Inget nätverk</string>
     <string name="au_netui_export_failed">Filen kunde inte skrivas</string>
@@ -144,9 +137,7 @@
     <string name="au_phoneb_ringing">Ringer…</string>
     <string name="au_phoneb_call_ended">Samtalet avslutades</string>
     <string name="au_phoneb_private_caller">Privat</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Spela in</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Behörighet till mikrofonen krävs för att spela in samtal</string>
     <string name="au_phoneb_record_failed">Kunde inte starta inspelningen</string>
     <string name="au_phoneb_decline">Avvisa</string>
@@ -163,7 +154,6 @@
     <string name="au_phoneb_sip_registered">Registrerad, redo för samtal</string>
     <string name="au_phoneb_sip_connecting">Ansluter…</string>
     <string name="au_phoneb_sip_reg_failed">Registreringen misslyckades: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Missat SIP-samtal</string>
     <string name="au_phoneb_sip_err_mic">Behörighet till mikrofonen krävs för SIP-samtal</string>
     <string name="au_phoneb_sip_err_busy">Ett SIP-samtal pågår redan</string>
@@ -251,11 +241,8 @@
     <string name="au_video_subtitle_failed">Undertextfilen kunde inte läsas in</string>
     <string name="au_video_unknown_error">Okänt fel</string>
     <string name="au_video_downloads_count">%1$d nedladdningar</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Ljusstyrka %1$d%%</string>
     <string name="au_video_volume">Volym %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Anpassa</string>
     <string name="au_video_fill">Fyll</string>
     <string name="au_video_zoom">Zooma</string>
@@ -263,7 +250,6 @@
     <string name="au_video_subtitle_n">Undertext %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Kontaktar Trakt…</string>
     <string name="au_video_trakt_connected">Ansluten</string>
     <string name="au_video_trakt_signin_failed">Inloggningen misslyckades</string>
@@ -279,8 +265,6 @@
     <string name="au_viewer_saving">Sparar…</string>
     <string name="au_viewer_save_copy">Spara kopia</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
     <string name="au_viewer_filter_warm">Varm</string>
     <string name="au_viewer_filter_cool">Kall</string>
     <string name="au_viewer_filter_invert">Invertera</string>
@@ -291,7 +275,6 @@
     <string name="au_viewer_exif_lens">Objektiv</string>
     <string name="au_viewer_exif_exposure">Exponering</string>
     <string name="au_viewer_exif_aperture">Bländare</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Brännvidd</string>
     <string name="au_viewer_exif_software">Programvara</string>
     <string name="au_viewer_exif_artist">Artist</string>

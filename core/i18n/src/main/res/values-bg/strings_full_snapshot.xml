@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Запазване чрез Android</string>
     <string name="snapshot_saf_import">Отваряне чрез Android</string>
     <string name="snapshot_schedule_saved">Графикът за моментни снимки е запазен.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

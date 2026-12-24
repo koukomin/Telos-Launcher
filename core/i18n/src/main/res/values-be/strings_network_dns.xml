@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Імя прылады (неабавязкова)</string>
     <string name="net_dns_nextdns_bad_id">Ідэнтыфікатар канфігурацыі складаецца з 4–12 літар і лічбаў.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Правайдар</string>
     <string name="net_dns_detail_protocol">Пратакол</string>
     <string name="net_dns_detail_address">Адрас</string>

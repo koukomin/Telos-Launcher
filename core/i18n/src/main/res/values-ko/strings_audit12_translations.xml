@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">검색과 일치하는 즐겨찾기, 사용자 지정, 최근 시청한 TV 채널을 표시합니다. 탭하면 Telos Media에서 채널이 시작됩니다.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">시작하기 전에</string>
     <string name="au12_tvui_disclaimer_text">채널은 공개적으로 이용 가능한 스트림의 오픈 목록인 iptv-org에서 가져옵니다. 스트림은 제3자의 것이며, 이용 가능 여부와 적법성은 국가에 따라 다릅니다. 동의하기 전에는 아무것도 다운로드되지 않습니다.</string>
     <string name="au12_tvui_accept">동의</string>

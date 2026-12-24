@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">返回</string>
+<string name="nwg_back">返回</string>
     <string name="nwg_add">添加隧道</string>
     <string name="nwg_add_new">新建</string>
     <string name="nwg_add_file">导入 .conf 文件</string>

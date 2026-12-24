@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Congelar ora</string>
     <string name="tile_freeze_thawed">%1$d disgelate</string>
     <string name="tile_freeze_result">%1$d congelate · %2$d disgelate</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Congelar le applicationes seligite al activation del profilo</string>
     <string name="context_profile_freeze_exit">Congelar le applicationes seligite al exito del profilo</string>
     <string name="link_router_title">Rotator de ligamines de Telos</string>

@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Aħbi l-barra tan-navigazzjoni bil-ġesti</string>
     <string name="tweaks_peak_refresh">Iġġiegħel ir-rata massima ta’ aġġornament (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Iżomm l-iskrin fir-rata massima fl-apps kollha</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Jixgħel jew jitfi l-iskrin dejjem mixgħul</string>
     <string name="tweaks_volume_30">Volum f’30 pass</string>
     <string name="tweaks_disable_safe_volume">Itfi l-protezzjoni tas-smigħ f’volum għoli</string>
@@ -31,7 +30,6 @@
     <string name="battery_health_line">Saħħa: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Dettalji u saħħa tal-batterija</string>
     <string name="battery_charge_level">Livell tal-ċarġ</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Saħħa</string>
     <string name="battery_power_source">Sors tal-enerġija</string>
     <string name="battery_temperature">Temperatura</string>

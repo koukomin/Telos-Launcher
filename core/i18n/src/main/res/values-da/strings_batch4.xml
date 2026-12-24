@@ -7,7 +7,6 @@
     <string name="dl_tab_queued">I kø</string>
     <string name="dl_tab_completed">Færdige</string>
     <string name="dl_tab_failed">Mislykkede</string>
-    <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Ingen downloads endnu</string>
     <string name="dl_empty_text">Tryk på Tilføj og indsæt et link, eller del et link til Telos Downloads.</string>
     <string name="dl_empty_filter_title">Intet her</string>
@@ -19,7 +18,6 @@
     <string name="dl_paste">Indsæt</string>
     <string name="dl_clipboard_link">Link på udklipsholderen: %1$s</string>
     <string name="dl_folder">Gem i</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Vælg mappe</string>
     <string name="dl_reset">Nulstil</string>
     <string name="dl_category">Kategori</string>
@@ -34,9 +32,6 @@
     <string name="dl_connections_count">Forbindelser: %1$d</string>
     <string name="dl_advanced">Flere indstillinger</string>
     <string name="dl_name">Filnavn (valgfrit)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Headers (Navn: værdi, én pr. linje)</string>
     <string name="dl_mirrors">Spejle (links, ét pr. linje)</string>
     <string name="dl_checksum">Kontrolsum (MD5, SHA-1 eller SHA-256)</string>
@@ -50,7 +45,6 @@
     <string name="dl_state_paused">På pause</string>
     <string name="dl_state_completed">Færdig</string>
     <string name="dl_state_failed">Mislykkedes</string>
-    <string name="dl_pause">Pause</string>
     <string name="dl_resume">Genoptag</string>
     <string name="dl_retry">Prøv igen</string>
     <string name="dl_open">Åbn</string>
@@ -73,11 +67,9 @@
     <string name="dl_settings">Indstillinger</string>
     <string name="dl_yes">Ja</string>
     <string name="dl_no">Nej</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Adresse efter omdirigeringer</string>
     <string name="dl_detail_mirrors">Spejle</string>
     <string name="dl_detail_size">Størrelse</string>
-    <string name="dl_detail_mime">Type</string>
     <string name="dl_detail_saved_to">Gemt i</string>
     <string name="dl_detail_resume_support">Genoptagelse understøttes</string>
     <string name="dl_detail_created">Tilføjet</string>
@@ -85,7 +77,6 @@
     <string name="dl_detail_retries">Nye forsøg</string>
     <string name="dl_detail_checksum">Kontrolsum</string>
     <string name="dl_detail_error">Fejl</string>
-    <string name="dl_detail_headers">Headers</string>
     <string name="dl_detail_segments">Forbindelser (%1$d dele)</string>
     <string name="dl_block_offline">Venter på netværksforbindelse</string>
     <string name="dl_block_wifi">Venter på Wi-Fi (kun Wi-Fi er slået til)</string>
@@ -119,16 +110,11 @@
     <string name="dl_after_open">Åbn filen (mens denne skærm er åben)</string>
     <string name="dl_after_share">Del filen (mens denne skærm er åben)</string>
     <string name="dl_user_agent_default">Standard (som en browser)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Ingen proxy</string>
     <string name="dl_proxy_host">Vært</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Vis notifikationer</string>
     <string name="dl_t_empty_title">Ingen torrents endnu</string>
     <string name="dl_t_empty_text">Tryk på Tilføj og indsæt et magnetlink, eller vælg en .torrent-fil.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
-    <string name="dl_t_ratio">Ratio %1$s</string>
-    <string name="dl_t_peers">Seeds %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Seeder</string>
     <string name="dl_t_state_queue">Venter i torrentkøen</string>
     <string name="dl_t_state_moving">Kopierer til mappen</string>
@@ -148,7 +134,6 @@
     <string name="dl_t_keep_one_file">Mindst én fil skal forblive valgt</string>
     <string name="dl_t_sequential">Download i rækkefølge</string>
     <string name="dl_t_sequential_summary">Delene ankommer fra begyndelsen af filerne. Godt til at se mens der downloades, men langsommere samlet set.</string>
-    <string name="dl_t_seed_options">Seeding</string>
     <string name="dl_t_stop_at_done">Stop ved 100 %</string>
     <string name="dl_t_ratio_limit">Stop ved ratio</string>
     <string name="dl_t_time_limit">Stop efter</string>
@@ -165,9 +150,7 @@
     <string name="dl_t_prio_high">Høj</string>
     <string name="dl_t_prio_max">Maksimal</string>
     <string name="dl_t_tab_files">Filer</string>
-    <string name="dl_t_tab_peers">Peers</string>
     <string name="dl_t_tab_trackers">Trackere</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Kontrollér filer igen</string>
     <string name="dl_t_reannounce">Annoncér igen</string>
     <string name="dl_t_files_wait">Fillisten vises, når metadataene er ankommet.</string>
@@ -189,7 +172,6 @@
     <string name="dl_t_info_private">Privat torrent</string>
     <string name="dl_t_info_uploaded">Uploadet</string>
     <string name="dl_t_info_received">Modtaget</string>
-    <string name="dl_t_info_ratio">Ratio</string>
     <string name="dl_t_info_seeding_time">Seedingtid</string>
     <string name="dl_t_info_seed_limits">Seedinggrænser</string>
     <string name="dl_t_info_staging">Arbejdsmappe</string>
@@ -198,13 +180,11 @@
     <string name="dl_t_open_folder">Åbn mappe</string>
     <string name="dl_t_seed_edit">Ændr seedinggrænser</string>
     <string name="dl_t_settings_title">Torrents</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Find peers uden tracker</string>
     <string name="dl_t_set_pex">Peer-udveksling (PEX)</string>
     <string name="dl_t_set_pex_s">Gælder for torrents, der starter efter ændringen</string>
     <string name="dl_t_set_lsd">Lokal peer-registrering</string>
     <string name="dl_t_set_lsd_s">Find peers på samme netværk</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Forbindelser over UDP, der viger for anden trafik</string>
     <string name="dl_t_set_enc">Kryptering</string>
     <string name="dl_t_enc_prefer">Foretræk krypteret</string>
@@ -212,12 +192,9 @@
     <string name="dl_t_enc_disable">Fra</string>
     <string name="dl_t_set_port">Lytteport</string>
     <string name="dl_t_port_random">Tilfældig</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (tom: tilfældig)</string>
     <string name="dl_t_port_info">1024 til 65535. En fast port er nemmere at viderestille på din router.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Bed routeren om at åbne porten</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Grænser</string>
     <string name="dl_t_set_down_limit">Downloadgrænse</string>
     <string name="dl_t_set_up_limit">Uploadgrænse</string>
@@ -274,7 +251,6 @@
     <string name="dl_m_cookies_browser_none">Telos-browseren har ingen cookies til dette websted. Log ind på det i en Telos-webapp først.</string>
     <string name="dl_m_cookies_present">Cookies er importeret</string>
     <string name="dl_m_cookies_absent">Ingen cookies importeret</string>
-    <string name="dl_m_add_one">Download</string>
     <string name="dl_m_add_n">Download %1$d elementer</string>
     <string name="dl_m_stage_starting">Starter downloaderen</string>
     <string name="dl_m_stage_downloading">Downloader</string>

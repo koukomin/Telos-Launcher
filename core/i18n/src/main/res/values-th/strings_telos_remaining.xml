@@ -9,7 +9,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork เชื่อมบัญชี Stremio ของคุณกับ Telos Media: เรียกดูแคตตาล็อก ภาพยนตร์และซีรีส์ ใช้ส่วนเสริมและคลังของคุณ และดูเครื่องหมายรับชมแล้วจาก Stremio และบัญชี Trakt ที่เชื่อมต่ออยู่ นี่คือไคลเอนต์อิสระที่ไม่เป็นทางการและไม่มีความเกี่ยวข้องกับ Stremio ลงชื่อเข้าใช้ด้านล่างเพื่อเริ่มต้น</string>
     <string name="au22_stremio_sign_out">ออกจากระบบ</string>
     <string name="au22_stremio_watched_sources">✓ รับชมแล้ว · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">วิดีโอ</string>
     <string name="au_files_cancelled">ยกเลิกแล้ว</string>
     <string name="au_files_cannot_open_folder">เปิดโฟลเดอร์นี้ไม่ได้</string>
@@ -175,8 +174,6 @@
     <string name="telos_youtube_browser_unavailable">ไม่มีเบราว์เซอร์ที่เข้ากันได้ ติดตั้งหรือเปิดใช้เบราว์เซอร์ที่รองรับ Custom Tabs</string>
     <string name="telos_youtube_browser_video">เปิด YouTube</string>
     <string name="telos_youtube_intro">ค้นพบวิดีโอและเพลง หรือวางลิงก์ YouTube การเล่นจะดำเนินต่อในเบื้องหลัง</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">เล่นสตรีมนี้ไม่ได้ ลองอีกครั้งหรือเลือกวิดีโออื่น</string>
     <string name="telos_youtube_player_error">การเล่นหยุดแล้ว ลองเปิดรายการอีกครั้งหรือเลือกวิดีโออื่น</string>
     <string name="telos_youtube_preparing">กำลังเตรียมเล่น…</string>

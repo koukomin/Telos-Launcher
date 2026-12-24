@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: AWT sistem kursorlarına uyğunlaşdırır. XCursor/Plasma temaları Win32 göstəricisinə tətbiq olunmur.</string>
     <string name="desktop_cursor_limit_macos">macOS: AWT sistem kursorlarına uyğunlaşdırır. XCursor/Plasma temaları Cocoa göstəricisinə tətbiq olunmur.</string>
     <string name="desktop_day_night_title">Gündüz / gecə teması</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">Söndür</string>
     <string name="desktop_day_night_auto">Auto</string>
     <string name="desktop_day_night_light">Light</string>
     <string name="desktop_day_night_dark">Dark</string>
     <string name="desktop_day_night_timezone">Saat qurşağı</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">Fayl adı indeksi</string>
     <string name="desktop_file_index_enable">Cihazda fayl adı indeksi</string>
     <string name="desktop_file_index_hint">İstəyə bağlı. Yalnız vault HOME və ya Portable Data kökü altında fayl adlarını indeksləyir (Host Home istisna olmaqla heç vaxt host profili). .cache/telos/file-index altında yalnız sahibi icazələri ilə şifrələnmiş saxlanılır. Fayl məzmunu və bulud yükləməsi yoxdur.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">Fayl</string>
     <string name="desktop_helix_palette_no_results">Nəticə yoxdur</string>
     <string name="desktop_helix_snap_title">Snap zonaları</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 tor</string>
     <string name="desktop_helix_snap_left">Sola yapışdır</string>
     <string name="desktop_helix_snap_right">Sağa yapışdır</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">Quraşdırılıb</string>
     <string name="desktop_icons_apply">Tətbiq et</string>
     <string name="desktop_icons_source_system">Sistem</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Daxili</string>
     <string name="desktop_icons_path">İkon paketləri qovluğu: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Masaüstü freedesktop ikon temaları (Android ADW paketləri deyil).</string>
@@ -84,7 +70,6 @@
     <string name="desktop_net_dns_pref_hint">Seyfdə saxlanılır. Linux-da Telos mövcuddursa resolvectl ilə DoT tətbiq edir; DoH yalnız üstünlük olaraq qalır.</string>
     <string name="desktop_net_profiles_sum">~/.config/telos/profiles/ altında seyf profil qovluqları</string>
     <string name="desktop_net_allowlist_path">İcazə siyahısı faylı</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Kill-switch-i aktiv et</string>
     <string name="desktop_net_kill_switch_disable">Kill-switch-i söndür</string>
     <string name="desktop_net_kill_switch_enforced">Tətbiq olunur: icazə verilməyən çıxış atılır (nftables inet telos_session)</string>
@@ -128,7 +113,6 @@
     <string name="desktop_settings_windows">Pəncərələr</string>
     <string name="desktop_settings_portable">Portativ</string>
     <string name="desktop_settings_vault">Seyf</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Təhlükəsiz bufer</string>
     <string name="desktop_opsec_clipboard_title">Bufer</string>
     <string name="desktop_opsec_clipboard_hint">Həssas mətn (açarlar, IBAN, WireGuard) tarixçədən silinir, yalnız bu sessiyada saxlanılır və sistem buferindən təmizlənir. Tarixçə vault-da qalır — bulud sinxronu yoxdur.</string>
@@ -162,9 +146,6 @@
     <string name="desktop_perm_filesystem_home">Ev qovluğu</string>
     <string name="desktop_perm_filesystem_host">Host fayl sistemi</string>
     <string name="desktop_perm_network">Şəbəkə</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Audio</string>
     <string name="desktop_perm_notifications">Bildirişlər</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +156,6 @@
     <string name="desktop_flatpak_reset_overrides">Əvəzetmələri sıfırla</string>
     <string name="desktop_deeplink_handler_hint">telos:// Telos tətbiqlərini və Kickoff axtarışını açır (masaüstü başladıqda qeydiyyata alınır).</string>
     <string name="desktop_store_backends">Paket kaynakları</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop yalnızca Windows içindir; bu makine Windows paket işlemleri çalıştırmaz.</string>
     <string name="desktop_store_windows_unavailable">PATH üzerinde winget veya scoop bulunamadı.</string>
     <string name="desktop_store_windows_installed">Windows paketleri (kurulu)</string>
@@ -217,7 +195,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Divar kağızı (vault yolu)</string>
     <string name="desktop_wallpaper_path_hint">Vault qoşma nöqtəsinə nisbətən (məs. Pictures/wall.jpg). Kilidli pre-boot ekranında heç vaxt göstərilmir.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — divar kağızını göstərmək üçün kilidi açın</string>
     <string name="desktop_unlock_theatre_hint">Kilidli yüklənmə yalnız vault glifi ilə Quiet Ops-də qalır. Açıldıqdan sonra Telos vault divar kağızına və seçilmiş intensivliyə keçid edir — hissəciksiz.</string>
     <string name="desktop_sandbox_tint_hint">Vurğu halqasının rəngi yalnız vizual OpSec-dir (Host = narıncı ehtiyat, Net-isolated = mavi-yaşıl, Vault FS = yaşıl, Standard = maqenta).</string>
@@ -239,9 +216,6 @@
     <string name="desktop_theme_studio_title">Tema Stüdyosu</string>
     <string name="desktop_theme_studio_hint">Quiet Ops varsayılandır. Vault Neon Cyber-Tech kenarlarını ve HUD göstergelerini güçlendirir. Paper Ops gündüz için açık bir seçenektir. Açılır pencereler opak kalır; ikinci bir bulanıklık yoktur.</string>
     <string name="desktop_theme_intensity">Yoğunluk</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Vurgu</string>
     <string name="desktop_theme_from_wallpaper">Duvar kâğıdından vurgu</string>
     <string name="desktop_theme_from_wallpaper_hint">Vault və ya daşınan divar kağızından yerli Material tonal toxum yaradır. Heç nə yüklənmir.</string>
@@ -253,25 +227,7 @@
     <string name="desktop_theme_panel_icon">Panel simgeleri: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">İş sahəsi rəng zolaqları</string>
     <string name="desktop_theme_workspace_tints_hint">Panel rəqəmləri 1–4 altında yumşaq neon vurğular. Panic mute zamanı gizlənir. Söndür: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Saxlanmış sync açarı olanda yüklənmədə avtomatik idxal</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync parol ifadəsi tələb olunur</string>
     <string name="desktop_session_sync_imported">Sessiya sync paketi idxal edildi</string>
     <string name="desktop_session_sync_key_stored">Sorğu olmadan yüklənmə idxalı üçün sync açarı saxlanıldı</string>

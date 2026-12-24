@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">ডিভাইসের নাম (ঐচ্ছিক)</string>
     <string name="net_dns_nextdns_bad_id">কনফিগারেশন আইডিতে ৪ থেকে ১২টি অক্ষর ও অঙ্ক থাকে।</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">প্রদানকারী</string>
     <string name="net_dns_detail_protocol">প্রোটোকল</string>
     <string name="net_dns_detail_address">ঠিকানা</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">DNS সার্ভার যোগ করুন</string>
     <string name="net_dns_form_edit">DNS সার্ভার সম্পাদনা করুন</string>
     <string name="net_dns_field_name">নাম</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT হোস্ট (dns.example.com বা tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt স্ট্যাম্প (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS প্রক্সির ঠিকানা (হোস্ট:পোর্ট)</string>

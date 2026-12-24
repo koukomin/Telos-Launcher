@@ -269,8 +269,7 @@
         <item quantity="many">стоунов</item>
         <item quantity="other">стоунов</item>
     </plurals>
-    <string name="unit_pound_symbol">lb</string>
-    <plurals name="unit_pound">
+<plurals name="unit_pound">
         <item quantity="one">фунт</item>
         <item quantity="few">фунта</item>
         <item quantity="many">фунтов</item>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">꺼짐</string>
+<string name="net_hub_state_off">꺼짐</string>
     <string name="net_hub_state_starting">시작하는 중…</string>
     <string name="net_hub_state_on">켜짐</string>
     <string name="net_hub_state_error">중지됨</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">차단된 연결</string>
     <string name="net_hub_stats_note">로그를 마지막으로 지운 뒤부터 집계합니다.</string>
     <string name="net_hub_cat_dns">DNS 및 터널</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">암호화 DNS와 직접 만든 서버를 포함해 DNS 서버를 선택합니다.</string>
     <string name="net_hub_wg_sum">선택한 앱을 WireGuard 터널로 보냅니다.</string>
     <string name="net_hub_wg_apps">앱별 WireGuard</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">연결의 데이터가 제한되어 있음을 Android에 알립니다.</string>
     <string name="net_settings_stall">네트워크 없을 때 트래픽 보류</string>
     <string name="net_settings_stall_sum">네트워크가 없는 동안 다시 연결될 때까지 트래픽을 차단합니다. 끔: 트래픽이 자동으로 재개됩니다.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">자동</string>
     <string name="net_settings_apply">지금 다시 시작</string>
     <string name="net_settings_apply_sum">네트워크 설정은 다음에 Telos Network를 시작할 때 적용됩니다. 지금 적용하려면 다시 시작하세요.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">최대 로그 항목 수</string>
     <string name="net_settings_log_days">로그 보관(일)</string>
     <string name="net_settings_log_days_limit">한도에 도달할 때까지</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">상시 VPN</string>
     <string name="net_settings_always_on_sum">Android VPN 설정을 열어 Telos Network를 항상 켜 둡니다. Telos는 이를 스스로 하지 않습니다. Telos Network가 중지되어도 인터넷이 계속 되도록 하려면 잠금 모드를 꺼 두세요.</string>
     <string name="net_settings_battery">배터리 최적화</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">피어, 종료 노드, 연결</string>
     <string name="net_ts_need_app">공식 Tailscale 앱을 설치하세요. Telos는 두 번째 Tailscale VPN을 실행하지 않습니다.</string>
     <string name="net_ts_offline">Tailscale은 설치됐지만 100.x 주소가 아직 없습니다. 여기나 앱에서 연결하세요.</string>

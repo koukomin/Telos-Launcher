@@ -9,7 +9,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork מביא את חשבון Stremio שלך אל Telos Media: אפשר לעיין בקטלוגים, בסרטים ובסדרות, להשתמש בתוספים ובספרייה ולראות סימוני צפייה מ־Stremio ומחשבון Trakt המחובר שלך. זהו לקוח עצמאי ולא רשמי שאינו קשור ל־Stremio. יש להתחבר בהמשך כדי להתחיל.</string>
     <string name="au22_stremio_sign_out">יציאה מהחשבון</string>
     <string name="au22_stremio_watched_sources">✓ נצפה · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">וידאו</string>
     <string name="au_files_cancelled">בוטל</string>
     <string name="au_files_cannot_open_folder">לא ניתן לפתוח תיקייה זו</string>
@@ -175,8 +174,6 @@
     <string name="telos_youtube_browser_unavailable">אין דפדפן תואם זמין. יש להתקין או להפעיל דפדפן שתומך ב־Custom Tabs.</string>
     <string name="telos_youtube_browser_video">פתיחת YouTube</string>
     <string name="telos_youtube_intro">אפשר לגלות סרטונים ומוזיקה או להדביק קישור YouTube. הניגון ממשיך ברקע.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">לא ניתן היה לנגן זרם זה. יש לנסות שוב או לבחור סרטון אחר.</string>
     <string name="telos_youtube_player_error">הניגון נעצר. יש לנסות לפתוח שוב את הפריט או לבחור סרטון אחר.</string>
     <string name="telos_youtube_preparing">הכנת הניגון…</string>

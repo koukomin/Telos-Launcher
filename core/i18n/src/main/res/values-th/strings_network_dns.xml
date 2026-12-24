@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">ชื่ออุปกรณ์ (ไม่บังคับ)</string>
     <string name="net_dns_nextdns_bad_id">รหัสการกำหนดค่าประกอบด้วยตัวอักษรและตัวเลข 4 ถึง 12 ตัว</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">ผู้ให้บริการ</string>
     <string name="net_dns_detail_protocol">โปรโตคอล</string>
     <string name="net_dns_detail_address">ที่อยู่</string>

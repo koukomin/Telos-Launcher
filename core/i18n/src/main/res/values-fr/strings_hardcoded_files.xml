@@ -55,9 +55,7 @@
     <string name="hf_files_dir_movies">Films</string>
     <string name="hf_files_dir_documents">Documents</string>
     <string name="hf_store_package_unknown">Le nom du paquet sera connu après la première installation</string>
-    <string name="hf_store_versions">Versions</string>
     <string name="hf_store_installed">Installée</string>
-    <string name="hf_store_version_code">code %1$s</string>
     <string name="hf_store_not_installed">Non installée</string>
     <string name="hf_store_latest">Dernière</string>
     <string name="hf_store_not_checked">Pas encore vérifiée</string>
@@ -74,10 +72,8 @@
     <string name="hf_store_exclude_bg_desc">Non vérifiée ni mise à jour par la vérification en arrière-plan</string>
     <string name="hf_store_which_file">Quel fichier installer</string>
     <string name="hf_store_prereleases">Inclure les préversions</string>
-    <string name="hf_store_source">Source</string>
     <string name="hf_store_downloading_dots">Téléchargement…</string>
     <string name="hf_store_installing_dots">Installation…</string>
-    <string name="hf_store_title">Store</string>
     <string name="hf_store_search">Rechercher des applications</string>
     <string name="hf_store_filter_all">Toutes</string>
     <string name="hf_store_filter_updates">Mises à jour (%1$d)</string>

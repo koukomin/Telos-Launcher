@@ -11,7 +11,6 @@
     <string name="camera_native_iso">ISO osjetljivost</string>
     <string name="camera_native_shutter">Vrijeme zatvarača (ms)</string>
     <string name="camera_native_auto">Automatska ekspozicija</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Snimi zvuk mikrofona</string>
     <string name="camera_native_discreet_hint">Pregled je skriven. Snimanje i dalje zahtijeva izričitu radnju; pokazatelji kamere sustava ostaju vidljivi.</string>
     <string name="camera_native_capabilities">Dostupni načini ovise o ovoj kameri. Fotografije se obrađuju na uređaju; vlasnički mehanizam nije uključen.</string>

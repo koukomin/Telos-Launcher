@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Только контакты из списка</string>
     <string name="au3_commsfreeze_net_auto">Автоматически (система)</string>
     <string name="au3_commsfreeze_net_lte">Только 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Только 5G</string>
     <string name="au3_commsfreeze_backend_auto">Авто (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Всегда спрашивать</string>
     <string name="au3_commsfreeze_sim_last">Последняя использованная SIM</string>
     <string name="au3_commsfreeze_sim_log">Та же SIM, что и при последнем звонке на этот номер</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Не назначено</string>
     <string name="au3_commsfreeze_backup_restored">Резервная копия восстановлена</string>
     <string name="au3_commsfreeze_backup_failed">Неверный пароль или повреждённый файл</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">США/Канада *67</string>
     <string name="au3_commsfreeze_clir_uk">Великобритания 141</string>
     <string name="au3_commsfreeze_clir_jp">Япония 1831</string>
@@ -153,14 +149,10 @@
     <string name="au3_searchset_intent_type">Тип</string>
     <string name="au3_searchset_intent_package">Пакет</string>
     <string name="au3_searchset_intent_class_name">Имя класса</string>
-    <string name="au3_searchset_intent_extras">Extras</string>
     <string name="au3_searchset_intent_key">Ключ</string>
     <string name="au3_searchset_icon_monochrome">Монохромный</string>
     <string name="au3_searchset_type_string">Строка</string>
     <string name="au3_searchset_type_integer">Целое число</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Логический</string>
     <string name="au3_searchset_more_options">Ещё</string>
     <string name="au3_searchset_tag_delete_confirm">Удалить тег «%1$s»? Назначенные ему элементы не будут удалены.</string>

@@ -21,7 +21,6 @@
     <string name="au14_tvhome_cat_education">Educación</string>
     <string name="au14_tvhome_cat_entertainment">Entretenimiento</string>
     <string name="au14_tvhome_cat_family">Familia</string>
-    <string name="au14_tvhome_cat_general">General</string>
     <string name="au14_tvhome_cat_interactive">Interactivo</string>
     <string name="au14_tvhome_cat_kids">Infantil</string>
     <string name="au14_tvhome_cat_legislative">Parlamento</string>
@@ -31,7 +30,6 @@
     <string name="au14_tvhome_cat_news">Noticias</string>
     <string name="au14_tvhome_cat_outdoor">Aire libre</string>
     <string name="au14_tvhome_cat_public">Público</string>
-    <string name="au14_tvhome_cat_relax">Relax</string>
     <string name="au14_tvhome_cat_religious">Religión</string>
     <string name="au14_tvhome_cat_series">Series</string>
     <string name="au14_tvhome_cat_science">Ciencia</string>

@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Vykresľovač</string>
     <string name="hc_graphics_renderer_summary">Vyžaduje Shizuku, root alebo ADB (skopírujte príkaz nižšie)</string>
     <string name="hc_graphics_default">Predvolené systému</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktívny vykresľovač</string>
     <string name="hc_graphics_unknown">Neznáme</string>
     <string name="hc_graphics_priv_ok">Shizuku alebo root pripravené</string>

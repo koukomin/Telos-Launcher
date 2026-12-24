@@ -2,7 +2,6 @@
 <resources>
     <string name="akou_provider_disclosure">Bez API ključa: snima 10 sekundi i izračunava otisak na uređaju. Shazamu se šalje samo otisak, nikad zvuk.</string>
     <string name="akou_get_token">Nabavi AudD API token</string>
-    <string name="akou_api_token">AudD API token</string>
     <string name="akou_start">Snimi i prepoznaj</string>
     <string name="akou_recording">Snimanje 10 sekundi…</string>
     <string name="akou_identifying">Traženje podudaranja otiska…</string>
@@ -25,8 +24,5 @@
     
     
 
-    <string name="akou_listening_now">Listening now</string>
-    <string name="akou_tap_listen">Tap the microphone to listen</string>
     <string name="akou_clear_history">Clear history</string>
-    <string name="akou_delete_entry">Remove from history</string>
-</resources>
+    </resources>

@@ -11,7 +11,6 @@
     <string name="camera_native_iso">ISO-känslighet</string>
     <string name="camera_native_shutter">Slutartid (ms)</string>
     <string name="camera_native_auto">Automatisk exponering</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Spela in mikrofonljud</string>
     <string name="camera_native_discreet_hint">Förhandsvisning dold. Fotografering kräver fortfarande en uttrycklig åtgärd; systemets kameraindikatorer förblir synliga.</string>
     <string name="camera_native_capabilities">Tillgängliga lägen beror på denna kamera. Foton bearbetas på enheten; ingen proprietär motor ingår.</string>

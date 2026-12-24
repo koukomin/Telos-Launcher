@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">डिवाइस का नाम (वैकल्पिक)</string>
     <string name="net_dns_nextdns_bad_id">कॉन्फ़िगरेशन ID में 4 से 12 अक्षर और अंक होते हैं।</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">प्रदाता</string>
     <string name="net_dns_detail_protocol">प्रोटोकॉल</string>
     <string name="net_dns_detail_address">पता</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">DNS सर्वर जोड़ें</string>
     <string name="net_dns_form_edit">DNS सर्वर संपादित करें</string>
     <string name="net_dns_field_name">नाम</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT होस्ट (dns.example.com या tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt स्टैम्प (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS प्रॉक्सी का पता (होस्ट:पोर्ट)</string>

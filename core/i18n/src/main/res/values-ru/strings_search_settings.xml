@@ -20,7 +20,6 @@
     <string name="search_android_storage">Память</string>
     <string name="search_android_apps">Приложения</string>
     <string name="search_android_location">Геолокация</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Режим полёта</string>
     <string name="search_android_mobile_data">Мобильные данные</string>
     <string name="search_android_vpn">VPN</string>

@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">算繪器</string>
     <string name="hc_graphics_renderer_summary">需要 Shizuku、root 或 ADB（複製下方指令）</string>
     <string name="hc_graphics_default">系統預設</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">目前算繪器</string>
     <string name="hc_graphics_unknown">未知</string>
     <string name="hc_graphics_priv_ok">Shizuku 或 root 已就緒</string>

@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Diagnóisic Próifíle Baseline &amp; Cloud</string>
     <string name="art_optimizer_profile_diag_ok">Próifíl bhailí aimsithe — oibreoidh Speed Profile go héifeachtach.</string>
     <string name="art_optimizer_profile_diag_empty_warn">Tá primary.prof folamh agus níl próifíl Baseline/Cloud ann. Moltar Speed iomlán (AOT).</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Tá</string>
     <string name="art_optimizer_no">Níl</string>
     <string name="art_optimizer_benchmark_title">Benchmark Tosaithe Fhuair</string>

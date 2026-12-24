@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">Dati di sistema</string>
     <string name="telos_backup_tab_schedules">Pianificazioni</string>
     <string name="telos_backup_schedules_heading">Backup pianificati (notturni / settimanali)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Données</string>
     <string name="telos_backup_none">Nessun backup</string>
     <string name="telos_backup_apk_and_data">Backup APK e dati</string>

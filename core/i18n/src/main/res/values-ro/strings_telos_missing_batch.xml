@@ -29,7 +29,6 @@
     <string name="date_tomorrow">Mâine</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="disclaimer">Atenționare</string>
     <string name="disclaimer_currency_converter">Cursurile de schimb sunt cele publicate o dată pe zi de Banca Centrală Europeană. Toate informațiile sunt furnizate \"ca atare\", fără niciun fel de garanție. Nu este asumată nicio răspundere pentru aceste informații.\n\n\n\nUltima actualizare: %1$s</string>
@@ -42,14 +41,11 @@
     <string name="edit_favorites_dialog_tag_section_empty">Etichetele fixate vor apărea aici</string>
     <string name="edit_favorites_dialog_tags">Etichete</string>
     <string name="edit_favorites_dialog_unpinned">Nefixate - frecvent utilizate</string>
-    <string name="experimental_feature">Experimental</string>
     <string name="favorites">Favorite</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_app_min_sdk">Versiune minima SDK: %1$s</string>
     <string name="file_meta_app_name">Denumire aplicatie: %1$s</string>
     <string name="file_meta_app_pkgname">Nume pachet: %1$s</string>
     <string name="file_meta_app_version">Versiune: %1$s</string>
-    <string name="file_meta_artist">Artist: %1$s</string>
     <string name="file_meta_dimensions">Dimensiuni: %1$s</string>
     <string name="file_meta_duration">Durată: %1$s</string>
     <string name="file_meta_location">Locatie: %1$s</string>
@@ -65,7 +61,6 @@
     <string name="file_type_directory">Director</string>
     <string name="file_type_document">Document</string>
     <string name="file_type_drawing">Desen</string>
-    <string name="file_type_ebook">E-book</string>
     <string name="file_type_form">Formular</string>
     <string name="file_type_generic">Fișier %1$s</string>
     <string name="file_type_image">Imagine</string>
@@ -77,22 +72,14 @@
     <string name="file_type_source_code">Fișier cod sursă</string>
     <string name="file_type_spreadsheet">Tabel</string>
     <string name="file_type_text">Fișier text</string>
-    <string name="file_type_video">Video</string>
     <string name="freeze_app_state_candidate_disable">Înghețare automată (dezactivare)</string>
     <string name="freeze_app_state_candidate_suspend">Înghețare automată (suspendare)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Starea aplicației</string>
     <string name="freeze_dashboard_app_status_summary">Fiecare aplicație, cât a rulat azi și dacă rulează acum</string>
     <string name="freeze_dashboard_no_apps_in_category">Nicio aplicație în această categorie</string>
     <string name="freeze_dashboard_not_used_today">Neutilizată azi</string>
     <string name="freeze_dashboard_refresh">Reîmprospătează</string>
     <string name="freeze_dashboard_running_now">Rulează acum</string>
-    <string name="freeze_dashboard_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_today">%1$s azi</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Sub 1 min</string>
     <string name="freeze_dashboard_state_disabled">Dezactivată</string>
@@ -262,7 +249,6 @@
     <string name="preference_fallback_icon_packs_summary">Pachete de pictograme de folosit dacă pachetul principal nu conține o pictogramă</string>
     <string name="preference_favorites_edit_button_summary">Afișează buton pentru rearanjarea favoritelor</string>
     <string name="preference_favorites_frequently_used_summary">Afișează elementele utilizate frecvent în favorite</string>
-    <string name="preference_font">Font</string>
     <string name="preference_force_themed_icons">Forțați pictogramele tematice</string>
     <string name="preference_force_themed_icons_summary">Aplicați schema de culori a aplicației la toate pictogramele, inclusiv celor nesuportate (nerecomandat)</string>
     <string name="preference_freeze_advanced_features">Funcții avansate</string>
@@ -295,9 +281,7 @@
     <string name="preference_icon_pack_summary_empty">Nu sunt instalate pachete de pictograme</string>
     <string name="preference_icon_shape">Formă</string>
     <string name="preference_icon_shape_circle">Cerc</string>
-    <string name="preference_icon_shape_hexagon">Hexagon</string>
     <string name="preference_icon_shape_pebble">Piatră</string>
-    <string name="preference_icon_shape_pentagon">Pentagon</string>
     <string name="preference_icon_shape_rounded_square">Pătrat rotunjit</string>
     <string name="preference_icon_shape_square">Pătrat</string>
     <string name="preference_icon_shape_squircle">Pătrat rotunjit</string>
@@ -317,12 +301,10 @@
     <string name="preference_mdy_color_source_system">Utilizați culorile Material You sugerate de sistem</string>
     <string name="preference_mdy_color_source_wallpaper">Imagine fundal</string>
     <string name="preference_nav_bar_icons">Pictograme din bara de navigare</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">Conectează-te la Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Conectează-te pentru a căuta în serverul tău Nextcloud</string>
     <string name="preference_notification_badges">Insigne de notificare</string>
     <string name="preference_notification_badges_summary">Afișează insigne pentru aplicații cu notificări necitite</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Conectează-te la Owncloud</string>
     <string name="preference_owncloud_signin_summary">Conectează-te pentru a căuta în serverul tău Owncloud</string>
     <string name="preference_plugin_badges">Plugin \"badges\"</string>
@@ -340,7 +322,6 @@
     <string name="preference_screen_colors">Schema de culori</string>
     <string name="preference_screen_debug">Depanare</string>
     <string name="preference_screen_debug_summary">Instrumente de depanare</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Afișează elementele fixate în dock</string>
     <string name="preference_screen_gestures">Gesturi</string>
     <string name="preference_screen_gestures_summary">Gesturi și acțiuni prin gesturi</string>
@@ -368,12 +349,9 @@
     <string name="preference_search_bar_launch_on_enter">Lansare la intrare</string>
     <string name="preference_search_bar_style">Stil</string>
     <string name="preference_search_bar_style_hidden">Ascuns</string>
-    <string name="preference_search_bar_style_solid">Solid</string>
     <string name="preference_search_bar_style_summary">Particularizarea aspectului barei de căutare</string>
-    <string name="preference_search_bar_style_transparent">Transparent</string>
     <string name="preference_search_calculator">Calculator</string>
     <string name="preference_search_calculator_summary">Evaluează termeni matematici</string>
-    <string name="preference_search_calendar">Calendar</string>
     <string name="preference_search_calendar_summary">Caută programări și evenimente viitoare</string>
     <string name="preference_search_cloud_summary">Căutați fișiere %1$s</string>
     <string name="preference_search_contacts">Contacte</string>
@@ -399,7 +377,6 @@
     <string name="preference_search_unitconverter_summary">Utilizare: 1.5 kg sau 4 cm &gt;&gt; in</string>
     <string name="preference_search_websites">Site-uri web</string>
     <string name="preference_search_websites_summary">Afișează previzualizarea unui site web dacă interogarea de căutare este o adresă URL</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Caută în enciclopedia liberă</string>
     <string name="preference_shapes_default">Implicit</string>
     <string name="preference_shapes_extra_round">Mai rotund</string>
@@ -437,9 +414,6 @@
     <string name="preference_widgets_on_home_screen_summary">Afisează widgeturile pe ecranul de pornire în loc de o pagină suplimentară</string>
     <string name="preference_wikipedia_customurl">Url-ul Wikipedia</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (doar Germania)</string>
-    <string name="provider_here">HERE</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="save">@string/hc_save</string>
     <string name="search_action_alarm">Setare alarma</string>
     <string name="search_action_contact">Contact nou</string>
@@ -522,7 +496,6 @@
     <string name="websearch_dialog_custom_icon">Pictogramă personalizată</string>
     <string name="websearch_dialog_delete_icon">Ștergere pictogramă</string>
     <string name="websearch_dialog_query_encoding">Interogați codificarea</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Niciuna</string>
     <string name="websearch_dialog_query_encoding_url">Codificare URL</string>
     <string name="websearch_dialog_replace_icon">Înlocuire pictogramă</string>

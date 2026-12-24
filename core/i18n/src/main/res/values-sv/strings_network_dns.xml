@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Enhetsnamn (valfritt)</string>
     <string name="net_dns_nextdns_bad_id">Ett konfigurations-ID består av 4 till 12 bokstäver och siffror.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Leverantör</string>
     <string name="net_dns_detail_protocol">Protokoll</string>
     <string name="net_dns_detail_address">Adress</string>

@@ -68,11 +68,6 @@
     <string name="file_type_video">চলচ্চিত্র</string>
     <string name="freeze_app_state_candidate_disable">স্বয়ংক্রিয় ফ্রিজ (নিষ্ক্রিয়)</string>
     <string name="freeze_app_state_candidate_suspend">স্বয়ংক্রিয় ফ্রিজ (স্থগিত)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">অ্যাপের অবস্থা</string>
     <string name="freeze_dashboard_app_status_summary">প্রতিটি অ্যাপ, আজ কতক্ষণ চলেছে এবং এখন চলছে কি না</string>
     <string name="freeze_dashboard_no_apps_in_category">এই বিভাগে কোনো অ্যাপ নেই</string>
@@ -305,7 +300,6 @@
     <string name="websearch_dialog_custom_icon">নিজস্ব আইকন</string>
     <string name="websearch_dialog_delete_icon">আইকন সরানো</string>
     <string name="websearch_dialog_query_encoding">প্রশ্ন এনকোডিং</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">কোনোটিই নয়</string>
     <string name="websearch_dialog_query_encoding_url">পার্সেন্ট এনকোডিং</string>
     <string name="websearch_dialog_replace_icon">আইকন পরিবর্তন</string>

@@ -195,7 +195,6 @@
     <string name="pdft_sign_scope_this">Deze pagina</string>
     <string name="pdft_sign_scope_all">Alle pagina\'s</string>
     <string name="pdft_sign_scope_last">Laatste pagina</string>
-    <string name="pdft_meta_info">Document</string>
     <string name="pdft_meta_pages_version">%1$d pagina\'s, PDF %2$s</string>
     <string name="pdft_meta_created">Gemaakt: %1$s</string>
     <string name="pdft_meta_modified">Gewijzigd: %1$s</string>

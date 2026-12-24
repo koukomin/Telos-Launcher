@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">تردد الوميض</string>
   <string name="app_polish_morse">شفرة مورس</string>
   <string name="app_polish_message">الرسالة المراد إرسالها</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">أعد تشغيل التطبيقات المعنية لاستخدام محرّك العرض المحدد.</string>
   <string name="app_polish_restart_notice">عرض تنبيه إعادة تشغيل محرّك العرض</string>
 

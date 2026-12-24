@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">Otsi dokumente</string>
     <string name="au20_viewer_cat_all">Kõik</string>
     <string name="au20_viewer_cat_documents">Dokumendid</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Tabelid</string>
     <string name="au20_viewer_cat_slides">Esitlused</string>
     <string name="au20_viewer_cat_ebooks">E-raamatud</string>

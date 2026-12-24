@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Irrekordja</string>
+<string name="au_capture_record">Irrekordja</string>
     <string name="au_files_internal_storage">Ħażna interna</string>
     <string name="au_files_sd_usb">Kard SD / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Dan il-folder ma jistax jinfetaħ</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Id-dħul falla: %1$s</string>
     <string name="au_freeze_filter_user">Utent</string>
     <string name="au_freeze_filter_system">Sistema</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">L-ebda konversazzjoni</string>
     <string name="au_messages_no_conversations_hint">Il-messaġġi tiegħek jidhru hawn.</string>
     <string name="au_messages_not_sent">ma ntbagħatx</string>
@@ -91,8 +89,6 @@
     <string name="au_music_sleep_active">Ħin tal-irqad attiv</string>
     <string name="au_music_pause">Waqqaf</string>
     <string name="au_music_field_title">Titlu</string>
-    <string name="au_music_field_artist">Artist</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Artist tal-album</string>
     <string name="au_music_field_genre">Ġeneru</string>
     <string name="au_music_field_year">Sena</string>
@@ -106,9 +102,7 @@
     <string name="au_music_lastfm_connected">Last.fm konness</string>
     <string name="au_music_librefm_connected">Libre.fm konness</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz issejvjat</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Id-dħul falla</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Netwerk ieħor</string>
     <string name="au_netui_net_none">L-ebda netwerk</string>
     <string name="au_netui_export_failed">Il-fajl ma setax jinkiteb</string>
@@ -117,7 +111,6 @@
     <string name="au_office_encrypted">Dan il-fajl huwa protett b\'password u ma jistax jinfetaħ hawn.</string>
     <string name="au_office_slide_n">Slajd %1$d</string>
     <string name="au_phonea_recents">Reċenti</string>
-    <string name="au_phonea_dialer">Dialer</string>
     <string name="au_phonea_unlock_phone">Ħoll it-telefown</string>
     <string name="au_phonea_sip_not_connected">Il-kont SIP mhuwiex konness</string>
     <string name="au_phonea_backspace">Ħassar ċifra</string>
@@ -144,9 +137,7 @@
     <string name="au_phoneb_ringing">Qed idoqq…</string>
     <string name="au_phoneb_call_ended">Is-sejħa spiċċat</string>
     <string name="au_phoneb_private_caller">Privat</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Irrekordja</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Il-permess tal-mikrofonu huwa meħtieġ biex jiġu rrekordjati s-sejħiet</string>
     <string name="au_phoneb_record_failed">Ma stajtx nibda r-reġistrazzjoni</string>
     <string name="au_phoneb_decline">Irrifjuta</string>
@@ -163,7 +154,6 @@
     <string name="au_phoneb_sip_registered">Irreġistrat, lest għas-sejħiet</string>
     <string name="au_phoneb_sip_connecting">Qed jikkonnettja…</string>
     <string name="au_phoneb_sip_reg_failed">Ir-reġistrazzjoni falliet: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Sejħa SIP maqbuża</string>
     <string name="au_phoneb_sip_err_mic">Il-permess tal-mikrofonu huwa meħtieġ għas-sejħiet SIP</string>
     <string name="au_phoneb_sip_err_busy">Diġà hemm sejħa SIP għaddejja</string>
@@ -251,11 +241,8 @@
     <string name="au_video_subtitle_failed">Il-fajl tas-sottotitli ma setax jitgħabba</string>
     <string name="au_video_unknown_error">Żball mhux magħruf</string>
     <string name="au_video_downloads_count">%1$d tniżżil</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Luminożità %1$d%%</string>
     <string name="au_video_volume">Volum %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Adatta</string>
     <string name="au_video_fill">Imla</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +250,6 @@
     <string name="au_video_subtitle_n">Sottotitlu %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Qed jikkuntattja lil Trakt…</string>
     <string name="au_video_trakt_connected">Konness</string>
     <string name="au_video_trakt_signin_failed">Id-dħul falla</string>
@@ -279,7 +265,6 @@
     <string name="au_viewer_saving">Qed jissejvja…</string>
     <string name="au_viewer_save_copy">Salva kopja</string>
     <string name="au_viewer_filter_original">Oriġinali</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Seppja</string>
     <string name="au_viewer_filter_warm">Sħun</string>
     <string name="au_viewer_filter_cool">Kiesaħ</string>
@@ -291,12 +276,10 @@
     <string name="au_viewer_exif_lens">Lenti</string>
     <string name="au_viewer_exif_exposure">Espożizzjoni</string>
     <string name="au_viewer_exif_aperture">Apertura</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Tul fokali</string>
     <string name="au_viewer_exif_software">Softwer</string>
     <string name="au_viewer_exif_artist">Artist</string>
     <string name="au_viewer_exif_description">Deskrizzjoni</string>
-    <string name="au_viewer_exif_copyright">Copyright</string>
     <plurals name="au_phonea_group_contacts">
         <item quantity="one">%1$d kontatt</item>
         <item quantity="two">%1$d kontatti</item>

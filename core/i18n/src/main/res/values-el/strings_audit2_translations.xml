@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Εγγραφή</string>
     <string name="au2_radio2_stop_recording">Διακοπή εγγραφής</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Ξεκινήστε έναν σταθμό πριν την εγγραφή</string>
     <string name="au2_radio2_hls">Αυτός ο τύπος ροής δεν μπορεί να εγγραφεί</string>
     <string name="au2_radio2_saved">Η εγγραφή αποθηκεύτηκε: %1$s</string>

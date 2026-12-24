@@ -162,7 +162,6 @@
     <string name="pdft_unlock_hint_protected">Parola a fost acceptată. Salvează o copie neprotejată a acestui fișier.</string>
     <string name="pdft_unlock_hint_not_protected">Acest fișier nu este protejat cu parolă. Poți totuși salva o copie curată.</string>
     <string name="pdft_unlock_save">Salvează copia neprotejată</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Imagine</string>
     <string name="pdft_watermark_text_label">Textul filigranului</string>
     <string name="pdft_watermark_tiled">Repetă pe toată pagina</string>
@@ -195,7 +194,6 @@
     <string name="pdft_sign_scope_this">Această pagină</string>
     <string name="pdft_sign_scope_all">Toate paginile</string>
     <string name="pdft_sign_scope_last">Ultima pagină</string>
-    <string name="pdft_meta_info">Document</string>
     <string name="pdft_meta_pages_version">Număr de pagini: %1$d, PDF %2$s</string>
     <string name="pdft_meta_created">Creat: %1$s</string>
     <string name="pdft_meta_modified">Modificat: %1$s</string>
@@ -228,7 +226,6 @@
     <string name="pdft_page_marker">--- Pagina {n} ---</string>
     <string name="pdft_no_text">Acest PDF nu conține text care poate fi citit. Poate fi o scanare.</string>
     <string name="pdft_preview_hint">Atinge o pagină ca să o vezi pe tot ecranul.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revizuit</string>
     <string name="pdft_compare_hint">Alege două PDF-uri de comparat.</string>
     <string name="pdft_compare_summary">Textul diferă pe %1$d din %2$d pagini</string>

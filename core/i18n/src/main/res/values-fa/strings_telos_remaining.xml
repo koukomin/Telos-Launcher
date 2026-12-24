@@ -141,8 +141,6 @@
     <string name="telos_youtube_browser_unavailable">مرورگر سازگاری در دسترس نیست. مرورگری با پشتیبانی از Custom Tabs نصب یا فعال کنید.</string>
     <string name="telos_youtube_browser_video">باز کردن YouTube</string>
     <string name="telos_youtube_intro">ویدئو و موسیقی کشف کنید یا پیوند YouTube را بچسبانید. پخش در پس‌زمینه ادامه می‌یابد.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">این جریان پخش نشد. دوباره تلاش کنید یا ویدئوی دیگری انتخاب کنید.</string>
     <string name="telos_youtube_player_error">پخش متوقف شد. مورد را دوباره باز کنید یا ویدئوی دیگری انتخاب کنید.</string>
     <string name="telos_youtube_preparing">در حال آماده‌سازی پخش…</string>
@@ -178,8 +176,6 @@
     <string name="au_files_compressing">در حال فشرده‌سازی</string>
     <string name="hc_rename">تغییر نام</string>
     <string name="au22_files_view_grid_large">شبکه، پیش‌نمایش بزرگ</string>
-    <string name="au7_trakt_title">Trakt</string>
-    <string name="au12_tvui_space_tv">TV</string>
     <string name="hc_play">پخش</string>
     <string name="au_music_pause">مکث</string>
     <string name="hc_delete">حذف</string>

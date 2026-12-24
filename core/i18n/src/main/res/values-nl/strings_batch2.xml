@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hc_accessibility_service">Toegankelijkheidsservice</string>
-    <string name="hc_account">Account</string>
     <string name="hc_add">Toevoegen</string>
     <string name="hc_add_a_nextcloud_owncloud_webdav_sftp_smb">Voeg een Nextcloud-, ownCloud-, WebDAV-, SFTP-, SMB- of FTP-server, een Dropbox-, Google Drive- of OneDrive-account of de cloud-app van de telefoon toe (die gebruikt het account van de telefoon). Ze verschijnen in Telos Files.</string>
     <string name="hc_add_an_app">App toevoegen</string>
@@ -15,7 +14,6 @@
     <string name="hc_address_e_g_fritz_box_or_192_168_178_1">Adres (bijv. fritz.box of 192.168.178.1)</string>
     <string name="hc_address_or_magnet_link">Adres of magnetlink</string>
     <string name="hc_aes_256_gcm_file_of_notes_block_list_and">AES-256-GCM-bestand met notities, blokkeerlijst en telefooninstellingen</string>
-    <string name="hc_albums">Albums</string>
     <string name="hc_all_contact_call_notes">Alle belnotities van contacten</string>
     <string name="hc_all_videos">Alle video\'s</string>
     <string name="hc_allow">Toestaan</string>
@@ -31,9 +29,7 @@
     <string name="hc_api_key">API-sleutel</string>
     <string name="hc_apply">Toepassen</string>
     <string name="hc_apply_and_check">Toepassen en controleren</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Toewijzen aan snelkiezen</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Gesprekken automatisch opnemen</string>
     <string name="hc_auto_redial">Automatisch terugbellen</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Automatische installaties gebeuren alleen als Shizuku of root installeren zonder te vragen toestaat. Anders krijg je een melding en installeer je met een tik.</string>
@@ -97,7 +93,6 @@
     <string name="hc_contact_groups">Contactgroepen</string>
     <string name="hc_continue">Doorgaan</string>
     <string name="hc_continue_watching">Verder kijken</string>
-    <string name="hc_contrast">Contrast</string>
     <string name="hc_control_backend">Besturingsbackend</string>
     <string name="hc_copied">Gekopieerd</string>
     <string name="hc_copy">Kopiëren</string>
@@ -116,7 +111,6 @@
     <string name="hc_delay_seconds">Vertraging (seconden)</string>
     <string name="hc_delete">Verwijderen</string>
     <string name="hc_delete_old_recordings">Oude opnames verwijderen</string>
-    <string name="hc_details">Details</string>
     <string name="hc_dial_pin_on_the_keypad_4_6_digits">Toets #PIN# in op het toetsenbord. 4–6 cijfers.</string>
     <string name="hc_dial_pin_on_the_keypad_to_unlock_hide_a">Toets #PIN# in op het toetsenbord om te ontgrendelen. Verberg een contact via de detailpagina.</string>
     <string name="hc_dialpad">Toetsenbord</string>
@@ -156,7 +150,6 @@
     <string name="hc_favorites">Favorieten</string>
     <string name="hc_file_name_filter_regular_expression">Bestandsnaamfilter (reguliere expressie)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Vul dit in als de app al is geïnstalleerd, zodat hij als geïnstalleerd wordt getoond</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Zoek en ruim contacten op die een nummer delen</string>
     <string name="hc_flip">Omdraaien</string>
     <string name="hc_flip_to_decline">Omdraaien om te weigeren</string>
@@ -215,7 +208,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Beheer nummers die je niet mogen bellen of sms\'en</string>
     <string name="hc_mask_name_on_incoming_calls">Naam maskeren bij inkomende gesprekken</string>
     <string name="hc_medium">Middel</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Bericht</string>
     <string name="hc_messages">Berichten</string>
     <string name="hc_missed_call_popup">Popup bij gemist gesprek</string>
@@ -285,12 +277,10 @@
     <string name="hc_preferred_mode">Voorkeursmodus</string>
     <string name="hc_prefix">Voorvoegsel</string>
     <string name="hc_previous">Vorige</string>
-    <string name="hc_privacy">Privacy</string>
     <string name="hc_privacy_spam">Privacy en spam</string>
     <string name="hc_properties">Eigenschappen</string>
     <string name="hc_proximity_speaker">Nabijheidsluidspreker</string>
     <string name="hc_qr_code">QR-code</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Regenmodus</string>
     <string name="hc_raise_to_answer">Optillen om te beantwoorden</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Verhoogt de limiet van GitHub van 60 naar 5000 verzoeken per uur</string>
@@ -343,8 +333,6 @@
     <string name="hc_secure_call_screen">Beveiligd belscherm</string>
     <string name="hc_select_all">Alles selecteren</string>
     <string name="hc_send">Verzenden</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Instellen</string>
     <string name="hc_set_telos_phone_as_default_dialer">Telos Phone instellen als standaard-beller</string>
     <string name="hc_settings">Instellingen</string>
@@ -395,7 +383,6 @@
     <string name="hc_tap_to_call">Tik om te bellen</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Tikken op een recent gesprek of contact start een gesprek</string>
     <string name="hc_telos_apps">Telos-apps</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files vraagt om supergebruikerstoegang zodat je bestanden kunt zien en wijzigen die apps normaal niet kunnen bereiken, zoals /system, /data en /vendor.</string>
     <string name="hc_test">Testen</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">De apps die deel uitmaken van Telos. Installeren toont het pictogram in het appraster en in zoekresultaten, verwijderen verbergt het pictogram weer. Er wordt niets gedownload: de apps blijven binnen Telos.</string>

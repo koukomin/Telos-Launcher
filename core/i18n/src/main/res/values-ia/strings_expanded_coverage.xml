@@ -6,7 +6,6 @@
     <string name="au_phonea_action_failed">Impossibile salvar le modification. Verifica le permission de contactos.</string>
     <string name="hc_failed_try_again">Fallite, tenta de novo</string>
     <string name="hc_install">Installar</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_open">Aperir</string>
     <string name="hc_play_from_the_web">Reproducer ab le web</string>
     <string name="hc_sleep_timer">Temporisator de somno</string>

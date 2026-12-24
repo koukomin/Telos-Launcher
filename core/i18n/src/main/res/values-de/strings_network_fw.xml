@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Apps suchen</string>
+<string name="netfw_search_apps">Apps suchen</string>
     <string name="netfw_universal_rules">Regeln für alle Apps</string>
     <string name="netfw_universal_rules_summary">WLAN, mobile Daten, lokales Netzwerk, neue Apps und mehr</string>
     <string name="netfw_custom_rules">IP- und Domain-Regeln</string>
@@ -26,7 +25,6 @@
     <string name="netfw_new_app_allow">Diese neue App erlauben</string>
     <string name="netfw_t_wifi">WLAN</string>
     <string name="netfw_t_mobile">Mobile Daten</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Lokales Netzwerk</string>
     <string name="netfw_t_vpn">Anderes VPN</string>
     <string name="netfw_t_background">Hintergrund</string>
@@ -74,7 +72,6 @@
     <string name="netfw_u_dns_bypass">Apps blockieren, die einen eigenen DNS verwenden</string>
     <string name="netfw_c_title">IP- und Domain-Regeln</string>
     <string name="netfw_c_trust_info">Blockieren stoppt passende Verbindungen. Vertrauen erlaubt sie und überspringt die Regeln für alle Apps und die Sperrlisten.</string>
-    <string name="netfw_c_domains">Domains</string>
     <string name="netfw_c_ip">IP-Adressen</string>
     <string name="netfw_c_add_domain">Domain-Regel hinzufügen</string>
     <string name="netfw_c_add_ip">IP-Regel hinzufügen</string>
@@ -123,10 +120,8 @@
     <string name="netfw_g_gambling">Glücksspiel</string>
     <string name="netfw_g_services">Dienste</string>
     <string name="netfw_g_threat">Bedrohungsinformationen</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Umgehungsmethoden</string>
     <string name="netfw_g_safesearch">Sichere Suche</string>
-    <string name="netfw_g_dating">Dating</string>
     <string name="netfw_g_social">Soziale Netzwerke</string>
     <string name="netfw_g_tracking">Tracking-Domains</string>
     <string name="netfw_g_recommended">Empfohlen</string>

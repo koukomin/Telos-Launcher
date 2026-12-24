@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS a les fotos</string>
     <string name="camera_pano_done">Uneix la panoràmica (%1$d)</string>
     <string name="camera_pano_hint">Toca l’obturador per a cada secció i després Uneix</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">Bloqueig d’AE</string>
     <string name="camera_wb">Balanç de blancs %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Cerca correu</string>
     <string name="ermis_search_in_mail">Cerca al correu</string>
     <string name="ermis_compose">Redacta</string>

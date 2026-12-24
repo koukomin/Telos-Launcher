@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Dibenarkan sehingga %1$s</string>
     <string name="netfw_new_app_blocked">Apl baharu, disekat sehingga anda membenarkannya</string>
     <string name="netfw_new_app_allow">Benarkan apl baharu ini</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Data mudah alih</string>
     <string name="netfw_t_roaming">Perayauan</string>
     <string name="netfw_t_lan">Rangkaian setempat</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Perjudian</string>
     <string name="netfw_g_services">Perkhidmatan</string>
     <string name="netfw_g_threat">Risikan ancaman</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Kaedah memintas</string>
     <string name="netfw_g_safesearch">Carian selamat</string>
     <string name="netfw_g_dating">Temu janji</string>

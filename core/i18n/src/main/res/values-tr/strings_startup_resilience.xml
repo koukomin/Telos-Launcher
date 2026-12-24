@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Şimdi dondur</string>
     <string name="tile_freeze_thawed">%1$d çözüldü</string>
     <string name="tile_freeze_result">%1$d donduruldu · %2$d çözüldü</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Profil etkinleştiğinde aday uygulamaları dondur</string>
     <string name="context_profile_freeze_exit">Profilden çıkarken aday uygulamaları dondur</string>
     <string name="link_router_title">Telos Bağlantı Yönlendiricisi</string>

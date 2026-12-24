@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Teraz: %1$s</string>
     <string name="au13_tvextraui_player_now">Teraz: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Potom: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Tento kanál je dočasne offline</string>
     <string name="au13_tvextraui_offline_hint">Vyskúšali sme všetky dostupné streamy a skontrolovali aktualizovaný zoznam. Skúste to znova neskôr.</string>
     <string name="au13_tvextraui_offline_back">Späť</string>

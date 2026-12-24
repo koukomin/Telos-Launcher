@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">अभी: %1$s</string>
     <string name="au13_tvextraui_player_now">अभी: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">आगे: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">यह चैनल अस्थायी रूप से ऑफ़लाइन है</string>
     <string name="au13_tvextraui_offline_hint">हमने सभी उपलब्ध स्ट्रीम आज़माईं और अपडेट की गई सूची की जाँच की। कृपया बाद में पुनः प्रयास करें।</string>
     <string name="au13_tvextraui_offline_back">वापस</string>

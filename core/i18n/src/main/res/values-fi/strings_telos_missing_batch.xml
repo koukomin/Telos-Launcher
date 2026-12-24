@@ -30,7 +30,6 @@
     <string name="date_tomorrow">Huomenna</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="disclaimer">Vastuuvapauslauseke</string>
     <string name="disclaimer_currency_converter">Euroopan keskuspankin päivittäin julkaisemat vaihtokurssit. Tiedot toimitetaan sellaisinaan ilman minkäänlaista takuuta. Mitään vastuuta ei oteta näistä tiedoista.\n\n\n\nTiedot päivitetty: %1$s</string>
@@ -80,14 +79,8 @@
     <string name="file_type_source_code">Lähdekooditiedosto</string>
     <string name="file_type_spreadsheet">Laskentataulukko</string>
     <string name="file_type_text">Tekstitiedosto</string>
-    <string name="file_type_video">Video</string>
     <string name="freeze_app_state_candidate_disable">Automaattijäädytys (poista käytöstä)</string>
     <string name="freeze_app_state_candidate_suspend">Automaattijäädytys (keskeytä)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Sovelluksen tila</string>
     <string name="freeze_dashboard_app_status_summary">Jokainen sovellus, kuinka kauan se on ollut käynnissä tänään ja onko se käynnissä juuri nyt</string>
     <string name="freeze_dashboard_no_apps_in_category">Ei sovelluksia tässä kategoriassa</string>
@@ -95,7 +88,6 @@
     <string name="freeze_dashboard_refresh">Päivitä</string>
     <string name="freeze_dashboard_running_now">Käynnissä nyt</string>
     <string name="freeze_dashboard_runtime_hours_minutes">%1$dt %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_today">%1$s tänään</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Alle 1 min</string>
     <string name="freeze_dashboard_state_disabled">Poistettu käytöstä</string>
@@ -340,12 +332,10 @@
     <string name="preference_logs_summary">Näytä tai vie sovelluksen lokit</string>
     <string name="preference_media_integration">Mediasäätimet</string>
     <string name="preference_nav_bar_icons">Ohjauspalkin kuvakkeet</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">Kirjaudu Nextcloud-tilille</string>
     <string name="preference_nextcloud_signin_summary">Kirjaudu hakeaksesi Nextcloud-palvelimeltasi</string>
     <string name="preference_notification_badges">Ilmoitusten pistemerkit</string>
     <string name="preference_notification_badges_summary">Näytä pistemerkki sovelluksille, joilla on lukemattomia ilmoituksia</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Kirjaudu Owncloud-tilille</string>
     <string name="preference_owncloud_signin_summary">Kirjaudu hakeaksesi Owncloud-palvelimeltasi</string>
     <string name="preference_restore">Palauta</string>
@@ -417,7 +407,6 @@
     <string name="preference_search_unitconverter_summary">Käyttö: 1.5 kg tai 4 cm &gt;&gt; in</string>
     <string name="preference_search_websites">Verkkosivut</string>
     <string name="preference_search_websites_summary">Näytä esikatselu verkkosivusta jos hakutermi on verkko-osoite</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Hae vapaasta tietosanakirjasta</string>
     <string name="preference_shortcut_badges">Oikoteiden merkit</string>
     <string name="preference_shortcut_badges_summary">Näytä oikotien merkkinä sovellus, johon oikotie viittaa</string>
@@ -449,9 +438,7 @@
     <string name="preference_widgets_edit_button_summary">Näytä painike pienoisohjelmien lisäämistä, poistamista tai järjestelyä varten</string>
     <string name="preference_wikipedia_customurl">Wikipedian osoite</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (vain Saksa)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_metno">Norjan meteorologinen instituutti (MET Norway)</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="restore_complete">Varmuuskopio on palautettu.</string>
     <string name="restore_different_minor_version">Tämä varmuuskopio on luotu sovelluksen %1$s toisella versiolla. Kaikkea dataa ei välttämättä pystytä palauttamaan.</string>
     <string name="restore_incompatible_file">Tämä varmuuskopio on luotu sovelluksen %1$s toisella versiolla eikä sitä voida palauttaa tällä versiolla.</string>
@@ -547,7 +534,6 @@
     <string name="websearch_dialog_custom_icon">Mukautettu kuvake</string>
     <string name="websearch_dialog_delete_icon">Poista kuvake</string>
     <string name="websearch_dialog_query_encoding">Haun koodaus</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Ei mitään</string>
     <string name="websearch_dialog_query_encoding_url">Prosenttikoodaus</string>
     <string name="websearch_dialog_replace_icon">Korvaa kuvake</string>
