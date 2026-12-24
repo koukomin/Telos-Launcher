@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Atzera</string>
+<string name="nwg_back">Atzera</string>
     <string name="nwg_add">Gehitu tunela</string>
     <string name="nwg_add_new">Sortu berria</string>
     <string name="nwg_add_file">Inportatu .conf fitxategia</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Helbideak (komaz bereizita)</string>
     <string name="nwg_dns">DNS zerbitzariak (komaz bereizita)</string>
     <string name="nwg_mtu">MTU (0 = automatikoa)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peer-aren gako publikoa</string>
     <string name="nwg_preshared">Aldez aurretik partekatutako gakoa (aukerakoa)</string>
     <string name="nwg_endpoint">Endpoint (ostalaria:portua)</string>

@@ -106,9 +106,7 @@
     <string name="au_music_lastfm_connected">Last.fm подключён</string>
     <string name="au_music_librefm_connected">Libre.fm подключён</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz сохранён</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Не удалось войти</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Другая сеть</string>
     <string name="au_netui_net_none">Нет сети</string>
     <string name="au_netui_export_failed">Не удалось записать файл</string>
@@ -144,9 +142,7 @@
     <string name="au_phoneb_ringing">Вызов…</string>
     <string name="au_phoneb_call_ended">Звонок завершён</string>
     <string name="au_phoneb_private_caller">Скрытый номер</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Запись</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Для записи звонков нужно разрешение на использование микрофона</string>
     <string name="au_phoneb_record_failed">Не удалось начать запись</string>
     <string name="au_phoneb_decline">Отклонить</string>
@@ -291,7 +287,6 @@
     <string name="au_viewer_exif_lens">Объектив</string>
     <string name="au_viewer_exif_exposure">Выдержка</string>
     <string name="au_viewer_exif_aperture">Диафрагма</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Фокусное расстояние</string>
     <string name="au_viewer_exif_software">Программное обеспечение</string>
     <string name="au_viewer_exif_artist">Автор</string>

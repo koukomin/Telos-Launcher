@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Tudo</string>
     <string name="photos_filter_images">Imagens</string>
     <string name="photos_filter_video">Vídeo</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Pastas</string>
     <string name="viewer_add_to_wallpapers">Adicionar aos papéis de parede</string>
     <string name="viewer_remove_from_wallpapers">Remover dos papéis de parede</string>

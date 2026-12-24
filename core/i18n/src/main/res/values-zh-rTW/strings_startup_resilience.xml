@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos 立即凍結</string>
     <string name="tile_freeze_thawed">已解凍 %1$d 個</string>
     <string name="tile_freeze_result">已凍結 %1$d 個 · 已解凍 %2$d 個</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">啟用設定檔時凍結候選應用程式</string>
     <string name="context_profile_freeze_exit">離開設定檔時凍結候選應用程式</string>
     <string name="link_router_title">Telos 連結路由器</string>

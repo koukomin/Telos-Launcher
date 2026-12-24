@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">Eilė išvalyta</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm ir ListenBrainz, skirti Telos Music, YouTube Music ir Telos Radio</string>
     <string name="au7_trakt_open_settings">Trakt skroblinimas</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt reikia jūsų pačių programos. Prisijunkite trakt.tv, atidarykite trakt.tv/oauth/applications, pasirinkite New Application, įveskite bet kokį pavadinimą ir nukreipimo adresą urn:ietf:wg:oauth:2.0:oob, išsaugokite ir čia įveskite jos client id bei client secret.</string>
     <string name="au7_trakt_privacy">Kol skroblinimas įjungtas, žiūrimų filmų ir serijų pavadinimai bei tai, kiek peržiūrėjote, siunčiami į Trakt. Siunčiami tik vaizdo įrašai, atpažinti kaip filmas ar serija.</string>
     <string name="au7_trakt_signed_in">Prisijungta prie Trakt</string>

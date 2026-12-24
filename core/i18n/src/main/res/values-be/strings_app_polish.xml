@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Частата мігцення</string>
   <string name="app_polish_morse">Код Морзэ</string>
   <string name="app_polish_message">Паведамленне для перадачы</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Перазапусціце адпаведныя праграмы, каб выкарыстоўваць выбраны сродак візуалізацыі.</string>
   <string name="app_polish_restart_notice">Паказваць апавяшчэнне пра перазапуск візуалізацыі</string>
 

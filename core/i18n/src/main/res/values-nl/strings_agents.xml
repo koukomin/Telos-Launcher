@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Stuur een zoekopdracht naar Grok, Claude, ChatGPT en anderen. Standaard uit</string>
     <string name="preference_agents_enabled">Agenten in zoeken inschakelen</string>
     <string name="preference_agents_enabled_summary">Toont een Vraag-chip in zoeken. Telos slaat geen API-sleutel op; de agent-app of website gebruikt het account waarmee je al bent ingelogd</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Hoe verzenden</string>
     <string name="preference_agents_transport_summary">Auto opent de agent-app indien geïnstalleerd, anders de website. Termux voert de CLI uit in de officiële Termux-app</string>
     <string name="preference_agents_send_sentences">Zinnen verzenden met Enter</string>
@@ -12,15 +11,8 @@
     <string name="preference_search_bar_voice">Spraakinvoer op de zoekbalk</string>
     <string name="preference_search_bar_voice_summary">De microfoon gebruikt spraakherkenning op het apparaat als de telefoon dat ondersteunt</string>
     <string name="search_bar_voice">Zoeken met stem</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">App, daarna website</string>
     <string name="agent_transport_app">Agent-app</string>
-    <string name="agent_transport_web">Website</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Vraag %1$s</string>
     <string name="agent_launch_failed">Kan de agent niet openen</string>
     <string name="preference_keyboard_shortcuts">Sneltoetsen van fysiek toetsenbord</string>

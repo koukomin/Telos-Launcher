@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Đóng băng ngay</string>
     <string name="tile_freeze_thawed">Đã bỏ đóng băng %1$d</string>
     <string name="tile_freeze_result">Đóng băng %1$d · bỏ đóng băng %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Đóng băng ứng dụng đã chọn khi kích hoạt hồ sơ</string>
     <string name="context_profile_freeze_exit">Đóng băng ứng dụng đã chọn khi rời hồ sơ</string>
     <string name="link_router_title">Bộ định tuyến liên kết Telos</string>

@@ -162,7 +162,6 @@
     <string name="pdft_unlock_hint_protected">Heslo bolo prijaté. Uložte nechránenú kópiu tohto súboru.</string>
     <string name="pdft_unlock_hint_not_protected">Tento súbor nie je chránený heslom. Čistú kópiu môžete aj tak uložiť.</string>
     <string name="pdft_unlock_save">Uložiť nechránenú kópiu</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Obrázok</string>
     <string name="pdft_watermark_text_label">Text vodoznaku</string>
     <string name="pdft_watermark_tiled">Opakovať cez celú stranu</string>

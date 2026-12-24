@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Tagad: %1$s</string>
     <string name="au13_tvextraui_player_now">Tagad: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Nākamais: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Šis kanāls īslaicīgi nav pieejams</string>
     <string name="au13_tvextraui_offline_hint">Mēs izmēģinājām visas pieejamās straumes un pārbaudījām, vai ir atjaunināts saraksts. Mēģini vēlāk vēlreiz.</string>
     <string name="au13_tvextraui_offline_back">Atpakaļ</string>

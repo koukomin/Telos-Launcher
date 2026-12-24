@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nema kompatibilnog preglednika. Instalirajte ili omogućite preglednik koji podržava Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Otvori YouTube</string>
     <string name="telos_youtube_intro">Otkrijte videozapise i glazbu ili zalijepite YouTube poveznicu. Reprodukcija se nastavlja u pozadini.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Ovaj stream nije bilo moguće reproducirati. Pokušajte ponovno ili odaberite drugi videozapis.</string>
     <string name="telos_youtube_player_error">Reprodukcija je zaustavljena. Pokušajte ponovno otvoriti stavku ili odaberite drugi videozapis.</string>
     <string name="telos_youtube_preparing">Priprema reprodukcije…</string>

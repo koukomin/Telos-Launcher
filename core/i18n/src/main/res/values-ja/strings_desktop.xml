@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">ファイル</string>
     <string name="desktop_helix_palette_no_results">一致なし</string>
     <string name="desktop_helix_snap_title">スナップ領域</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 グリッド</string>
     <string name="desktop_helix_snap_left">左にスナップ</string>
     <string name="desktop_helix_snap_right">右にスナップ</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">インストール済み</string>
     <string name="desktop_icons_apply">適用</string>
     <string name="desktop_icons_source_system">システム</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">組み込み</string>
     <string name="desktop_icons_path">アイコンパックのフォルダー: %1$s</string>
     <string name="desktop_icons_freedesktop_note">デスクトップ向け freedesktop アイコンテーマ（Android ADW アイコンパックではありません）。</string>
@@ -128,7 +125,6 @@
     <string name="desktop_settings_windows">ウィンドウ</string>
     <string name="desktop_settings_portable">ポータブル</string>
     <string name="desktop_settings_vault">ボルト</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">安全なクリップボード</string>
     <string name="desktop_opsec_clipboard_title">クリップボード</string>
     <string name="desktop_opsec_clipboard_hint">機密テキスト（鍵、IBAN、WireGuard）は履歴から除去され、このセッションのみに保管され、システムクリップボードから消去されます。履歴はボルト内のみ — クラウド同期なし。</string>
@@ -162,9 +158,6 @@
     <string name="desktop_perm_filesystem_home">ホームフォルダー</string>
     <string name="desktop_perm_filesystem_host">ホストファイルシステム</string>
     <string name="desktop_perm_network">ネットワーク</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">オーディオ</string>
     <string name="desktop_perm_notifications">通知</string>
     <string name="desktop_perm_camera">カメラ</string>
@@ -175,9 +168,6 @@
     <string name="desktop_flatpak_reset_overrides">上書きをリセット</string>
     <string name="desktop_deeplink_handler_hint">telos:// は Telos アプリと Kickoff 検索を開きます（デスクトップ起動時に登録）。</string>
     <string name="desktop_store_backends">パッケージ提供元</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop は Windows 専用です。このホストでは Windows パッケージ操作は行いません。</string>
     <string name="desktop_store_windows_unavailable">PATH 上に winget も scoop も見つかりません。</string>
     <string name="desktop_store_windows_installed">Windows パッケージ（インストール済み）</string>
@@ -217,7 +207,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">壁紙（ボルトパス）</string>
     <string name="desktop_wallpaper_path_hint">ボルトのマウント地点からの相対パス（例: Pictures/wall.jpg）。ロックされたプリブート画面では表示されません。</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — ロック解除で壁紙を表示</string>
     <string name="desktop_unlock_theatre_hint">ロック起動はボルト字形のみの Quiet Ops のままです。解除後、Telos はボルト壁紙と選択した強度へクロスフェードします — パーティクルなし。</string>
     <string name="desktop_sandbox_tint_hint">アクセントリングの色は視覚的 OpSec のみです（Host = オレンジ注意、Net-isolated = シアン、Vault FS = 緑、Standard = マゼンタ）。</string>
@@ -239,9 +228,6 @@
     <string name="desktop_theme_studio_title">テーマスタジオ</string>
     <string name="desktop_theme_studio_hint">Quiet Ops が既定です。Vault Neon は Cyber-Tech の枠と HUD ゲージを強めます。Paper Ops は昼間向けの明るい選択肢です。ポップアップは不透明のままです。二重ぼかしはありません。</string>
     <string name="desktop_theme_intensity">強度</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">アクセント</string>
     <string name="desktop_theme_from_wallpaper">壁紙からアクセント</string>
     <string name="desktop_theme_from_wallpaper_hint">Vault またはポータブルの壁紙からローカルで Material トーンシードを生成します。何もアップロードしません。</string>
@@ -253,25 +239,7 @@
     <string name="desktop_theme_panel_icon">パネルアイコン: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">ワークスペースの色帯</string>
     <string name="desktop_theme_workspace_tints_hint">パネルのワークスペース数字1–4の下に控えめなネオンアクセント。パニックミュート時は非表示。オフ: theme.workspaceTints=false。</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">同期キーが保存されている場合、起動時に自動インポート</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">同期パスフレーズが必要です</string>
     <string name="desktop_session_sync_imported">セッション同期バンドルをインポートしました</string>
     <string name="desktop_session_sync_key_stored">起動時の無プロンプトインポート用に同期キーを保存しました</string>

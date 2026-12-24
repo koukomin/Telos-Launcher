@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Pošalji pretragu Groku, Claudeu, ChatGPT-u i drugima. Isključeno prema zadanim postavkama</string>
     <string name="preference_agents_enabled">Uključi agente u pretraživanju</string>
     <string name="preference_agents_enabled_summary">Prikazuje čip Pitaj. Telos ne sprema API ključ; aplikacija ili web mjesto agenta koristi račun u koji ste već prijavljeni</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Kako poslati</string>
     <string name="preference_agents_transport_summary">Auto otvara aplikaciju agenta ako je instalirana, inače web. Termux pokreće CLI u službenoj Termux aplikaciji</string>
     <string name="preference_agents_send_sentences">Šalji rečenice s Enterom</string>
@@ -12,15 +11,9 @@
     <string name="preference_search_bar_voice">Glasovni unos na traci pretraživanja</string>
     <string name="preference_search_bar_voice_summary">Mikrofon koristi prepoznavanje govora na uređaju kada telefon to podržava</string>
     <string name="search_bar_voice">Glasovno pretraživanje</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Aplikacija, zatim web</string>
     <string name="agent_transport_app">Aplikacija agenta</string>
     <string name="agent_transport_web">Web mjesto</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Pitaj %1$s</string>
     <string name="agent_launch_failed">Nije moguće otvoriti agenta</string>
     <string name="preference_keyboard_shortcuts">Prečaci hardverske tipkovnice</string>

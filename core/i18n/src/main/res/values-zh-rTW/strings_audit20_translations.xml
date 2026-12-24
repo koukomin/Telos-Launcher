@@ -5,7 +5,6 @@
     <string name="au20_viewer_search_hint">搜尋文件</string>
     <string name="au20_viewer_cat_all">全部</string>
     <string name="au20_viewer_cat_documents">文件</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">試算表</string>
     <string name="au20_viewer_cat_slides">簡報</string>
     <string name="au20_viewer_cat_ebooks">電子書</string>

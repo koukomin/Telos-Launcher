@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline व Cloud प्रोफ़ाइल निदान</string>
     <string name="art_optimizer_profile_diag_ok">मान्य प्रोफ़ाइल मिली — Speed Profile प्रभावी ढंग से काम करेगा।</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof खाली है और कोई Baseline/Cloud प्रोफ़ाइल नहीं मिली। पूर्ण Speed (AOT) अनुशंसित है।</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">हाँ</string>
     <string name="art_optimizer_no">नहीं</string>
     <string name="art_optimizer_benchmark_title">कोल्ड-स्टार्ट लॉन्च बेंचमार्क</string>

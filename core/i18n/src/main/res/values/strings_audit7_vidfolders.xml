@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au7_vidfolders_tab_other">Other</string>
-    <string name="au7_vidfolders_no_other">All videos are recognised as films or episodes</string>
+    <string name="au7_vidfolders_tab_other">@string/netfw_g_others</string>
+<string name="au7_vidfolders_no_other">All videos are recognised as films or episodes</string>
     <string name="au7_vidfolders_season">Season %1$d</string>
     <string name="au7_vidfolders_action">Organise into Movies and Series folders</string>
     <string name="au7_vidfolders_title">Organise video files</string>

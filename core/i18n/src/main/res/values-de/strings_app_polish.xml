@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Blinkfrequenz</string>
   <string name="app_polish_morse">Morsecode</string>
   <string name="app_polish_message">Zu sendende Nachricht</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Starten Sie betroffene Apps neu, um den gewählten Renderer zu verwenden.</string>
   <string name="app_polish_restart_notice">Hinweis zum Renderer-Neustart anzeigen</string>
 

@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Ακύρωση ελέγχου</string>
     <string name="nsp_invalid_url">Εισαγάγετε έγκυρη διεύθυνση HTTPS για LibreSpeed.</string>
     <string name="nsp_error">Ο έλεγχος απέτυχε. Ελέγξτε τον διακομιστή και τη σύνδεση και δοκιμάστε ξανά.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Λήψη</string>
     <string name="nsp_upload">Αποστολή</string>
 

@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">শুধু তালিকাভুক্ত পরিচিতি</string>
     <string name="au3_commsfreeze_net_auto">সিস্টেম স্বয়ংক্রিয়</string>
     <string name="au3_commsfreeze_net_lte">শুধু 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">শুধু 5G</string>
     <string name="au3_commsfreeze_backend_auto">স্বয়ংক্রিয় (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">সবসময় জিজ্ঞাসা করুন</string>
     <string name="au3_commsfreeze_sim_last">সর্বশেষ ব্যবহৃত SIM</string>
     <string name="au3_commsfreeze_sim_log">এই নম্বরে শেষ কলের একই SIM</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">অ্যাসাইন করা হয়নি</string>
     <string name="au3_commsfreeze_backup_restored">ব্যাকআপ পুনরুদ্ধার করা হয়েছে</string>
     <string name="au3_commsfreeze_backup_failed">ভুল পাসওয়ার্ড বা ফাইল নষ্ট</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">যুক্তরাষ্ট্র/কানাডা *67</string>
     <string name="au3_commsfreeze_clir_uk">যুক্তরাজ্য 141</string>
     <string name="au3_commsfreeze_clir_jp">জাপান 1831</string>

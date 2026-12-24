@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">로그인 실패: %1$s</string>
     <string name="au_freeze_filter_user">사용자</string>
     <string name="au_freeze_filter_system">시스템</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">대화 없음</string>
     <string name="au_messages_no_conversations_hint">메시지가 여기에 표시됩니다.</string>
     <string name="au_messages_not_sent">전송 안 됨</string>
@@ -106,7 +105,6 @@
     <string name="au_music_lastfm_connected">Last.fm 연결됨</string>
     <string name="au_music_librefm_connected">Libre.fm 연결됨</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz 저장됨</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">로그인 실패</string>
     <string name="au_netui_net_ethernet">이더넷</string>
     <string name="au_netui_net_other">기타 네트워크</string>
@@ -146,7 +144,6 @@
     <string name="au_phoneb_private_caller">비공개</string>
     <string name="au_phoneb_bluetooth">블루투스</string>
     <string name="au_phoneb_record">녹음</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">통화를 녹음하려면 마이크 권한이 필요합니다</string>
     <string name="au_phoneb_record_failed">녹음을 시작할 수 없습니다</string>
     <string name="au_phoneb_decline">거절</string>
@@ -291,7 +288,6 @@
     <string name="au_viewer_exif_lens">렌즈</string>
     <string name="au_viewer_exif_exposure">노출</string>
     <string name="au_viewer_exif_aperture">조리개</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">초점 거리</string>
     <string name="au_viewer_exif_software">소프트웨어</string>
     <string name="au_viewer_exif_artist">작성자</string>

@@ -62,7 +62,6 @@
     <string name="blocklists_web_info">Seznamy domén, které se přidávají k vestavěnému seznamu reklam a trackerů webových aplikací. Nic se nestahuje, dokud seznam nezapnete. Každý zapnutý seznam se stahuje přímo z adresy uvedené pod ním; nekontaktuje se žádný jiný server a nic o vás se neodesílá.</string>
     <string name="blocklists_torrent_info">Rozsahy IP adres, ke kterým se streamování torrentů odmítá připojit. Nic se nestahuje, dokud seznam nezapnete. Každý zapnutý seznam se stahuje přímo z adresy uvedené pod ním; nekontaktuje se žádný jiný server a nic o vás se neodesílá. Blokovací seznam omezuje nechtěná připojení, ale nezaručuje anonymitu.</string>
     <string name="blocklists_downloaded_from">Staženo z %1$s</string>
-    <string name="blocklists_license">Licence: %1$s</string>
     <string name="blocklists_never">Zatím nestaženo</string>
     <string name="blocklists_status">Položek: %1$d, aktualizováno %2$s</string>
     <string name="blocklists_error">Poslední aktualizace se nezdařila: %1$s. Předchozí seznam zůstává zachován.</string>

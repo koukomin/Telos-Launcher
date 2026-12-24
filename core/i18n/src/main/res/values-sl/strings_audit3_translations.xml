@@ -49,7 +49,6 @@
     <string name="au3_appearance_cs_tag">Oznaka</string>
     <string name="au3_appearance_cs_menu">Meni</string>
     <string name="au3_appearance_cs_action">Dejanje</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Naslov</string>
     <string name="au3_appearance_cs_text">Besedilo</string>
     <string name="au3_appearance_typo_body">Telo</string>
@@ -80,7 +79,6 @@
     <string name="au3_commsfreeze_protect_listed">Samo navedeni stiki</string>
     <string name="au3_commsfreeze_net_auto">Samodejno po sistemu</string>
     <string name="au3_commsfreeze_net_lte">Samo 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Samo 5G</string>
     <string name="au3_commsfreeze_backend_auto">Samodejno (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +95,9 @@
     <string name="au3_commsfreeze_sim_ask">Vedno vprašaj</string>
     <string name="au3_commsfreeze_sim_last">Nazadnje uporabljena SIM</string>
     <string name="au3_commsfreeze_sim_log">Ista SIM kot pri zadnjem klicu na to številko</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Ni dodeljeno</string>
     <string name="au3_commsfreeze_backup_restored">Varnostna kopija obnovljena</string>
     <string name="au3_commsfreeze_backup_failed">Napačno geslo ali poškodovana datoteka</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">ZDA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Združeno kraljestvo 141</string>
     <string name="au3_commsfreeze_clir_jp">Japonska 1831</string>
@@ -158,10 +153,6 @@
     <string name="au3_searchset_icon_monochrome">Enobarvno</string>
     <string name="au3_searchset_type_string">Niz</string>
     <string name="au3_searchset_type_integer">Celo število</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Več možnosti</string>
     <string name="au3_searchset_tag_delete_confirm">Želite izbrisati oznako »%1$s«? Dodeljeni elementi ne bodo izbrisani.</string>
     <string name="au3_secplug_wrong_pin">Napačen PIN</string>

@@ -19,7 +19,6 @@
     <string name="dl_paste">Įklijuoti</string>
     <string name="dl_clipboard_link">Nuoroda iškarpinėje: %1$s</string>
     <string name="dl_folder">Išsaugoti į</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Pasirinkti aplanką</string>
     <string name="dl_reset">Atkurti</string>
     <string name="dl_category">Kategorija</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Ryšiai: %1$d</string>
     <string name="dl_advanced">Daugiau parinkčių</string>
     <string name="dl_name">Failo pavadinimas (neprivaloma)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Slapukai</string>
     <string name="dl_headers">Antraštės (Pavadinimas: reikšmė, po vieną eilutėje)</string>
     <string name="dl_mirrors">Veidrodžiai (nuorodos, po vieną eilutėje)</string>
@@ -126,7 +123,6 @@
     <string name="dl_notifications">Rodyti pranešimus</string>
     <string name="dl_t_empty_title">Torentų dar nėra</string>
     <string name="dl_t_empty_text">Bakstelėkite Pridėti ir įklijuokite magnet nuorodą arba pasirinkite .torrent failą.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Santykis %1$s</string>
     <string name="dl_t_peers">Siuntėjai %1$d · Partneriai %2$d</string>
     <string name="dl_t_state_seeding">Siunčiama kitiems</string>
@@ -184,7 +180,6 @@
     <string name="dl_t_tracker_idle">Dar nesusisiekta</string>
     <string name="dl_t_tracker_error">Klaida (%1$d nesėkmės)</string>
     <string name="dl_t_piece_map">Dalys</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Dalys</string>
     <string name="dl_t_info_private">Privatus torentas</string>
     <string name="dl_t_info_uploaded">Išsiųsta</string>
@@ -198,13 +193,11 @@
     <string name="dl_t_open_folder">Atidaryti aplanką</string>
     <string name="dl_t_seed_edit">Keisti siuntimo kitiems ribas</string>
     <string name="dl_t_settings_title">Torentai</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Rasti partnerius be trekerio</string>
     <string name="dl_t_set_pex">Partnerių mainai (PEX)</string>
     <string name="dl_t_set_pex_s">Taikoma torentams, kurie pradedami po pakeitimo</string>
     <string name="dl_t_set_lsd">Vietinių partnerių aptikimas</string>
     <string name="dl_t_set_lsd_s">Rasti partnerius tame pačiame tinkle</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP ryšiai, kurie užleidžia vietą kitam srautui</string>
     <string name="dl_t_set_enc">Šifravimas</string>
     <string name="dl_t_enc_prefer">Teikti pirmenybę šifruotiems</string>
@@ -215,9 +208,7 @@
     <string name="dl_t_port_fixed">Prievadas %1$d</string>
     <string name="dl_t_port_hint">Prievadas (tuščia: atsitiktinis)</string>
     <string name="dl_t_port_info">Nuo 1024 iki 65535. Fiksuotą prievadą lengviau persiųsti maršrutizatoriuje.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Paprašyti maršrutizatoriaus atidaryti prievadą</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Apribojimai</string>
     <string name="dl_t_set_down_limit">Atsisiuntimo riba</string>
     <string name="dl_t_set_up_limit">Išsiuntimo riba</string>

@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Saglabāt, izmantojot Android</string>
     <string name="snapshot_saf_import">Atvērt, izmantojot Android</string>
     <string name="snapshot_schedule_saved">Momentuzņēmumu grafiks saglabāts.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

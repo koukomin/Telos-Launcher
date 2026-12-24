@@ -336,7 +336,6 @@
     <string name="hc_schedule_fake_call">排程模擬來電</string>
     <string name="hc_scheduled_sms">排程簡訊</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobble 你觀看的內容，標記已觀看的影片，並將片名加入你的待看清單。請在 trakt.tv/oauth/applications 建立應用程式（重新導向位址 urn:ietf:wg:oauth:2.0:oob），並輸入其用戶端 ID 與密鑰。</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">搜尋</string>
     <string name="hc_search_in_this_folder">在此資料夾中搜尋</string>
     <string name="hc_search_online">線上搜尋</string>

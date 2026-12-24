@@ -1,11 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-  <string name="telos_akou_app_label">Άκου</string>
-  <string name="alert_delete_directory">The directory %1$s and all its content will be deleted permanently. Proceed\?</string>
-  <string name="alert_delete_file">The file %1$s will be deleted permanently. Proceed\?</string>
-  <string name="alert_delete_shortcut">The shortcut %1$s will be removed permanently. Proceed\?</string>
-  <string name="android_webview_name">Android WebView</string>
-  <string name="au21_arch_ok">@android:string/ok</string>
+<string name="android_webview_name">Android WebView</string>
   <string name="au22_stremio_label">Stremio Fork</string>
   <string name="au22_stremio_save">@string/hc_save</string>
   <string name="au2_netsec_cancel">@string/hc_cancel</string>
@@ -17,15 +12,9 @@
   <string name="blocklists_cancel">@string/hc_cancel</string>
   <string name="cal_cancel">@string/hc_cancel</string>
   <string name="cal_delete">@string/hc_delete</string>
-  <string name="cal_ok">@android:string/ok</string>
   <string name="cal_save">@string/hc_save</string>
   <string name="comms_add_call">@string/hc_add</string>
   <string name="comms_clear_history_confirm">@string/hc_delete</string>
-  <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-  <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
-  <string name="disclaimer_currency_converter">Exchange rates as published once per day by the European Central Bank. All information is provided \"as is\" without any kind of guarantee. No liability is assumed for these information.
-\n
-\nLast update: %1$s</string>
   <string name="dl_add">@string/hc_add</string>
   <string name="dl_cancel">@string/hc_cancel</string>
   <string name="dl_p3_clip_add">@string/hc_add</string>
@@ -41,23 +30,18 @@
   <string name="net_dns_cancel">@string/hc_cancel</string>
   <string name="net_dns_nextdns_add">@string/hc_add</string>
   <string name="net_dns_save">@string/hc_save</string>
-  <string name="note_widget_conflict_description">The linked file is not empty and its content does not match the last saved version of this note. Which version do you want to keep\?</string>
   <string name="notes_cancel">@string/hc_cancel</string>
-  <string name="notes_ok">@android:string/ok</string>
   <string name="notes_widget_action_save">@string/hc_save</string>
   <string name="nt_title">Tor / Web3</string>
   <string name="nwg_cancel">@string/hc_cancel</string>
   <string name="nwg_delete">@string/hc_delete</string>
   <string name="nwg_save">@string/hc_save</string>
-  <string name="od_ok">@android:string/ok</string>
   <string name="pdft_add">@string/hc_add</string>
   <string name="pdft_cancel">@string/hc_cancel</string>
   <string name="pdft_group_edit">@string/hc_edit</string>
-  <string name="pdft_ok">@android:string/ok</string>
   <string name="pdft_save">@string/hc_save</string>
   <string name="preference_screen_advanced">Advanced settings</string>
   <string name="preference_screen_advanced_summary">Performance, profiles, plugins, and tools</string>
-  <string name="restricted_settings_hint">Didn\'t work? Android blocks this setting the first time for apps installed outside an app store. Open App info, tap the ⋮ menu in the top right, then tap "Allow restricted settings".</string>
   <string name="save">@string/hc_save</string>
   <string name="screenshot_edit">@string/hc_edit</string>
   <string name="telos_files_toolbar_save">@string/hc_save</string>

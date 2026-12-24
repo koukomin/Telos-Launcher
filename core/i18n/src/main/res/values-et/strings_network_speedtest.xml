@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Tühista test</string>
     <string name="nsp_invalid_url">Sisesta kehtiv LibreSpeedi HTTPS-aadress.</string>
     <string name="nsp_error">Test nurjus. Kontrolli serverit ja ühendust ning proovi uuesti.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Allalaadimine</string>
     <string name="nsp_upload">Üleslaadimine</string>
 

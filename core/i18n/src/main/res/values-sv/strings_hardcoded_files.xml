@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Plats</string>
     <string name="hf_files_prop_size">Storlek</string>
     <string name="hf_files_unknown">Okänd</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Beräknar…</string>
     <string name="hf_files_prop_contains">Objekt i mappen</string>
     <string name="hf_files_prop_modified">Ändrad</string>

@@ -5,8 +5,8 @@
     <string name="au8_traktweb_copy_redirect">Copy address</string>
     <string name="au8_traktweb_sign_in_browser">Sign in with browser</string>
     <string name="au8_traktweb_use_code">Use a code instead</string>
-    <string name="au8_traktweb_waiting_browser">Waiting for you to approve in the browser…</string>
-    <string name="au8_traktweb_denied">Sign in was denied on Trakt</string>
+    <string name="au8_traktweb_waiting_browser">@string/au12_lastfmweb_waiting</string>
+<string name="au8_traktweb_denied">Sign in was denied on Trakt</string>
     <string name="au8_traktweb_state_mismatch">The sign in answer did not match this request and was ignored</string>
     <string name="au8_traktweb_expired">The sign in took longer than 10 minutes. Try again</string>
     <string name="au8_traktweb_no_browser">No browser found to open trakt.tv</string>

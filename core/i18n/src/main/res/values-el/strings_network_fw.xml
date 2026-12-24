@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Επιτρέπεται έως τις %1$s</string>
     <string name="netfw_new_app_blocked">Νέα εφαρμογή, αποκλεισμένη μέχρι να την επιτρέψετε</string>
     <string name="netfw_new_app_allow">Να επιτραπεί αυτή η νέα εφαρμογή</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Δεδομένα κινητής</string>
     <string name="netfw_t_roaming">Περιαγωγή</string>
     <string name="netfw_t_lan">Τοπικό δίκτυο</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Τυχερά παιχνίδια</string>
     <string name="netfw_g_services">Υπηρεσίες</string>
     <string name="netfw_g_threat">Πληροφορίες απειλών</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Μέθοδοι παράκαμψης</string>
     <string name="netfw_g_safesearch">Ασφαλής αναζήτηση</string>
     <string name="netfw_g_dating">Γνωριμίες</string>

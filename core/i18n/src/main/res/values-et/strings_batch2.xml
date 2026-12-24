@@ -156,7 +156,6 @@
     <string name="hc_favorites">Lemmikud</string>
     <string name="hc_file_name_filter_regular_expression">Failinime filter (regulaaravaldis)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Täida see, kui rakendus on juba installitud, et see kuvataks installituna</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Leia ja puhasta kontaktid, millel on sama number</string>
     <string name="hc_flip">Pööra</string>
     <string name="hc_flip_to_decline">Keeldumiseks pööra</string>
@@ -244,7 +243,6 @@
     <string name="hc_note">Märge</string>
     <string name="hc_notes">Märkmed</string>
     <string name="hc_notes_button_and_floating_note_when_you">Märkmenupp ja hõljuv märge, kui lahkud kõneekraanilt</string>
-    <string name="hc_number">Number</string>
     <string name="hc_numbers_hidden_from_lists_until_unlocked">Numbrid on loenditest peidetud kuni lukustuse avamiseni</string>
     <string name="hc_off">Väljas</string>
     <string name="hc_offline_spam_list">Võrguühenduseta rämpskõnede loend</string>
@@ -343,8 +341,6 @@
     <string name="hc_secure_call_screen">Turvaline kõneekraan</string>
     <string name="hc_select_all">Vali kõik</string>
     <string name="hc_send">Saada</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Määra</string>
     <string name="hc_set_telos_phone_as_default_dialer">Määra Telose telefon vaikevalijaks</string>
     <string name="hc_settings">Sätted</string>

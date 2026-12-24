@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Späť</string>
+<string name="nwg_back">Späť</string>
     <string name="nwg_add">Pridať tunel</string>
     <string name="nwg_add_new">Vytvoriť nový</string>
     <string name="nwg_add_file">Importovať súbor .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adresy (oddelené čiarkou)</string>
     <string name="nwg_dns">Servery DNS (oddelené čiarkou)</string>
     <string name="nwg_mtu">MTU (0 = automaticky)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Verejný kľúč peera</string>
     <string name="nwg_preshared">Vopred zdieľaný kľúč (voliteľné)</string>
     <string name="nwg_endpoint">Endpoint (hostiteľ:port)</string>

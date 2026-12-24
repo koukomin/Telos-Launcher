@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Πίσω</string>
+<string name="nwg_back">Πίσω</string>
     <string name="nwg_add">Προσθήκη τούνελ</string>
     <string name="nwg_add_new">Δημιουργία νέου</string>
     <string name="nwg_add_file">Εισαγωγή αρχείου .conf</string>
@@ -32,10 +31,8 @@
     <string name="nwg_addresses">Διευθύνσεις (χωρισμένες με κόμμα)</string>
     <string name="nwg_dns">Διακομιστές DNS (χωρισμένοι με κόμμα)</string>
     <string name="nwg_mtu">MTU (0 = αυτόματο)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Δημόσιο κλειδί του peer</string>
     <string name="nwg_preshared">Κοινόχρηστο κλειδί (προαιρετικό)</string>
-    <string name="nwg_endpoint">Endpoint (host:port)</string>
     <string name="nwg_allowed_ips">Επιτρεπόμενες IP (χωρισμένες με κόμμα)</string>
     <string name="nwg_keepalive">Persistent keepalive σε δευτερόλεπτα (0 = ανενεργό)</string>
     <string name="nwg_add_peer">Προσθήκη peer</string>

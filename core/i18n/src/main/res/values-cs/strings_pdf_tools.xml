@@ -41,7 +41,6 @@
     <string name="pdft_tool_page_numbers_desc">Očíslovat stránky</string>
     <string name="pdft_tool_sign">Podepsat</string>
     <string name="pdft_tool_sign_desc">Nakreslit nebo vložit svůj podpis</string>
-    <string name="pdft_tool_metadata">Metadata</string>
     <string name="pdft_tool_metadata_desc">Zobrazit a upravit název, autora a další údaje</string>
     <string name="pdft_tool_images_to_pdf">Obrázky do PDF</string>
     <string name="pdft_tool_images_to_pdf_desc">Vytvořit PDF z fotografií a obrázků</string>
@@ -162,7 +161,6 @@
     <string name="pdft_unlock_hint_protected">Heslo bylo přijato. Uložte nechráněnou kopii tohoto souboru.</string>
     <string name="pdft_unlock_hint_not_protected">Tento soubor není chráněn heslem. Čistou kopii můžete přesto uložit.</string>
     <string name="pdft_unlock_save">Uložit nechráněnou kopii</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Obrázek</string>
     <string name="pdft_watermark_text_label">Text vodoznaku</string>
     <string name="pdft_watermark_tiled">Opakovat přes celou stránku</string>

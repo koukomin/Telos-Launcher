@@ -112,7 +112,6 @@
     <string name="telos_store_waiting_network">Venter på tilkobling · Gjenopptas automatisk</string>
     <string name="telos_torrent_connecting">Kobler til torrenten</string>
     <string name="telos_torrent_dht">DHT-noder: %1$d · Tid brukt: %2$d s</string>
-    <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>
     <string name="telos_torrent_speed">Nedlasting: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Trackere som svarer: %1$d / %2$d · Feil: %3$d</string>
     <string name="telos_trash_android_retention">Android administrerer denne mediepapirkurven og beholder elementer i 30 dager.</string>
@@ -139,8 +138,6 @@
     <string name="telos_youtube_browser_unavailable">Ingen kompatibel nettleser er tilgjengelig. Installer eller aktiver en nettleser som støtter Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Åpne YouTube</string>
     <string name="telos_youtube_intro">Oppdag videoer og musikk, eller lim inn en YouTube-lenke. Avspillingen fortsetter i bakgrunnen.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Denne strømmen kunne ikke spilles av. Prøv igjen eller velg en annen video.</string>
     <string name="telos_youtube_player_error">Avspillingen stoppet. Prøv å åpne elementet igjen eller velg en annen video.</string>
     <string name="telos_youtube_preparing">Forbereder avspilling…</string>

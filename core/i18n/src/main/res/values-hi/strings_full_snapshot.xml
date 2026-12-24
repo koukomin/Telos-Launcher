@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Android से सहेजें</string>
     <string name="snapshot_saf_import">Android से खोलें</string>
     <string name="snapshot_schedule_saved">स्नैपशॉट का शेड्यूल सहेजा गया।</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

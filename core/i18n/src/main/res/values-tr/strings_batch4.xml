@@ -19,7 +19,6 @@
     <string name="dl_paste">Yapıştır</string>
     <string name="dl_clipboard_link">Panodaki bağlantı: %1$s</string>
     <string name="dl_folder">Kaydedilecek yer</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Klasör seç</string>
     <string name="dl_reset">Sıfırla</string>
     <string name="dl_category">Kategori</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Bağlantılar: %1$d</string>
     <string name="dl_advanced">Daha fazla seçenek</string>
     <string name="dl_name">Dosya adı (isteğe bağlı)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Çerezler</string>
     <string name="dl_headers">Başlıklar (Ad: değer, her satıra bir tane)</string>
     <string name="dl_mirrors">Yansılar (bağlantılar, her satıra bir tane)</string>
@@ -126,7 +123,6 @@
     <string name="dl_notifications">Bildirimleri göster</string>
     <string name="dl_t_empty_title">Henüz torrent yok</string>
     <string name="dl_t_empty_text">Ekle’ye dokunup bir magnet bağlantısı yapıştırın veya bir .torrent dosyası seçin.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Oran %1$s</string>
     <string name="dl_t_peers">Tohumlayıcı %1$d · Eş %2$d</string>
     <string name="dl_t_state_seeding">Tohumlanıyor</string>
@@ -184,7 +180,6 @@
     <string name="dl_t_tracker_idle">Henüz iletişime geçilmedi</string>
     <string name="dl_t_tracker_error">Hata (%1$d başarısızlık)</string>
     <string name="dl_t_piece_map">Parçalar</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Parçalar</string>
     <string name="dl_t_info_private">Özel torrent</string>
     <string name="dl_t_info_uploaded">Yüklenen</string>
@@ -198,13 +193,11 @@
     <string name="dl_t_open_folder">Klasörü aç</string>
     <string name="dl_t_seed_edit">Tohumlama sınırlarını değiştir</string>
     <string name="dl_t_settings_title">Torrentler</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">İzleyici olmadan eş bul</string>
     <string name="dl_t_set_pex">Eş değişimi (PEX)</string>
     <string name="dl_t_set_pex_s">Değişiklikten sonra başlayan torrentler için geçerlidir</string>
     <string name="dl_t_set_lsd">Yerel eş keşfi</string>
     <string name="dl_t_set_lsd_s">Aynı ağdaki eşleri bul</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Diğer trafiğe yol veren UDP üzerinden bağlantılar</string>
     <string name="dl_t_set_enc">Şifreleme</string>
     <string name="dl_t_enc_prefer">Şifrelemeyi tercih et</string>
@@ -215,9 +208,7 @@
     <string name="dl_t_port_fixed">Bağlantı noktası %1$d</string>
     <string name="dl_t_port_hint">Bağlantı noktası (boş: rastgele)</string>
     <string name="dl_t_port_info">1024 ile 65535 arası. Sabit bir bağlantı noktasını yönlendiricide yönlendirmek daha kolaydır.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Yönlendiriciden bağlantı noktasını açmasını iste</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Sınırlar</string>
     <string name="dl_t_set_down_limit">İndirme sınırı</string>
     <string name="dl_t_set_up_limit">Yükleme sınırı</string>

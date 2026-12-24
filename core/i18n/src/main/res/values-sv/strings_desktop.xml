@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Fil</string>
     <string name="desktop_helix_palette_no_results">Inga träffar</string>
     <string name="desktop_helix_snap_title">Snapzoner</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2-rutnät</string>
     <string name="desktop_helix_snap_left">Fäst till vänster</string>
     <string name="desktop_helix_snap_right">Fäst till höger</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Installerad</string>
     <string name="desktop_icons_apply">Använd</string>
     <string name="desktop_icons_source_system">System</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Inbyggd</string>
     <string name="desktop_icons_path">Mapp för ikonpaket: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Skrivbordets freedesktop-ikontem (inte Android ADW-paket).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">Sparas i valvet. På Linux tillämpar Telos DoT via resolvectl när det finns; DoH förblir bara en preferens.</string>
     <string name="desktop_net_profiles_sum">Valvprofilmappar under ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Allowlist-fil</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Aktivera kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Inaktivera kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Tillämpas: icke tillåten utgående trafik droppas (nftables inet telos_session)</string>
@@ -122,13 +118,11 @@
     <string name="desktop_night_light_cleared">Nattljus avstängt</string>
     <string name="desktop_settings_search_hint">Sök i inställningar</string>
     <string name="desktop_settings_search_empty">Inga inställningar matchar den här sökningen</string>
-    <string name="desktop_settings_session">Session</string>
     <string name="desktop_settings_display">Skärm</string>
     <string name="desktop_settings_desktop">Skrivbord</string>
     <string name="desktop_settings_windows">Fönster</string>
     <string name="desktop_settings_portable">Portabel</string>
     <string name="desktop_settings_vault">Valv</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Säker urklipp</string>
     <string name="desktop_opsec_clipboard_title">Urklipp</string>
     <string name="desktop_opsec_clipboard_hint">Känslig text (nycklar, IBAN, WireGuard) rensas från historiken, sparas bara i denna session och rensas från systemets urklipp. Historiken stannar vault-lokal — ingen molnsynk.</string>
@@ -162,9 +156,6 @@
     <string name="desktop_perm_filesystem_home">Hemkatalog</string>
     <string name="desktop_perm_filesystem_host">Värdfilsystem</string>
     <string name="desktop_perm_network">Nätverk</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Ljud</string>
     <string name="desktop_perm_notifications">Aviseringar</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +166,6 @@
     <string name="desktop_flatpak_reset_overrides">Återställ åsidosättningar</string>
     <string name="desktop_deeplink_handler_hint">telos:// öppnar Telos-appar och Kickoff-sökning (registreras när skrivbordet startar).</string>
     <string name="desktop_store_backends">Pakketbronnen</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop zijn alleen voor Windows; deze host voert geen Windows-pakketacties uit.</string>
     <string name="desktop_store_windows_unavailable">Noch winget noch scoop gevonden in PATH.</string>
     <string name="desktop_store_windows_installed">Windows-pakketten (geïnstalleerd)</string>
@@ -217,7 +205,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Bakgrund (vault-sökväg)</string>
     <string name="desktop_wallpaper_path_hint">Relativ till vault-monteringspunkten (t.ex. Pictures/wall.jpg). Visas aldrig på den låsta pre-boot-skärmen.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — lås upp för att visa bakgrunden</string>
     <string name="desktop_unlock_theatre_hint">Låst boot förblir Quiet Ops med endast vault-glyfen. Efter upplåsning crossfadar Telos till vault-bakgrunden och vald intensitet — utan partiklar.</string>
     <string name="desktop_sandbox_tint_hint">Accentringfärgen är endast visuell OpSec (Host = orange försiktighet, Net-isolated = cyan, Vault FS = grön, Standard = magenta).</string>
@@ -239,10 +226,6 @@
     <string name="desktop_theme_studio_title">Temastudio</string>
     <string name="desktop_theme_studio_hint">Quiet Ops är standard. Vault Neon förstärker Cyber-Tech-kanter och HUD-mätare. Paper Ops är ett ljust dagsalternativ. Popuper förblir ogenomskinliga; det finns ingen andra oskärpa.</string>
     <string name="desktop_theme_intensity">Intensitet</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
-    <string name="desktop_theme_accent">Accent</string>
     <string name="desktop_theme_from_wallpaper">Accent från bakgrund</string>
     <string name="desktop_theme_from_wallpaper_hint">Samplar lokalt vault-/portabel bakgrund för ett Material-tonalt seed. Inget laddas upp.</string>
     <string name="desktop_theme_density">Densitet</string>
@@ -253,25 +236,7 @@
     <string name="desktop_theme_panel_icon">Panelikoner: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Arbetsyte-färgband</string>
     <string name="desktop_theme_workspace_tints_hint">Diskreta neonaccenter under panelsiffrorna 1–4. Dolda vid panic mute. Av: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatisk import vid start när en sync-nyckel är sparad</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync-lösenfras krävs</string>
     <string name="desktop_session_sync_imported">Sessionssync-paket importerat</string>
     <string name="desktop_session_sync_key_stored">Sync-nyckel sparad för import vid start utan fråga</string>

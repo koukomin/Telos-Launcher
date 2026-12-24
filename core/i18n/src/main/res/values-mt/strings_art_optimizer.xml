@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Dijanjostika tal-Profil Baseline u Cloud</string>
     <string name="art_optimizer_profile_diag_ok">Profil validu misjub — Speed Profile se jaħdem b\'mod effettiv.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof huwa vojt u m\'hemmx profil Baseline/Cloud. Kumpilazzjoni Speed sħiħa (AOT) hija rakkomandata.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Iva</string>
     <string name="art_optimizer_no">Le</string>
     <string name="art_optimizer_benchmark_title">Benchmark tal-Ftuħ Kiesaħ</string>

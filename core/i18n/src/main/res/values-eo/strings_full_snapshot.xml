@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Konservi per Android</string>
     <string name="snapshot_saf_import">Malfermi per Android</string>
     <string name="snapshot_schedule_saved">La plano de momentfotoj estas konservita.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

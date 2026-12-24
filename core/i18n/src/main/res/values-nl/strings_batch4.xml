@@ -7,7 +7,6 @@
     <string name="dl_tab_queued">In wachtrij</string>
     <string name="dl_tab_completed">Voltooid</string>
     <string name="dl_tab_failed">Mislukt</string>
-    <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Nog geen downloads</string>
     <string name="dl_empty_text">Tik op Toevoegen en plak een link, of deel een link met Telos Downloads.</string>
     <string name="dl_empty_filter_title">Niets te zien</string>
@@ -19,7 +18,6 @@
     <string name="dl_paste">Plakken</string>
     <string name="dl_clipboard_link">Link op het klembord: %1$s</string>
     <string name="dl_folder">Opslaan in</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Map kiezen</string>
     <string name="dl_reset">Herstellen</string>
     <string name="dl_category">Categorie</string>
@@ -34,9 +32,6 @@
     <string name="dl_connections_count">Verbindingen: %1$d</string>
     <string name="dl_advanced">Meer opties</string>
     <string name="dl_name">Bestandsnaam (optioneel)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Headers (Naam: waarde, één per regel)</string>
     <string name="dl_mirrors">Mirrors (links, één per regel)</string>
     <string name="dl_checksum">Controlesom (MD5, SHA-1 of SHA-256)</string>
@@ -73,11 +68,8 @@
     <string name="dl_settings">Instellingen</string>
     <string name="dl_yes">Ja</string>
     <string name="dl_no">Nee</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Adres na doorverwijzingen</string>
-    <string name="dl_detail_mirrors">Mirrors</string>
     <string name="dl_detail_size">Grootte</string>
-    <string name="dl_detail_mime">Type</string>
     <string name="dl_detail_saved_to">Opgeslagen in</string>
     <string name="dl_detail_resume_support">Hervatten mogelijk</string>
     <string name="dl_detail_created">Toegevoegd</string>
@@ -85,7 +77,6 @@
     <string name="dl_detail_retries">Nieuwe pogingen</string>
     <string name="dl_detail_checksum">Controlesom</string>
     <string name="dl_detail_error">Fout</string>
-    <string name="dl_detail_headers">Headers</string>
     <string name="dl_detail_segments">Verbindingen (%1$d delen)</string>
     <string name="dl_block_offline">Wachten op een netwerkverbinding</string>
     <string name="dl_block_wifi">Wachten op wifi (alleen wifi staat aan)</string>
@@ -119,16 +110,11 @@
     <string name="dl_after_open">Het bestand openen (terwijl dit scherm open is)</string>
     <string name="dl_after_share">Het bestand delen (terwijl dit scherm open is)</string>
     <string name="dl_user_agent_default">Standaard (browserachtig)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Geen proxy</string>
-    <string name="dl_proxy_host">Host</string>
     <string name="dl_proxy_port">Poort</string>
     <string name="dl_notifications">Meldingen tonen</string>
     <string name="dl_t_empty_title">Nog geen torrents</string>
     <string name="dl_t_empty_text">Tik op Toevoegen en plak een magneetlink, of kies een .torrent-bestand.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
-    <string name="dl_t_ratio">Ratio %1$s</string>
-    <string name="dl_t_peers">Seeds %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Seeden</string>
     <string name="dl_t_state_queue">Wachten in de torrentwachtrij</string>
     <string name="dl_t_state_moving">Kopiëren naar de map</string>
@@ -153,7 +139,6 @@
     <string name="dl_t_ratio_limit">Stoppen bij ratio</string>
     <string name="dl_t_time_limit">Stoppen na</string>
     <string name="dl_t_none">Geen limiet</string>
-    <string name="dl_t_minutes">%1$d min</string>
     <string name="dl_t_hours">%1$d u</string>
     <string name="dl_t_download_button">Downloaden</string>
     <string name="dl_t_add_without_list">Toevoegen zonder bestandslijst</string>
@@ -165,9 +150,6 @@
     <string name="dl_t_prio_high">Hoog</string>
     <string name="dl_t_prio_max">Maximaal</string>
     <string name="dl_t_tab_files">Bestanden</string>
-    <string name="dl_t_tab_peers">Peers</string>
-    <string name="dl_t_tab_trackers">Trackers</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Bestanden opnieuw controleren</string>
     <string name="dl_t_reannounce">Opnieuw aanmelden</string>
     <string name="dl_t_files_wait">De bestandslijst verschijnt zodra de metadata binnen is.</string>
@@ -189,7 +171,6 @@
     <string name="dl_t_info_private">Privétorrent</string>
     <string name="dl_t_info_uploaded">Geüpload</string>
     <string name="dl_t_info_received">Ontvangen</string>
-    <string name="dl_t_info_ratio">Ratio</string>
     <string name="dl_t_info_seeding_time">Seedtijd</string>
     <string name="dl_t_info_seed_limits">Seedlimieten</string>
     <string name="dl_t_info_staging">Werkmap</string>
@@ -198,13 +179,11 @@
     <string name="dl_t_open_folder">Map openen</string>
     <string name="dl_t_seed_edit">Seedlimieten wijzigen</string>
     <string name="dl_t_settings_title">Torrents</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Peers vinden zonder tracker</string>
     <string name="dl_t_set_pex">Peer-uitwisseling (PEX)</string>
     <string name="dl_t_set_pex_s">Geldt voor torrents die na de wijziging starten</string>
     <string name="dl_t_set_lsd">Lokale peerdetectie</string>
     <string name="dl_t_set_lsd_s">Peers vinden op hetzelfde netwerk</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Verbindingen via UDP die plaatsmaken voor ander verkeer</string>
     <string name="dl_t_set_enc">Versleuteling</string>
     <string name="dl_t_enc_prefer">Versleuteld voorkeur</string>
@@ -215,9 +194,7 @@
     <string name="dl_t_port_fixed">Poort %1$d</string>
     <string name="dl_t_port_hint">Poort (leeg: willekeurig)</string>
     <string name="dl_t_port_info">1024 tot 65535. Een vaste poort is makkelijker door te sturen op je router.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Vraag de router om de poort te openen</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Limieten</string>
     <string name="dl_t_set_down_limit">Downloadlimiet</string>
     <string name="dl_t_set_up_limit">Uploadlimiet</string>

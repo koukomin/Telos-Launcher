@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Ierīces nosaukums (nav obligāts)</string>
     <string name="net_dns_nextdns_bad_id">Konfigurācijas ID sastāv no 4 līdz 12 burtiem un cipariem.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Pakalpojumu sniedzējs</string>
     <string name="net_dns_detail_protocol">Protokols</string>
     <string name="net_dns_detail_address">Adrese</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">Pievienot DNS serveri</string>
     <string name="net_dns_form_edit">Rediģēt DNS serveri</string>
     <string name="net_dns_field_name">Nosaukums</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT resursdators (dns.example.com vai tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt zīmogs (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS starpniekservera adrese (resursdators:ports)</string>

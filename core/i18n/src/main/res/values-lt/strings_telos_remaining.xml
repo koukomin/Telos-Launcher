@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nėra suderinamos naršyklės. Įdiekite arba įjunkite naršyklę, palaikančią Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Atverti YouTube</string>
     <string name="telos_youtube_intro">Atraskite vaizdo įrašus ir muziką arba įklijuokite YouTube nuorodą. Atkūrimas tęsiamas fone.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Nepavyko atkurti šio srauto. Bandykite dar kartą arba pasirinkite kitą vaizdo įrašą.</string>
     <string name="telos_youtube_player_error">Atkūrimas sustabdytas. Bandykite vėl atverti elementą arba pasirinkite kitą vaizdo įrašą.</string>
     <string name="telos_youtube_preparing">Ruošiamasi atkurti…</string>

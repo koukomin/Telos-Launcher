@@ -29,7 +29,6 @@
     <string name="clock_style_digital1">Fet</string>
     <string name="clock_style_digital2">Enkel</string>
     <string name="clock_style_empty">Ingen klokke</string>
-    <string name="clock_style_segment">7-segment</string>
     <string name="close">Lukk</string>
     <string name="confirmation_delete_color_scheme">Er du sikker på at du vil slette fargeskjemaet %1$s?</string>
     <string name="connect_account">Koble til konto</string>
@@ -49,7 +48,6 @@
     <string name="date_tomorrow">I morgen</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="disclaimer">Ansvarsfraskrivelse</string>
     <string name="disclaimer_currency_converter">Valutakurser publiseres en gang om dagen av den europeiske sentralbanken. All informasjon gis «som den er» uten noen form for garanti. Vi fraskriver oss alt ansvar for denne informasjonen.\n\n\n\nSist oppdatert: %1$s</string>
@@ -66,12 +64,10 @@
     <string name="favorites">Favoritter</string>
     <string name="favorites_empty">Festede og ofte brukte oppføringer vises her</string>
     <string name="favorites_empty_tag">Det er ingen oppføringer med denne merkelappen</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_app_min_sdk">Minimum SDK-versjon: %1$s</string>
     <string name="file_meta_app_name">App-navn: %1$s</string>
     <string name="file_meta_app_pkgname">Pakkenavn: %1$s</string>
     <string name="file_meta_app_version">Versjon: %1$s</string>
-    <string name="file_meta_artist">Artist: %1$s</string>
     <string name="file_meta_dimensions">Dimensjoner: %1$s</string>
     <string name="file_meta_duration">Lengde: %1$s</string>
     <string name="file_meta_location">Sted: %1$s</string>
@@ -79,7 +75,6 @@
     <string name="file_meta_path">Sti: %1$s</string>
     <string name="file_meta_size">Størrelse: %1$s</string>
     <string name="file_meta_title">Tittel: %1$s</string>
-    <string name="file_meta_type">Type: %1$s</string>
     <string name="file_meta_year">År: %1$s</string>
     <string name="file_type_android">Android-pakkefil</string>
     <string name="file_type_archive">Arkivfil</string>
@@ -99,14 +94,8 @@
     <string name="file_type_source_code">Kildekodefil</string>
     <string name="file_type_spreadsheet">Regneark</string>
     <string name="file_type_text">Tekstfil</string>
-    <string name="file_type_video">Video</string>
     <string name="freeze_app_state_candidate_disable">Autofryse (deaktiver)</string>
     <string name="freeze_app_state_candidate_suspend">Autofryse (pause)</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Appstatus</string>
     <string name="freeze_dashboard_app_status_summary">Hver app, hvor lenge den har kjørt i dag, og om den kjører nå</string>
     <string name="freeze_dashboard_no_apps_in_category">Ingen apper i denne kategorien</string>
@@ -114,7 +103,6 @@
     <string name="freeze_dashboard_refresh">Oppdater</string>
     <string name="freeze_dashboard_running_now">Kjører nå</string>
     <string name="freeze_dashboard_runtime_hours_minutes">%1$dt %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_today">%1$s i dag</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Under 1 m</string>
     <string name="freeze_dashboard_state_disabled">Deaktivert</string>
@@ -242,8 +230,6 @@
     <string name="poi_category_asian_restaurant">Asiatisk restaurant</string>
     <string name="poi_category_atm">Minibank</string>
     <string name="poi_category_bakery">Bakeri</string>
-    <string name="poi_category_bank">Bank</string>
-    <string name="poi_category_bar">Bar</string>
     <string name="poi_category_baseball">Baseballbane</string>
     <string name="poi_category_basketball">Basketballbane</string>
     <string name="poi_category_books">Bokhandel</string>
@@ -287,19 +273,15 @@
     <string name="poi_category_japanese_restaurant">Japansk restaurant</string>
     <string name="poi_category_jewelry">Gullsmed</string>
     <string name="poi_category_kebab_restaurant">Kebabrestaurant</string>
-    <string name="poi_category_kiosk">Kiosk</string>
     <string name="poi_category_laundry">Vaskeri</string>
     <string name="poi_category_library">Bibliotek</string>
     <string name="poi_category_mall">Kjøpesenter</string>
     <string name="poi_category_martial_arts">Kampsport</string>
     <string name="poi_category_mobile_phone">Mobiltelefonbutikk</string>
-    <string name="poi_category_monument">Monument</string>
     <string name="poi_category_mosque">Moské</string>
     <string name="poi_category_motorcycle_rental">Motorsykkelutleie</string>
-    <string name="poi_category_museum">Museum</string>
     <string name="poi_category_nightclub">Nattklubb</string>
     <string name="poi_category_optician">Optiker</string>
-    <string name="poi_category_park">Park</string>
     <string name="poi_category_parking">Parkering</string>
     <string name="poi_category_pet">Dyrebutikk</string>
     <string name="poi_category_pharmacy">Apotek</string>
@@ -307,9 +289,7 @@
     <string name="poi_category_place_of_worship">Kultsted</string>
     <string name="poi_category_police">Politi</string>
     <string name="poi_category_post_office">Postkontor</string>
-    <string name="poi_category_pub">Pub</string>
     <string name="poi_category_ramen_restaurant">Ramenrestaurant</string>
-    <string name="poi_category_restaurant">Restaurant</string>
     <string name="poi_category_school">Skole</string>
     <string name="poi_category_shopping">Handel</string>
     <string name="poi_category_skiing">Ski</string>
@@ -356,7 +336,6 @@
     <string name="preference_category_media_apps">Media-apper</string>
     <string name="preference_category_searchbar">Søkefelt</string>
     <string name="preference_category_wallpaper">Bakgrunn</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_charging_animation">Ladeanimasjoner</string>
     <string name="preference_charging_animation_summary">Spill av en bobleanimasjon når enheten lades</string>
     <string name="preference_clock_widget_alignment">Justering</string>
@@ -397,7 +376,6 @@
     <string name="preference_fallback_icon_packs_summary">Ikonpakker som brukes hvis hovedpakken mangler et ikon</string>
     <string name="preference_favorites_edit_button_summary">Vis en knapp for å omrokkere favorittene</string>
     <string name="preference_favorites_frequently_used_summary">Vis ofte brukte oppføringer i favoritter</string>
-    <string name="preference_font">Font</string>
     <string name="preference_freeze_advanced_features">Avanserte funksjoner</string>
     <string name="preference_freeze_advanced_features_summary">Låser opp Frys, Tving avslutning og Tøm hurtigbuffer i appmenyer (krever Shizuku eller Root)</string>
     <string name="preference_freeze_backend">Frysebackend</string>
@@ -444,12 +422,10 @@
     <string name="preference_mdy_color_source_system">System</string>
     <string name="preference_mdy_color_source_wallpaper">Bakgrunn</string>
     <string name="preference_media_integration">Mediakontroll</string>
-    <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_nextcloud_signin">Logg inn på Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Logg inn for å søke på din Nextcloud-tjener</string>
     <string name="preference_notification_badges">Varselprikker</string>
     <string name="preference_notification_badges_summary">Vis en prikk for applikasjoner med uleste varsler</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Logg inn på Owncloud</string>
     <string name="preference_owncloud_signin_summary">Logg inn for å søke på din Owncloud-tjener</string>
     <string name="preference_plugin_badges">Tilleggsprikker</string>
@@ -516,7 +492,6 @@
     <string name="preference_search_locations_show_map_summary">Vis et kartutsnitt for steder</string>
     <string name="preference_search_locations_summary">Søk i nærområdet etter butikker og andre steder</string>
     <string name="preference_search_nextcloud">Nextcloud</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Søk i OpenStreetMap etter butikker og andre steder i nærmiljøet</string>
     <string name="preference_search_owncloud">Owncloud</string>
     <string name="preference_search_result_ordering_weight_factor">Rangeringsfleksibilitet</string>
@@ -528,7 +503,6 @@
     <string name="preference_search_unitconverter_summary">Bruk: 1,5 kg eller 4 cm &gt;&gt; til</string>
     <string name="preference_search_websites">Nettsider</string>
     <string name="preference_search_websites_summary">Vis en forhåndsvisning av en nettside dersom søkestrengen er en URL</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Søk i den frie encyklopedi</string>
     <string name="preference_shortcut_badges">Snarveisprikker</string>
     <string name="preference_signin_user">Innlogget som %1$s</string>
@@ -562,9 +536,7 @@
     <string name="profile_work_profile_action_unlock">Slå av pause</string>
     <string name="profile_work_profile_state_locked">Jobb-apper er satt på pause.</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (kun Tyskland)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_metno">Meteorologisk institutt</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="restore_complete">Sikkerhetskopi gjenopprettet.</string>
     <string name="restore_different_minor_version">Denne sikkerhetskopien ble opprettet med en annen versjon av %1$s. Det kan hende at noe data ikke blir gjenopprettet riktig.</string>
     <string name="restore_incompatible_file">Denne sikkerhetskopien ble opprettet med en annen versjon av %1$s og kan ikke gjenopprettes med denne versjonen.</string>
@@ -668,7 +640,6 @@
     <string name="websearch_dialog_custom_icon">Tilpasset ikon</string>
     <string name="websearch_dialog_delete_icon">Slett ikon</string>
     <string name="websearch_dialog_query_encoding">Spørrings-enkoding</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Ingen</string>
     <string name="websearch_dialog_query_encoding_url">Prosent-enkoding</string>
     <string name="websearch_dialog_replace_icon">Erstatt ikon</string>

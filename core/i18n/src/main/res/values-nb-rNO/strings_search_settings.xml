@@ -20,7 +20,6 @@
     <string name="search_android_storage">Lagring</string>
     <string name="search_android_apps">Apper</string>
     <string name="search_android_location">Plassering</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Flymodus</string>
     <string name="search_android_mobile_data">Mobildata</string>
     <string name="search_android_vpn">VPN</string>

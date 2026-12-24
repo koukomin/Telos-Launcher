@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">रिकॉर्ड करें</string>
     <string name="au2_radio2_stop_recording">रिकॉर्डिंग रोकें</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">रिकॉर्ड करने से पहले कोई स्टेशन चलाएँ</string>
     <string name="au2_radio2_hls">इस प्रकार की स्ट्रीम रिकॉर्ड नहीं की जा सकती</string>
     <string name="au2_radio2_saved">रिकॉर्डिंग सहेजी गई: %1$s</string>

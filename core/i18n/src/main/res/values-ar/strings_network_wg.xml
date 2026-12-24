@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">رجوع</string>
+<string name="nwg_back">رجوع</string>
     <string name="nwg_add">إضافة نفق</string>
     <string name="nwg_add_new">إنشاء جديد</string>
     <string name="nwg_add_file">استيراد ملف .conf</string>

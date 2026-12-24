@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Vieta</string>
     <string name="hf_files_prop_size">Dydis</string>
     <string name="hf_files_unknown">Nežinoma</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Skaičiuojama…</string>
     <string name="hf_files_prop_contains">Elementų viduje</string>
     <string name="hf_files_prop_modified">Pakeista</string>

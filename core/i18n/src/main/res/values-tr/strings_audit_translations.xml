@@ -106,9 +106,7 @@
     <string name="au_music_lastfm_connected">Last.fm bağlandı</string>
     <string name="au_music_librefm_connected">Libre.fm bağlandı</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz kaydedildi</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Giriş başarısız</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Diğer ağ</string>
     <string name="au_netui_net_none">Ağ yok</string>
     <string name="au_netui_export_failed">Dosya yazılamadı</string>
@@ -144,7 +142,6 @@
     <string name="au_phoneb_ringing">Çalıyor…</string>
     <string name="au_phoneb_call_ended">Arama bitti</string>
     <string name="au_phoneb_private_caller">Gizli</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Kaydet</string>
     <string name="au_phoneb_recording_short">KAYIT</string>
     <string name="au_phoneb_mic_needed">Aramaları kaydetmek için mikrofon izni gerekiyor</string>
@@ -288,10 +285,8 @@
     <string name="au_viewer_exif_date_taken">Çekim tarihi</string>
     <string name="au_viewer_exif_make">Kamera markası</string>
     <string name="au_viewer_exif_model">Kamera modeli</string>
-    <string name="au_viewer_exif_lens">Lens</string>
     <string name="au_viewer_exif_exposure">Pozlama</string>
     <string name="au_viewer_exif_aperture">Diyafram</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Odak uzaklığı</string>
     <string name="au_viewer_exif_software">Yazılım</string>
     <string name="au_viewer_exif_artist">Sanatçı</string>

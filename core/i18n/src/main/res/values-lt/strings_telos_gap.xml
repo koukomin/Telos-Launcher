@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">Systémová data</string>
     <string name="telos_backup_tab_schedules">Plány</string>
     <string name="telos_backup_schedules_heading">Naplánované zálohy (noc / týden)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Data</string>
     <string name="telos_backup_none">Bez zálohy</string>
     <string name="telos_backup_apk_and_data">Zálohovat APK a data</string>

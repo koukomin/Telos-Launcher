@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline- &amp; Cloud-profildiagnos</string>
     <string name="art_optimizer_profile_diag_ok">Giltig profil hittad — Speed Profile kompilerar viktiga metoder effektivt.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof är tom och Baseline/Cloud-profil saknas. Full Speed (AOT) rekommenderas.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Ja</string>
     <string name="art_optimizer_no">Nej</string>
     <string name="art_optimizer_benchmark_title">Kallstarts-benchmark</string>

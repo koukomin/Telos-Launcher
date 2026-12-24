@@ -26,7 +26,6 @@
     <string name="net_dns_tag_privacy">Poskytovateľ zameraný na súkromie</string>
     <string name="net_dns_tag_unfiltered">Nič nefiltruje</string>
     <string name="net_dns_kind_plain">Bežné DNS (nešifrované)</string>
-    <string name="net_dns_kind_proxy">DNS proxy</string>
     <string name="net_dns_add_custom">Pridať vlastný server</string>
     <string name="net_dns_nextdns">Nastaviť NextDNS</string>
     <string name="net_dns_nextdns_summary">Zadajte ID konfigurácie</string>
@@ -35,12 +34,10 @@
     <string name="net_dns_nextdns_device">Názov zariadenia (voliteľné)</string>
     <string name="net_dns_nextdns_bad_id">ID konfigurácie sa skladá zo 4 až 12 písmen a číslic.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Poskytovateľ</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Adresa</string>
     <string name="net_dns_detail_bootstrap">Úvodné IP adresy (bootstrap)</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Dopyty na tento server nie sú šifrované.</string>
     <string name="net_dns_odoh_note">Bez relay vidí cieľový server vašu IP adresu. Pridajte vlastný server ODoH s relay, aby ste ju skryli.</string>
     <string name="net_dns_action_use">Použiť tento server</string>

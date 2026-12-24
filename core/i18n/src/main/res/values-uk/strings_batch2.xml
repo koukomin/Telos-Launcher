@@ -395,7 +395,6 @@
     <string name="hc_tap_to_call">Дотик для дзвінка</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Дотик до недавнього дзвінка чи контакту здійснює дзвінок</string>
     <string name="hc_telos_apps">Застосунки Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files запитає доступ суперкористувача, щоб ви могли бачити й змінювати файли, до яких застосунки зазвичай не мають доступу, як-от /system, /data і /vendor.</string>
     <string name="hc_test">Перевірка</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Застосунки, що входять до складу Telos. Встановлення додає значок застосунку до сітки застосунків і пошуку, вилучення знову приховує його. Нічого не завантажується: застосунки залишаються всередині Telos.</string>

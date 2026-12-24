@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Desactivat</string>
+<string name="net_hub_state_off">Desactivat</string>
     <string name="net_hub_state_starting">S\'està iniciant…</string>
     <string name="net_hub_state_on">Activat</string>
     <string name="net_hub_state_error">Aturat</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Connexions bloquejades</string>
     <string name="net_hub_stats_note">Comptat des de l\'última vegada que es van esborrar els registres.</string>
     <string name="net_hub_cat_dns">DNS i túnels</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Tria el servidor DNS, inclòs el DNS xifrat i els teus propis servidors.</string>
     <string name="net_hub_wg_sum">Encamina aplicacions seleccionades per un túnel WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard per aplicació</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Indica a Android que la connexió té dades limitades.</string>
     <string name="net_settings_stall">Retén el trànsit sense xarxa</string>
     <string name="net_settings_stall_sum">Mentre no hi hagi xarxa, bloqueja el trànsit fins que en torni una. Desactivat: el trànsit es reprèn sol.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automàtic</string>
     <string name="net_settings_apply">Reinicia ara</string>
     <string name="net_settings_apply_sum">La configuració de xarxa s\'aplica la propera vegada que s\'iniciï Telos Network. Reinicia\'l per aplicar-la ara.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Nombre màxim d\'entrades</string>
     <string name="net_settings_log_days">Conserva els registres (dies)</string>
     <string name="net_settings_log_days_limit">Fins que s\'arribi al límit</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN sempre activa</string>
     <string name="net_settings_always_on_sum">Obre la configuració de VPN d\'Android per deixar Telos Network sempre actiu. Telos mai ho fa sol. Deixa el bloqueig desactivat si vols que internet continuï funcionant quan Telos Network s\'aturi.</string>
     <string name="net_settings_battery">Optimització de la bateria</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Pares, nodo de salida, conectar</string>
     <string name="net_ts_need_app">Instala la app oficial de Tailscale. Telos no ejecuta un segundo VPN Tailscale.</string>
     <string name="net_ts_offline">Tailscale está instalado pero aún no hay dirección 100.x. Conecta aquí o en la app.</string>

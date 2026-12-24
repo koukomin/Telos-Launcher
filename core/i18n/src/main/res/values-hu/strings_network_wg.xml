@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Vissza</string>
+<string name="nwg_back">Vissza</string>
     <string name="nwg_add">Alagút hozzáadása</string>
     <string name="nwg_add_new">Új létrehozása</string>
     <string name="nwg_add_file">.conf fájl importálása</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Címek (vesszővel elválasztva)</string>
     <string name="nwg_dns">DNS-kiszolgálók (vesszővel elválasztva)</string>
     <string name="nwg_mtu">MTU (0 = automatikus)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">A peer nyilvános kulcsa</string>
     <string name="nwg_preshared">Előre megosztott kulcs (nem kötelező)</string>
     <string name="nwg_endpoint">Endpoint (gazda:port)</string>

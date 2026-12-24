@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au22_files_view_grid_large">Lưới, xem trước lớn</string>
+<string name="au22_files_view_grid_large">Lưới, xem trước lớn</string>
     <string name="au22_files_view_grid_medium">Lưới, xem trước vừa</string>
     <string name="au22_files_view_list">Danh sách</string>
     <string name="au22_files_view_mode">Chế độ hiển thị</string>
@@ -9,7 +8,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork kết nối tài khoản Stremio của bạn với Telos Media: duyệt danh mục, phim và chương trình dài tập, sử dụng tiện ích bổ sung và thư viện, đồng thời xem dấu đã xem từ Stremio và tài khoản Trakt đã kết nối. Đây là ứng dụng khách độc lập, không chính thức và không liên kết với Stremio. Đăng nhập bên dưới để bắt đầu.</string>
     <string name="au22_stremio_sign_out">Đăng xuất</string>
     <string name="au22_stremio_watched_sources">✓ Đã xem · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Video</string>
     <string name="au_files_cancelled">Đã hủy</string>
     <string name="au_files_cannot_open_folder">Không thể mở thư mục này</string>
@@ -132,7 +130,6 @@
     <string name="telos_files_transfers_title">Truyền tệp</string>
     <string name="telos_files_two_panels">Hai bảng</string>
     <string name="telos_media_listen">Nghe</string>
-    <string name="telos_media_watch">Watch</string>
     <string name="telos_media_live">Live</string>
     <string name="telos_media_store_description">Nghe nhạc cục bộ, radio và YouTube Music, xem video cục bộ hoặc YouTube, và khám phá TV cùng Stremio Fork.</string>
     <string name="telos_store_auto_enable">Bật và cập nhật</string>
@@ -175,8 +172,6 @@
     <string name="telos_youtube_browser_unavailable">Không có trình duyệt tương thích. Cài đặt hoặc bật trình duyệt hỗ trợ Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Mở YouTube</string>
     <string name="telos_youtube_intro">Khám phá video và âm nhạc hoặc dán liên kết YouTube. Phát tiếp tục trong nền.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Không thể phát luồng này. Thử lại hoặc chọn video khác.</string>
     <string name="telos_youtube_player_error">Đã dừng phát. Thử mở lại mục hoặc chọn video khác.</string>
     <string name="telos_youtube_preparing">Đang chuẩn bị phát…</string>

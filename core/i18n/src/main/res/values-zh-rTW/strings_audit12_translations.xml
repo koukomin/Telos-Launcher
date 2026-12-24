@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">顯示與搜尋相符的收藏、自訂和最近觀看的 TV 頻道。點按即可在 Telos Media 中開始播放該頻道。</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">開始之前</string>
     <string name="au12_tvui_disclaimer_text">頻道來自 iptv-org,這是一份公開可用串流的開放清單。這些串流屬於第三方;可用性與合法性取決於您所在的國家或地區。在您接受之前不會下載任何內容。</string>
     <string name="au12_tvui_accept">接受</string>

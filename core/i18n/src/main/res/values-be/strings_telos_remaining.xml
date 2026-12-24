@@ -141,8 +141,6 @@
     <string name="telos_youtube_browser_unavailable">Няма сумяшчальнага браўзера. Усталюйце або ўключыце браўзер з падтрымкай Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Адкрыць YouTube</string>
     <string name="telos_youtube_intro">Адкрывайце для сябе відэа і музыку або ўстаўце спасылку YouTube. Прайграванне працягваецца ў фонавым рэжыме.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Не ўдалося прайграць гэты паток. Паспрабуйце яшчэ раз або выберыце іншае відэа.</string>
     <string name="telos_youtube_player_error">Прайграванне спынена. Паспрабуйце адкрыць элемент яшчэ раз або выберыце іншае відэа.</string>
     <string name="telos_youtube_preparing">Падрыхтоўка прайгравання…</string>
@@ -178,8 +176,6 @@
     <string name="au_files_compressing">Сцісканне</string>
     <string name="hc_rename">Перайменаваць</string>
     <string name="au22_files_view_grid_large">Сетка, вялікія мініяцюры</string>
-    <string name="au7_trakt_title">Trakt</string>
-    <string name="au12_tvui_space_tv">TV</string>
     <string name="hc_play">Прайграць</string>
     <string name="au_music_pause">Прыпыніць</string>
     <string name="hc_delete">Выдаліць</string>

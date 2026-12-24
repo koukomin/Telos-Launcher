@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Yhteensopivaa selainta ei ole saatavilla. Asenna tai ota käyttöön selain, joka tukee mukautettuja välilehtiä (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Avaa YouTube</string>
     <string name="telos_youtube_intro">Löydä videoita ja musiikkia tai liitä YouTube-linkki. Toisto jatkuu taustalla.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Tätä suoratoistoa ei voitu toistaa. Yritä uudelleen tai valitse toinen video.</string>
     <string name="telos_youtube_player_error">Toisto pysähtyi. Yritä avata kohde uudelleen tai valitse toinen video.</string>
     <string name="telos_youtube_preparing">Valmistellaan toistoa…</string>

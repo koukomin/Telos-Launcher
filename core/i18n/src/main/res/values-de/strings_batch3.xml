@@ -25,12 +25,10 @@
     <string name="vn_color_white">Weiß</string>
     <string name="vn_color_yellow">Gelb</string>
     <string name="vn_color_green">Grün</string>
-    <string name="vn_color_cyan">Cyan</string>
     <string name="vn_subtitle_edge">Untertitelkante</string>
     <string name="vn_edge_none">Keine</string>
     <string name="vn_edge_outline">Umriss</string>
     <string name="vn_edge_shadow">Schatten</string>
-    <string name="vn_edge_box">Box</string>
     <string name="vn_fixed_width">Feste Breite</string>
     <string name="vn_fixed_height">Feste Höhe</string>
     <string name="vn_match_frame_rate">Bildschirm an die Bildrate des Videos anpassen</string>

@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Užšaldyti dabar</string>
     <string name="tile_freeze_thawed">Atšaldyta: %1$d</string>
     <string name="tile_freeze_result">Užšaldyta: %1$d · atšaldyta: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Užšaldyti pasirinktas programas aktyvinant profilį</string>
     <string name="context_profile_freeze_exit">Užšaldyti pasirinktas programas išeinant iš profilio</string>
     <string name="link_router_title">„Telos“ nuorodų tvarkyklė</string>

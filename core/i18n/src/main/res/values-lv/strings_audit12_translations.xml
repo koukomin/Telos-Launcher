@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Rādīt meklēšanai atbilstošos izlases, pielāgotos un nesen skatītos TV kanālus. Pieskāriens palaiž kanālu lietotnē Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Pirms sākat</string>
     <string name="au12_tvui_disclaimer_text">Kanāli nāk no iptv-org, atvērta publiski pieejamu straumju saraksta. Straumes pieder trešajām pusēm; pieejamība un likumība ir atkarīga no jūsu valsts. Nekas netiek lejupielādēts, kamēr nepiekrītat.</string>
     <string name="au12_tvui_accept">Piekrist</string>

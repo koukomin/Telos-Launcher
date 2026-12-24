@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_games_title">Games</string>
-    <string name="mini_game_score">Score: %1$d</string>
-    <string name="mini_game_best">Record: %1$d</string>
+<string name="mini_game_best">Record: %1$d</string>
     <string name="mini_game_game_over">Spel afgelopen</string>
     <string name="mini_game_level">Niveau</string>
     <string name="mini_game_lines">Rijen</string>

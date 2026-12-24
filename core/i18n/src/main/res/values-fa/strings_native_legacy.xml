@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS روی عکس‌ها</string>
     <string name="camera_pano_done">اتصال پانوراما (%1$d)</string>
     <string name="camera_pano_hint">برای هر بخش شاتر را بزنید، سپس اتصال را انتخاب کنید</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">قفل نوردهی خودکار</string>
     <string name="camera_wb">تراز سفیدی %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">جستجوی ایمیل</string>
     <string name="ermis_search_in_mail">جستجو در ایمیل</string>
     <string name="ermis_compose">نوشتن</string>

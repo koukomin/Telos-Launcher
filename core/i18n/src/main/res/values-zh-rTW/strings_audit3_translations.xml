@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">僅限清單中的聯絡人</string>
     <string name="au3_commsfreeze_net_auto">系統自動</string>
     <string name="au3_commsfreeze_net_lte">僅 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">僅 5G</string>
     <string name="au3_commsfreeze_backend_auto">自動（Shizuku → Root）</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">每次詢問</string>
     <string name="au3_commsfreeze_sim_last">上次使用的 SIM 卡</string>
     <string name="au3_commsfreeze_sim_log">與此號碼上次通話相同的 SIM 卡</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">未指派</string>
     <string name="au3_commsfreeze_backup_restored">備份已還原</string>
     <string name="au3_commsfreeze_backup_failed">密碼錯誤或檔案已損毀</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">美國/加拿大 *67</string>
     <string name="au3_commsfreeze_clir_uk">英國 141</string>
     <string name="au3_commsfreeze_clir_jp">日本 1831</string>
@@ -153,7 +149,6 @@
     <string name="au3_searchset_intent_type">類型</string>
     <string name="au3_searchset_intent_package">套件</string>
     <string name="au3_searchset_intent_class_name">類別名稱</string>
-    <string name="au3_searchset_intent_extras">Extras</string>
     <string name="au3_searchset_intent_key">鍵</string>
     <string name="au3_searchset_icon_monochrome">單色</string>
     <string name="au3_searchset_type_string">字串</string>

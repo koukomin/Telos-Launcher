@@ -11,21 +11,5 @@
     <string name="nsp_cancel">Cancelar teste</string>
     <string name="nsp_invalid_url">Digite um URL HTTPS válido do LibreSpeed.</string>
     <string name="nsp_error">O teste falhou. Verifique o servidor e a conexão e tente novamente.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Download</string>
-    <string name="nsp_upload">Upload</string>
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-</resources>
+    </resources>

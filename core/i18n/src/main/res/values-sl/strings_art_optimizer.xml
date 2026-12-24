@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Diagnostika profila Baseline in Cloud</string>
     <string name="art_optimizer_profile_diag_ok">Veljaven profil zaznan — Speed Profile bo učinkovito prevedel vroče metode.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof je prazen in ni Baseline/Cloud profila. Priporočamo polni Speed (AOT).</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Da</string>
     <string name="art_optimizer_no">Ne</string>
     <string name="art_optimizer_benchmark_title">Benchmark hladnega zagona</string>

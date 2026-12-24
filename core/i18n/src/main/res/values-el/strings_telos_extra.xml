@@ -1,25 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="android_webview_name">Android WebView</string>
-    <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
-    <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
-    <string name="ermis_cloud_empty">No cloud or network storages yet. Add them in Telos Files.</string>
-    <string name="ermis_compose_body">Compose email</string>
-    <string name="ermis_large_keep">Keep as attachment</string>
-    <string name="ermis_large_text">%1$s is %2$s. Mail servers often reject files over about 20 MB. Upload it to a transfer site and send the link instead?</string>
-    <string name="ermis_large_title">Large attachment</string>
-    <string name="ermis_large_transfer_it">Open transfer.it</string>
-    <string name="ermis_large_transfer_sh">Upload to transfer.sh and paste the link</string>
-    <string name="ermis_large_wetransfer">Open WeTransfer</string>
-    <string name="ermis_loading">Loading…</string>
-    <string name="ermis_microg_sign_in">Sign in with microG / Google</string>
-    <string name="ermis_note_hint">Private note on this email (Gmail: also saved in folder Ermis-Notes)</string>
     <string name="ermis_notif_channel">Ermis mail</string>
-    <string name="ermis_notif_text">%1$d new message(s) in %2$s</string>
-    <string name="ermis_notif_title">New mail</string>
-    <string name="ermis_primary">Primary</string>
-    <string name="ermis_search_in_mail">Search in mail</string>
-    <string name="ermis_use_google">Use %1$s</string>
     <string name="nt_title">Tor / Web3</string>
     <string name="theme_amoled_powersave">Θέμα AMOLED στην εξοικονόμηση ενέργειας</string>
     <string name="theme_amoled_powersave_sum">Εναλλαγή στα χρώματα AMOLED όσο είναι ενεργή η εξοικονόμηση ενέργειας και επαναφορά του προηγούμενου θέματος. Αν ήδη χρησιμοποιείτε AMOLED ή Cyberpunk, δεν αλλάζει τίποτα.</string>
@@ -53,7 +35,6 @@
     <string name="trash_kind_apk">Παλιά αρχεία εγκατάστασης</string>
     <string name="trash_kind_cache">Προσωρινά αρχεία εφαρμογών</string>
     <string name="trash_kind_corpse">Υπόλοιπα απεγκατεστημένων εφαρμογών</string>
-    <string name="trash_kind_count">%1$d · %2$s</string>
     <string name="trash_kind_empty">Κενοί φάκελοι</string>
     <string name="trash_kind_log">Αρχεία καταγραφής</string>
     <string name="trash_kind_temp">Προσωρινά αρχεία</string>
@@ -84,7 +65,6 @@
     <string name="keyboard_enable_action">Άνοιγμα ρυθμίσεων εισαγωγής</string>
     <string name="keyboard_settings_category">Ρυθμίσεις πληκτρολογίου</string>
     <string name="keyboard_incognito_title">Λειτουργία Incognito</string>
-    <string name="keepass_title">KeePassTL</string>
     <string name="backup_group_keepass">Κωδικοί KeePassTL</string>
     <string name="backup_group_keepass_summary">Αποθηκευμένοι κωδικοί πρόσβασης και λογαριασμοί</string>
     <string name="keepass_db_password">Κωδικός πρόσβασης βάσης δεδομένων</string>
@@ -96,7 +76,6 @@
     <string name="keepass_unnamed">Χωρίς όνομα</string>
     <string name="keepass_entry_username">Όνομα χρήστη</string>
     <string name="keepass_entry_password">Κωδικός πρόσβασης</string>
-    <string name="keepass_entry_url">URL</string>
     <string name="keepass_entry_notes">Σημειώσεις</string>
     <string name="keepass_entry_reveal">Εμφάνιση κωδικού</string>
     <string name="keepass_entry_hide">Απόκρυψη κωδικού</string>
@@ -105,11 +84,6 @@
     <string name="fit_status_local_demo">Τοπικά δεδομένα επίδειξης</string>
     <string name="fit_sources_tab">Πηγές</string>
     <string name="fit_sources_intro">Το Fit διαβάζει βήματα, καρδιακούς παλμούς, ύπνο, βάρος, θερμίδες και απόσταση από το Health Connect. Google Fit, Garmin Connect, Samsung Health και Huawei Health στέλνουν εκεί τα δεδομένα· άνοιξέ τα, ενεργοποίησε Health Connect και μετά πάτα Σύνδεση στο Fit.</string>
-    <string name="fit_source_health_connect">Health Connect</string>
-    <string name="fit_source_google_fit">Google Fit / Google Health</string>
-    <string name="fit_source_garmin">Garmin Connect</string>
-    <string name="fit_source_samsung">Samsung Health</string>
-    <string name="fit_source_huawei">Huawei Health</string>
     <string name="fit_source_connect">Σύνδεση</string>
     <string name="fit_source_manage">Διαχείριση</string>
     <string name="fit_source_open_app">Άνοιγμα εφαρμογής</string>
@@ -120,7 +94,6 @@
     <string name="fit_food_search_hint">Τροφή, μάρκα ή barcode</string>
     <string name="sync_preview_title">Προεπισκόπηση Sync</string>
     <string name="sync_preview_summary">Οι λίστες φακέλων και συσκευών είναι δείγματα. Η σύζευξη και ο ζωντανός συγχρονισμός δεν είναι ακόμα διαθέσιμα.</string>
-    <string name="telos_apps_tab_appops">AppOps</string>
     <string name="telos_apps_firewall_managed">Οι κανόνες ανά εφαρμογή χρησιμοποιούν το Telos Network. Το VPN και το γενικό firewall ανοίγουν στο Network.</string>
     <string name="apps_copy_policies_result">Αντιγράφηκαν πάγωμα %1$d, AppOps %2$d, ART %3$d στα άλλα προφίλ</string>
     <string name="apps_hud_status">Εφαρμογές · πάγωμα · appops · firewall δικτύου</string>

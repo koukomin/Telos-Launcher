@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">Sistem verileri</string>
     <string name="telos_backup_tab_schedules">Zamanlamalar</string>
     <string name="telos_backup_schedules_heading">Zamanlanmış yedekler (gece / hafta)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Veri</string>
     <string name="telos_backup_none">Yedek yok</string>
     <string name="telos_backup_apk_and_data">APK ve veriyi yedekle</string>

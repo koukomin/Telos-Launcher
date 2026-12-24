@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline- &amp; Cloud-profieldiagnose</string>
     <string name="art_optimizer_profile_diag_ok">Geldig profiel gevonden — Speed Profile compileert belangrijke methoden effectief.</string>
     <string name="art_optimizer_profile_diag_empty_warn">primary.prof is leeg en geen Baseline/Cloud-profiel gevonden. Volledige Speed (AOT) wordt aanbevolen.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Ja</string>
     <string name="art_optimizer_no">Nee</string>
     <string name="art_optimizer_benchmark_title">Koude-start Benchmark</string>

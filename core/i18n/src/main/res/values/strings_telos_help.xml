@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_help_title">Help</string>
-    <string name="telos_help_subtitle">Learn the launcher, Telos apps, and the settings that matter.</string>
+    <string name="telos_help_title">@string/help</string>
+<string name="telos_help_subtitle">Learn the launcher, Telos apps, and the settings that matter.</string>
     <string name="telos_help_start_tutorial">Start tutorial</string>
     <string name="telos_help_tutorial">Tutorial</string>
     <string name="telos_help_open_app">Open %1$s</string>
@@ -10,15 +10,15 @@
     <string name="telos_help_step">Step %1$d of %2$d</string>
     <string name="telos_help_chapter_launcher">The launcher in one minute</string>
     <string name="telos_help_chapter_launcher_sum">Search, home, the app drawer, widgets and gestures.</string>
-    <string name="telos_help_chapter_apps">Telos apps</string>
-    <string name="telos_help_chapter_apps_sum">What each built-in app does, in a few lines.</string>
+    <string name="telos_help_chapter_apps">@string/hc_telos_apps</string>
+<string name="telos_help_chapter_apps_sum">What each built-in app does, in a few lines.</string>
     <string name="telos_help_chapter_settings">Settings worth changing</string>
     <string name="telos_help_chapter_settings_sum">Theme, search, gestures and widgets — with a link to the screen.</string>
     <string name="telos_help_intro_title">Want a one-minute tour?</string>
     <string name="telos_help_intro_body">Help shows how search, the home screen and Telos apps work. You can open it later from the Help app.</string>
     <string name="telos_help_intro_yes">Show Help</string>
-    <string name="telos_help_intro_no">Not now</string>
-    <string name="preference_reset_help_tutorial">Show Help intro again</string>
+    <string name="telos_help_intro_no">@string/hc_not_now</string>
+<string name="preference_reset_help_tutorial">Show Help intro again</string>
     <string name="preference_reset_help_tutorial_summary">Ask again on the home screen whether you want the one-minute Help tour</string>
 
     <string name="telos_help_l_home_title">Home is not an app list</string>
@@ -31,8 +31,8 @@
     <string name="telos_help_l_dock_body">Press and hold an app to pin it. The dock stays at the bottom so your daily apps are one tap away.</string>
     <string name="telos_help_l_widgets_title">Widgets on home</string>
     <string name="telos_help_l_widgets_body">Turn on widgets, then use the edit button on home. A short overlay explains add, move, resize and stack. You can play that overlay again in Settings.</string>
-    <string name="telos_help_l_gestures_title">Gestures</string>
-    <string name="telos_help_l_gestures_body">Swipe from home to open search or the drawer, depending on your settings. Change this under Settings → Gestures.</string>
+    <string name="telos_help_l_gestures_title">@string/hc_gestures</string>
+<string name="telos_help_l_gestures_body">Swipe from home to open search or the drawer, depending on your settings. Change this under Settings → Gestures.</string>
     <string name="telos_help_l_lock_title">Locks and privacy</string>
     <string name="telos_help_l_lock_body">You can lock Settings and some Telos apps with the device lock. Hidden contacts and frozen apps stay out of search until you allow them.</string>
 
@@ -61,8 +61,8 @@
     <string name="telos_akou_help_desc">Identify songs playing around you instantly.</string>
     <string name="telos_sync_help_desc">Synchronize files securely across all your devices using Syncthing.</string>
     <string name="telos_backup_help_desc">Back up Telos settings, apps and system data.</string>
-    <string name="telos_clock_help_desc">Alarms, world clock, timer and stopwatch.</string>
-    <string name="telos_weather_help_desc">Local weather, forecast and air quality.</string>
+    <string name="telos_clock_help_desc">@string/telos_help_clock_1</string>
+<string name="telos_weather_help_desc">Local weather, forecast and air quality.</string>
     <string name="telos_camera_help_desc">Camera, discreet capture and documents.</string>
     <string name="telos_trash_help_desc">Restore or permanently delete items Telos put in Trash.</string>
 

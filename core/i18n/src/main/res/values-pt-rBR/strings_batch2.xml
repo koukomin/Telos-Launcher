@@ -31,7 +31,6 @@
     <string name="hc_api_key">Chave de API</string>
     <string name="hc_apply">Aplicar</string>
     <string name="hc_apply_and_check">Aplicar e verificar</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Atribuir à discagem rápida</string>
     <string name="hc_audio">Áudio</string>
     <string name="hc_auto_record_calls">Gravar chamadas automaticamente</string>
@@ -76,7 +75,6 @@
     <string name="hc_change_permissions_octal_for_example_644">Alterar permissões (octal, por exemplo 644)</string>
     <string name="hc_check_for_updates">Verificar atualizações</string>
     <string name="hc_check_now">Verificar agora</string>
-    <string name="hc_checksums">Checksums</string>
     <string name="hc_choose_apps_you_already_have_telos_looks">Escolha apps que você já tem. O Telos os procura no F-Droid e no IzzyOnDroid e mantém atualizados os que encontrar.</string>
     <string name="hc_choose_torrent_file">Escolher arquivo .torrent</string>
     <string name="hc_clear">Limpar</string>
@@ -215,7 +213,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Gerenciar números bloqueados para ligar ou enviar mensagens para você</string>
     <string name="hc_mask_name_on_incoming_calls">Mascarar o nome em chamadas recebidas</string>
     <string name="hc_medium">Médio</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Mensagem</string>
     <string name="hc_messages">Mensagens</string>
     <string name="hc_missed_call_popup">Pop-up de chamada perdida</string>
@@ -277,7 +274,6 @@
     <string name="hc_play_sound_tones_when_using_the_dialpad">Reproduzir tons sonoros ao usar o teclado</string>
     <string name="hc_playback">Reprodução</string>
     <string name="hc_playback_options">Opções de reprodução</string>
-    <string name="hc_player">Player</string>
     <string name="hc_pocket_mode">Modo bolso</string>
     <string name="hc_popup_after_every_call">Pop-up após cada chamada</string>
     <string name="hc_posters_and_descriptions">Pôsteres e descrições</string>
@@ -336,7 +332,6 @@
     <string name="hc_schedule_fake_call">Agendar chamada falsa</string>
     <string name="hc_scheduled_sms">SMS agendado</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Faz scrobbling do que você assiste, marca vídeos assistidos e adiciona títulos à sua lista de exibição. Crie um aplicativo em trakt.tv/oauth/applications (endereço de redirecionamento urn:ietf:wg:oauth:2.0:oob) e insira o ID do cliente e o segredo.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Pesquisar</string>
     <string name="hc_search_in_this_folder">Pesquisar nesta pasta</string>
     <string name="hc_search_online">Pesquisar online</string>
@@ -395,7 +390,6 @@
     <string name="hc_tap_to_call">Toque para ligar</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Tocar em um recente ou contato faz uma chamada</string>
     <string name="hc_telos_apps">Apps do Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">O Telos Files pedirá acesso de superusuário para que você veja e altere arquivos que os apps normalmente não alcançam, como /system, /data e /vendor.</string>
     <string name="hc_test">Testar</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Os apps que fazem parte do Telos. Instalar um mostra o ícone dele na grade de apps e na pesquisa; removê-lo oculta o ícone novamente. Nada é baixado: os apps ficam dentro do Telos.</string>
@@ -454,7 +448,6 @@
     <string name="hc_calculate_label">Calcular %1$s</string>
     <string name="hc_server_key">Chave do servidor: %1$s</string>
     <string name="hc_imported_contacts">%1$d contatos importados</string>
-    <string name="hc_slot_digit">Slot %1$s</string>
     <string name="hc_set_speed_dial_digit">Definir discagem rápida %1$s</string>
     <string name="hc_fake_call_in_seconds">Chamada falsa em %1$ss</string>
     <string name="hc_sip_keep_registered_summary">Mantém a conta registrada em segundo plano (mostra uma pequena notificação) para que as chamadas possam ser recebidas. %1$s</string>

@@ -11,7 +11,6 @@
     <string name="camera_native_iso">Czułość ISO</string>
     <string name="camera_native_shutter">Czas migawki (ms)</string>
     <string name="camera_native_auto">Automatyczna ekspozycja</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Nagrywaj dźwięk z mikrofonu</string>
     <string name="camera_native_discreet_hint">Podgląd ukryty. Rejestrowanie nadal wymaga świadomego działania; systemowe wskaźniki aparatu pozostają widoczne.</string>
     <string name="camera_native_capabilities">Dostępne tryby zależą od aparatu. Zdjęcia są przetwarzane na urządzeniu; nie dołączono własnościowego silnika.</string>

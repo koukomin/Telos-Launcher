@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">שמירה דרך Android</string>
     <string name="snapshot_saf_import">פתיחה דרך Android</string>
     <string name="snapshot_schedule_saved">תזמון תמונות המצב נשמר.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

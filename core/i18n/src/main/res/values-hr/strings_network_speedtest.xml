@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Odustani od testa</string>
     <string name="nsp_invalid_url">Unesite valjanu HTTPS adresu LibreSpeed poslužitelja.</string>
     <string name="nsp_error">Test nije uspio. Provjerite poslužitelj i vezu pa pokušajte ponovno.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Preuzimanje</string>
     <string name="nsp_upload">Slanje</string>
 

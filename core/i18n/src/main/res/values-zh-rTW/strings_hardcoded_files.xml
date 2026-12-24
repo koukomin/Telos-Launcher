@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">位置</string>
     <string name="hf_files_prop_size">大小</string>
     <string name="hf_files_unknown">未知</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">計算中…</string>
     <string name="hf_files_prop_contains">包含項目</string>
     <string name="hf_files_prop_modified">修改時間</string>

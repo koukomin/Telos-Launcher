@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Ainult loendi kontaktid</string>
     <string name="au3_commsfreeze_net_auto">Süsteemi automaatne</string>
     <string name="au3_commsfreeze_net_lte">Ainult 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Ainult 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automaatne (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Küsi alati</string>
     <string name="au3_commsfreeze_sim_last">Viimati kasutatud SIM</string>
     <string name="au3_commsfreeze_sim_log">Sama SIM, mis viimasel kõnel sellele numbrile</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Määramata</string>
     <string name="au3_commsfreeze_backup_restored">Varundus taastatud</string>
     <string name="au3_commsfreeze_backup_failed">Vale parool või rikutud fail</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Ühendkuningriik 141</string>
     <string name="au3_commsfreeze_clir_jp">Jaapan 1831</string>
@@ -156,11 +152,7 @@
     <string name="au3_searchset_intent_extras">Lisad</string>
     <string name="au3_searchset_intent_key">Võti</string>
     <string name="au3_searchset_icon_monochrome">Ühevärviline</string>
-    <string name="au3_searchset_type_string">String</string>
     <string name="au3_searchset_type_integer">Täisarv</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Tõeväärtus</string>
     <string name="au3_searchset_more_options">Rohkem valikuid</string>
     <string name="au3_searchset_tag_delete_confirm">Kas kustutada silt „%1$s”? Sellele määratud üksusi ei kustutata.</string>

@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">現在：%1$s</string>
     <string name="au13_tvextraui_player_now">現在：%1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">次：%1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">このチャンネルは一時的にオフラインです</string>
     <string name="au13_tvextraui_offline_hint">利用可能なすべてのストリームを試し、更新されたリストを確認しました。後でもう一度お試しください。</string>
     <string name="au13_tvextraui_offline_back">戻る</string>

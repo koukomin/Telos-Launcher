@@ -19,7 +19,6 @@
     <string name="dl_paste">붙여넣기</string>
     <string name="dl_clipboard_link">클립보드의 링크: %1$s</string>
     <string name="dl_folder">저장 위치</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">폴더 선택</string>
     <string name="dl_reset">초기화</string>
     <string name="dl_category">카테고리</string>
@@ -126,7 +125,6 @@
     <string name="dl_notifications">알림 표시</string>
     <string name="dl_t_empty_title">아직 토렌트가 없어요</string>
     <string name="dl_t_empty_text">추가를 누르고 마그넷 링크를 붙여넣거나 .torrent 파일을 선택하세요.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">비율 %1$s</string>
     <string name="dl_t_peers">시더 %1$d · 피어 %2$d</string>
     <string name="dl_t_state_seeding">시딩 중</string>
@@ -198,13 +196,11 @@
     <string name="dl_t_open_folder">폴더 열기</string>
     <string name="dl_t_seed_edit">시딩 제한 변경</string>
     <string name="dl_t_settings_title">토렌트</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">트래커 없이 피어 찾기</string>
     <string name="dl_t_set_pex">피어 교환 (PEX)</string>
     <string name="dl_t_set_pex_s">변경 후 시작하는 토렌트에 적용돼요</string>
     <string name="dl_t_set_lsd">로컬 피어 검색</string>
     <string name="dl_t_set_lsd_s">같은 네트워크에서 피어 찾기</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">다른 트래픽에 양보하는 UDP 연결</string>
     <string name="dl_t_set_enc">암호화</string>
     <string name="dl_t_enc_prefer">암호화 우선</string>
@@ -215,9 +211,7 @@
     <string name="dl_t_port_fixed">포트 %1$d</string>
     <string name="dl_t_port_hint">포트 (비워 두면 무작위)</string>
     <string name="dl_t_port_info">1024에서 65535 사이예요. 고정 포트는 공유기에서 포트 포워딩하기 쉬워요.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">공유기에 포트를 열도록 요청</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">제한</string>
     <string name="dl_t_set_down_limit">다운로드 제한</string>
     <string name="dl_t_set_up_limit">업로드 제한</string>

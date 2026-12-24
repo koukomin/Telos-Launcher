@@ -2,8 +2,8 @@
 <resources>
     <string name="nd_title">NextDNS editor</string>
     <string name="nd_intro">Changes affect every device using this NextDNS profile.</string>
-    <string name="nd_key">API key</string>
-    <string name="nd_profile">Profile ID</string>
+    <string name="nd_key">@string/hc_api_key</string>
+<string name="nd_profile">Profile ID</string>
     <string name="nd_connect">Connect profile</string>
     <string name="nd_disconnect">Remove saved key</string>
     <string name="nd_logs">DNS history</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Kembali</string>
+<string name="nwg_back">Kembali</string>
     <string name="nwg_add">Tambah terowongan</string>
     <string name="nwg_add_new">Buat baru</string>
     <string name="nwg_add_file">Impor berkas .conf</string>
@@ -32,10 +31,8 @@
     <string name="nwg_addresses">Alamat (dipisahkan koma)</string>
     <string name="nwg_dns">Server DNS (dipisahkan koma)</string>
     <string name="nwg_mtu">MTU (0 = otomatis)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Kunci publik peer</string>
     <string name="nwg_preshared">Kunci pra-berbagi (opsional)</string>
-    <string name="nwg_endpoint">Endpoint (host:port)</string>
     <string name="nwg_allowed_ips">IP yang diizinkan (dipisahkan koma)</string>
     <string name="nwg_keepalive">Persistent keepalive dalam detik (0 = mati)</string>
     <string name="nwg_add_peer">Tambah peer</string>

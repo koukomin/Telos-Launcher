@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Viss</string>
     <string name="photos_filter_images">Attēli</string>
     <string name="photos_filter_video">Video</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Mapes</string>
     <string name="viewer_add_to_wallpapers">Pievienot fona attēliem</string>
     <string name="viewer_remove_from_wallpapers">Noņemt no fona attēliem</string>

@@ -5,7 +5,6 @@
     <string name="web_app_presets_login_note">Melde dich auf der jeweiligen Website selbst an. Anmeldungen werden vom eingebetteten Browser gespeichert. Das gilt nur für Web-Apps, die im eingebetteten Browser geöffnet werden; Web-Apps in einem externen Browser verwenden dessen eigene Anmeldung.</string>
     <string name="web_app_preset_category_social">Soziale Netzwerke</string>
     <string name="web_app_preset_category_email">E-Mail</string>
-    <string name="web_app_preset_category_messaging">Messaging</string>
     <string name="web_app_preset_category_video">Video &amp; Musik</string>
     <string name="web_app_preset_category_work">Produktivität &amp; Arbeit</string>
     <string name="web_app_preset_add">@string/hc_add</string>

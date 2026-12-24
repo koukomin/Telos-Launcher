@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">A bejelentkezés sikertelen: %1$s</string>
     <string name="au_freeze_filter_user">Felhasználói</string>
     <string name="au_freeze_filter_system">Rendszer</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Nincsenek beszélgetések</string>
     <string name="au_messages_no_conversations_hint">Az üzenetei itt jelennek meg.</string>
     <string name="au_messages_not_sent">nincs elküldve</string>
@@ -92,7 +91,6 @@
     <string name="au_music_pause">Szünet</string>
     <string name="au_music_field_title">Cím</string>
     <string name="au_music_field_artist">Előadó</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albumelőadó</string>
     <string name="au_music_field_genre">Műfaj</string>
     <string name="au_music_field_year">Év</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm csatlakoztatva</string>
     <string name="au_music_librefm_connected">Libre.fm csatlakoztatva</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz mentve</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">A bejelentkezés sikertelen</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Egyéb hálózat</string>
     <string name="au_netui_net_none">Nincs hálózat</string>
     <string name="au_netui_export_failed">A fájlt nem sikerült megírni</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Csörög…</string>
     <string name="au_phoneb_call_ended">A hívás befejeződött</string>
     <string name="au_phoneb_private_caller">Privát</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Felvétel</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">A hívások rögzítéséhez mikrofonengedély szükséges</string>
     <string name="au_phoneb_record_failed">A felvételt nem sikerült elindítani</string>
     <string name="au_phoneb_decline">Elutasítás</string>
@@ -163,7 +157,6 @@
     <string name="au_phoneb_sip_registered">Regisztrálva, hívásra kész</string>
     <string name="au_phoneb_sip_connecting">Csatlakozás…</string>
     <string name="au_phoneb_sip_reg_failed">A regisztráció sikertelen: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Nem fogadott SIP-hívás</string>
     <string name="au_phoneb_sip_err_mic">A SIP-hívásokhoz mikrofonengedély szükséges</string>
     <string name="au_phoneb_sip_err_busy">Már folyamatban van egy SIP-hívás</string>
@@ -251,7 +244,6 @@
     <string name="au_video_subtitle_failed">A feliratfájlt nem sikerült betölteni</string>
     <string name="au_video_unknown_error">Ismeretlen hiba</string>
     <string name="au_video_downloads_count">%1$d letöltés</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Fényerő: %1$d%%</string>
     <string name="au_video_volume">Hangerő: %1$d%%</string>
     <string name="au_video_skip_forward">+10 mp</string>
@@ -291,7 +283,6 @@
     <string name="au_viewer_exif_lens">Objektív</string>
     <string name="au_viewer_exif_exposure">Expozíció</string>
     <string name="au_viewer_exif_aperture">Rekesz</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Gyújtótávolság</string>
     <string name="au_viewer_exif_software">Szoftver</string>
     <string name="au_viewer_exif_artist">Előadó</string>

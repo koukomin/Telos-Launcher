@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">显示与搜索匹配的收藏、自定义和最近观看的 TV 频道。点按即可在 Telos Media 中开始播放该频道。</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">开始之前</string>
     <string name="au12_tvui_disclaimer_text">频道来自 iptv-org,这是一个公开可用流的开放列表。这些流属于第三方;可用性和合法性取决于您所在的国家或地区。在您接受之前不会下载任何内容。</string>
     <string name="au12_tvui_accept">接受</string>

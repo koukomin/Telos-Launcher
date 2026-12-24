@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Eingebetteter Server: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
+<string name="telos_shizuku_status">Eingebetteter Server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start">Server starten</string>
     <string name="telos_shizuku_start_root">Mit Root starten</string>
     <string name="telos_shizuku_start_wireless">Wireless debugging öffnen</string>
@@ -19,15 +17,12 @@
     <string name="telos_shizuku_run">Ausführen</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku-Watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos-Shizuku-Server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Mit Root starten.
 Funk: Pairing-Bedienungshilfe einschalten, auf Pairing-Code abwarten tippen, dann Entwickleroptionen → Wireless debugging → Mit Pairing-Code koppeln. Im Dialog bleiben. Telos liest den 6-stelligen Code und zeigt ein schwebendes Feld plus Benachrichtigung, damit du ihn ohne Verlassen der Einstellungen eingeben kannst (Verlassen bricht den Code ab).
 PC: USB-Debugging an, dann den adb-Befehl unten.</string>
     <string name="telos_shizuku_pair_prompt_body">Gib hier den 6-stelligen Wireless-ADB-Code ein. Lass den Pairing-Dialog in den Einstellungen geöffnet; Verlassen bricht den Code ab.</string>
     <string name="telos_shizuku_copy_adb">adb-Befehl kopieren</string>
     <string name="telos_shizuku_copied">Kopiert</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Pairing-Code</string>
     <string name="telos_shizuku_pair_searching">Suche nach dem Pairing-Dienst… Lass den Pairing-Dialog in den Einstellungen geöffnet.</string>
     <string name="telos_shizuku_pair_found">Pairing-Dienst unter %1$s:%2$d. Gib den 6-stelligen Code ein oder lass den Einstellungsdialog geöffnet.</string>

@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Shrani prek Androida</string>
     <string name="snapshot_saf_import">Odpri prek Androida</string>
     <string name="snapshot_schedule_saved">Urnik posnetkov je shranjen.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

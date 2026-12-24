@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Ühilduvat brauserit pole saadaval. Installi või luba brauser, mis toetab kohandatud vahekaarte (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Ava YouTube</string>
     <string name="telos_youtube_intro">Avasta videoid ja muusikat või kleebi YouTube’i link. Taasesitus jätkub taustal.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Seda voogu ei saanud esitada. Proovi uuesti või vali teine video.</string>
     <string name="telos_youtube_player_error">Taasesitus peatus. Proovi üksus uuesti avada või vali teine video.</string>
     <string name="telos_youtube_preparing">Taasesituse ettevalmistamine…</string>

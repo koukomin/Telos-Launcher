@@ -228,7 +228,6 @@
     <string name="pdft_page_marker">--- Página {n} ---</string>
     <string name="pdft_no_text">Este PDF não contém texto legível. Pode ser uma digitalização.</string>
     <string name="pdft_preview_hint">Toque numa página para a ver em ecrã inteiro.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revisto</string>
     <string name="pdft_compare_hint">Escolha dois PDF para os comparar.</string>
     <string name="pdft_compare_summary">O texto difere em %1$d de %2$d páginas</string>

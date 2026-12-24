@@ -5,7 +5,6 @@
     <string name="ermis_body">Μήνυμα</string>
     <string name="ermis_compose">Σύνταξη</string>
     <string name="ermis_connect">Σύνδεση</string>
-    <string name="ermis_email">Email</string>
     <string name="ermis_inbox">Εισερχόμενα</string>
     <string name="ermis_no_subject">(χωρίς θέμα)</string>
     <string name="ermis_note">Σημείωση</string>

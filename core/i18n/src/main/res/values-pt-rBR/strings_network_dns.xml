@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">O Telos Network precisa da permissão de VPN</string>
     <string name="net_dns_filter_all">Todos</string>
     <string name="net_dns_filter_adblock">Bloqueio de anúncios</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Família</string>
     <string name="net_dns_filter_privacy">Privacidade</string>
     <string name="net_dns_filter_unfiltered">Sem filtro</string>
@@ -35,12 +34,10 @@
     <string name="net_dns_nextdns_device">Nome do dispositivo (opcional)</string>
     <string name="net_dns_nextdns_bad_id">Um ID de configuração tem de 4 a 12 letras e dígitos.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Provedor</string>
     <string name="net_dns_detail_protocol">Protocolo</string>
     <string name="net_dns_detail_address">Endereço</string>
     <string name="net_dns_detail_bootstrap">Endereços IP de bootstrap</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">As consultas a este servidor não são criptografadas.</string>
     <string name="net_dns_odoh_note">Sem relay, o servidor de destino vê seu endereço IP. Adicione um servidor ODoH personalizado com relay para ocultá-lo.</string>
     <string name="net_dns_action_use">Usar este servidor</string>

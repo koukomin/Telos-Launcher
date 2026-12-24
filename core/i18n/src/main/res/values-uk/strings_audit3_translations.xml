@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Лише контакти зі списку</string>
     <string name="au3_commsfreeze_net_auto">Автоматично (система)</string>
     <string name="au3_commsfreeze_net_lte">Лише 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Лише 5G</string>
     <string name="au3_commsfreeze_backend_auto">Авто (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Завжди питати</string>
     <string name="au3_commsfreeze_sim_last">Остання використана SIM</string>
     <string name="au3_commsfreeze_sim_log">Та сама SIM, що й для останнього дзвінка на цей номер</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Не призначено</string>
     <string name="au3_commsfreeze_backup_restored">Резервну копію відновлено</string>
     <string name="au3_commsfreeze_backup_failed">Неправильний пароль або пошкоджений файл</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">США/Канада *67</string>
     <string name="au3_commsfreeze_clir_uk">Британія 141</string>
     <string name="au3_commsfreeze_clir_jp">Японія 1831</string>
@@ -158,9 +154,6 @@
     <string name="au3_searchset_icon_monochrome">Монохромний</string>
     <string name="au3_searchset_type_string">Рядок</string>
     <string name="au3_searchset_type_integer">Ціле число</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Логічне значення</string>
     <string name="au3_searchset_more_options">Додаткові опції</string>
     <string name="au3_searchset_tag_delete_confirm">Видалити тег «%1$s»? Призначені йому елементи не буде видалено.</string>

@@ -92,7 +92,6 @@
     <string name="alert_delete_shortcut">Ярлык %1$s будет удалён безвозвратно. Продолжить?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">В этом URL отсутствует подстановка \'${1}\'</string>
     <string name="websearch_dialog_replace_icon">Заменить значок</string>
@@ -101,7 +100,6 @@
     <string name="websearch_dialog_advanced">Дополнительно</string>
     <string name="websearch_dialog_query_encoding">Кодировка запроса</string>
     <string name="websearch_dialog_query_encoding_url">Процентное кодирование</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Нет</string>
     <string name="menu_edit_widgets">Изменить виджеты</string>
     <string name="widget_name_weather">Погода</string>
@@ -267,10 +265,7 @@
     <string name="preference_screen_about_summary">Сведения о приложении и лицензиях</string>
     <string name="preference_screen_appearance_summary">Настройка внешнего вида</string>
     <string name="preference_weather_provider">Поставщик</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (только Германия)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Местоположение</string>
     <string name="preference_automatic_location">Автоматическое местоположение</string>
@@ -320,11 +315,6 @@
     <string name="menu_force_stop">Принудительная остановка</string>
     <string name="menu_clear_cache">Очистить кэш</string>
     <string name="preference_freeze_backend">Механизм заморозки</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Состояние приложения</string>
     <string name="freeze_dashboard_app_status_summary">Каждое приложение: сколько оно работало сегодня и запущено ли сейчас</string>
     <string name="freeze_dashboard_state_normal">Обычное</string>
@@ -397,8 +387,6 @@
     <string name="web_app_shortcut_icon_source_custom">Свой значок</string>
     <string name="preference_nextcloud_signin">Войти в Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Войдите, чтобы искать на своём сервере Nextcloud</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Войти в Owncloud</string>
     <string name="preference_owncloud_signin_summary">Войдите, чтобы искать на своём сервере Owncloud</string>
     <string name="preference_enforce_icon_shape">Принудительная форма</string>
@@ -531,7 +519,6 @@
     <string name="preference_tasks_integration_description">Tasks — бесплатное приложение со списком дел и напоминаниями с открытым исходным кодом. Если оно установлено, %1$s может отображать и искать ваши задачи из приложения Tasks.</string>
     <string name="preference_tasks_integration_ready">Интеграция с Tasks полностью настроена и готова к использованию.</string>
     <string name="preference_launch_tasks_app">Открыть приложение Tasks</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather — бесплатное приложение о погоде с открытым исходным кодом. Если оно установлено, %1$s может использовать Breezy Weather как источник данных о погоде.</string>
     <string name="preference_breezyweather_integration_instructions">Чтобы использовать Breezy Weather как поставщика погоды:\n\n1. Откройте Breezy Weather &gt; Настройки &gt; Виджеты и живые обои &gt; Отправлять данные Gadgetbridge &gt; Включить %1$s\n\n2. В %1$s выберите Breezy Weather как поставщика погоды</string>
     <string name="preference_launch_breezyweather_app">Открыть Breezy Weather</string>
@@ -714,7 +701,6 @@
     <string name="preference_customize_filter_bar">Настроить панель фильтров</string>
     <string name="preference_customize_filter_bar_summary">Настроить, какие элементы включаются в панель фильтров</string>
     <string name="filter_settings_network_warning">Текущий фильтр по умолчанию включает онлайн-результаты. Ваши поисковые запросы могут непреднамеренно отправляться во внешние веб-службы. Из соображений конфиденциальности это не рекомендуется.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Искать в OpenStreetMap магазины и другие места поблизости</string>
     <string name="poi_category_restaurant">Ресторан</string>
     <string name="poi_category_fast_food">Фастфуд</string>

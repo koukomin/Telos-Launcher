@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">ログインに失敗しました: %1$s</string>
     <string name="au_freeze_filter_user">ユーザー</string>
     <string name="au_freeze_filter_system">システム</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">会話はありません</string>
     <string name="au_messages_no_conversations_hint">メッセージはここに表示されます。</string>
     <string name="au_messages_not_sent">未送信</string>
@@ -106,7 +105,6 @@
     <string name="au_music_lastfm_connected">Last.fm に接続しました</string>
     <string name="au_music_librefm_connected">Libre.fm に接続しました</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz を保存しました</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">ログインに失敗しました</string>
     <string name="au_netui_net_ethernet">イーサネット</string>
     <string name="au_netui_net_other">その他のネットワーク</string>
@@ -144,9 +142,7 @@
     <string name="au_phoneb_ringing">呼び出し中…</string>
     <string name="au_phoneb_call_ended">通話終了</string>
     <string name="au_phoneb_private_caller">非通知</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">録音</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">通話を録音するにはマイクの権限が必要です</string>
     <string name="au_phoneb_record_failed">録音を開始できませんでした</string>
     <string name="au_phoneb_decline">拒否</string>
@@ -251,7 +247,6 @@
     <string name="au_video_subtitle_failed">字幕ファイルを読み込めませんでした</string>
     <string name="au_video_unknown_error">不明なエラー</string>
     <string name="au_video_downloads_count">%1$d 回ダウンロード</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">明るさ %1$d%%</string>
     <string name="au_video_volume">音量 %1$d%%</string>
     <string name="au_video_skip_forward">+10秒</string>
@@ -261,7 +256,6 @@
     <string name="au_video_zoom">ズーム</string>
     <string name="au_video_track_n">トラック %1$d</string>
     <string name="au_video_subtitle_n">字幕 %1$d</string>
-    <string name="au_video_channels">%1$d ch</string>
     <string name="au_video_minutes">%1$d 分</string>
     <string name="au_video_seconds_signed">%1$+.1f 秒</string>
     <string name="au_video_trakt_contacting">Trakt に接続中…</string>
@@ -291,7 +285,6 @@
     <string name="au_viewer_exif_lens">レンズ</string>
     <string name="au_viewer_exif_exposure">露出</string>
     <string name="au_viewer_exif_aperture">絞り</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">焦点距離</string>
     <string name="au_viewer_exif_software">ソフトウェア</string>
     <string name="au_viewer_exif_artist">作成者</string>

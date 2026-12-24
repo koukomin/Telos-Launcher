@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">সিস্টেম ডেটা</string>
     <string name="telos_backup_tab_schedules">Расписания</string>
     <string name="telos_backup_schedules_heading">По расписанию (ночь / неделя)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">Данные</string>
     <string name="telos_backup_none">Нет копии</string>
     <string name="telos_backup_apk_and_data">Копировать APK и данные</string>

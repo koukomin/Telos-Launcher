@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Sábháil trí Android</string>
     <string name="snapshot_saf_import">Oscail trí Android</string>
     <string name="snapshot_schedule_saved">Sábháladh sceideal na léargas.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

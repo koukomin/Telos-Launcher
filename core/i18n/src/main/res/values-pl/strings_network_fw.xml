@@ -24,9 +24,7 @@
     <string name="netfw_temp_allowed_until">Dozwolona do %1$s</string>
     <string name="netfw_new_app_blocked">Nowa aplikacja, zablokowana, dopóki jej nie zezwolisz</string>
     <string name="netfw_new_app_allow">Zezwól na tę nową aplikację</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Dane komórkowe</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Sieć lokalna</string>
     <string name="netfw_t_vpn">Inna sieć VPN</string>
     <string name="netfw_t_background">Tło</string>
@@ -123,7 +121,6 @@
     <string name="netfw_g_gambling">Hazard</string>
     <string name="netfw_g_services">Usługi</string>
     <string name="netfw_g_threat">Informacje o zagrożeniach</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Metody obejścia</string>
     <string name="netfw_g_safesearch">Bezpieczne wyszukiwanie</string>
     <string name="netfw_g_dating">Randki</string>

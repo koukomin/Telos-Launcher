@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Itzalita</string>
+<string name="net_hub_state_off">Itzalita</string>
     <string name="net_hub_state_starting">Abiarazten…</string>
     <string name="net_hub_state_on">Piztuta</string>
     <string name="net_hub_state_error">Geldituta</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Blokeatutako konexioak</string>
     <string name="net_hub_stats_note">Erregistroak azkenekoz garbitu zirenetik zenbatuta.</string>
     <string name="net_hub_cat_dns">DNS eta tunelak</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Aukeratu DNS zerbitzaria, DNS zifratua eta zure zerbitzariak barne.</string>
     <string name="net_hub_wg_sum">Bideratu hautatutako aplikazioak WireGuard tunel batetik.</string>
     <string name="net_hub_wg_apps">WireGuard aplikazio bakoitzeko</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Androidi esaten dio konexioak datu mugatuak dituela.</string>
     <string name="net_settings_stall">Eutsi trafikoari saretik kanpo</string>
     <string name="net_settings_stall_sum">Sarerik ez dagoen bitartean, trafikoa blokeatzen da sarea itzuli arte. Itzalita: trafikoa bere kabuz berrekiten da.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatikoa</string>
     <string name="net_settings_apply">Berrabiarazi orain</string>
     <string name="net_settings_apply_sum">Sare-ezarpenak Telos Network hurrengoan abiarazten denean aplikatzen dira. Berrabiarazi orain aplikatzeko.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Sarrera kopuru maximoa</string>
     <string name="net_settings_log_days">Gorde erregistroak (egun)</string>
     <string name="net_settings_log_days_limit">Muga lortu arte</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Beti aktibo dagoen VPNa</string>
     <string name="net_settings_always_on_sum">Androiden VPN ezarpenak irekitzen ditu Telos Network beti piztuta egon dadin. Telosek ez du hau inoiz bere kabuz egiten. Utzi blokeoa itzalita Telos Network geldituta ere internetek funtzionatzen jarraitzea nahi baduzu.</string>
     <string name="net_settings_battery">Bateria optimizazioa</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Pares, nodo de salida, conectar</string>
     <string name="net_ts_need_app">Instala la app oficial de Tailscale. Telos no ejecuta un segundo VPN Tailscale.</string>
     <string name="net_ts_offline">Tailscale está instalado pero aún no hay dirección 100.x. Conecta aquí o en la app.</string>

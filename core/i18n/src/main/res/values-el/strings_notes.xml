@@ -29,7 +29,6 @@
     <string name="notes_sync_choose_folder">Επιλογή φακέλου</string>
     <string name="notes_sync_off">Απενεργοποίηση</string>
     <string name="notes_sync_not_set">Δεν έχει επιλεγεί φάκελος</string>
-    <string name="notes_sync_nextcloud">Nextcloud Notes</string>
     <string name="notes_sync_nextcloud_desc">Βάλε τη διεύθυνση του server και έναν κωδικό εφαρμογής (Nextcloud > Ρυθμίσεις > Ασφάλεια).</string>
     <string name="notes_sync_server">Διεύθυνση server</string>
     <string name="notes_sync_user">Όνομα χρήστη</string>

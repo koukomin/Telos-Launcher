@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Anulează testul</string>
     <string name="nsp_invalid_url">Introdu un URL HTTPS LibreSpeed valid.</string>
     <string name="nsp_error">Testul a eșuat. Verifică serverul și conexiunea, apoi încearcă din nou.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Descărcare</string>
     <string name="nsp_upload">Încărcare</string>
 

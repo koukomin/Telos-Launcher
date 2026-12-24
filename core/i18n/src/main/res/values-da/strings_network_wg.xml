@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Tilbage</string>
+<string name="nwg_back">Tilbage</string>
     <string name="nwg_add">Tilføj tunnel</string>
     <string name="nwg_add_new">Opret ny</string>
     <string name="nwg_add_file">Importér .conf-fil</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adresser (adskilt med komma)</string>
     <string name="nwg_dns">DNS-servere (adskilt med komma)</string>
     <string name="nwg_mtu">MTU (0 = automatisk)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peerens offentlige nøgle</string>
     <string name="nwg_preshared">Delt hemmelig nøgle (valgfri)</string>
     <string name="nwg_endpoint">Endpoint (vært:port)</string>

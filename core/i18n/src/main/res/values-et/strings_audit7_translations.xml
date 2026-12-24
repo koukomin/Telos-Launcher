@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">Järjekord tühjendatud</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm ja ListenBrainz rakendustele Telos Music, YouTube Music ja Telos Radio</string>
     <string name="au7_trakt_open_settings">Trakti scrobblimine</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt nõuab sinu enda rakendust. Logi sisse aadressil trakt.tv, ava trakt.tv/oauth/applications, vali New Application, sisesta suvaline nimi ja ümbersuunamisaadress urn:ietf:wg:oauth:2.0:oob, salvesta see ning sisesta siia selle client id ja client secret.</string>
     <string name="au7_trakt_privacy">Kui scrobblimine on sees, saadetakse Traktile vaadatavate filmide ja episoodide pealkirjad ning see, kui kaugele jõudsid. Saadetakse ainult videod, mis tuvastatakse filmi või episoodina.</string>
     <string name="au7_trakt_signed_in">Trakti sisse logitud</string>

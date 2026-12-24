@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">لا يوجد متصفح متوافق. ثبّت أو فعّل متصفحًا يدعم Custom Tabs.</string>
     <string name="telos_youtube_browser_video">فتح YouTube</string>
     <string name="telos_youtube_intro">اكتشف الفيديوهات والموسيقى، أو الصق رابط YouTube. يستمر التشغيل في الخلفية.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">تعذّر تشغيل هذا البث. حاول مجددًا أو اختر فيديو آخر.</string>
     <string name="telos_youtube_player_error">توقّف التشغيل. حاول فتح العنصر مجددًا أو اختر فيديو آخر.</string>
     <string name="telos_youtube_preparing">جارٍ تجهيز التشغيل…</string>

@@ -7,7 +7,6 @@
     <string name="fit_fat_monounsaturated">Enkelvoudig onverzadigd vet</string>
     <string name="fit_fat_polyunsaturated">Meervoudig onverzadigd vet</string>
     <string name="fit_fat_trans">Transvet</string>
-    <string name="fit_choline">Choline</string>
     <string name="fit_caffeine">Cafeïne</string>
     <string name="fit_add_medication">Medicijn toevoegen</string>
     <string name="fit_medical_read_only">Medicijngegevens uit Health Connect zijn alleen-lezen en staan los van je lokale lijst.</string>
@@ -24,7 +23,6 @@
     <string name="fit_edit_portion">Portie bewerken</string>
     <string name="fit_reported_entries">Vermeld in %1$d van %2$d vermeldingen</string>
     <string name="fit_height">Lengte</string>
-    <string name="fit_trends">Trends</string>
     <string name="fit_my_foods">Mijn voedingsmiddelen</string>
     <string name="fit_label_per_100">Etiketwaarden per 100 g</string>
     <string name="fit_barcode_exists">Deze barcode staat al in Mijn voedingsmiddelen.</string>
@@ -58,7 +56,6 @@
     <string name="fit_reps">Herhalingen</string>
     <string name="fit_rest_timer">Rusttimer</string>
     <string name="fit_set_complete">Set voltooid</string>
-    <string name="fit_sets">Sets</string>
     <string name="fit_share_failed">Sommige vermeldingen konden niet naar Health Connect worden verzonden.</string>
     <string name="fit_sync_pending">Wachten op verzending: %1$d</string>
     <string name="fit_training">Trainingen</string>
@@ -69,8 +66,6 @@
     <string name="fit_sleep_deep">Diepe slaap</string>
     <string name="fit_sleep_rem">Remslaap</string>
     <string name="fit_coach">Krachtcoach</string>
-    <string name="fit_push">Push-ups</string>
-    <string name="fit_pull">Pull-ups</string>
     <string name="fit_chin">Chin-up met onderhandse greep</string>
     <string name="fit_close_grip">Smalle greep</string>
     <string name="fit_wide_grip">Brede greep</string>

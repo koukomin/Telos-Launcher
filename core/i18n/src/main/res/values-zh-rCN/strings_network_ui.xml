@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">已关闭</string>
+<string name="net_hub_state_off">已关闭</string>
     <string name="net_hub_state_starting">正在启动…</string>
     <string name="net_hub_state_on">已开启</string>
     <string name="net_hub_state_error">已停止</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">已拦截的连接</string>
     <string name="net_hub_stats_note">从上次清除日志起计数。</string>
     <string name="net_hub_cat_dns">DNS 与隧道</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">选择 DNS 服务器，包括加密 DNS 和您自己的服务器。</string>
     <string name="net_hub_wg_sum">将所选应用通过 WireGuard 隧道转发。</string>
     <string name="net_hub_wg_apps">按应用设置 WireGuard</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">告知 Android 此连接的流量有限。</string>
     <string name="net_settings_stall">无网络时暂扣流量</string>
     <string name="net_settings_stall_sum">没有网络时，阻止流量直到网络恢复。关闭：流量自动恢复。</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">自动</string>
     <string name="net_settings_apply">立即重启</string>
     <string name="net_settings_apply_sum">网络设置将在 Telos Network 下次启动时生效。重启它即可立即应用。</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">日志条目上限</string>
     <string name="net_settings_log_days">日志保留天数</string>
     <string name="net_settings_log_days_limit">直到达到上限</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">始终开启的 VPN</string>
     <string name="net_settings_always_on_sum">打开 Android 的 VPN 设置，让 Telos Network 始终开启。Telos 绝不会自行这样做。如果希望 Telos Network 停止时仍能上网，请保持锁定关闭。</string>
     <string name="net_settings_battery">电池优化</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">节点、出口节点、连接</string>
     <string name="net_ts_need_app">请安装官方 Tailscale 应用。Telos 不会再跑一条 Tailscale VPN。</string>
     <string name="net_ts_offline">已安装 Tailscale，但还没有 100.x 地址。请在此处或应用内连接。</string>

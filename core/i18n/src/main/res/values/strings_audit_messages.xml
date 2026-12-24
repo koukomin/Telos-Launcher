@@ -6,8 +6,8 @@
     <string name="au_messages_attached_count">%1$d attached</string>
     <string name="au_messages_attach">Attach pictures or videos</string>
     <string name="au_messages_attachment">Attachment</string>
-    <string name="au_messages_picture">Picture</string>
-    <string name="au_messages_mms">Multimedia message</string>
+    <string name="au_messages_picture">@string/hc_picture</string>
+<string name="au_messages_mms">Multimedia message</string>
     <string name="au_messages_scheduled_empty_title">No scheduled messages</string>
     <string name="au_messages_scheduled_empty_hint">Messages you schedule appear here until they are sent.</string>
     <string name="au_messages_scheduled_fill_fields">Enter a number and a message to schedule it.</string>

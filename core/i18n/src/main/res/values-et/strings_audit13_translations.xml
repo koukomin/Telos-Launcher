@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Praegu: %1$s</string>
     <string name="au13_tvextraui_player_now">Praegu: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Järgmine: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">See kanal on ajutiselt võrguühenduseta</string>
     <string name="au13_tvextraui_offline_hint">Proovisime kõiki saadaolevaid voogusid ja kontrollisime uuendatud loendit. Proovi hiljem uuesti.</string>
     <string name="au13_tvextraui_offline_back">Tagasi</string>

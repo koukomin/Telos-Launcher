@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Kaikki</string>
     <string name="photos_filter_images">Kuvat</string>
     <string name="photos_filter_video">Video</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Kansiot</string>
     <string name="viewer_add_to_wallpapers">Lisää taustakuviin</string>
     <string name="viewer_remove_from_wallpapers">Poista taustakuvista</string>

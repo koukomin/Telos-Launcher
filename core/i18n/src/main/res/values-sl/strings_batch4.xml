@@ -19,7 +19,6 @@
     <string name="dl_paste">Prilepi</string>
     <string name="dl_clipboard_link">Povezava v odložišču: %1$s</string>
     <string name="dl_folder">Shrani v</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Izberi mapo</string>
     <string name="dl_reset">Ponastavi</string>
     <string name="dl_category">Kategorija</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Povezave: %1$d</string>
     <string name="dl_advanced">Več možnosti</string>
     <string name="dl_name">Ime datoteke (izbirno)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Piškotki</string>
     <string name="dl_headers">Glave (Ime: vrednost, ena na vrstico)</string>
     <string name="dl_mirrors">Zrcala (povezave, ena na vrstico)</string>
@@ -119,14 +116,12 @@
     <string name="dl_after_open">Odpri datoteko (dokler je ta zaslon odprt)</string>
     <string name="dl_after_share">Deli datoteko (dokler je ta zaslon odprt)</string>
     <string name="dl_user_agent_default">Privzeto (podobno brskalniku)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Brez proxyja</string>
     <string name="dl_proxy_host">Gostitelj</string>
     <string name="dl_proxy_port">Vrata</string>
     <string name="dl_notifications">Prikaži obvestila</string>
     <string name="dl_t_empty_title">Še ni torrentov</string>
     <string name="dl_t_empty_text">Tapnite Dodaj in prilepite magnetno povezavo ali izberite datoteko .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Razmerje %1$s</string>
     <string name="dl_t_peers">Seederji %1$d · Peerji %2$d</string>
     <string name="dl_t_state_seeding">Sejanje</string>
@@ -153,8 +148,6 @@
     <string name="dl_t_ratio_limit">Ustavi pri razmerju</string>
     <string name="dl_t_time_limit">Ustavi po</string>
     <string name="dl_t_none">Brez omejitve</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Prenesi</string>
     <string name="dl_t_add_without_list">Dodaj brez seznama datotek</string>
     <string name="dl_t_duplicate">Ta torrent je že na seznamu</string>
@@ -167,7 +160,6 @@
     <string name="dl_t_tab_files">Datoteke</string>
     <string name="dl_t_tab_peers">Peerji</string>
     <string name="dl_t_tab_trackers">Trackerji</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Ponovno preveri datoteke</string>
     <string name="dl_t_reannounce">Ponovno objavi</string>
     <string name="dl_t_files_wait">Seznam datotek se prikaže, ko prispejo metapodatki.</string>
@@ -184,7 +176,6 @@
     <string name="dl_t_tracker_idle">Še ni bil kontaktiran</string>
     <string name="dl_t_tracker_error">Napaka (neuspelih poskusov: %1$d)</string>
     <string name="dl_t_piece_map">Deli</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Deli</string>
     <string name="dl_t_info_private">Zasebni torrent</string>
     <string name="dl_t_info_uploaded">Poslano</string>
@@ -198,13 +189,11 @@
     <string name="dl_t_open_folder">Odpri mapo</string>
     <string name="dl_t_seed_edit">Spremeni omejitve sejanja</string>
     <string name="dl_t_settings_title">Torrenti</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Išči peere brez trackerja</string>
     <string name="dl_t_set_pex">Izmenjava peerov (PEX)</string>
     <string name="dl_t_set_pex_s">Velja za torrente, zagnane po spremembi</string>
     <string name="dl_t_set_lsd">Lokalno odkrivanje peerov</string>
     <string name="dl_t_set_lsd_s">Išči peere v istem omrežju</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Povezave prek UDP, ki se umikajo drugemu prometu</string>
     <string name="dl_t_set_enc">Šifriranje</string>
     <string name="dl_t_enc_prefer">Prednostno šifrirano</string>
@@ -215,9 +204,7 @@
     <string name="dl_t_port_fixed">Vrata %1$d</string>
     <string name="dl_t_port_hint">Vrata (prazno: naključna)</string>
     <string name="dl_t_port_info">Od 1024 do 65535. Fiksna vrata je lažje preusmeriti na usmerjevalniku.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Prosi usmerjevalnik, naj odpre vrata</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Omejitve</string>
     <string name="dl_t_set_down_limit">Omejitev prenosa</string>
     <string name="dl_t_set_up_limit">Omejitev pošiljanja</string>

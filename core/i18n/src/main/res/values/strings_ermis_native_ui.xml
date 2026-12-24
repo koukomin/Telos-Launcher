@@ -14,8 +14,8 @@
     <string name="ermis_smtp_port">SMTP port</string>
     <string name="ermis_starttls">Require STARTTLS for SMTP</string>
     <string name="ermis_saf_help">The file picker also shows cloud providers that support Android Documents. Add a sharing link to the message for large files.</string>
-    <string name="ermis_reply">Reply</string>
-    <string name="ermis_google_sign_in">Google / microG sign-in</string>
+    <string name="ermis_reply">@string/comms_reply</string>
+<string name="ermis_google_sign_in">Google / microG sign-in</string>
     <string name="ermis_google_help">Uses the selected Android account only if its authenticator grants mail access. Otherwise use an app password.</string>
     <string name="ermis_google_unavailable">Mail access was not granted by the account provider. Use an app password instead.</string>
     <string name="ermis_conversation_count">%1$d messages in this conversation</string>

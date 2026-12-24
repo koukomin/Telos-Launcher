@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Zapisz przez Androida</string>
     <string name="snapshot_saf_import">Otwórz przez Androida</string>
     <string name="snapshot_schedule_saved">Harmonogram migawek został zapisany.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

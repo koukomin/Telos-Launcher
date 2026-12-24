@@ -67,7 +67,6 @@
     <string name="art_optimizer_profile_diag_title">Baseline és Cloud profildiagnosztika</string>
     <string name="art_optimizer_profile_diag_ok">Érvényes profil észlelve — a Speed Profile hatékonyan lefordítja a fontos metódusokat.</string>
     <string name="art_optimizer_profile_diag_empty_warn">A primary.prof üres, és nincs Baseline/Cloud profil. Teljes Speed (AOT) fordítás javasolt.</string>
-    <string name="art_optimizer_profile_diag_details_fmt">APK Baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • cur: %4$d B</string>
     <string name="art_optimizer_yes">Igen</string>
     <string name="art_optimizer_no">Nem</string>
     <string name="art_optimizer_benchmark_title">Hidegindítási Benchmark</string>

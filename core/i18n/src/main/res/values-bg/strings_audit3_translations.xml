@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Само избрани контакти</string>
     <string name="au3_commsfreeze_net_auto">Автоматично от системата</string>
     <string name="au3_commsfreeze_net_lte">Само 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Само 5G</string>
     <string name="au3_commsfreeze_backend_auto">Автоматично (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Питай винаги</string>
     <string name="au3_commsfreeze_sim_last">Последно използвана SIM</string>
     <string name="au3_commsfreeze_sim_log">Същата SIM като при последното обаждане на този номер</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Не е зададено</string>
     <string name="au3_commsfreeze_backup_restored">Резервното копие е възстановено</string>
     <string name="au3_commsfreeze_backup_failed">Грешна парола или повреден файл</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">САЩ/Канада *67</string>
     <string name="au3_commsfreeze_clir_uk">Великобритания 141</string>
     <string name="au3_commsfreeze_clir_jp">Япония 1831</string>
@@ -158,10 +154,6 @@
     <string name="au3_searchset_icon_monochrome">Едноцветно</string>
     <string name="au3_searchset_type_string">Низ</string>
     <string name="au3_searchset_type_integer">Цяло число</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Още опции</string>
     <string name="au3_searchset_tag_delete_confirm">Да се изтрие ли етикетът „%1$s“? Присвоените към него елементи няма да бъдат изтрити.</string>
     <string name="au3_secplug_wrong_pin">Грешен PIN</string>

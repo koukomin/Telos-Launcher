@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Fájl</string>
     <string name="desktop_helix_palette_no_results">Nincs találat</string>
     <string name="desktop_helix_snap_title">Illesztési zónák</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 rács</string>
     <string name="desktop_helix_snap_left">Illesztés balra</string>
     <string name="desktop_helix_snap_right">Illesztés jobbra</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Telepítve</string>
     <string name="desktop_icons_apply">Alkalmaz</string>
     <string name="desktop_icons_source_system">Rendszer</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Beépített</string>
     <string name="desktop_icons_path">Ikoncsomagok mappája: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Asztali freedesktop ikontémák (nem Android ADW csomagok).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">A trezorban tárolódik. Linuxon a Telos DoT-ot alkalmaz a resolvectl-lel, ha elérhető; a DoH csak beállítás marad.</string>
     <string name="desktop_net_profiles_sum">Trezorprofil-mappák itt: ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Engedélyezési lista fájl</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Kill-switch bekapcsolása</string>
     <string name="desktop_net_kill_switch_disable">Kill-switch kikapcsolása</string>
     <string name="desktop_net_kill_switch_enforced">Érvényesítve: a nem engedélyezett kimenő forgalom eldobásra kerül (nftables inet telos_session)</string>
@@ -128,7 +124,6 @@
     <string name="desktop_settings_windows">Ablakok</string>
     <string name="desktop_settings_portable">Hordozható</string>
     <string name="desktop_settings_vault">Széf</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Biztonságos vágólap</string>
     <string name="desktop_opsec_clipboard_title">Vágólap</string>
     <string name="desktop_opsec_clipboard_hint">Az érzékeny szöveg (kulcsok, IBAN, WireGuard) kikerül az előzményekből, csak ebben a munkamenetben tárolódik, és törlődik a rendszer vágólapjáról. Az előzmény a vaultban marad — nincs felhőszinkron.</string>
@@ -162,9 +157,6 @@
     <string name="desktop_perm_filesystem_home">Saját mappa</string>
     <string name="desktop_perm_filesystem_host">Kiszolgáló fájlrendszer</string>
     <string name="desktop_perm_network">Hálózat</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Hang</string>
     <string name="desktop_perm_notifications">Értesítések</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +167,6 @@
     <string name="desktop_flatpak_reset_overrides">Felülbírálások visszaállítása</string>
     <string name="desktop_deeplink_handler_hint">A telos:// megnyitja a Telos alkalmazásokat és a Kickoff keresést (az asztal indításakor regisztrálódik).</string>
     <string name="desktop_store_backends">Paketquellen</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop sind nur unter Windows; dieser Host führt keine Windows-Paketaktionen aus.</string>
     <string name="desktop_store_windows_unavailable">Weder winget noch scoop wurde im PATH gefunden.</string>
     <string name="desktop_store_windows_installed">Windows-Pakete (installiert)</string>
@@ -217,7 +206,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Háttérkép (vault útvonal)</string>
     <string name="desktop_wallpaper_path_hint">A vault csatolási pontjához képest relatív (pl. Pictures/wall.jpg). Soha nem jelenik meg a zárolt előindító képernyőn.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — oldja fel a háttérkép megjelenítéséhez</string>
     <string name="desktop_unlock_theatre_hint">A zárolt indítás Quiet Ops-ban marad, csak a vault glifával. Feloldás után a Telos átúszik a vault háttérképére és a választott intenzitásra — részecskék nélkül.</string>
     <string name="desktop_sandbox_tint_hint">A kiemelési gyűrű színe csak vizuális OpSec (Host = narancs óvatosság, Net-isolated = cián, Vault FS = zöld, Standard = magenta).</string>
@@ -239,9 +227,6 @@
     <string name="desktop_theme_studio_title">Témastúdió</string>
     <string name="desktop_theme_studio_hint">A Quiet Ops az alapértelmezett. A Vault Neon erősíti a Cyber-Tech kereteket és a HUD jelzőket. A Paper Ops világos nappali lehetőség. A felugró ablakok átlátszatlanok maradnak; nincs második elmosás.</string>
     <string name="desktop_theme_intensity">Intenzitás</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Kiemelés</string>
     <string name="desktop_theme_from_wallpaper">Kiemelés a háttérképből</string>
     <string name="desktop_theme_from_wallpaper_hint">Helyben mintavételezi a vault vagy hordozható háttérképet Material tonális seedhez. Semmi nem kerül feltöltésre.</string>
@@ -253,25 +238,7 @@
     <string name="desktop_theme_panel_icon">Panel ikonok: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Munkaterület-színcsíkok</string>
     <string name="desktop_theme_workspace_tints_hint">Finom neon kiemelések a panel 1–4 száma alatt. Panic mute esetén rejtve. Kikapcsolás: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatikus import indításkor, ha van tárolt sync kulcs</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync jelmondat szükséges</string>
     <string name="desktop_session_sync_imported">Munkamenet-sync csomag importálva</string>
     <string name="desktop_session_sync_key_stored">Sync kulcs tárolva a kérdés nélküli indítási importhoz</string>

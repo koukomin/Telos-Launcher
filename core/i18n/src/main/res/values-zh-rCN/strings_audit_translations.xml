@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">登录失败:%1$s</string>
     <string name="au_freeze_filter_user">用户</string>
     <string name="au_freeze_filter_system">系统</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">没有对话</string>
     <string name="au_messages_no_conversations_hint">你的消息会显示在这里。</string>
     <string name="au_messages_not_sent">未发送</string>
@@ -146,7 +145,6 @@
     <string name="au_phoneb_private_caller">私人号码</string>
     <string name="au_phoneb_bluetooth">蓝牙</string>
     <string name="au_phoneb_record">录音</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">录制通话需要麦克风权限</string>
     <string name="au_phoneb_record_failed">无法开始录音</string>
     <string name="au_phoneb_decline">拒接</string>
@@ -291,7 +289,6 @@
     <string name="au_viewer_exif_lens">镜头</string>
     <string name="au_viewer_exif_exposure">曝光</string>
     <string name="au_viewer_exif_aperture">光圈</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">焦距</string>
     <string name="au_viewer_exif_software">软件</string>
     <string name="au_viewer_exif_artist">作者</string>

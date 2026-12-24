@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Placering</string>
     <string name="hf_files_prop_size">Størrelse</string>
     <string name="hf_files_unknown">Ukendt</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Beregner…</string>
     <string name="hf_files_prop_contains">Elementer indeni</string>
     <string name="hf_files_prop_modified">Ændret</string>
@@ -48,7 +47,6 @@
     <string name="hf_files_system_readonly">Gør /system skrivebeskyttet</string>
     <string name="hf_files_vault_info">%1$s er en Cryptomator-boks (skrivebeskyttet, eksperimentel). Adgangskoden bruges kun til at låse op og gemmes ikke.</string>
     <string name="hf_files_unlocking">Låser op…</string>
-    <string name="hf_files_dir_downloads">Downloads</string>
     <string name="hf_files_dir_camera">Kamera</string>
     <string name="hf_files_dir_pictures">Billeder</string>
     <string name="hf_files_dir_music">Musik</string>

@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nie je dostupný kompatibilný prehliadač. Nainštalujte alebo povoľte prehliadač podporujúci Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Otvoriť YouTube</string>
     <string name="telos_youtube_intro">Objavujte videá a hudbu alebo vložte odkaz YouTube. Prehrávanie pokračuje na pozadí.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Tento stream sa nepodarilo prehrať. Skúste to znova alebo vyberte iné video.</string>
     <string name="telos_youtube_player_error">Prehrávanie sa zastavilo. Skúste položku znova otvoriť alebo vyberte iné video.</string>
     <string name="telos_youtube_preparing">Príprava prehrávania…</string>

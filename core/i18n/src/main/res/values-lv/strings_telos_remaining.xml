@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nav pieejams saderīgs pārlūks. Instalējiet vai iespējojiet pārlūku, kas atbalsta Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Atvērt YouTube</string>
     <string name="telos_youtube_intro">Atklājiet videoklipus un mūziku vai ielīmējiet YouTube saiti. Atskaņošana turpinās fonā.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Šo straumi nevarēja atskaņot. Mēģiniet vēlreiz vai izvēlieties citu videoklipu.</string>
     <string name="telos_youtube_player_error">Atskaņošana apstājās. Mēģiniet vēlreiz atvērt vienumu vai izvēlieties citu videoklipu.</string>
     <string name="telos_youtube_preparing">Sagatavo atskaņošanu…</string>

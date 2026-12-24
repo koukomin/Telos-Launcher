@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">위치</string>
     <string name="hf_files_prop_size">크기</string>
     <string name="hf_files_unknown">알 수 없음</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">계산 중…</string>
     <string name="hf_files_prop_contains">포함된 항목</string>
     <string name="hf_files_prop_modified">수정일</string>

@@ -6,7 +6,6 @@
     <string name="files_archive_split_size">Taille des parties (MiB)</string>
     <string name="telos_files_collection_bookmarks">Favoris</string>
     <string name="telos_files_collection_recent">Modifiés récemment</string>
-    <string name="telos_files_collections">Collections</string>
     <string name="telos_files_collections_empty">Aucun fichier dans cette collection.</string>
     <string name="telos_files_collections_failed">Impossible de lire cette collection. Vérifiez les autorisations d’accès au stockage.</string>
     <string name="telos_files_collections_partial">Vue partielle : jusqu’à 300 fichiers sont affichés. Certains dossiers peuvent être inaccessibles ou dépasser les limites de l’index.</string>
@@ -64,8 +63,6 @@
     <string name="telos_youtube_browser_native_limit">Cette connexion s’applique aux sites ouverts dans le navigateur. La lecture dans Telos continue sans compte ; vos abonnements, playlists et recommandations ne sont pas synchronisés avec Telos.</string>
     <string name="telos_youtube_browser_unavailable">Aucun navigateur compatible n’est disponible. Installez ou activez un navigateur prenant en charge les onglets personnalisés (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Ouvrir YouTube</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_player_error">La lecture s’est arrêtée. Essayez de rouvrir cet élément ou choisissez une autre vidéo.</string>
 
     

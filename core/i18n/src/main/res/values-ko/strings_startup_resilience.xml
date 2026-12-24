@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos 지금 동결</string>
     <string name="tile_freeze_thawed">동결 해제 %1$d개</string>
     <string name="tile_freeze_result">동결 %1$d개 · 해제 %2$d개</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">프로필을 활성화할 때 후보 앱 동결</string>
     <string name="context_profile_freeze_exit">프로필을 벗어날 때 후보 앱 동결</string>
     <string name="link_router_title">Telos 링크 라우터</string>

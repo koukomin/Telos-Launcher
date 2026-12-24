@@ -21,10 +21,8 @@
     <string name="camera_geotag">Fotolarda GPS</string>
     <string name="camera_pano_done">Panoramanı birləşdir (%1$d)</string>
     <string name="camera_pano_hint">Hər hissə üçün çəkim düyməsinə, sonra Birləşdir düyməsinə toxunun</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">AE kilidi</string>
     <string name="camera_wb">Ağ balansı %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Poçtda axtar</string>
     <string name="ermis_search_in_mail">Poçtda axtarış</string>
     <string name="ermis_compose">Yaz</string>

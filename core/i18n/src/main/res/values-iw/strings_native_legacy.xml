@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS בתמונות</string>
     <string name="camera_pano_done">חיבור פנורמה (%1$d)</string>
     <string name="camera_pano_hint">יש להקיש על התריס לכל מקטע, ואז על חיבור</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">נעילת AE</string>
     <string name="camera_wb">איזון לבן %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">חיפוש דואר</string>
     <string name="ermis_search_in_mail">חיפוש בדואר</string>
     <string name="ermis_compose">כתיבה</string>

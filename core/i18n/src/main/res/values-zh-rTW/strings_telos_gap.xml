@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">系統資料</string>
     <string name="telos_backup_tab_schedules">计划</string>
     <string name="telos_backup_schedules_heading">计划备份（每晚 / 每周）</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">資料</string>
     <string name="telos_backup_none">无备份</string>
     <string name="telos_backup_apk_and_data">备份 APK 和資料</string>

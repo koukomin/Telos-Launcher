@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au3_appearance_cs_primary">Primary</string>
-    <string name="au3_appearance_cs_secondary">Secondary</string>
+    <string name="au3_appearance_cs_primary">@string/ermis_primary</string>
+<string name="au3_appearance_cs_secondary">Secondary</string>
     <string name="au3_appearance_cs_tertiary">Tertiary</string>
-    <string name="au3_appearance_cs_neutral">Neutral</string>
-    <string name="au3_appearance_cs_neutral_variant">Neutral Variant</string>
-    <string name="au3_appearance_cs_error">Error</string>
-    <string name="au3_appearance_cs_primary_colors">Primary colors</string>
+    <string name="au3_appearance_cs_neutral">@string/preference_form_of_address_neutral</string>
+<string name="au3_appearance_cs_neutral_variant">Neutral Variant</string>
+    <string name="au3_appearance_cs_error">@string/dl_detail_error</string>
+<string name="au3_appearance_cs_primary_colors">Primary colors</string>
     <string name="au3_appearance_cs_on_primary">On Primary</string>
     <string name="au3_appearance_cs_primary_container">Primary Container</string>
     <string name="au3_appearance_cs_on_primary_container">On Primary Container</string>
@@ -20,8 +20,8 @@
     <string name="au3_appearance_cs_on_tertiary_container">On Tertiary Container</string>
     <string name="au3_appearance_cs_surface_colors">Surface colors</string>
     <string name="au3_appearance_cs_surface_dim">Surface Dim</string>
-    <string name="au3_appearance_cs_surface">Surface</string>
-    <string name="au3_appearance_cs_surface_bright">Surface Bright</string>
+    <string name="au3_appearance_cs_surface">@string/hc_surface</string>
+<string name="au3_appearance_cs_surface_bright">Surface Bright</string>
     <string name="au3_appearance_cs_surface_tint">Surface Tint</string>
     <string name="au3_appearance_cs_surface_container_colors">Surface container colors</string>
     <string name="au3_appearance_cs_surface_container_lowest">Surface Container Lowest</string>
@@ -35,8 +35,8 @@
     <string name="au3_appearance_cs_on_surface_variant">On Surface Variant</string>
     <string name="au3_appearance_cs_on_background">On Background</string>
     <string name="au3_appearance_cs_outline_colors">Outline colors</string>
-    <string name="au3_appearance_cs_outline">Outline</string>
-    <string name="au3_appearance_cs_outline_variant">Outline Variant</string>
+    <string name="au3_appearance_cs_outline">@string/vn_edge_outline</string>
+<string name="au3_appearance_cs_outline_variant">Outline Variant</string>
     <string name="au3_appearance_cs_error_colors">Error colors</string>
     <string name="au3_appearance_cs_on_error">On Error</string>
     <string name="au3_appearance_cs_error_container">Error Container</string>
@@ -47,16 +47,16 @@
     <string name="au3_appearance_cs_banner">Banner</string>
     <string name="au3_appearance_cs_button">Button</string>
     <string name="au3_appearance_cs_tag">Tag</string>
-    <string name="au3_appearance_cs_menu">Menu</string>
-    <string name="au3_appearance_cs_action">Action</string>
+    <string name="au3_appearance_cs_menu">@string/hc_menu</string>
+<string name="au3_appearance_cs_action">Action</string>
     <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Headline</string>
-    <string name="au3_appearance_cs_text">Text</string>
-    <string name="au3_appearance_typo_body">Body</string>
-    <string name="au3_appearance_typo_label">Label</string>
-    <string name="au3_appearance_typo_title">Title</string>
-    <string name="au3_appearance_typo_headline">Headline</string>
-    <string name="au3_appearance_typo_display">Display</string>
-    <string name="au3_appearance_font_default">Default</string>
-    <string name="au3_appearance_confirm_delete_shapes">Do you really want to delete the shape scheme %1$s?</string>
+    <string name="au3_appearance_cs_text">@string/pdft_watermark_text</string>
+<string name="au3_appearance_typo_body">Body</string>
+    <string name="au3_appearance_typo_label">@string/customize_item_label</string>
+<string name="au3_appearance_typo_title">@string/cal_title</string>
+<string name="au3_appearance_typo_headline">@string/au3_appearance_cs_headline</string>
+<string name="au3_appearance_typo_display">@string/search_android_display</string>
+<string name="au3_appearance_font_default">@string/preference_colors_default</string>
+<string name="au3_appearance_confirm_delete_shapes">Do you really want to delete the shape scheme %1$s?</string>
 </resources>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Väljas</string>
+<string name="net_hub_state_off">Väljas</string>
     <string name="net_hub_state_starting">Käivitamine…</string>
     <string name="net_hub_state_on">Sees</string>
     <string name="net_hub_state_error">Peatatud</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Blokeeritud ühendused</string>
     <string name="net_hub_stats_note">Loetud alates logide viimasest tühjendamisest.</string>
     <string name="net_hub_cat_dns">DNS ja tunnelid</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Vali DNS-server, sealhulgas krüpteeritud DNS ja oma serverid.</string>
     <string name="net_hub_wg_sum">Suuna valitud rakendused läbi WireGuardi tunneli.</string>
     <string name="net_hub_wg_apps">WireGuard rakenduse kaupa</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Annab Androidile teada, et ühenduse andmemaht on piiratud.</string>
     <string name="net_settings_stall">Hoia liiklust ilma võrguta kinni</string>
     <string name="net_settings_stall_sum">Kuni võrku pole, blokeeritakse liiklus, kuni see tagasi tuleb. Väljas: liiklus jätkub ise.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automaatne</string>
     <string name="net_settings_apply">Taaskäivita kohe</string>
     <string name="net_settings_apply_sum">Võrguseaded jõustuvad Telos Networki järgmisel käivitamisel. Taaskäivita see, et need kohe rakendada.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Kirjete maksimaalne arv</string>
     <string name="net_settings_log_days">Säilita logisid (päeva)</string>
     <string name="net_settings_log_days_limit">Kuni piirini</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Alati sisse lülitatud VPN</string>
     <string name="net_settings_always_on_sum">Avab Androidi VPN-i seaded, et Telos Network oleks alati sees. Telos ei tee seda kunagi ise. Jäta lukustus välja, kui soovid, et internet töötaks ka Telos Networki peatudes.</string>
     <string name="net_settings_battery">Akuoptimeerimine</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, exit-node, verbinden</string>
     <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
@@ -120,7 +115,5 @@
     <string name="net_ts_install">Tailscale ophalen</string>
     <string name="net_ts_online_only">Alleen online peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiëren</string>
 </resources>

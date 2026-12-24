@@ -277,7 +277,6 @@
     <string name="hc_play_sound_tones_when_using_the_dialpad">Reproduciraj zvukove pri korištenju tipkovnice</string>
     <string name="hc_playback">Reprodukcija</string>
     <string name="hc_playback_options">Opcije reprodukcije</string>
-    <string name="hc_player">Player</string>
     <string name="hc_pocket_mode">Džepni način</string>
     <string name="hc_popup_after_every_call">Skočni prozor nakon svakog poziva</string>
     <string name="hc_posters_and_descriptions">Plakati i opisi</string>
@@ -290,7 +289,6 @@
     <string name="hc_properties">Svojstva</string>
     <string name="hc_proximity_speaker">Zvučnik blizine</string>
     <string name="hc_qr_code">QR kôd</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Način kiše</string>
     <string name="hc_raise_to_answer">Podigni za odgovor</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Podiže GitHubovo ograničenje sa 60 na 5000 zahtjeva na sat</string>
@@ -336,7 +334,6 @@
     <string name="hc_schedule_fake_call">Zakaži lažni poziv</string>
     <string name="hc_scheduled_sms">Zakazani SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbla što gledate, označava pogledane videozapise i dodaje naslove na vaš popis za gledanje. Izradite aplikaciju na trakt.tv/oauth/applications (adresa preusmjeravanja urn:ietf:wg:oauth:2.0:oob) i unesite njezin ID klijenta i tajnu.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Traži</string>
     <string name="hc_search_in_this_folder">Traži u ovoj mapi</string>
     <string name="hc_search_online">Traži na mreži</string>
@@ -397,7 +394,6 @@
     <string name="hc_telos_apps">Telos aplikacije</string>
     <string name="hc_telos_files">Telos Datoteke</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Datoteke tražit će superkorisnički pristup kako biste mogli vidjeti i mijenjati datoteke koje aplikacije inače ne mogu dosegnuti, poput /system, /data i /vendor.</string>
-    <string name="hc_test">Test</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Aplikacije koje su dio Telosa. Instalacijom se ikona prikazuje u mreži aplikacija i u pretraživanju, a uklanjanjem se ponovno skriva. Ništa se ne preuzima: aplikacije ostaju unutar Telosa.</string>
     <string name="hc_the_file_is_longer_only_the_first_2_mb_a">Datoteka je dulja, prikazana su samo prva 2 MB. Ovdje se ne može uređivati pa se ništa ne prepisuje.</string>
     <string name="hc_the_message_could_not_be_sent">Poruku nije moguće poslati.</string>

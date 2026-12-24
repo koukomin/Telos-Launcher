@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Kapalı</string>
+<string name="net_hub_state_off">Kapalı</string>
     <string name="net_hub_state_starting">Başlatılıyor…</string>
     <string name="net_hub_state_on">Açık</string>
     <string name="net_hub_state_error">Durdu</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Engellenen bağlantılar</string>
     <string name="net_hub_stats_note">Kayıtlar en son temizlendiğinden beri sayılır.</string>
     <string name="net_hub_cat_dns">DNS ve tüneller</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">DNS sunucusunu seçin; şifreli DNS ve kendi sunucularınız dahil.</string>
     <string name="net_hub_wg_sum">Seçili uygulamaları bir WireGuard tüneli üzerinden yönlendirin.</string>
     <string name="net_hub_wg_apps">Uygulama başına WireGuard</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Android\'e bağlantının veri miktarının sınırlı olduğunu bildirir.</string>
     <string name="net_settings_stall">Ağ yokken trafiği beklet</string>
     <string name="net_settings_stall_sum">Ağ yokken, bir ağ gelene kadar trafik engellenir. Kapalı: trafik kendiliğinden devam eder.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Otomatik</string>
     <string name="net_settings_apply">Şimdi yeniden başlat</string>
     <string name="net_settings_apply_sum">Ağ ayarları Telos Network\'ün bir sonraki başlatılışında uygulanır. Hemen uygulamak için yeniden başlatın.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">En fazla kayıt sayısı</string>
     <string name="net_settings_log_days">Kayıtları sakla (gün)</string>
     <string name="net_settings_log_days_limit">Sınıra ulaşılana kadar</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Her zaman açık VPN</string>
     <string name="net_settings_always_on_sum">Telos Network\'ü her zaman açık yapmak için Android VPN ayarlarını açar. Telos bunu asla kendiliğinden yapmaz. Telos Network durduğunda internetin çalışmaya devam etmesini istiyorsanız kilitlemeyi kapalı bırakın.</string>
     <string name="net_settings_battery">Pil optimizasyonu</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Eşler, çıkış düğümü, bağlan</string>
     <string name="net_ts_need_app">Resmi Tailscale uygulamasını kur. Telos ikinci bir Tailscale VPN çalıştırmaz.</string>
     <string name="net_ts_offline">Tailscale kurulu ama henüz 100.x adresi yok. Buradan veya uygulamadan bağlan.</string>

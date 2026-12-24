@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Nu: %1$s</string>
     <string name="au13_tvextraui_player_now">Nu: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Næste: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Denne kanal er midlertidigt offline</string>
     <string name="au13_tvextraui_offline_hint">Vi har prøvet alle tilgængelige streams og søgt efter en opdateret liste. Prøv igen senere.</string>
     <string name="au13_tvextraui_offline_back">Tilbage</string>

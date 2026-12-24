@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">没有可用的兼容浏览器。请安装或启用支持 Custom Tabs 的浏览器。</string>
     <string name="telos_youtube_browser_video">打开 YouTube</string>
     <string name="telos_youtube_intro">探索视频和音乐，或粘贴 YouTube 链接。播放会在后台继续。</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">无法播放此流。请重试或选择其他视频。</string>
     <string name="telos_youtube_player_error">播放已停止。请尝试重新打开此项目或选择其他视频。</string>
     <string name="telos_youtube_preparing">正在准备播放…</string>

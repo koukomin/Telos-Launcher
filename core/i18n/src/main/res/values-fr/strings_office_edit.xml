@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="od_default_name">document</string>
-    <string name="od_saved">Enregistré</string>
+<string name="od_saved">Enregistré</string>
     <string name="od_save_failed">Enregistrement impossible</string>
     <string name="od_nothing_to_show">Rien à afficher dans ce fichier. Utilisez « Ouvrir avec » pour l’ouvrir dans une autre application.</string>
     <string name="od_pdf_protected">Ce PDF est protégé par un mot de passe.</string>
@@ -46,25 +45,10 @@
     <string name="od_cell_value">Valeur</string>
     <string name="od_cell_hint">Texte, nombre ou formule commençant par =</string>
     <string name="od_formula_replaced">Cette cellule contient une formule (%1$s). Une nouvelle valeur la remplace.</string>
-    <string name="od_ok">@android:string/ok</string>
     <string name="od_sheet_n">Feuille %1$d</string>
     <string name="od_slide_of">Diapositive %1$d sur %2$d</string>
     <string name="od_delete_slide">Supprimer la diapositive</string>
     <string name="od_title_box">Titre</string>
     <string name="od_text_box_n">Zone de texte %1$d</string>
     <string name="od_no_slides">Aucune diapositive</string>
-    <string name="od_image">Image</string>
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-</resources>
+    </resources>

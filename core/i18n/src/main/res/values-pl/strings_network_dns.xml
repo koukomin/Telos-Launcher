@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Nazwa urządzenia (opcjonalnie)</string>
     <string name="net_dns_nextdns_bad_id">Identyfikator konfiguracji składa się z 4–12 liter i cyfr.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Dostawca</string>
     <string name="net_dns_detail_protocol">Protokół</string>
     <string name="net_dns_detail_address">Adres</string>

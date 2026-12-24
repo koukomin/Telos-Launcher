@@ -10,7 +10,6 @@
     <string name="store_audio_focus_mute_app_summary">Zet alle audio-uitvoer van deze app volledig stil</string>
     <string name="store_tab_installed_apps">Geïnstalleerde apps</string>
     <string name="store_show_virtual_apps">Virtuele apps tonen</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
     <string name="preference_screen_tweaks_summary">Systeetaanpassingen, verversingssnelheid en volume (Shizuku/Root)</string>
     <string name="settings_system_automation">Systeemautomatisering en Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku automatisch starten</string>
@@ -63,7 +62,6 @@
     <string name="quick_event_desc">Typ vrije tekst (bijv. Vergadering morgen om 17.00)</string>
     <string name="quick_event_hint">bijv. Koffie morgen om 18.00</string>
     <string name="quick_event_create">Gebeurtenis maken</string>
-    <string name="camera_scan_code">QR / barcode</string>
     <string name="camera_scan_pdf">Scannen naar PDF</string>
     <string name="camera_scan_processing">Pagina %1$d van %2$d verwerken…</string>
     <string name="camera_scan_ocr">Doorzoekbare tekst (OCR)</string>
@@ -96,7 +94,6 @@
     <string name="net_scan_stop">Scan stoppen</string>
     <string name="net_scan_scanning">Lokaal netwerk scannen (%1$d/%2$d)… %3$d apparaat/apparaten gevonden</string>
     <string name="net_scan_found_devices">Gevonden apparaten (%1$d)</string>
-    <string name="net_scan_gateway">Gateway</string>
     <string name="net_scan_open_ports">Open poorten: %1$s</string>
     <string name="net_ping_title">IP / domein pingen</string>
     <string name="net_ping_target_hint">Voer IP of domein in (bijv. 192.168.1.1, google.com)</string>

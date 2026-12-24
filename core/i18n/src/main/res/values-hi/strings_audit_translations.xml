@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">साइन इन विफल: %1$s</string>
     <string name="au_freeze_filter_user">उपयोगकर्ता</string>
     <string name="au_freeze_filter_system">सिस्टम</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">कोई बातचीत नहीं</string>
     <string name="au_messages_no_conversations_hint">आपके संदेश यहाँ दिखेंगे।</string>
     <string name="au_messages_not_sent">भेजा नहीं गया</string>
@@ -106,7 +105,6 @@
     <string name="au_music_lastfm_connected">Last.fm कनेक्टेड</string>
     <string name="au_music_librefm_connected">Libre.fm कनेक्टेड</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz सहेजा गया</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">लॉगिन विफल</string>
     <string name="au_netui_net_ethernet">ईथरनेट</string>
     <string name="au_netui_net_other">अन्य नेटवर्क</string>
@@ -144,9 +142,7 @@
     <string name="au_phoneb_ringing">रिंग हो रही है…</string>
     <string name="au_phoneb_call_ended">कॉल समाप्त</string>
     <string name="au_phoneb_private_caller">निजी</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">रिकॉर्ड करें</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">कॉल रिकॉर्ड करने के लिए माइक्रोफ़ोन की अनुमति चाहिए</string>
     <string name="au_phoneb_record_failed">रिकॉर्डिंग शुरू नहीं हो सकी</string>
     <string name="au_phoneb_decline">अस्वीकार करें</string>
@@ -251,7 +247,6 @@
     <string name="au_video_subtitle_failed">सबटाइटल फ़ाइल लोड नहीं हो सकी</string>
     <string name="au_video_unknown_error">अज्ञात त्रुटि</string>
     <string name="au_video_downloads_count">%1$d डाउनलोड</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">चमक %1$d%%</string>
     <string name="au_video_volume">वॉल्यूम %1$d%%</string>
     <string name="au_video_skip_forward">+10 से</string>
@@ -291,7 +286,6 @@
     <string name="au_viewer_exif_lens">लेंस</string>
     <string name="au_viewer_exif_exposure">एक्सपोज़र</string>
     <string name="au_viewer_exif_aperture">अपर्चर</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">फ़ोकल लंबाई</string>
     <string name="au_viewer_exif_software">सॉफ़्टवेयर</string>
     <string name="au_viewer_exif_artist">कलाकार</string>

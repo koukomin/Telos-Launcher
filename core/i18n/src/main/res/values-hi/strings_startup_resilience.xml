@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos अभी फ़्रीज़ करें</string>
     <string name="tile_freeze_thawed">%1$d अनफ़्रीज़</string>
     <string name="tile_freeze_result">%1$d फ़्रीज़ · %2$d अनफ़्रीज़</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">प्रोफ़ाइल सक्रिय होने पर चुने गए ऐप फ़्रीज़ करें</string>
     <string name="context_profile_freeze_exit">प्रोफ़ाइल छोड़ने पर चुने गए ऐप फ़्रीज़ करें</string>
     <string name="link_router_title">Telos लिंक राउटर</string>

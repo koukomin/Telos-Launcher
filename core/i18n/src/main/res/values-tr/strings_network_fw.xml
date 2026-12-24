@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">%1$s saatine kadar izinli</string>
     <string name="netfw_new_app_blocked">Yeni uygulama, siz izin verene kadar engelli</string>
     <string name="netfw_new_app_allow">Bu yeni uygulamaya izin ver</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobil veri</string>
     <string name="netfw_t_roaming">Dolaşım</string>
     <string name="netfw_t_lan">Yerel ağ</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Kumar</string>
     <string name="netfw_g_services">Hizmetler</string>
     <string name="netfw_g_threat">Tehdit istihbaratı</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Atlatma yöntemleri</string>
     <string name="netfw_g_safesearch">Güvenli arama</string>
     <string name="netfw_g_dating">Flört</string>

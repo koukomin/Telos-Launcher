@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Fra</string>
+<string name="net_hub_state_off">Fra</string>
     <string name="net_hub_state_starting">Starter…</string>
     <string name="net_hub_state_on">Til</string>
     <string name="net_hub_state_error">Stoppet</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Blokerede forbindelser</string>
     <string name="net_hub_stats_note">Talt siden logfilerne sidst blev ryddet.</string>
     <string name="net_hub_cat_dns">DNS og tunneler</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Vælg DNS-serveren, også krypteret DNS og dine egne servere.</string>
     <string name="net_hub_wg_sum">Send valgte apps gennem en WireGuard-tunnel.</string>
     <string name="net_hub_wg_apps">WireGuard pr. app</string>
@@ -62,13 +60,11 @@
     <string name="net_settings_metered_sum">Fortæller Android, at forbindelsen har begrænset data.</string>
     <string name="net_settings_stall">Hold trafik tilbage uden netværk</string>
     <string name="net_settings_stall_sum">Mens der ikke er netværk, blokeres trafik, indtil et vender tilbage. Fra: trafikken genoptages af sig selv.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatisk</string>
     <string name="net_settings_apply">Genstart nu</string>
     <string name="net_settings_apply_sum">Netværksindstillinger gælder ved næste start af Telos Network. Genstart det for at bruge dem nu.</string>
     <string name="net_settings_cat_notif">Notifikation</string>
     <string name="net_settings_notif_detail">Notifikationsdetaljer</string>
-    <string name="net_settings_notif_minimal">Minimal</string>
     <string name="net_settings_notif_counters">Vis blokerede forbindelser</string>
     <string name="net_settings_notif_lock">Skjul på låseskærmen</string>
     <string name="net_settings_notif_lock_sum">Skjuler notifikationens indhold, mens enheden er låst.</string>
@@ -80,7 +76,6 @@
     <string name="net_settings_log_max">Maksimalt antal poster</string>
     <string name="net_settings_log_days">Gem logfiler (dage)</string>
     <string name="net_settings_log_days_limit">Til grænsen er nået</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Altid-aktiv VPN</string>
     <string name="net_settings_always_on_sum">Åbner Androids VPN-indstillinger, så Telos Network altid er slået til. Telos gør aldrig dette af sig selv. Lad låsning være slået fra, hvis internettet skal virke, når Telos Network stopper.</string>
     <string name="net_settings_battery">Batterioptimering</string>
@@ -105,7 +100,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, exit-node, verbinden</string>
     <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
@@ -120,7 +114,5 @@
     <string name="net_ts_install">Tailscale ophalen</string>
     <string name="net_ts_online_only">Alleen online peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiëren</string>
 </resources>

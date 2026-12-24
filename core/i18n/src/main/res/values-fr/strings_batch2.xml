@@ -15,7 +15,6 @@
     <string name="hc_address_e_g_fritz_box_or_192_168_178_1">Adresse (p. ex. fritz.box ou 192.168.178.1)</string>
     <string name="hc_address_or_magnet_link">Adresse ou lien magnet</string>
     <string name="hc_aes_256_gcm_file_of_notes_block_list_and">Fichier AES-256-GCM contenant les notes, la liste de blocage et les réglages du téléphone</string>
-    <string name="hc_albums">Albums</string>
     <string name="hc_all_contact_call_notes">Toutes les notes d’appel des contacts</string>
     <string name="hc_all_videos">Toutes les vidéos</string>
     <string name="hc_allow">Autoriser</string>
@@ -33,7 +32,6 @@
     <string name="hc_apply_and_check">Appliquer et vérifier</string>
     <string name="hc_apps">Applications</string>
     <string name="hc_assign_to_speed_dial">Attribuer à la numérotation rapide</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Enregistrer automatiquement les appels</string>
     <string name="hc_auto_redial">Rappel automatique</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Les installations automatiques n’ont lieu que si Shizuku ou root permet d’installer sans confirmation. Sinon, vous êtes notifié et installez d’un simple toucher.</string>
@@ -215,11 +213,7 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Gérer les numéros bloqués pour les appels et les SMS</string>
     <string name="hc_mask_name_on_incoming_calls">Masquer le nom lors des appels entrants</string>
     <string name="hc_medium">Moyen</string>
-    <string name="hc_menu">Menu</string>
-    <string name="hc_message">Message</string>
-    <string name="hc_messages">Messages</string>
     <string name="hc_missed_call_popup">Fenêtre contextuelle d’appel manqué</string>
-    <string name="hc_mobile">Mobile</string>
     <string name="hc_more">Plus</string>
     <string name="hc_name_optional">Nom (facultatif)</string>
     <string name="hc_network">Réseau</string>
@@ -241,8 +235,6 @@
     <string name="hc_no_stations_yet_search_for_a_station_add">Aucune station pour l’instant. Recherchez une station, ajoutez-en une avec son adresse ou importez une playlist.</string>
     <string name="hc_no_videos_found_on_this_device">Aucune vidéo trouvée sur cet appareil</string>
     <string name="hc_not_now">Pas maintenant</string>
-    <string name="hc_note">Note</string>
-    <string name="hc_notes">Notes</string>
     <string name="hc_notes_button_and_floating_note_when_you">Bouton Notes et note flottante lorsque vous quittez l’écran d’appel</string>
     <string name="hc_number">Numéro</string>
     <string name="hc_numbers_hidden_from_lists_until_unlocked">Numéros masqués dans les listes jusqu’au déverrouillage</string>
@@ -265,7 +257,6 @@
     <string name="hc_paste">Coller</string>
     <string name="hc_phone_is_locked">Le téléphone est verrouillé</string>
     <string name="hc_phone_number">Numéro de téléphone</string>
-    <string name="hc_photos">Photos</string>
     <string name="hc_pick_time_and_save">Choisir l’heure et enregistrer</string>
     <string name="hc_picture">Image</string>
     <string name="hc_place_call">Passer l’appel</string>
@@ -289,8 +280,6 @@
     <string name="hc_privacy_spam">Confidentialité et spam</string>
     <string name="hc_properties">Propriétés</string>
     <string name="hc_proximity_speaker">Haut-parleur par proximité</string>
-    <string name="hc_qr_code">QR code</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Mode pluie</string>
     <string name="hc_raise_to_answer">Lever pour répondre</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Fait passer la limite de GitHub de 60 à 5000 requêtes par heure</string>
@@ -329,14 +318,12 @@
     <string name="hc_root_file_system">Système de fichiers racine</string>
     <string name="hc_rotate_left">Pivoter à gauche</string>
     <string name="hc_rotate_right">Pivoter à droite</string>
-    <string name="hc_saturation">Saturation</string>
     <string name="hc_save">Enregistrer</string>
     <string name="hc_save_listenbrainz">Enregistrer ListenBrainz</string>
     <string name="hc_schedule_a_simulated_incoming_call">Programmer un faux appel entrant</string>
     <string name="hc_schedule_fake_call">Programmer un faux appel</string>
     <string name="hc_scheduled_sms">SMS programmé</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobble ce que vous regardez, marque les vidéos vues et ajoute des titres à votre liste de suivi. Créez une application sur trakt.tv/oauth/applications (adresse de redirection urn:ietf:wg:oauth:2.0:oob) et saisissez son ID client et son secret.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Rechercher</string>
     <string name="hc_search_in_this_folder">Rechercher dans ce dossier</string>
     <string name="hc_search_online">Rechercher en ligne</string>
@@ -384,7 +371,6 @@
     <string name="hc_stream_or_playlist_address">Adresse du flux ou de la playlist</string>
     <string name="hc_subtitles">Sous-titres</string>
     <string name="hc_subtitles_2">Sous-titres…</string>
-    <string name="hc_surface">Surface</string>
     <string name="hc_switch_to_speaker_when_the_phone_is_away">Passer sur haut-parleur lorsque le téléphone est éloigné de l’oreille</string>
     <string name="hc_switched_off_automatically_because_it_cr">Désactivé automatiquement car il a planté à plusieurs reprises.</string>
     <string name="hc_sync_now">Synchroniser maintenant</string>
@@ -395,7 +381,6 @@
     <string name="hc_tap_to_call">Toucher pour appeler</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Toucher un appel récent ou un contact lance un appel</string>
     <string name="hc_telos_apps">Applications Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files demandera l’accès superutilisateur afin que vous puissiez voir et modifier des fichiers que les applications ne peuvent normalement pas atteindre, comme /system, /data et /vendor.</string>
     <string name="hc_test">Tester</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Les applications qui font partie de Telos. En installer une affiche son icône dans la grille d’applications et dans la recherche ; la retirer masque de nouveau l’icône. Rien n’est téléchargé : les applications restent dans Telos.</string>
@@ -443,7 +428,6 @@
     <string name="hc_update_all_count">Tout mettre à jour (%1$d)</string>
     <string name="hc_add_count">Ajouter (%1$d)</string>
     <string name="hc_stop_in_minutes">Arrêt dans %1$d minutes</string>
-    <string name="hc_page_number">Page %1$d</string>
     <string name="hc_in_minutes">Dans %1$d min</string>
     <string name="hc_rang_for_seconds">A sonné pendant %1$d s</string>
     <string name="hc_long_press_digit_to_call">Appuyez longuement sur le chiffre du clavier pour appeler %1$s.</string>

@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Ta opp</string>
     <string name="au2_radio2_stop_recording">Stopp opptak</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Start en stasjon før opptak</string>
     <string name="au2_radio2_hls">Denne strømtypen kan ikke tas opp</string>
     <string name="au2_radio2_saved">Opptaket er lagret: %1$s</string>

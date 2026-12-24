@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">সামঞ্জস্যপূর্ণ ব্রাউজার পাওয়া যায়নি। Custom Tabs সমর্থিত ব্রাউজার ইনস্টল বা সক্রিয় করুন।</string>
     <string name="telos_youtube_browser_video">YouTube খুলুন</string>
     <string name="telos_youtube_intro">ভিডিও ও গান খুঁজুন অথবা YouTube লিংক পেস্ট করুন। ব্যাকগ্রাউন্ডেও চালানো চলতে থাকে।</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">এই স্ট্রিম চালানো যায়নি। আবার চেষ্টা করুন অথবা অন্য ভিডিও বেছে নিন।</string>
     <string name="telos_youtube_player_error">চালানো বন্ধ হয়েছে। আইটেমটি আবার খুলুন অথবা অন্য ভিডিও বেছে নিন।</string>
     <string name="telos_youtube_preparing">চালানোর প্রস্তুতি চলছে…</string>

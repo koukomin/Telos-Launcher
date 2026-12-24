@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Pokaži priljubljene, lastne in nedavno gledane TV kanale, ki ustrezajo iskanju. Dotik zažene kanal v Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Preden začnete</string>
     <string name="au12_tvui_disclaimer_text">Kanali prihajajo iz iptv-org, odprtega seznama javno dostopnih pretokov. Pretoki pripadajo tretjim osebam; razpoložljivost in zakonitost sta odvisni od vaše države. Nič se ne prenese, dokler ne sprejmete.</string>
     <string name="au12_tvui_accept">Sprejmi</string>

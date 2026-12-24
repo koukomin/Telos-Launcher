@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Gesztusos navigációs sáv elrejtése</string>
     <string name="tweaks_peak_refresh">Maximális frissítési ráta kényszerítése (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Minden alkalmazásban a maximális frissítési rátán tartja a kijelzőt</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Be- vagy kikapcsolja a mindig bekapcsolt kijelzőt</string>
     <string name="tweaks_volume_30">30 lépéses hangerő</string>
     <string name="tweaks_disable_safe_volume">Hallásvédelem kikapcsolása nagy hangerőn</string>

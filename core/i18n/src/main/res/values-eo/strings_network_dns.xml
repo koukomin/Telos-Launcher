@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network bezonas VPN-permeson</string>
     <string name="net_dns_filter_all">Ĉiuj</string>
     <string name="net_dns_filter_adblock">Reklamblokado</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Familio</string>
     <string name="net_dns_filter_privacy">Privateco</string>
     <string name="net_dns_filter_unfiltered">Nefiltrita</string>
@@ -35,7 +34,6 @@
     <string name="net_dns_nextdns_device">Nomo de aparato (nedeviga)</string>
     <string name="net_dns_nextdns_bad_id">Agorda identigilo konsistas el 4 ĝis 12 literoj kaj ciferoj.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Provizanto</string>
     <string name="net_dns_detail_protocol">Protokolo</string>
     <string name="net_dns_detail_address">Adreso</string>

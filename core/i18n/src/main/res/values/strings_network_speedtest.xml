@@ -13,6 +13,6 @@
     <string name="nsp_error">Test failed. Check the server and connection, then try again.</string>
     <string name="nsp_ping">Ping</string>
     <string name="nsp_jitter">Jitter</string>
-    <string name="nsp_download">Download</string>
-    <string name="nsp_upload">Upload</string>
+    <string name="nsp_download">@string/dl_m_add_one</string>
+<string name="nsp_upload">Upload</string>
 </resources>

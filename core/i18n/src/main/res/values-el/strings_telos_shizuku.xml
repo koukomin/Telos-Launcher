@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Ενσωματωμένος διακομιστής: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">Ενσωματωμένος διακομιστής: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Εκκινητής: %1$s</string>
     <string name="telos_shizuku_start">Εκκίνηση διακομιστή</string>
     <string name="telos_shizuku_start_root">Εκκίνηση με root</string>

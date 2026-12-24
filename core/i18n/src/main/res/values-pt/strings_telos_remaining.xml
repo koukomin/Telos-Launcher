@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Não existe um navegador compatível disponível. Instale ou ative um navegador que suporte separadores personalizados (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Abrir YouTube</string>
     <string name="telos_youtube_intro">Descubra vídeos e música ou cole uma ligação do YouTube. A reprodução continua em segundo plano.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Não foi possível reproduzir este stream. Tente novamente ou escolha outro vídeo.</string>
     <string name="telos_youtube_player_error">A reprodução parou. Tente abrir o item novamente ou escolha outro vídeo.</string>
     <string name="telos_youtube_preparing">A preparar reprodução…</string>

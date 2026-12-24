@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: супастаўляе са стандартнымі курсорамі AWT. Тэмы XCursor/Plasma не прымяняюцца да ўказальніка Win32.</string>
     <string name="desktop_cursor_limit_macos">macOS: супастаўляе са стандартнымі курсорамі AWT. Тэмы XCursor/Plasma не прымяняюцца да ўказальніка Cocoa.</string>
     <string name="desktop_day_night_title">Тэма дзень / ноч</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">Выкл.</string>
     <string name="desktop_day_night_auto">Auto</string>
     <string name="desktop_day_night_light">Light</string>
     <string name="desktop_day_night_dark">Dark</string>
     <string name="desktop_day_night_timezone">Часавы пояс</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">Індэкс імёнаў файлаў</string>
     <string name="desktop_file_index_enable">Індэкс імёнаў файлаў на прыладзе</string>
     <string name="desktop_file_index_hint">Па жаданні. Індэксуе толькі імёны файлаў пад HOME сховішча або коранем Portable Data (ніколі профіль хоста, акрамя Host Home). Захоўваецца зашыфраваным у .cache/telos/file-index з правамі толькі ўладальніка. Без зместу файлаў і без загрузкі ў воблака.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">Файл</string>
     <string name="desktop_helix_palette_no_results">Няма супадзенняў</string>
     <string name="desktop_helix_snap_title">Зоны прывязкі</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Сетка 2×2</string>
     <string name="desktop_helix_snap_left">Привязать влево</string>
     <string name="desktop_helix_snap_right">Привязать вправо</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">Усталявана</string>
     <string name="desktop_icons_apply">Ужыць</string>
     <string name="desktop_icons_source_system">Сістэма</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Убудаваная</string>
     <string name="desktop_icons_path">Папка пакетаў значкоў: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Тэмы значкоў freedesktop для працоўнага стала (не Android ADW).</string>
@@ -84,7 +70,6 @@
     <string name="desktop_net_dns_pref_hint">Захоўваецца ў сховішчы. У Linux Telos прымяняе DoT праз resolvectl, калі ён даступны; DoH застаецца толькі наладай.</string>
     <string name="desktop_net_profiles_sum">Папкі профіляў сховішча ў ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Файл спіса дазволеных</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Уключыць kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Выключыць kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Ужыта: недазволены выходны трафік адкідаецца (nftables inet telos_session)</string>
@@ -128,7 +113,6 @@
     <string name="desktop_settings_windows">Окна</string>
     <string name="desktop_settings_portable">Портативный</string>
     <string name="desktop_settings_vault">Хранилище</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Абаронены буфер абмену</string>
     <string name="desktop_opsec_clipboard_title">Буфер абмену</string>
     <string name="desktop_opsec_clipboard_hint">Адчувальны тэкст (ключы, IBAN, WireGuard) выдаляецца з гісторыі, захоўваецца толькі ў гэтай сесіі і ачышчаецца з сістэмнага буфера. Гісторыя застаецца ў vault — без воблачнай сінхранізацыі.</string>
@@ -162,9 +146,6 @@
     <string name="desktop_perm_filesystem_home">Хатняя папка</string>
     <string name="desktop_perm_filesystem_host">Файлавая сістэма хоста</string>
     <string name="desktop_perm_network">Сетка</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Аўдыя</string>
     <string name="desktop_perm_notifications">Апавяшчэнні</string>
     <string name="desktop_perm_camera">Камера</string>
@@ -175,9 +156,6 @@
     <string name="desktop_flatpak_reset_overrides">Скінуць перавызначэнні</string>
     <string name="desktop_deeplink_handler_hint">telos:// адкрывае праграмы Telos і пошук Kickoff (рэгіструецца пры запуску працоўнага стала).</string>
     <string name="desktop_store_backends">Источники пакетов</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop только для Windows; на этом узле действия с пакетами Windows не выполняются.</string>
     <string name="desktop_store_windows_unavailable">Ни winget, ни scoop не найдены в PATH.</string>
     <string name="desktop_store_windows_installed">Пакеты Windows (установленные)</string>
@@ -217,7 +195,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Шпалеры (шлях vault)</string>
     <string name="desktop_wallpaper_path_hint">Адносна пункта мантавання vault (напр. Pictures/wall.jpg). Ніколі не паказваецца на заблакаваным pre-boot экране.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — разблакуйце, каб паказаць шпалеры</string>
     <string name="desktop_unlock_theatre_hint">Заблакаваны boot застаецца ў Quiet Ops толькі з гліфам vault. Пасля разблакавання Telos робіць пераход да шпалер vault і абранай інтэнсіўнасці — без часціц.</string>
     <string name="desktop_sandbox_tint_hint">Колер акцэнтнага кольца — толькі візуальны OpSec (Host = аранжавы caution, Net-isolated = блакітны, Vault FS = зялёны, Standard = пурпурны).</string>
@@ -239,9 +216,6 @@
     <string name="desktop_theme_studio_title">Студия тем</string>
     <string name="desktop_theme_studio_hint">Quiet Ops — режим по умолчанию. Vault Neon усиливает рамки Cyber-Tech и индикаторы HUD. Paper Ops — светлый дневной вариант. Всплывающие окна остаются непрозрачными; второго размытия нет.</string>
     <string name="desktop_theme_intensity">Интенсивность</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Акцент</string>
     <string name="desktop_theme_from_wallpaper">Акцент с обоев</string>
     <string name="desktop_theme_from_wallpaper_hint">Лакальна бярэ ўзор шпалер vault/партатыўных даных для Material-танальнага сіда. Нічога не адпраўляецца.</string>
@@ -253,25 +227,7 @@
     <string name="desktop_theme_panel_icon">Значки панели: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Каляровыя палоскі працоўных сталоў</string>
     <string name="desktop_theme_workspace_tints_hint">Тонкія неонавыя акцэнты пад лічбамі 1–4 на панэлі. Хаваюцца пры panic mute. Выключыць: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Аўтаімпарт пры загрузцы, калі захаваны ключ sync</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Патрабуецца парольная фраза sync</string>
     <string name="desktop_session_sync_imported">Пакет сінхранізацыі сеанса імпартаваны</string>
     <string name="desktop_session_sync_key_stored">Ключ sync захаваны для імпарту пры загрузцы без запыту</string>

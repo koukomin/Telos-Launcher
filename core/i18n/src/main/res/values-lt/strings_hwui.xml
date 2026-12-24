@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Vaizduoklis</string>
     <string name="hc_graphics_renderer_summary">Reikia Shizuku, root arba ADB (nukopijuokite komandą žemiau)</string>
     <string name="hc_graphics_default">Sistemos numatytasis</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktyvus vaizduoklis</string>
     <string name="hc_graphics_unknown">Nežinoma</string>
     <string name="hc_graphics_priv_ok">Shizuku arba root paruošta</string>

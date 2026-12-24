@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Slėpti gestų naršymo juostą</string>
     <string name="tweaks_peak_refresh">Priversti didžiausią atnaujinimo dažnį (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Išlaiko ekraną didžiausiu dažniu visose programose</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Įjungia arba išjungia visada įjungtą ekraną</string>
     <string name="tweaks_volume_30">Garsumas 30 žingsnių</string>
     <string name="tweaks_disable_safe_volume">Išjungti klausos apsaugą esant dideliam garsui</string>

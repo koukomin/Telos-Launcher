@@ -9,7 +9,6 @@
     <string name="viewer_pdf_highlight">Mode surlignage</string>
     <string name="viewer_epub_larger">Texte plus grand</string>
     <string name="viewer_epub_smaller">Texte plus petit</string>
-    <string name="viewer_epub_serif">Serif / sans</string>
     <string name="viewer_epub_night">Thème nuit</string>
 
     <string name="au20_viewer_cat_comics">Bandes dessinées</string>

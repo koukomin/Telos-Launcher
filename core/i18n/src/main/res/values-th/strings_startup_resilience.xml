@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos หยุดแอปทันที</string>
     <string name="tile_freeze_thawed">เลิกระงับแล้ว %1$d แอป</string>
     <string name="tile_freeze_result">ระงับ %1$d แอป · เลิกระงับ %2$d แอป</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">ระงับแอปที่เลือกเมื่อเปิดใช้โปรไฟล์</string>
     <string name="context_profile_freeze_exit">ระงับแอปที่เลือกเมื่อออกจากโปรไฟล์</string>
     <string name="link_router_title">ตัวจัดการลิงก์ Telos</string>

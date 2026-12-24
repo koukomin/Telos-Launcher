@@ -7,7 +7,6 @@
     <string name="hc_restore">Pulihkan</string>
     <string name="hf_freeze_frozen_apps">Aplikasi beku</string>
     <string name="freeze_backend_device_owner">Pemilik perangkat</string>
-    <string name="freeze_backend_root">Root</string>
     <string name="freeze_backend_shizuku">Shizuku</string>
 
     

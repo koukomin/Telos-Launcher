@@ -15,7 +15,6 @@
     <string name="hc_address_e_g_fritz_box_or_192_168_178_1">Indirizz (eż. fritz.box jew 192.168.178.1)</string>
     <string name="hc_address_or_magnet_link">Indirizz jew link magnet</string>
     <string name="hc_aes_256_gcm_file_of_notes_block_list_and">Fajl AES-256-GCM tan-noti, tal-lista tal-imblukkati u tal-issettjar tat-telefon</string>
-    <string name="hc_albums">Albums</string>
     <string name="hc_all_contact_call_notes">In-noti kollha tas-sejħiet tal-kontatti</string>
     <string name="hc_all_videos">Il-vidjows kollha</string>
     <string name="hc_allow">Ippermetti</string>
@@ -31,7 +30,6 @@
     <string name="hc_api_key">Ċavetta API</string>
     <string name="hc_apply">Applika</string>
     <string name="hc_apply_and_check">Applika u iċċekkja</string>
-    <string name="hc_apps">Apps</string>
     <string name="hc_assign_to_speed_dial">Assenja għas-sejħa mgħaġġla</string>
     <string name="hc_audio">Awdjo</string>
     <string name="hc_auto_record_calls">Irrekordja s-sejħiet awtomatikament</string>
@@ -76,7 +74,6 @@
     <string name="hc_change_permissions_octal_for_example_644">Ibdel il-permessi (ottali, pereżempju 644)</string>
     <string name="hc_check_for_updates">Iċċekkja għal aġġornamenti</string>
     <string name="hc_check_now">Iċċekkja issa</string>
-    <string name="hc_checksums">Checksums</string>
     <string name="hc_choose_apps_you_already_have_telos_looks">Agħżel apps li diġà għandek. Telos ifittixhom f’F-Droid u IzzyOnDroid u jżomm aġġornati dawk li jsib.</string>
     <string name="hc_choose_torrent_file">Agħżel fajl .torrent</string>
     <string name="hc_clear">Neħħi</string>
@@ -215,7 +212,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Immaniġġja n-numri mblukkati milli jċempluk jew jibagħtu SMS</string>
     <string name="hc_mask_name_on_incoming_calls">Aħbi l-isem fuq is-sejħiet li jidħlu</string>
     <string name="hc_medium">Medju</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Messaġġ</string>
     <string name="hc_messages">Messaġġi</string>
     <string name="hc_missed_call_popup">Popup tas-sejħa mitlufa</string>
@@ -259,7 +255,6 @@
     <string name="hc_opensubtitles_api_key_opensubtitles_com">Ċavetta API ta’ OpenSubtitles (opensubtitles.com, Consumers) u l-kont tiegħek, li huma jeħtieġu għat-tniżżil.</string>
     <string name="hc_outgoing_calls">Sejħiet li joħorġu</string>
     <string name="hc_package_name_optional">Isem tal-pakkett (mhux obbligatorju)</string>
-    <string name="hc_password">Password</string>
     <string name="hc_password_not_stored">Password (ma tinħażinx)</string>
     <string name="hc_password_only_its_hash_is_stored">Password (jinħażen biss il-hash tagħha)</string>
     <string name="hc_paste">Waħħal</string>
@@ -277,7 +272,6 @@
     <string name="hc_play_sound_tones_when_using_the_dialpad">Ħaddem ħsejjes meta tuża t-tastiera</string>
     <string name="hc_playback">Tħaddim</string>
     <string name="hc_playback_options">Għażliet tat-tħaddim</string>
-    <string name="hc_player">Player</string>
     <string name="hc_pocket_mode">Mod tal-but</string>
     <string name="hc_popup_after_every_call">Popup wara kull sejħa</string>
     <string name="hc_posters_and_descriptions">Posters u deskrizzjonijiet</string>
@@ -324,8 +318,6 @@
     <string name="hc_restore_password">Password tar-restawr</string>
     <string name="hc_retry">Erġa’ pprova</string>
     <string name="hc_retry_busy_unanswered_or_rejected_outgoi">Erġa’ pprova s-sejħiet li joħorġu li kienu mgħoddijin, bla tweġiba jew irrifjutati</string>
-    <string name="hc_ringtone">Ringtone</string>
-    <string name="hc_root_explorer">Root explorer</string>
     <string name="hc_root_file_system">Sistema tal-fajls root</string>
     <string name="hc_rotate_left">Dawwar ’l-xellug</string>
     <string name="hc_rotate_right">Dawwar ’l-lemin</string>
@@ -336,15 +328,12 @@
     <string name="hc_schedule_fake_call">Ippjana sejħa foloz</string>
     <string name="hc_scheduled_sms">SMS ippjanat</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Jiskrobbla dak li tara, jimmarka l-vidjows li rajt u jżid it-titli mal-lista tiegħek. Oħloq applikazzjoni fuq trakt.tv/oauth/applications (indirizz ta’ redirect urn:ietf:wg:oauth:2.0:oob) u daħħal l-ID tal-klijent u s-sigriet tagħha.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Fittex</string>
     <string name="hc_search_in_this_folder">Fittex f’dan il-folder</string>
     <string name="hc_search_online">Fittex online</string>
     <string name="hc_secure_call_screen">Skrin tas-sejħa sigur</string>
     <string name="hc_select_all">Agħżel kollox</string>
     <string name="hc_send">Ibgħat</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Issettja</string>
     <string name="hc_set_telos_phone_as_default_dialer">Issettja Telos Phone bħala d-dialer awtomatiku</string>
     <string name="hc_settings">Issettjar</string>
@@ -395,7 +384,6 @@
     <string name="hc_tap_to_call">Tappa biex issejjaħ</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">It-tappjar ta’ sejħa riċenti jew kontatt jagħmel sejħa</string>
     <string name="hc_telos_apps">Apps ta’ Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files se jitlob aċċess ta’ superuser biex tkun tista’ tara u tbiddel fajls li l-apps normalment ma jilħqux, bħal /system, /data u /vendor.</string>
     <string name="hc_test">Ittestja</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">L-apps li huma parti minn Telos. L-installazzjoni ta’ waħda turi l-ikona tagħha fil-grilja tal-apps u fit-tiftix, it-tneħħija tagħha terġa’ taħbiha. Xejn ma jitniżżel: l-apps jibqgħu ġewwa Telos.</string>
@@ -454,7 +442,6 @@
     <string name="hc_calculate_label">Ikkalkula %1$s</string>
     <string name="hc_server_key">Ċavetta tas-server: %1$s</string>
     <string name="hc_imported_contacts">Ġew importati %1$d kontatti</string>
-    <string name="hc_slot_digit">Slot %1$s</string>
     <string name="hc_set_speed_dial_digit">Issettja s-sejħa mgħaġġla %1$s</string>
     <string name="hc_fake_call_in_seconds">Sejħa foloz f’%1$ss</string>
     <string name="hc_sip_keep_registered_summary">Iżomm il-kont irreġistrat fl-isfond (juri notifika żgħira) biex ikunu jistgħu jiġu riċevuti sejħiet. %1$s</string>

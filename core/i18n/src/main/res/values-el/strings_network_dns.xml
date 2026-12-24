@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Όνομα συσκευής (προαιρετικό)</string>
     <string name="net_dns_nextdns_bad_id">Το αναγνωριστικό διαμόρφωσης αποτελείται από 4 έως 12 γράμματα και ψηφία.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Πάροχος</string>
     <string name="net_dns_detail_protocol">Πρωτόκολλο</string>
     <string name="net_dns_detail_address">Διεύθυνση</string>

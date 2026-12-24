@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">عرض قنوات TV المفضلة والمخصصة والتي شاهدتها مؤخرًا والمطابقة للبحث. تؤدي الضغطة إلى تشغيل القناة في Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">قبل أن تبدأ</string>
     <string name="au12_tvui_disclaimer_text">تأتي القنوات من iptv-org، وهي قائمة مفتوحة للبثوث المتاحة للعموم. تعود البثوث إلى جهات خارجية؛ ويعتمد توفرها وقانونيتها على بلدك. لن يتم تنزيل أي شيء حتى توافق.</string>
     <string name="au12_tvui_accept">موافق</string>

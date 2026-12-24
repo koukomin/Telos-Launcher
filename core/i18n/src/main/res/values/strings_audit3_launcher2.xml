@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au3_launcher2_previous">Previous</string>
-    <string name="au3_launcher2_expand">Expand</string>
-    <string name="au3_launcher2_reset">Reset</string>
+    <string name="au3_launcher2_previous">@string/hc_previous</string>
+<string name="au3_launcher2_expand">Expand</string>
+    <string name="au3_launcher2_reset">@string/reset</string>
 </resources>

@@ -19,7 +19,6 @@
     <string name="dl_paste">Lim inn</string>
     <string name="dl_clipboard_link">Lenke på utklippstavlen: %1$s</string>
     <string name="dl_folder">Lagre i</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Velg mappe</string>
     <string name="dl_reset">Tilbakestill</string>
     <string name="dl_category">Kategori</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Tilkoblinger: %1$d</string>
     <string name="dl_advanced">Flere alternativer</string>
     <string name="dl_name">Filnavn (valgfritt)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Informasjonskapsler</string>
     <string name="dl_headers">Headere (Navn: verdi, én per linje)</string>
     <string name="dl_mirrors">Speil (lenker, én per linje)</string>
@@ -50,7 +47,6 @@
     <string name="dl_state_paused">Pauset</string>
     <string name="dl_state_completed">Fullført</string>
     <string name="dl_state_failed">Mislyktes</string>
-    <string name="dl_pause">Pause</string>
     <string name="dl_resume">Fortsett</string>
     <string name="dl_retry">Prøv igjen</string>
     <string name="dl_open">Åpne</string>
@@ -77,7 +73,6 @@
     <string name="dl_detail_final_url">Adresse etter omdirigeringer</string>
     <string name="dl_detail_mirrors">Speil</string>
     <string name="dl_detail_size">Størrelse</string>
-    <string name="dl_detail_mime">Type</string>
     <string name="dl_detail_saved_to">Lagret i</string>
     <string name="dl_detail_resume_support">Støtter gjenopptakelse</string>
     <string name="dl_detail_created">Lagt til</string>
@@ -119,14 +114,11 @@
     <string name="dl_after_open">Åpne filen (mens denne skjermen er åpen)</string>
     <string name="dl_after_share">Del filen (mens denne skjermen er åpen)</string>
     <string name="dl_user_agent_default">Standard (som en nettleser)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Ingen proxy</string>
     <string name="dl_proxy_host">Vert</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Vis varsler</string>
     <string name="dl_t_empty_title">Ingen torrenter ennå</string>
     <string name="dl_t_empty_text">Trykk på Legg til og lim inn en magnetlenke, eller velg en .torrent-fil.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Forhold %1$s</string>
     <string name="dl_t_peers">Seedere %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Seeder</string>
@@ -148,12 +140,10 @@
     <string name="dl_t_keep_one_file">Minst én fil må forbli valgt</string>
     <string name="dl_t_sequential">Last ned i rekkefølge</string>
     <string name="dl_t_sequential_summary">Delene kommer fra starten av filene. Bra for å se mens det lastes ned, tregere totalt sett.</string>
-    <string name="dl_t_seed_options">Seeding</string>
     <string name="dl_t_stop_at_done">Stopp ved 100 %</string>
     <string name="dl_t_ratio_limit">Stopp ved forhold</string>
     <string name="dl_t_time_limit">Stopp etter</string>
     <string name="dl_t_none">Ingen grense</string>
-    <string name="dl_t_minutes">%1$d min</string>
     <string name="dl_t_hours">%1$d t</string>
     <string name="dl_t_download_button">Last ned</string>
     <string name="dl_t_add_without_list">Legg til uten filliste</string>
@@ -165,9 +155,7 @@
     <string name="dl_t_prio_high">Høy</string>
     <string name="dl_t_prio_max">Maksimal</string>
     <string name="dl_t_tab_files">Filer</string>
-    <string name="dl_t_tab_peers">Peers</string>
     <string name="dl_t_tab_trackers">Trackere</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Kontroller filene på nytt</string>
     <string name="dl_t_reannounce">Kunngjør på nytt</string>
     <string name="dl_t_files_wait">Fillisten vises når metadataene har kommet.</string>
@@ -184,7 +172,6 @@
     <string name="dl_t_tracker_idle">Ikke kontaktet ennå</string>
     <string name="dl_t_tracker_error">Feil (%1$d feil)</string>
     <string name="dl_t_piece_map">Deler</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Deler</string>
     <string name="dl_t_info_private">Privat torrent</string>
     <string name="dl_t_info_uploaded">Lastet opp</string>
@@ -198,13 +185,11 @@
     <string name="dl_t_open_folder">Åpne mappe</string>
     <string name="dl_t_seed_edit">Endre seedegrenser</string>
     <string name="dl_t_settings_title">Torrenter</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Finn peers uten tracker</string>
     <string name="dl_t_set_pex">Peer-utveksling (PEX)</string>
     <string name="dl_t_set_pex_s">Gjelder torrenter som starter etter endringen</string>
     <string name="dl_t_set_lsd">Lokal peer-oppdagelse</string>
     <string name="dl_t_set_lsd_s">Finn peers på samme nettverk</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Tilkoblinger over UDP som viker for annen trafikk</string>
     <string name="dl_t_set_enc">Kryptering</string>
     <string name="dl_t_enc_prefer">Foretrekk kryptert</string>
@@ -212,12 +197,9 @@
     <string name="dl_t_enc_disable">Av</string>
     <string name="dl_t_set_port">Lytteport</string>
     <string name="dl_t_port_random">Tilfeldig</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (tomt: tilfeldig)</string>
     <string name="dl_t_port_info">1024 til 65535. En fast port er enklere å videresende på ruteren din.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Be ruteren om å åpne porten</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Grenser</string>
     <string name="dl_t_set_down_limit">Nedlastingsgrense</string>
     <string name="dl_t_set_up_limit">Opplastingsgrense</string>
@@ -250,7 +232,6 @@
     <string name="dl_m_select_all">Velg alle</string>
     <string name="dl_m_select_none">Fjern alle valg</string>
     <string name="dl_m_quality">Kvalitet</string>
-    <string name="dl_m_quality_best">Best</string>
     <string name="dl_m_quality_p">%1$dp eller lavere</string>
     <string name="dl_m_audio_only">Bare lyd</string>
     <string name="dl_m_audio_format">Lydformat</string>

@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Prekliči preizkus</string>
     <string name="nsp_invalid_url">Vnesite veljaven naslov HTTPS za LibreSpeed.</string>
     <string name="nsp_error">Preizkus ni uspel. Preverite strežnik in povezavo ter poskusite znova.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Prenos</string>
     <string name="nsp_upload">Pošiljanje</string>
 

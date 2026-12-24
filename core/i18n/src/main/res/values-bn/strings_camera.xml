@@ -21,23 +21,4 @@
     <string name="camera_webcam_stop">ওয়েবক্যাম থামান</string>
     <string name="camera_usb_hint">USB ওয়েবক্যামের OEM gadget লাগে। IP MJPEG যেকোনো LAN-এ চলে।</string>
     <string name="camera_discreet">গোপন ক্যাপচার</string>
-    <string name="camera_geotag">GPS on photos</string>
-    <string name="camera_pano_done">Stitch panorama (%1$d)</string>
-    <string name="camera_pano_hint">Tap shutter for each slice, then Stitch</string>
-    <string name="camera_hdr">HDR</string>
-    <string name="camera_ae_lock">AE lock</string>
-    <string name="camera_wb">White balance %1$s</string>
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-</resources>
+    </resources>

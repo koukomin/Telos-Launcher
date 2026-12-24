@@ -17,6 +17,6 @@
     <string name="au7_scrobble_queue">Queue</string>
     <string name="au7_scrobble_queue_count">%1$d scrobbles are waiting to be sent</string>
     <string name="au7_scrobble_queue_empty">No scrobbles are waiting</string>
-    <string name="au7_scrobble_queue_clear">Clear queue</string>
-    <string name="au7_scrobble_queue_cleared">Queue cleared</string>
+    <string name="au7_scrobble_queue_clear">@string/au7_trakt_clear_queue</string>
+<string name="au7_scrobble_queue_cleared">Queue cleared</string>
 </resources>

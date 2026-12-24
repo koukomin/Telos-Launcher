@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Eszköz neve (nem kötelező)</string>
     <string name="net_dns_nextdns_bad_id">A konfigurációs azonosító 4–12 betűből és számjegyből áll.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Szolgáltató</string>
     <string name="net_dns_detail_protocol">Protokoll</string>
     <string name="net_dns_detail_address">Cím</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">DNS-kiszolgáló hozzáadása</string>
     <string name="net_dns_form_edit">DNS-kiszolgáló szerkesztése</string>
     <string name="net_dns_field_name">Név</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT gazdagép (dns.example.com vagy tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt-stamp (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS-proxy címe (gazdagép:port)</string>

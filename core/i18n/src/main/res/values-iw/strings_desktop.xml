@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: ממפה לסמני מערכת AWT. ערכות XCursor/Plasma אינן חלות על מצביע Win32.</string>
     <string name="desktop_cursor_limit_macos">macOS: ממפה לסמני מערכת AWT. ערכות XCursor/Plasma אינן חלות על מצביע Cocoa.</string>
     <string name="desktop_day_night_title">ערכת נושא יום / לילה</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">כבוי</string>
     <string name="desktop_day_night_auto">אוטומטי</string>
     <string name="desktop_day_night_light">בהיר</string>
     <string name="desktop_day_night_dark">כהה</string>
     <string name="desktop_day_night_timezone">אזור זמן</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">אינדקס שמות קבצים</string>
     <string name="desktop_file_index_enable">אינדקס שמות קבצים במכשיר</string>
     <string name="desktop_file_index_hint">אופציונלי. מאנדקס רק שמות קבצים תחת HOME של ה-vault או שורש Portable Data (לעולם לא פרופיל המארח אלא אם Host Home). נשמר מוצפן תחת .cache/telos/file-index עם הרשאות בעלים בלבד. ללא תוכן קבצים וללא העלאה לענן.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">קובץ</string>
     <string name="desktop_helix_palette_no_results">אין תוצאות</string>
     <string name="desktop_helix_snap_title">אזורי הצמדה</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">רשת 2×2</string>
     <string name="desktop_helix_snap_left">הצמד שמאלה</string>
     <string name="desktop_helix_snap_right">הצמד ימינה</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">מותקן</string>
     <string name="desktop_icons_apply">החלה</string>
     <string name="desktop_icons_source_system">מערכת</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">מובנה</string>
     <string name="desktop_icons_path">תיקיית חבילות סמלים: %1$s</string>
     <string name="desktop_icons_freedesktop_note">ערכות סמלי freedesktop לשולחן העבודה (לא חבילות ADW של Android).</string>
@@ -128,7 +114,6 @@
     <string name="desktop_settings_windows">חלונות</string>
     <string name="desktop_settings_portable">נייד</string>
     <string name="desktop_settings_vault">כספת</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">לוח מוגן</string>
     <string name="desktop_opsec_clipboard_title">לוח</string>
     <string name="desktop_opsec_clipboard_hint">טקסט רגיש (מפתחות, IBAN, WireGuard) מוסר מההיסטוריה, נשמר רק בסשן הזה ומנוקה מלוח המערכת. ההיסטוריה נשארת מקומית ב־vault — ללא סנכרון ענן.</string>
@@ -162,9 +147,6 @@
     <string name="desktop_perm_filesystem_home">תיקיית בית</string>
     <string name="desktop_perm_filesystem_host">מערכת קבצים של המארח</string>
     <string name="desktop_perm_network">רשת</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">שמע</string>
     <string name="desktop_perm_notifications">התראות</string>
     <string name="desktop_perm_camera">מצלמה</string>
@@ -175,9 +157,6 @@
     <string name="desktop_flatpak_reset_overrides">איפוס דריסות</string>
     <string name="desktop_deeplink_handler_hint">telos:// פותח אפליקציות Telos וחיפוש Kickoff (נרשם בהפעלת שולחן העבודה).</string>
     <string name="desktop_store_backends">מקורות חבילות</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop הם ל-Windows בלבד; מארח זה אינו מריץ פעולות חבילות Windows.</string>
     <string name="desktop_store_windows_unavailable">לא נמצאו winget או scoop ב-PATH.</string>
     <string name="desktop_store_windows_installed">חבילות Windows (מותקנות)</string>
@@ -217,7 +196,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">טפט (נתיב הכספת)</string>
     <string name="desktop_wallpaper_path_hint">יחסי לנקודת העגינה של הכספת (למשל Pictures/wall.jpg). לעולם לא מוצג במסך הטרום-אתחול הנעול.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — בטלו נעילה כדי לחשוף את הטפט</string>
     <string name="desktop_unlock_theatre_hint">אתחול נעול נשאר ב-Quiet Ops עם גליף הכספת בלבד. לאחר ביטול הנעילה Telos מבצע מעבר צולב לטפט הכספת ולעוצמה שנבחרה — בלי חלקיקים.</string>
     <string name="desktop_sandbox_tint_hint">צבע טבעת ההדגשה הוא OpSec חזותי בלבד (Host = כתום זהירות, Net-isolated = ציאן, Vault FS = ירוק, Standard = מג’נטה).</string>
@@ -239,9 +217,6 @@
     <string name="desktop_theme_studio_title">סטודיו ערכות נושא</string>
     <string name="desktop_theme_studio_hint">Quiet Ops הוא ברירת המחדל. Vault Neon מחזק מסגרות Cyber-Tech ומדדי HUD. Paper Ops הוא אפשרות בהירה ליום. חלונות קופצים נשארים אטומים; אין טשטוש שני.</string>
     <string name="desktop_theme_intensity">עוצמה</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">מבטא</string>
     <string name="desktop_theme_from_wallpaper">מבטא מהטפט</string>
     <string name="desktop_theme_from_wallpaper_hint">דוגם מקומית את טפט ה-vault או הנתונים הניידים לזרע טונאלי Material. דבר אינו מועלה.</string>
@@ -253,25 +228,7 @@
     <string name="desktop_theme_panel_icon">סמלי לוח: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">פסים צבעוניים לסביבות עבודה</string>
     <string name="desktop_theme_workspace_tints_hint">מבטאים ניאון עדינים מתחת לספרות 1–4 בפאנל. מוסתרים ב־panic mute. כיבוי: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">ייבוא אוטומטי באתחול כאשר מפתח סנכרון מאוחסן</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">נדרשת סיסמת סנכרון</string>
     <string name="desktop_session_sync_imported">חבילת סנכרון ההפעלה יובאה</string>
     <string name="desktop_session_sync_key_stored">מפתח הסנכרון נשמר לייבוא בהפעלה ללא בקשה</string>

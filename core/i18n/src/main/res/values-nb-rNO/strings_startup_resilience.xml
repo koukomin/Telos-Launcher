@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Frys nå</string>
     <string name="tile_freeze_thawed">%1$d tint</string>
     <string name="tile_freeze_result">%1$d fryst · %2$d tint</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Frys valgte apper ved profilaktivering</string>
     <string name="context_profile_freeze_exit">Frys valgte apper når profilen avsluttes</string>
     <string name="link_router_title">Telos-lenkehåndtering</string>

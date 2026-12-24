@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Име на устройството (по избор)</string>
     <string name="net_dns_nextdns_bad_id">Идентификаторът на конфигурацията се състои от 4 до 12 букви и цифри.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Доставчик</string>
     <string name="net_dns_detail_protocol">Протокол</string>
     <string name="net_dns_detail_address">Адрес</string>
@@ -56,9 +55,7 @@
     <string name="net_dns_form_add">Добавяне на DNS сървър</string>
     <string name="net_dns_form_edit">Редактиране на DNS сървър</string>
     <string name="net_dns_field_name">Име</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT хост (dns.example.com или tls://dns.example.com:853)</string>
-    <string name="net_dns_field_stamp">DNSCrypt stamp (sdns://…)</string>
     <string name="net_dns_field_proxy">Адрес на DNS прокси (хост:порт)</string>
     <string name="net_dns_field_plain">IP адреси (разделени със запетая)</string>
     <string name="net_dns_field_odoh_target">Целеви ODoH URL (https://…)</string>

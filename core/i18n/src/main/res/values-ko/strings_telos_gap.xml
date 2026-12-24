@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">시스템 데이터</string>
     <string name="telos_backup_tab_schedules">일정</string>
     <string name="telos_backup_schedules_heading">예약 백업(야간 / 매주)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">데이터</string>
     <string name="telos_backup_none">백업 없음</string>
     <string name="telos_backup_apk_and_data">APK와 데이터 백업</string>

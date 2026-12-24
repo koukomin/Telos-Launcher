@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Înregistrează</string>
+<string name="au_capture_record">Înregistrează</string>
     <string name="au_files_internal_storage">Stocare internă</string>
     <string name="au_files_sd_usb">Card SD / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Dosarul nu poate fi deschis</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Autentificarea a eșuat: %1$s</string>
     <string name="au_freeze_filter_user">Utilizator</string>
     <string name="au_freeze_filter_system">Sistem</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Nicio conversație</string>
     <string name="au_messages_no_conversations_hint">Mesajele tale apar aici.</string>
     <string name="au_messages_not_sent">netrimis</string>
@@ -91,8 +89,6 @@
     <string name="au_music_sleep_active">Oprire automată activă</string>
     <string name="au_music_pause">Pauză</string>
     <string name="au_music_field_title">Titlu</string>
-    <string name="au_music_field_artist">Artist</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Artistul albumului</string>
     <string name="au_music_field_genre">Gen</string>
     <string name="au_music_field_year">An</string>
@@ -106,9 +102,7 @@
     <string name="au_music_lastfm_connected">Last.fm conectat</string>
     <string name="au_music_librefm_connected">Libre.fm conectat</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz salvat</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Autentificarea a eșuat</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Altă rețea</string>
     <string name="au_netui_net_none">Nicio rețea</string>
     <string name="au_netui_export_failed">Fișierul nu a putut fi scris</string>
@@ -144,7 +138,6 @@
     <string name="au_phoneb_ringing">Sună…</string>
     <string name="au_phoneb_call_ended">Apel încheiat</string>
     <string name="au_phoneb_private_caller">Privat</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Înregistrează</string>
     <string name="au_phoneb_recording_short">ÎNR</string>
     <string name="au_phoneb_mic_needed">Este necesară permisiunea pentru microfon pentru a înregistra apelurile</string>
@@ -163,7 +156,6 @@
     <string name="au_phoneb_sip_registered">Înregistrat, pregătit pentru apeluri</string>
     <string name="au_phoneb_sip_connecting">Se conectează…</string>
     <string name="au_phoneb_sip_reg_failed">Înregistrarea a eșuat: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Apel SIP pierdut</string>
     <string name="au_phoneb_sip_err_mic">Este necesară permisiunea pentru microfon pentru apelurile SIP</string>
     <string name="au_phoneb_sip_err_busy">Un apel SIP este deja în curs</string>
@@ -175,7 +167,6 @@
     <string name="au_phoneb_fake_incoming_number">Apel primit (%1$s)</string>
     <string name="au_phoneb_preset_boss">Șef</string>
     <string name="au_phoneb_preset_mom">Mama</string>
-    <string name="au_phoneb_preset_doctor">Doctor</string>
     <string name="au_phoneb_delete_recording">Ștergi această înregistrare?</string>
     <string name="au_planner_delete_series_title">Ștergi evenimentul recurent?</string>
     <string name="au_planner_delete_series_message">Acest eveniment se repetă. Ștergerea lui elimină toate aparițiile din calendar.</string>
@@ -251,11 +242,8 @@
     <string name="au_video_subtitle_failed">Fișierul de subtitrare nu a putut fi încărcat</string>
     <string name="au_video_unknown_error">Eroare necunoscută</string>
     <string name="au_video_downloads_count">%1$d descărcări</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Luminozitate %1$d%%</string>
     <string name="au_video_volume">Volum %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Potrivire</string>
     <string name="au_video_fill">Umplere</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +251,6 @@
     <string name="au_video_subtitle_n">Subtitrare %1$d</string>
     <string name="au_video_channels">%1$d can.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Se contactează Trakt…</string>
     <string name="au_video_trakt_connected">Conectat</string>
     <string name="au_video_trakt_signin_failed">Autentificarea a eșuat</string>
@@ -279,8 +266,6 @@
     <string name="au_viewer_saving">Se salvează…</string>
     <string name="au_viewer_save_copy">Salvează copie</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
     <string name="au_viewer_filter_warm">Cald</string>
     <string name="au_viewer_filter_cool">Rece</string>
     <string name="au_viewer_filter_invert">Inversare</string>
@@ -291,9 +276,7 @@
     <string name="au_viewer_exif_lens">Obiectiv</string>
     <string name="au_viewer_exif_exposure">Expunere</string>
     <string name="au_viewer_exif_aperture">Diafragmă</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Distanță focală</string>
-    <string name="au_viewer_exif_software">Software</string>
     <string name="au_viewer_exif_artist">Artist</string>
     <string name="au_viewer_exif_description">Descriere</string>
     <string name="au_viewer_exif_copyright">Drepturi de autor</string>

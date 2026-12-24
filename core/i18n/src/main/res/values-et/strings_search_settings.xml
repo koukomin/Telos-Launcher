@@ -20,7 +20,6 @@
     <string name="search_android_storage">Salvestusruum</string>
     <string name="search_android_apps">Rakendused</string>
     <string name="search_android_location">Asukoht</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Lennurežiim</string>
     <string name="search_android_mobile_data">Mobiilne andmeside</string>
     <string name="search_android_vpn">VPN</string>

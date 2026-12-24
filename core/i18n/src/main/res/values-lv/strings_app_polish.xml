@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Mirgošanas biežums</string>
   <string name="app_polish_morse">Morzes kods</string>
   <string name="app_polish_message">Pārraidāmais ziņojums</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Lai izmantotu izvēlēto renderētāju, restartējiet attiecīgās lietotnes.</string>
   <string name="app_polish_restart_notice">Rādīt paziņojumu par renderētāja restartēšanu</string>
 

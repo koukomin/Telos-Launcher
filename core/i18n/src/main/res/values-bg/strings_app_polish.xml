@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Честота на мигане</string>
   <string name="app_polish_morse">Морзов код</string>
   <string name="app_polish_message">Съобщение за предаване</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Рестартирайте засегнатите приложения, за да използвате избрания механизъм за изобразяване.</string>
   <string name="app_polish_restart_notice">Известие за рестартиране на изобразяването</string>
 

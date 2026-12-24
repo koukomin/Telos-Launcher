@@ -62,7 +62,6 @@
     <string name="blocklists_web_info">Domēnu saraksti, kas tiek pievienoti tīmekļa lietotņu iebūvētajam reklāmu un izsekotāju sarakstam. Nekas netiek lejupielādēts, kamēr neieslēdzat sarakstu. Katrs iespējotais saraksts tiek ielādēts tieši no zem tā norādītās adreses; netiek sazinātas citas serveris un nekas par jums netiek sūtīts.</string>
     <string name="blocklists_torrent_info">IP adrešu diapazoni, ar kuriem torrentu straumēšana atsakās izveidot savienojumu. Nekas netiek lejupielādēts, kamēr neieslēdzat sarakstu. Katrs iespējotais saraksts tiek ielādēts tieši no zem tā norādītās adreses; netiek sazinātas citas serveris un nekas par jums netiek sūtīts. Bloķēšanas saraksts samazina nevēlamus savienojumus, bet nenodrošina anonimitāti.</string>
     <string name="blocklists_downloaded_from">Lejupielādēts no %1$s</string>
-    <string name="blocklists_license">Licence: %1$s</string>
     <string name="blocklists_never">Vēl nav lejupielādēts</string>
     <string name="blocklists_status">%1$d ieraksti, atjaunināts %2$s</string>
     <string name="blocklists_error">Pēdējā atjaunināšana neizdevās: %1$s. Iepriekšējais saraksts tiek saglabāts.</string>

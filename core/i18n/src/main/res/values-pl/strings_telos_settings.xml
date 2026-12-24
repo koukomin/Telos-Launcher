@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Ukryj pasek nawigacji gestami</string>
     <string name="tweaks_peak_refresh">Wymuś maksymalną częstotliwość odświeżania (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Utrzymuje wyświetlacz na maksymalnej częstotliwości we wszystkich aplikacjach</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Włącza lub wyłącza zawsze włączony wyświetlacz</string>
     <string name="tweaks_volume_30">Regulacja głośności w 30 krokach</string>
     <string name="tweaks_disable_safe_volume">Wyłącz ochronę słuchu przy dużej głośności</string>
@@ -31,7 +30,6 @@
     <string name="battery_health_line">Stan: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Szczegóły i stan baterii</string>
     <string name="battery_charge_level">Poziom naładowania</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Stan</string>
     <string name="battery_power_source">Źródło zasilania</string>
     <string name="battery_temperature">Temperatura</string>

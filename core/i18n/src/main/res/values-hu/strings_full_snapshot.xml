@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Mentés az Androidon keresztül</string>
     <string name="snapshot_saf_import">Megnyitás az Androidon keresztül</string>
     <string name="snapshot_schedule_saved">Az állapotmentések ütemezése mentve.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

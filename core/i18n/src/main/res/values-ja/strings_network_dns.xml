@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">デバイス名（任意）</string>
     <string name="net_dns_nextdns_bad_id">設定 ID は 4～12 文字の英数字です。</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">プロバイダー</string>
     <string name="net_dns_detail_protocol">プロトコル</string>
     <string name="net_dns_detail_address">アドレス</string>

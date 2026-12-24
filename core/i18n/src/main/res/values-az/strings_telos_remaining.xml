@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au22_files_view_grid_large">Tor görünüşü, böyük önbaxışlar</string>
+<string name="au22_files_view_grid_large">Tor görünüşü, böyük önbaxışlar</string>
     <string name="au22_files_view_grid_medium">Tor görünüşü, orta önbaxışlar</string>
     <string name="au22_files_view_list">Siyahı</string>
     <string name="au22_files_view_mode">Görünüş rejimi</string>
@@ -9,7 +8,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork Stremio hesabınızı Telos Media ilə birləşdirir: kataloqlara, filmlərə və seriallara baxın, əlavələrinizi və kitabxananızı istifadə edin, Stremio və qoşulmuş Trakt hesabınızdan izlənmə işarələrini görün. Bu, Stremio ilə əlaqəsi olmayan müstəqil, qeyri-rəsmi müştəridir. Başlamaq üçün aşağıda daxil olun.</string>
     <string name="au22_stremio_sign_out">Çıxış et</string>
     <string name="au22_stremio_watched_sources">✓ İzlənilib · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Video</string>
     <string name="au_files_cancelled">Ləğv edildi</string>
     <string name="au_files_cannot_open_folder">Bu qovluq açıla bilmir</string>
@@ -175,8 +173,6 @@
     <string name="telos_youtube_browser_unavailable">Uyğun brauzer yoxdur. Custom Tabs dəstəkləyən brauzer quraşdırın və ya aktiv edin.</string>
     <string name="telos_youtube_browser_video">YouTube-u aç</string>
     <string name="telos_youtube_intro">Video və musiqi kəşf edin və ya YouTube keçidi yapışdırın. Oxutma arxa planda davam edir.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Bu axın oxudula bilmədi. Yenidən cəhd edin və ya başqa video seçin.</string>
     <string name="telos_youtube_player_error">Oxutma dayandı. Elementi yenidən açmağa cəhd edin və ya başqa video seçin.</string>
     <string name="telos_youtube_preparing">Oxutma hazırlanır…</string>

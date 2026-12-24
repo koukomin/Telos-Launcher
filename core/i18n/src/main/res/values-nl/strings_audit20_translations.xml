@@ -5,12 +5,8 @@
     <string name="au20_viewer_search_hint">Documenten zoeken</string>
     <string name="au20_viewer_cat_all">Alles</string>
     <string name="au20_viewer_cat_documents">Documenten</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
-    <string name="au20_viewer_cat_sheets">Spreadsheets</string>
     <string name="au20_viewer_cat_slides">Presentaties</string>
-    <string name="au20_viewer_cat_ebooks">E-books</string>
     <string name="au20_viewer_cat_other">Overig</string>
-    <string name="au20_viewer_recent">Recent</string>
     <string name="au20_viewer_clear_recent">Wissen</string>
     <string name="au20_viewer_remove_recent">Verwijderen uit recent</string>
     <string name="au20_viewer_open_file">Bestand openen…</string>

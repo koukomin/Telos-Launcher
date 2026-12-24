@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Atpakaļ</string>
+<string name="nwg_back">Atpakaļ</string>
     <string name="nwg_add">Pievienot tuneli</string>
     <string name="nwg_add_new">Izveidot jaunu</string>
     <string name="nwg_add_file">Importēt .conf failu</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Adreses (atdalītas ar komatiem)</string>
     <string name="nwg_dns">DNS serveri (atdalīti ar komatiem)</string>
     <string name="nwg_mtu">MTU (0 = automātiski)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peer publiskā atslēga</string>
     <string name="nwg_preshared">Iepriekš kopīgota atslēga (neobligāti)</string>
     <string name="nwg_endpoint">Endpoint (resursdators:ports)</string>

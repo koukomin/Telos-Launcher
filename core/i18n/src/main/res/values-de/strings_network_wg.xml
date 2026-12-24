@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Zurück</string>
+<string name="nwg_back">Zurück</string>
     <string name="nwg_add">Tunnel hinzufügen</string>
     <string name="nwg_add_new">Neu erstellen</string>
     <string name="nwg_add_file">.conf-Datei importieren</string>
@@ -25,14 +24,12 @@
     <string name="nwg_vpn_off_hint">Schalte Telos Network ein, um die Tunnel zu verbinden.</string>
     <string name="nwg_new_title">Neuer Tunnel</string>
     <string name="nwg_edit_title">Tunnel bearbeiten</string>
-    <string name="nwg_name">Name</string>
     <string name="nwg_private_key">Privater Schlüssel</string>
     <string name="nwg_public_key">Öffentlicher Schlüssel: %1$s</string>
     <string name="nwg_generate">Erzeugen</string>
     <string name="nwg_addresses">Adressen (durch Komma getrennt)</string>
     <string name="nwg_dns">DNS-Server (durch Komma getrennt)</string>
     <string name="nwg_mtu">MTU (0 = automatisch)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Öffentlicher Schlüssel des Peers</string>
     <string name="nwg_preshared">Preshared Key (optional)</string>
     <string name="nwg_endpoint">Endpunkt (Host:Port)</string>

@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Zeigt deine favorisierten, eigenen und zuletzt gesehenen TV-Kanäle, die zur Suche passen. Ein Tippen startet den Kanal in Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Bevor du startest</string>
     <string name="au12_tvui_disclaimer_text">Die Kanäle stammen von iptv-org, einer offenen Liste öffentlich verfügbarer Streams. Die Streams gehören Dritten; Verfügbarkeit und Rechtmäßigkeit hängen von deinem Land ab. Es wird nichts heruntergeladen, bevor du zustimmst.</string>
     <string name="au12_tvui_accept">Akzeptieren</string>
@@ -65,11 +63,9 @@
     <string name="au12_tvui_favorite_remove">Aus Favoriten entfernen</string>
     <string name="au12_tvui_move_up">Nach oben</string>
     <string name="au12_tvui_move_down">Nach unten</string>
-    <string name="au12_tvui_live">Live</string>
     <string name="au12_tvui_playing">Läuft</string>
     <string name="au12_tvui_mini_subtitle">Live-TV</string>
     <string name="au12_tvui_minimize">Player minimieren</string>
-    <string name="au12_tvui_stream_info">Stream %1$d/%2$d</string>
     <string name="au12_tvui_import_m3u">M3U-Playlist importieren</string>
     <string name="au12_tvui_import_failed">Datei konnte nicht gelesen werden</string>
     <string name="au12_tvui_export_tv">TV-Kanäle exportieren</string>

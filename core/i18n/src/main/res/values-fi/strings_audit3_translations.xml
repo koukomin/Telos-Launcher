@@ -80,7 +80,6 @@
     <string name="au3_commsfreeze_protect_listed">Vain luettelon yhteystiedot</string>
     <string name="au3_commsfreeze_net_auto">Järjestelmän automaattinen</string>
     <string name="au3_commsfreeze_net_lte">Vain 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Vain 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automaattinen (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,12 +96,9 @@
     <string name="au3_commsfreeze_sim_ask">Kysy aina</string>
     <string name="au3_commsfreeze_sim_last">Viimeksi käytetty SIM</string>
     <string name="au3_commsfreeze_sim_log">Sama SIM kuin viimeisessä puhelussa tähän numeroon</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Ei määritetty</string>
     <string name="au3_commsfreeze_backup_restored">Varmuuskopio palautettu</string>
     <string name="au3_commsfreeze_backup_failed">Väärä salasana tai vioittunut tiedosto</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">USA/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Iso-Britannia 141</string>
     <string name="au3_commsfreeze_clir_jp">Japani 1831</string>
@@ -158,9 +154,6 @@
     <string name="au3_searchset_icon_monochrome">Yksivärinen</string>
     <string name="au3_searchset_type_string">Merkkijono</string>
     <string name="au3_searchset_type_integer">Kokonaisluku</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
     <string name="au3_searchset_type_boolean">Totuusarvo</string>
     <string name="au3_searchset_more_options">Lisää asetuksia</string>
     <string name="au3_searchset_tag_delete_confirm">Poistetaanko tunniste ”%1$s”? Siihen liitettyjä kohteita ei poisteta.</string>

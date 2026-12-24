@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Hely</string>
     <string name="hf_files_prop_size">Méret</string>
     <string name="hf_files_unknown">Ismeretlen</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Számítás…</string>
     <string name="hf_files_prop_contains">Benne lévő elemek</string>
     <string name="hf_files_prop_modified">Módosítva</string>

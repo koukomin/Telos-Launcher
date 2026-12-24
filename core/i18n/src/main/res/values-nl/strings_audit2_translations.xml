@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Opnemen</string>
     <string name="au2_radio2_stop_recording">Opname stoppen</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Start een zender voordat je opneemt</string>
     <string name="au2_radio2_hls">Dit streamtype kan niet worden opgenomen</string>
     <string name="au2_radio2_saved">Opname opgeslagen: %1$s</string>

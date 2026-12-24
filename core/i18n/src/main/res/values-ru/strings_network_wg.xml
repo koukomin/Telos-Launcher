@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Назад</string>
+<string name="nwg_back">Назад</string>
     <string name="nwg_add">Добавить туннель</string>
     <string name="nwg_add_new">Создать новый</string>
     <string name="nwg_add_file">Импортировать файл .conf</string>

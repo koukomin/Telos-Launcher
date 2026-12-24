@@ -51,7 +51,6 @@
     <string name="wind_west_north_west">Oesnoroeste</string>
     <string name="wind_north_west">Noroeste</string>
     <string name="wind_north_north_west">Nornoroeste</string>
-    <string name="uv_index">UV %1$d</string>
     <string name="wikipedia_url">https://es.wikipedia.org</string>
     <string name="wikipedia_source">De Wikipedia</string>
     <string name="file_meta_title">Título: %1$s</string>
@@ -82,7 +81,6 @@
     <string name="file_type_presentation">Presentación</string>
     <string name="file_type_compressed">Archivo comprimido</string>
     <string name="file_type_text">Archivo de texto</string>
-    <string name="file_type_ebook">E-book</string>
     <string name="file_type_drawing">Dibujo</string>
     <string name="file_type_form">Formulario</string>
     <string name="file_type_launcherbackup">Copia de seguridad de %1$s</string>
@@ -93,7 +91,6 @@
     <string name="alert_delete_shortcut">El acceso directo %1$s será eliminado permanentemente. ¿Continuar?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.es/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Falta el marcador de posición \'${1}\' en esta URL</string>
     <string name="websearch_dialog_replace_icon">Reemplazar icono</string>
@@ -102,7 +99,6 @@
     <string name="websearch_dialog_advanced">Avanzado</string>
     <string name="websearch_dialog_query_encoding">Codificación de consulta</string>
     <string name="websearch_dialog_query_encoding_url">Codificación-percentil</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Ninguna</string>
     <string name="menu_edit_widgets">Editar widgets</string>
     <string name="widget_name_weather">Tiempo</string>
@@ -252,7 +248,6 @@
     <string name="preference_create_shapes">Nuevo esquema de formas</string>
     <string name="preference_shapes_default">Predeterminado</string>
     <string name="preference_shapes_extra_round">Muy redondo</string>
-    <string name="preference_shapes_rect">Rectangular</string>
     <string name="preference_shapes_base">Forma base</string>
     <string name="preference_screen_typography">Tipografía</string>
     <string name="preference_create_typography">Nuevo esquema tipográfico</string>
@@ -270,10 +265,7 @@
     <string name="preference_screen_about_summary">Información de la aplicación y la licencia</string>
     <string name="preference_screen_appearance_summary">Personalizar el aspecto</string>
     <string name="preference_weather_provider">Proveedor</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (solo Alemania)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Ubicación</string>
     <string name="preference_automatic_location">Ubicación automática</string>
@@ -323,11 +315,6 @@
     <string name="menu_force_stop">Forzar detención</string>
     <string name="menu_clear_cache">Borrar caché</string>
     <string name="preference_freeze_backend">Motor de congelación</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Estado de la aplicación</string>
     <string name="freeze_dashboard_app_status_summary">Cada aplicación, cuánto tiempo ha estado en ejecución hoy y si se está ejecutando ahora</string>
     <string name="freeze_dashboard_state_normal">Normal</string>
@@ -336,8 +323,6 @@
     <string name="freeze_dashboard_running_now">En ejecución</string>
     <string name="freeze_dashboard_not_used_today">No usada hoy</string>
     <string name="freeze_dashboard_runtime_today">%1$s hoy</string>
-    <string name="freeze_dashboard_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Menos de 1m</string>
     <string name="freeze_dashboard_refresh">Actualizar</string>
     <string name="freeze_dashboard_no_apps_in_category">No hay aplicaciones en esta categoría</string>
@@ -347,7 +332,6 @@
     <string name="preference_freeze_exclude_network_summary">Evita la congelación si la aplicación está descargando o subiendo datos activamente</string>
     <string name="preference_freeze_network_threshold">Umbral de red</string>
     <string name="preference_freeze_network_threshold_summary">Kilobytes por segundo</string>
-    <string name="preference_screen_plugins">Plugins</string>
     <string name="preference_screen_plugins_summary">Administrar extensiones instaladas</string>
     <string name="preference_category_enabled_plugins">Activado</string>
     <string name="preference_category_installed_plugins">Instalado</string>
@@ -365,7 +349,6 @@
     <string name="preference_category_system_bars">Barras de sistema</string>
     <string name="preference_status_bar_icons">Iconos de barra de estado</string>
     <string name="preference_nav_bar_icons">Iconos de barra de navegación</string>
-    <string name="preference_system_bar_icons_auto">Auto</string>
     <string name="preference_system_bar_icons_light">Claro</string>
     <string name="preference_system_bar_icons_dark">Oscuro</string>
     <string name="preference_hide_status_bar">Ocultar barra de estado</string>
@@ -410,7 +393,6 @@
     <string name="preference_nextcloud_signin">Iniciar sesión en NextCloud</string>
     <string name="preference_nextcloud_signin_summary">Inicia sesión para buscar en tu servidor de NextCloud</string>
     <string name="preference_nextcloud">NextCloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Iniciar sesión en Owncloud</string>
     <string name="preference_owncloud_signin_summary">Inicia sesión para buscar en tu servidor de Owncloud</string>
     <string name="preference_enforce_icon_shape">Forzar forma</string>
@@ -429,7 +411,6 @@
     <string name="preference_grid_list_icons_summary">Mostrar íconos en la vista de lista</string>
     <string name="preference_screen_debug">Depuración</string>
     <string name="preference_screen_debug_summary">Herramientas de solución de problemas</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_screen_weatherwidget">Tiempo</string>
     <string name="preference_category_media_apps">Aplicaciones multimedia</string>
     <string name="preference_screen_clockwidget">Reloj</string>
@@ -451,7 +432,6 @@
     <string name="preference_clockwidget_smartspacer">Gestionado por Smartspacer</string>
     <string name="preference_clockwidget_date_part">Fecha</string>
     <string name="preference_clockwidget_date_part_summary">Mostrar la fecha actual</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Mostrar elementos fijados en el dock</string>
     <string name="preference_clockwidget_dock_rows">Filas de barra de inicio</string>
     <string name="preference_clockwidget_music_part">Multimedia</string>
@@ -496,7 +476,6 @@
     <string name="preference_search_currencyconverter">Conversor de divisas</string>
     <string name="preference_search_currencyconverter_summary">Descargar periódicamente tasas de conversión actualizadas para convertir divisas</string>
     <string name="preference_search_supportedunits">Unidades soportadas</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Busca en la enciclopedia libre</string>
     <string name="preference_search_websites">Páginas web</string>
     <string name="preference_search_locations">Lugares</string>
@@ -517,7 +496,6 @@
     <string name="preference_search_bar_style_transparent">Transparente</string>
     <string name="preference_search_bar_style_solid">Sólido</string>
     <string name="preference_search_bar_style_hidden">Escondida</string>
-    <string name="preference_search_bar_color">Color</string>
     <string name="preference_search_bar_auto_focus">Abrir teclado</string>
     <string name="preference_search_bar_auto_focus_summary">Mostrar el teclado automáticamente al abrir la lista de aplicaciones</string>
     <string name="preference_search_bar_launch_on_enter">Iniciar al entrar</string>
@@ -549,11 +527,9 @@
     <string name="preference_tasks_integration_description">Tasks es una aplicación de listas de tareas y recordatorios gratuita y de código abierto. Si está instalada, %1$s puede mostrar y buscar tus tareas de la aplicación Tasks.</string>
     <string name="preference_tasks_integration_ready">Integración con Tasks está completamente configurada y lista para usarse.</string>
     <string name="preference_launch_tasks_app">Abrir aplicación Tasks</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather es una aplicación meteorológica gratuita y de código abierto. Si está instalada, %1$s puede usar Breezy Weather como una fuente de datos para información meteorológica.</string>
     <string name="preference_breezyweather_integration_instructions">Para usar Breezy Weather como un proveedor de clima:\n\n1. Abre Breezy Weather &gt; Configuración &gt; Complementos y fondos de pantalla animados &gt; Enviar los datos meteorológicos a GadgetBridge &gt; Habilita %1$s\n\n2. En %1$s, selecciona Breezy Weather como proveedor de clima</string>
     <string name="preference_launch_breezyweather_app">Abrir Breezy Weather</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer es un widget de código abierto inspirado en De un vistazo. Si se instala, se puede integrar en la zona dinámica del widget del reloj</string>
     <string name="preference_smartspacer_enable">Habilitar integración con Smartspacer</string>
     <string name="preference_launch_smartspacer_app">Abrir Smartspacer</string>
@@ -577,7 +553,6 @@
     <string name="icon_picker_suggestions">Sugerencias</string>
     <string name="icon_picker_search_icon">Buscar en paquetes de iconos</string>
     <string name="icon_picker_filter_all_packs">Todos los paquetes de íconos</string>
-    <string name="apps_profile_main">Personal</string>
     <string name="apps_profile_work">Trabajo</string>
     <string name="apps_profile_private">Espacio privado</string>
     <string name="favorites">Favoritos</string>
@@ -611,7 +586,6 @@
     <string name="search_action_websearch_url">Plantilla de URL</string>
     <string name="search_action_websearch_url_hint">La plantilla de URL que se usa para construir la búsqueda web. Usa ‘${1}’ en el sitio del término de búsqueda que se vaya a introducir</string>
     <string name="more_information">Información adicional</string>
-    <string name="experimental_feature">Experimental</string>
     <string name="tag_exists_error">Ya existe una etiqueta con este nombre</string>
     <string name="tag_name_empty_error">El nombre no puede estar vacío</string>
     <string name="tag_exists_message">Ya existe una etiqueta con este nombre. Si continuas, se combinarán las dos etiquetas</string>
@@ -619,7 +593,6 @@
     <string name="tag_select_items">Selecciona elementos</string>
     <string name="tag_name">Nombre de etiqueta</string>
     <string name="tag_icon_customicon">Icono</string>
-    <string name="tag_icon_emoji">Emoji</string>
     <string name="preference_layout_open_search">Búsqueda y cajón de aplicaciones</string>
     <string name="open_search_pull_down">Deslizar hacia abajo</string>
     <string name="open_search_swipe_left">Deslizar hacia la izquierda</string>
@@ -651,7 +624,6 @@
     <string name="gesture_action_widgets">Widgets</string>
     <string name="gesture_action_widgets_new">Nueva página de widget</string>
     <string name="gesture_action_widgets_empty">Vacío</string>
-    <string name="gesture_action_widgets_indexed">Widgets (%1$d)</string>
     <string name="gesture_action_launch_app">Iniciar aplicación</string>
     <string name="gesture_action_launch_select_app">Selecciona aplicación o acceso directo</string>
     <string name="gesture_action_notifications">Notificaciones</string>
@@ -666,7 +638,6 @@
     <string name="preference_search_result_ordering_weight_factor">Clasificación por frecuencia de uso</string>
     <string name="preference_search_result_ordering_weight_factor_low">Seguro</string>
     <string name="preference_search_result_ordering_weight_factor_default">Equilibrado</string>
-    <string name="preference_search_result_ordering_weight_factor_high">Variable</string>
     <string name="widget_config_appwidget_borderless">Sin bordes</string>
     <string name="widget_config_appwidget_background">Tarjetas de fondo</string>
     <string name="widget_config_appwidget_configure">Configurar widget</string>
@@ -709,7 +680,6 @@
     <string name="shortcut_unavailable_description">Este acceso directo no está disponible porque %1$s no es el lanzador predeterminado</string>
     <string name="preference_plugin_enable">Activar plugin</string>
     <string name="length_unit">Unidad de longitud</string>
-    <string name="imperial">Imperial</string>
     <string name="metric">Métrico</string>
     <string name="preference_search_location_custom_overpass_url">URL de Overpass</string>
     <string name="preference_search_locations_hide_uncategorized">Ocultar lugares sin categoría</string>
@@ -733,7 +703,6 @@
     <string name="plugin_weather_provider_enabled">Actualmente establecido como proveedor de clima</string>
     <string name="unavailable_searchable">Este elemento ya no existe</string>
     <string name="clock_style_digital1">Negrita</string>
-    <string name="clock_style_digital2">Simple</string>
     <string name="clock_style_orbit">Órbita</string>
     <string name="clock_style_binary">Binario</string>
     <string name="clock_style_analog">Manecillas</string>
@@ -756,20 +725,16 @@
     <string name="preference_customize_filter_bar">Personalizar barra de filtro</string>
     <string name="preference_customize_filter_bar_summary">Personalizar que elementos son incluidos en la barra de filtro</string>
     <string name="filter_settings_network_warning">El filtro actual activa los resultados en línea por defecto. Tus búsquedas realizadas pueden ser enviadas sin querer a servicios web externos. Por razones de privacidad, esto no es recomendado.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Buscar en OpenStreetMap comercios y otros lugares en el área local</string>
     <string name="poi_category_restaurant">Restaurante</string>
     <string name="poi_category_fast_food">Comida rápida</string>
-    <string name="poi_category_bar">Bar</string>
     <string name="poi_category_cafe">Café</string>
-    <string name="poi_category_hotel">Hotel</string>
     <string name="poi_category_supermarket">Supermercado</string>
     <string name="poi_category_school">Escuela</string>
     <string name="poi_category_parking">Parqueadero</string>
     <string name="poi_category_fuel">Estación de combustible</string>
     <string name="poi_category_toilets">Baño</string>
     <string name="poi_category_pharmacy">Farmacia</string>
-    <string name="poi_category_hospital">Hospital</string>
     <string name="poi_category_post_office">Oficina de correos</string>
     <string name="poi_category_pub">Bar</string>
     <string name="poi_category_doctors">Doctores</string>
@@ -827,7 +792,6 @@
     <string name="poi_category_amusement_park">Parque de diversiones</string>
     <string name="poi_category_concert_hall">Sala de conciertos</string>
     <string name="poi_category_stadium">Estadio</string>
-    <string name="poi_category_casino">Casino</string>
     <string name="poi_category_discount_store">Tienda de descuentos</string>
     <string name="poi_category_pet">Tienda de mascotas</string>
     <string name="poi_category_shopping">Compras</string>
@@ -850,7 +814,6 @@
     <string name="poi_category_townhall">Ayuntamiento</string>
     <string name="poi_category_stationery">Papelería</string>
     <string name="poi_category_climbing_gym">Rocódromo</string>
-    <string name="poi_category_hackerspace">Hackerspace</string>
     <string name="customize_item_label">Título</string>
     <string name="customize_item_tags">Etiquetas</string>
     <string name="customize_item_visibility">Mostrar en</string>
@@ -918,7 +881,6 @@
     <string name="create_tag_title">Nueva etiqueta</string>
     <string name="edit_tag_title">Editar etiqueta</string>
     <string name="dialog_discard_unsaved">¿Salir sin guardar?</string>
-    <string name="typo_preview_extra_short">Aa</string>
     <string name="typo_preview_short1">Ave</string>
     <string name="typo_preview_short2">Tipo</string>
     <string name="typo_preview_medium1">Barcelona</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Apps zoeken</string>
+<string name="netfw_search_apps">Apps zoeken</string>
     <string name="netfw_universal_rules">Regels voor alle apps</string>
     <string name="netfw_universal_rules_summary">Wifi, mobiele data, lokaal netwerk, nieuwe apps en meer</string>
     <string name="netfw_custom_rules">IP- en domeinregels</string>
@@ -26,7 +25,6 @@
     <string name="netfw_new_app_allow">Deze nieuwe app toestaan</string>
     <string name="netfw_t_wifi">Wifi</string>
     <string name="netfw_t_mobile">Mobiele data</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Lokaal netwerk</string>
     <string name="netfw_t_vpn">Andere vpn</string>
     <string name="netfw_t_background">Op de achtergrond</string>
@@ -123,7 +121,6 @@
     <string name="netfw_g_gambling">Gokken</string>
     <string name="netfw_g_services">Diensten</string>
     <string name="netfw_g_threat">Dreigingsinformatie</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Omzeilmethoden</string>
     <string name="netfw_g_safesearch">Veilig zoeken</string>
     <string name="netfw_g_dating">Daten</string>

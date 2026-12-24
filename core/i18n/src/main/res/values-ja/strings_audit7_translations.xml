@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">キューを消去しました</string>
     <string name="au7_scrobble_settings_summary">Telos Music、YouTube Music、Telos Radio 向け Last.fm、Libre.fm、ListenBrainz</string>
     <string name="au7_trakt_open_settings">Trakt スクロブル</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt には独自のアプリケーションが必要です。trakt.tv にサインインし、trakt.tv/oauth/applications を開いて New Application を選び、任意の名前とリダイレクトアドレス urn:ietf:wg:oauth:2.0:oob を入力して保存し、その client id と client secret をここに入力してください。</string>
     <string name="au7_trakt_privacy">スクロブルがオンの間、視聴した映画やエピソードのタイトルと視聴の進行状況が Trakt に送信されます。映画またはエピソードとして認識された動画のみ送信されます。</string>
     <string name="au7_trakt_signed_in">Trakt にサインイン済み</string>

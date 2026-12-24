@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">অন্তর্নির্মিত সার্ভার: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">অন্তর্নির্মিত সার্ভার: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">স্টার্টার: %1$s</string>
     <string name="telos_shizuku_start">সার্ভার চালু করুন</string>
     <string name="telos_shizuku_start_root">root দিয়ে চালু</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">চালান</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku ওয়াচডগ</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku সার্ভার</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: রুট দিয়ে শুরু।
 ওয়্যারলেস: পেয়ারিং অ্যাক্সেসিবিলিটি চালু করুন, পেয়ারিং কোডের অপেক্ষা ট্যাপ করুন, তারপর ডেভেলপার অপশন → ওয়্যারলেস ডিবাগিং → কোড দিয়ে ডিভাইস পেয়ার। সেই ডায়ালগে থাকুন। Telos ৬ সংখ্যার কোড পড়ে এবং সেটিংস না ছেড়ে টাইপ করার জন্য ভাসমান ফিল্ড ও নোটিফিকেশন দেখায় (ছেড়ে গেলে কোড বাতিল হয়)।
 কম্পিউটার: USB ডিবাগিং এবং নিচের adb কমান্ড।</string>
     <string name="telos_shizuku_pair_prompt_body">এখানে ৬ সংখ্যার ওয়্যারলেস ADB কোড লিখুন। সেটিংসের পেয়ারিং ডায়ালগ পর্দায় রাখুন; চলে গেলে কোড বাতিল হয়।</string>
     <string name="telos_shizuku_copy_adb">adb কমান্ড কপি করুন</string>
     <string name="telos_shizuku_copied">কপি করা হয়েছে</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">পেয়ারিং কোড</string>
     <string name="telos_shizuku_pair_searching">পেয়ারিং পরিষেবা খোঁজা হচ্ছে… সেটিংস ডায়ালগ খোলা রাখুন।</string>
     <string name="telos_shizuku_pair_found">পেয়ারিং পরিষেবা %1$s:%2$d। ৬ অঙ্কের কোড লিখুন বা ডায়ালগ খোলা রাখুন।</string>

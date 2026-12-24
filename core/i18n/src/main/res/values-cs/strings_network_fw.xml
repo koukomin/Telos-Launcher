@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Hledat aplikace</string>
+<string name="netfw_search_apps">Hledat aplikace</string>
     <string name="netfw_universal_rules">Pravidla pro všechny aplikace</string>
     <string name="netfw_universal_rules_summary">Wi-Fi, mobilní data, místní síť, nové aplikace a další</string>
     <string name="netfw_custom_rules">Pravidla pro IP adresy a domény</string>
@@ -24,9 +23,7 @@
     <string name="netfw_temp_allowed_until">Povoleno do %1$s</string>
     <string name="netfw_new_app_blocked">Nová aplikace, blokovaná, dokud ji nepovolíte</string>
     <string name="netfw_new_app_allow">Povolit tuto novou aplikaci</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobilní data</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Místní síť</string>
     <string name="netfw_t_vpn">Jiná VPN</string>
     <string name="netfw_t_background">Na pozadí</string>
@@ -123,7 +120,6 @@
     <string name="netfw_g_gambling">Hazard</string>
     <string name="netfw_g_services">Služby</string>
     <string name="netfw_g_threat">Informace o hrozbách</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Metody obcházení</string>
     <string name="netfw_g_safesearch">Bezpečné vyhledávání</string>
     <string name="netfw_g_dating">Seznamování</string>

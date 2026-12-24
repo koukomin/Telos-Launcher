@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Odešle dotaz do Grok, Claude, ChatGPT a dalších. Ve výchozím stavu vypnuto</string>
     <string name="preference_agents_enabled">Povolit agenty ve vyhledávání</string>
     <string name="preference_agents_enabled_summary">Zobrazí čip Zeptat se. Telos neukládá API klíč; aplikace nebo web agenta použije účet, do kterého jste už přihlášeni</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Jak odeslat</string>
     <string name="preference_agents_transport_summary">Auto otevře aplikaci agenta, pokud je nainstalovaná, jinak web. Termux spustí CLI v oficiální aplikaci Termux</string>
     <string name="preference_agents_send_sentences">Odesílat věty klávesou Enter</string>
@@ -12,15 +11,9 @@
     <string name="preference_search_bar_voice">Hlasové zadání ve vyhledávací liště</string>
     <string name="preference_search_bar_voice_summary">Mikrofon použije rozpoznávání řeči v zařízení, pokud to telefon umí</string>
     <string name="search_bar_voice">Hlasové vyhledávání</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Aplikace, pak web</string>
     <string name="agent_transport_app">Aplikace agenta</string>
     <string name="agent_transport_web">Web</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Zeptat se %1$s</string>
     <string name="agent_launch_failed">Agenta se nepodařilo otevřít</string>
     <string name="preference_keyboard_shortcuts">Klávesové zkratky</string>

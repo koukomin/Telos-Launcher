@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Sisseehitatud server: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">Sisseehitatud server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Käivitaja: %1$s</string>
     <string name="telos_shizuku_start">Käivita server</string>
     <string name="telos_shizuku_start_root">Käivita rootiga</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">Käivita</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku valve</string>
     <string name="telos_shizuku_watchdog_title">Telose Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Käivita rootiga.
 Juhtmevaba: lülita sidumise hõlbustus sisse, toksa Oota sidumiskoodi, siis Arendaja valikud → Juhtmevaba silumine → Seo seade koodiga. Jää sellesse dialoogi. Telos loeb 6-kohalise koodi ja näitab ujuvat välja ning teavitust, et saad selle sisestada Seadeid sulgemata (lahkumine tühistab koodi).
 Arvuti: USB-silumine ja allpool olev adb-käsk.</string>
     <string name="telos_shizuku_pair_prompt_body">Sisesta siia 6-kohaline juhtmevaba ADB kood. Hoia Seadete sidumisdialoog ekraanil; lahkumine tühistab koodi.</string>
     <string name="telos_shizuku_copy_adb">Kopeeri adb käsk</string>
     <string name="telos_shizuku_copied">Kopeeritud</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Sidumiskood</string>
     <string name="telos_shizuku_pair_searching">Sidumisteenuse otsimine… Jäta Sätete dialoog avatuks.</string>
     <string name="telos_shizuku_pair_found">Sidumisteenus aadressil %1$s:%2$d. Sisesta 6-kohaline kood või jäta dialoog avatuks.</string>

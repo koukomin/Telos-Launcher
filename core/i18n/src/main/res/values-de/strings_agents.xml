@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Eine Suchanfrage an Grok, Claude, ChatGPT und andere senden. Standardmäßig aus</string>
     <string name="preference_agents_enabled">Agenten in der Suche aktivieren</string>
     <string name="preference_agents_enabled_summary">Zeigt einen Fragen-Chip in der Suche. Telos speichert keinen API-Schlüssel; die Agent-App oder Website nutzt das Konto, mit dem du bereits angemeldet bist</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Sendeart</string>
     <string name="preference_agents_transport_summary">Auto öffnet die Agent-App falls installiert, sonst die Website. Termux führt die passende CLI in der offiziellen Termux-App aus</string>
     <string name="preference_agents_send_sentences">Sätze mit Enter senden</string>
@@ -12,15 +11,8 @@
     <string name="preference_search_bar_voice">Spracheingabe in der Suchleiste</string>
     <string name="preference_search_bar_voice_summary">Die Mikrofontaste nutzt die Spracherkennung auf dem Gerät, wenn das Telefon sie unterstützt</string>
     <string name="search_bar_voice">Sprachsuche</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">App, dann Website</string>
     <string name="agent_transport_app">Agent-App</string>
-    <string name="agent_transport_web">Website</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s fragen</string>
     <string name="agent_launch_failed">Agent konnte nicht geöffnet werden</string>
     <string name="preference_keyboard_shortcuts">Tastaturkürzel</string>

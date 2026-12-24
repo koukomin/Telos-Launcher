@@ -3,7 +3,6 @@
     <string name="web_app_presets_title">Categorías sugeridas</string>
     <string name="web_app_presets_summary">Añade una carpeta predefinida con sitios web populares como aplicaciones web. No se añade nada hasta que lo elijas, y cada carpeta y aplicación web se puede editar o eliminar después.</string>
     <string name="web_app_presets_login_note">Inicia sesión en cada sitio web directamente. Los inicios de sesión los conserva el navegador integrado. Esto solo se aplica a las aplicaciones web que se abren en el navegador integrado; las que se abren en un navegador externo usan el inicio de sesión de ese navegador.</string>
-    <string name="web_app_preset_category_social">Social</string>
     <string name="web_app_preset_category_email">Correo</string>
     <string name="web_app_preset_category_messaging">Mensajería</string>
     <string name="web_app_preset_category_video">Vídeo y música</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">חזרה</string>
+<string name="nwg_back">חזרה</string>
     <string name="nwg_add">הוספת מנהרה</string>
     <string name="nwg_add_new">יצירת חדשה</string>
     <string name="nwg_add_file">ייבוא קובץ .conf</string>

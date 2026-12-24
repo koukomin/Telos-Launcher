@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">Plik</string>
     <string name="desktop_helix_palette_no_results">Brak wyników</string>
     <string name="desktop_helix_snap_title">Strefy przyciągania</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Siatka 2×2</string>
     <string name="desktop_helix_snap_left">Przyciągnij w lewo</string>
     <string name="desktop_helix_snap_right">Przyciągnij w prawo</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">Zainstalowano</string>
     <string name="desktop_icons_apply">Zastosuj</string>
     <string name="desktop_icons_source_system">System</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Wbudowany</string>
     <string name="desktop_icons_path">Folder pakietów ikon: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Motywy ikon freedesktop na pulpit (nie pakiety ADW Androida).</string>
@@ -84,7 +81,6 @@
     <string name="desktop_net_dns_pref_hint">Zapisywane w sejfie. W Linuxie Telos stosuje DoT przez resolvectl, gdy jest dostępny; DoH pozostaje tylko preferencją.</string>
     <string name="desktop_net_profiles_sum">Foldery profili sejfu w ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Plik listy dozwolonych</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Włącz kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Wyłącz kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Wymuszone: niedozwolony ruch wychodzący jest odrzucany (nftables inet telos_session)</string>
@@ -128,7 +124,6 @@
     <string name="desktop_settings_windows">Okna</string>
     <string name="desktop_settings_portable">Przenośne</string>
     <string name="desktop_settings_vault">Sejf</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Bezpieczny schowek</string>
     <string name="desktop_opsec_clipboard_title">Schowek</string>
     <string name="desktop_opsec_clipboard_hint">Wrażliwy tekst (klucze, IBAN, WireGuard) jest usuwany z historii, przechowywany tylko w tej sesji i czyszczony z systemowego schowka. Historia zostaje w vault — bez synchronizacji w chmurze.</string>
@@ -162,9 +157,6 @@
     <string name="desktop_perm_filesystem_home">Folder domowy</string>
     <string name="desktop_perm_filesystem_host">System plików hosta</string>
     <string name="desktop_perm_network">Sieć</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Dźwięk</string>
     <string name="desktop_perm_notifications">Powiadomienia</string>
     <string name="desktop_perm_camera">Aparat</string>
@@ -175,9 +167,6 @@
     <string name="desktop_flatpak_reset_overrides">Resetuj nadpisania</string>
     <string name="desktop_deeplink_handler_hint">telos:// otwiera aplikacje Telos i wyszukiwanie Kickoff (rejestrowane przy starcie pulpitu).</string>
     <string name="desktop_store_backends">Źródła pakietów</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop działają tylko w Windows; ten host nie wykonuje akcji pakietów Windows.</string>
     <string name="desktop_store_windows_unavailable">Nie znaleziono winget ani scoop w PATH.</string>
     <string name="desktop_store_windows_installed">Pakiety Windows (zainstalowane)</string>
@@ -217,7 +206,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Tapeta (ścieżka vault)</string>
     <string name="desktop_wallpaper_path_hint">Względna wobec punktu montowania vault (np. Pictures/wall.jpg). Nigdy nie pokazywana na zablokowanym ekranie przed uruchomieniem.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — odblokuj, aby odsłonić tapetę</string>
     <string name="desktop_unlock_theatre_hint">Zablokowany start pozostaje w Quiet Ops tylko z glifem vault. Po odblokowaniu Telos robi crossfade do tapety vault i wybranej intensywności — bez cząsteczek.</string>
     <string name="desktop_sandbox_tint_hint">Kolor pierścienia akcentu to tylko wizualny OpSec (Host = pomarańczowy ostrożność, Net-isolated = cyjan, Vault FS = zielony, Standard = magenta).</string>
@@ -239,9 +227,6 @@
     <string name="desktop_theme_studio_title">Studio motywów</string>
     <string name="desktop_theme_studio_hint">Quiet Ops to ustawienie domyślne. Vault Neon wzmacnia obramowania Cyber-Tech i wskaźniki HUD. Paper Ops to jasna opcja dzienna. Okna podręczne pozostają nieprzezroczyste; nie ma drugiego rozmycia.</string>
     <string name="desktop_theme_intensity">Intensywność</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Akcent</string>
     <string name="desktop_theme_from_wallpaper">Akcent z tapety</string>
     <string name="desktop_theme_from_wallpaper_hint">Lokalnie pobiera próbkę tapety vault/przenośnej na Material tonal seed. Nic nie jest wysyłane.</string>
@@ -253,25 +238,7 @@
     <string name="desktop_theme_panel_icon">Ikony panelu: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Paski kolorów pulpitów</string>
     <string name="desktop_theme_workspace_tints_hint">Subtelne neonowe akcenty pod cyframi 1–4 na panelu. Ukryte przy panic mute. Wyłącz: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatyczny import przy starcie, gdy zapisano klucz sync</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Wymagane hasło sync</string>
     <string name="desktop_session_sync_imported">Zaimportowano pakiet sync sesji</string>
     <string name="desktop_session_sync_key_stored">Zapisano klucz sync do importu przy starcie bez monitu</string>

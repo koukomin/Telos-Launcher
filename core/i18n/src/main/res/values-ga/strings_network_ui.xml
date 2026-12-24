@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Múchta</string>
+<string name="net_hub_state_off">Múchta</string>
     <string name="net_hub_state_starting">Ag tosú…</string>
     <string name="net_hub_state_on">Ar siúl</string>
     <string name="net_hub_state_error">Stoptha</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Naisc bhlocáilte</string>
     <string name="net_hub_stats_note">Comhaireamh ó glanadh na logaí go deireanach.</string>
     <string name="net_hub_cat_dns">DNS agus tolláin</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Roghnaigh an freastalaí DNS, DNS criptithe agus do chuid freastalaithe féin san áireamh.</string>
     <string name="net_hub_wg_sum">Seol aipeanna roghnaithe trí thollán WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard in aghaidh na haipe</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Insíonn sé do Android go bhfuil sonraí teoranta ag an nasc.</string>
     <string name="net_settings_stall">Coinnigh tráchta siar gan líonra</string>
     <string name="net_settings_stall_sum">Fad nach bhfuil líonra ann, blocáiltear tráchta go dtí go bhfillfidh ceann. Múchta: leanann an tráchta leis féin.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Uathoibríoch</string>
     <string name="net_settings_apply">Atosaigh anois</string>
     <string name="net_settings_apply_sum">Cuirtear socruithe líonra i bhfeidhm an chéad uair eile a thosóidh Telos Network. Atosaigh é chun iad a chur i bhfeidhm anois.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Uasmhéid iontrálacha</string>
     <string name="net_settings_log_days">Coinnigh logaí (laethanta)</string>
     <string name="net_settings_log_days_limit">Go sroichfear an teorainn</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN i gcónaí ar siúl</string>
     <string name="net_settings_always_on_sum">Osclaíonn sé socruithe VPN Android chun Telos Network a choinneáil ar siúl i gcónaí. Ní dhéanann Telos é seo go deo leis féin. Fág an glas múchta más mian leat go leanfadh an t-idirlíon ag obair nuair a stopann Telos Network.</string>
     <string name="net_settings_battery">Barrfheabhsú ceallraí</string>
@@ -105,22 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
     <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Copy</string>
 </resources>

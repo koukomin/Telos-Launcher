@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Fréquence des clignotements</string>
   <string name="app_polish_morse">Code Morse</string>
   <string name="app_polish_message">Message à transmettre</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Redémarrez les applications concernées pour utiliser le moteur de rendu choisi.</string>
   <string name="app_polish_restart_notice">Afficher l’avis de redémarrage du moteur de rendu</string>
 

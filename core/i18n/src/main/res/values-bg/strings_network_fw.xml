@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Разрешено до %1$s</string>
     <string name="netfw_new_app_blocked">Ново приложение, блокирано, докато не го разрешите</string>
     <string name="netfw_new_app_allow">Разрешаване на това ново приложение</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Мобилни данни</string>
     <string name="netfw_t_roaming">Роуминг</string>
     <string name="netfw_t_lan">Локална мрежа</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Хазарт</string>
     <string name="netfw_g_services">Услуги</string>
     <string name="netfw_g_threat">Информация за заплахи</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Методи за заобикаляне</string>
     <string name="netfw_g_safesearch">Безопасно търсене</string>
     <string name="netfw_g_dating">Запознанства</string>

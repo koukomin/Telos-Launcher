@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">बंद</string>
+<string name="net_hub_state_off">बंद</string>
     <string name="net_hub_state_starting">शुरू हो रहा है…</string>
     <string name="net_hub_state_on">चालू</string>
     <string name="net_hub_state_error">रुका हुआ</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">अवरुद्ध कनेक्शन</string>
     <string name="net_hub_stats_note">लॉग पिछली बार साफ़ करने के बाद से गिने गए।</string>
     <string name="net_hub_cat_dns">DNS और टनल</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">DNS सर्वर चुनें, एन्क्रिप्टेड DNS और अपने सर्वर सहित।</string>
     <string name="net_hub_wg_sum">चुने हुए ऐप्स को WireGuard टनल से भेजें।</string>
     <string name="net_hub_wg_apps">प्रति ऐप WireGuard</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Android को बताता है कि कनेक्शन का डेटा सीमित है।</string>
     <string name="net_settings_stall">नेटवर्क के बिना ट्रैफ़िक रोकें</string>
     <string name="net_settings_stall_sum">नेटवर्क न होने पर ट्रैफ़िक तब तक ब्लॉक रहता है जब तक नेटवर्क न लौटे। बंद: ट्रैफ़िक अपने आप फिर शुरू हो जाता है।</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">स्वचालित</string>
     <string name="net_settings_apply">अभी रीस्टार्ट करें</string>
     <string name="net_settings_apply_sum">नेटवर्क सेटिंग Telos Network के अगली बार शुरू होने पर लागू होती हैं। अभी लागू करने के लिए इसे रीस्टार्ट करें।</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">अधिकतम लॉग प्रविष्टियाँ</string>
     <string name="net_settings_log_days">लॉग रखें (दिन)</string>
     <string name="net_settings_log_days_limit">सीमा पूरी होने तक</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">हमेशा चालू VPN</string>
     <string name="net_settings_always_on_sum">Telos Network को हमेशा चालू रखने के लिए Android की VPN सेटिंग खोलता है। Telos यह कभी अपने आप नहीं करता। अगर Telos Network रुकने पर भी इंटरनेट चलता रहे, तो लॉकडाउन बंद रखें।</string>
     <string name="net_settings_battery">बैटरी ऑप्टिमाइज़ेशन</string>
@@ -105,22 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
     <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Copy</string>
 </resources>

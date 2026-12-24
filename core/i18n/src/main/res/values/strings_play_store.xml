@@ -10,8 +10,8 @@
     <string name="store_play_hint">Frozen apps are thawed and Play Store opens. Telos freezes each freeze-candidate again as soon as Play installs the new version (one hour is only a fallback). Optional: while Telos Network VPN is on, those apps have no internet until you open them.</string>
     <string name="store_play_open_my_apps">Open Play Store updates</string>
     <string name="store_play_unfreeze_update">Unfreeze and update in Play Store</string>
-    <string name="store_play_frozen_count">Frozen (%1$d)</string>
-    <string name="store_checking_updates">Checking for updates…</string>
+    <string name="store_play_frozen_count">@string/store_section_frozen</string>
+<string name="store_checking_updates">Checking for updates…</string>
     <string name="store_last_check">Last check: %1$s</string>
     <string name="store_section_updates">Updates (%1$d)</string>
     <string name="store_section_frozen">Frozen (%1$d)</string>

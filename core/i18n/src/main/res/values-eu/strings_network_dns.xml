@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Gailuaren izena (aukerakoa)</string>
     <string name="net_dns_nextdns_bad_id">Konfigurazio-ID batek 4 eta 12 arteko letra eta zifra ditu.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Hornitzailea</string>
     <string name="net_dns_detail_protocol">Protokoloa</string>
     <string name="net_dns_detail_address">Helbidea</string>

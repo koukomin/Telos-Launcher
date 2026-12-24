@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hc_accessibility_service">Servizio di accessibilità</string>
-    <string name="hc_account">Account</string>
     <string name="hc_add">Aggiungi</string>
     <string name="hc_add_a_nextcloud_owncloud_webdav_sftp_smb">Aggiungi un server Nextcloud, ownCloud, WebDAV, SFTP, SMB o FTP, un account Dropbox, Google Drive o OneDrive, oppure l\'app cloud del telefono (usa l\'account del telefono). Compaiono in Telos Files.</string>
     <string name="hc_add_an_app">Aggiungi un\'app</string>
@@ -33,7 +32,6 @@
     <string name="hc_apply_and_check">Applica e verifica</string>
     <string name="hc_apps">App</string>
     <string name="hc_assign_to_speed_dial">Assegna alla selezione rapida</string>
-    <string name="hc_audio">Audio</string>
     <string name="hc_auto_record_calls">Registra automaticamente le chiamate</string>
     <string name="hc_auto_redial">Richiamata automatica</string>
     <string name="hc_automatic_installs_only_happen_when_shiz">Le installazioni automatiche avvengono solo se Shizuku o root permette di installare senza chiedere. Altrimenti ricevi una notifica e installi con un tocco.</string>
@@ -215,7 +213,6 @@
     <string name="hc_manage_numbers_that_are_blocked_from_cal">Gestisci i numeri bloccati per chiamate o SMS</string>
     <string name="hc_mask_name_on_incoming_calls">Maschera il nome nelle chiamate in arrivo</string>
     <string name="hc_medium">Medio</string>
-    <string name="hc_menu">Menu</string>
     <string name="hc_message">Messaggio</string>
     <string name="hc_messages">Messaggi</string>
     <string name="hc_missed_call_popup">Popup chiamata persa</string>
@@ -259,7 +256,6 @@
     <string name="hc_opensubtitles_api_key_opensubtitles_com">Chiave API di OpenSubtitles (opensubtitles.com, Consumers) e il tuo account, richiesto per i download.</string>
     <string name="hc_outgoing_calls">Chiamate in uscita</string>
     <string name="hc_package_name_optional">Nome pacchetto (facoltativo)</string>
-    <string name="hc_password">Password</string>
     <string name="hc_password_not_stored">Password (non salvata)</string>
     <string name="hc_password_only_its_hash_is_stored">Password (viene salvato solo il suo hash)</string>
     <string name="hc_paste">Incolla</string>
@@ -277,7 +273,6 @@
     <string name="hc_play_sound_tones_when_using_the_dialpad">Riproduci toni sonori quando usi il tastierino</string>
     <string name="hc_playback">Riproduzione</string>
     <string name="hc_playback_options">Opzioni di riproduzione</string>
-    <string name="hc_player">Player</string>
     <string name="hc_pocket_mode">Modalità tasca</string>
     <string name="hc_popup_after_every_call">Popup dopo ogni chiamata</string>
     <string name="hc_posters_and_descriptions">Locandine e descrizioni</string>
@@ -285,12 +280,10 @@
     <string name="hc_preferred_mode">Modalità preferita</string>
     <string name="hc_prefix">Prefisso</string>
     <string name="hc_previous">Precedente</string>
-    <string name="hc_privacy">Privacy</string>
     <string name="hc_privacy_spam">Privacy e spam</string>
     <string name="hc_properties">Proprietà</string>
     <string name="hc_proximity_speaker">Altoparlante di prossimità</string>
     <string name="hc_qr_code">Codice QR</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Modalità pioggia</string>
     <string name="hc_raise_to_answer">Alza per rispondere</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Aumenta il limite di GitHub da 60 a 5000 richieste all\'ora</string>
@@ -336,15 +329,12 @@
     <string name="hc_schedule_fake_call">Programma finta chiamata</string>
     <string name="hc_scheduled_sms">SMS programmato</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Registra ciò che guardi, segna i video guardati e aggiunge titoli alla tua watchlist. Crea un\'applicazione su trakt.tv/oauth/applications (indirizzo di reindirizzamento urn:ietf:wg:oauth:2.0:oob) e inserisci ID client e segreto.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Cerca</string>
     <string name="hc_search_in_this_folder">Cerca in questa cartella</string>
     <string name="hc_search_online">Cerca online</string>
     <string name="hc_secure_call_screen">Schermata di chiamata sicura</string>
     <string name="hc_select_all">Seleziona tutto</string>
     <string name="hc_send">Invia</string>
-    <string name="hc_server">Server</string>
-    <string name="hc_server_fritz_box_fritz_box">Server (FRITZ!Box: fritz.box)</string>
     <string name="hc_set">Imposta</string>
     <string name="hc_set_telos_phone_as_default_dialer">Imposta Telos Phone come app di chiamata predefinita</string>
     <string name="hc_settings">Impostazioni</string>
@@ -378,7 +368,6 @@
     <string name="hc_speed_dial_setup_long_press_1_9">Configurazione selezione rapida (pressione lunga 1-9)</string>
     <string name="hc_start_recording_when_a_call_becomes_acti">Avvia la registrazione quando una chiamata diventa attiva. I backend privilegiati registrano entrambi i lati se il sistema lo consente.</string>
     <string name="hc_stealth_privacy_hider_items_disappear_un">Stealth: gli elementi del nascondi privacy scompaiono finché non digiti #PIN#</string>
-    <string name="hc_stop">Stop</string>
     <string name="hc_storage">Archiviazione</string>
     <string name="hc_store_settings">Impostazioni dello store</string>
     <string name="hc_stream_or_playlist_address">Indirizzo dello stream o della playlist</string>
@@ -395,7 +384,6 @@
     <string name="hc_tap_to_call">Tocca per chiamare</string>
     <string name="hc_tapping_a_recent_or_contact_places_a_cal">Toccando una recente o un contatto parte la chiamata</string>
     <string name="hc_telos_apps">App Telos</string>
-    <string name="hc_telos_files">Telos Files</string>
     <string name="hc_telos_files_will_ask_for_superuser_acces">Telos Files chiederà l\'accesso da superutente per vedere e modificare file che le app normalmente non raggiungono, come /system, /data e /vendor.</string>
     <string name="hc_test">Prova</string>
     <string name="hc_the_apps_that_are_part_of_telos_installi">Le app che fanno parte di Telos. Installandone una, la sua icona compare nella griglia app e nella ricerca; rimuovendola, l\'icona sparisce di nuovo. Non viene scaricato nulla: le app restano dentro Telos.</string>
@@ -454,7 +442,6 @@
     <string name="hc_calculate_label">Calcola %1$s</string>
     <string name="hc_server_key">Chiave del server: %1$s</string>
     <string name="hc_imported_contacts">Importati %1$d contatti</string>
-    <string name="hc_slot_digit">Slot %1$s</string>
     <string name="hc_set_speed_dial_digit">Imposta selezione rapida %1$s</string>
     <string name="hc_fake_call_in_seconds">Finta chiamata tra %1$ss</string>
     <string name="hc_sip_keep_registered_summary">Mantiene l\'account registrato in background (mostra una piccola notifica) per poter ricevere chiamate. %1$s</string>

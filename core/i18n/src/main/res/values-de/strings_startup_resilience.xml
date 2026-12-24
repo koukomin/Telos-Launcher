@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos: Jetzt einfrieren</string>
     <string name="tile_freeze_thawed">%1$d aufgetaut</string>
     <string name="tile_freeze_result">%1$d eingefroren · %2$d aufgetaut</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Vorgemerkte Apps beim Aktivieren einfrieren</string>
     <string name="context_profile_freeze_exit">Vorgemerkte Apps beim Verlassen einfrieren</string>
     <string name="link_router_title">Telos-Linkweiterleitung</string>

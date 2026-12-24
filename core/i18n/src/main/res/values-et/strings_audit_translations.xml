@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Lindista</string>
+<string name="au_capture_record">Lindista</string>
     <string name="au_files_internal_storage">Sisemine mäluruum</string>
     <string name="au_files_sd_usb">SD-kaart / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Seda kausta ei saa avada</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Sisselogimine ebaõnnestus: %1$s</string>
     <string name="au_freeze_filter_user">Kasutaja</string>
     <string name="au_freeze_filter_system">Süsteem</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Vestlusi pole</string>
     <string name="au_messages_no_conversations_hint">Siin kuvatakse sinu sõnumid.</string>
     <string name="au_messages_not_sent">saatmata</string>
@@ -92,7 +90,6 @@
     <string name="au_music_pause">Paus</string>
     <string name="au_music_field_title">Pealkiri</string>
     <string name="au_music_field_artist">Esitaja</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Albumi esitaja</string>
     <string name="au_music_field_genre">Žanr</string>
     <string name="au_music_field_year">Aasta</string>
@@ -106,9 +103,7 @@
     <string name="au_music_lastfm_connected">Last.fm ühendatud</string>
     <string name="au_music_librefm_connected">Libre.fm ühendatud</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz salvestatud</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Sisselogimine ebaõnnestus</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Muu võrk</string>
     <string name="au_netui_net_none">Võrku pole</string>
     <string name="au_netui_export_failed">Faili kirjutamine ebaõnnestus</string>
@@ -144,9 +139,7 @@
     <string name="au_phoneb_ringing">Heliseb…</string>
     <string name="au_phoneb_call_ended">Kõne lõppes</string>
     <string name="au_phoneb_private_caller">Privaatne</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Lindista</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Kõnede salvestamiseks on vaja mikrofoni luba</string>
     <string name="au_phoneb_record_failed">Salvestuse alustamine ebaõnnestus</string>
     <string name="au_phoneb_decline">Keeldu</string>
@@ -251,11 +244,8 @@
     <string name="au_video_subtitle_failed">Subtiitrifaili ei saanud laadida</string>
     <string name="au_video_unknown_error">Tundmatu viga</string>
     <string name="au_video_downloads_count">%1$d allalaadimist</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Eredus %1$d%%</string>
     <string name="au_video_volume">Helitugevus %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Sobita</string>
     <string name="au_video_fill">Täida</string>
     <string name="au_video_zoom">Suum</string>
@@ -263,7 +253,6 @@
     <string name="au_video_subtitle_n">Subtiitrid %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Trakti poole pöördumine…</string>
     <string name="au_video_trakt_connected">Ühendatud</string>
     <string name="au_video_trakt_signin_failed">Sisselogimine ebaõnnestus</string>
@@ -279,7 +268,6 @@
     <string name="au_viewer_saving">Salvestamine…</string>
     <string name="au_viewer_save_copy">Salvesta koopia</string>
     <string name="au_viewer_filter_original">Originaal</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Seepia</string>
     <string name="au_viewer_filter_warm">Soe</string>
     <string name="au_viewer_filter_cool">Külm</string>
@@ -291,7 +279,6 @@
     <string name="au_viewer_exif_lens">Objektiiv</string>
     <string name="au_viewer_exif_exposure">Säriaeg</string>
     <string name="au_viewer_exif_aperture">Ava</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Fookuskaugus</string>
     <string name="au_viewer_exif_software">Tarkvara</string>
     <string name="au_viewer_exif_artist">Autor</string>

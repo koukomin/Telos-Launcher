@@ -10,8 +10,8 @@
     <string name="od_text_too_big">This file is larger than 2 MB. It is shown read-only and is never changed.</string>
     <string name="od_edit_copy">Edit first 2 MB as a copy</string>
     <string name="od_copy_hint">You are editing a copy of the first 2 MB. Saving creates a new file; the original is not changed.</string>
-    <string name="od_pdf_tools">PDF tools</string>
-    <string name="od_search_pdf">Search in PDF</string>
+    <string name="od_pdf_tools">@string/pdft_title</string>
+<string name="od_search_pdf">Search in PDF</string>
     <string name="od_search_hint">Search text</string>
     <string name="od_searching">Searching… page %1$d</string>
     <string name="od_no_results">No results</string>
@@ -50,8 +50,8 @@
     <string name="od_sheet_n">Sheet %1$d</string>
     <string name="od_slide_of">Slide %1$d of %2$d</string>
     <string name="od_delete_slide">Delete slide</string>
-    <string name="od_title_box">Title</string>
-    <string name="od_text_box_n">Text box %1$d</string>
+    <string name="od_title_box">@string/cal_title</string>
+<string name="od_text_box_n">Text box %1$d</string>
     <string name="od_no_slides">No slides</string>
     <string name="od_image">Image</string>
 </resources>

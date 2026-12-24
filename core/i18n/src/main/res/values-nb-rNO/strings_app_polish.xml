@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Blinkefrekvens</string>
   <string name="app_polish_morse">Morsekode</string>
   <string name="app_polish_message">Melding som skal sendes</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Start berørte apper på nytt for å bruke valgt renderer.</string>
   <string name="app_polish_restart_notice">Vis varsel om omstart av renderer</string>
 

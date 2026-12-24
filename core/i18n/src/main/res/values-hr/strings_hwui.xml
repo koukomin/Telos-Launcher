@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Iscrtavač</string>
     <string name="hc_graphics_renderer_summary">Treba Shizuku, root ili ADB (kopirajte naredbu ispod)</string>
     <string name="hc_graphics_default">Zadano sustava</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktivni iscrtavač</string>
     <string name="hc_graphics_unknown">Nepoznato</string>
     <string name="hc_graphics_priv_ok">Shizuku ili root spreman</string>

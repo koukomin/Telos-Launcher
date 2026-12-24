@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Pois päältä</string>
+<string name="net_hub_state_off">Pois päältä</string>
     <string name="net_hub_state_starting">Käynnistyy…</string>
     <string name="net_hub_state_on">Päällä</string>
     <string name="net_hub_state_error">Pysäytetty</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Estetyt yhteydet</string>
     <string name="net_hub_stats_note">Lasketaan lokien viimeisestä tyhjennyksestä.</string>
     <string name="net_hub_cat_dns">DNS ja tunnelit</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Valitse DNS-palvelin, myös salattu DNS ja omat palvelimesi.</string>
     <string name="net_hub_wg_sum">Ohjaa valitut sovellukset WireGuard-tunnelin kautta.</string>
     <string name="net_hub_wg_apps">WireGuard sovelluskohtaisesti</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Kertoo Androidille, että yhteyden data on rajattua.</string>
     <string name="net_settings_stall">Pidätä liikenne ilman verkkoa</string>
     <string name="net_settings_stall_sum">Kun verkkoa ei ole, liikenne estetään kunnes verkko palaa. Pois: liikenne jatkuu itsestään.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automaattinen</string>
     <string name="net_settings_apply">Käynnistä uudelleen nyt</string>
     <string name="net_settings_apply_sum">Verkkoasetukset tulevat voimaan Telos Networkin seuraavalla käynnistyksellä. Käynnistä se uudelleen ottaaksesi ne käyttöön heti.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Merkintöjen enimmäismäärä</string>
     <string name="net_settings_log_days">Säilytä lokit (päivää)</string>
     <string name="net_settings_log_days_limit">Kunnes raja täyttyy</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Aina päällä oleva VPN</string>
     <string name="net_settings_always_on_sum">Avaa Androidin VPN-asetukset, jotta Telos Network on aina päällä. Telos ei koskaan tee tätä itse. Jätä lukitus pois päältä, jos haluat internetin toimivan Telos Networkin pysähtyessä.</string>
     <string name="net_settings_battery">Akun optimointi</string>
@@ -105,7 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, exit-node, verbinden</string>
     <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
@@ -120,7 +115,5 @@
     <string name="net_ts_install">Tailscale ophalen</string>
     <string name="net_ts_online_only">Alleen online peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiëren</string>
 </resources>

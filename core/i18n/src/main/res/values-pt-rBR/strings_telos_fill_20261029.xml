@@ -76,7 +76,6 @@
     <string name="nwg_hop_via">Túnel de entrada (WireGuard de dois saltos)</string>
     <string name="nwg_hop_hint">O tráfego usa primeiro o túnel de entrada e depois este de saída. A entrada tem de encaminhar 0.0.0.0/0 e ::/0. Mantenha ambos os túneis ativos. Um salto em falta ou não verificado bloqueia este percurso. As exportações WireGuard padrão não incluem esta definição Telos.</string>
     <string name="nwg_err_invalid_hop">Escolha outro túnel de entrada de um salto com rotas IPv4 e IPv6 completas. Loops e cadeias com mais de dois túneis não são suportados.</string>
-    <string name="netproxy_title">Proxies</string>
     <string name="netproxy_hint">Configure o seu próprio endpoint SOCKS5 ou HTTP CONNECT. As credenciais são cifradas neste dispositivo. As aplicações atribuídas ficam bloqueadas se o proxy estiver desativado, em falta ou não registado. O HTTP CONNECT só suporta TCP; o DNS usa o resolvedor Telos escolhido. As escolhas explícitas de proxy por aplicação têm prioridade; os túneis WireGuard atribuídos têm prioridade sobre o proxy predefinido.</string>
     <string name="netproxy_default">Proxy predefinido</string>
     <string name="netproxy_registered">Registado na VPN ativa</string>
@@ -96,7 +95,6 @@
     <string name="net_scan_stop">Parar análise</string>
     <string name="net_scan_scanning">A analisar a rede local (%1$d/%2$d)… %3$d dispositivo(s) encontrado(s)</string>
     <string name="net_scan_found_devices">Dispositivos encontrados (%1$d)</string>
-    <string name="net_scan_gateway">Gateway</string>
     <string name="net_scan_open_ports">Portas abertas: %1$s</string>
     <string name="net_ping_title">Ping IP / domínio</string>
     <string name="net_ping_target_hint">Introduza IP ou domínio (ex. 192.168.1.1, google.com)</string>
@@ -106,7 +104,6 @@
     <string name="netstats_day">24 horas</string>
     <string name="netstats_unmetered">Não medido</string>
     <string name="netstats_metered">Medido</string>
-    <string name="netstats_total">Total</string>
     <string name="netstats_unknown">Medição desconhecida</string>
     <string name="netstats_note">Os totais usam registos de ligação conservados, agrupados pela hora de início. Os bytes chegam quando a ligação fecha. As definições de registo e retenção afetam os totais; não são contadores de dados do sistema.</string>
     <string name="stremio_shared_cache">Usar cache Stremio partilhada</string>

@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">فشل تسجيل الدخول: %1$s</string>
     <string name="au_freeze_filter_user">المستخدم</string>
     <string name="au_freeze_filter_system">النظام</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">لا توجد محادثات</string>
     <string name="au_messages_no_conversations_hint">ستظهر رسائلك هنا.</string>
     <string name="au_messages_not_sent">لم تُرسل</string>
@@ -106,9 +105,7 @@
     <string name="au_music_lastfm_connected">تم الاتصال بـ Last.fm</string>
     <string name="au_music_librefm_connected">تم الاتصال بـ Libre.fm</string>
     <string name="au_music_listenbrainz_saved">تم حفظ ListenBrainz</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">فشل تسجيل الدخول</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">شبكة أخرى</string>
     <string name="au_netui_net_none">لا توجد شبكة</string>
     <string name="au_netui_export_failed">تعذرت كتابة الملف</string>
@@ -144,9 +141,7 @@
     <string name="au_phoneb_ringing">جارٍ الرنين…</string>
     <string name="au_phoneb_call_ended">انتهت المكالمة</string>
     <string name="au_phoneb_private_caller">خاص</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">تسجيل</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">مطلوب إذن الميكروفون لتسجيل المكالمات</string>
     <string name="au_phoneb_record_failed">تعذر بدء التسجيل</string>
     <string name="au_phoneb_decline">رفض</string>
@@ -251,7 +246,6 @@
     <string name="au_video_subtitle_failed">تعذر تحميل ملف الترجمة</string>
     <string name="au_video_unknown_error">خطأ غير معروف</string>
     <string name="au_video_downloads_count">%1$d تنزيلات</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">السطوع %1$d%%</string>
     <string name="au_video_volume">مستوى الصوت %1$d%%</string>
     <string name="au_video_skip_forward">+10 ث</string>
@@ -291,7 +285,6 @@
     <string name="au_viewer_exif_lens">العدسة</string>
     <string name="au_viewer_exif_exposure">التعريض</string>
     <string name="au_viewer_exif_aperture">فتحة العدسة</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">البعد البؤري</string>
     <string name="au_viewer_exif_software">البرنامج</string>
     <string name="au_viewer_exif_artist">الفنان</string>

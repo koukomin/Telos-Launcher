@@ -19,7 +19,6 @@
     <string name="dl_paste">Vložiť</string>
     <string name="dl_clipboard_link">Odkaz v schránke: %1$s</string>
     <string name="dl_folder">Uložiť do</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Vybrať priečinok</string>
     <string name="dl_reset">Obnoviť</string>
     <string name="dl_category">Kategória</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">Pripojenia: %1$d</string>
     <string name="dl_advanced">Ďalšie možnosti</string>
     <string name="dl_name">Názov súboru (voliteľné)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Hlavičky (Názov: hodnota, jedna na riadok)</string>
     <string name="dl_mirrors">Zrkadlá (odkazy, jeden na riadok)</string>
     <string name="dl_checksum">Kontrolný súčet (MD5, SHA-1 alebo SHA-256)</string>
@@ -119,14 +115,11 @@
     <string name="dl_after_open">Otvoriť súbor (kým je táto obrazovka otvorená)</string>
     <string name="dl_after_share">Zdieľať súbor (kým je táto obrazovka otvorená)</string>
     <string name="dl_user_agent_default">Predvolený (ako prehliadač)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Bez proxy</string>
     <string name="dl_proxy_host">Hostiteľ</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Zobrazovať upozornenia</string>
     <string name="dl_t_empty_title">Zatiaľ žiadne torrenty</string>
     <string name="dl_t_empty_text">Ťuknite na Pridať a vložte magnet odkaz, alebo vyberte súbor .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Pomer %1$s</string>
     <string name="dl_t_peers">Seedri %1$d · Peeri %2$d</string>
     <string name="dl_t_state_seeding">Seeduje sa</string>
@@ -153,8 +146,6 @@
     <string name="dl_t_ratio_limit">Zastaviť pri pomere</string>
     <string name="dl_t_time_limit">Zastaviť po</string>
     <string name="dl_t_none">Bez limitu</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Stiahnuť</string>
     <string name="dl_t_add_without_list">Pridať bez zoznamu súborov</string>
     <string name="dl_t_duplicate">Tento torrent už v zozname je</string>
@@ -184,7 +175,6 @@
     <string name="dl_t_tracker_idle">Zatiaľ nekontaktovaný</string>
     <string name="dl_t_tracker_error">Chyba (neúspešné pokusy: %1$d)</string>
     <string name="dl_t_piece_map">Časti</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Časti</string>
     <string name="dl_t_info_private">Súkromný torrent</string>
     <string name="dl_t_info_uploaded">Odoslané</string>
@@ -198,13 +188,11 @@
     <string name="dl_t_open_folder">Otvoriť priečinok</string>
     <string name="dl_t_seed_edit">Zmeniť limity seedovania</string>
     <string name="dl_t_settings_title">Torrenty</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Hľadať peerov bez trackera</string>
     <string name="dl_t_set_pex">Výmena peerov (PEX)</string>
     <string name="dl_t_set_pex_s">Platí pre torrenty spustené po zmene</string>
     <string name="dl_t_set_lsd">Lokálne vyhľadávanie peerov</string>
     <string name="dl_t_set_lsd_s">Hľadať peerov v tej istej sieti</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Pripojenia cez UDP, ktoré ustupujú ostatnej prevádzke</string>
     <string name="dl_t_set_enc">Šifrovanie</string>
     <string name="dl_t_enc_prefer">Uprednostniť šifrované</string>
@@ -212,12 +200,9 @@
     <string name="dl_t_enc_disable">Vypnuté</string>
     <string name="dl_t_set_port">Port na počúvanie</string>
     <string name="dl_t_port_random">Náhodný</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (prázdne: náhodný)</string>
     <string name="dl_t_port_info">1024 až 65535. Pevný port sa na smerovači presmeruje jednoduchšie.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Požiadať smerovač o otvorenie portu</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Limity</string>
     <string name="dl_t_set_down_limit">Limit sťahovania</string>
     <string name="dl_t_set_up_limit">Limit odosielania</string>

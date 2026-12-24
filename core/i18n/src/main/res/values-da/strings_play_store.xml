@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="store_play_tab">Play Store</string>
-    <string name="store_play_update">Opdater</string>
+<string name="store_play_update">Opdater</string>
     <string name="store_play_update_available">Opdatering tilgængelig</string>
     <string name="store_play_up_to_date">Opdateret</string>
     <string name="store_play_update_unknown">Åbn Play Butik for at tjekke</string>
@@ -17,13 +16,6 @@
     <string name="play_update_pause_title">Venter på Play Butik-opdateringer</string>
     <string name="play_update_pause_text">%2$d optøede apps fryses igen, så snart Play installerer en ny version (backup %1$d time).</string>
 
-    <string name="store_checking_updates">Checking for updates…</string>
-    <string name="store_last_check">Last check: %1$s</string>
-    <string name="store_section_updates">Updates (%1$d)</string>
-    <string name="store_section_frozen">Frozen (%1$d)</string>
-    <string name="store_section_uptodate">Up to date (%1$d)</string>
-
-    <string name="call_block_outgoing">Block outgoing to listed numbers</string>
     <string name="call_block_outgoing_sum">Hang up immediately when you call a blocked number, prefix (800*) or regex (re:pattern).</string>
 
     

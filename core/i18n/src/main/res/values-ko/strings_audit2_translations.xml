@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">녹음</string>
     <string name="au2_radio2_stop_recording">녹음 중지</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">녹음하기 전에 방송국을 재생하세요</string>
     <string name="au2_radio2_hls">이 스트림 유형은 녹음할 수 없습니다</string>
     <string name="au2_radio2_saved">녹음 저장됨: %1$s</string>

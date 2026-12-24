@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">সারি মুছে ফেলা হয়েছে</string>
     <string name="au7_scrobble_settings_summary">Telos Music, YouTube Music ও Telos Radio-এর জন্য Last.fm, Libre.fm এবং ListenBrainz</string>
     <string name="au7_trakt_open_settings">Trakt স্ক্রবলিং</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt-এর জন্য আপনার নিজের একটি অ্যাপ্লিকেশন দরকার। trakt.tv-তে সাইন ইন করুন, trakt.tv/oauth/applications খুলুন, New Application বেছে নিন, যেকোনো নাম ও রিডাইরেক্ট ঠিকানা urn:ietf:wg:oauth:2.0:oob লিখুন, সংরক্ষণ করুন, এবং এর client id ও client secret এখানে লিখুন।</string>
     <string name="au7_trakt_privacy">স্ক্রবলিং চালু থাকলে, আপনি যে সিনেমা ও পর্ব দেখেন তাদের শিরোনাম এবং কতদূর দেখেছেন তা Trakt-এ পাঠানো হয়। শুধু সিনেমা বা পর্ব হিসেবে শনাক্ত করা ভিডিও পাঠানো হয়।</string>
     <string name="au7_trakt_signed_in">Trakt-এ সাইন ইন করা আছে</string>

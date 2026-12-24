@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Asukoht</string>
     <string name="hf_files_prop_size">Suurus</string>
     <string name="hf_files_unknown">Teadmata</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Arvutan…</string>
     <string name="hf_files_prop_contains">Sisu üksusi</string>
     <string name="hf_files_prop_modified">Muudetud</string>

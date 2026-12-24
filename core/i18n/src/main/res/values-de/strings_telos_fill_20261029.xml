@@ -10,7 +10,6 @@
     <string name="store_audio_focus_mute_app_summary">Schaltet die gesamte Audioausgabe dieser App vollständig stumm</string>
     <string name="store_tab_installed_apps">Installierte Apps</string>
     <string name="store_show_virtual_apps">Virtuelle Apps anzeigen</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
     <string name="preference_screen_tweaks_summary">Systemanpassungen, Bildwiederholrate und Lautstärke (Shizuku/Root)</string>
     <string name="settings_system_automation">Systemautomatisierung &amp; Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku-Autostart</string>
@@ -96,7 +95,6 @@
     <string name="net_scan_stop">Scan stoppen</string>
     <string name="net_scan_scanning">Lokales Netz wird gescannt (%1$d/%2$d)… %3$d Gerät(e) gefunden</string>
     <string name="net_scan_found_devices">Gefundene Geräte (%1$d)</string>
-    <string name="net_scan_gateway">Gateway</string>
     <string name="net_scan_open_ports">Offene Ports: %1$s</string>
     <string name="net_ping_title">IP / Domain anpingen</string>
     <string name="net_ping_target_hint">IP oder Domain eingeben (z. B. 192.168.1.1, google.com)</string>

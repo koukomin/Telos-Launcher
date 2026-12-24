@@ -12,7 +12,6 @@
     <string name="viewer_epub_serif">Serif / serifenlos</string>
     <string name="viewer_epub_night">Nachtmodus</string>
 
-    <string name="au20_viewer_cat_comics">Comics</string>
     <string name="au20_viewer_cat_graphics">Grafik</string>
     <string name="viewer_highlight_all">Alle markieren</string>
     <string name="viewer_highlight_added">%1$d Markierungen</string>

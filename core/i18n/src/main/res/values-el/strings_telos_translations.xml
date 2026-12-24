@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="preference_password_protection">Password Protection</string>
-    <string name="preference_password_protection_summary">Require authentication to open this app</string>
-    <string name="sync_folder_full_sdcard">Πλήρης Εσωτερικός Χώρος (SD Card)</string>
+<string name="sync_folder_full_sdcard">Πλήρης Εσωτερικός Χώρος (SD Card)</string>
     <string name="sync_folder_default">Προεπιλεγμένος Φάκελος Συγχρονισμού</string>
     <string name="sync_folder_camera">Φωτογραφίες Κάμερας</string>
     <string name="sync_folder_documents">Έγγραφα Telos</string>

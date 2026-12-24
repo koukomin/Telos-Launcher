@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Nahrávat</string>
     <string name="au2_radio2_stop_recording">Zastavit nahrávání</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Před nahráváním spusťte stanici</string>
     <string name="au2_radio2_hls">Tento typ streamu nelze nahrát</string>
     <string name="au2_radio2_saved">Nahrávka uložena: %1$s</string>

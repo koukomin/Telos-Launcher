@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nu este disponibil niciun browser compatibil. Instalează sau activează un browser care acceptă Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Deschide YouTube</string>
     <string name="telos_youtube_intro">Descoperă videoclipuri și muzică sau lipește un link YouTube. Redarea continuă în fundal.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Acest flux nu a putut fi redat. Încearcă din nou sau alege alt videoclip.</string>
     <string name="telos_youtube_player_error">Redarea s-a oprit. Încearcă să deschizi din nou elementul sau alege alt videoclip.</string>
     <string name="telos_youtube_preparing">Se pregătește redarea…</string>

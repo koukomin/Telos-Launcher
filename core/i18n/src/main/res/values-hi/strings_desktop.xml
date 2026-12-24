@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">फ़ाइल</string>
     <string name="desktop_helix_palette_no_results">कोई परिणाम नहीं</string>
     <string name="desktop_helix_snap_title">स्नैप क्षेत्र</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 ग्रिड</string>
     <string name="desktop_helix_snap_left">बाएँ स्नैप</string>
     <string name="desktop_helix_snap_right">दाएँ स्नैप</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">इंस्टॉल किया गया</string>
     <string name="desktop_icons_apply">लागू करें</string>
     <string name="desktop_icons_source_system">सिस्टम</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">अंतर्निहित</string>
     <string name="desktop_icons_path">आइकन पैक फ़ोल्डर: %1$s</string>
     <string name="desktop_icons_freedesktop_note">डेस्कटॉप freedesktop आइकन थीम (Android ADW आइकन पैक नहीं)।</string>
@@ -128,7 +125,6 @@
     <string name="desktop_settings_windows">विंडोज़</string>
     <string name="desktop_settings_portable">पोर्टेबल</string>
     <string name="desktop_settings_vault">वॉल्ट</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">सुरक्षित क्लिपबोर्ड</string>
     <string name="desktop_opsec_clipboard_title">क्लिपबोर्ड</string>
     <string name="desktop_opsec_clipboard_hint">संवेदनशील पाठ (कुंजियाँ, IBAN, WireGuard) इतिहास से हटा दिया जाता है, केवल इसी सत्र में रखा जाता है, और सिस्टम क्लिपबोर्ड से साफ़ किया जाता है। इतिहास वॉल्ट-स्थानीय रहता है — कोई क्लाउड सिंक नहीं।</string>
@@ -162,9 +158,6 @@
     <string name="desktop_perm_filesystem_home">होम फ़ोल्डर</string>
     <string name="desktop_perm_filesystem_host">होस्ट फ़ाइल सिस्टम</string>
     <string name="desktop_perm_network">नेटवर्क</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">ऑडियो</string>
     <string name="desktop_perm_notifications">सूचनाएँ</string>
     <string name="desktop_perm_camera">कैमरा</string>
@@ -175,9 +168,6 @@
     <string name="desktop_flatpak_reset_overrides">ओवरराइड रीसेट करें</string>
     <string name="desktop_deeplink_handler_hint">telos:// Telos ऐप और Kickoff खोज खोलता है (डेस्कटॉप प्रारंभ पर पंजीकृत)।</string>
     <string name="desktop_store_backends">पैकेज स्रोत</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop केवल Windows के लिए हैं; यह होस्ट Windows पैकेज क्रियाएँ नहीं चलाता।</string>
     <string name="desktop_store_windows_unavailable">PATH पर winget या scoop नहीं मिला।</string>
     <string name="desktop_store_windows_installed">Windows पैकेज (इंस्टॉल)</string>
@@ -217,7 +207,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">वॉलपेपर (वॉल्ट पथ)</string>
     <string name="desktop_wallpaper_path_hint">वॉल्ट माउंट बिंदु के सापेक्ष (उदा. Pictures/wall.jpg)। लॉक किए गए प्री-बूट स्क्रीन पर कभी नहीं दिखाया जाता।</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — वॉलपेपर दिखाने के लिए अनलॉक करें</string>
     <string name="desktop_unlock_theatre_hint">लॉक बूट केवल वॉल्ट ग्लिफ़ के साथ Quiet Ops में रहता है। अनलॉक के बाद Telos आपके वॉल्ट वॉलपेपर और चुनी तीव्रता पर क्रॉसफ़ेड करता है — बिना कण प्रभाव।</string>
     <string name="desktop_sandbox_tint_hint">एक्सेंट रिंग रंग केवल दृश्य OpSec है (Host = नारंगी सावधानी, Net-isolated = सियान, Vault FS = हरा, Standard = मैजेंटा)।</string>
@@ -239,9 +228,6 @@
     <string name="desktop_theme_studio_title">थीम स्टूडियो</string>
     <string name="desktop_theme_studio_hint">Quiet Ops डिफ़ॉल्ट है। Vault Neon Cyber-Tech बॉर्डर और HUD गेज को मजबूत करता है। Paper Ops दिन के लिए हल्का विकल्प है। पॉपअप अपारदर्शी रहते हैं; दूसरी धुंध नहीं है।</string>
     <string name="desktop_theme_intensity">तीव्रता</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">एक्सेंट</string>
     <string name="desktop_theme_from_wallpaper">वॉलपेपर से एक्सेंट</string>
     <string name="desktop_theme_from_wallpaper_hint">वॉल्ट या पोर्टेबल वॉलपेपर से स्थानीय रूप से Material टोनल सीड बनाता है। कुछ भी अपलोड नहीं होता।</string>
@@ -253,25 +239,7 @@
     <string name="desktop_theme_panel_icon">पैनल आइकन: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">कार्यक्षेत्र रंग पट्टियाँ</string>
     <string name="desktop_theme_workspace_tints_hint">पैनल अंक 1–4 के नीचे हल्के नियॉन उच्चारण। पैनिक म्यूट पर छिपते हैं। बंद: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">संग्रहीत सिंक कुंजी होने पर बूट पर स्वतः आयात</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">सिंक पासफ़्रेज़ आवश्यक है</string>
     <string name="desktop_session_sync_imported">सत्र सिंक बंडल आयात किया गया</string>
     <string name="desktop_session_sync_key_stored">बिना प्रॉम्प्ट बूट आयात के लिए सिंक कुंजी संग्रहीत</string>

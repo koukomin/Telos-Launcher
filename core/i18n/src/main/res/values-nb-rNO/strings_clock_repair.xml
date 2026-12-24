@@ -1,6 +1,5 @@
 <resources>
     <string name="clock_world">Verdensklokke</string>
-    <string name="clock_alarm">Alarm</string>
     <string name="clock_timer">Tidtaker</string>
     <string name="clock_stopwatch">Stoppeklokke</string>
     <string name="clock_local">Lokal tid</string>
@@ -14,7 +13,6 @@
     <string name="clock_exact">Tillat alarmer og påminnelser</string>
     <string name="clock_dismiss">Lukk</string>
     <string name="clock_minutes">Minutter</string>
-    <string name="clock_start">Start</string>
     <string name="clock_reset">Nullstill</string>
     <string name="clock_lap">Runde</string>
 

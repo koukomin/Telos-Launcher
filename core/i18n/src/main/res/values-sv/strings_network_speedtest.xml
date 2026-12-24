@@ -11,8 +11,6 @@
     <string name="nsp_cancel">Avbryt test</string>
     <string name="nsp_invalid_url">Ange en giltig HTTPS-adress till LibreSpeed.</string>
     <string name="nsp_error">Testet misslyckades. Kontrollera servern och anslutningen och försök igen.</string>
-    <string name="nsp_ping">Ping</string>
-    <string name="nsp_jitter">Jitter</string>
     <string name="nsp_download">Nedladdning</string>
     <string name="nsp_upload">Uppladdning</string>
 

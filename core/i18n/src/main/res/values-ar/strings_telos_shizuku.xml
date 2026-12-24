@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">خادم مضمّن: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">خادم مضمّن: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">المُشغِّل: %1$s</string>
     <string name="telos_shizuku_start">تشغيل الخادم</string>
     <string name="telos_shizuku_start_root">التشغيل بصلاحية root</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">تشغيل</string>
     <string name="telos_shizuku_watchdog_channel">مراقب Shizuku</string>
     <string name="telos_shizuku_watchdog_title">خادم Shizuku في Telos</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: ابدأ بالروت.
 لاسلكي: فعّل إمكانية وصول الاقتران، اضغط انتظار رمز الاقتران، ثم خيارات المطوّر → تصحيح لاسلكي → إقران الجهاز برمز. ابقَ في ذلك الحوار. يقرأ Telos الرمز المكوّن من 6 أرقام ويعرض حقلاً عائمًا وإشعارًا لكتابته دون مغادرة الإعدادات (المغادرة تلغي الرمز).
 حاسوب: تصحيح USB ثم أمر adb أدناه.</string>
     <string name="telos_shizuku_pair_prompt_body">اكتب هنا رمز ADB اللاسلكي المكوّن من 6 أرقام. أبقِ حوار الاقتران في الإعدادات على الشاشة؛ المغادرة تلغي الرمز.</string>
     <string name="telos_shizuku_copy_adb">نسخ أمر adb</string>
     <string name="telos_shizuku_copied">تم النسخ</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">رمز الاقتران</string>
     <string name="telos_shizuku_pair_searching">جارٍ البحث عن خدمة الاقتران… اترك مربع حوار الإعدادات مفتوحًا.</string>
     <string name="telos_shizuku_pair_found">خدمة الاقتران على %1$s:%2$d. أدخل الرمز المكوّن من 6 أرقام أو اترك الحوار مفتوحًا.</string>

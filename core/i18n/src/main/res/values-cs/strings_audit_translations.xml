@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Nahrát</string>
+<string name="au_capture_record">Nahrát</string>
     <string name="au_files_internal_storage">Interní úložiště</string>
     <string name="au_files_sd_usb">SD karta / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Tuto složku nelze otevřít</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Přihlášení se nezdařilo: %1$s</string>
     <string name="au_freeze_filter_user">Uživatelské</string>
     <string name="au_freeze_filter_system">Systémové</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Žádné konverzace</string>
     <string name="au_messages_no_conversations_hint">Zde se zobrazí vaše zprávy.</string>
     <string name="au_messages_not_sent">neodesláno</string>
@@ -92,7 +90,6 @@
     <string name="au_music_pause">Pozastavit</string>
     <string name="au_music_field_title">Název</string>
     <string name="au_music_field_artist">Interpret</string>
-    <string name="au_music_field_album">Album</string>
     <string name="au_music_field_album_artist">Interpret alba</string>
     <string name="au_music_field_genre">Žánr</string>
     <string name="au_music_field_year">Rok</string>
@@ -106,9 +103,7 @@
     <string name="au_music_lastfm_connected">Last.fm připojeno</string>
     <string name="au_music_librefm_connected">Libre.fm připojeno</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz uloženo</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Přihlášení se nezdařilo</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Jiná síť</string>
     <string name="au_netui_net_none">Žádná síť</string>
     <string name="au_netui_export_failed">Soubor se nepodařilo zapsat</string>
@@ -144,9 +139,7 @@
     <string name="au_phoneb_ringing">Vyzvání…</string>
     <string name="au_phoneb_call_ended">Hovor skončil</string>
     <string name="au_phoneb_private_caller">Soukromé</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Nahrát</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">K nahrávání hovorů je potřeba oprávnění k mikrofonu</string>
     <string name="au_phoneb_record_failed">Nahrávání se nepodařilo spustit</string>
     <string name="au_phoneb_decline">Odmítnout</string>
@@ -163,7 +156,6 @@
     <string name="au_phoneb_sip_registered">Registrováno, připraveno k hovorům</string>
     <string name="au_phoneb_sip_connecting">Připojování…</string>
     <string name="au_phoneb_sip_reg_failed">Registrace se nezdařila: %1$s</string>
-    <string name="au_phoneb_sip_offline">Offline</string>
     <string name="au_phoneb_sip_missed">Zmeškaný hovor SIP</string>
     <string name="au_phoneb_sip_err_mic">Pro hovory SIP je potřeba oprávnění k mikrofonu</string>
     <string name="au_phoneb_sip_err_busy">Hovor SIP již probíhá</string>
@@ -254,8 +246,6 @@
     <string name="au_video_hearing_impaired_short">SP</string>
     <string name="au_video_brightness">Jas %1$d%%</string>
     <string name="au_video_volume">Hlasitost %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Přizpůsobit</string>
     <string name="au_video_fill">Vyplnit</string>
     <string name="au_video_zoom">Zvětšit</string>
@@ -263,7 +253,6 @@
     <string name="au_video_subtitle_n">Titulky %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Připojování k Trakt…</string>
     <string name="au_video_trakt_connected">Připojeno</string>
     <string name="au_video_trakt_signin_failed">Přihlášení se nezdařilo</string>
@@ -279,7 +268,6 @@
     <string name="au_viewer_saving">Ukládání…</string>
     <string name="au_viewer_save_copy">Uložit kopii</string>
     <string name="au_viewer_filter_original">Originál</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Sépie</string>
     <string name="au_viewer_filter_warm">Teplé</string>
     <string name="au_viewer_filter_cool">Studené</string>
@@ -291,9 +279,7 @@
     <string name="au_viewer_exif_lens">Objektiv</string>
     <string name="au_viewer_exif_exposure">Expozice</string>
     <string name="au_viewer_exif_aperture">Clona</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Ohnisková vzdálenost</string>
-    <string name="au_viewer_exif_software">Software</string>
     <string name="au_viewer_exif_artist">Interpret</string>
     <string name="au_viewer_exif_description">Popis</string>
     <string name="au_viewer_exif_copyright">Autorská práva</string>

@@ -8,7 +8,6 @@
     <string name="desktop_panic_mute_off">Mutare de panică: Oprit</string>
     <string name="desktop_panic_mute_hint">Forțează Quiet Ops și ascunde bordurile și indicatorii neon. Doar vizual — nu modifică firewall-ul sau kill-switch. Scurtătură: Super+Shift+P.</string>
     <string name="desktop_vos_profiles_appearance_hint">Fiecare profil denumit poate păstra propriul overlay desktop.properties pentru intensitate, accent, pictograme și cursor. Comutarea reîncarcă aspectul din overlay-ul profilului, apoi din proprietățile globale ale seifului.</string>
-    <string name="desktop_cursor_title">Cursor</string>
     <string name="desktop_cursor_theme">Temă cursor</string>
     <string name="desktop_cursor_size">Dimensiune cursor</string>
     <string name="desktop_cursor_system_default">Implicit sistem</string>
@@ -55,8 +54,6 @@
     <string name="desktop_helix_palette_file">Fișier</string>
     <string name="desktop_helix_palette_no_results">Niciun rezultat</string>
     <string name="desktop_helix_snap_title">Zone de andocare</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Grilă 2×2</string>
     <string name="desktop_helix_snap_left">Ancorează la stânga</string>
     <string name="desktop_helix_snap_right">Ancorează la dreapta</string>
@@ -73,7 +70,6 @@
     <string name="desktop_icons_installed">Instalat</string>
     <string name="desktop_icons_apply">Aplică</string>
     <string name="desktop_icons_source_system">Sistem</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Integrat</string>
     <string name="desktop_icons_path">Dosar pachete pictograme: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Teme de pictograme freedesktop pentru desktop (nu pachete ADW Android).</string>
@@ -84,7 +80,6 @@
     <string name="desktop_net_dns_pref_hint">Salvat în seif. Pe Linux, Telos aplică DoT prin resolvectl când este disponibil; DoH rămâne doar o preferință.</string>
     <string name="desktop_net_profiles_sum">Foldere de profil ale seifului în ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Fișier listă de permisiuni</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Activează kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Dezactivează kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Aplicat: traficul de ieșire nepermis este abandonat (nftables inet telos_session)</string>
@@ -124,13 +119,10 @@
     <string name="desktop_settings_search_empty">Nicio setare nu corespunde acestei căutări</string>
     <string name="desktop_settings_session">Sesiune</string>
     <string name="desktop_settings_display">Afișaj</string>
-    <string name="desktop_settings_desktop">Desktop</string>
     <string name="desktop_settings_windows">Ferestre</string>
     <string name="desktop_settings_portable">Portabil</string>
     <string name="desktop_settings_vault">Seif</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Clipboard securizat</string>
-    <string name="desktop_opsec_clipboard_title">Clipboard</string>
     <string name="desktop_opsec_clipboard_hint">Textul sensibil (chei, IBAN, WireGuard) este scos din istoric, păstrat doar în această sesiune și șters din clipboard-ul de sistem. Istoricul rămâne în vault — fără sincronizare cloud.</string>
     <string name="desktop_opsec_clipboard_clear_now">Golește clipboard-ul acum</string>
     <string name="desktop_opsec_clipboard_clear_all">Șterge tot</string>
@@ -162,9 +154,6 @@
     <string name="desktop_perm_filesystem_home">Dosar personal</string>
     <string name="desktop_perm_filesystem_host">Sistem de fișiere gazdă</string>
     <string name="desktop_perm_network">Rețea</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Audio</string>
     <string name="desktop_perm_notifications">Notificări</string>
     <string name="desktop_perm_camera">Cameră</string>
@@ -175,9 +164,6 @@
     <string name="desktop_flatpak_reset_overrides">Resetează suprascrierile</string>
     <string name="desktop_deeplink_handler_hint">telos:// deschide aplicațiile Telos și căutarea Kickoff (înregistrat la pornirea desktopului).</string>
     <string name="desktop_store_backends">Origini pacchetti</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop sono solo per Windows; questo host non esegue azioni pacchetti Windows.</string>
     <string name="desktop_store_windows_unavailable">Né winget né scoop trovati nel PATH.</string>
     <string name="desktop_store_windows_installed">Pacchetti Windows (installati)</string>
@@ -217,7 +203,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Fundal (cale vault)</string>
     <string name="desktop_wallpaper_path_hint">Relativ la punctul de montare al vault (de ex. Pictures/wall.jpg). Nu este afișat niciodată pe ecranul pre-boot blocat.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — deblocați pentru a dezvălui fundalul</string>
     <string name="desktop_unlock_theatre_hint">Boot-ul blocat rămâne în Quiet Ops doar cu gliful vault. După deblocare, Telos face crossfade către fundalul vault și intensitatea aleasă — fără particule.</string>
     <string name="desktop_sandbox_tint_hint">Culoarea inelului de accent este doar OpSec vizual (Host = portocaliu atenție, Net-isolated = cyan, Vault FS = verde, Standard = magenta).</string>
@@ -239,10 +224,6 @@
     <string name="desktop_theme_studio_title">Studio teme</string>
     <string name="desktop_theme_studio_hint">Quiet Ops este valoarea implicită. Vault Neon întărește bordurile Cyber-Tech și indicatorii HUD. Paper Ops este o opțiune deschisă pentru zi. Ferestrele pop-up rămân opace; nu există o a doua estompare.</string>
     <string name="desktop_theme_intensity">Intensitate</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
-    <string name="desktop_theme_accent">Accent</string>
     <string name="desktop_theme_from_wallpaper">Accent din fundal</string>
     <string name="desktop_theme_from_wallpaper_hint">Eșantionează local fundalul vault sau al datelor portabile pentru un seed tonal Material. Nimic nu este încărcat.</string>
     <string name="desktop_theme_density">Densitate</string>
@@ -253,25 +234,7 @@
     <string name="desktop_theme_panel_icon">Pictograme panou: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Benzi de nuanță ale spațiilor</string>
     <string name="desktop_theme_workspace_tints_hint">Accente neon subtile sub cifrele 1–4 ale panoului. Ascunse la panic mute. Dezactivare: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Import automat la pornire când există o cheie sync stocată</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Este necesară fraza secretă sync</string>
     <string name="desktop_session_sync_imported">Pachetul sync de sesiune a fost importat</string>
     <string name="desktop_session_sync_key_stored">Cheia sync a fost stocată pentru import la pornire fără solicitare</string>

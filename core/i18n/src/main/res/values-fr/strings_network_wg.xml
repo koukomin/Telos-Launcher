@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Retour</string>
+<string name="nwg_back">Retour</string>
     <string name="nwg_add">Ajouter un tunnel</string>
     <string name="nwg_add_new">Créer un nouveau</string>
     <string name="nwg_add_file">Importer un fichier .conf</string>
@@ -13,7 +12,6 @@
     <string name="nwg_direct">Direct (sans proxy)</string>
     <string name="nwg_apps">Attribution par application</string>
     <string name="nwg_apps_summary">Choisissez le tunnel utilisé par chaque application</string>
-    <string name="nwg_configs">Tunnels</string>
     <string name="nwg_empty">Aucun tunnel pour le moment. Ajoutez-en un avec le bouton +.</string>
     <string name="nwg_status_off">Désactivé</string>
     <string name="nwg_status_connecting">Connexion en cours</string>

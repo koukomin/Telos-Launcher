@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Reoigh anois</string>
     <string name="tile_freeze_thawed">%1$d díreoite</string>
     <string name="tile_freeze_result">%1$d reoite · %2$d díreoite</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Reoigh na haipeanna roghnaithe agus an phróifíl á gníomhachtú</string>
     <string name="context_profile_freeze_exit">Reoigh na haipeanna roghnaithe agus tú ag fágáil na próifíle</string>
     <string name="link_router_title">Ródaire nasc Telos</string>

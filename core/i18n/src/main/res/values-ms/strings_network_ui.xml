@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Mati</string>
+<string name="net_hub_state_off">Mati</string>
     <string name="net_hub_state_starting">Memulakan…</string>
     <string name="net_hub_state_on">Hidup</string>
     <string name="net_hub_state_error">Dihentikan</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Sambungan disekat</string>
     <string name="net_hub_stats_note">Dikira sejak log dikosongkan kali terakhir.</string>
     <string name="net_hub_cat_dns">DNS dan terowong</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Pilih pelayan DNS, termasuk DNS disulitkan dan pelayan anda sendiri.</string>
     <string name="net_hub_wg_sum">Halakan apl terpilih melalui terowong WireGuard.</string>
     <string name="net_hub_wg_apps">WireGuard bagi setiap apl</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Memberitahu Android bahawa sambungan mempunyai data terhad.</string>
     <string name="net_settings_stall">Tahan trafik tanpa rangkaian</string>
     <string name="net_settings_stall_sum">Semasa tiada rangkaian, trafik disekat sehingga rangkaian kembali. Mati: trafik disambung semula sendiri.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatik</string>
     <string name="net_settings_apply">Mula semula sekarang</string>
     <string name="net_settings_apply_sum">Tetapan rangkaian terpakai pada permulaan Telos Network seterusnya. Mulakan semula untuk menggunakannya sekarang.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Bilangan entri maksimum</string>
     <string name="net_settings_log_days">Simpan log (hari)</string>
     <string name="net_settings_log_days_limit">Sehingga had dicapai</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">VPN sentiasa hidup</string>
     <string name="net_settings_always_on_sum">Membuka tetapan VPN Android untuk mengekalkan Telos Network sentiasa hidup. Telos tidak pernah melakukannya sendiri. Biarkan kuncian mati jika anda mahu internet terus berfungsi apabila Telos Network berhenti.</string>
     <string name="net_settings_battery">Pengoptimuman bateri</string>
@@ -105,22 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
     <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Copy</string>
 </resources>

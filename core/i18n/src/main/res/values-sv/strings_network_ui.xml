@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Av</string>
+<string name="net_hub_state_off">Av</string>
     <string name="net_hub_state_starting">Startar…</string>
     <string name="net_hub_state_on">På</string>
     <string name="net_hub_state_error">Stoppad</string>
@@ -24,10 +23,8 @@
     <string name="net_hub_stat_blocked_conn">Blockerade anslutningar</string>
     <string name="net_hub_stats_note">Räknat sedan loggarna senast rensades.</string>
     <string name="net_hub_cat_dns">DNS och tunnlar</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Välj DNS-server, även krypterad DNS och egna servrar.</string>
     <string name="net_hub_wg_sum">Skicka valda appar genom en WireGuard-tunnel.</string>
-    <string name="net_hub_wg_apps">WireGuard per app</string>
     <string name="net_hub_wg_apps_sum">Välj vilken app som använder vilken tunnel.</string>
     <string name="net_hub_cat_firewall">Brandvägg</string>
     <string name="net_hub_fw_apps">Appbrandvägg</string>
@@ -62,13 +59,11 @@
     <string name="net_settings_metered_sum">Talar om för Android att anslutningen har begränsad data.</string>
     <string name="net_settings_stall">Håll tillbaka trafik utan nätverk</string>
     <string name="net_settings_stall_sum">Medan inget nätverk finns blockeras trafik tills ett kommer tillbaka. Av: trafiken återupptas av sig själv.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatiskt</string>
     <string name="net_settings_apply">Starta om nu</string>
     <string name="net_settings_apply_sum">Nätverksinställningar gäller nästa gång Telos Network startar. Starta om det för att använda dem nu.</string>
     <string name="net_settings_cat_notif">Avisering</string>
     <string name="net_settings_notif_detail">Aviseringsdetaljer</string>
-    <string name="net_settings_notif_minimal">Minimal</string>
     <string name="net_settings_notif_counters">Visa blockerade anslutningar</string>
     <string name="net_settings_notif_lock">Dölj på låsskärmen</string>
     <string name="net_settings_notif_lock_sum">Döljer aviseringens innehåll medan enheten är låst.</string>
@@ -80,7 +75,6 @@
     <string name="net_settings_log_max">Högsta antal poster</string>
     <string name="net_settings_log_days">Spara loggar (dagar)</string>
     <string name="net_settings_log_days_limit">Tills gränsen nås</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Alltid-på-VPN</string>
     <string name="net_settings_always_on_sum">Öppnar Androids VPN-inställningar så att Telos Network alltid är på. Telos gör aldrig detta av sig självt. Låt spärren vara av om internet ska fungera när Telos Network stoppas.</string>
     <string name="net_settings_battery">Batterioptimering</string>
@@ -105,7 +99,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, exit-node, verbinden</string>
     <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
@@ -120,7 +113,5 @@
     <string name="net_ts_install">Tailscale ophalen</string>
     <string name="net_ts_online_only">Alleen online peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopiëren</string>
 </resources>

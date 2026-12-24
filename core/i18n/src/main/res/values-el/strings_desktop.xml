@@ -55,15 +55,11 @@
     <string name="desktop_helix_palette_file">Αρχείο</string>
     <string name="desktop_helix_palette_no_results">Κανένα αποτέλεσμα</string>
     <string name="desktop_helix_snap_title">Ζώνες snap</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">Πλέγμα 2×2</string>
     <string name="desktop_helix_snap_left">Snap αριστερά</string>
     <string name="desktop_helix_snap_right">Snap δεξιά</string>
     <string name="desktop_helix_snap_maximize">Μεγιστοποίηση</string>
     <string name="desktop_helix_window_mode">Λειτουργία παραθύρων</string>
-    <string name="desktop_helix_tiling">Tiling (niri)</string>
-    <string name="desktop_helix_stacking">Stacking (labwc)</string>
     <string name="desktop_helix_window_mode_hint">Εφαρμόζεται στην επόμενη εκκίνηση συνεδρίας Telos όταν δεν έχει οριστεί TELOS_COMPOSITOR. Super+βέλος κάνει snap στο εστιασμένο παράθυρο.</string>
     <string name="desktop_icons_title">Εικονίδια</string>
     <string name="desktop_icons_theme_label">Θέμα εικονιδίων</string>
@@ -73,7 +69,6 @@
     <string name="desktop_icons_installed">Εγκατεστημένο</string>
     <string name="desktop_icons_apply">Εφαρμογή</string>
     <string name="desktop_icons_source_system">Σύστημα</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Ενσωματωμένο</string>
     <string name="desktop_icons_path">Φάκελος πακέτων εικονιδίων: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Θέματα εικονιδίων freedesktop για επιφάνεια εργασίας (όχι πακέτα Android ADW).</string>
@@ -84,7 +79,6 @@
     <string name="desktop_net_dns_pref_hint">Αποθηκεύεται στο vault. Στο Linux, το Telos εφαρμόζει DoT μέσω resolvectl όταν είναι διαθέσιμο· το DoH μένει μόνο ως προτίμηση.</string>
     <string name="desktop_net_profiles_sum">Φάκελοι προφίλ vault στο ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Αρχείο allowlist</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Ενεργοποίηση kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Απενεργοποίηση kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Εφαρμόζεται: η μη επιτρεπόμενη έξοδος απορρίπτεται (nftables inet telos_session)</string>
@@ -97,7 +91,6 @@
     <string name="desktop_net_apps_file">Πίνακας δρομολόγησης</string>
     <string name="desktop_net_dns_filters_title">Φίλτρα DNS</string>
     <string name="desktop_net_dns_filters_hint">Οι λίστες αποκλεισμού και επιτρεπόμενων αποθηκεύονται στο vault ~/.config/telos/ (dns-block.txt, dns-allow.txt). Ένα NextDNS configuration ID εφαρμόζει DoT μέσω resolvectl στο Linux όταν είναι διαθέσιμο. Ενεργοποιήστε το Telos DNS stub (ή ορίστε dns-stub.port) για τοπικό forwarder στο 127.0.0.1 που απαντά NXDOMAIN σε αποκλεισμένους hosts και ανακατεύθυνση DNS με nftables — τότε οι λίστες γίνονται Enforced. Αν το stub δεν κάνει bind ή αποτύχει το nft, η κατάσταση μένει Failed/PreferenceOnly. Στα Windows και macOS αποθηκεύονται μόνο προτιμήσεις.</string>
-    <string name="desktop_net_nextdns_id">NextDNS configuration ID</string>
     <string name="desktop_net_nextdns_id_invalid">Μη έγκυρο NextDNS configuration ID (χρησιμοποιήστε 4–12 γράμματα ή ψηφία)</string>
     <string name="desktop_net_dns_blocklist">Λίστα αποκλεισμού DNS</string>
     <string name="desktop_net_dns_allowlist">Λίστα επιτρεπόμενων DNS</string>
@@ -128,7 +121,6 @@
     <string name="desktop_settings_windows">Παράθυρα</string>
     <string name="desktop_settings_portable">Φορητό</string>
     <string name="desktop_settings_vault">Θησαυροφυλάκιο</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Ασφαλές πρόχειρο</string>
     <string name="desktop_opsec_clipboard_title">Πρόχειρο</string>
     <string name="desktop_opsec_clipboard_hint">Το ευαίσθητο κείμενο (κλειδιά, IBAN, WireGuard) αφαιρείται από το ιστορικό, φυλάσσεται μόνο στη συνεδρία και καθαρίζεται από το πρόχειρο συστήματος. Το ιστορικό μένει στο vault — χωρίς συγχρονισμό στο cloud.</string>
@@ -162,9 +154,6 @@
     <string name="desktop_perm_filesystem_home">Φάκελος home</string>
     <string name="desktop_perm_filesystem_host">Σύστημα αρχείων κεντρικού</string>
     <string name="desktop_perm_network">Δίκτυο</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Ήχος</string>
     <string name="desktop_perm_notifications">Ειδοποιήσεις</string>
     <string name="desktop_perm_camera">Κάμερα</string>
@@ -175,9 +164,6 @@
     <string name="desktop_flatpak_reset_overrides">Επαναφορά παρακάμψεων</string>
     <string name="desktop_deeplink_handler_hint">Το telos:// ανοίγει εφαρμογές Telos και αναζήτηση Kickoff (εγγράφεται στην εκκίνηση της επιφάνειας εργασίας).</string>
     <string name="desktop_store_backends">Πηγές πακέτων</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Τα Winget/Scoop είναι μόνο για Windows· αυτός ο υπολογιστής δεν εκτελεί ενέργειες πακέτων Windows.</string>
     <string name="desktop_store_windows_unavailable">Δεν βρέθηκε winget ούτε scoop στο PATH.</string>
     <string name="desktop_store_windows_installed">Πακέτα Windows (εγκατεστημένα)</string>
@@ -217,7 +203,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Ταπετσαρία (διαδρομή vault)</string>
     <string name="desktop_wallpaper_path_hint">Σχετική με το σημείο προσάρτησης του vault (π.χ. Pictures/wall.jpg). Δεν εμφανίζεται ποτέ στην κλειδωμένη οθόνη προεκκίνησης.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — ξεκλειδώστε για να εμφανιστεί η ταπετσαρία σας</string>
     <string name="desktop_unlock_theatre_hint">Η κλειδωμένη εκκίνηση μένει σε Quiet Ops μόνο με το γλύφο του vault. Μετά το ξεκλείδωμα, το Telos κάνει crossfade στην ταπετσαρία του vault και στην επιλεγμένη ένταση — χωρίς εφέ σωματιδίων.</string>
     <string name="desktop_sandbox_tint_hint">Το χρώμα του δακτυλίου έμφασης είναι μόνο οπτικό OpSec (Host = πορτοκαλί προσοχή, Net-isolated = κυανό, Vault FS = πράσινο, Standard = ματζέντα).</string>
@@ -239,9 +224,6 @@
     <string name="desktop_theme_studio_title">Στούντιο θέματος</string>
     <string name="desktop_theme_studio_hint">Το Quiet Ops είναι το προεπιλεγμένο. Το Vault Neon ενισχύει τα περιγράμματα Cyber-Tech και τα HUD gauges. Το Paper Ops είναι ανοιχτόχρωμη επιλογή για τη μέρα. Τα αναδυόμενα μένουν αδιαφανή· δεν υπάρχει δεύτερο θόλωμα.</string>
     <string name="desktop_theme_intensity">Ένταση</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Τονισμός</string>
     <string name="desktop_theme_from_wallpaper">Τονισμός από ταπετσαρία</string>
     <string name="desktop_theme_from_wallpaper_hint">Δειγματοληπτεί τοπικά την ταπετσαρία του vault ή των φορητών δεδομένων για Material τονικό σπόρο. Τίποτα δεν αποστέλλεται.</string>

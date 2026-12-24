@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Renderdaja</string>
     <string name="hc_graphics_renderer_summary">Vajab Shizuku, root või ADB (kopeeri käsk allpool)</string>
     <string name="hc_graphics_default">Süsteemi vaikeväärtus</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktiivne renderdaja</string>
     <string name="hc_graphics_unknown">Tundmatu</string>
     <string name="hc_graphics_priv_ok">Shizuku või root valmis</string>

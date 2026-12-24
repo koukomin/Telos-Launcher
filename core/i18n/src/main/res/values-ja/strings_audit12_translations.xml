@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">検索に一致するお気に入り、カスタム、最近視聴した TV チャンネルを表示します。タップすると Telos Media でチャンネルが開始されます。</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">開始する前に</string>
     <string name="au12_tvui_disclaimer_text">チャンネルは、公開されているストリームのオープンなリストである iptv-org から取得されます。ストリームは第三者のものであり、利用可否や合法性はお住まいの国によって異なります。同意するまで何もダウンロードされません。</string>
     <string name="au12_tvui_accept">同意する</string>

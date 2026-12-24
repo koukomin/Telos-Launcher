@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Android ile kaydet</string>
     <string name="snapshot_saf_import">Android ile aç</string>
     <string name="snapshot_schedule_saved">Anlık görüntü zamanlaması kaydedildi.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

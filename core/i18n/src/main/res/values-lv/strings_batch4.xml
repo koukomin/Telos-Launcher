@@ -19,7 +19,6 @@
     <string name="dl_paste">Ielīmēt</string>
     <string name="dl_clipboard_link">Saite starpliktuvē: %1$s</string>
     <string name="dl_folder">Saglabāt mapē</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Izvēlēties mapi</string>
     <string name="dl_reset">Atiestatīt</string>
     <string name="dl_category">Kategorija</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Savienojumi: %1$d</string>
     <string name="dl_advanced">Citas opcijas</string>
     <string name="dl_name">Faila nosaukums (neobligāti)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Sīkdatnes</string>
     <string name="dl_headers">Galvenes (Nosaukums: vērtība, katra savā rindā)</string>
     <string name="dl_mirrors">Spoguļi (saites, katra savā rindā)</string>
@@ -126,7 +123,6 @@
     <string name="dl_notifications">Rādīt paziņojumus</string>
     <string name="dl_t_empty_title">Torrentu vēl nav</string>
     <string name="dl_t_empty_text">Pieskaries Pievienot un ielīmē magnēta saiti vai izvēlies .torrent failu.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Attiecība %1$s</string>
     <string name="dl_t_peers">Sējēji %1$d · Vienādranga mezgli %2$d</string>
     <string name="dl_t_state_seeding">Sēj</string>
@@ -153,8 +149,6 @@
     <string name="dl_t_ratio_limit">Apturēt pie attiecības</string>
     <string name="dl_t_time_limit">Apturēt pēc</string>
     <string name="dl_t_none">Nav ierobežojuma</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Lejupielādēt</string>
     <string name="dl_t_add_without_list">Pievienot bez failu saraksta</string>
     <string name="dl_t_duplicate">Šis torrents jau ir sarakstā</string>
@@ -184,7 +178,6 @@
     <string name="dl_t_tracker_idle">Vēl nav sazinājies</string>
     <string name="dl_t_tracker_error">Kļūda (%1$d neveiksmes)</string>
     <string name="dl_t_piece_map">Daļas</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Daļas</string>
     <string name="dl_t_info_private">Privāts torrents</string>
     <string name="dl_t_info_uploaded">Augšupielādēts</string>
@@ -198,13 +191,11 @@
     <string name="dl_t_open_folder">Atvērt mapi</string>
     <string name="dl_t_seed_edit">Mainīt sēšanas ierobežojumus</string>
     <string name="dl_t_settings_title">Torrenti</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Atrast vienādranga mezglus bez trakera</string>
     <string name="dl_t_set_pex">Vienādranga apmaiņa (PEX)</string>
     <string name="dl_t_set_pex_s">Attiecas uz torrentiem, kas sākas pēc izmaiņas</string>
     <string name="dl_t_set_lsd">Vietējā vienādranga mezglu atklāšana</string>
     <string name="dl_t_set_lsd_s">Atrast vienādranga mezglus tajā pašā tīklā</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Savienojumi pa UDP, kas dod ceļu citai datplūsmai</string>
     <string name="dl_t_set_enc">Šifrēšana</string>
     <string name="dl_t_enc_prefer">Dot priekšroku šifrētam</string>
@@ -215,9 +206,7 @@
     <string name="dl_t_port_fixed">Ports %1$d</string>
     <string name="dl_t_port_hint">Ports (tukšs: nejaušs)</string>
     <string name="dl_t_port_info">No 1024 līdz 65535. Fiksētu portu ir vieglāk pārsūtīt maršrutētājā.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Lūgt maršrutētājam atvērt portu</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Ierobežojumi</string>
     <string name="dl_t_set_down_limit">Lejupielādes ierobežojums</string>
     <string name="dl_t_set_up_limit">Augšupielādes ierobežojums</string>

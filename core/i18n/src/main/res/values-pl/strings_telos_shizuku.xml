@@ -1,33 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Wbudowany serwer: %1$s • UID %2$d</string>
-    <string name="telos_shizuku_starter">Starter: %1$s</string>
-    <string name="telos_shizuku_start">Start server</string>
-    <string name="telos_shizuku_start_root">Start with root</string>
+<string name="telos_shizuku_status">Wbudowany serwer: %1$s • UID %2$d</string>
     <string name="telos_shizuku_start_wireless">Otwórz debugowanie bezprzewodowe</string>
     <string name="telos_shizuku_stop">Zatrzymaj serwer</string>
     <string name="telos_shizuku_open_devopts">Otwórz opcje programistyczne</string>
     <string name="telos_shizuku_settings">Ustawienia serwera</string>
     <string name="telos_shizuku_autostart_summary">Uruchamiaj serwer Telos Shizuku przy starcie i restartuj po zatrzymaniu</string>
     <string name="telos_shizuku_labs">Laboratorium</string>
-    <string name="telos_shizuku_reboot">Reboot</string>
-    <string name="telos_shizuku_recovery">Reboot to recovery</string>
-    <string name="telos_shizuku_screen_off">Turn screen off</string>
-    <string name="telos_shizuku_density_reset">Reset display density</string>
     <string name="telos_shizuku_shell">Powłoka</string>
     <string name="telos_shizuku_run">Uruchom</string>
-    <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
-    <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Uruchom z rootem.
 Bezprzewodowo: włącz ułatwienia parowania, stuknij Czekaj na kod, potem Opcje programisty → Debugowanie bezprzewodowe → Sparuj urządzenie kodem. Zostań w tym oknie. Telos odczytuje 6-cyfrowy kod i pokazuje pływające pole oraz powiadomienie, by wpisać go bez opuszczania Ustawień (wyjście anuluje kod).
 Komputer: debugowanie USB i polecenie adb poniżej.</string>
     <string name="telos_shizuku_pair_prompt_body">Wpisz tutaj 6-cyfrowy kod bezprzewodowego ADB. Nie zamykaj okna parowania w Ustawieniach; wyjście anuluje kod.</string>
     <string name="telos_shizuku_copy_adb">Kopiuj polecenie adb</string>
     <string name="telos_shizuku_copied">Skopiowano</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Kod parowania</string>
     <string name="telos_shizuku_pair_searching">Szukanie usługi parowania… Zostaw otwarte okno w Ustawieniach.</string>
     <string name="telos_shizuku_pair_found">Usługa parowania %1$s:%2$d. Wpisz 6-cyfrowy kod albo zostaw okno otwarte.</string>

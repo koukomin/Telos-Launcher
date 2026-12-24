@@ -9,7 +9,6 @@
     <string name="net_dns_engine_permission">Telos Network memerlukan izin VPN</string>
     <string name="net_dns_filter_all">Semua</string>
     <string name="net_dns_filter_adblock">Pemblokir iklan</string>
-    <string name="net_dns_filter_malware">Malware</string>
     <string name="net_dns_filter_family">Keluarga</string>
     <string name="net_dns_filter_privacy">Privasi</string>
     <string name="net_dns_filter_unfiltered">Tanpa filter</string>
@@ -35,12 +34,10 @@
     <string name="net_dns_nextdns_device">Nama perangkat (opsional)</string>
     <string name="net_dns_nextdns_bad_id">ID konfigurasi terdiri dari 4 sampai 12 huruf dan angka.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Penyedia</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Alamat</string>
     <string name="net_dns_detail_bootstrap">Alamat IP bootstrap</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Kueri ke server ini tidak dienkripsi.</string>
     <string name="net_dns_odoh_note">Tanpa relay, server tujuan melihat alamat IP Anda. Tambahkan server ODoH kustom dengan relay untuk menyembunyikannya.</string>
     <string name="net_dns_action_use">Gunakan server ini</string>

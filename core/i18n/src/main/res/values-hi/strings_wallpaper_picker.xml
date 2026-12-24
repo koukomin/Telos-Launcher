@@ -3,7 +3,6 @@
     <string name="photos_filter_all">सभी</string>
     <string name="photos_filter_images">छवियाँ</string>
     <string name="photos_filter_video">वीडियो</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">फ़ोल्डर</string>
     <string name="viewer_add_to_wallpapers">वॉलपेपर में जोड़ें</string>
     <string name="viewer_remove_from_wallpapers">वॉलपेपर से हटाएँ</string>

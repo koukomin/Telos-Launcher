@@ -19,7 +19,6 @@
     <string name="dl_paste">Beillesztés</string>
     <string name="dl_clipboard_link">Link a vágólapon: %1$s</string>
     <string name="dl_folder">Mentés ide</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Mappa kiválasztása</string>
     <string name="dl_reset">Visszaállítás</string>
     <string name="dl_category">Kategória</string>
@@ -34,8 +33,6 @@
     <string name="dl_connections_count">Kapcsolatok: %1$d</string>
     <string name="dl_advanced">További beállítások</string>
     <string name="dl_name">Fájlnév (nem kötelező)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Sütik</string>
     <string name="dl_headers">Fejlécek (Név: érték, soronként egy)</string>
     <string name="dl_mirrors">Tükrök (linkek, soronként egy)</string>
@@ -73,7 +70,6 @@
     <string name="dl_settings">Beállítások</string>
     <string name="dl_yes">Igen</string>
     <string name="dl_no">Nem</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Cím az átirányítások után</string>
     <string name="dl_detail_mirrors">Tükrök</string>
     <string name="dl_detail_size">Méret</string>
@@ -119,14 +115,11 @@
     <string name="dl_after_open">Fájl megnyitása (amíg ez a képernyő nyitva van)</string>
     <string name="dl_after_share">Fájl megosztása (amíg ez a képernyő nyitva van)</string>
     <string name="dl_user_agent_default">Alapértelmezett (böngészőszerű)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Nincs proxy</string>
     <string name="dl_proxy_host">Gazdagép</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Értesítések megjelenítése</string>
     <string name="dl_t_empty_title">Még nincs torrent</string>
     <string name="dl_t_empty_text">Koppintson a Hozzáadás gombra, és illesszen be egy magnet linket, vagy válasszon egy .torrent fájlt.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Arány: %1$s</string>
     <string name="dl_t_peers">Seedek: %1$d · Peerek: %2$d</string>
     <string name="dl_t_state_seeding">Seedelés</string>
@@ -184,7 +177,6 @@
     <string name="dl_t_tracker_idle">Még nem lett elérve</string>
     <string name="dl_t_tracker_error">Hiba (%1$d sikertelen próbálkozás)</string>
     <string name="dl_t_piece_map">Darabok</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Darabok</string>
     <string name="dl_t_info_private">Privát torrent</string>
     <string name="dl_t_info_uploaded">Feltöltve</string>
@@ -193,18 +185,15 @@
     <string name="dl_t_info_seeding_time">Seedelési idő</string>
     <string name="dl_t_info_seed_limits">Seedelési korlátok</string>
     <string name="dl_t_info_staging">Munkamappa</string>
-    <string name="dl_t_info_magnet">Magnet link</string>
     <string name="dl_t_copy_magnet">Magnet link másolása</string>
     <string name="dl_t_open_folder">Mappa megnyitása</string>
     <string name="dl_t_seed_edit">Seedelési korlátok módosítása</string>
     <string name="dl_t_settings_title">Torrentek</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Peerek keresése tracker nélkül</string>
     <string name="dl_t_set_pex">Peercsere (PEX)</string>
     <string name="dl_t_set_pex_s">A módosítás után induló torrentekre vonatkozik</string>
     <string name="dl_t_set_lsd">Helyi peerkeresés</string>
     <string name="dl_t_set_lsd_s">Peerek keresése ugyanazon a hálózaton</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP-n keresztüli kapcsolatok, amelyek átengedik a helyet más forgalomnak</string>
     <string name="dl_t_set_enc">Titkosítás</string>
     <string name="dl_t_enc_prefer">Titkosított előnyben</string>
@@ -215,9 +204,7 @@
     <string name="dl_t_port_fixed">Port: %1$d</string>
     <string name="dl_t_port_hint">Port (üres: véletlen)</string>
     <string name="dl_t_port_info">1024 és 65535 között. Fix portot könnyebb továbbítani a routeren.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">A router kérése a port megnyitására</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Korlátok</string>
     <string name="dl_t_set_down_limit">Letöltési korlát</string>
     <string name="dl_t_set_up_limit">Feltöltési korlát</string>

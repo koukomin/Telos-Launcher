@@ -9,7 +9,6 @@
     <string name="nt_scope">Csak aktív VPN és TCP esetén. A Telos kivétel; a VPN-megkerülés és más alkalmazáskivételek tiltva vannak.</string>
     <string name="nt_safety">A VPN leállása utáni védelemhez engedélyezze Androidon a Mindig aktív VPN és VPN nélküli kapcsolatok tiltása beállításokat.</string>
     <string name="nweb_intro">ASCII-nevek. .eth: ENS Ideas / eth.limo; mások: saját UD-proxy. A szolgáltatók látják a neveket/IP-t. A webhelyek HTTPS-átjárót használnak.</string>
-    <string name="nweb_proxy">Unstoppable Domains proxy (HTTPS)</string>
     <string name="nweb_wallets">Tárcacímek</string>
 
     

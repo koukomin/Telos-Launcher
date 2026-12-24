@@ -20,7 +20,6 @@
     <string name="search_android_storage">Saugykla</string>
     <string name="search_android_apps">Programėlės</string>
     <string name="search_android_location">Vieta</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Lėktuvo režimas</string>
     <string name="search_android_mobile_data">Mobilieji duomenys</string>
     <string name="search_android_vpn">VPN</string>

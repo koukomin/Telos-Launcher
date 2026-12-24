@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Lokalizacja</string>
     <string name="hf_files_prop_size">Rozmiar</string>
     <string name="hf_files_unknown">Nieznany</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Obliczanie…</string>
     <string name="hf_files_prop_contains">Elementy w środku</string>
     <string name="hf_files_prop_modified">Zmodyfikowano</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="store_play_tab">Play Store</string>
-    <string name="store_play_update">Posodobi</string>
+<string name="store_play_update">Posodobi</string>
     <string name="store_play_update_available">Na voljo je posodobitev</string>
     <string name="store_play_up_to_date">Posodobljeno</string>
     <string name="store_play_update_unknown">Odprite Play Store za preverjanje</string>
@@ -17,13 +16,6 @@
     <string name="play_update_pause_title">Čakanje na posodobitve Play Store</string>
     <string name="play_update_pause_text">%2$d odmrznjenih aplikacij se znova zamrzne, ko Play namesti novo različico (rezerva %1$d ura).</string>
 
-    <string name="store_checking_updates">Checking for updates…</string>
-    <string name="store_last_check">Last check: %1$s</string>
-    <string name="store_section_updates">Updates (%1$d)</string>
-    <string name="store_section_frozen">Frozen (%1$d)</string>
-    <string name="store_section_uptodate">Up to date (%1$d)</string>
-
-    <string name="call_block_outgoing">Block outgoing to listed numbers</string>
     <string name="call_block_outgoing_sum">Hang up immediately when you call a blocked number, prefix (800*) or regex (re:pattern).</string>
 
     

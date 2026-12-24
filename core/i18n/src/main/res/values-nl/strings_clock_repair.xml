@@ -1,8 +1,5 @@
 <resources>
     <string name="clock_world">Wereldtijd</string>
-    <string name="clock_alarm">Alarm</string>
-    <string name="clock_timer">Timer</string>
-    <string name="clock_stopwatch">Stopwatch</string>
     <string name="clock_local">Lokale tijd</string>
     <string name="clock_city_search">Zoek stad of land</string>
     <string name="clock_night">Nachtklok</string>
@@ -14,7 +11,6 @@
     <string name="clock_exact">Alarmen en herinneringen toestaan</string>
     <string name="clock_dismiss">Sluiten</string>
     <string name="clock_minutes">Minuten</string>
-    <string name="clock_start">Start</string>
     <string name="clock_reset">Reset</string>
     <string name="clock_lap">Ronde</string>
 

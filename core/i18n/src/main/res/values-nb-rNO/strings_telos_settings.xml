@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Skjul gestnavigasjonslinjen</string>
     <string name="tweaks_peak_refresh">Tving høyeste oppdateringsfrekvens (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Holder skjermen på høyeste oppdateringsfrekvens i alle apper</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Slår always-on-skjerm av eller på</string>
     <string name="tweaks_volume_30">Volum i 30 trinn</string>
     <string name="tweaks_disable_safe_volume">Slå av hørselsvern ved høyt volum</string>
@@ -31,7 +30,6 @@
     <string name="battery_health_line">Helse: %1$s · %2$s °C · %3$d mV</string>
     <string name="battery_details_health">Batteridetaljer og helse</string>
     <string name="battery_charge_level">Ladenivå</string>
-    <string name="battery_status">Status</string>
     <string name="battery_health">Helse</string>
     <string name="battery_power_source">Strømkilde</string>
     <string name="battery_temperature">Temperatur</string>
@@ -58,7 +56,6 @@
     <string name="weather_dew_point">Duggpunkt: %1$s</string>
     <string name="weather_uv_high">Høy — bruk solkrem</string>
     <string name="weather_uv_moderate">Moderat</string>
-    <string name="weather_barometer">Barometer</string>
     <string name="settings_shizuku_check_android11">Android 11+ (trådløs feilsøking)</string>
     <string name="settings_shizuku_check_dev_opts">Utvikleralternativer på</string>
     <string name="settings_shizuku_check_wifi">Wi‑Fi tilkoblet</string>

@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Input vocale sulla barra di ricerca</string>
     <string name="preference_search_bar_voice_summary">Il microfono usa il riconoscimento vocale sul dispositivo quando il telefono lo supporta</string>
     <string name="search_bar_voice">Ricerca vocale</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">App, poi sito</string>
     <string name="agent_transport_app">App dell’agente</string>
     <string name="agent_transport_web">Sito web</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Chiedi a %1$s</string>
     <string name="agent_launch_failed">Impossibile aprire l’agente</string>
     <string name="preference_keyboard_shortcuts">Scorciatoie della tastiera fisica</string>

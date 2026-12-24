@@ -9,43 +9,32 @@
     <plurals name="unit_centimeter">
         <item quantity="other">厘米</item>
     </plurals>
-    <string name="unit_millimeter_symbol">mm</string>
-    <plurals name="unit_millimeter">
+<plurals name="unit_millimeter">
         <item quantity="other">毫米</item>
     </plurals>
     <plurals name="unit_inch">
         <item quantity="other">英寸</item>
     </plurals>
-    <string name="unit_foot_symbol">ft</string>
-    <string name="unit_kilometer_symbol">km</string>
-    <string name="unit_centimeter_symbol">cm</string>
-    <string name="unit_meter_symbol">m</string>
-    <string name="unit_inch_symbol">in</string>
-    <plurals name="unit_foot">
+<plurals name="unit_foot">
         <item quantity="other">英尺</item>
     </plurals>
     <plurals name="unit_yard">
         <item quantity="other">码</item>
     </plurals>
-    <string name="unit_mile_symbol">mi</string>
-    <plurals name="unit_mile">
+<plurals name="unit_mile">
         <item quantity="other">英里</item>
     </plurals>
     <string name="unit_nautic_mile_symbol">海里</string>
     <plurals name="unit_nautic_mile">
         <item quantity="other">海里</item>
     </plurals>
-    <string name="unit_sqmeter_symbol">m²</string>
-    <plurals name="unit_sqmeter">
+<plurals name="unit_sqmeter">
         <item quantity="other">平方米</item>
     </plurals>
-    <string name="unit_sqkilometer_symbol">km²</string>
-    <string name="unit_sqcentimeter_symbol">cm²</string>
-    <plurals name="unit_sqcentimeter">
+<plurals name="unit_sqcentimeter">
         <item quantity="other">平方厘米</item>
     </plurals>
-    <string name="unit_sqmillimeter_symbol">mm²</string>
-    <plurals name="unit_sqmillimeter">
+<plurals name="unit_sqmillimeter">
         <item quantity="other">平方毫米</item>
     </plurals>
     <string name="unit_sqinch_symbol">平方英寸</string>
@@ -56,60 +45,44 @@
     <plurals name="unit_sqyard">
         <item quantity="other">平方码</item>
     </plurals>
-    <string name="unit_hectare_symbol">ha</string>
-    <plurals name="unit_hectare">
+<plurals name="unit_hectare">
         <item quantity="other">公顷</item>
     </plurals>
-    <string name="unit_acre_symbol">ac</string>
-    <plurals name="unit_acre">
+<plurals name="unit_acre">
         <item quantity="other">英亩</item>
     </plurals>
-    <string name="unit_second_symbol">s</string>
-    <plurals name="unit_second">
+<plurals name="unit_second">
         <item quantity="other">秒</item>
     </plurals>
-    <string name="unit_millisecond_symbol">ms</string>
-    <plurals name="unit_millisecond">
+<plurals name="unit_millisecond">
         <item quantity="other">毫秒</item>
     </plurals>
-    <string name="unit_minute_symbol">min</string>
-    <plurals name="unit_minute">
+<plurals name="unit_minute">
         <item quantity="other">分钟</item>
     </plurals>
-    <string name="unit_hour_symbol">h</string>
-    <plurals name="unit_hour">
+<plurals name="unit_hour">
         <item quantity="other">小时</item>
     </plurals>
-    <string name="unit_day_symbol">d</string>
-    <plurals name="unit_day">
+<plurals name="unit_day">
         <item quantity="other">天</item>
     </plurals>
     <plurals name="unit_year">
         <item quantity="other">年</item>
     </plurals>
     <string name="unit_year_symbol">y</string>
-    <string name="unit_byte_symbol">B</string>
     <plurals name="unit_byte">
         <item quantity="other">字节</item>
     </plurals>
-    <string name="unit_kilobyte_symbol">kB</string>
-    <plurals name="unit_kilobyte">
+<plurals name="unit_kilobyte">
         <item quantity="other">千字节</item>
     </plurals>
-    <string name="unit_megabyte_symbol">MB</string>
-    <plurals name="unit_megabyte">
+<plurals name="unit_megabyte">
         <item quantity="other">兆字节</item>
     </plurals>
-    <string name="unit_gigabyte_symbol">GB</string>
-    <plurals name="unit_gigabyte">
+<plurals name="unit_gigabyte">
         <item quantity="other">吉字节</item>
     </plurals>
-    <string name="unit_terabyte_symbol">TB</string>
-    <string name="unit_mebibyte_symbol">MiB</string>
-    <string name="unit_gibibyte_symbol">GiB</string>
-    <string name="unit_tebibyte_symbol">TiB</string>
-    <string name="unit_bit_symbol">bit</string>
-    <plurals name="unit_bit">
+<plurals name="unit_bit">
         <item quantity="other">比特</item>
     </plurals>
     <plurals name="unit_mebibyte">
@@ -137,29 +110,22 @@
     <plurals name="unit_terabit">
         <item quantity="other">太比特</item>
     </plurals>
-    <string name="unit_meter_per_second_symbol">m/s</string>
-    <string name="unit_kilometer_per_hour_symbol">km/h</string>
-    <plurals name="unit_kilometer_per_hour">
+<plurals name="unit_kilometer_per_hour">
         <item quantity="other">千米每小时</item>
     </plurals>
-    <string name="unit_mile_per_hour_symbol">mph</string>
-    <plurals name="unit_mile_per_hour">
+<plurals name="unit_mile_per_hour">
         <item quantity="other">英里每小时</item>
     </plurals>
-    <string name="unit_knot_symbol">kn</string>
-    <plurals name="unit_knot">
+<plurals name="unit_knot">
         <item quantity="other">节</item>
     </plurals>
-    <string name="unit_kilogram_symbol">kg</string>
-    <plurals name="unit_kilogram">
+<plurals name="unit_kilogram">
         <item quantity="other">千克</item>
     </plurals>
-    <string name="unit_gram_symbol">g</string>
-    <plurals name="unit_gram">
+<plurals name="unit_gram">
         <item quantity="other">克</item>
     </plurals>
-    <string name="unit_metric_ton_symbol">t</string>
-    <plurals name="unit_metric_ton">
+<plurals name="unit_metric_ton">
         <item quantity="other">吨</item>
     </plurals>
     <string name="unit_long_ton_symbol">长吨</string>
@@ -179,23 +145,19 @@
         <item quantity="other">盎司</item>
     </plurals>
     <string name="unit_short_ton_symbol">短吨</string>
-    <string name="unit_degree_celsius_symbol">°C</string>
     <plurals name="unit_degree_celsius">
         <item quantity="other">摄氏度</item>
     </plurals>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <plurals name="unit_degree_fahrenheit">
+<plurals name="unit_degree_fahrenheit">
         <item quantity="other">华氏度</item>
     </plurals>
-    <string name="unit_kelvin_symbol">K</string>
-    <plurals name="unit_kelvin">
+<plurals name="unit_kelvin">
         <item quantity="other">开</item>
     </plurals>
     <plurals name="unit_terabyte">
         <item quantity="other">太字节</item>
     </plurals>
-    <string name="unit_kibibyte_symbol">kiB</string>
-    <plurals name="unit_kibibyte">
+<plurals name="unit_kibibyte">
         <item quantity="other">千位字节</item>
     </plurals>
     <plurals name="unit_meter_per_second">
@@ -204,16 +166,14 @@
     <plurals name="unit_short_ton">
         <item quantity="other">美吨</item>
     </plurals>
-    <string name="unit_yard_symbol">yd</string>
-    <plurals name="unit_sqkilometer">
+<plurals name="unit_sqkilometer">
         <item quantity="other">平方千米</item>
     </plurals>
     <string name="unit_sqfoot_symbol">平方英尺</string>
     <plurals name="unit_sqfoot">
         <item quantity="other">平方英尺</item>
     </plurals>
-    <string name="unit_decimeter_symbol">dm</string>
-    <plurals name="unit_decimeter">
+<plurals name="unit_decimeter">
         <item quantity="other">分米</item>
     </plurals>
     <string name="dimension_length">长度</string>

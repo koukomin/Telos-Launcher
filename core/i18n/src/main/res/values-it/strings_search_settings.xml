@@ -11,7 +11,6 @@
     <string name="search_settings_source_telos_app">Impostazioni %1$s</string>
     <string name="search_android_wifi">Wi-Fi</string>
     <string name="search_android_bluetooth">Bluetooth</string>
-    <string name="search_android_display">Display</string>
     <string name="search_android_sound">Suono</string>
     <string name="search_android_date">Data e ora</string>
     <string name="search_android_language">Lingua</string>
@@ -20,7 +19,6 @@
     <string name="search_android_storage">Archiviazione</string>
     <string name="search_android_apps">App</string>
     <string name="search_android_location">Posizione</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Modalità aereo</string>
     <string name="search_android_mobile_data">Dati mobili</string>
     <string name="search_android_vpn">VPN</string>

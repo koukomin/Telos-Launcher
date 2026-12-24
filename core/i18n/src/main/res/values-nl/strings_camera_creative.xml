@@ -5,6 +5,4 @@
     <string name="camera_tilt_shift">Tilt-shift</string>
     <string name="camera_video_portrait">Portretvideo</string>
     <string name="camera_nightscape_video">Nachtvideo</string>
-    <string name="camera_timelapse">Timelapse</string>
-    <string name="camera_hyperlapse">Hyperlapse</string>
-</resources>
+    </resources>

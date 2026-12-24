@@ -19,7 +19,6 @@
     <string name="dl_paste">Klistra in</string>
     <string name="dl_clipboard_link">Länk i urklipp: %1$s</string>
     <string name="dl_folder">Spara i</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Välj mapp</string>
     <string name="dl_reset">Återställ</string>
     <string name="dl_category">Kategori</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">Anslutningar: %1$d</string>
     <string name="dl_advanced">Fler alternativ</string>
     <string name="dl_name">Filnamn (valfritt)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">Headers (Namn: värde, en per rad)</string>
     <string name="dl_mirrors">Speglar (länkar, en per rad)</string>
     <string name="dl_checksum">Checksumma (MD5, SHA-1 eller SHA-256)</string>
@@ -85,7 +81,6 @@
     <string name="dl_detail_retries">Nya försök</string>
     <string name="dl_detail_checksum">Checksumma</string>
     <string name="dl_detail_error">Fel</string>
-    <string name="dl_detail_headers">Headers</string>
     <string name="dl_detail_segments">Anslutningar (%1$d delar)</string>
     <string name="dl_block_offline">Väntar på nätverksanslutning</string>
     <string name="dl_block_wifi">Väntar på Wi-Fi (endast Wi-Fi är på)</string>
@@ -119,16 +114,11 @@
     <string name="dl_after_open">Öppna filen (medan den här skärmen är öppen)</string>
     <string name="dl_after_share">Dela filen (medan den här skärmen är öppen)</string>
     <string name="dl_user_agent_default">Standard (webbläsarlik)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Ingen proxy</string>
     <string name="dl_proxy_host">Värd</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Visa aviseringar</string>
     <string name="dl_t_empty_title">Inga torrenter än</string>
     <string name="dl_t_empty_text">Tryck på Lägg till och klistra in en magnetlänk, eller välj en .torrent-fil.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
-    <string name="dl_t_ratio">Ratio %1$s</string>
-    <string name="dl_t_peers">Seeds %1$d · Peers %2$d</string>
     <string name="dl_t_state_seeding">Seedar</string>
     <string name="dl_t_state_queue">Väntar i torrentkön</string>
     <string name="dl_t_state_moving">Kopierar till mappen</string>
@@ -153,7 +143,6 @@
     <string name="dl_t_ratio_limit">Stoppa vid ratio</string>
     <string name="dl_t_time_limit">Stoppa efter</string>
     <string name="dl_t_none">Ingen gräns</string>
-    <string name="dl_t_minutes">%1$d min</string>
     <string name="dl_t_hours">%1$d tim</string>
     <string name="dl_t_download_button">Ladda ned</string>
     <string name="dl_t_add_without_list">Lägg till utan fillista</string>
@@ -165,9 +154,6 @@
     <string name="dl_t_prio_high">Hög</string>
     <string name="dl_t_prio_max">Maximal</string>
     <string name="dl_t_tab_files">Filer</string>
-    <string name="dl_t_tab_peers">Peers</string>
-    <string name="dl_t_tab_trackers">Trackers</string>
-    <string name="dl_t_tab_info">Info</string>
     <string name="dl_t_recheck">Kontrollera filer igen</string>
     <string name="dl_t_reannounce">Annonsera igen</string>
     <string name="dl_t_files_wait">Fillistan visas när metadatan har kommit.</string>
@@ -189,7 +175,6 @@
     <string name="dl_t_info_private">Privat torrent</string>
     <string name="dl_t_info_uploaded">Uppladdat</string>
     <string name="dl_t_info_received">Mottaget</string>
-    <string name="dl_t_info_ratio">Ratio</string>
     <string name="dl_t_info_seeding_time">Seedningstid</string>
     <string name="dl_t_info_seed_limits">Seedningsgränser</string>
     <string name="dl_t_info_staging">Arbetsmapp</string>
@@ -198,13 +183,11 @@
     <string name="dl_t_open_folder">Öppna mapp</string>
     <string name="dl_t_seed_edit">Ändra seedningsgränser</string>
     <string name="dl_t_settings_title">Torrenter</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Hitta peers utan tracker</string>
     <string name="dl_t_set_pex">Peer-utbyte (PEX)</string>
     <string name="dl_t_set_pex_s">Gäller torrenter som startar efter ändringen</string>
     <string name="dl_t_set_lsd">Lokal peer-upptäckt</string>
     <string name="dl_t_set_lsd_s">Hitta peers i samma nätverk</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Anslutningar över UDP som viker för annan trafik</string>
     <string name="dl_t_set_enc">Kryptering</string>
     <string name="dl_t_enc_prefer">Föredra krypterat</string>
@@ -212,12 +195,9 @@
     <string name="dl_t_enc_disable">Av</string>
     <string name="dl_t_set_port">Lyssningsport</string>
     <string name="dl_t_port_random">Slumpmässig</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (tom: slumpmässig)</string>
     <string name="dl_t_port_info">1024 till 65535. En fast port är enklare att vidarebefordra i routern.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Be routern öppna porten</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Gränser</string>
     <string name="dl_t_set_down_limit">Nedladdningsgräns</string>
     <string name="dl_t_set_up_limit">Uppladdningsgräns</string>

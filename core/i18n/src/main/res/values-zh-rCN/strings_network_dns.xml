@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">设备名称（可选）</string>
     <string name="net_dns_nextdns_bad_id">配置 ID 由 4 到 12 个字母和数字组成。</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">提供商</string>
     <string name="net_dns_detail_protocol">协议</string>
     <string name="net_dns_detail_address">地址</string>

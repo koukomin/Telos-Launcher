@@ -7,13 +7,13 @@
     <string name="telos_backup_tab_schedules">Schedules</string>
     <string name="telos_backup_schedules_heading">Scheduled backups (nightly / weekly)</string>
     <string name="telos_backup_apk">APK</string>
-    <string name="telos_backup_data">Data</string>
-    <string name="telos_backup_none">No backup</string>
+    <string name="telos_backup_data">@string/dimension_data</string>
+<string name="telos_backup_none">No backup</string>
     <string name="telos_backup_apk_and_data">Back up APK and data</string>
     <string name="telos_backup_restore_data">Restore data</string>
     <string name="telos_backup_all">Back up all</string>
-    <string name="telos_sync_app_label">Sync</string>
-    <string name="telos_sync_engine_cloud">Cloud</string>
+    <string name="telos_sync_app_label">@string/ermis_sync</string>
+<string name="telos_sync_engine_cloud">Cloud</string>
     <string name="telos_sync_engine_cloud_sum">Copy folders to Drive, NAS, S3 and other storage</string>
     <string name="telos_sync_engine_devices">Devices</string>
     <string name="telos_sync_engine_devices_sum">Share folders with other phones and computers</string>
@@ -53,7 +53,7 @@
     <string name="telos_sync_dnd_sum">Hide sync notifications while SleepSync runs</string>
     <string name="telos_sync_screen_off">Sync when the screen turns off</string>
     <string name="telos_sync_screen_off_sum">Start sync as soon as the screen turns off</string>
-    <string name="telos_sync_mode_wifi">Wi-Fi only</string>
-    <string name="telos_sync_mode_wifi_cell">Wi-Fi and mobile data</string>
+    <string name="telos_sync_mode_wifi">@string/dl_wifi_only</string>
+<string name="telos_sync_mode_wifi_cell">Wi-Fi and mobile data</string>
     <string name="telos_sync_mode_unmetered">Any unmetered network</string>
 </resources>

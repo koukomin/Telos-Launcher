@@ -3,7 +3,6 @@
     <string name="photos_filter_all">전체</string>
     <string name="photos_filter_images">이미지</string>
     <string name="photos_filter_video">동영상</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">폴더</string>
     <string name="viewer_add_to_wallpapers">배경화면에 추가</string>
     <string name="viewer_remove_from_wallpapers">배경화면에서 제거</string>

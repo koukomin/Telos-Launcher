@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">戻る</string>
+<string name="nwg_back">戻る</string>
     <string name="nwg_add">トンネルを追加</string>
     <string name="nwg_add_new">新規作成</string>
     <string name="nwg_add_file">.conf ファイルをインポート</string>

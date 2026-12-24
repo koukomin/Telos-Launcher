@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Registra</string>
     <string name="au2_radio2_stop_recording">Interrompi registrazione</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Avvia una stazione prima di registrare</string>
     <string name="au2_radio2_hls">Questo tipo di stream non può essere registrato</string>
     <string name="au2_radio2_saved">Registrazione salvata: %1$s</string>

@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">Äänisyöte hakupalkissa</string>
     <string name="preference_search_bar_voice_summary">Mikrofoni käyttää laitteen puheentunnistusta, jos puhelin tukee sitä</string>
     <string name="search_bar_voice">Äänihaku</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">Sovellus, sitten sivusto</string>
     <string name="agent_transport_app">Agenttisovellus</string>
     <string name="agent_transport_web">Sivusto</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Kysy %1$s:ltä</string>
     <string name="agent_launch_failed">Agenttia ei voitu avata</string>
     <string name="preference_keyboard_shortcuts">Laitteistonäppäimistön pikavalinnat</string>

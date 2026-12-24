@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Сейчас: %1$s</string>
     <string name="au13_tvextraui_player_now">Сейчас: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Далее: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Этот канал временно недоступен</string>
     <string name="au13_tvextraui_offline_hint">Мы попробовали все доступные потоки и проверили наличие обновлённого списка. Повторите попытку позже.</string>
     <string name="au13_tvextraui_offline_back">Назад</string>

@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: susieja su AWT sistemos žymekliais. XCursor/Plasma temos netaikomos Win32 rodyklei.</string>
     <string name="desktop_cursor_limit_macos">macOS: susieja su AWT sistemos žymekliais. XCursor/Plasma temos netaikomos Cocoa rodyklei.</string>
     <string name="desktop_day_night_title">Dienos / nakties tema</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">Išjungta</string>
     <string name="desktop_day_night_auto">Auto</string>
     <string name="desktop_day_night_light">Light</string>
     <string name="desktop_day_night_dark">Dark</string>
     <string name="desktop_day_night_timezone">Laiko juosta</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">Failų vardų indeksas</string>
     <string name="desktop_file_index_enable">Failų vardų indeksas įrenginyje</string>
     <string name="desktop_file_index_hint">Pasirinktinai. Indeksavoja tik failų vardus po vault HOME arba Portable Data šaknimi (niekada šeimininko profilio, išskyrus Host Home). Saugoma šifruota .cache/telos/file-index su tik savininko teisėmis. Be failų turinio ir be įkėlimo į debesį.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">Failas</string>
     <string name="desktop_helix_palette_no_results">Nėra rezultatų</string>
     <string name="desktop_helix_snap_title">Snap zonos</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 tinklelis</string>
     <string name="desktop_helix_snap_left">Pritraukti kairėn</string>
     <string name="desktop_helix_snap_right">Pritraukti dešinėn</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">Įdiegta</string>
     <string name="desktop_icons_apply">Taikyti</string>
     <string name="desktop_icons_source_system">Sistema</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Įtaisytoji</string>
     <string name="desktop_icons_path">Piktogramų paketų aplankas: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Darbalaukio freedesktop piktogramų temos (ne Android ADW paketai).</string>
@@ -84,7 +70,6 @@
     <string name="desktop_net_dns_pref_hint">Išsaugoma seife. „Linux“ sistemoje Telos taiko DoT per resolvectl, jei jis prieinamas; DoH lieka tik nuostata.</string>
     <string name="desktop_net_profiles_sum">Seifo profilių aplankai ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Leidinių sąrašo failas</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Įjungti kill-switch</string>
     <string name="desktop_net_kill_switch_disable">Išjungti kill-switch</string>
     <string name="desktop_net_kill_switch_enforced">Taikoma: neleidžiama išeinanti srautas atmetamas (nftables inet telos_session)</string>
@@ -128,7 +113,6 @@
     <string name="desktop_settings_windows">Langai</string>
     <string name="desktop_settings_portable">Nešiojamas</string>
     <string name="desktop_settings_vault">Saugykla</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Saugi iškarpinė</string>
     <string name="desktop_opsec_clipboard_title">Iškarpinė</string>
     <string name="desktop_opsec_clipboard_hint">Jautrus tekstas (raktai, IBAN, WireGuard) pašalinamas iš istorijos, saugomas tik šioje sesijoje ir išvalomas iš sistemos iškarpinės. Istorija lieka vaulte — be debesų sinchronizavimo.</string>
@@ -162,9 +146,6 @@
     <string name="desktop_perm_filesystem_home">Namų aplankas</string>
     <string name="desktop_perm_filesystem_host">Pagrindinio kompiuterio failų sistema</string>
     <string name="desktop_perm_network">Tinklas</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Garsas</string>
     <string name="desktop_perm_notifications">Pranešimai</string>
     <string name="desktop_perm_camera">Kamera</string>
@@ -175,9 +156,6 @@
     <string name="desktop_flatpak_reset_overrides">Atstatyti perrašymus</string>
     <string name="desktop_deeplink_handler_hint">telos:// atidaro Telos programas ir Kickoff paiešką (registruojama paleidžiant darbalaukį).</string>
     <string name="desktop_store_backends">Źródła pakietów</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop działają tylko w Windows; ten host nie wykonuje akcji pakietów Windows.</string>
     <string name="desktop_store_windows_unavailable">Nie znaleziono winget ani scoop w PATH.</string>
     <string name="desktop_store_windows_installed">Pakiety Windows (zainstalowane)</string>
@@ -217,7 +195,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Ekrano fonas (vault kelias)</string>
     <string name="desktop_wallpaper_path_hint">Santykinis vault prijungimo taško atžvilgiu (pvz. Pictures/wall.jpg). Niekada nerodomas užrakintame priešįkrovos ekrane.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — atrakinkite, kad atskleistumėte foną</string>
     <string name="desktop_unlock_theatre_hint">Užrakintas paleidimas lieka Quiet Ops tik su vault glifu. Po atrakinimo Telos pereina į vault foną ir pasirinktą intensyvumą — be dalelių.</string>
     <string name="desktop_sandbox_tint_hint">Akcento žiedo spalva yra tik vizualinis OpSec (Host = oranžinis atsargumas, Net-isolated = žydra, Vault FS = žalia, Standard = magenta).</string>
@@ -239,9 +216,6 @@
     <string name="desktop_theme_studio_title">Temų studija</string>
     <string name="desktop_theme_studio_hint">Quiet Ops yra numatytasis. Vault Neon sustiprina Cyber-Tech kraštus ir HUD rodiklius. Paper Ops – šviesi dienos parinktis. Iššokantys langai lieka nepermatomi; antrojo suliejimo nėra.</string>
     <string name="desktop_theme_intensity">Intensyvumas</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">Akcentas</string>
     <string name="desktop_theme_from_wallpaper">Akcentas iš fono</string>
     <string name="desktop_theme_from_wallpaper_hint">Vietoje ima vault/nešiojamo fono mėginį Material tonal seed. Nieko nesiunčiama.</string>
@@ -253,25 +227,7 @@
     <string name="desktop_theme_panel_icon">Skydelio piktogramos: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Darbalaukių atspalvio juostos</string>
     <string name="desktop_theme_workspace_tints_hint">Subtilūs neono akcentai po skydelio skaitmenimis 1–4. Paslėpta panic mute metu. Išjungti: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatinis importas paleidžiant, kai saugomas sync raktas</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Reikalinga sync slaptafrazė</string>
     <string name="desktop_session_sync_imported">Seanso sync paketas importuotas</string>
     <string name="desktop_session_sync_key_stored">Sync raktas išsaugotas paleidimo importui be raginimo</string>

@@ -3,7 +3,6 @@
     <string name="web_app_presets_title">Categorias sugeridas</string>
     <string name="web_app_presets_summary">Adicione uma pasta pronta com sites populares como apps web. Nada é adicionado até você escolher, e cada pasta e app web pode ser editado ou excluído depois.</string>
     <string name="web_app_presets_login_note">Faça login no próprio site. Os logins são mantidos pelo navegador integrado. Isso vale apenas para apps web abertos no navegador integrado; os abertos em um navegador externo usam o login desse navegador.</string>
-    <string name="web_app_preset_category_social">Social</string>
     <string name="web_app_preset_category_email">E-mail</string>
     <string name="web_app_preset_category_messaging">Mensagens</string>
     <string name="web_app_preset_category_video">Vídeo e música</string>

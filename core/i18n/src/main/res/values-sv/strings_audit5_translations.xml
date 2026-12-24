@@ -14,7 +14,6 @@
     <string name="au5_wgtorrent_desc">Torrents (Telos Downloads och Telos Video) ansluter endast via den valda WireGuard-proxyn i Telos Network. Telos öppnar en lokal HTTP-proxy för detta, som bara finns medan Telos Network är på och proxyn är ansluten. Annars väntar torrents och inget ansluter direkt. Detta ersätter proxyn ovan för torrents. En HTTP-proxy bär bara TCP, så DHT och uTP är avstängda. Medan den körs kan även andra appar på den här enheten använda den lokala proxyn.</string>
     <string name="au5_wgtorrent_none">Används inte</string>
     <string name="au5_wgtorrent_no_configs">Det finns ännu ingen WireGuard-proxy i Telos Network.</string>
-    <string name="au5_wgtorrent_summary">Torrents via WireGuard: %1$s</string>
     <string name="au5_wgtorrent_removed">borttagen proxy</string>
     <string name="au5_wgtorrent_status_ready">Torrents använder WireGuard-proxyn %1$s i Telos Network.</string>
     <string name="au5_wgtorrent_blocked_vpn_off">Torrents väntar: Telos Network körs inte.</string>

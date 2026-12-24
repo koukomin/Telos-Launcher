@@ -21,22 +21,11 @@
     <string name="desktop_cursor_limit_windows">Windows: به نشانگرهای سیستم AWT نگاشت می‌شود. پوسته‌های XCursor/Plasma روی اشاره‌گر Win32 اعمال نمی‌شوند.</string>
     <string name="desktop_cursor_limit_macos">macOS: به نشانگرهای سیستم AWT نگاشت می‌شود. پوسته‌های XCursor/Plasma روی اشاره‌گر Cocoa اعمال نمی‌شوند.</string>
     <string name="desktop_day_night_title">پوسته روز / شب</string>
-    <string name="desktop_day_night_hint">Paper Ops (light) by day and Quiet Ops (dark) by night when Auto is selected. Boundaries use your chosen timezone. Default is manual timezone — the network is never contacted for location unless you opt in below.</string>
-    <string name="desktop_day_night_mode">Day / night mode</string>
     <string name="desktop_day_night_off">خاموش</string>
     <string name="desktop_day_night_auto">Auto</string>
     <string name="desktop_day_night_light">Light</string>
     <string name="desktop_day_night_dark">Dark</string>
     <string name="desktop_day_night_timezone">منطقه زمانی</string>
-    <string name="desktop_day_night_timezone_hint">IANA timezone for local day/night (JVM default until you pick one). Manual selection never phones home.</string>
-    <string name="desktop_day_night_timezone_search">Search timezones</string>
-    <string name="desktop_day_night_timezone_current">Current timezone: %1$s</string>
-    <string name="desktop_day_night_network_assist">Network country / timezone assist</string>
-    <string name="desktop_day_night_network_assist_warning">Opt-in only. When enabled, Telos makes a one-shot request to a public IP→geo endpoint to learn timezone and country code. Only those values (and optional coordinates for sunrise/sunset) are stored in vault desktop.properties. Your IP is not logged, there is no continuous tracking, and themes are not synced to the cloud. If the network fails, kill-switch is on, or you are offline, Telos keeps your manual timezone and shows Preference only or Failed honestly.</string>
-    <string name="desktop_day_night_assist_pref_only">Preference only — network assist off, blocked, or not requested; using manual timezone</string>
-    <string name="desktop_day_night_assist_failed">Failed — could not reach the geo endpoint; keeping manual timezone</string>
-    <string name="desktop_day_night_assist_applied">Applied — timezone %1$s, country %2$s (stored locally only)</string>
-    <string name="desktop_day_night_country">Country code: %1$s</string>
     <string name="desktop_file_index_title">نمایه نام پرونده</string>
     <string name="desktop_file_index_enable">نمایه نام پرونده روی دستگاه</string>
     <string name="desktop_file_index_hint">اختیاری. فقط نام پرونده‌ها را زیر HOME خزانه یا ریشه Portable Data نمایه می‌کند (هرگز نمایه میزبان مگر Host Home). رمزنگاری‌شده در .cache/telos/file-index با دسترسی فقط مالک ذخیره می‌شود. بدون محتوای پرونده و بدون بارگذاری ابری.</string>
@@ -55,8 +44,6 @@
     <string name="desktop_helix_palette_file">فایل</string>
     <string name="desktop_helix_palette_no_results">بدون نتیجه</string>
     <string name="desktop_helix_snap_title">مناطق چسباندن</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">شبکه ۲×۲</string>
     <string name="desktop_helix_snap_left">چسباندن به چپ</string>
     <string name="desktop_helix_snap_right">چسباندن به راست</string>
@@ -73,7 +60,6 @@
     <string name="desktop_icons_installed">نصب‌شده</string>
     <string name="desktop_icons_apply">اعمال</string>
     <string name="desktop_icons_source_system">سامانه</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">توکار</string>
     <string name="desktop_icons_path">پوشهٔ بسته‌های شمایل: %1$s</string>
     <string name="desktop_icons_freedesktop_note">پوسته‌های شمایل freedesktop رومیزی (نه بسته‌های ADW اندروید).</string>
@@ -128,7 +114,6 @@
     <string name="desktop_settings_windows">پنجره‌ها</string>
     <string name="desktop_settings_portable">قابل حمل</string>
     <string name="desktop_settings_vault">خزانه</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">کلیپ‌بورد امن</string>
     <string name="desktop_opsec_clipboard_title">کلیپ‌بورد</string>
     <string name="desktop_opsec_clipboard_hint">متن حساس (کلیدها، IBAN، WireGuard) از تاریخچه حذف می‌شود، فقط در این نشست نگه داشته و از کلیپ‌بورد سامانه پاک می‌شود. تاریخچه فقط در vault محلی است — بدون همگام‌سازی ابری.</string>
@@ -162,9 +147,6 @@
     <string name="desktop_perm_filesystem_home">پوشه خانه</string>
     <string name="desktop_perm_filesystem_host">سامانه پرونده میزبان</string>
     <string name="desktop_perm_network">شبکه</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">صدا</string>
     <string name="desktop_perm_notifications">اعلان‌ها</string>
     <string name="desktop_perm_camera">دوربین</string>
@@ -175,9 +157,6 @@
     <string name="desktop_flatpak_reset_overrides">بازنشانی بازنویسی‌ها</string>
     <string name="desktop_deeplink_handler_hint">telos:// برنامه‌های Telos و جستجوی Kickoff را باز می‌کند (هنگام شروع رومیزی ثبت می‌شود).</string>
     <string name="desktop_store_backends">مصادر الحزم</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop لنظام Windows فقط؛ هذا المضيف لا ينفّذ إجراءات حزم Windows.</string>
     <string name="desktop_store_windows_unavailable">لم يُعثر على winget أو scoop في PATH.</string>
     <string name="desktop_store_windows_installed">حزم Windows (مثبّتة)</string>
@@ -217,7 +196,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">کاغذدیواری (مسیر خزانه)</string>
     <string name="desktop_wallpaper_path_hint">نسبی به نقطهٔ اتصال خزانه (مثلاً Pictures/wall.jpg). هرگز در صفحهٔ پیش‌راه‌اندازی قفل‌شده نشان داده نمی‌شود.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — برای نمایش کاغذدیواری قفل را باز کنید</string>
     <string name="desktop_unlock_theatre_hint">راه‌اندازی قفل‌شده فقط با گلیف خزانه در Quiet Ops می‌ماند. پس از بازشدن، Telos به کاغذدیواری خزانه و شدت انتخابی کراس‌فید می‌کند — بدون ذرات.</string>
     <string name="desktop_sandbox_tint_hint">رنگ حلقهٔ تأکید فقط OpSec بصری است (Host = نارنجی احتیاط، Net-isolated = فیروزه‌ای، Vault FS = سبز، Standard = سرخابی).</string>
@@ -239,9 +217,6 @@
     <string name="desktop_theme_studio_title">استودیو پوسته</string>
     <string name="desktop_theme_studio_hint">Quiet Ops پیش‌فرض است. Vault Neon لبه‌های Cyber-Tech و سنجه‌های HUD را تقویت می‌کند. Paper Ops گزینه روشن روزانه است. پنجره‌های بازشو مات می‌مانند؛ تاری دوم وجود ندارد.</string>
     <string name="desktop_theme_intensity">شدت</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">تأکید</string>
     <string name="desktop_theme_from_wallpaper">تأکید از کاغذدیواری</string>
     <string name="desktop_theme_from_wallpaper_hint">از کاغذدیواری خزانه یا داده‌های قابل‌حمل به‌صورت محلی بذر تونال Material می‌سازد. چیزی بارگذاری نمی‌شود.</string>
@@ -253,25 +228,7 @@
     <string name="desktop_theme_panel_icon">آیکون‌های پنل: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">نوارهای رنگی فضاهای کاری</string>
     <string name="desktop_theme_workspace_tints_hint">تأکیدهای نئون ملایم زیر ارقام ۱–۴ پنل. در panic mute پنهان می‌شوند. خاموش: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">ورود خودکار هنگام راه‌اندازی وقتی کلید همگام‌سازی ذخیره شده است</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">عبارت عبور همگام‌سازی لازم است</string>
     <string name="desktop_session_sync_imported">بسته همگام‌سازی نشست وارد شد</string>
     <string name="desktop_session_sync_key_stored">کلید همگام‌سازی برای ورود هنگام راه‌اندازی بدون درخواست ذخیره شد</string>

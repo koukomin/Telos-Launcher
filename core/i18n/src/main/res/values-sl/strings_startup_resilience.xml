@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Zamrzni zdaj</string>
     <string name="tile_freeze_thawed">Odmrznjeno: %1$d</string>
     <string name="tile_freeze_result">Zamrznjeno: %1$d · odmrznjeno: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Zamrzni izbrane aplikacije ob aktiviranju profila</string>
     <string name="context_profile_freeze_exit">Zamrzni izbrane aplikacije ob izhodu iz profila</string>
     <string name="link_router_title">Usmerjevalnik povezav Telos</string>

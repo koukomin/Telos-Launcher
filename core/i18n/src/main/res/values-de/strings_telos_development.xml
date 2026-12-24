@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telos_torrent_connecting">Verbindung zum Torrent wird hergestellt</string>
-    <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>
-    <string name="telos_torrent_speed">Download: %1$d KiB/s</string>
     <string name="telos_torrent_trackers">Antwortende Tracker: %1$d / %2$d · Fehler: %3$d</string>
     <string name="telos_torrent_dht">DHT-Knoten: %1$d · Vergangen: %2$d s</string>
     <string name="telos_store_filters">Filter</string>
@@ -16,7 +14,6 @@
     <string name="telos_store_auto_enable">Aktivieren und aktualisieren</string>
     <string name="telos_store_update_once">Nur dieses Mal aktualisieren</string>
     <string name="telos_store_download_failed">Die APK konnte nicht heruntergeladen werden. Versuchen Sie es erneut, um den Download fortzusetzen.</string>
-    <string name="telos_files_tab">Tab %1$d</string>
     <string name="telos_files_new_tab">Neuer Tab</string>
     <string name="telos_files_two_panels">Zwei Bereiche</string>
     <string name="telos_files_close_tab">Tab %1$d schließen</string>

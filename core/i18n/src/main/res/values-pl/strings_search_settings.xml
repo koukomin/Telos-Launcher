@@ -20,7 +20,6 @@
     <string name="search_android_storage">Pamięć</string>
     <string name="search_android_apps">Aplikacje</string>
     <string name="search_android_location">Lokalizacja</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Tryb samolotowy</string>
     <string name="search_android_mobile_data">Dane mobilne</string>
     <string name="search_android_vpn">VPN</string>

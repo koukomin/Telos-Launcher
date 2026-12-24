@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Izoztu orain</string>
     <string name="tile_freeze_thawed">%1$d desizoztuta</string>
     <string name="tile_freeze_result">%1$d izoztuta · %2$d desizoztuta</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Izoztu hautatutako aplikazioak profila aktibatzean</string>
     <string name="context_profile_freeze_exit">Izoztu hautatutako aplikazioak profiletik irtetean</string>
     <string name="link_router_title">Telosen esteka-bideratzailea</string>

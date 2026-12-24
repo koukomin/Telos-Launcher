@@ -162,7 +162,6 @@
     <string name="pdft_unlock_hint_protected">Das Passwort wurde akzeptiert. Speichern Sie eine ungeschützte Kopie dieser Datei.</string>
     <string name="pdft_unlock_hint_not_protected">Diese Datei ist nicht passwortgeschützt. Sie können trotzdem eine saubere Kopie speichern.</string>
     <string name="pdft_unlock_save">Ungeschützte Kopie speichern</string>
-    <string name="pdft_watermark_text">Text</string>
     <string name="pdft_watermark_image">Bild</string>
     <string name="pdft_watermark_text_label">Text des Wasserzeichens</string>
     <string name="pdft_watermark_tiled">Über die ganze Seite wiederholen</string>
@@ -178,7 +177,6 @@
     <string name="pdft_numbers_sample">Beispiel: %1$s</string>
     <string name="pdft_numbers_start">Erste Zahl</string>
     <string name="pdft_numbers_skip">Erste Seiten überspringen</string>
-    <string name="pdft_position">Position</string>
     <string name="pdft_pos_top_left">Oben links</string>
     <string name="pdft_pos_top_center">Oben mittig</string>
     <string name="pdft_pos_top_right">Oben rechts</string>
@@ -228,7 +226,6 @@
     <string name="pdft_page_marker">--- Seite {n} ---</string>
     <string name="pdft_no_text">Dieses PDF enthält keinen lesbaren Text. Möglicherweise ist es ein Scan.</string>
     <string name="pdft_preview_hint">Tippen Sie auf eine Seite, um sie im Vollbild zu sehen.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Überarbeitet</string>
     <string name="pdft_compare_hint">Wählen Sie zwei PDFs zum Vergleichen.</string>
     <string name="pdft_compare_summary">Der Text unterscheidet sich auf %1$d von %2$d Seiten</string>

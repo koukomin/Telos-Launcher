@@ -28,7 +28,6 @@
     <string name="au2_netsec_cancel">@string/hc_cancel</string>
     <string name="au2_radio2_record">Aufnehmen</string>
     <string name="au2_radio2_stop_recording">Aufnahme beenden</string>
-    <string name="au2_radio2_rec_status">REC %1$s · %2$s</string>
     <string name="au2_radio2_nothing_playing">Starte vor der Aufnahme einen Sender</string>
     <string name="au2_radio2_hls">Dieser Streamtyp kann nicht aufgenommen werden</string>
     <string name="au2_radio2_saved">Aufnahme gespeichert: %1$s</string>

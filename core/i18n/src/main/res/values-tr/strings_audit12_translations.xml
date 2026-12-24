@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Aramayla eşleşen favori, özel ve yakın zamanda izlenen TV kanallarını göster. Dokunmak kanalı Telos Media\'da başlatır.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Başlamadan önce</string>
     <string name="au12_tvui_disclaimer_text">Kanallar, herkese açık yayınların açık listesi olan iptv-org\'dan gelir. Yayınlar üçüncü taraflara aittir; kullanılabilirlik ve yasallık ülkenize bağlıdır. Siz kabul edene kadar hiçbir şey indirilmez.</string>
     <string name="au12_tvui_accept">Kabul et</string>

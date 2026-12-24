@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Frecvența clipirii</string>
   <string name="app_polish_morse">Cod Morse</string>
   <string name="app_polish_message">Mesaj de transmis</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Repornește aplicațiile afectate pentru a folosi motorul de randare selectat.</string>
   <string name="app_polish_restart_notice">Afișează notificarea de repornire a randării</string>
 

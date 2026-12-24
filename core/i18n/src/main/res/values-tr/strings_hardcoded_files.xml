@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Konum</string>
     <string name="hf_files_prop_size">Boyut</string>
     <string name="hf_files_unknown">Bilinmiyor</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Hesaplanıyor…</string>
     <string name="hf_files_prop_contains">İçindeki öğeler</string>
     <string name="hf_files_prop_modified">Değiştirilme</string>

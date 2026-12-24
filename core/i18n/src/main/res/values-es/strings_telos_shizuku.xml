@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Servidor integrado: %1$s • UID %2$d</string>
+<string name="telos_shizuku_status">Servidor integrado: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Iniciador: %1$s</string>
     <string name="telos_shizuku_start">Iniciar servidor</string>
     <string name="telos_shizuku_start_root">Iniciar con root</string>
@@ -19,15 +18,12 @@
     <string name="telos_shizuku_run">Ejecutar</string>
     <string name="telos_shizuku_watchdog_channel">Watchdog de Shizuku</string>
     <string name="telos_shizuku_watchdog_title">Servidor Shizuku de Telos</string>
-    <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: Iniciar con root.
 Inalámbrico: activa la accesibilidad de emparejamiento, pulsa Esperar código de emparejamiento y luego Opciones de desarrollador → Depuración inalámbrica → Emparejar dispositivo con código. Quédate en ese diálogo. Telos lee el código de 6 dígitos y muestra un campo flotante y una notificación para escribirlo sin salir de Ajustes (salir cancela el código).
 Ordenador: depuración USB y el comando adb de abajo.</string>
     <string name="telos_shizuku_pair_prompt_body">Escribe aquí el código ADB inalámbrico de 6 dígitos. Mantén el diálogo de emparejamiento de Ajustes en pantalla; salir lo cancela.</string>
     <string name="telos_shizuku_copy_adb">Copiar comando adb</string>
     <string name="telos_shizuku_copied">Copiado</string>
-    <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
-    <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Código de emparejamiento</string>
     <string name="telos_shizuku_pair_searching">Buscando el servicio de emparejamiento… Deja abierto el diálogo de emparejamiento en Ajustes.</string>
     <string name="telos_shizuku_pair_found">Servicio de emparejamiento en %1$s:%2$d. Introduce el código de 6 dígitos o deja abierto el diálogo.</string>

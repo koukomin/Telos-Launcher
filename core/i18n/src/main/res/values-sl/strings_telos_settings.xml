@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Skrij vrstico kretenjske navigacije</string>
     <string name="tweaks_peak_refresh">Vsili najvišjo hitrost osveževanja (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Ohranja zaslon na najvišji hitrosti v vseh aplikacijah</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Vklopi ali izklopi vedno vklopljen zaslon</string>
     <string name="tweaks_volume_30">Glasnost v 30 korakih</string>
     <string name="tweaks_disable_safe_volume">Onemogoči zaščito sluha pri visoki glasnosti</string>
@@ -58,7 +57,6 @@
     <string name="weather_dew_point">Rosišče: %1$s</string>
     <string name="weather_uv_high">Visok — uporabite kremo za sončenje</string>
     <string name="weather_uv_moderate">Zmeren</string>
-    <string name="weather_barometer">Barometer</string>
     <string name="settings_shizuku_check_android11">Android 11+ (brezžično odpravljanje napak)</string>
     <string name="settings_shizuku_check_dev_opts">Možnosti za razvijalce vklopljene</string>
     <string name="settings_shizuku_check_wifi">Wi‑Fi povezan</string>

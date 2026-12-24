@@ -10,10 +10,6 @@
     <string name="au21_arch_show">Vis</string>
     <string name="au21_arch_hide">Skjul</string>
     <string name="au21_arch_compress">Komprimer…</string>
-    <string name="au21_arch_format">Format</string>
-    <string name="au21_arch_fmt_zip">ZIP</string>
-    <string name="au21_arch_fmt_7z">7z</string>
-    <string name="au21_arch_fmt_targz">tar.gz</string>
     <string name="au21_arch_pw_optional">Adgangskode (AES-256, valgfri)</string>
     <string name="au21_arch_pw_repeat">Gentag adgangskode</string>
     <string name="au21_arch_pw_mismatch">Adgangskoderne er ikke ens</string>

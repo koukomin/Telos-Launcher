@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">সার্চ বারে ভয়েস ইনপুট</string>
     <string name="preference_search_bar_voice_summary">ফোন সমর্থন করলে মাইক্রোফোন ডিভাইসের স্পিচ রিকগনিশন ব্যবহার করে</string>
     <string name="search_bar_voice">ভয়েস সার্চ</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">অ্যাপ, তারপর ওয়েবসাইট</string>
     <string name="agent_transport_app">এজেন্ট অ্যাপ</string>
     <string name="agent_transport_web">ওয়েবসাইট</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">%1$s-কে জিজ্ঞাসা করুন</string>
     <string name="agent_launch_failed">এজেন্ট খোলা যায়নি</string>
     <string name="preference_keyboard_shortcuts">হার্ডওয়্যার কীবোর্ড শর্টকাট</string>

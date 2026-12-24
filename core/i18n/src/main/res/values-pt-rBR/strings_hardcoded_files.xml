@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Local</string>
     <string name="hf_files_prop_size">Tamanho</string>
     <string name="hf_files_unknown">Desconhecido</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Calculando…</string>
     <string name="hf_files_prop_contains">Itens dentro</string>
     <string name="hf_files_prop_modified">Modificado</string>
@@ -48,7 +47,6 @@
     <string name="hf_files_system_readonly">Tornar /system somente leitura</string>
     <string name="hf_files_vault_info">%1$s é um cofre do Cryptomator (somente leitura, experimental). A senha é usada apenas para desbloqueá-lo e não é armazenada.</string>
     <string name="hf_files_unlocking">Desbloqueando…</string>
-    <string name="hf_files_dir_downloads">Downloads</string>
     <string name="hf_files_dir_camera">Câmera</string>
     <string name="hf_files_dir_pictures">Imagens</string>
     <string name="hf_files_dir_music">Música</string>

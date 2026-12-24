@@ -19,7 +19,6 @@
     <string name="dl_paste">貼上</string>
     <string name="dl_clipboard_link">剪貼簿中的連結：%1$s</string>
     <string name="dl_folder">儲存至</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">選擇資料夾</string>
     <string name="dl_reset">重設</string>
     <string name="dl_category">類別</string>
@@ -34,9 +33,6 @@
     <string name="dl_connections_count">連線數：%1$d</string>
     <string name="dl_advanced">更多選項</string>
     <string name="dl_name">檔案名稱（選填）</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
-    <string name="dl_cookies">Cookies</string>
     <string name="dl_headers">標頭（名稱: 值，每行一個）</string>
     <string name="dl_mirrors">鏡像（連結，每行一個）</string>
     <string name="dl_checksum">檢查碼（MD5、SHA-1 或 SHA-256）</string>
@@ -119,14 +115,12 @@
     <string name="dl_after_open">開啟檔案（此畫面開啟時）</string>
     <string name="dl_after_share">分享檔案（此畫面開啟時）</string>
     <string name="dl_user_agent_default">預設（類似瀏覽器）</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">不使用 Proxy</string>
     <string name="dl_proxy_host">主機</string>
     <string name="dl_proxy_port">連接埠</string>
     <string name="dl_notifications">顯示通知</string>
     <string name="dl_t_empty_title">尚無種子</string>
     <string name="dl_t_empty_text">點選「新增」並貼上磁力連結，或選擇 .torrent 檔案。</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">分享率 %1$s</string>
     <string name="dl_t_peers">做種 %1$d · 對等端 %2$d</string>
     <string name="dl_t_state_seeding">做種中</string>
@@ -184,7 +178,6 @@
     <string name="dl_t_tracker_idle">尚未連線</string>
     <string name="dl_t_tracker_error">錯誤（失敗 %1$d 次）</string>
     <string name="dl_t_piece_map">資料區塊</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">資料區塊</string>
     <string name="dl_t_info_private">私有種子</string>
     <string name="dl_t_info_uploaded">已上傳</string>
@@ -198,13 +191,11 @@
     <string name="dl_t_open_folder">開啟資料夾</string>
     <string name="dl_t_seed_edit">變更做種限制</string>
     <string name="dl_t_settings_title">種子</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">不需 Tracker 即可尋找對等端</string>
     <string name="dl_t_set_pex">對等端交換（PEX）</string>
     <string name="dl_t_set_pex_s">適用於變更後啟動的種子</string>
     <string name="dl_t_set_lsd">本機對等端探索</string>
     <string name="dl_t_set_lsd_s">在同一網路中尋找對等端</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">基於 UDP 的連線，會讓出頻寬給其他流量</string>
     <string name="dl_t_set_enc">加密</string>
     <string name="dl_t_enc_prefer">優先使用加密</string>
@@ -215,9 +206,7 @@
     <string name="dl_t_port_fixed">連接埠 %1$d</string>
     <string name="dl_t_port_hint">連接埠（留空：隨機）</string>
     <string name="dl_t_port_info">1024 到 65535。固定連接埠較容易在路由器上轉送。</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">要求路由器開放連接埠</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">限制</string>
     <string name="dl_t_set_down_limit">下載限制</string>
     <string name="dl_t_set_up_limit">上傳限制</string>

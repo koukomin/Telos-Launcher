@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos: заморозить сейчас</string>
     <string name="tile_freeze_thawed">Разморожено: %1$d</string>
     <string name="tile_freeze_result">Заморожено: %1$d · разморожено: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Замораживать выбранные приложения при включении профиля</string>
     <string name="context_profile_freeze_exit">Замораживать выбранные приложения при выходе из профиля</string>
     <string name="link_router_title">Обработчик ссылок Telos</string>

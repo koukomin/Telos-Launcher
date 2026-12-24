@@ -4,7 +4,6 @@
     <string name="au7_scrobble_what">Hvad der skal scrobbles</string>
     <string name="au7_scrobble_music_title">Scrobble musik</string>
     <string name="au7_scrobble_music_summary">Sange afspillet i Telos Music, efter halvdelen af sangen eller 4 minutter</string>
-    <string name="au7_scrobble_radio_title">Scrobble radio</string>
     <string name="au7_scrobble_radio_summary">Stationens aktuelle nummer, efter at det har været hørt i et minut. Virker kun med stationer, der oplyser nummeret.</string>
     <string name="au7_scrobble_status_active">Sender til %1$s</string>
     <string name="au7_scrobble_status_no_service">Intet sendes: ingen tjeneste er logget ind og slået til</string>
@@ -20,7 +19,6 @@
     <string name="au7_scrobble_queue_cleared">Køen er ryddet</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm og ListenBrainz til Telos Music, YouTube Music og Telos Radio</string>
     <string name="au7_trakt_open_settings">Trakt-scrobbling</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt kræver din egen applikation. Log ind på trakt.tv, åbn trakt.tv/oauth/applications, vælg New Application, angiv et vilkårligt navn og omdirigeringsadressen urn:ietf:wg:oauth:2.0:oob, gem den, og angiv dens client id og client secret her.</string>
     <string name="au7_trakt_privacy">Mens scrobbling er slået til, sendes titlerne på de film og afsnit, du ser, og hvor langt du er nået, til Trakt. Kun videoer, der genkendes som film eller afsnit, sendes.</string>
     <string name="au7_trakt_signed_in">Logget ind på Trakt</string>

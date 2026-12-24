@@ -11,7 +11,6 @@
     <string name="camera_native_iso">ISO-følsomhed</string>
     <string name="camera_native_shutter">Lukkertid (ms)</string>
     <string name="camera_native_auto">Automatisk eksponering</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Optag mikrofonlyd</string>
     <string name="camera_native_discreet_hint">Forhåndsvisning skjult. Optagelse kræver stadig en bevidst handling; systemets kameraindikatorer forbliver synlige.</string>
     <string name="camera_native_capabilities">Tilgængelige tilstande afhænger af dette kamera. Fotos behandles på enheden; ingen proprietær motor er inkluderet.</string>

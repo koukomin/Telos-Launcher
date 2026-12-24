@@ -1,11 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au20_viewer_title">Documents</string>
-    <string name="au20_viewer_count">%1$d fichiers</string>
+<string name="au20_viewer_count">%1$d fichiers</string>
     <string name="au20_viewer_search_hint">Rechercher des documents</string>
     <string name="au20_viewer_cat_all">Tous</string>
     <string name="au20_viewer_cat_documents">Documents</string>
-    <string name="au20_viewer_cat_pdf">PDF</string>
     <string name="au20_viewer_cat_sheets">Feuilles de calcul</string>
     <string name="au20_viewer_cat_slides">Présentations</string>
     <string name="au20_viewer_cat_ebooks">Livres numériques</string>

@@ -12,15 +12,9 @@
     <string name="preference_search_bar_voice">קלט קולי בשורת החיפוש</string>
     <string name="preference_search_bar_voice_summary">המיקרופון משתמש בזיהוי דיבור במכשיר כשהטלפון תומך בזה</string>
     <string name="search_bar_voice">חיפוש קולי</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">אפליקציה ואז אתר</string>
     <string name="agent_transport_app">אפליקציית הסוכן</string>
     <string name="agent_transport_web">אתר</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">שאל את %1$s</string>
     <string name="agent_launch_failed">לא ניתן לפתוח את הסוכן</string>
     <string name="preference_keyboard_shortcuts">קיצורי מקלדת חומרה</string>

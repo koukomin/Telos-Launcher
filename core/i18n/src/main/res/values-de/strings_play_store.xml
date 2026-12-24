@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="store_play_tab">Play Store</string>
-    <string name="store_play_update">Aktualisieren</string>
+<string name="store_play_update">Aktualisieren</string>
     <string name="store_play_update_available">Update verfügbar</string>
     <string name="store_play_up_to_date">Aktuell</string>
     <string name="store_play_update_unknown">Play Store öffnen zum Prüfen</string>
@@ -19,11 +18,9 @@
 
     <string name="store_checking_updates">Suche nach Updates…</string>
     <string name="store_last_check">Letzte Prüfung: %1$s</string>
-    <string name="store_section_updates">Updates (%1$d)</string>
     <string name="store_section_frozen">Eingefroren (%1$d)</string>
     <string name="store_section_uptodate">Aktuell (%1$d)</string>
 
-    <string name="call_block_outgoing">Block outgoing to listed numbers</string>
     <string name="call_block_outgoing_sum">Hang up immediately when you call a blocked number, prefix (800*) or regex (re:pattern).</string>
 
     

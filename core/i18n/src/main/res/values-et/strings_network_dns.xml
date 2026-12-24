@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Seadme nimi (valikuline)</string>
     <string name="net_dns_nextdns_bad_id">Konfiguratsiooni ID koosneb 4–12 tähest ja numbrist.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Teenusepakkuja</string>
     <string name="net_dns_detail_protocol">Protokoll</string>
     <string name="net_dns_detail_address">Aadress</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">Lisa DNS-server</string>
     <string name="net_dns_form_edit">Muuda DNS-serverit</string>
     <string name="net_dns_field_name">Nimi</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT host (dns.example.com või tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt’i stamp (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS-puhverserveri aadress (host:port)</string>

@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">파일</string>
     <string name="desktop_helix_palette_no_results">결과 없음</string>
     <string name="desktop_helix_snap_title">스냅 영역</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2 격자</string>
     <string name="desktop_helix_snap_left">왼쪽에 스냅</string>
     <string name="desktop_helix_snap_right">오른쪽에 스냅</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">설치됨</string>
     <string name="desktop_icons_apply">적용</string>
     <string name="desktop_icons_source_system">시스템</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">기본 제공</string>
     <string name="desktop_icons_path">아이콘 팩 폴더: %1$s</string>
     <string name="desktop_icons_freedesktop_note">데스크톱 freedesktop 아이콘 테마(Android ADW 아이콘 팩 아님).</string>
@@ -128,7 +125,6 @@
     <string name="desktop_settings_windows">창</string>
     <string name="desktop_settings_portable">휴대용</string>
     <string name="desktop_settings_vault">금고</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">보안 클립보드</string>
     <string name="desktop_opsec_clipboard_title">클립보드</string>
     <string name="desktop_opsec_clipboard_hint">민감한 텍스트(키, IBAN, WireGuard)는 기록에서 제거되고 이 세션에만 보관되며 시스템 클립보드에서 지워집니다. 기록은 vault 로컬에만 남습니다 — 클라우드 동기화 없음.</string>
@@ -162,9 +158,6 @@
     <string name="desktop_perm_filesystem_home">홈 폴더</string>
     <string name="desktop_perm_filesystem_host">호스트 파일 시스템</string>
     <string name="desktop_perm_network">네트워크</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">오디오</string>
     <string name="desktop_perm_notifications">알림</string>
     <string name="desktop_perm_camera">카메라</string>
@@ -175,9 +168,6 @@
     <string name="desktop_flatpak_reset_overrides">재정의 재설정</string>
     <string name="desktop_deeplink_handler_hint">telos://는 Telos 앱과 Kickoff 검색을 엽니다(데스크톱 시작 시 등록).</string>
     <string name="desktop_store_backends">패키지 백엔드</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop은 Windows 전용입니다. 이 호스트는 Windows 패키지 작업을 실행하지 않습니다.</string>
     <string name="desktop_store_windows_unavailable">PATH에서 winget 또는 scoop을 찾을 수 없습니다.</string>
     <string name="desktop_store_windows_installed">Windows 패키지(설치됨)</string>
@@ -217,7 +207,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">배경화면(볼트 경로)</string>
     <string name="desktop_wallpaper_path_hint">볼트 마운트 지점 기준 상대 경로(예: Pictures/wall.jpg). 잠긴 프리부트 화면에는 절대 표시되지 않습니다.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — 잠금 해제하여 배경화면 표시</string>
     <string name="desktop_unlock_theatre_hint">잠긴 부팅은 볼트 글리프만 있는 Quiet Ops로 유지됩니다. 잠금 해제 후 Telos가 볼트 배경화면과 선택한 강도로 크로스페이드합니다 — 입자 효과 없음.</string>
     <string name="desktop_sandbox_tint_hint">강조 링 색상은 시각적 OpSec 전용입니다(Host = 주황 주의, Net-isolated = 청록, Vault FS = 초록, Standard = 자홍).</string>
@@ -239,9 +228,6 @@
     <string name="desktop_theme_studio_title">테마 스튜디오</string>
     <string name="desktop_theme_studio_hint">Quiet Ops가 기본입니다. Vault Neon은 Cyber-Tech 테두리와 HUD 게이지를 강화합니다. Paper Ops는 주간용 밝은 옵션입니다. 팝업은 불투명하게 유지되며 두 번째 흐림은 없습니다.</string>
     <string name="desktop_theme_intensity">강도</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">강조색</string>
     <string name="desktop_theme_from_wallpaper">배경화면에서 강조색</string>
     <string name="desktop_theme_from_wallpaper_hint">금고 또는 휴대용 배경화면에서 로컬로 Material 톤 시드를 만듭니다. 아무것도 업로드되지 않습니다.</string>
@@ -253,25 +239,7 @@
     <string name="desktop_theme_panel_icon">패널 아이콘: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">작업 공간 색 띠</string>
     <string name="desktop_theme_workspace_tints_hint">패널 작업 공간 숫자 1–4 아래의 은은한 네온 액센트. 패닉 뮤트 시 숨김. 끄기: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">동기화 키가 저장된 경우 부팅 시 자동 가져오기</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">동기화 암호가 필요합니다</string>
     <string name="desktop_session_sync_imported">세션 동기화 번들을 가져왔습니다</string>
     <string name="desktop_session_sync_key_stored">프롬프트 없는 부팅 가져오기를 위해 동기화 키를 저장했습니다</string>

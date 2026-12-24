@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Laitteen nimi (valinnainen)</string>
     <string name="net_dns_nextdns_bad_id">Asetustunniste koostuu 4–12 kirjaimesta ja numerosta.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Palveluntarjoaja</string>
     <string name="net_dns_detail_protocol">Protokolla</string>
     <string name="net_dns_detail_address">Osoite</string>

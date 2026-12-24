@@ -41,7 +41,6 @@
     <string name="pdft_tool_page_numbers_desc">Nummerer siderne</string>
     <string name="pdft_tool_sign">Underskriv</string>
     <string name="pdft_tool_sign_desc">Tegn eller indsæt din underskrift</string>
-    <string name="pdft_tool_metadata">Metadata</string>
     <string name="pdft_tool_metadata_desc">Se og rediger titel, forfatter og mere</string>
     <string name="pdft_tool_images_to_pdf">Billeder til PDF</string>
     <string name="pdft_tool_images_to_pdf_desc">Lav en PDF af fotos og billeder</string>
@@ -171,7 +170,6 @@
     <string name="pdft_color">Farve</string>
     <string name="pdft_size">Størrelse</string>
     <string name="pdft_opacity">Uigennemsigtighed</string>
-    <string name="pdft_rotation">Rotation</string>
     <string name="pdft_numbers_format">Format</string>
     <string name="pdft_numbers_format_label">Nummereringsformat</string>
     <string name="pdft_numbers_format_hint">Brug {n} til sidetallet og {total} til antallet af sider.</string>
@@ -228,7 +226,6 @@
     <string name="pdft_page_marker">--- Side {n} ---</string>
     <string name="pdft_no_text">Denne PDF indeholder ingen læsbar tekst. Det kan være en scanning.</string>
     <string name="pdft_preview_hint">Tryk på en side for at se den i fuld skærm.</string>
-    <string name="pdft_compare_original">Original</string>
     <string name="pdft_compare_revised">Revideret</string>
     <string name="pdft_compare_hint">Vælg to PDF-filer, der skal sammenlignes.</string>
     <string name="pdft_compare_summary">Teksten er forskellig på %1$d af %2$d sider</string>

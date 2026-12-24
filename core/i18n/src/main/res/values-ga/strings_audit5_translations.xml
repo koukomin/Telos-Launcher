@@ -3,7 +3,6 @@
     <string name="au5_radiosearch_pref_title">Stáisiúin raidió</string>
     <string name="au5_radiosearch_pref_summary">Taispeáin do stáisiúin ghlóir Telos Radio is fearr leat i dtorthaí cuardaigh agus seinn iad le tadhall amháin</string>
     <string name="au5_radiosearch_play">Seinn %1$s</string>
-    <string name="au5_radiosearch_stop">Stop %1$s</string>
     <string name="au5_webapps3_cookie_accept">Glac leis</string>
     <string name="au5_webapps3_cookie_block">Bloc</string>
     <string name="au5_webapps3_cookies_isolated">Stóráiltear fianáin agus sonraí suímh an aip ghréasáin seo scartha ó gach aip ghréasáin eile. Leanann “Úsáid an socrú domhanda” socruithe fianán scáileán na n-aipeanna gréasáin.</string>

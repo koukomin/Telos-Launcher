@@ -26,7 +26,6 @@
     <string name="web_app_group_rename_confirm">Zmień nazwę</string>
     <string name="web_app_group_apps_count">Aplikacje internetowe: %1$d</string>
     <string name="web_app_group_notifications">Powiadomienia</string>
-    <string name="web_app_group_label">Folder</string>
     <string name="web_app_group_none">Brak</string>
     <string name="web_app_group_delete_title">Usunąć folder?</string>
     <string name="web_app_group_delete_message">Folder „%1$s” zostanie usunięty. Aplikacje internetowe w środku zostaną zachowane i nie będą już zgrupowane.</string>

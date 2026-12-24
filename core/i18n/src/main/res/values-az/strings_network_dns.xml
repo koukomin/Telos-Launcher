@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Cihaz adı (ixtiyari)</string>
     <string name="net_dns_nextdns_bad_id">Konfiqurasiya ID-si 4–12 hərf və rəqəmdən ibarətdir.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Provayder</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Ünvan</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">DNS serveri əlavə et</string>
     <string name="net_dns_form_edit">DNS serverini redaktə et</string>
     <string name="net_dns_field_name">Ad</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT host (dns.example.com və ya tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt möhürü (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS proksi ünvanı (host:port)</string>

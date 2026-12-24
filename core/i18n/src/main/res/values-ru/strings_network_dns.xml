@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Имя устройства (необязательно)</string>
     <string name="net_dns_nextdns_bad_id">Идентификатор конфигурации состоит из 4–12 букв и цифр.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Провайдер</string>
     <string name="net_dns_detail_protocol">Протокол</string>
     <string name="net_dns_detail_address">Адрес</string>

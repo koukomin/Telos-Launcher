@@ -4,7 +4,6 @@
     <string name="preference_screen_agents_summary">Skicka en sökning till Grok, Claude, ChatGPT och andra. Av som standard</string>
     <string name="preference_agents_enabled">Aktivera agenter i sökningen</string>
     <string name="preference_agents_enabled_summary">Visar en Fråga-bricka. Telos lagrar ingen API-nyckel; agentens app eller webbplats använder kontot du redan är inloggad på</string>
-    <string name="preference_agents_provider">Agent</string>
     <string name="preference_agents_transport">Hur det skickas</string>
     <string name="preference_agents_transport_summary">Auto öppnar agentens app om den är installerad, annars webbplatsen. Termux kör CLI i den officiella Termux-appen</string>
     <string name="preference_agents_send_sentences">Skicka meningar med Enter</string>
@@ -12,15 +11,9 @@
     <string name="preference_search_bar_voice">Röstinmatning i sökfältet</string>
     <string name="preference_search_bar_voice_summary">Mikrofonen använder taligenkänning på enheten när telefonen stöder det</string>
     <string name="search_bar_voice">Röstsökning</string>
-    <string name="agent_grok">Grok</string>
-    <string name="agent_claude">Claude</string>
-    <string name="agent_chatgpt">ChatGPT</string>
-    <string name="agent_gemini">Gemini</string>
-    <string name="agent_copilot">Copilot</string>
     <string name="agent_transport_auto">App, sedan webbplats</string>
     <string name="agent_transport_app">Agentapp</string>
     <string name="agent_transport_web">Webbplats</string>
-    <string name="agent_transport_termux">Termux CLI</string>
     <string name="agent_ask">Fråga %1$s</string>
     <string name="agent_launch_failed">Kunde inte öppna agenten</string>
     <string name="preference_keyboard_shortcuts">Genvägar på fysiskt tangentbord</string>

@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">ذخیره از طریق Android</string>
     <string name="snapshot_saf_import">باز کردن از طریق Android</string>
     <string name="snapshot_schedule_saved">زمان‌بندی تصاویر وضعیت ذخیره شد.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

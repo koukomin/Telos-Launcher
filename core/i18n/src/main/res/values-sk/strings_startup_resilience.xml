@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Zmraziť teraz</string>
     <string name="tile_freeze_thawed">Rozmrazené: %1$d</string>
     <string name="tile_freeze_result">Zmrazené: %1$d · rozmrazené: %2$d</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Zmraziť vybrané aplikácie pri aktivácii profilu</string>
     <string name="context_profile_freeze_exit">Zmraziť vybrané aplikácie pri opustení profilu</string>
     <string name="link_router_title">Smerovač odkazov Telos</string>

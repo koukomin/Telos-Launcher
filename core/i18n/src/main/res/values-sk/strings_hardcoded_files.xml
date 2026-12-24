@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Umiestnenie</string>
     <string name="hf_files_prop_size">Veľkosť</string>
     <string name="hf_files_unknown">Neznáme</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Počíta sa…</string>
     <string name="hf_files_prop_contains">Položiek vnútri</string>
     <string name="hf_files_prop_modified">Zmenené</string>

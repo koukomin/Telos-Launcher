@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Združljiv brskalnik ni na voljo. Namestite ali omogočite brskalnik s podporo za Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Odpri YouTube</string>
     <string name="telos_youtube_intro">Odkrivajte videoposnetke in glasbo ali prilepite povezavo YouTube. Predvajanje se nadaljuje v ozadju.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Tega toka ni bilo mogoče predvajati. Poskusite znova ali izberite drug videoposnetek.</string>
     <string name="telos_youtube_player_error">Predvajanje je ustavljeno. Poskusite znova odpreti element ali izberite drug videoposnetek.</string>
     <string name="telos_youtube_preparing">Priprava predvajanja…</string>

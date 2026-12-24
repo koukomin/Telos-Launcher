@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Plassering</string>
     <string name="hf_files_prop_size">Størrelse</string>
     <string name="hf_files_unknown">Ukjent</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Beregner…</string>
     <string name="hf_files_prop_contains">Elementer inni</string>
     <string name="hf_files_prop_modified">Endret</string>

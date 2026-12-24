@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Spremi putem Androida</string>
     <string name="snapshot_saf_import">Otvori putem Androida</string>
     <string name="snapshot_schedule_saved">Raspored snimki spremljen je.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

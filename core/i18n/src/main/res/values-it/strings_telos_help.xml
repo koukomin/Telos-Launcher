@@ -3,7 +3,6 @@
     <string name="telos_help_title">Guida</string>
     <string name="telos_help_subtitle">Come usare le app Telos e le loro funzioni.</string>
     <string name="telos_help_start_tutorial">Avvia tutorial</string>
-    <string name="telos_help_tutorial">Tutorial</string>
     <string name="telos_help_preview_body">La guida di %1$s non è ancora pronta. Puoi aprire l’app da qui.</string>
     <string name="telos_help_open_app">Apri %1$s</string>
     <string name="telos_calculator_help_desc">Calcoli, conversioni di unità e IVA.</string>

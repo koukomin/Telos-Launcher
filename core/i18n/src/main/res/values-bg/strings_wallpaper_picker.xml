@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Всички</string>
     <string name="photos_filter_images">Изображения</string>
     <string name="photos_filter_video">Видео</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Папки</string>
     <string name="viewer_add_to_wallpapers">Добавяне към тапети</string>
     <string name="viewer_remove_from_wallpapers">Премахване от тапети</string>

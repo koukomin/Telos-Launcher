@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">إخفاء شريط التنقل بالإيماءات</string>
     <string name="tweaks_peak_refresh">فرض أعلى معدل تحديث (120 هرتز)</string>
     <string name="tweaks_peak_refresh_sum">يبقي الشاشة على أعلى معدل تحديث في جميع التطبيقات</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">يشغّل أو يوقف الشاشة الدائمة</string>
     <string name="tweaks_volume_30">التحكم في الصوت على 30 خطوة</string>
     <string name="tweaks_disable_safe_volume">إيقاف حماية السمع عند الصوت العالي</string>

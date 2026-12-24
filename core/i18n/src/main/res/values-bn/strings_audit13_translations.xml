@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">এখন: %1$s</string>
     <string name="au13_tvextraui_player_now">এখন: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">পরে: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">এই চ্যানেলটি সাময়িকভাবে অফলাইন</string>
     <string name="au13_tvextraui_offline_hint">আমরা সব উপলব্ধ স্ট্রিম চেষ্টা করেছি এবং হালনাগাদ তালিকা খুঁজেছি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
     <string name="au13_tvextraui_offline_back">পিছনে</string>

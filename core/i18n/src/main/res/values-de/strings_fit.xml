@@ -24,7 +24,6 @@
     <string name="fit_edit_portion">Portion bearbeiten</string>
     <string name="fit_reported_entries">In %1$d von %2$d Einträgen angegeben</string>
     <string name="fit_height">Körpergröße</string>
-    <string name="fit_trends">Trends</string>
     <string name="fit_my_foods">Meine Lebensmittel</string>
     <string name="fit_label_per_100">Etikettwerte pro 100 g</string>
     <string name="fit_barcode_exists">Dieser Barcode ist bereits in „Meine Lebensmittel“ vorhanden.</string>

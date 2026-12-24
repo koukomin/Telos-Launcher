@@ -290,7 +290,6 @@
     <string name="hc_properties">Ominaisuudet</string>
     <string name="hc_proximity_speaker">Läheisyyskaiutin</string>
     <string name="hc_qr_code">QR-koodi</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Sadetila</string>
     <string name="hc_raise_to_answer">Nosta vastataksesi</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Nostaa GitHubin rajan 60:stä 5000:een pyyntöön tunnissa</string>

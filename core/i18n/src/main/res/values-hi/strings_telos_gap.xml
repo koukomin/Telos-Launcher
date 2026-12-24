@@ -17,7 +17,6 @@
     <string name="telos_backup_tab_system">सिस्टम डेटा</string>
     <string name="telos_backup_tab_schedules">अनुसूचियाँ</string>
     <string name="telos_backup_schedules_heading">निर्धारित बैकअप (रात / सप्ताह)</string>
-    <string name="telos_backup_apk">APK</string>
     <string name="telos_backup_data">डेटा</string>
     <string name="telos_backup_none">कोई बैकअप नहीं</string>
     <string name="telos_backup_apk_and_data">APK और डेटा बैकअप करें</string>

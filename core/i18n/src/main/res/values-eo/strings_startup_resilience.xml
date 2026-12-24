@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Frostigi nun</string>
     <string name="tile_freeze_thawed">%1$d malfrostigitaj</string>
     <string name="tile_freeze_result">%1$d frostigitaj · %2$d malfrostigitaj</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Frostigi elektitajn aplikaĵojn ĉe aktivigo de la profilo</string>
     <string name="context_profile_freeze_exit">Frostigi elektitajn aplikaĵojn ĉe forlaso de la profilo</string>
     <string name="link_router_title">Ligila enkursigilo de Telos</string>

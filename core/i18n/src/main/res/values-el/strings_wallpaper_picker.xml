@@ -3,7 +3,6 @@
     <string name="photos_filter_all">Όλα</string>
     <string name="photos_filter_images">Εικόνες</string>
     <string name="photos_filter_video">Βίντεο</string>
-    <string name="photos_filter_gif">GIF</string>
     <string name="photos_filter_folders">Φάκελοι</string>
     <string name="viewer_add_to_wallpapers">Προσθήκη στα wallpapers</string>
     <string name="viewer_remove_from_wallpapers">Αφαίρεση από τα wallpapers</string>

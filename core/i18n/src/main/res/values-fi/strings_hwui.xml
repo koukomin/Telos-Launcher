@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Renderöijä</string>
     <string name="hc_graphics_renderer_summary">Tarvitaan Shizuku, root tai ADB (kopioi komento alta)</string>
     <string name="hc_graphics_default">Järjestelmän oletus</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Aktiivinen renderöijä</string>
     <string name="hc_graphics_unknown">Tuntematon</string>
     <string name="hc_graphics_priv_ok">Shizuku tai root valmis</string>

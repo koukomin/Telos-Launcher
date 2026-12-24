@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">بازگشت</string>
+<string name="nwg_back">بازگشت</string>
     <string name="nwg_add">افزودن تونل</string>
     <string name="nwg_add_new">ایجاد جدید</string>
     <string name="nwg_add_file">وارد کردن فایل .conf</string>

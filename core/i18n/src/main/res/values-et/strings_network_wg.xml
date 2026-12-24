@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Tagasi</string>
+<string name="nwg_back">Tagasi</string>
     <string name="nwg_add">Lisa tunnel</string>
     <string name="nwg_add_new">Loo uus</string>
     <string name="nwg_add_file">Impordi .conf-fail</string>
@@ -32,10 +31,8 @@
     <string name="nwg_addresses">Aadressid (komadega eraldatud)</string>
     <string name="nwg_dns">DNS-serverid (komadega eraldatud)</string>
     <string name="nwg_mtu">MTU (0 = automaatne)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Peeri avalik võti</string>
     <string name="nwg_preshared">Eeljagatud võti (valikuline)</string>
-    <string name="nwg_endpoint">Endpoint (host:port)</string>
     <string name="nwg_allowed_ips">Lubatud IP-aadressid (komadega eraldatud)</string>
     <string name="nwg_keepalive">Persistent keepalive sekundites (0 = väljas)</string>
     <string name="nwg_add_peer">Lisa peer</string>

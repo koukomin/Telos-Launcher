@@ -339,7 +339,6 @@
     <string name="hc_schedule_fake_call">Προγραμματισμός ψεύτικης κλήσης</string>
     <string name="hc_scheduled_sms">Προγραμματισμένα SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Καταγράφει (scrobble) ό,τι βλέπετε, σημειώνει τα βίντεο ως παρακολουθημένα και προσθέτει τίτλους στη λίστα παρακολούθησής σας. Δημιουργήστε μια εφαρμογή στο trakt.tv/oauth/applications (διεύθυνση ανακατεύθυνσης urn:ietf:wg:oauth:2.0:oob) και εισαγάγετε το αναγνωριστικό και το μυστικό της.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Αναζήτηση</string>
     <string name="hc_search_in_this_folder">Αναζήτηση σε αυτόν τον φάκελο</string>
     <string name="hc_search_online">Αναζήτηση στο διαδίκτυο</string>

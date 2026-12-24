@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Sallittu klo %1$s asti</string>
     <string name="netfw_new_app_blocked">Uusi sovellus, estetty kunnes sallit sen</string>
     <string name="netfw_new_app_allow">Salli tämä uusi sovellus</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobiilidata</string>
     <string name="netfw_t_roaming">Verkkovierailu</string>
     <string name="netfw_t_lan">Lähiverkko</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Uhkapelit</string>
     <string name="netfw_g_services">Palvelut</string>
     <string name="netfw_g_threat">Uhkatiedustelu</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Kiertotavat</string>
     <string name="netfw_g_safesearch">Turvallinen haku</string>
     <string name="netfw_g_dating">Seurustelu</string>

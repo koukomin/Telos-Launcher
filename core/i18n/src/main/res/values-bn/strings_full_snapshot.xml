@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Android দিয়ে সংরক্ষণ করুন</string>
     <string name="snapshot_saf_import">Android দিয়ে খুলুন</string>
     <string name="snapshot_schedule_saved">স্ন্যাপশটের সময়সূচি সংরক্ষিত হয়েছে।</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

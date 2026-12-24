@@ -19,7 +19,6 @@
     <string name="dl_paste">पेस्ट करें</string>
     <string name="dl_clipboard_link">क्लिपबोर्ड में लिंक: %1$s</string>
     <string name="dl_folder">यहाँ सहेजें</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">फ़ोल्डर चुनें</string>
     <string name="dl_reset">रीसेट करें</string>
     <string name="dl_category">श्रेणी</string>
@@ -126,7 +125,6 @@
     <string name="dl_notifications">सूचनाएँ दिखाएँ</string>
     <string name="dl_t_empty_title">अभी तक कोई टोरेंट नहीं</string>
     <string name="dl_t_empty_text">जोड़ें पर टैप करके मैग्नेट लिंक पेस्ट करें, या .torrent फ़ाइल चुनें।</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">अनुपात %1$s</string>
     <string name="dl_t_peers">सीड %1$d · पीयर %2$d</string>
     <string name="dl_t_state_seeding">सीडिंग</string>
@@ -198,13 +196,11 @@
     <string name="dl_t_open_folder">फ़ोल्डर खोलें</string>
     <string name="dl_t_seed_edit">सीडिंग की सीमाएँ बदलें</string>
     <string name="dl_t_settings_title">टोरेंट</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">बिना ट्रैकर के पीयर खोजें</string>
     <string name="dl_t_set_pex">पीयर एक्सचेंज (PEX)</string>
     <string name="dl_t_set_pex_s">बदलाव के बाद शुरू होने वाले टोरेंट पर लागू होता है</string>
     <string name="dl_t_set_lsd">लोकल पीयर डिस्कवरी</string>
     <string name="dl_t_set_lsd_s">उसी नेटवर्क पर पीयर खोजें</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">UDP पर कनेक्शन जो अन्य ट्रैफ़िक को रास्ता देते हैं</string>
     <string name="dl_t_set_enc">एन्क्रिप्शन</string>
     <string name="dl_t_enc_prefer">एन्क्रिप्टेड को प्राथमिकता दें</string>
@@ -215,9 +211,7 @@
     <string name="dl_t_port_fixed">पोर्ट %1$d</string>
     <string name="dl_t_port_hint">पोर्ट (खाली: रैंडम)</string>
     <string name="dl_t_port_info">1024 से 65535। निश्चित पोर्ट को आपके राउटर पर फ़ॉरवर्ड करना आसान होता है।</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">राउटर से पोर्ट खोलने को कहें</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">सीमाएँ</string>
     <string name="dl_t_set_down_limit">डाउनलोड सीमा</string>
     <string name="dl_t_set_up_limit">अपलोड सीमा</string>

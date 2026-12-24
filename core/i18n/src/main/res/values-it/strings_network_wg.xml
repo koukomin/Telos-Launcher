@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nwg_title">WireGuard</string>
-    <string name="nwg_back">Indietro</string>
+<string name="nwg_back">Indietro</string>
     <string name="nwg_add">Aggiungi tunnel</string>
     <string name="nwg_add_new">Crea nuovo</string>
     <string name="nwg_add_file">Importa file .conf</string>
@@ -32,7 +31,6 @@
     <string name="nwg_addresses">Indirizzi (separati da virgole)</string>
     <string name="nwg_dns">Server DNS (separati da virgole)</string>
     <string name="nwg_mtu">MTU (0 = automatico)</string>
-    <string name="nwg_peer">Peer %1$d</string>
     <string name="nwg_peer_public_key">Chiave pubblica del peer</string>
     <string name="nwg_preshared">Chiave precondivisa (facoltativa)</string>
     <string name="nwg_endpoint">Endpoint (host:porta)</string>

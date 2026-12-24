@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Ainm feiste (roghnach)</string>
     <string name="net_dns_nextdns_bad_id">Is éard atá in aitheantas cumraíochta ná 4 go 12 litir agus digit.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Soláthraí</string>
     <string name="net_dns_detail_protocol">Prótacal</string>
     <string name="net_dns_detail_address">Seoladh</string>

@@ -3,7 +3,6 @@
     <string name="dl_title">Descărcări</string>
     <string name="dl_search">Caută în descărcări</string>
     <string name="dl_tab_all">Toate</string>
-    <string name="dl_tab_active">Active</string>
     <string name="dl_tab_queued">În coadă</string>
     <string name="dl_tab_completed">Finalizate</string>
     <string name="dl_tab_failed">Eșuate</string>
@@ -19,7 +18,6 @@
     <string name="dl_paste">Lipește</string>
     <string name="dl_clipboard_link">Link în clipboard: %1$s</string>
     <string name="dl_folder">Salvează în</string>
-    <string name="dl_folder_default">Downloads/Telos</string>
     <string name="dl_folder_choose">Alege folderul</string>
     <string name="dl_reset">Resetează</string>
     <string name="dl_category">Categorie</string>
@@ -34,8 +32,6 @@
     <string name="dl_connections_count">Conexiuni: %1$d</string>
     <string name="dl_advanced">Mai multe opțiuni</string>
     <string name="dl_name">Numele fișierului (opțional)</string>
-    <string name="dl_user_agent">User agent</string>
-    <string name="dl_referer">Referer</string>
     <string name="dl_cookies">Cookie-uri</string>
     <string name="dl_headers">Anteturi (Nume: valoare, câte unul pe linie)</string>
     <string name="dl_mirrors">Oglinzi (linkuri, câte unul pe linie)</string>
@@ -73,7 +69,6 @@
     <string name="dl_settings">Setări</string>
     <string name="dl_yes">Da</string>
     <string name="dl_no">Nu</string>
-    <string name="dl_detail_url">Link</string>
     <string name="dl_detail_final_url">Adresa după redirecționări</string>
     <string name="dl_detail_mirrors">Oglinzi</string>
     <string name="dl_detail_size">Dimensiune</string>
@@ -119,14 +114,11 @@
     <string name="dl_after_open">Deschide fișierul (cât timp acest ecran este deschis)</string>
     <string name="dl_after_share">Distribuie fișierul (cât timp acest ecran este deschis)</string>
     <string name="dl_user_agent_default">Implicit (ca un browser)</string>
-    <string name="dl_proxy">Proxy</string>
     <string name="dl_proxy_none">Fără proxy</string>
     <string name="dl_proxy_host">Gazdă</string>
-    <string name="dl_proxy_port">Port</string>
     <string name="dl_notifications">Afișează notificări</string>
     <string name="dl_t_empty_title">Niciun torrent încă</string>
     <string name="dl_t_empty_text">Atingeți Adaugă și lipiți un link magnet sau alegeți un fișier .torrent.</string>
-    <string name="dl_t_header_speed">↓ %1$s · ↑ %2$s</string>
     <string name="dl_t_ratio">Raport %1$s</string>
     <string name="dl_t_peers">Seeduri %1$d · Peeruri %2$d</string>
     <string name="dl_t_state_seeding">Se partajează (seeding)</string>
@@ -148,13 +140,10 @@
     <string name="dl_t_keep_one_file">Cel puțin un fișier trebuie să rămână selectat</string>
     <string name="dl_t_sequential">Descarcă în ordine</string>
     <string name="dl_t_sequential_summary">Piesele sosesc de la începutul fișierelor. Util pentru vizionare în timpul descărcării, dar mai lent în total.</string>
-    <string name="dl_t_seed_options">Seeding</string>
     <string name="dl_t_stop_at_done">Oprește la 100 %</string>
     <string name="dl_t_ratio_limit">Oprește la raportul</string>
     <string name="dl_t_time_limit">Oprește după</string>
     <string name="dl_t_none">Fără limită</string>
-    <string name="dl_t_minutes">%1$d min</string>
-    <string name="dl_t_hours">%1$d h</string>
     <string name="dl_t_download_button">Descarcă</string>
     <string name="dl_t_add_without_list">Adaugă fără lista de fișiere</string>
     <string name="dl_t_duplicate">Acest torrent este deja în listă</string>
@@ -184,7 +173,6 @@
     <string name="dl_t_tracker_idle">Nu a fost contactat încă</string>
     <string name="dl_t_tracker_error">Eroare (%1$d eșecuri)</string>
     <string name="dl_t_piece_map">Piese</string>
-    <string name="dl_t_info_hash">Info hash</string>
     <string name="dl_t_info_pieces">Piese</string>
     <string name="dl_t_info_private">Torrent privat</string>
     <string name="dl_t_info_uploaded">Încărcat</string>
@@ -198,13 +186,11 @@
     <string name="dl_t_open_folder">Deschide folderul</string>
     <string name="dl_t_seed_edit">Schimbă limitele de seeding</string>
     <string name="dl_t_settings_title">Torrente</string>
-    <string name="dl_t_set_dht">DHT</string>
     <string name="dl_t_set_dht_s">Găsește peeruri fără tracker</string>
     <string name="dl_t_set_pex">Schimb de peeruri (PEX)</string>
     <string name="dl_t_set_pex_s">Se aplică torrentelor care pornesc după modificare</string>
     <string name="dl_t_set_lsd">Descoperire locală de peeruri</string>
     <string name="dl_t_set_lsd_s">Găsește peeruri în aceeași rețea</string>
-    <string name="dl_t_set_utp">uTP</string>
     <string name="dl_t_set_utp_s">Conexiuni prin UDP care cedează prioritatea altui trafic</string>
     <string name="dl_t_set_enc">Criptare</string>
     <string name="dl_t_enc_prefer">Preferă criptat</string>
@@ -212,12 +198,9 @@
     <string name="dl_t_enc_disable">Dezactivată</string>
     <string name="dl_t_set_port">Port de ascultare</string>
     <string name="dl_t_port_random">Aleatoriu</string>
-    <string name="dl_t_port_fixed">Port %1$d</string>
     <string name="dl_t_port_hint">Port (gol: aleatoriu)</string>
     <string name="dl_t_port_info">De la 1024 la 65535. Un port fix este mai ușor de redirecționat pe router.</string>
-    <string name="dl_t_set_upnp">UPnP</string>
     <string name="dl_t_set_upnp_s">Cere routerului să deschidă portul</string>
-    <string name="dl_t_set_natpmp">NAT-PMP</string>
     <string name="dl_t_set_limits">Limite</string>
     <string name="dl_t_set_down_limit">Limită de descărcare</string>
     <string name="dl_t_set_up_limit">Limită de încărcare</string>

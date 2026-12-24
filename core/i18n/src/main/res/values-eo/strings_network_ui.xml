@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Malŝaltita</string>
+<string name="net_hub_state_off">Malŝaltita</string>
     <string name="net_hub_state_starting">Startas…</string>
     <string name="net_hub_state_on">Ŝaltita</string>
     <string name="net_hub_state_error">Haltigita</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Blokitaj konektoj</string>
     <string name="net_hub_stats_note">Kalkulita ekde la lasta forviŝo de la protokoloj.</string>
     <string name="net_hub_cat_dns">DNS kaj tuneloj</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Elektu la DNS-servilon, inkluzive de ĉifrita DNS kaj viaj propraj serviloj.</string>
     <string name="net_hub_wg_sum">Direktu elektitajn aplikaĵojn tra WireGuard-tunelo.</string>
     <string name="net_hub_wg_apps">WireGuard laŭ aplikaĵo</string>
@@ -62,7 +60,6 @@
     <string name="net_settings_metered_sum">Diras al Android ke la konekto havas limigitan datumaron.</string>
     <string name="net_settings_stall">Reteni trafikon sen reto</string>
     <string name="net_settings_stall_sum">Dum neniu reto disponeblas, la trafiko estas blokata ĝis reto revenas. Malŝaltita: la trafiko daŭras mem.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Aŭtomata</string>
     <string name="net_settings_apply">Restarti nun</string>
     <string name="net_settings_apply_sum">Retaj agordoj validas je la sekva starto de Telos Network. Restartu ĝin por apliki ilin nun.</string>
@@ -80,7 +77,6 @@
     <string name="net_settings_log_max">Maksimuma nombro de registraĵoj</string>
     <string name="net_settings_log_days">Konservi protokolojn (tagoj)</string>
     <string name="net_settings_log_days_limit">Ĝis la limo estas atingita</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Ĉiam ŝaltita VPN</string>
     <string name="net_settings_always_on_sum">Malfermas la VPN-agordojn de Android por teni Telos Network ĉiam ŝaltita. Telos neniam faras tion mem. Lasu la ŝlosadon malŝaltita se vi volas ke la interreto daŭre funkciu kiam Telos Network haltas.</string>
     <string name="net_settings_battery">Baterioptimumigo</string>
@@ -105,22 +101,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
     <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Copy</string>
 </resources>

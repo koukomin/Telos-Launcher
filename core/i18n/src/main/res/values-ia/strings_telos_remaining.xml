@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au22_files_view_grid_large">Grillia, grande previsualisationes</string>
+<string name="au22_files_view_grid_large">Grillia, grande previsualisationes</string>
     <string name="au22_files_view_grid_medium">Grillia, previsualisationes medie</string>
     <string name="au22_files_view_list">Lista</string>
     <string name="au22_files_view_mode">Modo de visualisation</string>
@@ -9,7 +8,6 @@
     <string name="au22_stremio_fork_intro">Stremio Fork porta tu conto Stremio a Telos Media: explora catalogos, filmes e series, usa tu additivos e bibliotheca, e vide marcas de jam vidite de Stremio e de tu conto Trakt connectite. Isto es un cliente independente e non official, sin affiliation con Stremio. Aperi session infra pro comenciar.</string>
     <string name="au22_stremio_sign_out">Clauder session</string>
     <string name="au22_stremio_watched_sources">✓ Vidite · %s</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au9_mediahub_space_video">Video</string>
     <string name="au_files_cancelled">Annullate</string>
     <string name="au_files_cannot_open_folder">Impossibile aperir iste dossier</string>
@@ -42,7 +40,6 @@
     <string name="hf_store_installing">Installation in curso</string>
     <string name="telos_files_analysis_failed">Le dossier non poteva esser analysate.</string>
     <string name="telos_files_analysis_partial">Resultatos partial: alcun dossiers non poteva esser legite o le limite de scansion esseva attingite.</string>
-    <string name="telos_files_analysis_total">%1$d files · %2$s</string>
     <string name="telos_files_analyze">Analysar immagazinage</string>
     <string name="telos_files_analyzing">Scansion de files…</string>
     <string name="telos_files_batch_rename">Renominar in gruppo</string>
@@ -175,8 +172,6 @@
     <string name="telos_youtube_browser_unavailable">Nulle navigator compatibile es disponibile. Installa o activa un navigator que supporta schedas personalisate (Custom Tabs).</string>
     <string name="telos_youtube_browser_video">Aperir YouTube</string>
     <string name="telos_youtube_intro">Discoperi videos e musica, o colla un ligamine YouTube. Le reproduction continua in le fundo.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Iste fluxo non poteva esser reproducite. Tenta de novo o selige un altere video.</string>
     <string name="telos_youtube_player_error">Le reproduction se stoppava. Tenta aperir le elemento de novo o selige un altere video.</string>
     <string name="telos_youtube_preparing">Preparation del reproduction…</string>

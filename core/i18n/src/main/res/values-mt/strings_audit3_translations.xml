@@ -49,7 +49,6 @@
     <string name="au3_appearance_cs_tag">Tikketta</string>
     <string name="au3_appearance_cs_menu">Menu</string>
     <string name="au3_appearance_cs_action">Azzjoni</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Titlu prinċipali</string>
     <string name="au3_appearance_cs_text">Test</string>
     <string name="au3_appearance_typo_body">Korp</string>
@@ -67,7 +66,6 @@
     <string name="au3_commsfreeze_t9_greek">Grieg</string>
     <string name="au3_commsfreeze_t9_cyrillic">Ċirilliku</string>
     <string name="au3_commsfreeze_answer_buttons">Buttuni</string>
-    <string name="au3_commsfreeze_answer_swipe">Swipe</string>
     <string name="au3_commsfreeze_color_green">Aħdar</string>
     <string name="au3_commsfreeze_color_blue">Blu</string>
     <string name="au3_commsfreeze_color_orange">Oranġjo</string>
@@ -80,7 +78,6 @@
     <string name="au3_commsfreeze_protect_listed">Kontatti elenkati biss</string>
     <string name="au3_commsfreeze_net_auto">Awtomatiku tas-sistema</string>
     <string name="au3_commsfreeze_net_lte">4G / LTE biss</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">5G biss</string>
     <string name="au3_commsfreeze_backend_auto">Awtomatiku (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,14 +94,10 @@
     <string name="au3_commsfreeze_sim_ask">Saqsi dejjem</string>
     <string name="au3_commsfreeze_sim_last">L-aħħar SIM użata</string>
     <string name="au3_commsfreeze_sim_log">L-istess SIM bħall-aħħar sejħa lil dan in-numru</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Mhux assenjat</string>
     <string name="au3_commsfreeze_backup_restored">Backup restawrat</string>
     <string name="au3_commsfreeze_backup_failed">Password ħażina jew fajl misruq</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">US/Kanada *67</string>
-    <string name="au3_commsfreeze_clir_uk">UK 141</string>
     <string name="au3_commsfreeze_clir_jp">Ġappun 1831</string>
     <string name="au3_commsfreeze_clir_custom">Personalizzat</string>
     <string name="au3_commsfreeze_dialer_is_default">Telos Phone hija l-app tat-telefon default</string>
@@ -153,15 +146,8 @@
     <string name="au3_searchset_intent_type">Tip</string>
     <string name="au3_searchset_intent_package">Pakkett</string>
     <string name="au3_searchset_intent_class_name">Isem tal-klassi</string>
-    <string name="au3_searchset_intent_extras">Extras</string>
     <string name="au3_searchset_intent_key">Ċavetta</string>
     <string name="au3_searchset_icon_monochrome">Monokromatiku</string>
-    <string name="au3_searchset_type_string">String</string>
-    <string name="au3_searchset_type_integer">Integer</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Aktar għażliet</string>
     <string name="au3_searchset_tag_delete_confirm">Tħassar it-tikketta “%1$s”? L-oġġetti assenjati lilha ma jitħassrux.</string>
     <string name="au3_secplug_wrong_pin">PIN ħażin</string>
@@ -175,7 +161,6 @@
     <string name="au3_sysb_no">Le</string>
     <string name="au3_sysb_unknown">Mhux magħruf</string>
     <string name="au3_sysb_crash_type_exception">Eċċezzjoni</string>
-    <string name="au3_sysb_crash_type_crash">Crash</string>
     <string name="au3_sysb_crash_device_info">Informazzjoni dwar l-apparat</string>
     <string name="au3_sysb_crash_share_via">Aqsam permezz ta\'</string>
     <string name="au3_sysb_crash_create_issue">Irrapporta fuq GitHub</string>

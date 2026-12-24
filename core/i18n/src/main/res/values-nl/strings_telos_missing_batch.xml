@@ -7,7 +7,6 @@
     <string name="location_opens">Gaat open om %1$s</string>
     <string name="location_opens_other_day">gaat open op %1$s om %2$s</string>
     <string name="menu_share">Delen</string>
-    <string name="menu_share_store_link">%1$s link</string>
     <string name="menu_share_apk_file">Installatiebestand</string>
     <string name="menu_uninstall">De-installeren</string>
     <string name="menu_favorites_pin">Toevoegen aan favorieten</string>
@@ -47,7 +46,6 @@
     <string name="wind_south_south_west">Zuidzuidwest</string>
     <string name="wind_south_west">Zuidwest</string>
     <string name="wind_west_south_west">Westzuidwest</string>
-    <string name="wind_west">West</string>
     <string name="wind_west_north_west">Westnoordwest</string>
     <string name="wind_north_west">Noordwest</string>
     <string name="wind_north_north_west">Noordnoordwest</string>
@@ -56,12 +54,10 @@
     <string name="wikipedia_source">Via Wikipedia</string>
     <string name="file_meta_title">Titel: %1$s</string>
     <string name="file_meta_artist">Artiest: %1$s</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_duration">Duurtijd: %1$s</string>
     <string name="file_meta_year">Jaar: %1$s</string>
     <string name="file_meta_size">Grootte: %1$s</string>
     <string name="file_meta_path">Pad: %1$s</string>
-    <string name="file_meta_type">Type: %1$s</string>
     <string name="file_meta_dimensions">Afmetingen: %1$s</string>
     <string name="file_meta_app_name">Applicatienaam: %1$s</string>
     <string name="file_meta_app_version">Versie: %1$s</string>
@@ -76,7 +72,6 @@
     <string name="file_type_document">Document</string>
     <string name="file_type_spreadsheet">Rekenblad</string>
     <string name="file_type_music">Geluid</string>
-    <string name="file_type_video">Video</string>
     <string name="file_type_image">Afbeelding</string>
     <string name="file_type_none">Bestand</string>
     <string name="file_type_presentation">Presentatie</string>
@@ -92,9 +87,6 @@
     <string name="alert_delete_file">Het bestand %1$s wordt definitief verwijderd. Doorgaan\?</string>
     <string name="alert_delete_shortcut">De snelkoppeling %1$s wordt definitief verwijderd. Doorgaan\?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="websearch_dialog_url_error">De URL bevat \'${1}\' niet</string>
     <string name="websearch_dialog_replace_icon">Pictogram vervangen</string>
     <string name="websearch_dialog_delete_icon">Pictogram verwijderen</string>
@@ -102,7 +94,6 @@
     <string name="websearch_dialog_advanced">Geavanceerd</string>
     <string name="websearch_dialog_query_encoding">Encodering zoektermen</string>
     <string name="websearch_dialog_query_encoding_url">Percent-encodering</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Geen</string>
     <string name="menu_edit_widgets">Widgets bewerken</string>
     <string name="widget_name_weather">Weer</string>
@@ -149,7 +140,6 @@
     <string name="owncloud_login_failed">Fout bij inloggen: ongeldige gebruikersnaam of wachtwoord.</string>
     <string name="login_flow_continue">Doorgaan</string>
     <string name="login_flow_login">Inloggen</string>
-    <string name="disclaimer">Disclaimer</string>
     <string name="disclaimer_currency_converter">Wisselkoersen worden een keer per dag gepubliceerd door de Europese Centrale Bank. Alle informatie wordt verschaft zoals ze is, zonder enige vorm van garantie. Er wordt geen verantwoordelijkheid genomen voor deze informatie.\n\n\n\nLaatste update: %1$s</string>
     <string name="show_all">Alles tonen</string>
     <string name="date_today">Vandaag</string>
@@ -270,10 +260,7 @@
     <string name="preference_screen_about_summary">Applicatie- en licentie-informatie</string>
     <string name="preference_screen_appearance_summary">Pas het uitzicht aan</string>
     <string name="preference_weather_provider">Aanbieder</string>
-    <string name="provider_metno">MET Norway</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (Alleen Duitsland)</string>
-    <string name="provider_here">HERE</string>
     <string name="provider_breezy">Breezy Weather</string>
     <string name="preference_category_location">Locatie</string>
     <string name="preference_automatic_location">Automatische locatie</string>
@@ -306,7 +293,6 @@
     <string name="preference_icon_shape">Vorm</string>
     <string name="preference_icon_shape_square">Vierkant</string>
     <string name="preference_icon_shape_rounded_square">Afgerond vierkant</string>
-    <string name="preference_icon_shape_squircle">Squircle</string>
     <string name="preference_icon_shape_triangle">Reuleauxdriehoek</string>
     <string name="preference_icon_shape_circle">Cirkel</string>
     <string name="preference_icon_shape_teardrop">Traan</string>
@@ -323,11 +309,6 @@
     <string name="menu_force_stop">Geforceerd stoppen</string>
     <string name="menu_clear_cache">Cache wissen</string>
     <string name="preference_freeze_backend">Bevriezingsbackend</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Appstatus</string>
     <string name="freeze_dashboard_app_status_summary">Elke app, hoe lang deze vandaag heeft gedraaid en of deze nu actief is</string>
     <string name="freeze_dashboard_state_normal">Normaal</string>
@@ -337,7 +318,6 @@
     <string name="freeze_dashboard_not_used_today">Vandaag niet gebruikt</string>
     <string name="freeze_dashboard_runtime_today">%1$s vandaag</string>
     <string name="freeze_dashboard_runtime_hours_minutes">%1$du %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
     <string name="freeze_dashboard_runtime_under_a_minute">Minder dan 1m</string>
     <string name="freeze_dashboard_refresh">Vernieuwen</string>
     <string name="freeze_dashboard_no_apps_in_category">Geen apps in deze categorie</string>
@@ -383,7 +363,6 @@
     <string name="preference_blur_wallpaper_unsupported">Niet ondersteund op dit apparaat</string>
     <string name="preference_blur_wallpaper_radius">Vervagingsstraal</string>
     <string name="preference_wallpaper_summary">Kies een achtergrond</string>
-    <string name="preference_category_badges">Badges</string>
     <string name="preference_notification_badges">Meldingsstipjes</string>
     <string name="preference_notification_badges_summary">Toon een badge voor applicaties met ongelezen meldingen</string>
     <string name="preference_suspended_badges_summary">Toon een badge voor uitgesloten applicaties</string>
@@ -400,8 +379,6 @@
     <string name="web_app_shortcut_icon_source_custom">Aangepast pictogram</string>
     <string name="preference_nextcloud_signin">Inloggen bij Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Log in om jouw Nextcloudserver te doorzoeken</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Inloggen bij Owncloud</string>
     <string name="preference_owncloud_signin_summary">Log in om jouw Owncloudserver te doorzoeken</string>
     <string name="preference_enforce_icon_shape">Vorm forceren</string>
@@ -420,13 +397,11 @@
     <string name="preference_grid_list_icons_summary">Pictogrammen weergeven in de lijstweergave</string>
     <string name="preference_screen_debug">Foutopsporing</string>
     <string name="preference_screen_debug_summary">Hulpmiddelen</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_screen_weatherwidget">Weer</string>
     <string name="preference_category_media_apps">Media-applicaties</string>
     <string name="preference_screen_clockwidget">Klok</string>
     <string name="preference_screen_clockwidget_summary">Klokstijl en -componenten instellen</string>
     <string name="preference_clockwidget_layout_vertical">Standaard</string>
-    <string name="preference_clockwidget_layout_horizontal">Compact</string>
     <string name="preference_clock_widget_show_seconds">Seconden tonen</string>
     <string name="preference_clock_widget_monospaced">Alle cijfers even breed</string>
     <string name="preference_clock_widget_time_format">Tijdformaat</string>
@@ -442,7 +417,6 @@
     <string name="preference_clockwidget_smartspacer">Beheerd door Smartspacer</string>
     <string name="preference_clockwidget_date_part">Datum</string>
     <string name="preference_clockwidget_date_part_summary">Huidige datum tonen</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Vastgezette items in het dock tonen</string>
     <string name="preference_clockwidget_dock_rows">Rijen in dock</string>
     <string name="preference_clockwidget_music_part">Media</string>
@@ -455,7 +429,6 @@
     <string name="preference_clockwidget_alarm_part_summary">Alarmen tonen die binnen 8 uur zullen afgaan</string>
     <string name="preference_screen_backup">Backup en herstel</string>
     <string name="preference_screen_backup_summary">Launchergegevens exporteren en importeren</string>
-    <string name="preference_backup">Backup</string>
     <string name="preference_backup_summary">Voorkeuren en launchergegevens exporteren</string>
     <string name="preference_restore">Herstellen</string>
     <string name="preference_restore_summary">Vroeger gemaakte backup herstellen</string>
@@ -490,9 +463,7 @@
     <string name="preference_search_currencyconverter_summary">Periodiek wisselkoersen downloaden om munteenheden te converteren</string>
     <string name="preference_search_supportedunits">Ondersteunde eenheden</string>
     <string name="preference_currency_settings">Instellingen voor munteenheden</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">De vrije encyclopedie doorzoeken</string>
-    <string name="preference_search_websites">Websites</string>
     <string name="preference_search_locations">Plaatsen</string>
     <string name="preference_search_locations_radius">Zoek-radius</string>
     <string name="preference_search_websites_summary">Voorbeeld van een website tonen als de zoekterm een URL is</string>
@@ -522,7 +493,6 @@
     <string name="preference_hidden_items_reveal_button_summary">Een knop tonen om uitgesloten zoekresultaten te onthullen</string>
     <string name="preference_screen_tags">Labels</string>
     <string name="preference_screen_tags_summary">Beheer tags en getagde items</string>
-    <string name="preference_wikipedia_customurl">Wikipedia URL</string>
     <string name="preference_edit_favorites_summary">Volgorde van de vastgezette items aanpassen</string>
     <string name="preference_category_favorites_frequently_used">Vaak gebruikt</string>
     <string name="preference_favorites_frequently_used_summary">Vaak gebruikte items tonen in de favorieten</string>
@@ -543,15 +513,12 @@
     <string name="preference_tasks_integration_description">Tasks is een gratis en open-source to-do-lijst en herinneringen-app. Indien geïnstalleerd, kan %1$s je taken vanuit de Tasks-app weergeven en doorzoeken.</string>
     <string name="preference_tasks_integration_ready">Integratie met Tasks is volledig ingesteld en klaar voor gebruik.</string>
     <string name="preference_launch_tasks_app">Tasks app openen</string>
-    <string name="preference_breezyweather_integration">Breezy Weather</string>
     <string name="preference_breezyweather_integration_description">Breezy Weather is een gratis en open-source weer-app. Indien geïnstalleerd, kan %1$s Breezy Weather gebruiken als gegevensbron voor weergegevens.</string>
     <string name="preference_breezyweather_integration_instructions">Om Breezy Weather te gebruiken als leverancier van weergegevens:\n\n1. Ga naar Breezy Weather &gt; Settings &gt; Widgets &amp; Live wallpaper &gt; Send Gadgetbridge data &gt; Enable %1$s\n\n2. Selecteer in %1$s Breezy Weather als leverancier van weergegevens</string>
     <string name="preference_launch_breezyweather_app">Breezy Weather openen</string>
-    <string name="preference_smartspacer_integration">Smartspacer</string>
     <string name="preference_smartspacer_integration_description">Smartspacer is een gratiw en open source At a Glace widget. Als het geïnstalleerd is, kan het geïntegreerd worden in de dynamische zone van het klokwidget</string>
     <string name="preference_smartspacer_enable">Smartspacer integratie aanzetten</string>
     <string name="preference_launch_smartspacer_app">Smartspacer openen</string>
-    <string name="preference_feed_integration">Feed</string>
     <string name="preference_category_feed_provider">Feedaanbieder</string>
     <string name="preference_feed_enable_summary">Naar rechts vegen op het thuisscherm om de feed te openen</string>
     <string name="no_feed_providers">Geen feedproviders geïnstalleerd</string>
@@ -616,7 +583,6 @@
     <string name="tag_select_items">Kies items</string>
     <string name="tag_name">Labelnaam</string>
     <string name="tag_icon_customicon">Pictogram</string>
-    <string name="tag_icon_emoji">Emoji</string>
     <string name="preference_layout_open_search">Zoeken en applicatielijst</string>
     <string name="open_search_pull_down">Omlaag vegen</string>
     <string name="open_search_swipe_left">Naar links vegen</string>
@@ -678,7 +644,6 @@
     <string name="note_widget_linked_file_summary">Gelinkt met %1$s</string>
     <string name="note_widget_action_unlink_file">Link verwijderen</string>
     <string name="note_widget_action_relink_file">Opnieuw linken</string>
-    <string name="note_widget_conflict">Conflict</string>
     <string name="note_widget_conflict_action_resolve">Oplossen</string>
     <string name="note_widget_conflict_keep_selected">Behouden</string>
     <string name="note_widget_conflict_description">Het gelinkt bestand is niet leeg en de inhoud komt niet overeen met de laatste versie van deze notitie. Welke versie wil je behouden\?</string>
@@ -715,7 +680,6 @@
     <string name="preference_search_locations_show_map_summary">Kaartvoorbeeld voor plaatsen weergeven</string>
     <string name="preference_search_locations_theme_map">Kaart-thema</string>
     <string name="preference_search_locations_theme_map_summary">Kleurenschema van de launcher op de kaart toepassen</string>
-    <string name="preference_search_location_custom_tile_server_url">Tileserver URL</string>
     <string name="menu_dial">Bellen</string>
     <string name="menu_navigation">Navigatie</string>
     <string name="menu_bugreport">Foutrapport</string>
@@ -734,7 +698,6 @@
     <string name="clock_style_orbit">Omloopbaan</string>
     <string name="clock_style_binary">Binair</string>
     <string name="clock_style_analog">Wijzers</string>
-    <string name="clock_style_segment">7-segment</string>
     <string name="clock_style_empty">Geen klok</string>
     <string name="clock_style_custom">Aangepaste widget</string>
     <string name="clock_variant_outlined">Omtrek</string>
@@ -753,28 +716,21 @@
     <string name="preference_customize_filter_bar">Filterbalk aanpassen</string>
     <string name="preference_customize_filter_bar_summary">Aanpassen welke items getoond worden in de filterbalk</string>
     <string name="filter_settings_network_warning">De huidige filters staan onlineresultaten toe. Je zoektermen kunnen per ongeluk naar externe webdiensten gestuurd worden. Dit is niet aanbevolen voor jouw privacy.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">OpenStreetMap doorzoeken voor winkels en andere plaatsen in de omgeving</string>
-    <string name="poi_category_restaurant">Restaurant</string>
-    <string name="poi_category_fast_food">Fast food</string>
     <string name="poi_category_bar">Kroeg</string>
     <string name="poi_category_cafe">Koffiehuis</string>
-    <string name="poi_category_hotel">Hotel</string>
     <string name="poi_category_supermarket">Supermarkt</string>
-    <string name="poi_category_school">School</string>
     <string name="poi_category_parking">Parkeerplaats</string>
     <string name="poi_category_fuel">Tankstation</string>
     <string name="poi_category_toilets">Toilet</string>
     <string name="poi_category_pharmacy">Apotheek</string>
     <string name="poi_category_hospital">Ziekenhuis</string>
     <string name="poi_category_post_office">Postkantoor</string>
-    <string name="poi_category_pub">Pub</string>
     <string name="poi_category_doctors">Dokters</string>
     <string name="poi_category_police">Politie</string>
     <string name="poi_category_dentist">Tandarts</string>
     <string name="poi_category_library">Bibliotheek</string>
     <string name="poi_category_ice_cream">IJssalon</string>
-    <string name="poi_category_theater">Theater</string>
     <string name="poi_category_cinema">Bioscoop</string>
     <string name="poi_category_nightclub">Nachtclub</string>
     <string name="poi_category_clinic">Ziekenhuis</string>
@@ -794,29 +750,22 @@
     <string name="poi_category_optician">Opticien</string>
     <string name="poi_category_jewelry">Juwelier</string>
     <string name="poi_category_laundry">Wasserette</string>
-    <string name="poi_category_bank">Bank</string>
     <string name="poi_category_soccer">Voetbalveld</string>
     <string name="poi_category_basketball">Basketbalveld</string>
     <string name="poi_category_tennis">Tennisbaan</string>
     <string name="poi_category_atm">Geldautomaat</string>
-    <string name="poi_category_kiosk">Kiosk</string>
-    <string name="poi_category_museum">Museum</string>
     <string name="poi_category_fitness_center">Fitnesscentrum</string>
     <string name="poi_category_church">Kerk</string>
     <string name="poi_category_mosque">Moskee</string>
     <string name="poi_category_buddhist_temple">Boeddhistische tempel</string>
     <string name="poi_category_hindu_temple">Hindoetempel</string>
     <string name="poi_category_synagogue">Synagoge</string>
-    <string name="poi_category_pizza_restaurant">Pizza restaurant</string>
     <string name="poi_category_burger_restaurant">Hamburgerrestaurant</string>
     <string name="poi_category_place_of_worship">Plaats van aanbidding</string>
     <string name="poi_category_chinese_restaurant">Chinees restaurant</string>
     <string name="poi_category_japanese_restaurant">Japans restaurant</string>
-    <string name="poi_category_kebab_restaurant">Kebab restaurant</string>
     <string name="poi_category_asian_restaurant">Aziatisch restaurant</string>
-    <string name="poi_category_ramen_restaurant">Ramen restaurant</string>
     <string name="poi_category_soup_restaurant">Soep restaurant</string>
-    <string name="poi_category_brunch_restaurant">Brunch restaurant</string>
     <string name="poi_category_car_wash">Autowasstraat</string>
     <string name="poi_category_charging_station">Laadstation</string>
     <string name="poi_category_motorcycle_rental">Motorfietsverhuur</string>
@@ -824,7 +773,6 @@
     <string name="poi_category_amusement_park">Pretpark</string>
     <string name="poi_category_concert_hall">Concertzaal</string>
     <string name="poi_category_stadium">Stadion</string>
-    <string name="poi_category_casino">Casino</string>
     <string name="poi_category_discount_store">Kortingwinkel</string>
     <string name="poi_category_pet">Dierenwinkel</string>
     <string name="poi_category_shopping">Boodschappen</string>
@@ -839,16 +787,12 @@
     <string name="poi_category_volleyball">Volleybalveld</string>
     <string name="poi_category_skiing">Skiën</string>
     <string name="poi_category_cricket">Cricketveld</string>
-    <string name="poi_category_park">Park</string>
-    <string name="poi_category_monument">Monument</string>
     <string name="poi_category_government_building">Overheidsgebouw</string>
     <string name="poi_category_fire_station">Brandweerkazerne</string>
     <string name="poi_category_courthouse">Gerechtshof</string>
     <string name="poi_category_townhall">Gemeentehuis</string>
     <string name="poi_category_stationery">Briefpapier</string>
     <string name="poi_category_climbing_gym">Klimhal</string>
-    <string name="poi_category_hackerspace">Hackerspace</string>
-    <string name="customize_item_label">Label</string>
     <string name="customize_item_tags">Labels</string>
     <string name="customize_item_visibility">Weergeven in</string>
     <string name="item_visibility_app_default">App-raster &amp; Zoekresultaten</string>
@@ -917,7 +861,6 @@
     <string name="create_tag_title">Nieuw label</string>
     <string name="edit_tag_title">Label bewerken</string>
     <string name="dialog_discard_unsaved">Afsluiten zonder opslaan?</string>
-    <string name="typo_preview_extra_short">Aa</string>
     <string name="typo_preview_short1">Ben</string>
     <string name="typo_preview_short2">Mie</string>
     <string name="typo_preview_medium1">Parels</string>

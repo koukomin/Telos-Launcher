@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Android로 저장</string>
     <string name="snapshot_saf_import">Android로 열기</string>
     <string name="snapshot_schedule_saved">스냅샷 예약을 저장했습니다.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

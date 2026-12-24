@@ -20,7 +20,6 @@
     <string name="search_android_storage">Úložisko</string>
     <string name="search_android_apps">Aplikácie</string>
     <string name="search_android_location">Poloha</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Režim v lietadle</string>
     <string name="search_android_mobile_data">Mobilné dáta</string>
     <string name="search_android_vpn">VPN</string>

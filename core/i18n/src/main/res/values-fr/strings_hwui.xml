@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Moteur de rendu</string>
     <string name="hc_graphics_renderer_summary">Nécessite Shizuku, root ou ADB (copiez la commande ci-dessous)</string>
     <string name="hc_graphics_default">Valeur système par défaut</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Moteur actif</string>
     <string name="hc_graphics_unknown">Inconnu</string>
     <string name="hc_graphics_priv_ok">Shizuku ou root prêt</string>

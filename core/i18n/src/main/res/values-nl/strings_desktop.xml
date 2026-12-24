@@ -8,7 +8,6 @@
     <string name="desktop_panic_mute_off">Paniekdemping: Uit</string>
     <string name="desktop_panic_mute_hint">Forceert Quiet Ops en verbergt neonranden en meters. Alleen visueel — verandert firewall of kill-switch niet. Sneltoets: Super+Shift+P.</string>
     <string name="desktop_vos_profiles_appearance_hint">Elk benoemd profiel kan een eigen desktop.properties-overlay bewaren voor intensiteit, accent, pictogrammen en cursor. Wisselen herlaadt het uiterlijk uit de profieloverlay, daarna globale kluisprops.</string>
-    <string name="desktop_cursor_title">Cursor</string>
     <string name="desktop_cursor_theme">Cursorthema</string>
     <string name="desktop_cursor_size">Cursorgrootte</string>
     <string name="desktop_cursor_system_default">Systeemstandaard</string>
@@ -55,15 +54,11 @@
     <string name="desktop_helix_palette_file">Bestand</string>
     <string name="desktop_helix_palette_no_results">Geen resultaten</string>
     <string name="desktop_helix_snap_title">Snapzones</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">2×2-raster</string>
     <string name="desktop_helix_snap_left">Links vastzetten</string>
     <string name="desktop_helix_snap_right">Rechts vastzetten</string>
     <string name="desktop_helix_snap_maximize">Maximaliseren</string>
     <string name="desktop_helix_window_mode">Venstermodus</string>
-    <string name="desktop_helix_tiling">Tiling (niri)</string>
-    <string name="desktop_helix_stacking">Stacking (labwc)</string>
     <string name="desktop_helix_window_mode_hint">Geldt bij de volgende Telos-sessiestart als TELOS_COMPOSITOR niet is gezet. Super+pijl snapt het gefocuste venster.</string>
     <string name="desktop_icons_title">Pictogrammen</string>
     <string name="desktop_icons_theme_label">Pictogramthema</string>
@@ -73,7 +68,6 @@
     <string name="desktop_icons_installed">Geïnstalleerd</string>
     <string name="desktop_icons_apply">Toepassen</string>
     <string name="desktop_icons_source_system">Systeem</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">Ingebouwd</string>
     <string name="desktop_icons_path">Map voor pictogrampakketten: %1$s</string>
     <string name="desktop_icons_freedesktop_note">Desktop freedesktop-pictogramthema’s (geen Android ADW-pakketten).</string>
@@ -84,7 +78,6 @@
     <string name="desktop_net_dns_pref_hint">Opgeslagen in de kluis. Op Linux past Telos DoT toe via resolvectl indien beschikbaar; DoH blijft alleen een voorkeur.</string>
     <string name="desktop_net_profiles_sum">Kluisprofielmappen onder ~/.config/telos/profiles/</string>
     <string name="desktop_net_allowlist_path">Allowlist-bestand</string>
-    <string name="desktop_net_kill_switch">Kill-switch</string>
     <string name="desktop_net_kill_switch_enable">Kill-switch inschakelen</string>
     <string name="desktop_net_kill_switch_disable">Kill-switch uitschakelen</string>
     <string name="desktop_net_kill_switch_enforced">Afgedwongen: niet-toegestane uitgaande verkeer wordt gedropt (nftables inet telos_session)</string>
@@ -128,7 +121,6 @@
     <string name="desktop_settings_windows">Vensters</string>
     <string name="desktop_settings_portable">Draagbaar</string>
     <string name="desktop_settings_vault">Kluis</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">Veilig klembord</string>
     <string name="desktop_opsec_clipboard_title">Klembord</string>
     <string name="desktop_opsec_clipboard_hint">Gevoelige tekst (sleutels, IBAN, WireGuard) wordt uit de geschiedenis gehaald, alleen in deze sessie bewaard en uit het systeemklembord gewist. Geschiedenis blijft vault-lokaal — geen cloud-sync.</string>
@@ -162,9 +154,6 @@
     <string name="desktop_perm_filesystem_home">Persoonlijke map</string>
     <string name="desktop_perm_filesystem_host">Hostbestandssysteem</string>
     <string name="desktop_perm_network">Netwerk</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">Audio</string>
     <string name="desktop_perm_notifications">Meldingen</string>
     <string name="desktop_perm_camera">Camera</string>
@@ -175,9 +164,6 @@
     <string name="desktop_flatpak_reset_overrides">Overschrijvingen resetten</string>
     <string name="desktop_deeplink_handler_hint">telos:// opent Telos-apps en Kickoff-zoeken (geregistreerd bij starten van de desktop).</string>
     <string name="desktop_store_backends">Pakketbronnen</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop zijn alleen voor Windows; deze host voert geen Windows-pakketacties uit.</string>
     <string name="desktop_store_windows_unavailable">Noch winget noch scoop gevonden in PATH.</string>
     <string name="desktop_store_windows_installed">Windows-pakketten (geïnstalleerd)</string>
@@ -217,7 +203,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">Achtergrond (vault-pad)</string>
     <string name="desktop_wallpaper_path_hint">Relatief ten opzichte van het vault-aankoppelpunt (bijv. Pictures/wall.jpg). Nooit getoond op het vergrendelde pre-bootscherm.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — ontgrendel om je achtergrond te tonen</string>
     <string name="desktop_unlock_theatre_hint">Vergrendelde boot blijft Quiet Ops met alleen de vault-glyphe. Na ontgrendelen crossfadet Telos naar je vault-achtergrond en gekozen intensiteit — zonder deeltjes.</string>
     <string name="desktop_sandbox_tint_hint">De accentringkleur is alleen visuele OpSec (Host = oranje waarschuwing, Net-isolated = cyaan, Vault FS = groen, Standard = magenta).</string>
@@ -239,39 +224,16 @@
     <string name="desktop_theme_studio_title">Themastudio</string>
     <string name="desktop_theme_studio_hint">Quiet Ops is de standaard. Vault Neon versterkt Cyber-Tech-randen en HUD-meters. Paper Ops is een lichte overdagoptie. Pop-ups blijven ondoorzichtig; er is geen tweede blur.</string>
     <string name="desktop_theme_intensity">Intensiteit</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
-    <string name="desktop_theme_accent">Accent</string>
     <string name="desktop_theme_from_wallpaper">Accent vanaf achtergrond</string>
     <string name="desktop_theme_from_wallpaper_hint">Haalt lokaal een Material-tonale seed uit de vault- of portable-achtergrond. Er wordt niets geüpload.</string>
     <string name="desktop_theme_density">Dichtheid</string>
     <string name="desktop_theme_density_compact">Compact</string>
-    <string name="desktop_theme_density_comfort">Comfort</string>
     <string name="desktop_theme_density_touch">Aanraak</string>
     <string name="desktop_theme_panel_height">Paneelhoogte: %1$d dp</string>
     <string name="desktop_theme_panel_icon">Paneelpictogrammen: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">Werkblad-tintstrepen</string>
     <string name="desktop_theme_workspace_tints_hint">Subtiele neonaccenten onder paneelcijfers 1–4. Verborgen bij panic mute. Uit: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">Automatisch importeren bij opstarten wanneer een sync-sleutel is opgeslagen</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">Sync-wachtwoordzin vereist</string>
     <string name="desktop_session_sync_imported">Sessie-syncbundel geïmporteerd</string>
     <string name="desktop_session_sync_key_stored">Sync-sleutel opgeslagen voor import bij opstarten zonder vraag</string>

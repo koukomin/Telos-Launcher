@@ -29,7 +29,6 @@
     <string name="menu_contacts_open_externally">Åbn i kontakter-app</string>
     <string name="menu_calendar_open_externally">Åbn i kalender-app</string>
     <string name="search_bar_placeholder">Søg</string>
-    <string name="app_info_version">Version %1$s</string>
     <string name="settings">Indstillinger</string>
     <string name="help">Hjælp</string>
     <string name="wallpaper">Baggrund</string>
@@ -53,15 +52,12 @@
     <string name="wikipedia_source">Fra Wikipedia</string>
     <string name="file_meta_title">Titel: %1$s</string>
     <string name="file_meta_artist">Kunstner: %1$s</string>
-    <string name="file_meta_album">Album: %1$s</string>
     <string name="file_meta_duration">Varighed: %1$s</string>
     <string name="file_meta_year">År: %1$s</string>
     <string name="file_meta_size">Størrelse: %1$s</string>
     <string name="file_meta_path">Sti: %1$s</string>
-    <string name="file_meta_type">Type: %1$s</string>
     <string name="file_meta_dimensions">Dimensioner: %1$s</string>
     <string name="file_meta_app_name">Appnavn: %1$s</string>
-    <string name="file_meta_app_version">Version: %1$s</string>
     <string name="file_meta_app_pkgname">Pakkenavn: %1$s</string>
     <string name="file_meta_app_min_sdk">Min. SDK-version: %1$s</string>
     <string name="file_meta_owner">Ejer: %1$s</string>
@@ -73,7 +69,6 @@
     <string name="file_type_document">Dokument</string>
     <string name="file_type_spreadsheet">Regneark</string>
     <string name="file_type_music">Lydfil</string>
-    <string name="file_type_video">Video</string>
     <string name="file_type_image">Billede</string>
     <string name="file_type_none">Fil</string>
     <string name="file_type_presentation">Præsentation</string>
@@ -90,7 +85,6 @@
     <string name="alert_delete_shortcut">Genvejen %1$s slettes permanent. Fortsæt?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
-    <string name="default_websearch_3_name">Google Play</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Pladsholderen \'${1}\' mangler i denne URL</string>
     <string name="websearch_dialog_replace_icon">Erstat ikon</string>
@@ -99,7 +93,6 @@
     <string name="websearch_dialog_advanced">Avanceret</string>
     <string name="websearch_dialog_query_encoding">Indkoder søgning</string>
     <string name="websearch_dialog_query_encoding_url">Procent-indkodning</string>
-    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="websearch_dialog_query_encoding_none">Ingen</string>
     <string name="menu_edit_widgets">Redigér widgets</string>
     <string name="widget_name_weather">Vejr</string>
@@ -112,7 +105,6 @@
     <string name="notes_widget_placeholder">Skriv en note…</string>
     <string name="notes_widget_action_new">Ny note</string>
     <string name="notes_widget_action_save">@string/hc_save</string>
-    <string name="notes_widget_export_filename">Note_%1$s</string>
     <string name="notes_widget_action_dismiss">Afvis</string>
     <string name="notes_widget_dismissed">Note afvist.</string>
     <string name="shortcut_summary">Af %1$s</string>
@@ -236,8 +228,6 @@
     <string name="preference_mdy_color_source_wallpaper">Baggrund</string>
     <string name="preference_font">Skrifttype</string>
     <string name="preference_screen_about">Om</string>
-    <string name="preference_version">Version</string>
-    <string name="preference_category_links">Links</string>
     <string name="preference_category_licenses">Open-source licenser</string>
     <string name="preference_category_advanced">Avanceret</string>
     <string name="open_webpage">Åbn hjemmeside</string>
@@ -245,9 +235,7 @@
     <string name="preference_screen_appearance_summary">Tilpas udseende</string>
     <string name="preference_weather_provider">Udbyder</string>
     <string name="provider_metno">MET Norge</string>
-    <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="provider_brightsky">Deutscher Wetterdienst (kun Tyskland)</string>
-    <string name="provider_here">HERE</string>
     <string name="preference_category_location">Lokation</string>
     <string name="preference_automatic_location">Automatisk lokation</string>
     <string name="preference_automatic_location_summary">Brug GPS og lokationstjenester til at finde lokation automatisk</string>
@@ -295,11 +283,6 @@
     <string name="menu_force_stop">Tving stop</string>
     <string name="menu_clear_cache">Ryd cache</string>
     <string name="preference_freeze_backend">Frys-backend</string>
-    <string name="freeze_backend_icebox">Ice Box</string>
-    <string name="freeze_backend_hail">Hail</string>
-    <string name="freeze_backend_amarok">Amarok</string>
-    <string name="freeze_backend_island">Island</string>
-    <string name="freeze_backend_shelter">Shelter</string>
     <string name="freeze_dashboard_app_status">Appstatus</string>
     <string name="freeze_dashboard_app_status_summary">Hver app, hvor længe den har kørt i dag, og om den kører lige nu</string>
     <string name="freeze_dashboard_state_normal">Normal</string>
@@ -309,8 +292,6 @@
     <string name="freeze_dashboard_not_used_today">Ikke brugt i dag</string>
     <string name="freeze_dashboard_runtime_today">%1$s i dag</string>
     <string name="freeze_dashboard_runtime_hours_minutes">%1$dt %2$dm</string>
-    <string name="freeze_dashboard_runtime_minutes">%1$dm</string>
-    <string name="freeze_dashboard_runtime_under_a_minute">Under 1m</string>
     <string name="freeze_dashboard_refresh">Opdater</string>
     <string name="freeze_dashboard_no_apps_in_category">Ingen apps i denne kategori</string>
     <string name="preference_freeze_exclude_music">Udelad apps der afspiller musik</string>
@@ -335,7 +316,6 @@
     <string name="preference_category_system_bars">Systemslinjer</string>
     <string name="preference_status_bar_icons">Statuslinje-ikoner</string>
     <string name="preference_nav_bar_icons">Navigationslinje-ikoner</string>
-    <string name="preference_system_bar_icons_auto">Auto</string>
     <string name="preference_system_bar_icons_light">Lys</string>
     <string name="preference_system_bar_icons_dark">Mørk</string>
     <string name="preference_hide_status_bar">Skjul statuslinje</string>
@@ -353,7 +333,6 @@
     <string name="preference_blur_wallpaper_unsupported">Understøttes ikke på denne enhed</string>
     <string name="preference_blur_wallpaper_radius">Sløringsradius</string>
     <string name="preference_wallpaper_summary">Vælg en baggrund</string>
-    <string name="preference_category_badges">Badges</string>
     <string name="preference_notification_badges">Notifikationsbadges</string>
     <string name="preference_notification_badges_summary">Vis et badge for applikationer med ulæste notifikationer</string>
     <string name="preference_suspended_badges_summary">Vis et badge for suspenderede applikationer</string>
@@ -370,8 +349,6 @@
     <string name="web_app_shortcut_icon_source_custom">Tilpasset ikon</string>
     <string name="preference_nextcloud_signin">Log ind på Nextcloud</string>
     <string name="preference_nextcloud_signin_summary">Log ind for at søge i din Nextcloud-server</string>
-    <string name="preference_nextcloud">Nextcloud</string>
-    <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Log ind på Owncloud</string>
     <string name="preference_owncloud_signin_summary">Log ind for at søge i din Owncloud-server</string>
     <string name="preference_enforce_icon_shape">Tving form</string>
@@ -386,7 +363,6 @@
     <string name="preference_grid_labels_summary">Vis appens navn under ikonet</string>
     <string name="preference_screen_debug">Fejlretning</string>
     <string name="preference_screen_debug_summary">Fejlfindingsværktøjer</string>
-    <string name="preference_category_widgets">Widgets</string>
     <string name="preference_screen_weatherwidget">Vejr</string>
     <string name="preference_category_media_apps">Medie-apps</string>
     <string name="preference_screen_clockwidget">Ur</string>
@@ -400,13 +376,11 @@
     <string name="widget_use_theme_colors">Brug temafarve</string>
     <string name="preference_clock_widget_fill_height">Udfyld skærmhøjde</string>
     <string name="preference_clock_widget_alignment">Justering</string>
-    <string name="preference_clock_widget_alignment_top">Top</string>
     <string name="preference_clock_widget_alignment_center">Midten</string>
     <string name="preference_clock_widget_alignment_bottom">Bund</string>
     <string name="preference_clockwidget_dynamic_zone">Dynamisk zone</string>
     <string name="preference_clockwidget_date_part">Dato</string>
     <string name="preference_clockwidget_date_part_summary">Vis nuværende dato</string>
-    <string name="preference_screen_dock">Dock</string>
     <string name="preference_screen_dock_summary">Vis fastgjorte elementer i docken</string>
     <string name="preference_clockwidget_music_part">Medier</string>
     <string name="preference_clockwidget_music_part_summary">Vis mediekontrol, når der er en aktiv mediesession</string>
@@ -443,7 +417,6 @@
     <string name="preference_search_currencyconverter">Valutaomregner</string>
     <string name="preference_search_currencyconverter_summary">Hent jævnligt valutakurser for at konvertere valutaer</string>
     <string name="preference_search_supportedunits">Understøttede enheder</string>
-    <string name="preference_search_wikipedia">Wikipedia</string>
     <string name="preference_search_wikipedia_summary">Søg i den frie encyklopædi</string>
     <string name="preference_search_websites">Hjemmesider</string>
     <string name="preference_search_locations">Steder</string>
@@ -470,7 +443,6 @@
     <string name="preference_hidden_items_summary">Administrér skjulte apps og søgeresultater</string>
     <string name="preference_hidden_items_reveal_button">Vis afslør-knap</string>
     <string name="preference_hidden_items_reveal_button_summary">Vis en knap for at afsløre skjulte søgeresultater</string>
-    <string name="preference_screen_tags">Tags</string>
     <string name="preference_screen_tags_summary">Administrér tags og taggede elementer</string>
     <string name="preference_wikipedia_customurl">Wikipedia-URL</string>
     <string name="preference_edit_favorites_summary">Ændr rækkefølgen af fastgjorte elementer</string>
@@ -515,7 +487,6 @@
     <string name="search_action_message">Send besked</string>
     <string name="search_action_email">E-mail</string>
     <string name="search_action_alarm">Indstil alarm</string>
-    <string name="search_action_timer">Start timer</string>
     <string name="search_action_share">Del</string>
     <string name="search_action_websearch">Websøgning</string>
     <string name="search_action_contact">Føj til kontakter</string>
@@ -613,7 +584,6 @@
     <string name="shortcut_unavailable_description">Denne genvej er utilgængelig, fordi %1$s ikke er din standard launcher</string>
     <string name="preference_plugin_enable">Aktivér udvidelse</string>
     <string name="length_unit">Længdeenhed</string>
-    <string name="imperial">Imperial</string>
     <string name="preference_search_locations_hide_uncategorized">Skjul ikke-kategoriserede steder</string>
     <string name="preference_search_locations_hide_uncategorized_summary">Vis kun resultater med veldefinerede kategorier, som caféer eller restauranter</string>
     <string name="preference_search_locations_show_map">Kort</string>
@@ -621,7 +591,6 @@
     <string name="preference_search_locations_theme_map_summary">Anvend farveskemaet for launcheren på kortet</string>
     <string name="preference_search_location_custom_tile_server_url">Tileserver-URL</string>
     <string name="menu_dial">Ring</string>
-    <string name="menu_navigation">Navigation</string>
     <string name="menu_bugreport">Fejlrapport</string>
     <string name="location_open_24_7">Åben 24/7</string>
     <string name="plugin_state_error">Denne udvidelse fungerer ikke korrekt</string>
@@ -634,10 +603,8 @@
     <string name="unavailable_searchable">Dette element findes ikke længere.</string>
     <string name="clock_style_digital1">Fed</string>
     <string name="clock_style_digital2">Enkel</string>
-    <string name="clock_style_orbit">Orbit</string>
     <string name="clock_style_binary">Binær</string>
     <string name="clock_style_analog">Hænder</string>
-    <string name="clock_style_segment">7-segment</string>
     <string name="clock_style_empty">Intet ur</string>
     <string name="clock_style_custom">Brugerdefineret widget</string>
     <string name="clock_variant_outlined">Omridset</string>
@@ -654,22 +621,16 @@
     <string name="preference_customize_filter_bar">Tilpas filterlinje</string>
     <string name="preference_customize_filter_bar_summary">Tilpas hvilke elementer, der vises i filterlinjen</string>
     <string name="filter_settings_network_warning">Det nuværende filter aktiverer online resultater som standard. Dine søgninger kan utilsigtet sendes til eksterne webtjenester. Af privatlivsmæssige årsager anbefales dette ikke.</string>
-    <string name="preference_search_osm_locations">OpenStreetMap</string>
     <string name="preference_search_osm_locations_summary">Søg på OpenStreetMap efter butikker og andre steder i lokalområdet</string>
-    <string name="poi_category_restaurant">Restaurant</string>
     <string name="poi_category_fast_food">Fastfood</string>
-    <string name="poi_category_bar">Bar</string>
     <string name="poi_category_cafe">Café</string>
-    <string name="poi_category_hotel">Hotel</string>
     <string name="poi_category_supermarket">Supermarked</string>
     <string name="poi_category_school">Skole</string>
     <string name="poi_category_parking">Parkering</string>
     <string name="poi_category_fuel">Tankstation</string>
     <string name="poi_category_toilets">Toilet</string>
     <string name="poi_category_pharmacy">Apotek</string>
-    <string name="poi_category_hospital">Hospital</string>
     <string name="poi_category_post_office">Posthus</string>
-    <string name="poi_category_pub">Pub</string>
     <string name="poi_category_doctors">Læger</string>
     <string name="poi_category_police">Politi</string>
     <string name="poi_category_dentist">Tandlæge</string>
@@ -695,13 +656,10 @@
     <string name="poi_category_optician">Optiker</string>
     <string name="poi_category_jewelry">Smykkebutik</string>
     <string name="poi_category_laundry">Vaskeri</string>
-    <string name="poi_category_bank">Bank</string>
     <string name="poi_category_soccer">Fodboldbane</string>
     <string name="poi_category_basketball">Basketballbane</string>
     <string name="poi_category_tennis">Tennisbane</string>
     <string name="poi_category_atm">Hæveautomat</string>
-    <string name="poi_category_kiosk">Kiosk</string>
-    <string name="poi_category_museum">Museum</string>
     <string name="poi_category_fitness_center">Fitnesscenter</string>
     <string name="poi_category_church">Kirke</string>
     <string name="poi_category_mosque">Moské</string>
@@ -724,8 +682,6 @@
     <string name="poi_category_gallery">Galleri</string>
     <string name="poi_category_amusement_park">Forlystelsespark</string>
     <string name="poi_category_concert_hall">Koncertsal</string>
-    <string name="poi_category_stadium">Stadium</string>
-    <string name="poi_category_casino">Casino</string>
     <string name="poi_category_discount_store">Discountbutik</string>
     <string name="poi_category_pet">Dyrehandel</string>
     <string name="poi_category_shopping">Shopping</string>
@@ -740,8 +696,6 @@
     <string name="poi_category_volleyball">Volleyballbane</string>
     <string name="poi_category_skiing">Skiløb</string>
     <string name="poi_category_cricket">Cricket-bane</string>
-    <string name="poi_category_park">Park</string>
-    <string name="poi_category_monument">Monument</string>
     <string name="poi_category_government_building">Statslig bygning</string>
     <string name="poi_category_fire_station">Brandstation</string>
     <string name="poi_category_courthouse">Retten</string>

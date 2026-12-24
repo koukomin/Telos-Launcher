@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Geler maintenant</string>
     <string name="tile_freeze_thawed">%1$d dégelées</string>
     <string name="tile_freeze_result">%1$d gelées · %2$d dégelées</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Geler les applications sélectionnées à l’activation</string>
     <string name="context_profile_freeze_exit">Geler les applications sélectionnées à la sortie</string>
     <string name="link_router_title">Routeur de liens Telos</string>

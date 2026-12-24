@@ -22,7 +22,6 @@
     <string name="hf_files_prop_location">Locatie</string>
     <string name="hf_files_prop_size">Grootte</string>
     <string name="hf_files_unknown">Onbekend</string>
-    <string name="hf_files_bytes_exact">%1$d B</string>
     <string name="hf_files_calculating">Berekenen…</string>
     <string name="hf_files_prop_contains">Items erin</string>
     <string name="hf_files_prop_modified">Gewijzigd</string>
@@ -48,7 +47,6 @@
     <string name="hf_files_system_readonly">/system alleen-lezen maken</string>
     <string name="hf_files_vault_info">%1$s is een Cryptomator-kluis (alleen-lezen, experimenteel). Het wachtwoord wordt alleen gebruikt om te ontgrendelen en wordt niet opgeslagen.</string>
     <string name="hf_files_unlocking">Ontgrendelen…</string>
-    <string name="hf_files_dir_downloads">Downloads</string>
     <string name="hf_files_dir_camera">Camera</string>
     <string name="hf_files_dir_pictures">Afbeeldingen</string>
     <string name="hf_files_dir_music">Muziek</string>
@@ -57,7 +55,6 @@
     <string name="hf_store_package_unknown">De pakketnaam is bekend na de eerste installatie</string>
     <string name="hf_store_versions">Versies</string>
     <string name="hf_store_installed">Geïnstalleerd</string>
-    <string name="hf_store_version_code">code %1$s</string>
     <string name="hf_store_not_installed">Niet geïnstalleerd</string>
     <string name="hf_store_latest">Nieuwste</string>
     <string name="hf_store_not_checked">Nog niet gecontroleerd</string>
@@ -77,7 +74,6 @@
     <string name="hf_store_source">Bron</string>
     <string name="hf_store_downloading_dots">Downloaden…</string>
     <string name="hf_store_installing_dots">Installeren…</string>
-    <string name="hf_store_title">Store</string>
     <string name="hf_store_search">Apps zoeken</string>
     <string name="hf_store_filter_all">Alle</string>
     <string name="hf_store_filter_updates">Updates (%1$d)</string>

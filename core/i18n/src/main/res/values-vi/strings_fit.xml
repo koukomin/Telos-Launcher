@@ -7,8 +7,6 @@
     <string name="fit_fat_monounsaturated">Chất béo không bão hòa đơn</string>
     <string name="fit_fat_polyunsaturated">Chất béo không bão hòa đa</string>
     <string name="fit_fat_trans">Chất béo chuyển hóa</string>
-    <string name="fit_choline">Choline</string>
-    <string name="fit_caffeine">Caffeine</string>
     <string name="fit_add_medication">Thêm thuốc</string>
     <string name="fit_medical_read_only">Hồ sơ thuốc từ Health Connect chỉ có thể đọc và tách riêng với danh sách trên thiết bị.</string>
     <string name="fit_medical_unavailable">Không có trên thiết bị này</string>

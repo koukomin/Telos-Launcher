@@ -24,9 +24,7 @@
     <string name="netfw_temp_allowed_until">Tillatt til %1$s</string>
     <string name="netfw_new_app_blocked">Ny app, blokkert til du tillater den</string>
     <string name="netfw_new_app_allow">Tillat denne nye appen</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobildata</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Lokalt nettverk</string>
     <string name="netfw_t_vpn">Annen VPN</string>
     <string name="netfw_t_background">Bakgrunn</string>
@@ -120,13 +118,10 @@
     <string name="netfw_b_bypass_empty">Ingen tillatte domener</string>
     <string name="netfw_g_porn">Innhold for voksne</string>
     <string name="netfw_g_piracy">Piratkopiering</string>
-    <string name="netfw_g_gambling">Gambling</string>
     <string name="netfw_g_services">Tjenester</string>
     <string name="netfw_g_threat">Trusseletterretning</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Omgåelsesmetoder</string>
     <string name="netfw_g_safesearch">Trygt søk</string>
-    <string name="netfw_g_dating">Dating</string>
     <string name="netfw_g_social">Sosiale nettverk</string>
     <string name="netfw_g_tracking">Sporingsdomener</string>
     <string name="netfw_g_recommended">Anbefalt</string>

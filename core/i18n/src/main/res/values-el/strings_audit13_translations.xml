@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Τώρα: %1$s</string>
     <string name="au13_tvextraui_player_now">Τώρα: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Στη συνέχεια: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Αυτό το κανάλι είναι προσωρινά εκτός λειτουργίας</string>
     <string name="au13_tvextraui_offline_hint">Δοκιμάσαμε όλες τις διαθέσιμες ροές και ελέγξαμε για ενημερωμένη λίστα. Δοκιμάστε ξανά αργότερα.</string>
     <string name="au13_tvextraui_offline_back">Πίσω</string>

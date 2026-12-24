@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Vis favoritt-, egne og nylig sette TV-kanaler som samsvarer med søket. Et trykk starter kanalen i Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Før du begynner</string>
     <string name="au12_tvui_disclaimer_text">Kanalene kommer fra iptv-org, en åpen liste over offentlig tilgjengelige strømmer. Strømmene tilhører tredjeparter; tilgjengelighet og lovlighet avhenger av landet ditt. Ingenting lastes ned før du godtar.</string>
     <string name="au12_tvui_accept">Godta</string>

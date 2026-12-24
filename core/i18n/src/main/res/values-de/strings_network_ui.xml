@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="net_hub_title">Telos Network</string>
-    <string name="net_hub_state_off">Aus</string>
+<string name="net_hub_state_off">Aus</string>
     <string name="net_hub_state_starting">Wird gestartet…</string>
     <string name="net_hub_state_on">An</string>
     <string name="net_hub_state_error">Gestoppt</string>
@@ -24,7 +23,6 @@
     <string name="net_hub_stat_blocked_conn">Blockierte Verbindungen</string>
     <string name="net_hub_stats_note">Gezählt seit dem letzten Löschen der Protokolle.</string>
     <string name="net_hub_cat_dns">DNS und Tunnel</string>
-    <string name="net_hub_dns">DNS</string>
     <string name="net_hub_dns_sum">Wähle den DNS-Server, auch verschlüsseltes DNS und eigene Server.</string>
     <string name="net_hub_wg_sum">Leite ausgewählte Apps durch einen WireGuard-Tunnel.</string>
     <string name="net_hub_wg_apps">WireGuard pro App</string>
@@ -62,13 +60,11 @@
     <string name="net_settings_metered_sum">Teilt Android mit, dass die Verbindung ein begrenztes Datenvolumen hat.</string>
     <string name="net_settings_stall">Verkehr ohne Netzwerk anhalten</string>
     <string name="net_settings_stall_sum">Solange kein Netzwerk verfügbar ist, wird der Verkehr blockiert, bis eines zurückkehrt. Aus: Der Verkehr läuft von selbst weiter.</string>
-    <string name="net_settings_mtu">MTU</string>
     <string name="net_settings_mtu_auto">Automatisch</string>
     <string name="net_settings_apply">Jetzt neu starten</string>
     <string name="net_settings_apply_sum">Netzwerk-Einstellungen gelten beim nächsten Start von Telos Network. Starte es neu, um sie jetzt anzuwenden.</string>
     <string name="net_settings_cat_notif">Benachrichtigung</string>
     <string name="net_settings_notif_detail">Details der Benachrichtigung</string>
-    <string name="net_settings_notif_minimal">Minimal</string>
     <string name="net_settings_notif_counters">Blockierte Verbindungen anzeigen</string>
     <string name="net_settings_notif_lock">Auf dem Sperrbildschirm ausblenden</string>
     <string name="net_settings_notif_lock_sum">Blendet den Inhalt der Benachrichtigung aus, solange das Gerät gesperrt ist.</string>
@@ -80,7 +76,6 @@
     <string name="net_settings_log_max">Maximale Anzahl Einträge</string>
     <string name="net_settings_log_days">Protokolle aufbewahren (Tage)</string>
     <string name="net_settings_log_days_limit">Bis das Limit erreicht ist</string>
-    <string name="net_settings_cat_android">Android</string>
     <string name="net_settings_always_on">Immer-aktiv-VPN</string>
     <string name="net_settings_always_on_sum">Öffnet die Android-VPN-Einstellungen, um Telos Network immer aktiv zu halten. Telos tut das nie von selbst. Lass die Sperre ausgeschaltet, wenn das Internet weiterlaufen soll, falls Telos Network stoppt.</string>
     <string name="net_settings_battery">Akkuoptimierung</string>
@@ -105,7 +100,6 @@
     
     
 
-    <string name="net_ts_title">Tailscale</string>
     <string name="net_ts_hub">Peers, Exit-Node, verbinden</string>
     <string name="net_ts_need_app">Installiere die offizielle Tailscale-App. Telos startet kein zweites Tailscale-VPN.</string>
     <string name="net_ts_offline">Tailscale ist installiert, aber noch keine 100.x-Adresse. Verbinde hier oder in der App.</string>
@@ -120,7 +114,5 @@
     <string name="net_ts_install">Tailscale laden</string>
     <string name="net_ts_online_only">Nur Online-Peers</string>
     <string name="net_ts_hide_mullvad">Mullvad-Tags ausblenden</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
     <string name="net_ts_copy">Kopieren</string>
 </resources>

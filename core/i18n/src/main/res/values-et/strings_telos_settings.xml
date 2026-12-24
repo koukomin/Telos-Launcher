@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">Peida žestinavigatsiooniriba</string>
     <string name="tweaks_peak_refresh">Sunni maksimaalne värskendussagedus (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">Hoiab kuva kõigis rakendustes maksimaalsel sagedusel</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">Lülitab alati sees oleva kuva sisse või välja</string>
     <string name="tweaks_volume_30">Helitugevus 30 sammuga</string>
     <string name="tweaks_disable_safe_volume">Keela kuulmiskaitse kõrgel helitugevusel</string>

@@ -4,7 +4,6 @@
     <string name="mini_game_score">Skor: %1$d</string>
     <string name="mini_game_best">Rekor: %1$d</string>
     <string name="mini_game_game_over">Permainan berakhir</string>
-    <string name="mini_game_level">Level</string>
     <string name="mini_game_lines">Baris</string>
     <string name="mini_game_lives">Nyawa</string>
     <string name="mini_game_flags">Bendera</string>

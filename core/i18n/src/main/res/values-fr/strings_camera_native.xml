@@ -17,7 +17,6 @@
     <string name="camera_native_capabilities">Les modes disponibles dépendent de cette caméra. Les photos sont traitées sur l’appareil ; aucun moteur propriétaire n’est inclus.</string>
     <string name="camera_native_formats">JPEG conserve les métadonnées de la caméra si activé. PNG/WebP suppriment les métadonnées.</string>
     <string name="camera_native_gallery">Ouvrir la galerie</string>
-    <string name="camera_native_flash">Flash</string>
     <string name="camera_native_panorama_hint" formatted="false">Panorama manuel : prenez 2 à 8 images de gauche à droite avec 20 % de chevauchement, en gardant l’horizon droit. Les raccords sont fondus sans alignement automatique.</string>
     <string name="camera_native_webcam_lan">Toute personne possédant cette URL à jeton sur votre réseau local peut voir la caméra. Le partage s’arrête lorsque cet écran quitte le premier plan.</string>
     <string name="camera_native_hidden_saved">Enregistré en privé dans Pictures/TelosHidden. L’album masqué est exclu de la galerie et supprimé à la désinstallation de Telos.</string>

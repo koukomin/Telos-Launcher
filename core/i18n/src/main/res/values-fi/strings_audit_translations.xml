@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Nauhoita</string>
+<string name="au_capture_record">Nauhoita</string>
     <string name="au_files_internal_storage">Sisäinen tallennustila</string>
     <string name="au_files_sd_usb">SD-kortti / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">Kansiota ei voi avata</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Kirjautuminen epäonnistui: %1$s</string>
     <string name="au_freeze_filter_user">Käyttäjä</string>
     <string name="au_freeze_filter_system">Järjestelmä</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Ei keskusteluja</string>
     <string name="au_messages_no_conversations_hint">Viestisi näkyvät täällä.</string>
     <string name="au_messages_not_sent">ei lähetetty</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm yhdistetty</string>
     <string name="au_music_librefm_connected">Libre.fm yhdistetty</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz tallennettu</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Kirjautuminen epäonnistui</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Muu verkko</string>
     <string name="au_netui_net_none">Ei verkkoa</string>
     <string name="au_netui_export_failed">Tiedostoon kirjoittaminen epäonnistui</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Soi…</string>
     <string name="au_phoneb_call_ended">Puhelu päättyi</string>
     <string name="au_phoneb_private_caller">Yksityinen</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Nauhoita</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Puheluiden nauhoitus vaatii mikrofonin luvan</string>
     <string name="au_phoneb_record_failed">Nauhoituksen aloittaminen epäonnistui</string>
     <string name="au_phoneb_decline">Hylkää</string>
@@ -251,11 +245,8 @@
     <string name="au_video_subtitle_failed">Tekstitystiedostoa ei voitu ladata</string>
     <string name="au_video_unknown_error">Tuntematon virhe</string>
     <string name="au_video_downloads_count">%1$d latausta</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Kirkkaus %1$d%%</string>
     <string name="au_video_volume">Äänenvoimakkuus %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Sovita</string>
     <string name="au_video_fill">Täytä</string>
     <string name="au_video_zoom">Zoomaus</string>
@@ -263,7 +254,6 @@
     <string name="au_video_subtitle_n">Tekstitys %1$d</string>
     <string name="au_video_channels">%1$d kan.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Otetaan yhteyttä Trakt-palveluun…</string>
     <string name="au_video_trakt_connected">Yhdistetty</string>
     <string name="au_video_trakt_signin_failed">Kirjautuminen epäonnistui</string>
@@ -279,7 +269,6 @@
     <string name="au_viewer_saving">Tallennetaan…</string>
     <string name="au_viewer_save_copy">Tallenna kopio</string>
     <string name="au_viewer_filter_original">Alkuperäinen</string>
-    <string name="au_viewer_filter_mono">Mono</string>
     <string name="au_viewer_filter_sepia">Seepia</string>
     <string name="au_viewer_filter_warm">Lämmin</string>
     <string name="au_viewer_filter_cool">Kylmä</string>
@@ -291,7 +280,6 @@
     <string name="au_viewer_exif_lens">Objektiivi</string>
     <string name="au_viewer_exif_exposure">Valotus</string>
     <string name="au_viewer_exif_aperture">Aukko</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Polttoväli</string>
     <string name="au_viewer_exif_software">Ohjelmisto</string>
     <string name="au_viewer_exif_artist">Tekijä</string>

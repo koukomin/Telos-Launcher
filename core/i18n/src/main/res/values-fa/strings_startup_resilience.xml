@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos اکنون منجمد کن</string>
     <string name="tile_freeze_thawed">%1$d رفع انجماد شده</string>
     <string name="tile_freeze_result">%1$d منجمد · %2$d رفع انجماد شده</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">منجمد کردن برنامه‌های منتخب هنگام فعال‌سازی نمایه</string>
     <string name="context_profile_freeze_exit">منجمد کردن برنامه‌های منتخب هنگام خروج از نمایه</string>
     <string name="link_router_title">مسیریاب پیوند Telos</string>

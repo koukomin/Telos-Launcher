@@ -20,7 +20,6 @@
     <string name="search_android_storage">Opslag</string>
     <string name="search_android_apps">Apps</string>
     <string name="search_android_location">Locatie</string>
-    <string name="search_android_nfc">NFC</string>
     <string name="search_android_airplane">Vliegtuigmodus</string>
     <string name="search_android_mobile_data">Mobiele data</string>
     <string name="search_android_vpn">VPN</string>

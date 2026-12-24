@@ -355,9 +355,7 @@
         <item quantity="many">кароткіх тон</item>
         <item quantity="other">кароткіх тон</item>
     </plurals>
-    <string name="unit_degree_celsius_symbol">°C</string>
-    <string name="unit_degree_fahrenheit_symbol">°F</string>
-    <plurals name="unit_degree_fahrenheit">
+<plurals name="unit_degree_fahrenheit">
         <item quantity="one">градус Фарэнгейта</item>
         <item quantity="few">градуса Фарэнгейта</item>
         <item quantity="many">градусаў Фарэнгейта</item>

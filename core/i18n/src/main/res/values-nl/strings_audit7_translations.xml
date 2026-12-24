@@ -20,7 +20,6 @@
     <string name="au7_scrobble_queue_cleared">Wachtrij gewist</string>
     <string name="au7_scrobble_settings_summary">Last.fm, Libre.fm en ListenBrainz voor Telos Music, YouTube Music en Telos Radio</string>
     <string name="au7_trakt_open_settings">Trakt-scrobbelen</string>
-    <string name="au7_trakt_title">Trakt</string>
     <string name="au7_trakt_howto">Trakt heeft een eigen applicatie nodig. Meld je aan op trakt.tv, open trakt.tv/oauth/applications, kies New Application, voer een willekeurige naam en het omleidingsadres urn:ietf:wg:oauth:2.0:oob in, sla op en voer hier de client-id en het client secret in.</string>
     <string name="au7_trakt_privacy">Zolang scrobbelen is ingeschakeld, worden de titels van de films en afleveringen die je bekijkt en hoever je bent gekomen naar Trakt verzonden. Alleen video’s die als film of aflevering worden herkend, worden verzonden.</string>
     <string name="au7_trakt_signed_in">Aangemeld bij Trakt</string>

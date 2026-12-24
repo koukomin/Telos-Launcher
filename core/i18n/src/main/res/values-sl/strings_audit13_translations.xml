@@ -10,7 +10,6 @@
     <string name="au13_tvextraui_now_line">Zdaj: %1$s</string>
     <string name="au13_tvextraui_player_now">Zdaj: %1$s  %2$s–%3$s</string>
     <string name="au13_tvextraui_player_next">Naslednje: %1$s %2$s</string>
-    <string name="au13_tvextraui_epg_sheet_range">%1$s–%2$s</string>
     <string name="au13_tvextraui_offline_title">Ta kanal je začasno nedostopen</string>
     <string name="au13_tvextraui_offline_hint">Poskusili smo vse razpoložljive pretoke in preverili, ali obstaja posodobljen seznam. Poskusite znova pozneje.</string>
     <string name="au13_tvextraui_offline_back">Nazaj</string>

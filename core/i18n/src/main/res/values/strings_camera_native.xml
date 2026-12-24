@@ -5,8 +5,8 @@
     <string name="camera_native_capture">Capture</string>
     <string name="camera_native_record">Record video</string>
     <string name="camera_native_stop">Stop recording</string>
-    <string name="camera_native_timer">Timer</string>
-    <string name="camera_native_settings">Capture settings</string>
+    <string name="camera_native_timer">@string/clock_timer</string>
+<string name="camera_native_settings">Capture settings</string>
     <string name="camera_native_exposure">Exposure compensation</string>
     <string name="camera_native_iso">ISO sensitivity</string>
     <string name="camera_native_shutter">Shutter duration (ms)</string>

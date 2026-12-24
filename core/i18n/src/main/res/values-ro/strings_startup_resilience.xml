@@ -9,7 +9,6 @@
     <string name="tile_freeze_now">Telos Îngheață acum</string>
     <string name="tile_freeze_thawed">%1$d dezghețate</string>
     <string name="tile_freeze_result">%1$d înghețate · %2$d dezghețate</string>
-    <string name="tile_tor">Telos Tor</string>
     <string name="context_profile_freeze_enter">Îngheață aplicațiile candidate la activarea profilului</string>
     <string name="context_profile_freeze_exit">Îngheață aplicațiile candidate la ieșirea din profil</string>
     <string name="link_router_title">Router de linkuri Telos</string>

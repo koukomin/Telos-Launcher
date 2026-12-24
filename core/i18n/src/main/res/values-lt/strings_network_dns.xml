@@ -35,7 +35,6 @@
     <string name="net_dns_nextdns_device">Įrenginio pavadinimas (neprivaloma)</string>
     <string name="net_dns_nextdns_bad_id">Konfigūracijos ID sudarytas iš 4–12 raidžių ir skaitmenų.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Teikėjas</string>
     <string name="net_dns_detail_protocol">Protokolas</string>
     <string name="net_dns_detail_address">Adresas</string>
@@ -56,7 +55,6 @@
     <string name="net_dns_form_add">Pridėti DNS serverį</string>
     <string name="net_dns_form_edit">Redaguoti DNS serverį</string>
     <string name="net_dns_field_name">Pavadinimas</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT pagrindinis kompiuteris (dns.example.com arba tls://dns.example.com:853)</string>
     <string name="net_dns_field_stamp">DNSCrypt antspaudas (sdns://…)</string>
     <string name="net_dns_field_proxy">DNS tarpinio serverio adresas (kompiuteris:prievadas)</string>

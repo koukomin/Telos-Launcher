@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="au_capture_seconds">%1$d s</string>
-    <string name="au_capture_record">Grabar</string>
+<string name="au_capture_record">Grabar</string>
     <string name="au_files_internal_storage">Almacenamiento interno</string>
     <string name="au_files_sd_usb">Tarjeta SD / USB (%1$s)</string>
     <string name="au_files_cannot_open_folder">No se puede abrir esta carpeta</string>
@@ -64,7 +63,6 @@
     <string name="au_files_oauth_failed">Error al iniciar sesión: %1$s</string>
     <string name="au_freeze_filter_user">Usuario</string>
     <string name="au_freeze_filter_system">Sistema</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Sin conversaciones</string>
     <string name="au_messages_no_conversations_hint">Tus mensajes aparecen aquí.</string>
     <string name="au_messages_not_sent">no enviado</string>
@@ -106,9 +104,7 @@
     <string name="au_music_lastfm_connected">Last.fm conectado</string>
     <string name="au_music_librefm_connected">Libre.fm conectado</string>
     <string name="au_music_listenbrainz_saved">ListenBrainz guardado</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Error al iniciar sesión</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Otra red</string>
     <string name="au_netui_net_none">Sin red</string>
     <string name="au_netui_export_failed">No se pudo escribir el archivo</string>
@@ -144,9 +140,7 @@
     <string name="au_phoneb_ringing">Sonando…</string>
     <string name="au_phoneb_call_ended">Llamada finalizada</string>
     <string name="au_phoneb_private_caller">Privado</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Grabar</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Se necesita el permiso del micrófono para grabar llamadas</string>
     <string name="au_phoneb_record_failed">No se pudo iniciar la grabación</string>
     <string name="au_phoneb_decline">Rechazar</string>
@@ -232,7 +226,6 @@
     <string name="au_video_title">Vídeos</string>
     <string name="au_video_tab_library">Biblioteca</string>
     <string name="au_video_tab_movies">Películas</string>
-    <string name="au_video_tab_series">Series</string>
     <string name="au_video_tab_folders">Carpetas</string>
     <string name="au_video_episodes_count">Episodios: %1$d</string>
     <string name="au_video_files_count">Archivos: %1$d</string>
@@ -251,11 +244,8 @@
     <string name="au_video_subtitle_failed">No se pudo cargar el archivo de subtítulos</string>
     <string name="au_video_unknown_error">Error desconocido</string>
     <string name="au_video_downloads_count">%1$d descargas</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Brillo %1$d%%</string>
     <string name="au_video_volume">Volumen %1$d%%</string>
-    <string name="au_video_skip_forward">+10 s</string>
-    <string name="au_video_skip_back">-10 s</string>
     <string name="au_video_fit">Ajustar</string>
     <string name="au_video_fill">Rellenar</string>
     <string name="au_video_zoom">Zoom</string>
@@ -263,7 +253,6 @@
     <string name="au_video_subtitle_n">Subtítulo %1$d</string>
     <string name="au_video_channels">%1$d can.</string>
     <string name="au_video_minutes">%1$d min</string>
-    <string name="au_video_seconds_signed">%1$+.1f s</string>
     <string name="au_video_trakt_contacting">Contactando con Trakt…</string>
     <string name="au_video_trakt_connected">Conectado</string>
     <string name="au_video_trakt_signin_failed">Error al iniciar sesión</string>
@@ -279,8 +268,6 @@
     <string name="au_viewer_saving">Guardando…</string>
     <string name="au_viewer_save_copy">Guardar copia</string>
     <string name="au_viewer_filter_original">Original</string>
-    <string name="au_viewer_filter_mono">Mono</string>
-    <string name="au_viewer_filter_sepia">Sepia</string>
     <string name="au_viewer_filter_warm">Cálido</string>
     <string name="au_viewer_filter_cool">Frío</string>
     <string name="au_viewer_filter_invert">Invertir</string>
@@ -291,12 +278,9 @@
     <string name="au_viewer_exif_lens">Objetivo</string>
     <string name="au_viewer_exif_exposure">Exposición</string>
     <string name="au_viewer_exif_aperture">Apertura</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Distancia focal</string>
-    <string name="au_viewer_exif_software">Software</string>
     <string name="au_viewer_exif_artist">Artista</string>
     <string name="au_viewer_exif_description">Descripción</string>
-    <string name="au_viewer_exif_copyright">Copyright</string>
     <plurals name="au_phonea_group_contacts">
         <item quantity="one">%1$d contacto</item>
         <item quantity="many">%1$d de contactos</item>

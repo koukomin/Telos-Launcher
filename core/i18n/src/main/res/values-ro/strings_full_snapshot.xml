@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Salvează prin Android</string>
     <string name="snapshot_saf_import">Deschide prin Android</string>
     <string name="snapshot_schedule_saved">Programarea instantaneelor a fost salvată.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

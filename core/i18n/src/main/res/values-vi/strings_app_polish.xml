@@ -12,7 +12,6 @@
   <string name="app_polish_strobe">Tần số nhấp nháy</string>
   <string name="app_polish_morse">Mã Morse</string>
   <string name="app_polish_message">Tin nhắn cần truyền</string>
-  <string name="app_polish_sos">SOS</string>
   <string name="app_polish_renderer_restart">Khởi động lại các ứng dụng liên quan để dùng trình kết xuất đã chọn.</string>
   <string name="app_polish_restart_notice">Hiển thị thông báo khởi động lại trình kết xuất</string>
 

@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Tallenna Androidilla</string>
     <string name="snapshot_saf_import">Avaa Androidilla</string>
     <string name="snapshot_schedule_saved">Tilannevedosten ajastus tallennettu.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

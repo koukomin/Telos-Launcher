@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="netfw_title">Firewall</string>
-    <string name="netfw_search_apps">Søg efter apps</string>
+<string name="netfw_search_apps">Søg efter apps</string>
     <string name="netfw_universal_rules">Regler for alle apps</string>
     <string name="netfw_universal_rules_summary">Wi-Fi, mobildata, lokalt netværk, nye apps og mere</string>
     <string name="netfw_custom_rules">IP- og domæneregler</string>
@@ -24,9 +23,7 @@
     <string name="netfw_temp_allowed_until">Tilladt indtil %1$s</string>
     <string name="netfw_new_app_blocked">Ny app, blokeret, indtil du tillader den</string>
     <string name="netfw_new_app_allow">Tillad denne nye app</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Mobildata</string>
-    <string name="netfw_t_roaming">Roaming</string>
     <string name="netfw_t_lan">Lokalt netværk</string>
     <string name="netfw_t_vpn">Anden VPN</string>
     <string name="netfw_t_background">Baggrund</string>
@@ -120,13 +117,10 @@
     <string name="netfw_b_bypass_empty">Ingen tilladte domæner</string>
     <string name="netfw_g_porn">Indhold for voksne</string>
     <string name="netfw_g_piracy">Piratkopiering</string>
-    <string name="netfw_g_gambling">Gambling</string>
     <string name="netfw_g_services">Tjenester</string>
     <string name="netfw_g_threat">Trusselsefterretning</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Omgåelsesmetoder</string>
     <string name="netfw_g_safesearch">Sikker søgning</string>
-    <string name="netfw_g_dating">Dating</string>
     <string name="netfw_g_social">Sociale netværk</string>
     <string name="netfw_g_tracking">Sporingsdomæner</string>
     <string name="netfw_g_recommended">Anbefalet</string>
@@ -148,7 +142,6 @@
     <string name="netfw_l_clear_app">Ryd poster for %1$s</string>
     <string name="netfw_l_app_summary">%1$d forbindelser (%2$d blokeret), %3$d DNS-forespørgsler (%4$d blokeret)</string>
     <string name="netfw_l_d_app">App</string>
-    <string name="netfw_l_d_destination">Destination</string>
     <string name="netfw_l_d_reason">Resultat</string>
     <string name="netfw_l_d_network">Netværk</string>
     <string name="netfw_l_d_lists">Blokeringslister</string>

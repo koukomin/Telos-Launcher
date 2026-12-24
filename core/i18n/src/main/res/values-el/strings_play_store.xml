@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="store_play_tab">Play Store</string>
-    <string name="store_play_update">Ενημέρωση</string>
+<string name="store_play_update">Ενημέρωση</string>
     <string name="store_play_update_available">Υπάρχει ενημέρωση</string>
     <string name="store_play_up_to_date">Ενημερωμένη</string>
     <string name="store_play_update_unknown">Άνοιξε το Play Store για έλεγχο</string>

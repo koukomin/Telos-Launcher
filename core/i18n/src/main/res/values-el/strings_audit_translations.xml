@@ -64,7 +64,6 @@
     <string name="au_files_oauth_failed">Η σύνδεση απέτυχε: %1$s</string>
     <string name="au_freeze_filter_user">Χρήστης</string>
     <string name="au_freeze_filter_system">Σύστημα</string>
-    <string name="au_freeze_kbps">%1$d KB/s</string>
     <string name="au_messages_no_conversations">Καμία συνομιλία</string>
     <string name="au_messages_no_conversations_hint">Τα μηνύματά σας εμφανίζονται εδώ.</string>
     <string name="au_messages_not_sent">δεν στάλθηκε</string>
@@ -106,9 +105,7 @@
     <string name="au_music_lastfm_connected">Το Last.fm συνδέθηκε</string>
     <string name="au_music_librefm_connected">Το Libre.fm συνδέθηκε</string>
     <string name="au_music_listenbrainz_saved">Το ListenBrainz αποθηκεύτηκε</string>
-    <string name="au_music_login_failed">%1$s: %2$s</string>
     <string name="au_music_login_failed_generic">Η σύνδεση απέτυχε</string>
-    <string name="au_netui_net_ethernet">Ethernet</string>
     <string name="au_netui_net_other">Άλλο δίκτυο</string>
     <string name="au_netui_net_none">Κανένα δίκτυο</string>
     <string name="au_netui_export_failed">Δεν ήταν δυνατή η εγγραφή του αρχείου</string>
@@ -144,9 +141,7 @@
     <string name="au_phoneb_ringing">Κουδούνισμα…</string>
     <string name="au_phoneb_call_ended">Η κλήση τερματίστηκε</string>
     <string name="au_phoneb_private_caller">Ιδιωτικός</string>
-    <string name="au_phoneb_bluetooth">Bluetooth</string>
     <string name="au_phoneb_record">Εγγραφή</string>
-    <string name="au_phoneb_recording_short">REC</string>
     <string name="au_phoneb_mic_needed">Απαιτείται άδεια μικροφώνου για την εγγραφή κλήσεων</string>
     <string name="au_phoneb_record_failed">Δεν ήταν δυνατή η έναρξη της εγγραφής</string>
     <string name="au_phoneb_decline">Απόρριψη</string>
@@ -251,7 +246,6 @@
     <string name="au_video_subtitle_failed">Δεν ήταν δυνατή η φόρτωση του αρχείου υποτίτλων</string>
     <string name="au_video_unknown_error">Άγνωστο σφάλμα</string>
     <string name="au_video_downloads_count">%1$d λήψεις</string>
-    <string name="au_video_hearing_impaired_short">HI</string>
     <string name="au_video_brightness">Φωτεινότητα %1$d%%</string>
     <string name="au_video_volume">Ένταση %1$d%%</string>
     <string name="au_video_skip_forward">+10 δ</string>
@@ -291,7 +285,6 @@
     <string name="au_viewer_exif_lens">Φακός</string>
     <string name="au_viewer_exif_exposure">Έκθεση</string>
     <string name="au_viewer_exif_aperture">Διάφραγμα</string>
-    <string name="au_viewer_exif_iso">ISO</string>
     <string name="au_viewer_exif_focal_length">Εστιακή απόσταση</string>
     <string name="au_viewer_exif_software">Λογισμικό</string>
     <string name="au_viewer_exif_artist">Καλλιτέχνης</string>

@@ -21,10 +21,8 @@
     <string name="camera_geotag">GPS en fotoj</string>
     <string name="camera_pano_done">Kunigi panoramon (%1$d)</string>
     <string name="camera_pano_hint">Tuŝu la obturatoron por ĉiu parto, poste Kunigi</string>
-    <string name="camera_hdr">HDR</string>
     <string name="camera_ae_lock">AE-ŝloso</string>
     <string name="camera_wb">Blankekvilibro %1$s</string>
-    <string name="ermis_title">Ermis</string>
     <string name="ermis_search">Serĉi retpoŝton</string>
     <string name="ermis_search_in_mail">Serĉi en retpoŝto</string>
     <string name="ermis_compose">Verki</string>

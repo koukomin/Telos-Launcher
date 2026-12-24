@@ -1,7 +1,5 @@
 <resources>
     <string name="clock_world">Verdensur</string>
-    <string name="clock_alarm">Alarm</string>
-    <string name="clock_timer">Timer</string>
     <string name="clock_stopwatch">Stopur</string>
     <string name="clock_local">Lokal tid</string>
     <string name="clock_city_search">Søg efter by eller land</string>
@@ -14,7 +12,6 @@
     <string name="clock_exact">Tillad alarmer og påmindelser</string>
     <string name="clock_dismiss">Luk</string>
     <string name="clock_minutes">Minutter</string>
-    <string name="clock_start">Start</string>
     <string name="clock_reset">Nulstil</string>
     <string name="clock_lap">Omgang</string>
 

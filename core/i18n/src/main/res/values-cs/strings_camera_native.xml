@@ -11,7 +11,6 @@
     <string name="camera_native_iso">Citlivost ISO</string>
     <string name="camera_native_shutter">Doba závěrky (ms)</string>
     <string name="camera_native_auto">Automatická expozice</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Nahrávat zvuk mikrofonu</string>
     <string name="camera_native_discreet_hint">Náhled skrytý. Snímání nadále vyžaduje výslovnou akci; systémové indikátory fotoaparátu zůstávají viditelné.</string>
     <string name="camera_native_capabilities">Dostupné režimy závisí na tomto fotoaparátu. Fotografie se zpracovávají v zařízení; proprietární engine není součástí.</string>

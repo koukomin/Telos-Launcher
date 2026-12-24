@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Gorde Android bidez</string>
     <string name="snapshot_saf_import">Ireki Android bidez</string>
     <string name="snapshot_schedule_saved">Argazkien programazioa gorde da.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

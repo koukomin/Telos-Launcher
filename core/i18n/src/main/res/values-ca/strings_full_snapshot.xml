@@ -22,6 +22,5 @@
     <string name="snapshot_saf_export">Desa amb Android</string>
     <string name="snapshot_saf_import">Obre amb Android</string>
     <string name="snapshot_schedule_saved">S’ha desat la programació d’instantànies.</string>
-    <string name="snapshot_freeze">Smart Freeze</string>
     <string name="snapshot_network">Telos Network</string>
 </resources>

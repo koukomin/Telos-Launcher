@@ -11,7 +11,6 @@
     <string name="camera_native_iso">ISO-gevoeligheid</string>
     <string name="camera_native_shutter">Sluitertijd (ms)</string>
     <string name="camera_native_auto">Automatische belichting</string>
-    <string name="camera_native_histogram">Histogram</string>
     <string name="camera_native_audio">Microfoongeluid opnemen</string>
     <string name="camera_native_discreet_hint">Voorbeeld verborgen. Opnamen blijven een bewuste handeling; de camera-indicatoren van het systeem blijven zichtbaar.</string>
     <string name="camera_native_capabilities">Beschikbare modi hangen af van deze camera. Foto’s worden op het apparaat verwerkt; er is geen eigen engine inbegrepen.</string>

@@ -8,7 +8,6 @@
     <string name="tweaks_hide_nav_pill">জেসচার নেভিগেশন বার লুকান</string>
     <string name="tweaks_peak_refresh">সর্বোচ্চ রিফ্রেশ রেট বাধ্য করুন (120 Hz)</string>
     <string name="tweaks_peak_refresh_sum">সব অ্যাপে ডিসপ্লে সর্বোচ্চ রিফ্রেশ রেটে রাখে</string>
-    <string name="tweaks_aod">Always on display (AOD)</string>
     <string name="tweaks_aod_sum">সর্বদা চালু ডিসপ্লে চালু বা বন্ধ করে</string>
     <string name="tweaks_volume_30">৩০-ধাপ ভলিউম নিয়ন্ত্রণ</string>
     <string name="tweaks_disable_safe_volume">উচ্চ ভলিউমে শ্রবণ সুরক্ষা বন্ধ করুন</string>

@@ -6,8 +6,6 @@
     <string name="hc_graphics_renderer">Отрисовщик</string>
     <string name="hc_graphics_renderer_summary">Нужны Shizuku, root или ADB (скопируйте команду ниже)</string>
     <string name="hc_graphics_default">Системное значение</string>
-    <string name="hc_graphics_vulkan">Vulkan</string>
-    <string name="hc_graphics_opengl">OpenGL</string>
     <string name="hc_graphics_current">Активный отрисовщик</string>
     <string name="hc_graphics_unknown">Неизвестно</string>
     <string name="hc_graphics_priv_ok">Shizuku или root готов</string>

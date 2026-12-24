@@ -156,7 +156,6 @@
     <string name="hc_favorites">Priljubljene</string>
     <string name="hc_file_name_filter_regular_expression">Filter imen datotek (regularni izraz)</string>
     <string name="hc_fill_this_in_if_the_app_is_already_insta">Izpolnite, če je aplikacija že nameščena, da se prikaže kot nameščena</string>
-    <string name="hc_filter">Filter</string>
     <string name="hc_find_and_clean_contacts_that_share_a_num">Poišči in počisti stike z isto številko</string>
     <string name="hc_flip">Obrni</string>
     <string name="hc_flip_to_decline">Obrni za zavrnitev</string>
@@ -290,7 +289,6 @@
     <string name="hc_properties">Lastnosti</string>
     <string name="hc_proximity_speaker">Zvočnik ob bližini</string>
     <string name="hc_qr_code">Koda QR</string>
-    <string name="hc_radio">Radio</string>
     <string name="hc_rain_mode">Način dežja</string>
     <string name="hc_raise_to_answer">Dvig za odgovor</string>
     <string name="hc_raises_github_s_limit_from_60_to_5000_re">Poveča omejitev GitHub s 60 na 5000 zahtev na uro</string>
@@ -336,7 +334,6 @@
     <string name="hc_schedule_fake_call">Načrtuj lažni klic</string>
     <string name="hc_scheduled_sms">Načrtovan SMS</string>
     <string name="hc_scrobbles_what_you_watch_marks_watched_v">Scrobbla, kaj gledate, označi ogledane videoposnetke in doda naslove na vaš seznam za ogled. Ustvarite aplikacijo na trakt.tv/oauth/applications (naslov preusmeritve urn:ietf:wg:oauth:2.0:oob) in vnesite njen ID odjemalca in skrivnost.</string>
-    <string name="hc_scrobbling">Scrobbling</string>
     <string name="hc_search">Iskanje</string>
     <string name="hc_search_in_this_folder">Išči v tej mapi</string>
     <string name="hc_search_online">Išči na spletu</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blocklists_web_title">Block lists</string>
-    <string name="blocklists_torrent_title">Peer block lists</string>
-    <string name="blocklists_web_info">Domain lists that are added to the built-in ad and tracker list of web apps. Nothing is downloaded until you switch a list on. Each enabled list is fetched directly from the address shown under it; no other server is contacted and nothing about you is sent.</string>
+    <string name="blocklists_torrent_title">@string/dl_t_set_blocklists</string>
+<string name="blocklists_web_info">Domain lists that are added to the built-in ad and tracker list of web apps. Nothing is downloaded until you switch a list on. Each enabled list is fetched directly from the address shown under it; no other server is contacted and nothing about you is sent.</string>
     <string name="blocklists_torrent_info">IP address ranges that torrent streaming refuses to connect to. Nothing is downloaded until you switch a list on. Each enabled list is fetched directly from the address shown under it; no other server is contacted and nothing about you is sent. A block list reduces unwanted connections but is not anonymity.</string>
     <string name="blocklists_downloaded_from">Downloaded from %1$s</string>
     <string name="blocklists_license">Licence: %1$s</string>
@@ -11,20 +11,20 @@
     <string name="blocklists_error">Last update failed: %1$s. The previous list is kept.</string>
     <string name="blocklists_imported">Imported from a file, not updated automatically</string>
     <string name="blocklists_updating">Updating…</string>
-    <string name="blocklists_update_now">Update now</string>
-    <string name="blocklists_add_custom">Add list by address</string>
+    <string name="blocklists_update_now">@string/netfw_b_update_now</string>
+<string name="blocklists_add_custom">Add list by address</string>
     <string name="blocklists_import_file">Import from a file</string>
     <string name="blocklists_remove">Remove list</string>
-    <string name="blocklists_custom_name">Name</string>
-    <string name="blocklists_custom_url">Address (https)</string>
+    <string name="blocklists_custom_name">@string/nwg_name</string>
+<string name="blocklists_custom_url">Address (https)</string>
     <string name="blocklists_add">@string/hc_add</string>
     <string name="blocklists_cancel">@string/hc_cancel</string>
     <string name="blocklists_invalid_url">Only https addresses are accepted</string>
     <string name="blocklists_import_failed">The file contains no usable entries or could not be read</string>
     <string name="blocklists_schedule">Automatic update</string>
-    <string name="blocklists_schedule_off">Off</string>
-    <string name="blocklists_schedule_daily">Daily</string>
-    <string name="blocklists_schedule_weekly">Weekly</string>
-    <string name="blocklists_wifi_only">Update only on Wi-Fi</string>
+    <string name="blocklists_schedule_off">@string/hc_off</string>
+<string name="blocklists_schedule_daily">@string/hf_store_daily</string>
+<string name="blocklists_schedule_weekly">@string/art_optimizer_freq_weekly</string>
+<string name="blocklists_wifi_only">Update only on Wi-Fi</string>
     <string name="blocklists_schedule_info">Applies to all block lists, web apps and torrents. Updates only ask the server whether the list changed and are skipped when the battery is low.</string>
 </resources>

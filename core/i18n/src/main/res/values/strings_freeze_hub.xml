@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="freeze_hub_selection_help">Tap an app for its settings; use checkboxes for bulk actions.</string>
-    <string name="freeze_hub_unfreeze">Unfreeze</string>
-    <string name="freeze_hub_profile_notice">Automatic rules apply only to this Android user.</string>
+    <string name="freeze_hub_unfreeze">@string/menu_unfreeze</string>
+<string name="freeze_hub_profile_notice">Automatic rules apply only to this Android user.</string>
     <string name="freeze_hub_delay">Delay after screen-off</string>
     <string name="freeze_hub_delay_help">Overrides profile timing for this auto-freeze app. Cancelled on screen-on. Android may delay execution.</string>
     <string name="freeze_hub_inherit">Use profile timing</string>

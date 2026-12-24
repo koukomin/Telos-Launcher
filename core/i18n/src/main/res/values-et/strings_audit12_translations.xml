@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Kuva otsingule vastavad lemmik-, enda ja hiljuti vaadatud TV-kanalid. Puudutus avab kanali rakenduses Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Enne alustamist</string>
     <string name="au12_tvui_disclaimer_text">Kanalid pärinevad iptv-orgist, mis on avalikult saadaolevate voogude avatud loend. Voogesitused kuuluvad kolmandatele osapooltele; saadavus ja seaduslikkus sõltuvad sinu riigist. Midagi ei laadita alla enne, kui nõustud.</string>
     <string name="au12_tvui_accept">Nõustu</string>

@@ -35,12 +35,10 @@
     <string name="net_dns_nextdns_device">Nome do dispositivo (opcional)</string>
     <string name="net_dns_nextdns_bad_id">Um ID de configuração tem entre 4 e 12 letras e dígitos.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Fornecedor</string>
     <string name="net_dns_detail_protocol">Protocolo</string>
     <string name="net_dns_detail_address">Endereço</string>
     <string name="net_dns_detail_bootstrap">Endereços IP de arranque (bootstrap)</string>
-    <string name="net_dns_detail_relay">Relay</string>
     <string name="net_dns_not_encrypted_note">Os pedidos a este servidor não são cifrados.</string>
     <string name="net_dns_odoh_note">Sem relay, o servidor de destino vê o seu endereço IP. Adicione um servidor ODoH personalizado com relay para o ocultar.</string>
     <string name="net_dns_action_use">Usar este servidor</string>

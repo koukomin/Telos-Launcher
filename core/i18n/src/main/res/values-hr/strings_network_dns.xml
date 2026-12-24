@@ -26,7 +26,6 @@
     <string name="net_dns_tag_privacy">Pružatelj usmjeren na privatnost</string>
     <string name="net_dns_tag_unfiltered">Ništa ne filtrira</string>
     <string name="net_dns_kind_plain">Obični DNS (nešifriran)</string>
-    <string name="net_dns_kind_proxy">DNS proxy</string>
     <string name="net_dns_add_custom">Dodaj vlastiti poslužitelj</string>
     <string name="net_dns_nextdns">Postavi NextDNS</string>
     <string name="net_dns_nextdns_summary">Unesite ID konfiguracije</string>
@@ -35,7 +34,6 @@
     <string name="net_dns_nextdns_device">Naziv uređaja (neobavezno)</string>
     <string name="net_dns_nextdns_bad_id">ID konfiguracije sastoji se od 4 do 12 slova i znamenki.</string>
     <string name="net_dns_nextdns_add">@string/hc_add</string>
-    <string name="net_dns_nextdns_name">NextDNS %1$s</string>
     <string name="net_dns_detail_provider">Pružatelj</string>
     <string name="net_dns_detail_protocol">Protokol</string>
     <string name="net_dns_detail_address">Adresa</string>
@@ -56,9 +54,7 @@
     <string name="net_dns_form_add">Dodaj DNS poslužitelj</string>
     <string name="net_dns_form_edit">Uredi DNS poslužitelj</string>
     <string name="net_dns_field_name">Naziv</string>
-    <string name="net_dns_field_doh">DoH URL (https://…)</string>
     <string name="net_dns_field_dot">DoT poslužitelj (dns.example.com ili tls://dns.example.com:853)</string>
-    <string name="net_dns_field_stamp">DNSCrypt stamp (sdns://…)</string>
     <string name="net_dns_field_proxy">Adresa DNS proxyja (poslužitelj:port)</string>
     <string name="net_dns_field_plain">IP adrese (odvojene zarezom)</string>
     <string name="net_dns_field_odoh_target">Ciljni ODoH URL (https://…)</string>

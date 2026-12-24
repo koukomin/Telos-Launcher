@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Nem érhető el kompatibilis böngésző. Telepíts vagy engedélyezz egy Custom Tabs-t támogató böngészőt.</string>
     <string name="telos_youtube_browser_video">YouTube megnyitása</string>
     <string name="telos_youtube_intro">Fedezz fel videókat és zenét, vagy illessz be egy YouTube-hivatkozást. A lejátszás a háttérben is folytatódik.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Ez a stream nem játszható le. Próbáld újra, vagy válassz másik videót.</string>
     <string name="telos_youtube_player_error">A lejátszás leállt. Próbáld újra megnyitni az elemet, vagy válassz másik videót.</string>
     <string name="telos_youtube_preparing">Lejátszás előkészítése…</string>

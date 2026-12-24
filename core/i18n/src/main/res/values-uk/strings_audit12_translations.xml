@@ -29,8 +29,6 @@
     <string name="au12_tvsearch_pref_summary">Показувати улюблені, власні та нещодавно переглянуті TV-канали, що відповідають пошуку. Дотик запускає канал у Telos Media.</string>
     <string name="au12_tvsearch_badge_tv">TV</string>
     <string name="au12_tvsearch_badge_radio">Radio</string>
-    <string name="au12_tvui_space_tv">TV</string>
-    <string name="au12_tvui_title">Telos TV</string>
     <string name="au12_tvui_disclaimer_title">Перш ніж почати</string>
     <string name="au12_tvui_disclaimer_text">Канали надходять із iptv-org, відкритого списку загальнодоступних потоків. Потоки належать третім сторонам; доступність і законність залежать від вашої країни. Нічого не завантажується, доки ви не погодитесь.</string>
     <string name="au12_tvui_accept">Прийняти</string>

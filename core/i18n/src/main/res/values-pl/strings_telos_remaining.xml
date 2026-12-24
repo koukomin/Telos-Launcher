@@ -139,8 +139,6 @@
     <string name="telos_youtube_browser_unavailable">Brak zgodnej przeglądarki. Zainstaluj lub włącz przeglądarkę obsługującą Custom Tabs.</string>
     <string name="telos_youtube_browser_video">Otwórz YouTube</string>
     <string name="telos_youtube_intro">Odkrywaj filmy i muzykę lub wklej link YouTube. Odtwarzanie trwa w tle.</string>
-    <string name="telos_youtube_label">YouTube</string>
-    <string name="telos_youtube_music_label">YouTube Music</string>
     <string name="telos_youtube_play_failed">Nie udało się odtworzyć tego strumienia. Spróbuj ponownie lub wybierz inny film.</string>
     <string name="telos_youtube_player_error">Odtwarzanie zostało zatrzymane. Spróbuj ponownie otworzyć element lub wybierz inny film.</string>
     <string name="telos_youtube_preparing">Przygotowywanie odtwarzania…</string>

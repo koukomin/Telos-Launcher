@@ -49,7 +49,6 @@
     <string name="au3_appearance_cs_tag">Oznaka</string>
     <string name="au3_appearance_cs_menu">Izbornik</string>
     <string name="au3_appearance_cs_action">Radnja</string>
-    <string name="au3_appearance_cs_snackbar">Snackbar</string>
     <string name="au3_appearance_cs_headline">Naslov</string>
     <string name="au3_appearance_cs_text">Tekst</string>
     <string name="au3_appearance_typo_body">Tijelo</string>
@@ -80,7 +79,6 @@
     <string name="au3_commsfreeze_protect_listed">Samo navedeni kontakti</string>
     <string name="au3_commsfreeze_net_auto">Automatski prema sustavu</string>
     <string name="au3_commsfreeze_net_lte">Samo 4G / LTE</string>
-    <string name="au3_commsfreeze_net_nr_lte">5G + 4G</string>
     <string name="au3_commsfreeze_net_nr">Samo 5G</string>
     <string name="au3_commsfreeze_backend_auto">Automatski (Shizuku → Root)</string>
     <string name="au3_commsfreeze_backend_shizuku">Shizuku</string>
@@ -97,15 +95,11 @@
     <string name="au3_commsfreeze_sim_ask">Uvijek pitaj</string>
     <string name="au3_commsfreeze_sim_last">Posljednja korištena SIM kartica</string>
     <string name="au3_commsfreeze_sim_log">Ista SIM kartica kao pri zadnjem pozivu na ovaj broj</string>
-    <string name="au3_commsfreeze_sim_1">SIM 1</string>
-    <string name="au3_commsfreeze_sim_2">SIM 2</string>
     <string name="au3_commsfreeze_not_assigned">Nije dodijeljeno</string>
     <string name="au3_commsfreeze_backup_restored">Sigurnosna kopija vraćena</string>
     <string name="au3_commsfreeze_backup_failed">Pogrešna lozinka ili oštećena datoteka</string>
-    <string name="au3_commsfreeze_clir_gsm">GSM #31#</string>
     <string name="au3_commsfreeze_clir_us">SAD/Kanada *67</string>
     <string name="au3_commsfreeze_clir_uk">Ujedinjeno Kraljevstvo 141</string>
-    <string name="au3_commsfreeze_clir_jp">Japan 1831</string>
     <string name="au3_commsfreeze_clir_custom">Prilagođeno</string>
     <string name="au3_commsfreeze_dialer_is_default">Telos Phone zadana je aplikacija za telefon</string>
     <string name="au3_commsfreeze_dialer_required">Potrebno za sučelje poziva, javljanje i isključivanje zvuka/zvučnik</string>
@@ -158,10 +152,6 @@
     <string name="au3_searchset_icon_monochrome">Jednobojno</string>
     <string name="au3_searchset_type_string">Niz</string>
     <string name="au3_searchset_type_integer">Cijeli broj</string>
-    <string name="au3_searchset_type_long">Long</string>
-    <string name="au3_searchset_type_float">Float</string>
-    <string name="au3_searchset_type_double">Double</string>
-    <string name="au3_searchset_type_boolean">Boolean</string>
     <string name="au3_searchset_more_options">Više opcija</string>
     <string name="au3_searchset_tag_delete_confirm">Izbrisati oznaku „%1$s”? Dodijeljene stavke neće biti izbrisane.</string>
     <string name="au3_secplug_wrong_pin">Pogrešan PIN</string>

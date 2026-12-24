@@ -24,7 +24,6 @@
     <string name="netfw_temp_allowed_until">Ceadaithe go dtí %1$s</string>
     <string name="netfw_new_app_blocked">Aip nua, bactha go dtí go gceadaíonn tú í</string>
     <string name="netfw_new_app_allow">Ceadaigh an aip nua seo</string>
-    <string name="netfw_t_wifi">Wi-Fi</string>
     <string name="netfw_t_mobile">Sonraí soghluaiste</string>
     <string name="netfw_t_roaming">Fánaíocht</string>
     <string name="netfw_t_lan">Líonra áitiúil</string>
@@ -123,7 +122,6 @@
     <string name="netfw_g_gambling">Cearrbhachas</string>
     <string name="netfw_g_services">Seirbhísí</string>
     <string name="netfw_g_threat">Faisnéis bagairtí</string>
-    <string name="netfw_g_cryptojacking">Cryptojacking</string>
     <string name="netfw_g_bypass_methods">Modhanna seachanta</string>
     <string name="netfw_g_safesearch">Cuardach sábháilte</string>
     <string name="netfw_g_dating">Dátú</string>

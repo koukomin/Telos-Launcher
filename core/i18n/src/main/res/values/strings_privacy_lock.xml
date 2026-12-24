@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="auth_gate_message">Unlock with your device PIN, pattern, password or biometrics, or with the launcher PIN if you set one.</string>
-    <string name="auth_gate_unlock">Unlock</string>
-    <string name="auth_gate_recordings">Unlock call recordings</string>
+    <string name="auth_gate_unlock">@string/hc_unlock</string>
+<string name="auth_gate_recordings">Unlock call recordings</string>
     <string name="auth_gate_files">Unlock Files</string>
     <string name="lock_call_recordings">Lock call recordings</string>
     <string name="lock_call_recordings_summary">Ask for the system lock or the launcher PIN before showing call recordings. On by default.</string>

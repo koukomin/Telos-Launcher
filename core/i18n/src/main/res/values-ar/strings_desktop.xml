@@ -55,8 +55,6 @@
     <string name="desktop_helix_palette_file">ملف</string>
     <string name="desktop_helix_palette_no_results">لا نتائج</string>
     <string name="desktop_helix_snap_title">مناطق الالتقاط</string>
-    <string name="desktop_helix_snap_50_50">50 / 50</string>
-    <string name="desktop_helix_snap_two_thirds">2/3 · 1/3</string>
     <string name="desktop_helix_snap_grid">شبكة 2×2</string>
     <string name="desktop_helix_snap_left">التقاط إلى اليسار</string>
     <string name="desktop_helix_snap_right">التقاط إلى اليمين</string>
@@ -73,7 +71,6 @@
     <string name="desktop_icons_installed">مثبَّت</string>
     <string name="desktop_icons_apply">تطبيق</string>
     <string name="desktop_icons_source_system">النظام</string>
-    <string name="desktop_icons_source_telos">Telos</string>
     <string name="desktop_icons_source_builtin">مدمج</string>
     <string name="desktop_icons_path">مجلد حزم الأيقونات: %1$s</string>
     <string name="desktop_icons_freedesktop_note">سمات أيقونات freedesktop لسطح المكتب (وليست حزم ADW لأندرويد).</string>
@@ -128,7 +125,6 @@
     <string name="desktop_settings_windows">النوافذ</string>
     <string name="desktop_settings_portable">محمول</string>
     <string name="desktop_settings_vault">الخزنة</string>
-    <string name="desktop_opsec_title">OpSec</string>
     <string name="desktop_opsec_secure_clipboard">حافظة آمنة</string>
     <string name="desktop_opsec_clipboard_title">الحافظة</string>
     <string name="desktop_opsec_clipboard_hint">يُزال النص الحساس (المفاتيح وIBAN وWireGuard) من السجل، ويُحفظ في هذه الجلسة فقط، ويُمسح من حافظة النظام. يبقى السجل داخل الخزنة محليًا — بلا مزامنة سحابية.</string>
@@ -162,9 +158,6 @@
     <string name="desktop_perm_filesystem_home">مجلد المنزل</string>
     <string name="desktop_perm_filesystem_host">نظام ملفات المضيف</string>
     <string name="desktop_perm_network">الشبكة</string>
-    <string name="desktop_perm_gpu">GPU (DRI)</string>
-    <string name="desktop_perm_wayland">Wayland</string>
-    <string name="desktop_perm_x11">X11</string>
     <string name="desktop_perm_pulseaudio">الصوت</string>
     <string name="desktop_perm_notifications">الإشعارات</string>
     <string name="desktop_perm_camera">الكاميرا</string>
@@ -175,9 +168,6 @@
     <string name="desktop_flatpak_reset_overrides">إعادة تعيين التجاوزات</string>
     <string name="desktop_deeplink_handler_hint">يفتح telos:// تطبيقات Telos وبحث Kickoff (يُسجَّل عند بدء سطح المكتب).</string>
     <string name="desktop_store_backends">مصادر الحزم</string>
-    <string name="desktop_store_backend_flatpak">Flatpak</string>
-    <string name="desktop_store_backend_winget">Winget</string>
-    <string name="desktop_store_backend_scoop">Scoop</string>
     <string name="desktop_store_windows_pref_only">Winget/Scoop لنظام Windows فقط؛ هذا المضيف لا ينفّذ إجراءات حزم Windows.</string>
     <string name="desktop_store_windows_unavailable">لم يُعثر على winget أو scoop في PATH.</string>
     <string name="desktop_store_windows_installed">حزم Windows (مثبّتة)</string>
@@ -217,7 +207,6 @@
     <string name="desktop_theme_intensity_paper">Paper Ops</string>
     <string name="desktop_wallpaper_path">الخلفية (مسار الخزنة)</string>
     <string name="desktop_wallpaper_path_hint">نسبيًا إلى نقطة تركيب الخزنة (مثل Pictures/wall.jpg). لا تُعرض أبدًا على شاشة ما قبل الإقلاع المقفلة.</string>
-    <string name="desktop_unlock_theatre_title">Telos Phantom Vault</string>
     <string name="desktop_unlock_theatre_quiet_ops">Quiet Ops — افتح القفل لإظهار خلفيتك</string>
     <string name="desktop_unlock_theatre_hint">يبقى الإقلاع المقفل على Quiet Ops مع رمز الخزنة فقط. بعد الفتح ينتقل Telos تدريجيًا إلى خلفية الخزنة والشدة المختارة — بلا جسيمات.</string>
     <string name="desktop_sandbox_tint_hint">لون حلقة التمييز OpSec بصري فقط (Host = برتقالي حذر، Net-isolated = سماوي، Vault FS = أخضر، Standard = أرجواني).</string>
@@ -239,9 +228,6 @@
     <string name="desktop_theme_studio_title">استوديو السمات</string>
     <string name="desktop_theme_studio_hint">Quiet Ops هو الافتراضي. يعزّز Vault Neon حدود Cyber-Tech ومقاييس HUD. Paper Ops خيار فاتح للنهار. تبقى النوافذ المنبثقة معتمة؛ لا يوجد تمويه ثانٍ.</string>
     <string name="desktop_theme_intensity">الشدة</string>
-    <string name="desktop_theme_quiet_ops">Quiet Ops</string>
-    <string name="desktop_theme_vault_neon">Vault Neon</string>
-    <string name="desktop_theme_paper_ops">Paper Ops</string>
     <string name="desktop_theme_accent">التمييز</string>
     <string name="desktop_theme_from_wallpaper">تمييز من الخلفية</string>
     <string name="desktop_theme_from_wallpaper_hint">يأخذ عيّنة محلية من خلفية الخزنة أو البيانات المحمولة لبذرة لونية Material. لا يُرفع أي شيء.</string>
@@ -253,25 +239,7 @@
     <string name="desktop_theme_panel_icon">أيقونات اللوحة: %1$d dp</string>
     <string name="desktop_theme_workspace_tints">شرائط تلوين مساحات العمل</string>
     <string name="desktop_theme_workspace_tints_hint">لمسات نيون خفيفة تحت أرقام اللوحة 1–4. تُخفى أثناء كتم الذعر. إيقاف: theme.workspaceTints=false.</string>
-    <string name="desktop_portable_data_root">Portable data folder (config, cache, temp only here)</string>
-    <string name="desktop_host_home_trace_warning">Host Home writes settings and cache on this PC. Choose Portable Data to leave no host traces.</string>
-    <string name="desktop_boot_portable_data">Portable Data — no host traces (config/cache/temp under portable root)</string>
-    <string name="desktop_boot_portable_vault">Portable Vault — encrypted data under portable root</string>
-    <string name="desktop_boot_host_home">Host Home (may leave traces on this PC)</string>
-    <string name="desktop_boot_unlock_existing">Unlock existing vault (file or stego folder)</string>
-    <string name="desktop_boot_create_wizard">Create new elastic / stego / deniable vault</string>
-    <string name="desktop_boot_ephemeral">Ephemeral RAM-only ghost session (tmpfs)</string>
-    <string name="desktop_session_sync_title">Session sync</string>
-    <string name="desktop_session_sync_export">Export encrypted bundle</string>
-    <string name="desktop_session_sync_import">Import encrypted bundle</string>
     <string name="desktop_session_sync_auto">استيراد تلقائي عند الإقلاع عند وجود مفتاح مزامنة مخزّن</string>
-    <string name="desktop_session_sync_pass">Sync passphrase (or KeePass entry %1$s)</string>
-    <string name="desktop_session_sync_keepass">KeePass database path (.kdbx)</string>
-    <string name="desktop_windows_shell_title">Windows shell replacement</string>
-    <string name="desktop_windows_shell_enable">Set Telos as login shell (HKCU)</string>
-    <string name="desktop_windows_shell_revert">Restore explorer.exe shell</string>
-    <string name="desktop_windows_shell_risk">Replaces your user shell at next sign-in. Keep a recovery path before enabling.</string>
-    <string name="desktop_helix_portable_note">Helix window chrome is drawn in Compose on all platforms; native Win32 decorations may show until shell replacement.</string>
     <string name="desktop_session_sync_pass_required">عبارة مرور المزامنة مطلوبة</string>
     <string name="desktop_session_sync_imported">تم استيراد حزمة مزامنة الجلسة</string>
     <string name="desktop_session_sync_key_stored">تم تخزين مفتاح المزامنة للاستيراد عند الإقلاع دون مطالبة</string>

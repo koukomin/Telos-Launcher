@@ -12,9 +12,9 @@
     <string name="clock_stream_url">Radio stream URL</string>
     <string name="clock_sound_fallback">One-shot alarm. If media fails, the default alarm sound plays.</string>
     <string name="clock_exact">Allow alarms &amp; reminders</string>
-    <string name="clock_dismiss">Dismiss</string>
-    <string name="clock_minutes">Minutes</string>
+    <string name="clock_dismiss">@string/hc_dismiss</string>
+<string name="clock_minutes">Minutes</string>
     <string name="clock_start">Start</string>
-    <string name="clock_reset">Reset</string>
-    <string name="clock_lap">Lap</string>
+    <string name="clock_reset">@string/reset</string>
+<string name="clock_lap">Lap</string>
 </resources>
