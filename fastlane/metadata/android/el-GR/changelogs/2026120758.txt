@@ -1,0 +1,3 @@
+- perf(build): enable R8 resource shrinking, Compose stability config, and tighten ProGuard & packaging excludes
+- chore(release): update v1.46.101 changelogs
+- refactor(ui): migrate remaining 20 ListItem calls to M3 1.6 trailing content lambda
