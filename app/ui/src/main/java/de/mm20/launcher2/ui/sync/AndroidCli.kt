@@ -172,4 +172,19 @@ internal class AndroidCli(private val context: Context) : Cli {
         override fun write(b: Int) = Unit
         override fun write(b: ByteArray, off: Int, len: Int) = Unit
     }
+
+    companion object {
+        fun resolveBinaryPath(context: Context): String {
+            val prefs = context.getSharedPreferences("telos-sync-runtime", Context.MODE_PRIVATE)
+            for ((tier, path) in listOf(
+                Tier.ROOT to "/data/adb/telos_sync/rclone",
+                Tier.SHIZUKU to "/data/local/tmp/telos_sync/rclone",
+            )) {
+                if (prefs.getString("$tier.digest", null) != null && File(path).exists()) {
+                    return path
+                }
+            }
+            return File(context.applicationInfo.nativeLibraryDir, "librclone.so").path
+        }
+    }
 }

@@ -82,7 +82,8 @@ internal fun providerMark(type: String) = when (type) {
 }
 
 internal class RemoteTools(private val context: Context) {
-    private val binary = File(context.applicationInfo.nativeLibraryDir, "librclone.so").path
+    private val binary: String
+        get() = AndroidCli.resolveBinaryPath(context)
     fun obscure(value: String): String {
         require(value.isNotEmpty() && '\n' !in value && '\r' !in value)
         val p = ProcessBuilder(binary, "obscure", "-").start()

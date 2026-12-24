@@ -14,6 +14,8 @@ val releaseVersion = Properties().apply {
 
 // see services/downloads/build.gradle.kts: the yt-dlp runtime is only built in with -Ptelos.media=true
 val mediaRuntime = (findProperty("telos.media") as String?)?.toBoolean() == true
+// On-demand rclone runtime: pass -Ptelos.rclone=true to bundle librclone.so (~29 MB) directly into default APKs.
+val bundleRcloneRuntime = (findProperty("telos.rclone") as String?)?.toBoolean() == true
 
 // R8 renames classes and members in release and nightly builds. -Ptelos.keepNames=true keeps the original
 // names (stable-names.pro), e.g. to compare APK sizes or to debug a keep rule.
@@ -282,16 +284,19 @@ tasks.withType<AbstractArchiveTask>().configureEach {
     isReproducibleFileOrder = true
 }
 
-// Keep prebuilt executables out of the source-only F-Droid flavor.
-val rcloneJni = layout.buildDirectory.dir("generated/rclone/jniLibs")
-val bundleRclone = tasks.register<Exec>("bundleRclone") {
-    val script = rootProject.file("tools/rclone-bundle.py")
-    val binary = rcloneJni.get().file("arm64-v8a/librclone.so").asFile
-    inputs.files(script, rootProject.file("tools/rclone.properties"))
-    outputs.file(binary)
-    commandLine("python3", script, binary)
-}
-android.sourceSets.getByName("default").jniLibs.directories.add(rcloneJni.get().asFile.path)
-tasks.configureEach {
-    if (name.startsWith("mergeDefault") && name.endsWith("JniLibFolders")) dependsOn(bundleRclone)
+// Keep prebuilt executables out of the base APK by default (on-demand download with SHA-256 verification).
+// Pass -Ptelos.rclone=true to bundle librclone.so directly into the default flavor.
+if (bundleRcloneRuntime) {
+    val rcloneJni = layout.buildDirectory.dir("generated/rclone/jniLibs")
+    val bundleRclone = tasks.register<Exec>("bundleRclone") {
+        val script = rootProject.file("tools/rclone-bundle.py")
+        val binary = rcloneJni.get().file("arm64-v8a/librclone.so").asFile
+        inputs.files(script, rootProject.file("tools/rclone.properties"))
+        outputs.file(binary)
+        commandLine("python3", script, binary)
+    }
+    android.sourceSets.getByName("default").jniLibs.directories.add(rcloneJni.get().asFile.path)
+    tasks.configureEach {
+        if (name.startsWith("mergeDefault") && name.endsWith("JniLibFolders")) dependsOn(bundleRclone)
+    }
 }
