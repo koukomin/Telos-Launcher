@@ -1,0 +1,2 @@
+- refactor(ui): migrate ListItem and MainSettingsScreen OutlinedTextField to M3 1.6 APIs
+- feat(ui): wire PerAppFonts & Dhizuku, LazyColumn SecurityHub, and 2-pane split for Messages & Store
