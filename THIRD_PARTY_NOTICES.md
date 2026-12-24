@@ -519,6 +519,6 @@ The build-time Baseline Profile Gradle plugin and test-only AndroidX Macrobenchm
 
 ### Telos Sync
 
-The default ARM64 package includes [rclone](https://github.com/rclone/rclone) under the MIT license. The archive is verified against its upstream SHA-256 checksum. [TweetNaCl Java](https://github.com/purejava/tweetnacl-java) (MIT) provides the SecretBox implementation for rclone config compatibility.
+The default ARM64 package includes [rclone](https://github.com/rclone/rclone) under the MIT license. The archive is verified against its upstream SHA-256 checksum. [TweetNaCl Java](https://github.com/purejava/tweetnacl-java) (MIT) provides the SecretBox implementation for rclone config compatibility. Device-to-device folders download [Syncthing](https://github.com/syncthing/syncthing) (MPL-2.0) on first use, with SHA-256 verification, and keep the GUI on localhost.
 
 <!-- /coderabbit-ai-generated:v1 -->

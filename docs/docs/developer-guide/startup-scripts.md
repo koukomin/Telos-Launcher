@@ -51,7 +51,7 @@ copied into Telos. Telos already contains its own paired TLS identity, local-dev
 ADB transport and native starter, so it does not install Termux, nmap, Tasker or MacroDroid and does
 not scan a port range or connect to other devices.
 
-1. Grant notification/local-network access and pair once through Android's Wireless debugging.
+1. Grant notification/local-network access and pair once through Android's Wireless debugging. Tapping Start opens Wireless debugging when it is off; a notification is posted when the server starts.
 2. Enable **Autostart** in Telos System → Shizuku.
 3. After reboot, Android must expose an authorized wireless-debugging endpoint. Enable Wireless
    debugging and approve the current Wi-Fi if asked. A root device can start without wireless ADB.

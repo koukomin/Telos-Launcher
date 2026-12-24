@@ -88,8 +88,8 @@ An update that leaves the built-in Shizuku code unchanged keeps the server runni
 There is no AI. Telos copies Shizuku-Next: stay on the system pairing dialog (leaving it cancels the code). Accessibility reads the 6 digits and pairs. The system notification reply lets you type the code without leaving Settings; Telos creates no floating input window.
 
 1. Open Telos System → Shizuku and tap **Start** (on non-root Android 11+ devices). If Developer options are off, follow the on-screen OEM 7-tap guide to enable them, then return to Telos and tap **Start** again (optionally enable pairing accessibility in the Setup card so Telos reads the code automatically).
-2. In system Settings, open **Wireless debugging** → **Pair device with pairing code**. Keep that dialog on screen.
-3. Telos reads the 6-digit code automatically when pairing accessibility is enabled; otherwise tap **Enter code** in the Telos notification to submit it manually.
+2. If Wireless debugging is off, Telos opens that Settings page. Turn the switch on. When pairing accessibility is enabled, Telos can turn the switch on and open **Pair device with pairing code**. Keep that dialog on screen.
+3. If the server does not start from an existing pairing, Telos reads the 6-digit code automatically when pairing accessibility is enabled; otherwise tap **Enter code** in the Telos notification to submit it manually. A notification is posted when the server starts, including while Settings is in the foreground.
 4. Grant the Shizuku permission when asked.
 5. Turn on **Autostart** to retry startup after unlock/opening Telos. After reboot, enable Wireless debugging and approve the Wi-Fi network if Android asks. Pairing is not needed again unless its saved key is revoked. After a successful wireless start, wireless debugging is turned off by default so the Wi-Fi allow prompt stays away.
 

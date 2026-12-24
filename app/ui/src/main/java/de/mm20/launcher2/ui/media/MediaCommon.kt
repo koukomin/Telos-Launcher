@@ -196,7 +196,10 @@ fun VirtualAppGuardEffect(guardKey: String) {
     }
 }
 
-/** Compact filled media filters inspired by music players; selection is also exposed to accessibility. */
+/**
+ * Named destination / short mode chip (Photos, Documents, Home).
+ * Kind and category *rows* (Images, Video, GIF, PDF) must use [de.mm20.launcher2.ui.component.TelosCommandHud], not a second chip row.
+ */
 @Composable
 fun MediaFilterButton(
     selected: Boolean,

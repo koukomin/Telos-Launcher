@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.sync
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,19 @@ import de.mm20.launcher2.ui.component.TelosCyberIcon
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
+
+@Composable
+internal fun EngineCard(icon: Int, title: String, summary: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.heightIn(min = 120.dp).telosTechSurface().clickable(onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SyncIcon(icon, title)
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected) Text("●", color = MaterialTheme.colorScheme.primary)
+    }
+}
 
 @Composable
 internal fun SyncIcon(icon: Int, label: String? = null) {

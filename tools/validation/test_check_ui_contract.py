@@ -67,6 +67,22 @@ class CheckUiContractTest(unittest.TestCase):
         self.assertEqual(len(v), 1)
         self.assertIn("canShowTelosBackButton", v[0])
 
+    def test_file_selection_bar_requires_nav_bar_padding(self):
+        v = MOD.check_kotlin_source(
+            pathlib.Path("FileSelectionBar.kt"),
+            "@Composable fun FileSelectionBar() { Surface {} }",
+        )
+        self.assertEqual(len(v), 1)
+        self.assertIn("navigationBarsPadding", v[0])
+
+    def test_photo_kind_filters_must_use_hud(self):
+        v = MOD.check_kotlin_source(
+            pathlib.Path("PhotosScreen.kt"),
+            "MediaLibraryFilters { MediaFilterButton(true, {}, \"All\") }",
+        )
+        self.assertEqual(len(v), 1)
+        self.assertIn("TelosCommandHud", v[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -49,7 +49,7 @@ val dataCommsModule = module {
         VirtualCalendarApp.Domain, VirtualDownloadsApp.Domain, VirtualMediaApp.Domain,
         VirtualNetworkApp.Domain, VirtualSystemApp.Domain, VirtualAppsApp.Domain, VirtualViewerApp.Domain,  VirtualTrashApp.Domain,
         VirtualClockApp.Domain, VirtualWeatherApp.Domain, VirtualAkouApp.Domain, VirtualMagnifierApp.Domain,
-        VirtualFlashlightApp.Domain, VirtualFitApp.Domain,
+        VirtualFlashlightApp.Domain, VirtualFitApp.Domain, VirtualSyncApp.Domain,
     ).forEach { domain ->
         factory<SearchableDeserializer>(org.koin.core.qualifier.named(domain)) {
             VirtualAppDeserializer(domain) { getAll<VirtualAppProvider>() }

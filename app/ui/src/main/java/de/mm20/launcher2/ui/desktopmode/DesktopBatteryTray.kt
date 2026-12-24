@@ -37,7 +37,14 @@ internal fun DesktopBatteryTrayIcon() {
     DesktopTrayIconButton(
         icon = batteryIcon(state.percent, state.charging),
         contentDescription = stringResource(I18nR.string.desktop_mode_tray_battery),
-        onClick = {},
+        onClick = {
+            runCatching {
+                context.startActivity(
+                    Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        },
     )
     Text(
         text = "${state.percent}%",

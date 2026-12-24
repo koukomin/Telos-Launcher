@@ -20,6 +20,25 @@ internal fun resolveDocumentTree(id: String, primary: File, volumes: Map<String,
     return file.takeIf { it == root || it.path.startsWith(root.path.trimEnd('/') + "/") }
 }
 
+internal data class SyncVolume(val id: String, val label: String, val path: File, val removable: Boolean)
+
+internal fun listSyncVolumes(context: Context): List<SyncVolume> {
+    val manager = context.getSystemService(StorageManager::class.java) ?: return emptyList()
+    return manager.storageVolumes.mapNotNull { volume ->
+        val path = (if (Build.VERSION.SDK_INT >= 30) volume.directory else when {
+            volume.isPrimary -> Environment.getExternalStorageDirectory()
+            volume.uuid != null -> File("/storage/${volume.uuid}")
+            else -> null
+        })?.canonicalFile ?: return@mapNotNull null
+        if (!path.exists()) return@mapNotNull null
+        val removable = volume.isRemovable
+        val label = volume.getDescription(context).orEmpty().ifBlank {
+            if (removable) "SD" else "Internal"
+        }
+        SyncVolume(volume.uuid ?: if (volume.isPrimary) "primary" else path.name, label, path, removable)
+    }.distinctBy { it.path.path }
+}
+
 internal fun resolveDocumentTree(context: Context, uri: Uri): File? {
     if (uri.authority != "com.android.externalstorage.documents") return null
     val manager = context.getSystemService(StorageManager::class.java)

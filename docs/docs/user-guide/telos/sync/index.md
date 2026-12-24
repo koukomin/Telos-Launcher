@@ -6,7 +6,12 @@
 
 # Telos Sync
 
-Telos Sync can copy, mirror or synchronize two folders with rclone. Copy preserves files that exist only at the destination. Mirror and bidirectional sync can remove files; review the deletion warning before running them.
+Telos Sync appears in search as **Sync** (English) or the translated name for your language, including **Συγχρονισμός** in Greek. Searching **sync** also finds it.
+
+The home screen has two paths:
+
+- **Cloud** uses rclone: copy, mirror or two-way sync with Drive, NAS, S3 and similar storage. Copy keeps files that exist only at the destination. Mirror and two-way sync can remove files; review the deletion warning before running them.
+- **Devices** uses Syncthing on this phone. Share a local folder (including the whole phone storage or the whole SD card) with another device, or save a folder that another device offers onto this phone, again including the whole SD card.
 
 ## Set up a job
 

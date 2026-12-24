@@ -54,7 +54,10 @@ internal fun MediaLibraryHeader(
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Small, vertical = 4.dp)) {
             val width = maxWidth
-            val actionsBelow = !keepActionsInline && width < 400.dp * LocalDensity.current.fontScale && maxHeight >= 320.dp
+            val fontScale = LocalDensity.current.fontScale
+            val compact = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.compactLibraryChrome(maxHeight.value, fontScale)
+            val actionsBelow = !keepActionsInline && !compact &&
+                width < 400.dp * fontScale && maxHeight >= 320.dp
 
             Column {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -65,8 +68,8 @@ internal fun MediaLibraryHeader(
                                 Text(
                                     title,
                                     modifier = Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.titleLarge,
-                                    maxLines = 2,
+                                    style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                                    maxLines = if (compact) 1 else 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 if (!status.isNullOrBlank()) {

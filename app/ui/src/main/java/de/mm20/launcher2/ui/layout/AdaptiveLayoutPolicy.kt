@@ -66,6 +66,23 @@ object AdaptiveLayoutPolicy {
         mediaPosterMinDp(availableWidth) * 1.6f
 
     /**
+     * Square photo/album thumbs. Font scale must not enlarge image cells; only window width does.
+     * INVARIANT: thumbnailMinDp ignores fontScale.
+     */
+    fun thumbnailMinDp(availableWidth: Float): Float = when {
+        availableWidth >= ContentWidth -> 120f
+        availableWidth >= 600f -> 108f
+        else -> 96f
+    }
+
+    fun thumbnailGridColumns(availableWidth: Float, preferred: Int = Int.MAX_VALUE): Int =
+        columns(availableWidth, thumbnailMinDp(availableWidth), preferred)
+
+    /** Library title + destination tabs stay one row; kind filters belong on TelosCommandHud. */
+    fun compactLibraryChrome(heightDp: Float, fontScale: Float): Boolean =
+        isCompactHeight(heightDp) || fontScale >= 1.3f
+
+    /**
      * Extra start/end padding in the same dp space as [availableWidth] so a vertical hinge
      * crease does not sit under dock, search or popup content. Horizontal hinges return zeros;
      * callers still use measured height for short windows.

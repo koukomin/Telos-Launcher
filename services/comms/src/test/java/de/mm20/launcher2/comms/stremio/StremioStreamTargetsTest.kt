@@ -50,6 +50,17 @@ class StremioStreamTargetsTest {
         assertEquals(StreamItem.Kind.External, page.kind)
         assertNull(page.playableUrl)
         assertNull(StremioStreamTargets.playerUrl("http://127.0.0.1/movie.mp4"))
+        assertEquals("http://127.0.0.1/movie.mp4", StremioStreamTargets.playbackHttpUrl("http://127.0.0.1/movie.mp4"))
+        val local = StreamItem(addonName = "a", url = "http://127.0.0.1:11470/hash/file.mkv")
+        assertEquals(StreamItem.Kind.Web, local.kind)
+        val magnet = StreamItem(
+            addonName = "a",
+            url = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Show",
+        )
+        assertEquals(StreamItem.Kind.Torrent, magnet.kind)
+        val yt = StreamItem(addonName = "a", url = "https://www.youtube.com/watch?v=dQw4w9wgXcQ")
+        assertEquals(StreamItem.Kind.YouTube, yt.kind)
+        assertEquals("dQw4w9wgXcQ", StremioStreamTargets.youtubeVideoId(yt.url))
     }
 
     @Test

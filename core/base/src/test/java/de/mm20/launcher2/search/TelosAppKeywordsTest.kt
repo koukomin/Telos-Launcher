@@ -13,6 +13,13 @@ class TelosAppKeywordsTest {
             assertTrue(domain, "telos " + domain.replace('_', ' ') in aliases)
         }
     }
+    @Test fun syncIsSearchableInEnglishGreekAndGreeklish() {
+        val aliases = TelosAppKeywords.forDomain("telos_sync_app").map { it.lowercase() }
+        for (name in listOf("sync", "rclone", "syncthing", "συγχρονισμός", "synchronismos", "telos", "telos sync"))
+            assertTrue(name, name in aliases)
+        assertTrue(ResultScore.from("sync", aliases).score >= ResultScore.MATCH_THRESHOLD)
+    }
+
     @Test fun greekNamesRemainSearchableWhenDisplayLanguageIsDifferent() {
         assertTrue("τηλέφωνο" in TelosAppKeywords.forDomain("telos_phone_app"))
         assertTrue("μηνύματα" in TelosAppKeywords.forDomain("telos_messages_app"))

@@ -15,6 +15,14 @@ class SyncTest {
     @get:Rule val temp = TemporaryFolder()
     private val job = SyncJob(name = "Photos", local = "/sdcard/Photos", remote = "drive:Photos")
 
+    @Test fun syncthingFolderTypesAndIds() {
+        assertEquals("sendreceive", SyncthingFolders.typeFlag(true, true))
+        assertEquals("receiveonly", SyncthingFolders.typeFlag(false, true))
+        assertEquals("sendonly", SyncthingFolders.typeFlag(true, false))
+        assertEquals("photos", SyncthingFolders.folderId("Photos"))
+        assertTrue(SyncthingFolders.folderId("Φωτογραφίες").isNotBlank())
+    }
+
     @Test fun tierPriorityAndReboot() {
         assertEquals(Tier.ROOT, selectTier({ true }, { error("unreachable") }))
         var connected = true

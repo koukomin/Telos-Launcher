@@ -1,0 +1,4 @@
+- Sync appears in search and the drawer; Cloud and Devices (Syncthing) folder sharing
+- Stremio plays magnet, YouTube and local streams; streams load on the detail page
+- Viewer: HUD filters, photo grids that follow window width, selection bar above the nav bar
+- Shizuku Start can open Wireless debugging and notify when the server is up

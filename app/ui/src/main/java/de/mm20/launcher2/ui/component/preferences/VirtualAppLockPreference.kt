@@ -5,7 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.mm20.launcher2.ui.navigation.AppLockSettingsRoute
+import de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute
 import de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.i18n.R as I18nR

@@ -57,6 +57,7 @@ import de.mm20.launcher2.comms.stremio.streamKey
 @Composable
 internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
     BackHandler { vm.closeDetail() }
+    val context = LocalContext.current
     val meta = d.meta
     val preview = d.preview
     val saved by vm.saved.collectAsStateWithLifecycle()
@@ -84,7 +85,13 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                     if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!meta.isSeries) {
-                            Button(onClick = { vm.showStreams(meta, null) }) {
+                            Button(onClick = {
+                                val state = vm.streams.value
+                                val playable = state?.items?.firstOrNull { it.kind != StreamItem.Kind.Unsupported }
+                                if (state != null && playable != null) vm.play(context, playable, state) { opened ->
+                                    if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
+                                } else vm.showStreams(meta, null, sheet = false)
+                            }) {
                                 Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(I18nR.string.hc_play))
@@ -99,12 +106,16 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                     }
                     meta.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     if (meta.cast.isNotEmpty()) Text(meta.cast.take(8).joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (meta.isSeries) Episodes(vm, meta)
+                    if (meta.isSeries) Episodes(vm, meta, d.resumeVideoId)
 
-                    LaunchedEffect(meta.id) {
-                        if (!meta.isSeries) {
-                            vm.showStreams(meta, null)
+                    LaunchedEffect(meta.id, d.resumeVideoId) {
+                        val video = if (!meta.isSeries) null else {
+                            val resume = d.resumeVideoId?.let { id -> meta.videos.firstOrNull { it.id == id } }
+                            resume ?: meta.videos.filter { (it.season ?: 0) > 0 }
+                                .minByOrNull { ((it.season ?: 1) * 10_000) + (it.episode ?: 0) }
+                            ?: meta.videos.firstOrNull()
                         }
+                        vm.showStreams(meta, video, sheet = false)
                     }
                     InlineStreamsSection(vm = vm, meta = meta)
                 }
@@ -115,7 +126,7 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
 }
 
 @Composable
-private fun Episodes(vm: StremioViewModel, meta: Meta) {
+private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMETER") resumeVideoId: String?) {
     val videoOrder = remember(meta.videos) { de.mm20.launcher2.comms.stremio.StremioProgressState.orderedVideoIds(meta.videos) }
     val seasons = remember(meta) { meta.videos.mapNotNull { it.season }.distinct().sortedBy { if (it == 0) Int.MAX_VALUE else it } }
     var season by rememberSaveable(meta.id) { mutableIntStateOf(seasons.firstOrNull { it != 0 } ?: seasons.firstOrNull() ?: 1) }
@@ -130,7 +141,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         episodes.forEach { v ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.showStreams(meta, v) }.padding(vertical = 8.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.showStreams(meta, v, sheet = false) }.padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (v.thumbnail != null) {
@@ -187,10 +198,8 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                     val supported = s.kind != StreamItem.Kind.Unsupported
                     Surface(
                         onClick = {
-                            if (supported) {
-                                vm.play(context, s, state) { opened ->
-                                    if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
-                                }
+                            vm.play(context, s, state) { opened ->
+                                if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
@@ -269,7 +278,7 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
 private fun StreamRow(s: StreamItem, last: Boolean, title: String, onClick: () -> Unit) {
     val supported = s.kind != StreamItem.Kind.Unsupported
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = supported, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -606,7 +606,7 @@
             android:name=".settings.TelosApp_sync"
             android:targetActivity=".settings.TelosAppActivity"
             android:exported="false"
-            android:label="@string/notes_sync_settings"
+            android:label="@string/telos_sync_app_label"
             android:icon="@drawable/ic_app_sync_full" />
         <activity-alias
             android:name=".settings.TelosApp_backup"

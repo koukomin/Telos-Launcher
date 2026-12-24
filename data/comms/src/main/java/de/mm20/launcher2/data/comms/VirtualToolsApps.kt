@@ -104,6 +104,25 @@ internal class VirtualFitApp(context: Context) : VirtualSettingsApp(SettingsDeep
     }
 }
 
+internal class VirtualSyncApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_SYNC) {
+    override val key: String = "$Domain://sync"
+    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
+    override val domain: String = Domain
+    override val score: ResultScore = ResultScore.Unspecified
+
+    override val componentName: ComponentName = ComponentName(
+        context.packageName,
+        "de.mm20.launcher2.tools.VirtualSyncApp",
+    )
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_sync_fg, 0xFF6366F1.toInt())
+
+    companion object {
+        const val Domain = "telos_sync_app"
+    }
+}
+
 internal class VirtualWeatherApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_WEATHER) {
     override val key: String = "$Domain://weather"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
@@ -130,6 +149,7 @@ internal class ToolsVirtualAppProvider(private val context: Context) : VirtualAp
         VirtualAkouApp(context),
         VirtualMagnifierApp(context),
         VirtualFlashlightApp(context),
-        VirtualFitApp(context)
+        VirtualFitApp(context),
+        VirtualSyncApp(context),
     )
 }

@@ -124,6 +124,17 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
             else de.mm20.launcher2.ui.help.HelpLessonRoute(topic)
         }
         "settings/appearance" -> AppearanceSettingsRoute
+        "settings/icons" -> de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
+        "settings/integrations" -> de.mm20.launcher2.ui.settings.integrations.IntegrationsSettingsRoute
+        "settings/about" -> de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
+        "settings/debug" -> de.mm20.launcher2.ui.settings.debug.DebugSettingsRoute
+        "settings/freeze" -> de.mm20.launcher2.ui.settings.freeze.FreezeSettingsRoute
+        "settings/dynamicisland" -> de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute
+        "settings/tags" -> de.mm20.launcher2.ui.settings.tags.TagsSettingsRoute
+        "settings/hiddenitems" -> HiddenItemsSettingsRoute
+        "settings/backup_launcher" -> de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
+        "settings/applock" -> de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute
+        "settings/messages" -> CommsDashboardRoute(initialTab = "messages")
         "settings/search" -> SearchSettingsRoute
         "settings/gestures" -> GesturesSettingsRoute
         "settings/homescreen" -> HomescreenSettingsRoute

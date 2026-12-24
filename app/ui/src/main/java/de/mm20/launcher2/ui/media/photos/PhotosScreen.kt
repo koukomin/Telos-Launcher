@@ -15,7 +15,6 @@ import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,10 +33,9 @@ import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.media.LocalViewerLibraryHeader
-import de.mm20.launcher2.ui.media.MediaFilterButton
-import de.mm20.launcher2.ui.media.MediaLibraryFilters
-import de.mm20.launcher2.ui.media.MediaSearchAction
-import de.mm20.launcher2.ui.media.MediaSearchBar
+import de.mm20.launcher2.ui.component.TelosCommandHud
+import de.mm20.launcher2.ui.component.TelosHudAction
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.foundation.border
 import de.mm20.launcher2.ui.component.dragSelectGrid
@@ -60,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
@@ -306,7 +305,7 @@ fun PhotosScreen(
             kinded.sortedByDescending { it.uri.toString() in taggedUris }
         } else kinded
     }
-    var showSearchInput by rememberSaveable { mutableStateOf(false) }
+
     val albums = remember(filteredItems) {
         filteredItems.groupBy { it.folder }.map { (name, list) -> Album(name.ifBlank { context.getString(I18nR.string.au_viewer_other) }, list) }
             .sortedByDescending { it.items.size }
@@ -380,14 +379,7 @@ fun PhotosScreen(
                     album?.name ?: stringResource(I18nR.string.hc_photos),
                     stringResource(I18nR.string.au_viewer_items, shown.size),
                     backFromAlbum,
-                ) {
-                    if (hasPermission && items.isNotEmpty()) {
-                        MediaSearchAction(showSearchInput, query.isNotBlank()) {
-                            showSearchInput = !showSearchInput
-                            if (!showSearchInput) query = ""
-                        }
-                    }
-                }
+                ) { }
             } else {
                 Row(
                     Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.statusBarsPadding()).padding(start = 20.dp, end = 12.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 8.dp),
@@ -413,37 +405,23 @@ fun PhotosScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { showSearchInput = !showSearchInput }) {
-                        Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.ts_search))
-                    }
                 }
             }
 
             if (hasPermission && items.isNotEmpty()) {
-                AnimatedVisibility(visible = showSearchInput) {
-                    MediaSearchBar(
-                        query,
-                        { query = it },
-                        stringResource(I18nR.string.tsm_search_photos),
-                        expanded = showSearchInput,
-                        onClose = { query = ""; showSearchInput = false },
-                    )
-                }
-                MediaLibraryFilters(Modifier.padding(horizontal = 8.dp)) {
-                    listOf(
-                        MediaKind.All to I18nR.string.photos_filter_all,
-                        MediaKind.Images to I18nR.string.photos_filter_images,
-                        MediaKind.Video to I18nR.string.photos_filter_video,
-                        MediaKind.Gif to I18nR.string.photos_filter_gif,
-                    ).forEach { (filter, label) ->
-                        MediaFilterButton(selected = kind == filter, onClick = { kind = filter }, label = stringResource(label))
-                    }
-                    MediaFilterButton(
-                        selected = tab == 1 && album == null,
-                        onClick = { tabHistory.select(1); album = null },
-                        label = stringResource(I18nR.string.photos_filter_folders),
-                    )
-                }
+                TelosCommandHud(
+                    actions = listOf(
+                        TelosHudAction("all", BaseR.drawable.apps_24px, stringResource(I18nR.string.photos_filter_all), kind == MediaKind.All && tab == 0) { kind = MediaKind.All; tabHistory.select(0) },
+                        TelosHudAction("images", BaseR.drawable.photo_24px, stringResource(I18nR.string.photos_filter_images), kind == MediaKind.Images) { kind = MediaKind.Images; tabHistory.select(0) },
+                        TelosHudAction("video", BaseR.drawable.videocam_24px, stringResource(I18nR.string.photos_filter_video), kind == MediaKind.Video) { kind = MediaKind.Video; tabHistory.select(0) },
+                        TelosHudAction("gif", BaseR.drawable.movie_24px, stringResource(I18nR.string.photos_filter_gif), kind == MediaKind.Gif) { kind = MediaKind.Gif; tabHistory.select(0) },
+                        TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.photos_filter_folders), tab == 1 && album == null) { tabHistory.select(1); album = null },
+                    ),
+                    searchQuery = query,
+                    onSearchQueryChange = { query = it },
+                    searchPlaceholder = stringResource(I18nR.string.tsm_search_photos),
+                    pinnedActionsKey = "viewer-photos",
+                )
             }
             if (hasPermission && scanFailed) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -467,9 +445,14 @@ fun PhotosScreen(
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
                     AppPermissionSettingsButton { context.openPermissionSettings() }
                 }
-            } else if (tab == 1 && album == null) {
+            } else {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val albumCols = AdaptiveLayoutPolicy.thumbnailGridColumns(maxWidth.value, 4)
+                    val photoCols = AdaptiveLayoutPolicy.thumbnailGridColumns(maxWidth.value, columns)
+                    val compactH = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
+                    if (tab == 1 && album == null) {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(albumCols),
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -482,7 +465,7 @@ fun PhotosScreen(
                                 a.items.first(),
                                 Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)),
                             )
-                            Text(a.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
+                            Text(a.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
                             Text(
                                 "${a.items.size}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -493,7 +476,7 @@ fun PhotosScreen(
                     }
                 }
             } else {
-                if (album == null && stories.isNotEmpty() && tab == 0) {
+                if (!compactH && album == null && stories.isNotEmpty() && tab == 0) {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -516,15 +499,16 @@ fun PhotosScreen(
                 }
                 LazyVerticalGrid(
                     state = photoGridState,
-                    columns = GridCells.Fixed(columns),
+                    columns = GridCells.Fixed(photoCols),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.fillMaxSize().dragSelectGrid(photoGridState, shown.map { it.uri.toString() }) { paths ->
                         selected = selected + paths.map(Uri::parse)
-                    }.pointerInput(columns) {
+                    }.pointerInput(photoCols) {
                         detectTransformGestures { _, _, zoom, _ ->
-                            if (zoom > 1.08f) columns = (columns - 1).coerceIn(3, 5)
-                            else if (zoom < 0.92f) columns = (columns + 1).coerceIn(3, 5)
+                            val maxCols = AdaptiveLayoutPolicy.thumbnailGridColumns(maxWidth.value, 5)
+                            if (zoom > 1.08f) columns = (columns - 1).coerceIn(3, maxCols)
+                            else if (zoom < 0.92f) columns = (columns + 1).coerceIn(3, maxCols)
                         }
                     },
                 ) {
@@ -574,6 +558,8 @@ fun PhotosScreen(
                                 }
                             }
                         }
+                    }
+                }
                     }
                 }
             }

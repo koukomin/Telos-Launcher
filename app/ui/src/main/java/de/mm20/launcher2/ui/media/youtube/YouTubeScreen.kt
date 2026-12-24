@@ -376,20 +376,21 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                             )
                         }
 
-                        // Flow-style Navigation Filter Bar
                         run {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item {
-                                    de.mm20.launcher2.ui.media.MediaFilterButton(
+                            de.mm20.launcher2.ui.component.TelosCommandHud(
+                                actions = listOf(
+                                    de.mm20.launcher2.ui.component.TelosHudAction(
+                                        "home", BaseR.drawable.apps_24px, stringResource(I18nR.string.au10_music_tab_home),
                                         selected = shelf == "search" && query.isBlank(),
-                                        onClick = { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
-                                        label = stringResource(I18nR.string.au10_music_tab_home))
-                                }
-                                item {
-                                    de.mm20.launcher2.ui.media.MediaFilterButton(
+                                    ) { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
+                                    de.mm20.launcher2.ui.component.TelosHudAction(
+                                        "favorites", BaseR.drawable.star_24px, stringResource(I18nR.string.hc_favorites),
                                         selected = shelf == "favorites",
-                                        onClick = { shelf = "favorites" }, label = stringResource(I18nR.string.hc_favorites))
-                                }
+                                    ) { shelf = "favorites" },
+                                ),
+                                pinnedActionsKey = if (music) "yt-music-shelf" else "yt-shelf",
+                            )
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(playlists.keys.toList(), key = { it }) { name ->
                                     InputChip(
                                         modifier = Modifier.heightIn(min = 36.dp),

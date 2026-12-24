@@ -69,11 +69,13 @@ import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.media.LocalViewerLibraryHeader
+import de.mm20.launcher2.ui.component.TelosCommandHud
+import de.mm20.launcher2.ui.component.TelosHudAction
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import de.mm20.launcher2.ui.media.MediaFilterButton
 import de.mm20.launcher2.ui.media.MediaLibraryFilters
 import de.mm20.launcher2.ui.media.MediaLibraryHeader
-import de.mm20.launcher2.ui.media.MediaSearchAction
-import de.mm20.launcher2.ui.media.MediaSearchBar
+import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.media.photos.PhotoViewerActivity
 import de.mm20.launcher2.ui.media.video.videoFileIntent
 import kotlinx.coroutines.Dispatchers
@@ -93,19 +95,20 @@ import java.io.File
 data object ViewerRoute : NavKey
 
 /** Categories of the library (the chips). [exts] are the file extensions that belong to it. */
-internal enum class DocCategory(val labelRes: Int, val exts: Set<String>) {
-    All(I18nR.string.au20_viewer_cat_all, emptySet()),
-    Images(I18nR.string.file_search_type_images, setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "avif", "bmp")),
-    Videos(I18nR.string.file_search_type_videos, setOf("mp4", "mkv", "webm", "mov", "3gp", "avi", "m4v")),
-    Documents(I18nR.string.au20_viewer_cat_documents, setOf("doc", "docx", "odt", "rtf", "txt", "md", "markdown", "gdoc")),
-    Pdf(I18nR.string.au20_viewer_cat_pdf, setOf("pdf")),
-    Sheets(I18nR.string.au20_viewer_cat_sheets, setOf("xls", "xlsx", "ods", "csv", "tsv", "gsheet")),
-    Slides(I18nR.string.au20_viewer_cat_slides, setOf("ppt", "pptx", "odp", "gslides")),
-    Ebooks(I18nR.string.au20_viewer_cat_ebooks, setOf("epub")),
-    Comics(I18nR.string.au20_viewer_cat_comics, setOf("cbz", "cbr", "cbt", "cb7")),
-    Graphics(I18nR.string.au20_viewer_cat_graphics, setOf("svg", "psd", "ai", "cdr")),
+internal enum class DocCategory(val labelRes: Int, val icon: Int, val exts: Set<String>) {
+    All(I18nR.string.au20_viewer_cat_all, BaseR.drawable.apps_24px, emptySet()),
+    Images(I18nR.string.file_search_type_images, BaseR.drawable.photo_24px, setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "avif", "bmp")),
+    Videos(I18nR.string.file_search_type_videos, BaseR.drawable.videocam_24px, setOf("mp4", "mkv", "webm", "mov", "3gp", "avi", "m4v")),
+    Documents(I18nR.string.au20_viewer_cat_documents, BaseR.drawable.description_24px, setOf("doc", "docx", "odt", "rtf", "txt", "md", "markdown", "gdoc")),
+    Pdf(I18nR.string.au20_viewer_cat_pdf, BaseR.drawable.article_24px, setOf("pdf")),
+    Sheets(I18nR.string.au20_viewer_cat_sheets, BaseR.drawable.table_24px, setOf("xls", "xlsx", "ods", "csv", "tsv", "gsheet")),
+    Slides(I18nR.string.au20_viewer_cat_slides, BaseR.drawable.slideshow_24px, setOf("ppt", "pptx", "odp", "gslides")),
+    Ebooks(I18nR.string.au20_viewer_cat_ebooks, BaseR.drawable.book_24px, setOf("epub")),
+    Comics(I18nR.string.au20_viewer_cat_comics, BaseR.drawable.folder_zip_24px, setOf("cbz", "cbr", "cbt", "cb7")),
+    Graphics(I18nR.string.au20_viewer_cat_graphics, BaseR.drawable.palette_24px, setOf("svg", "psd", "ai", "cdr")),
     Other(
         I18nR.string.au20_viewer_cat_other,
+        BaseR.drawable.filter_alt_24px,
         setOf("json", "xml", "html", "htm", "log", "yml", "yaml", "ini", "conf", "srt", "vtt", "gpx", "kml", "tex", "gdraw", "gform", "gsite"),
     );
 
@@ -511,7 +514,7 @@ private fun DocumentsScreen() {
     var category by rememberSaveable { mutableStateOf(DocCategory.All) }
     var sort by rememberSaveable { mutableStateOf(DocSort.Date) }
     var query by rememberSaveable { mutableStateOf("") }
-    var searchExpanded by rememberSaveable { mutableStateOf(false) }
+
     var sortMenu by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf<DocTarget?>(null) }
     var pendingDelete by remember { mutableStateOf<DocTarget?>(null) }
@@ -576,10 +579,6 @@ private fun DocumentsScreen() {
                 files?.let { stringResource(I18nR.string.au20_viewer_count, shown.size) },
                 null,
             ) {
-                MediaSearchAction(searchExpanded, query.isNotBlank()) {
-                    searchExpanded = !searchExpanded
-                    if (!searchExpanded) query = ""
-                }
                 Box {
                     IconButton(onClick = { sortMenu = true }) {
                         Icon(painterResource(BaseR.drawable.sort_24px), contentDescription = stringResource(I18nR.string.au20_viewer_sort))
@@ -604,34 +603,34 @@ private fun DocumentsScreen() {
                 }
             }
 
-            MediaSearchBar(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = stringResource(I18nR.string.au20_viewer_search_hint),
-                expanded = searchExpanded,
-                onClose = { query = ""; searchExpanded = false },
-            )
             androidx.activity.compose.BackHandler(enabled = selected.isNotEmpty()) { selected = emptyList() }
-            MediaLibraryFilters(Modifier.padding(horizontal = 8.dp)) {
-                DocCategory.entries.forEach { option ->
-                    MediaFilterButton(
-                        selected = category == option,
-                        onClick = {
-                            if (category != option) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            category = option
-                        },
+            TelosCommandHud(
+                actions = DocCategory.entries.map { option ->
+                    TelosHudAction(
+                        id = option.name.lowercase(),
+                        icon = option.icon,
                         label = stringResource(option.labelRes),
-                    )
-                }
-            }
+                        selected = category == option,
+                    ) {
+                        if (category != option) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        category = option
+                    }
+                },
+                searchQuery = query,
+                onSearchQueryChange = { query = it },
+                searchPlaceholder = stringResource(I18nR.string.au20_viewer_search_hint),
+                pinnedActionsKey = "viewer-docs",
+            )
 
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val compactDocs = AdaptiveLayoutPolicy.compactLibraryChrome(maxHeight.value, LocalDensity.current.fontScale)
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().dragSelectList(documentListState, shown.map { it.uri.toString() }) { paths ->
+                Modifier.fillMaxSize().dragSelectList(documentListState, shown.map { it.uri.toString() }) { paths ->
                     selected = (selected + paths).distinct()
                 },
                 state = documentListState,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compactDocs) 4.dp else 8.dp),
             ) {
                 if (hasAccess && scanFailed) {
                     item(key = "scan_error") {
@@ -678,6 +677,7 @@ private fun DocumentsScreen() {
                                 val target = DocTarget(Uri.parse(r.uri), r.name, "", r.size, r.opened, true)
                                 RecentCard(
                                     target,
+                                    compact = compactDocs,
                                     onOpen = { open(target.uri, target.name, target.size) },
                                     onShare = { share(target) },
                                     onOpenWith = { openWith(context, target.uri, target.name) },
@@ -733,6 +733,7 @@ private fun DocumentsScreen() {
                     val target = f.target()
                     DocRow(
                         f,
+                        compact = compactDocs,
                         onOpen = {
                             if (selected.isEmpty()) open(f.uri, f.name, f.size)
                             else selected = if (f.uri.toString() in selected) selected - f.uri.toString() else selected + f.uri.toString()
@@ -746,6 +747,7 @@ private fun DocumentsScreen() {
                     )
                 }
                 item(key = "bottom") { Spacer(Modifier.navigationBarsPadding()) }
+            }
             }
             if (selected.isNotEmpty()) de.mm20.launcher2.ui.component.FileSelectionBar(
                 count = selected.size,
@@ -815,6 +817,7 @@ private fun AccessCard(onAllow: () -> Unit) {
 @Composable
 private fun DocRow(
     file: DocFile,
+    compact: Boolean = false,
     selected: Boolean,
     onSelect: () -> Unit,
     onOpen: () -> Unit,
@@ -840,11 +843,12 @@ private fun DocRow(
                 .clickable(onClick = onOpen)
                 .semantics { onLongClick(action = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onSelect(); true }) },
         ) {
-            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(if (compact) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(selected, { onSelect() })
-                ViewerThumbnail(file.uri, file.name, file.modified, Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))) { TypeTile(file.ext, 64.dp) }
+                val thumb = if (compact) 48.dp else 64.dp
+                ViewerThumbnail(file.uri, file.name, file.modified, Modifier.size(thumb).clip(RoundedCornerShape(14.dp))) { TypeTile(file.ext, thumb) }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(file.name, style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (file.folder.isNotEmpty()) {
                         Text(
                             file.folder,
@@ -875,6 +879,7 @@ private fun DocRow(
 @Composable
 private fun RecentCard(
     t: DocTarget,
+    compact: Boolean = false,
     onOpen: () -> Unit,
     onShare: () -> Unit,
     onOpenWith: () -> Unit,
@@ -889,7 +894,7 @@ private fun RecentCard(
             shape = RoundedCornerShape(20.dp),
             color = Color.Transparent,
             modifier = Modifier
-                .width(164.dp)
+                .width(if (compact) 112.dp else 164.dp)
                 .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(20.dp))
                 .clip(RoundedCornerShape(20.dp))
                 .combinedClickable(
@@ -897,8 +902,8 @@ private fun RecentCard(
                     onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
                 ),
         ) {
-            Column(Modifier.padding(12.dp)) {
-                ViewerThumbnail(t.uri, t.name, t.date, Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(12.dp))) { TypeTile(DocumentTypes.ext(t.name), 44.dp) }
+            Column(Modifier.padding(if (compact) 8.dp else 12.dp)) {
+                ViewerThumbnail(t.uri, t.name, t.date, Modifier.fillMaxWidth().height(if (compact) 64.dp else 96.dp).clip(RoundedCornerShape(12.dp))) { TypeTile(DocumentTypes.ext(t.name), if (compact) 36.dp else 44.dp) }
                 Text(
                     t.name,
                     style = MaterialTheme.typography.titleSmall,

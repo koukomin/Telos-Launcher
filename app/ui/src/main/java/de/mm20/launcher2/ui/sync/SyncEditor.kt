@@ -99,6 +99,13 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, guided: Boolean 
     if (!guided || step == 0) Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Field(stringResource(I18nR.string.telos_sync_folder_label), job.name) { job = job.copy(name = it) }
         Field(stringResource(I18nR.string.hf_store_source), job.local) { job = job.copy(local = it) }
+        val volumes = remember(context) { listSyncVolumes(context) }
+        Strip {
+            volumes.forEach { volume ->
+                val entire = if (volume.removable) stringResource(I18nR.string.telos_sync_entire_sd) else stringResource(I18nR.string.telos_sync_entire_internal)
+                TelosTechPill(entire, job.local == volume.path.path, { job = job.copy(local = volume.path.path) })
+            }
+        }
         if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             remotes.forEach { name -> TelosTechPill(name, job.local.substringBefore(':') == name, { job = job.copy(local = "$name:") }) }
         }
