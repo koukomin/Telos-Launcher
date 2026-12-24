@@ -90,6 +90,10 @@ android {
     namespace = "de.mm20.launcher2.ui"
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose_stability.conf"))
+}
+
 
 dependencies {
     implementation(libs.vosk.android)
