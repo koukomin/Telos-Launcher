@@ -67,7 +67,8 @@ private data class SettingGroup(
 @Composable
 fun MainSettingsScreen() {
     val backStack = LocalBackStack.current
-    var query by rememberSaveable { mutableStateOf("") }
+    val queryState = androidx.compose.foundation.text.input.rememberTextFieldState()
+    val query = queryState.text.toString()
 
     val groups = listOf(
         SettingGroup(
@@ -132,14 +133,13 @@ fun MainSettingsScreen() {
     ) {
         item {
             OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
+                state = queryState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
                 leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) },
-                singleLine = true
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             )
         }
         if (!hasAnyMatches && query.isNotBlank()) {

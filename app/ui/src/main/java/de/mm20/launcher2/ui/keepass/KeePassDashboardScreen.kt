@@ -164,12 +164,11 @@ fun KeePassDashboardScreen() {
                             currentGroup?.groups?.let { groups ->
                                 items(items = groups, key = { it.uuid.toString() }) { group ->
                                     ListItem(
-                                        headlineContent = { Text(group.name) },
                                         leadingContent = {
                                             Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                         },
                                         modifier = Modifier.clickable { viewModel.openGroup(group) },
-                                    )
+                                    ) { Text(group.name) }
                                     HorizontalDivider()
                                 }
                             }
@@ -179,7 +178,6 @@ fun KeePassDashboardScreen() {
                                         ?: stringResource(I18nR.string.keepass_unnamed)
                                     val username = entryPlain(entry, "UserName").orEmpty()
                                     ListItem(
-                                        headlineContent = { Text(title) },
                                         supportingContent = {
                                             if (username.isNotEmpty()) Text(username)
                                         },
@@ -187,7 +185,7 @@ fun KeePassDashboardScreen() {
                                             Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                         },
                                         modifier = Modifier.clickable { viewModel.openEntry(entry) },
-                                    )
+                                    ) { Text(title) }
                                     HorizontalDivider()
                                 }
                             }
@@ -227,12 +225,11 @@ fun KeePassDashboardScreen() {
                         currentGroup?.groups?.let { groups ->
                             items(items = groups, key = { it.uuid.toString() }) { group ->
                                 ListItem(
-                                    headlineContent = { Text(group.name) },
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                     },
                                     modifier = Modifier.clickable { viewModel.openGroup(group) },
-                                )
+                                ) { Text(group.name) }
                                 HorizontalDivider()
                             }
                         }
@@ -242,7 +239,6 @@ fun KeePassDashboardScreen() {
                                     ?: stringResource(I18nR.string.keepass_unnamed)
                                 val username = entryPlain(entry, "UserName").orEmpty()
                                 ListItem(
-                                    headlineContent = { Text(title) },
                                     supportingContent = {
                                         if (username.isNotEmpty()) Text(username)
                                     },
@@ -250,7 +246,7 @@ fun KeePassDashboardScreen() {
                                         Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                     },
                                     modifier = Modifier.clickable { viewModel.openEntry(entry) },
-                                )
+                                ) { Text(title) }
                                 HorizontalDivider()
                             }
                         }

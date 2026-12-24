@@ -129,7 +129,6 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                 }
                 items(numbers, key = { "n$it" }) { n ->
                     ListItem(
-                        headlineContent = { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = if (SmsThreads.displayNameOf(context, n) != null) ({ Text(n) }) else null,
                         trailingContent = {
                             TextButton(onClick = {
@@ -142,7 +141,7 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                                 }
                             }) { Text(stringResource(I18nR.string.au2_msg2_unblock_number)) }
                         },
-                    )
+                    ) { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 item {
                     Text(
@@ -159,13 +158,6 @@ fun BlockedMessagesView(onBack: () -> Unit) {
             }
             items(messages, key = { "m${it.id}" }) { m ->
                 ListItem(
-                    headlineContent = {
-                        Text(
-                            SmsThreads.displayNameOf(context, m.address) ?: m.address,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
                     trailingContent = {
                         TextButton(onClick = {
                             scope.launch {
@@ -186,7 +178,13 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                             Text(shortDate(m.date), style = MaterialTheme.typography.labelSmall)
                         }
                     },
-                )
+                ) {
+                    Text(
+                        SmsThreads.displayNameOf(context, m.address) ?: m.address,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
