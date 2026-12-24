@@ -71,6 +71,7 @@ fun TelosAppScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     subHeader: (@Composable () -> Unit)? = null,
     embeddedHeader: (@Composable () -> Unit)? = null,
+    navigationRail: (@Composable () -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
@@ -101,6 +102,7 @@ fun TelosAppScaffold(
         VirtualAppWindow {
             BoxWithConstraints(modifier = modifier.fillMaxSize()) {
                 val compactHeight = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
+                val showRail = navigationRail != null && maxWidth >= 600.dp
                 val blur = rememberVirtualAppBlur()
                 val barColor = virtualAppElevated()
 
@@ -138,17 +140,30 @@ fun TelosAppScaffold(
                             }
                         }
                     },
-                    bottomBar = bottomBar,
+                    bottomBar = { if (!showRail) bottomBar() },
                     floatingActionButton = floatingActionButton,
                     snackbarHost = snackbarHost,
                 ) { innerPadding ->
                     CompositionLocalProvider(LocalTelosChromeOwner provides true) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .consumeWindowInsets(innerPadding)
-                        ) {
-                            content(innerPadding)
+                        if (showRail) {
+                            Row(
+                                Modifier
+                                    .fillMaxSize()
+                                    .consumeWindowInsets(innerPadding)
+                            ) {
+                                navigationRail()
+                                Box(Modifier.weight(1f).fillMaxSize()) {
+                                    content(innerPadding)
+                                }
+                            }
+                        } else {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .consumeWindowInsets(innerPadding)
+                            ) {
+                                content(innerPadding)
+                            }
                         }
                     }
                 }

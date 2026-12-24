@@ -474,7 +474,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                 LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item(key = "kmp-month") {
                         de.mm20.launcher2.ui.kmp.SharedCalendarHost(
-                            modifier = Modifier.fillMaxWidth().height(280.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 280.dp),
                             month = month,
                             today = if (month == YearMonth.now()) LocalDate.now().dayOfMonth else 0,
                         )

@@ -95,11 +95,15 @@ fun LauncherTheme(
     val fontScale by remember { uiSettings.fontScale }.collectAsState(1f)
 
     val darkTheme =
-        when (colorSchemePref) {
-            ColorSchemePref.Dark -> true
-            ColorSchemePref.Light -> false
-            ColorSchemePref.System -> isSystemInDarkTheme()
-            ColorSchemePref.Time -> rememberIsNight(nightStart, dayStart)
+        if (themeColors != null && de.mm20.launcher2.themes.isAmoledFamily(themeColors!!.id)) {
+            true
+        } else {
+            when (colorSchemePref) {
+                ColorSchemePref.Dark -> true
+                ColorSchemePref.Light -> false
+                ColorSchemePref.System -> isSystemInDarkTheme()
+                ColorSchemePref.Time -> rememberIsNight(nightStart, dayStart)
+            }
         }
 
     if (
@@ -134,7 +138,10 @@ fun LauncherTheme(
             val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, view)
             insetsController.isAppearanceLightStatusBars = !darkTheme
             insetsController.isAppearanceLightNavigationBars = !darkTheme
-            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            }
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                 window.isNavigationBarContrastEnforced = false
             }

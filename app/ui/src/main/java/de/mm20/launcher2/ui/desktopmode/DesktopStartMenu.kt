@@ -110,9 +110,9 @@ internal fun DesktopStartMenu(onDismiss: () -> Unit) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search applications...") },
+                    placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                 )
 
@@ -146,11 +146,11 @@ internal fun DesktopStartMenu(onDismiss: () -> Unit) {
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         if (filteredApps.isEmpty()) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("No applications found", style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(I18nR.string.od_no_results), style = MaterialTheme.typography.bodyMedium)
                             }
                         } else {
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(3),
+                                columns = GridCells.Adaptive(minSize = 96.dp),
                                 contentPadding = PaddingValues(4.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -264,7 +264,7 @@ fun BlockQuoteNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) 
             .padding(vertical = 4.dp)
             .height(IntrinsicSize.Min)
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Box(
             modifier = Modifier
@@ -293,7 +293,7 @@ fun CodeBlockNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(
             modifier = Modifier

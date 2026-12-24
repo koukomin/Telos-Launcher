@@ -757,11 +757,8 @@ open class SettingsActivity : BaseActivity() {
                 } else backStack
             }
 
-            androidx.activity.compose.BackHandler(
-                enabled = this@SettingsActivity is TelosAppActivity && backStack.size == 1,
-            ) {
-                this@SettingsActivity.finish()
-            }
+            // Let Android handle root-level back natively so Android 14–17 predictive back-to-home
+            // animations work for standalone TelosAppActivity document tasks.
 
             LaunchedEffect(initialRoute) {
                 if (initialRoute != null) {

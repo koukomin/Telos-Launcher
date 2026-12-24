@@ -536,7 +536,7 @@ fun SelectableNoteContent(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val color =
-        if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+        if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
     Surface(
         modifier = modifier
             .fillMaxWidth(),

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -110,13 +111,20 @@ fun KeePassDashboardScreen() {
                         )
                     },
                     navigationIcon = {
-                        if (isUnlocked && (selectedEntry != null || viewModel.canNavigateUp)) {
-                            IconButton(onClick = { viewModel.navigateUp() }) {
-                                Icon(
-                                    painterResource(BaseR.drawable.arrow_back_24px),
-                                    contentDescription = stringResource(I18nR.string.hc_back),
-                                )
+                        val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
+                        IconButton(
+                            onClick = {
+                                if (isUnlocked && (selectedEntry != null || viewModel.canNavigateUp)) {
+                                    viewModel.navigateUp()
+                                } else {
+                                    backStack.removeLastOrNull()
+                                }
                             }
+                        ) {
+                            Icon(
+                                painterResource(BaseR.drawable.arrow_back_24px),
+                                contentDescription = stringResource(I18nR.string.hc_back),
+                            )
                         }
                     },
                     actions = {
@@ -184,6 +192,7 @@ fun KeePassDashboardScreen() {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun UnlockPane(
     password: String,
@@ -193,14 +202,18 @@ private fun UnlockPane(
     onOpenStego: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Column(
             modifier = Modifier
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = RoundedCornerShape(18.dp))
+                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -226,7 +239,10 @@ private fun UnlockPane(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Button(onClick = onOpenKdbx, enabled = password.isNotEmpty()) {
                     Text(stringResource(I18nR.string.keepass_open_kdbx))
                 }

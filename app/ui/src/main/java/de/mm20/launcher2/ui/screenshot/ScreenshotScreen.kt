@@ -155,7 +155,7 @@ fun ScreenshotScreen() {
         val contentPadding = PaddingValues(12.dp)
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Adaptive(120.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
+            columns = GridCells.Adaptive(120.dp),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -274,7 +274,7 @@ fun ContactsScreen(
                 Box(Modifier.weight(1f)) {
                     if (gridMode) {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
+                            columns = GridCells.Adaptive(minSize = 108.dp),
                             contentPadding = PaddingValues(12.dp, 8.dp, 12.dp, 80.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {

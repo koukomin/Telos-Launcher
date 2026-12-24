@@ -17,7 +17,7 @@ fun SmallMessage(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,
     text: String,
-    color: Color = MaterialTheme.colorScheme.surfaceVariant
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh
 ) {
     Card(
         modifier = modifier,

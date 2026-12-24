@@ -65,7 +65,7 @@ fun LazyListScope.TvResults(channels: List<TvChannel>, reverse: Boolean, onPlay:
                     Box(Modifier.size(44.dp)) {
                         Box(
                             Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (channel.logoUrl.isNotBlank()) {

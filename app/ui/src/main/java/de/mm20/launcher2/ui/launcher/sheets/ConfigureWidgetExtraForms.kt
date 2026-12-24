@@ -153,7 +153,7 @@ fun ColumnScope.ConfigureAppWidget(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 64.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
         ) {
             var resizeWidth by remember {
                 mutableStateOf(widget.config.width?.dp ?: Dp.Unspecified)

@@ -41,9 +41,13 @@ object TelosSurfaceTokens {
     @Composable
     fun popupOpaque(): Color = virtualAppPopup()
 
-    /** HUD / telemetry accent (dot-matrix labels). */
+    /** HUD / telemetry accent (dot-matrix labels), contrast-checked for light & dark themes. */
     @Composable
-    fun hudLabel(): Color = TelosCyber.NeonCyan
+    fun hudLabel(): Color = readableTechTextColor(
+        cardOpaque(),
+        TelosCyber.NeonCyan,
+        MaterialTheme.colorScheme.primary,
+    )
 
     /** Unselected tech-pill fill. */
     @Composable

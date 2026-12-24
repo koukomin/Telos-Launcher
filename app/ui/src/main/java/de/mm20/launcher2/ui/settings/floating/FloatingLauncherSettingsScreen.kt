@@ -281,7 +281,7 @@ private fun TabPreview(side: FloatingLauncherEdge, y: Float, height: Int, color:
             .fillMaxWidth()
             .height(160.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         val handleHeight = (height * 0.75f * 160f / 800f).dp.coerceAtLeast(16.dp)
         Box(

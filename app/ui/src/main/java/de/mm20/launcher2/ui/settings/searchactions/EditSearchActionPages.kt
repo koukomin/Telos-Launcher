@@ -249,7 +249,7 @@ internal fun InitWebSearchPage(viewModel: EditSearchActionSheetVM) {
         if (importError) {
             Surface(
                 modifier = Modifier.padding(top = 16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.medium,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 tonalElevation = 0.dp,

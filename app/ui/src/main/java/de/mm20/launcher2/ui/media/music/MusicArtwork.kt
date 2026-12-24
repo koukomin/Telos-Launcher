@@ -103,7 +103,7 @@ fun ArtTintedMiniPlayer(
     modifier: Modifier = Modifier,
     reduceAnimations: Boolean = false,
 ) {
-    val tint by rememberArtworkTint(artUrl, MaterialTheme.colorScheme.surfaceVariant, reduceAnimations)
+    val tint by rememberArtworkTint(artUrl, MaterialTheme.colorScheme.surfaceContainerHigh, reduceAnimations)
     val bg = tint.darkened(0.45f).copy(alpha = 0.92f)
     Surface(
         shape = RoundedCornerShape(16.dp),

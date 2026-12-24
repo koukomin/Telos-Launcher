@@ -78,28 +78,6 @@ fun AppearanceSettingsScreen() {
 
     PreferenceScreen(title = stringResource(id = I18nR.string.preference_screen_appearance)) {
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.preference_drawer_background)) {
-                de.mm20.launcher2.ui.component.preferences.SwitchPreference(
-                    title = stringResource(I18nR.string.preference_drawer_background),
-                    summary = stringResource(I18nR.string.preference_grid_glass_summary),
-                    value = drawerBackground,
-                    onValueChanged = uiSettings::setDrawerBackgroundEnabled,
-                )
-                AnimatedVisibility(drawerBackground) {
-                    Column {
-                        SliderPreference(
-                            title = stringResource(I18nR.string.preference_dock_background_blur),
-                            value = drawerBlur, min = 0, max = 100,
-                            onValueChanged = uiSettings::setDrawerBackgroundBlur,
-                        )
-                        SliderPreference(
-                            title = stringResource(I18nR.string.preference_dock_background_opacity),
-                            value = (drawerOpacity * 100).roundToInt(), min = 0, max = 100,
-                            onValueChanged = { uiSettings.setDrawerBackgroundOpacity(it / 100f) },
-                        )
-                    }
-                }
-            }
             PreferenceCategory(title = stringResource(I18nR.string.preference_virtual_app_page_effects)) {
                 de.mm20.launcher2.ui.component.preferences.SwitchPreference(
                     title = stringResource(I18nR.string.preference_virtual_app_page_effects),
@@ -123,8 +101,8 @@ fun AppearanceSettingsScreen() {
             }
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_widgets)) {
                 de.mm20.launcher2.ui.component.preferences.SwitchPreference(
-                    title = stringResource(I18nR.string.preference_blur_wallpaper),
-                    summary = stringResource(I18nR.string.preference_blur_wallpaper_summary),
+                    title = stringResource(I18nR.string.preference_category_widgets),
+                    summary = stringResource(I18nR.string.preference_grid_glass_summary),
                     value = glassWidgets,
                     onValueChanged = uiSettings::setWidgetsGlassBackground,
                 )
@@ -305,7 +283,7 @@ private fun FontScalePreview(fontScale: Float) {
             .fillMaxWidth()
             .height(112.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -322,8 +300,9 @@ private fun FontScalePreview(fontScale: Float) {
                     tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
+            val sysFontScale = androidx.compose.ui.platform.LocalConfiguration.current.fontScale
             CompositionLocalProvider(
-                LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * fontScale),
+                LocalDensity provides Density(baseDensity.density, sysFontScale * fontScale),
             ) {
                 Text(
                     text = stringResource(I18nR.string.preference_font_scale_preview_label),

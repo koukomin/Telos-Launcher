@@ -137,6 +137,11 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.NetworkRoute> { de.mm20.launcher2.ui.network.NetworkHomeScreen() }
         entry<de.mm20.launcher2.ui.network.PrivateDnsRoute> { de.mm20.launcher2.ui.network.PrivateDnsScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkSpeedTestRoute> { de.mm20.launcher2.ui.network.NetworkSpeedTestScreen() }
+        entry<de.mm20.launcher2.ui.network.NetworkScanRoute> { de.mm20.launcher2.ui.network.NetworkScanScreen() }
+        entry<de.mm20.launcher2.ui.network.nextdns.NextDnsRoute> { de.mm20.launcher2.ui.network.nextdns.NextDnsScreen() }
+        entry<de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute> { de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreen() }
+        entry<de.mm20.launcher2.ui.settings.contacts.ContactsSettingsRoute> { de.mm20.launcher2.ui.settings.contacts.ContactsSettingsScreen() }
+        entry<de.mm20.launcher2.ui.contacts.ContactTrashRoute> { de.mm20.launcher2.ui.contacts.ContactTrashScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkPrivacyRoute> { de.mm20.launcher2.ui.network.NetworkPrivacyScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkTorAppsRoute> { de.mm20.launcher2.ui.network.NetworkTorAppsScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkSettingsRoute> { de.mm20.launcher2.ui.network.NetworkSettingsScreen() }
@@ -160,7 +165,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.NetworkProxiesRoute> { de.mm20.launcher2.ui.network.NetworkProxiesScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkStatsRoute> { de.mm20.launcher2.ui.network.NetworkStatsScreen() }
         entry<de.mm20.launcher2.ui.network.logs.NetworkLogsRoute> { de.mm20.launcher2.ui.network.logs.NetworkLogsScreen() }
-        entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> { de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab) }
+        entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> { de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab, it.requestId) }
         entry<de.mm20.launcher2.ui.apps.AppsRoute> { de.mm20.launcher2.ui.apps.AppsScreen() }
         entry<de.mm20.launcher2.ui.apps.AppsSettingsRoute> { de.mm20.launcher2.ui.apps.AppsSettingsScreen() }
         entry<de.mm20.launcher2.ui.weather.WeatherRoute> { de.mm20.launcher2.ui.weather.WeatherScreen() }
@@ -178,7 +183,9 @@ internal object TelosPages {
             de.mm20.launcher2.ui.media.docs.ViewerScreen()
         }
         entry<de.mm20.launcher2.ui.media.hub.MediaHubRoute> {
-            de.mm20.launcher2.ui.media.hub.MediaHubScreen(it.space)
+            de.mm20.launcher2.ui.media.hub.MediaHubScreen(
+                it.space, it.link, it.requestId, it.stremioDetailType, it.stremioDetailId,
+            )
         }
         entry<de.mm20.launcher2.ui.media.video.VideoRoute> {
             de.mm20.launcher2.ui.media.video.VideoScreen()

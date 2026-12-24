@@ -309,7 +309,7 @@ fun GridItem(
                 contentDescription = item.label
             }
         }
-        val highlightBg = MaterialTheme.colorScheme.surfaceVariant
+        val highlightBg = MaterialTheme.colorScheme.surfaceContainerHigh
         val highlightFg = MaterialTheme.colorScheme.surface
 
         Box(

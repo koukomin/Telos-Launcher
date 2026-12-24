@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -148,7 +149,7 @@ private fun FilesTab(task: DownloadTask, controller: TorrentController, openFile
         },
         showProgress = true,
         onOpen = openFile,
-        modifier = Modifier.fillMaxWidth().height(340.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 340.dp),
     )
 }
 
@@ -164,7 +165,7 @@ private fun PeersTab(task: DownloadTask, controller: TorrentController) {
     }
     Column {
         Text(stringResource(I18nR.string.dl_t_flags_legend), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LazyColumn(Modifier.fillMaxWidth().height(320.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp)) {
             items(peers) { p -> PeerItem(p) }
         }
     }
@@ -191,7 +192,7 @@ private fun TrackersTab(task: DownloadTask, controller: TorrentController, onAdd
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp),
             )
         } else {
-            LazyColumn(Modifier.fillMaxWidth().height(280.dp)) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 280.dp)) {
                 items(trackers) { t -> TrackerItem(t) }
             }
         }
@@ -243,7 +244,7 @@ private fun InfoTab(task: DownloadTask, controller: TorrentController, manager: 
     val d = task.torrent ?: return
     var editSeed by remember { mutableStateOf(false) }
     var limit by remember(task.id) { mutableStateOf((task.speedLimitBps / 1024).takeIf { it > 0 }?.toString().orEmpty()) }
-    Column(Modifier.fillMaxWidth().height(340.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 340.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         InfoLine(I18nR.string.dl_detail_size, if (task.totalBytes >= 0) Formatting.size(task.totalBytes) else "?")
         if (d.infoHash.isNotEmpty()) InfoLine(I18nR.string.dl_t_info_hash, d.infoHash, mono = true)
         if (d.numPieces > 0) InfoLine(I18nR.string.dl_t_info_pieces, "${d.numPieces} × ${Formatting.size(d.pieceLength.toLong())}")
@@ -323,7 +324,7 @@ private fun InfoLine(label: Int, value: String, mono: Boolean = false) {
 private fun PieceMapBar(task: DownloadTask, controller: TorrentController) {
     val cells = rememberPolled(task.id, task.state, FloatArray(0), periodMs = 2500) { controller.pieceMap(task.id, 120) }
     val have = MaterialTheme.colorScheme.primary
-    val missing = MaterialTheme.colorScheme.surfaceVariant
+    val missing = MaterialTheme.colorScheme.surfaceContainerHigh
     if (cells.isEmpty()) return
     Column {
         Text(stringResource(I18nR.string.dl_t_piece_map), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

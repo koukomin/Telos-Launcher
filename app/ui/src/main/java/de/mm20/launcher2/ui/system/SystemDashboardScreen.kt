@@ -313,8 +313,8 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                 }
                 item {
                     val security = listOf(
-                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.privacy_watchdog_title), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
-                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_title), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
+                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
+                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
                         TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), security, hubQuery, TelosCyber.NeonMagenta)
