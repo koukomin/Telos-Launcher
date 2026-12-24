@@ -229,6 +229,12 @@ fun AppearanceSettingsScreen() {
                     onValueChanged = { viewModel.setFontScale(it) },
                     label = { Text("${(it * 100).roundToInt()}%") },
                 )
+                Preference(
+                    title = stringResource(I18nR.string.per_app_fonts_screen_title),
+                    summary = stringResource(I18nR.string.per_app_fonts_category),
+                    icon = BaseR.drawable.text_fields_24px,
+                    onClick = { backStack.add(PerAppFontsSettingsRoute) },
+                )
             }
         }
 

@@ -259,6 +259,12 @@ open class SettingsActivity : BaseActivity() {
             entry<AppearanceSettingsRoute> {
                 AppearanceSettingsScreen()
             }
+            entry<de.mm20.launcher2.ui.settings.appearance.PerAppFontsSettingsRoute> {
+                de.mm20.launcher2.ui.settings.appearance.PerAppFontsSettingsScreen()
+            }
+            entry<de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute> {
+                de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsScreen()
+            }
             entry<ExportThemeSettingsRoute> {
                 ExportThemeSettingsScreen()
             }
