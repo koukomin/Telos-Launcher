@@ -44,7 +44,7 @@ fun DesktopShell() {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest),
         ) {
             val desktopWidth = maxWidth
             val desktopHeight = maxHeight

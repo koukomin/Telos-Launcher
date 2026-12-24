@@ -9,9 +9,9 @@ import de.mm20.launcher2.search.VirtualAppProvider
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.VirtualAppIcon
 
-internal class VirtualClockApp(context: Context) : VirtualSettingsApp("settings/clock") {
+internal class VirtualClockApp(private val context: Context) : VirtualSettingsApp("settings/clock") {
     override val key: String = "$Domain://clock"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_clock_app")
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -28,9 +28,9 @@ internal class VirtualClockApp(context: Context) : VirtualSettingsApp("settings/
     }
 }
 
-internal class VirtualAkouApp(context: Context) : VirtualSettingsApp("settings/akou") {
+internal class VirtualAkouApp(private val context: Context) : VirtualSettingsApp("settings/akou") {
     override val key: String = "$Domain://akou"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_akou_app")
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -47,9 +47,9 @@ internal class VirtualAkouApp(context: Context) : VirtualSettingsApp("settings/a
     }
 }
 
-internal class VirtualMagnifierApp(context: Context) : VirtualSettingsApp("settings/magnifier") {
+internal class VirtualMagnifierApp(private val context: Context) : VirtualSettingsApp("settings/magnifier") {
     override val key: String = "$Domain://magnifier"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_magnifier_app")
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -66,9 +66,9 @@ internal class VirtualMagnifierApp(context: Context) : VirtualSettingsApp("setti
     }
 }
 
-internal class VirtualFlashlightApp(context: Context) : VirtualSettingsApp("settings/flashlight") {
+internal class VirtualFlashlightApp(private val context: Context) : VirtualSettingsApp("settings/flashlight") {
     override val key: String = "$Domain://flashlight"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_flashlight_app")
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -85,9 +85,9 @@ internal class VirtualFlashlightApp(context: Context) : VirtualSettingsApp("sett
     }
 }
 
-internal class VirtualFitApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_FIT) {
+internal class VirtualFitApp(private val context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_FIT) {
     override val key: String = "$Domain://fit"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_fit_app")
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -104,9 +104,9 @@ internal class VirtualFitApp(context: Context) : VirtualSettingsApp(SettingsDeep
     }
 }
 
-internal class VirtualSyncApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_SYNC) {
+internal class VirtualSyncApp(private val context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_SYNC) {
     override val key: String = "$Domain://sync"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -123,9 +123,9 @@ internal class VirtualSyncApp(context: Context) : VirtualSettingsApp(SettingsDee
     }
 }
 
-internal class VirtualWeatherApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_WEATHER) {
+internal class VirtualWeatherApp(private val context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_WEATHER) {
     override val key: String = "$Domain://weather"
-    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified

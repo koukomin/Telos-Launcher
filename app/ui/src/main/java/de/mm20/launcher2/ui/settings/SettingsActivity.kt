@@ -902,6 +902,7 @@ open class SettingsActivity : BaseActivity() {
             SettingsDeepLinkContract.ROUTE_FIT -> "telos_fit_app"
             SettingsDeepLinkContract.ROUTE_KEYBOARD -> "telos_keyboard_app"
             SettingsDeepLinkContract.ROUTE_KEEPASS -> "telos_keepass_app"
+            SettingsDeepLinkContract.ROUTE_TELOS_PAGE -> "telos_help_app"
             else -> return
         }
         de.mm20.launcher2.search.VirtualAppAppearance.applyRecents(this, domain)
