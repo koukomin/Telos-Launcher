@@ -260,4 +260,8 @@
     <string name="stremio_plus_skip_intro">Omitir intro</string>
     <string name="stremio_plus_skip_intro_summary">Mostrar botón rápido para omitir la introducción</string>
     <string name="stremio_plus_theme_accent">Tema de color de Stremio</string>
+    <string name="yt_power_hide_shorts">Ocultar Shorts</string>
+    <string name="yt_power_audio_only">Solo audio</string>
+    <string name="yt_power_sponsorblock">SponsorBlock</string>
+    <string name="yt_power_clean_titles">Títulos limpios</string>
 </resources>

@@ -258,4 +258,8 @@
     <string name="stremio_plus_skip_intro">Intro überspringen</string>
     <string name="stremio_plus_skip_intro_summary">Schaltfläche zum Überspringen von Intros anzeigen</string>
     <string name="stremio_plus_theme_accent">Stremio-Farbthema</string>
+    <string name="yt_power_hide_shorts">Shorts ausblenden</string>
+    <string name="yt_power_audio_only">Nur Audio</string>
+    <string name="yt_power_sponsorblock">SponsorBlock</string>
+    <string name="yt_power_clean_titles">Klare Titel</string>
 </resources>
