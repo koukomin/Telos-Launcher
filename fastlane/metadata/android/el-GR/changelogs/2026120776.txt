@@ -1,0 +1,1 @@
+- feat(keyboard,calculator): add 2026 multilingual Keyboard and Calculator power tools (#210)
