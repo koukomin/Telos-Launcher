@@ -18,13 +18,20 @@ Search and profile filters are inside the Applications tab. Work, private and cl
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-| Tab | What it does |
+| Destination | What it does |
 | --- | --- |
-| Apps | Installed packages: freeze badges, filters, details |
-| Freeze | Smart Freeze dashboard (same freeze backends as before) |
+| Apps | Installed packages with compact Command HUD, inline Freeze / Firewall / UAD safety badges, multi-select batch bar (Freeze, Unfreeze, Block network, Hardening Presets, ART Optimize), and 2-pane Master-Detail on wide screens |
+| Firewall | Per-app Wi-Fi/mobile rules stored in **Telos Network**, blocked hit counts, and a **Recently blocked** filter. The VPN, DNS and global firewall stay in Network |
 | AppOps | Embedded AppOps (Shizuku or root) |
-| Firewall | Per-app Wi-Fi/mobile rules stored in **Telos Network**. The VPN, DNS and global firewall stay in Network |
-| ART / dex | Compilation audit from the ART optimizer |
+| Tools | Connected switcher for **ART / dex** compilation audit, **Virtual / Cloned Apps**, and the **Smart Freeze dashboard** |
+
+### Unified App Control Center & Hardening Presets
+
+Opening an app displays a unified control surface with quick actions (Freeze/Unfreeze, Force Stop, ART Optimize, Clear Cache, Policy, Launch, System Settings, Share), **1-Tap Hardening Presets** (**Deep Sleep**, **Offline Only**, **Privacy Shield**, **Reset to default**), inline **Network & Firewall** toggles, inline **Key Privacy AppOps** switches, Audio Modes, and collapsible **Certificates & Trackers** and **Component Blocker** sections.
+
+### Recent Changes & 1-Tap Undo
+
+The top bar includes a **Recent changes** button with a live counter recording Freeze/Unfreeze, Firewall rule, AppOps, Preset, and ART actions (up to 50 persisted entries) with 1-tap **Undo** for reversible operations.
 
 The firewall tab uses the same `FirewallController` and `NetworkEngine` as Telos Network. Turning the VPN on or off is done in Network. Applications only edits per-app rules.
 
@@ -32,7 +39,7 @@ The firewall tab uses the same `FirewallController` and `NetworkEngine` as Telos
 
 <!-- coderabbit-ai-generated-section:v1:3a6a10f0a4ccce236bc048f7b2e45aac0d206925ffd4d1260bd0dcd0fc1fc962 -->
 
-The overflow menu opens Freeze settings and password protection (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default. In **ART / dex**, tap **Advanced** for the full optimizer.
+The overflow menu opens Freeze settings and password protection (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default. In **Tools → ART / dex**, tap **Advanced** for the full optimizer.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

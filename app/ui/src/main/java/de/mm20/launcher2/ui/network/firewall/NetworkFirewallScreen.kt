@@ -54,17 +54,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.freeze.AppControlHistory
 import de.mm20.launcher2.network.api.AppDirectory
 import de.mm20.launcher2.network.api.AppEntry
 import de.mm20.launcher2.network.api.isFirewallCandidate
 import de.mm20.launcher2.network.api.AppRule
 import de.mm20.launcher2.network.api.FirewallController
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.system.StatusTagChip
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -83,6 +87,7 @@ private const val FILTER_SYSTEM = 2
 private const val FILTER_RULES = 3
 private const val FILTER_ALLOWED = 4
 private const val FILTER_BLOCKED = 5
+private const val FILTER_RECENT_BLOCKED = 6
 
 /** Per app firewall: switches for every connection type, bulk actions, and the way to the rule pages. */
 @Composable
@@ -91,6 +96,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
     val directory: AppDirectory = koinInject()
     val engine: de.mm20.launcher2.network.NetworkEngine = koinInject()
     val networkSettings: de.mm20.launcher2.network.api.NetworkSettings = koinInject()
+    val history: AppControlHistory = koinInject()
     val netConfig by networkSettings.values.collectAsState()
     val engineState by engine.state.collectAsState()
     val ipRules by fw.ipRules.collectAsState()
@@ -99,6 +105,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
     val assignments by wg.assignments.collectAsState()
     val logs: de.mm20.launcher2.network.api.LogController = koinInject()
     val totals by logs.appSummaries.collectAsState()
+    val summaryByAppId = remember(totals) { totals.associateBy { it.appId } }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
@@ -142,8 +149,8 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    val shown = remember(apps, rules, query, filter, category, packageName) {
-        apps.filter { app ->
+    val shown = remember(apps, rules, summaryByAppId, query, filter, category, packageName) {
+        val filtered = apps.filter { app ->
             if (packageName != null) {
                 app.isFirewallCandidate(packageName)
             } else {
@@ -156,15 +163,40 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                     FILTER_RULES -> rules.containsKey(app.appId)
                     FILTER_ALLOWED -> rules[app.appId]?.blockAll != true
                     FILTER_BLOCKED -> rules[app.appId]?.blockAll == true
+                    FILTER_RECENT_BLOCKED -> {
+                        val s = summaryByAppId[app.appId]
+                        s != null && (s.connectionsBlocked + s.dnsBlocked) > 0
+                    }
                     else -> true
                 }
             }
+        }
+        if (filter == FILTER_RECENT_BLOCKED) {
+            filtered.sortedByDescending { app ->
+                val s = summaryByAppId[app.appId]
+                s?.lastMs ?: 0L
+            }
+        } else {
+            filtered
         }
     }
 
     fun bulk(change: (AppRule) -> AppRule) {
         scope.launch {
-            fw.setAppRules(shown.map { change(rules[it.appId] ?: AppRule(it.appId)) })
+            val updates = shown.map { app ->
+                val prev = rules[app.appId] ?: AppRule(app.appId)
+                val next = change(prev)
+                if (next != prev) {
+                    history.recordFirewallRule(
+                        packageName = app.packageName,
+                        appLabel = app.label,
+                        previousRule = prev,
+                        summaryDetail = describeFirewallRuleDelta(prev, next),
+                    )
+                }
+                next
+            }
+            fw.setAppRules(updates)
             Toast.makeText(context, context.getString(I18nR.string.netfw_bulk_done, shown.size), Toast.LENGTH_SHORT).show()
         }
     }
@@ -299,6 +331,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                     FILTER_ALL to I18nR.string.netfw_filter_all,
                     FILTER_ALLOWED to I18nR.string.netfw_r_default,
                     FILTER_BLOCKED to I18nR.string.netfw_blocked,
+                    FILTER_RECENT_BLOCKED to I18nR.string.apps_firewall_filter_recent_blocked,
                     FILTER_USER to I18nR.string.netfw_filter_user,
                     FILTER_SYSTEM to I18nR.string.netfw_filter_system,
                     FILTER_RULES to I18nR.string.netfw_filter_rules,
@@ -335,6 +368,8 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
             val app = shown[index]
             val rule = rules[app.appId] ?: AppRule(app.appId)
             val newBlocked = universal.blockNewApps && app.appId !in allowedNew && fw.isNewAppBlocked(app.appId)
+            val appLogSummary = summaryByAppId[app.appId]
+            val blockedHits = (appLogSummary?.connectionsBlocked ?: 0) + (appLogSummary?.dnsBlocked ?: 0)
             AppRuleRow(
                 app = app,
                 rule = rule,
@@ -345,6 +380,14 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                 expanded = packageName != null || expanded == app.appId,
                 onToggleExpanded = { if (packageName == null) backStack.add(NetworkPackageFirewallRoute(app.packageName)) else expanded = if (expanded == app.appId) null else app.appId },
                 onRule = { next -> scope.launch {
+                    if (next != rule) {
+                        history.recordFirewallRule(
+                            packageName = app.packageName,
+                            appLabel = app.label,
+                            previousRule = rule,
+                            summaryDetail = describeFirewallRuleDelta(rule, next),
+                        )
+                    }
                     fw.setAppRule(next)
                     if (next.blockLan && !rule.blockLan && !netConfig.routeLan) {
                         networkSettings.setRouteLan(true); networkSettings.flush()
@@ -358,7 +401,8 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                     wg.assign(app.appId, if (enabled) de.mm20.launcher2.network.api.WgAssignment.Direct else de.mm20.launcher2.network.api.WgAssignment.SystemDefault)
                     engine.closeAllConnections()
                 } },
-                traffic = totals.firstOrNull { it.appId == app.appId }?.bytes ?: 0,
+                traffic = appLogSummary?.bytes ?: 0,
+                blockedHits = blockedHits,
                 ipCount = ipRules.count { it.scope == de.mm20.launcher2.network.api.RuleScope.App(app.appId) },
                 domainCount = domainRules.count { it.scope == de.mm20.launcher2.network.api.RuleScope.App(app.appId) },
                 onCustomRules = { backStack.add(NetworkAppRulesRoute(app.appId)) },
@@ -397,6 +441,7 @@ private fun AppRuleRow(
     direct: Boolean,
     onDirect: (Boolean) -> Unit,
     traffic: Long,
+    blockedHits: Int,
     ipCount: Int,
     domainCount: Int,
     onCustomRules: () -> Unit,
@@ -422,8 +467,8 @@ private fun AppRuleRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceBright),
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (detail) {
@@ -431,15 +476,42 @@ private fun AppRuleRow(
                 NetAppIcon(app.packageName, size = 80.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(app.label, style = MaterialTheme.typography.headlineSmall)
-                    Text(app.packages.joinToString("\n") + " (" + app.appId + ")", style = MaterialTheme.typography.bodySmall)
+                    Text(app.packages.joinToString("\n") + " (" + app.appId + ")", style = MaterialTheme.typography.bodySmall.tabularNumbers())
                     Text(summary, style = MaterialTheme.typography.bodyMedium)
-                    Text(android.text.format.Formatter.formatShortFileSize(context, traffic), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            android.text.format.Formatter.formatShortFileSize(context, traffic),
+                            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+                        )
+                        if (blockedHits > 0) {
+                            StatusTagChip(
+                                text = stringResource(I18nR.string.apps_firewall_blocked_hits, blockedHits),
+                                accent = TelosCyber.NeonMagenta,
+                            )
+                        }
+                    }
                 }
             }
             NetworkAppRuleGrid(rule, allowVpnExclusion, onRule)
         } else Preference(
             title = { Text(app.label) },
-            summary = { Text(summary + "\n" + app.packages.joinToString(" · ") + " (" + app.appId + ")\n" + android.text.format.Formatter.formatShortFileSize(context, traffic)) },
+            summary = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = summary + "\n" + app.packages.joinToString(" · ") + " (" + app.appId + ")\n" + android.text.format.Formatter.formatShortFileSize(context, traffic),
+                        style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+                    )
+                    if (blockedHits > 0) {
+                        StatusTagChip(
+                            text = stringResource(I18nR.string.apps_firewall_blocked_hits, blockedHits),
+                            accent = TelosCyber.NeonMagenta,
+                        )
+                    }
+                }
+            },
             icon = { NetAppIcon(app.packageName) },
             onClick = onToggleExpanded,
             controls = {
@@ -493,8 +565,8 @@ private fun AppRuleRow(
                 de.mm20.launcher2.ui.network.NetworkProxyAssignmentPreference(app.appId)
                 SwitchPreference(title = stringResource(I18nR.string.nwg_direct), value = direct, onValueChanged = onDirect)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onCustomRules) { Text("$ipCount · " + stringResource(I18nR.string.netfw_r_ip)) }
-                    TextButton(onClick = onCustomRules) { Text("$domainCount · " + stringResource(I18nR.string.netfw_r_domain)) }
+                    TextButton(onClick = onCustomRules) { Text("$ipCount · " + stringResource(I18nR.string.netfw_r_ip), style = MaterialTheme.typography.labelLarge.tabularNumbers()) }
+                    TextButton(onClick = onCustomRules) { Text("$domainCount · " + stringResource(I18nR.string.netfw_r_domain), style = MaterialTheme.typography.labelLarge.tabularNumbers()) }
                 }
                 var editNote by remember { mutableStateOf(false) }
                 Preference(title = stringResource(I18nR.string.hc_notes), summary = rule.note, onClick = { editNote = true })
@@ -536,4 +608,19 @@ private fun AppRuleRow(
             }
         }
     }
+}
+
+private fun describeFirewallRuleDelta(prev: AppRule, next: AppRule): String {
+    val parts = buildList {
+        if (next.blockAll != prev.blockAll) add(if (next.blockAll) "Block all" else "Allow all")
+        if (next.blockWifi != prev.blockWifi) add(if (next.blockWifi) "Wi-Fi blocked" else "Wi-Fi allowed")
+        if (next.blockMobile != prev.blockMobile) add(if (next.blockMobile) "Mobile blocked" else "Mobile allowed")
+        if (next.blockRoaming != prev.blockRoaming) add(if (next.blockRoaming) "Roaming blocked" else "Roaming allowed")
+        if (next.blockBackground != prev.blockBackground) add(if (next.blockBackground) "BG blocked" else "BG allowed")
+        if (next.blockScreenOff != prev.blockScreenOff) add(if (next.blockScreenOff) "Screen-off blocked" else "Screen-off allowed")
+        if (next.blockLan != prev.blockLan) add(if (next.blockLan) "LAN blocked" else "LAN allowed")
+        if (next.blockVpn != prev.blockVpn) add(if (next.blockVpn) "VPN blocked" else "VPN allowed")
+        if (next.excludeFromVpn != prev.excludeFromVpn) add(if (next.excludeFromVpn) "VPN bypass" else "VPN routed")
+    }
+    return if (parts.isEmpty()) "Rule updated" else parts.joinToString(", ")
 }

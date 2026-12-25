@@ -20,19 +20,24 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.appmanagement.art.OptimizationBucket
 import de.mm20.launcher2.appmanagement.art.StartupAuditReport
+import android.os.Process
+import de.mm20.launcher2.freeze.AppControlHistory
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
+import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.art.ArtOptimizerRoute
 import de.mm20.launcher2.ui.settings.art.ArtOptimizerViewModel
+import org.koin.compose.koinInject
 
 @Composable
 fun DexOptimizationTab() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val vm: ArtOptimizerViewModel = viewModel()
+    val history: AppControlHistory = koinInject()
     val auditReport = vm.auditReport.collectAsState().value
     val isScanning = vm.isScanningAudit.collectAsState().value
     val progress = vm.progress.collectAsState().value
@@ -48,7 +53,11 @@ fun DexOptimizationTab() {
         onOptimize = { vm.startSmartOptimization(context, "speed-profile", true, "reset", true) },
         onTrim = { vm.trimBgDexopt(context) },
         onAdvanced = { backStack.add(ArtOptimizerRoute) },
-        onOptimizeApp = { vm.compileSingleApp(context, it, "speed-profile", true) },
+        onOptimizeApp = { pkg ->
+            val label = auditReport?.allEntries?.firstOrNull { it.packageName == pkg }?.label ?: pkg
+            history.recordArtOptimize(pkg, label, Process.myUid() / 100000)
+            vm.compileSingleApp(context, pkg, "speed-profile", true)
+        },
     )
 }
 
@@ -83,7 +92,7 @@ internal fun DexOptimizationTabContent(
                     TelosRadialGauge(
                         progress = pct,
                         valueText = "${(pct * 100).toInt()}%",
-                        labelText = "DEX OPTIMIZED",
+                        labelText = stringResource(I18nR.string.apps_dex_optimized_label),
                         accentColor = TelosCyber.NeonCyan,
                         modifier = Modifier.size(110.dp)
                     )
@@ -91,8 +100,8 @@ internal fun DexOptimizationTabContent(
                     Spacer(Modifier.height(12.dp))
 
                     Text(
-                        text = "$optimizedApps / $totalApps APPS OPTIMIZED",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = stringResource(I18nR.string.apps_dex_optimized_count, optimizedApps, totalApps),
+                        style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -107,14 +116,18 @@ internal fun DexOptimizationTabContent(
                         ) {
                             Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Dexor Speed-Profile", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = stringResource(I18nR.string.apps_dex_speed_profile),
+                                color = Color.Black,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
 
                         OutlinedButton(
                             onClick = onTrim,
                             enabled = !isScanning && !isRunning
                         ) {
-                            Text("Trim BG")
+                            Text(stringResource(I18nR.string.apps_dex_trim_bg))
                         }
                     }
                 }
@@ -156,7 +169,7 @@ internal fun DexOptimizationTabContent(
                         ) {
                             Icon(
                                 painter = painterResource(BaseR.drawable.play_arrow_24px),
-                                contentDescription = "Optimize",
+                                contentDescription = stringResource(I18nR.string.apps_batch_optimize),
                                 tint = TelosCyber.NeonCyan
                             )
                         }

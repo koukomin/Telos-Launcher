@@ -1,2 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation"><string name="android_webview_name">Android WebView</string><string name="au22_stremio_label">Stremio Fork</string><string name="nt_title">Tor / Web3</string></resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation"><string name="android_webview_name">Android WebView</string><string name="au22_stremio_label">Stremio Fork</string><string name="nt_title">Tor / Web3</string>
+    <string name="apps_preset_title">Perfiles de protección</string>
+    <string name="apps_preset_deep_sleep">Sueño profundo</string>
+    <string name="apps_preset_deep_sleep_summary">Congelar + bloquear red en segundo plano + restringir ops en segundo plano</string>
+    <string name="apps_preset_offline">Solo sin conexión</string>
+    <string name="apps_preset_offline_summary">Bloquear Wi-Fi, datos móviles, itinerancia y red en segundo plano</string>
+    <string name="apps_preset_privacy">Escudo de privacidad</string>
+    <string name="apps_preset_privacy_summary">Denegar portapapeles, ubicación, cámara, micrófono y uso</string>
+    <string name="apps_preset_reset">Restablecer valores</string>
+    <string name="apps_preset_reset_summary">Descongelar, limpiar reglas de firewall y restablecer AppOps clave</string>
+    <string name="apps_preset_applied">Perfil aplicado a %1$d app(s)</string>
+    <string name="apps_batch_selected">%1$d seleccionadas</string>
+    <string name="apps_batch_select_all">Seleccionar todo</string>
+    <string name="apps_batch_freeze">Congelar</string>
+    <string name="apps_batch_unfreeze">Descongelar</string>
+    <string name="apps_batch_block_net">Bloquear red</string>
+    <string name="apps_batch_optimize">Optimizar</string>
+    <string name="apps_batch_done">Actualizadas %1$d de %2$d apps</string>
+    <string name="apps_filter_safe_debloat">Bloat seguro</string>
+    <string name="apps_filter_net_blocked">Red bloqueada</string>
+    <string name="apps_status_net_blocked">Red bloqueada</string>
+    <string name="apps_status_net_partial">Red limitada</string>
+    <string name="apps_status_uad_safe">Seguro</string>
+    <string name="apps_status_uad_advanced">Avanzado</string>
+    <string name="apps_status_uad_expert">Experto</string>
+    <string name="apps_status_uad_unsafe">Inseguro</string>
+    <string name="apps_control_quick_actions">Acciones rápidas</string>
+    <string name="apps_control_firewall_inline">Red y Firewall</string>
+    <string name="apps_control_appops_inline">AppOps de privacidad clave</string>
+    <string name="apps_control_appops_all">Todos los AppOps</string>
+    <string name="apps_control_force_stop">Forzar detención</string>
+    <string name="apps_control_clear_cache">Borrar caché</string>
+    <string name="apps_control_optimize_art">Optimizar (ART)</string>
+    <string name="apps_control_inure_security">Certificados y rastreadores</string>
+    <string name="apps_control_select_hint">Selecciona una app para inspeccionar y controlar</string>
+    <string name="apps_control_sdk_label">SDK objetivo %1$d</string>
+    <string name="apps_history_title">Cambios recientes</string>
+    <string name="apps_history_empty">Sin cambios recientes</string>
+    <string name="apps_history_undo">Deshacer</string>
+    <string name="apps_history_undone">Cambio revertido</string>
+    <string name="apps_history_clear">Borrar historial</string>
+    <string name="apps_nav_tools">Herramientas</string>
+    <string name="apps_firewall_filter_recent_blocked">Bloqueadas recientemente</string>
+    <string name="apps_firewall_blocked_hits">%1$d bloqueadas</string>
+    <string name="apps_dex_optimized_label">DEX OPTIMIZADO</string>
+    <string name="apps_dex_optimized_count">%1$d / %2$d apps optimizadas</string>
+    <string name="apps_dex_speed_profile">Compilar speed-profile</string>
+    <string name="apps_dex_trim_bg">Limpiar BG</string>
+</resources>
