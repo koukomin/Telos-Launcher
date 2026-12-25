@@ -82,4 +82,17 @@
     <string name="stremio_audio_media_default">ভিডিও ডিফল্ট অডিও ট্র্যাক</string>
     <string name="stremio_audio_no_primary">কোনো প্রাথমিক অডিও ভাষা নেই</string>
     <string name="stremio_audio_media_default_summary">ভিডিওতে ডিফল্ট হিসেবে চিহ্নিত অডিও ট্র্যাক ব্যবহার করে, যখন উপলব্ধ থাকে।</string>
+    <string name="radio_auto_check_urls">স্বয়ংক্রিয়ভাবে স্টেশন URL যাচাই করুন</string>
+    <string name="radio_auto_check_urls_summary">সংরক্ষিত রেডিও স্ট্রিম ঠিকানাগুলি নিয়মিত যাচাই করুন এবং অকার্যকর লিঙ্ক স্বয়ংক্রিয়ভাবে প্রতিস্থাপন করুন</string>
+    <string name="radio_check_urls_now">এখনই স্টেশন URL যাচাই করুন</string>
+    <string name="tv_auto_check_urls">স্বয়ংক্রিয়ভাবে চ্যানেল URL যাচাই করুন</string>
+    <string name="tv_auto_check_urls_summary">নিয়মিত টিভি প্লেলিস্ট রিফ্রেশ করুন এবং অকার্যকর প্রিয় স্ট্রিম স্বয়ংক্রিয়ভাবে পরিবর্তন করুন</string>
+    <string name="tv_check_urls_now">এখনই চ্যানেল URL যাচাই করুন</string>
+    <string name="media_url_check_interval">স্বয়ংক্রিয় URL যাচাইয়ের ব্যবধান</string>
+    <string name="media_url_check_every_hours">প্রতি %1$d ঘণ্টায়</string>
+    <string name="media_url_check_running">স্ট্রিম URL যাচাই করা হচ্ছে…</string>
+    <string name="media_url_check_updated">%1$dটি স্ট্রিম URL আপডেট হয়েছে</string>
+    <string name="media_url_check_up_to_date">সব স্ট্রিম URL হালনাগাদ আছে</string>
+    <string name="media_url_check_last">সর্বশেষ যাচাই %1$s</string>
+    <string name="media_url_check_last_updated">সর্বশেষ যাচাই %1$s · %2$dটি আপডেট</string>
 </resources>

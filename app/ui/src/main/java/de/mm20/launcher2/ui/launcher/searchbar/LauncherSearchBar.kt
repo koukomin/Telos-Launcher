@@ -152,9 +152,18 @@ fun LauncherSearchBar(
                     }
                 }
                 SecurityHubStatusPill()
-                SearchBarMenu(searchBarValue = value, onInputClear = {
-                    searchVM.reset()
-                })
+                SearchBarMenu(
+                    searchBarValue = value,
+                    onInputClear = {
+                        searchVM.reset()
+                    },
+                    onOpenFavoriteMedia = if (isSearchOpen) {
+                        {
+                            onFocusChange(false)
+                            searchVM.requestOpenMediaPage()
+                        }
+                    } else null,
+                )
             },
             actions = {
                 SearchBarActions(

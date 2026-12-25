@@ -58,13 +58,16 @@ internal fun RadioAppearance(values: RadioSettings.Values, content: @Composable 
 internal fun RadioSettingsScreen(
     settings: RadioSettings,
     values: RadioSettings.Values,
+    checkingUrls: Boolean = false,
     onBack: () -> Unit,
     onUpdateImages: () -> Unit,
+    onCheckUrls: () -> Unit = {},
     onImport: () -> Unit,
     onExport: () -> Unit,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
 ) {
+    val context = LocalContext.current
     BackHandler(onBack = onBack)
     PreferenceScreen(
         title = stringResource(I18nR.string.hc_settings),
@@ -108,6 +111,63 @@ internal fun RadioSettingsScreen(
                 SwitchPreference(stringResource(I18nR.string.radio_edit_streams), value = values.editStreamUrls, onValueChanged = { value -> settings.update { it.copy(editStreamUrls = value) } })
                 SwitchPreference(stringResource(I18nR.string.radio_auto_images), value = values.updateImages, onValueChanged = { value -> settings.update { it.copy(updateImages = value) } })
                 Preference(stringResource(I18nR.string.radio_update_images), onClick = onUpdateImages)
+                SwitchPreference(
+                    title = stringResource(I18nR.string.radio_auto_check_urls),
+                    summary = stringResource(I18nR.string.radio_auto_check_urls_summary),
+                    value = values.autoCheckUrls,
+                    onValueChanged = { enabled ->
+                        settings.update { it.copy(autoCheckUrls = enabled) }
+                        de.mm20.launcher2.comms.media.StreamUrlCheckWorker.syncSchedule(context, forceUpdate = true)
+                    },
+                )
+                if (values.autoCheckUrls) {
+                    Preference(
+                        title = stringResource(I18nR.string.media_url_check_interval),
+                        controls = {
+                            var expanded by remember { mutableStateOf(false) }
+                            val intervals = listOf(3, 6, 12, 24)
+                            Box {
+                                TextButton(onClick = { expanded = true }) {
+                                    Text(stringResource(I18nR.string.media_url_check_every_hours, values.urlCheckIntervalHours))
+                                }
+                                TelosDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                    intervals.forEach { hours ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.media_url_check_every_hours, hours)) },
+                                            onClick = {
+                                                settings.update { it.copy(urlCheckIntervalHours = hours) }
+                                                de.mm20.launcher2.comms.media.StreamUrlCheckWorker.syncSchedule(context, forceUpdate = true)
+                                                expanded = false
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
+                val lastCheckSummary = when {
+                    checkingUrls -> stringResource(I18nR.string.media_url_check_running)
+                    values.lastUrlCheckAt > 0L -> {
+                        val rel = android.text.format.DateUtils.getRelativeTimeSpanString(
+                            values.lastUrlCheckAt,
+                            System.currentTimeMillis(),
+                            android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                        ).toString()
+                        if (values.lastUrlCheckUpdated > 0) {
+                            stringResource(I18nR.string.media_url_check_last_updated, rel, values.lastUrlCheckUpdated)
+                        } else {
+                            stringResource(I18nR.string.media_url_check_last, rel)
+                        }
+                    }
+                    else -> null
+                }
+                Preference(
+                    title = stringResource(I18nR.string.radio_check_urls_now),
+                    summary = lastCheckSummary,
+                    enabled = !checkingUrls,
+                    onClick = onCheckUrls,
+                )
             }
         }
         item {

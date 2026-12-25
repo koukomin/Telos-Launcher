@@ -113,6 +113,11 @@ class SearchVM : ViewModel(), KoinComponent {
 
     val searchQuery = mutableStateOf("")
     val isSearchEmpty = mutableStateOf(true)
+    val openMediaPageSignal = mutableIntStateOf(0)
+
+    fun requestOpenMediaPage() {
+        openMediaPageSignal.intValue++
+    }
 
     val expandedCategory = mutableStateOf<SearchCategory?>(null)
 

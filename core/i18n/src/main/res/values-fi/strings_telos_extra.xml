@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Videon oletusääniraita</string>
     <string name="stremio_audio_no_primary">Ei ensisijaista äänen kieltä</string>
     <string name="stremio_audio_media_default_summary">Käyttää videossa oletukseksi merkittyä ääniraitaa, jos se on saatavilla.</string>
+    <string name="radio_auto_check_urls">Tarkista asemien URL-osoitteet automaattisesti</string>
+    <string name="radio_auto_check_urls_summary">Tarkista tallennetut radiovirrat säännöllisesti ja korvaa toimimattomat linkit automaattisesti</string>
+    <string name="radio_check_urls_now">Tarkista asemien URL-osoitteet nyt</string>
+    <string name="tv_auto_check_urls">Tarkista kanavien URL-osoitteet automaattisesti</string>
+    <string name="tv_auto_check_urls_summary">Päivitä TV-soittolistat säännöllisesti ja vaihda toimimattomat suosikkivirrat automaattisesti</string>
+    <string name="tv_check_urls_now">Tarkista kanavien URL-osoitteet nyt</string>
+    <string name="media_url_check_interval">Automaattisen URL-tarkistuksen väli</string>
+    <string name="media_url_check_every_hours">%1$d tunnin välein</string>
+    <string name="media_url_check_running">Tarkistetaan virtojen URL-osoitteita…</string>
+    <string name="media_url_check_updated">Päivitettiin %1$d virran URL-osoitetta</string>
+    <string name="media_url_check_up_to_date">Kaikki virtojen URL-osoitteet ovat ajan tasalla</string>
+    <string name="media_url_check_last">Viimeksi tarkistettu %1$s</string>
+    <string name="media_url_check_last_updated">Viimeksi tarkistettu %1$s · %2$d päivitetty</string>
 </resources>

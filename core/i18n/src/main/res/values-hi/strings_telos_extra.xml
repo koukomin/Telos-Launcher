@@ -88,4 +88,17 @@
     <string name="stremio_audio_media_default">वीडियो डिफ़ॉल्ट ऑडियो ट्रैक</string>
     <string name="stremio_audio_no_primary">कोई प्राथमिक ऑडियो भाषा नहीं</string>
     <string name="stremio_audio_media_default_summary">उपलब्ध होने पर, वीडियो में डिफ़ॉल्ट के रूप में चिह्नित ऑडियो ट्रैक का उपयोग करता है।</string>
+    <string name="radio_auto_check_urls">स्टेशन URL स्वचालित रूप से जाँचें</string>
+    <string name="radio_auto_check_urls_summary">सहेजे गए रेडियो स्ट्रीम पतों की नियमित जाँच करें और टूटे लिंक स्वचालित रूप से बदलें</string>
+    <string name="radio_check_urls_now">अभी स्टेशन URL जाँचें</string>
+    <string name="tv_auto_check_urls">चैनल URL स्वचालित रूप से जाँचें</string>
+    <string name="tv_auto_check_urls_summary">टीवी प्लेलिस्ट को नियमित रूप से रीफ़्रेश करें और टूटे पसंदीदा स्ट्रीम स्वचालित रूप से बदलें</string>
+    <string name="tv_check_urls_now">अभी चैनल URL जाँचें</string>
+    <string name="media_url_check_interval">स्वचालित URL जाँच अंतराल</string>
+    <string name="media_url_check_every_hours">हर %1$d घंटे में</string>
+    <string name="media_url_check_running">स्ट्रीम URL की जाँच हो रही है…</string>
+    <string name="media_url_check_updated">%1$d स्ट्रीम URL अपडेट किए गए</string>
+    <string name="media_url_check_up_to_date">सभी स्ट्रीम URL अद्यतित हैं</string>
+    <string name="media_url_check_last">अंतिम जाँच %1$s</string>
+    <string name="media_url_check_last_updated">अंतिम जाँच %1$s · %2$d अपडेट</string>
 </resources>

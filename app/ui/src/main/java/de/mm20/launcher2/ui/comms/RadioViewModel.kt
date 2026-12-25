@@ -29,6 +29,7 @@ import org.koin.core.component.inject
 class RadioViewModel : ViewModel(), KoinComponent {
 
     private val repository: RadioRepository by inject()
+    private val urlUpdater: de.mm20.launcher2.comms.radio.RadioUrlUpdater by inject()
 
     private var mediaController: MediaController? = null
 
@@ -85,6 +86,7 @@ class RadioViewModel : ViewModel(), KoinComponent {
     private var currentStation: RadioStation? = null
     private var streamQueue: List<String> = emptyList()
     private var streamIndex = 0
+    private var healAttempted = false
     private var startWhenConnected = false
     private var connecting = false
     private var controllerFuture: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
@@ -218,6 +220,7 @@ class RadioViewModel : ViewModel(), KoinComponent {
 
     fun playStation(station: RadioStation) {
         currentStation = station
+        healAttempted = false
         _error.value = null
         // a second tap while the first station is still being resolved must not start both
         playJob?.cancel()
@@ -257,15 +260,44 @@ class RadioViewModel : ViewModel(), KoinComponent {
         controller.play()
     }
 
-    /** The stream failed: try the next stream of the station, or report that none works */
+    /** The stream failed: try the next stream of the station, auto-heal from Radio Browser once, or report failure */
     private fun tryNextStream() {
         if (streamIndex + 1 < streamQueue.size) {
             streamIndex++
             startCurrentStream()
-        } else {
-            _error.value = I18nR.string.au_radio_cannot_play
-            _isLoading.value = false
+            return
         }
+        val station = currentStation
+        if (station != null && !healAttempted) {
+            healAttempted = true
+            _isLoading.value = true
+            val failed = streamQueue.toSet() + station.streamUrl
+            playJob?.cancel()
+            playJob = viewModelScope.launch {
+                val healed = runCatching {
+                    urlUpdater.healStation(station, failedUrls = failed, persistIfFavorite = true)
+                }.getOrNull()
+                if (currentStation?.id != station.id) return@launch
+                if (healed != null && healed.streamUrl !in failed) {
+                    currentStation = healed
+                    val resolved = StreamResolver.resolve(healed.streamUrl)
+                    val freshUrls = (resolved.urls + healed.alternateStreams)
+                        .distinct()
+                        .filterNot { it in failed }
+                    if (freshUrls.isNotEmpty()) {
+                        streamQueue = streamQueue + freshUrls
+                        streamIndex++
+                        startCurrentStream()
+                        return@launch
+                    }
+                }
+                _error.value = I18nR.string.au_radio_cannot_play
+                _isLoading.value = false
+            }
+            return
+        }
+        _error.value = I18nR.string.au_radio_cannot_play
+        _isLoading.value = false
     }
 
     override fun onCleared() {

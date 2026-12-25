@@ -775,10 +775,16 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
 @Composable
 private fun TvPlaybackSheet(vm: TvViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val keep by vm.keepInBackground.collectAsStateWithLifecycle()
+    val autoCheckUrls by vm.autoCheckUrls.collectAsStateWithLifecycle()
+    val intervalHours by vm.urlCheckIntervalHours.collectAsStateWithLifecycle()
+    val lastUrlCheckAt by vm.lastUrlCheckAt.collectAsStateWithLifecycle()
+    val lastUrlCheckUpdated by vm.lastUrlCheckUpdated.collectAsStateWithLifecycle()
+    val checkingUrls by vm.checkingUrls.collectAsStateWithLifecycle()
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     TelosBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(
                 stringResource(I18nR.string.au15_tvbg_menu_playback),
                 style = MaterialTheme.typography.titleLarge,
@@ -824,6 +830,87 @@ private fun TvPlaybackSheet(vm: TvViewModel, onDismiss: () -> Unit) {
                     )
                 ) {
                     permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+            ExtraSwitchRow(
+                stringResource(I18nR.string.tv_auto_check_urls),
+                stringResource(I18nR.string.tv_auto_check_urls_summary),
+                autoCheckUrls,
+            ) { vm.setAutoCheckUrls(it) }
+            if (autoCheckUrls) {
+                var intervalExpanded by remember { mutableStateOf(false) }
+                val intervals = listOf(3, 6, 12, 24)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { intervalExpanded = true }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(I18nR.string.media_url_check_interval),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    )
+                    Box {
+                        TextButton(onClick = { intervalExpanded = true }) {
+                            Text(stringResource(I18nR.string.media_url_check_every_hours, intervalHours))
+                        }
+                        TelosDropdownMenu(expanded = intervalExpanded, onDismissRequest = { intervalExpanded = false }) {
+                            intervals.forEach { hours ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(I18nR.string.media_url_check_every_hours, hours)) },
+                                    onClick = {
+                                        vm.setUrlCheckIntervalHours(hours)
+                                        intervalExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val lastCheckSummary = when {
+                checkingUrls -> stringResource(I18nR.string.media_url_check_running)
+                lastUrlCheckAt > 0L -> {
+                    val rel = DateUtils.getRelativeTimeSpanString(
+                        lastUrlCheckAt,
+                        System.currentTimeMillis(),
+                        DateUtils.MINUTE_IN_MILLIS,
+                    ).toString()
+                    if (lastUrlCheckUpdated > 0) {
+                        stringResource(I18nR.string.media_url_check_last_updated, rel, lastUrlCheckUpdated)
+                    } else {
+                        stringResource(I18nR.string.media_url_check_last, rel)
+                    }
+                }
+                else -> stringResource(I18nR.string.tv_auto_check_urls_summary)
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = !checkingUrls) {
+                        scope.launch {
+                            val updated = vm.checkChannelUrlsNow()
+                            if (updated >= 0) {
+                                val text = if (updated > 0) {
+                                    context.getString(I18nR.string.media_url_check_updated, updated)
+                                } else {
+                                    context.getString(I18nR.string.media_url_check_up_to_date)
+                                }
+                                Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(I18nR.string.tv_check_urls_now), style = MaterialTheme.typography.bodyLarge)
+                    Text(lastCheckSummary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (checkingUrls) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
             }
         }

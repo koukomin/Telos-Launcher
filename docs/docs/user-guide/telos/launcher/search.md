@@ -15,9 +15,11 @@ All search settings live in **Settings > Search**. Some sources open their own s
 
 ## Drawer media favorites
 
-In the launcher drawer, swipe toward the next page or tap **Media · Favorites** to see favorite
-Telos Radio stations and TV channels. Tap **Search** or press Back to return. Typing a search or
-changing a filter returns to search results.
+In the launcher drawer, swipe left to reveal favorite Telos Radio stations, TV channels, and
+YouTube Music playlists without a persistent tab bar. Swipe right, tap the back arrow, or press
+Back to return. Non-touch and TalkBack users can also open Favorite Media from the search bar's
+three-dot overflow menu or custom accessibility action. Typing a search or changing a filter returns
+to search results.
 
 ## Sources at a glance
 

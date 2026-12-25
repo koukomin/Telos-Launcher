@@ -92,4 +92,17 @@
     <string name="stremio_audio_media_default">Výchozí zvuková stopa videa</string>
     <string name="stremio_audio_no_primary">Žádný primární jazyk zvuku</string>
     <string name="stremio_audio_media_default_summary">Použije zvukovou stopu označenou jako výchozí ve videu, pokud je k dispozici.</string>
+    <string name="radio_auto_check_urls">Automaticky kontrolovat URL stanic</string>
+    <string name="radio_auto_check_urls_summary">Pravidelně ověřovat uložené adresy rádiových streamů a automaticky nahrazovat nefunkční odkazy</string>
+    <string name="radio_check_urls_now">Zkontrolovat URL stanic nyní</string>
+    <string name="tv_auto_check_urls">Automaticky kontrolovat URL kanálů</string>
+    <string name="tv_auto_check_urls_summary">Pravidelně obnovovat TV seznamy a automaticky přepínat nefunkční oblíbené streamy</string>
+    <string name="tv_check_urls_now">Zkontrolovat URL kanálů nyní</string>
+    <string name="media_url_check_interval">Interval automatické kontroly URL</string>
+    <string name="media_url_check_every_hours">Každých %1$d hodin</string>
+    <string name="media_url_check_running">Kontrola URL streamů…</string>
+    <string name="media_url_check_updated">Aktualizováno %1$d URL streamů</string>
+    <string name="media_url_check_up_to_date">Všechny URL streamů jsou aktuální</string>
+    <string name="media_url_check_last">Naposledy zkontrolováno %1$s</string>
+    <string name="media_url_check_last_updated">Naposledy zkontrolováno %1$s · %2$d aktualizováno</string>
 </resources>

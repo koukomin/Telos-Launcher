@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Zadani zvučni zapis videozapisa</string>
     <string name="stremio_audio_no_primary">Nema primarnog audio jezika</string>
     <string name="stremio_audio_media_default_summary">Koristi zvučni zapis označen kao zadani u videozapisu, kada je dostupan.</string>
+    <string name="radio_auto_check_urls">Automatski provjeravaj URL-ove postaja</string>
+    <string name="radio_auto_check_urls_summary">Povremeno provjeravaj spremljene adrese radijskih tokova i automatski zamijeni neispravne poveznice</string>
+    <string name="radio_check_urls_now">Provjeri URL-ove postaja sada</string>
+    <string name="tv_auto_check_urls">Automatski provjeravaj URL-ove kanala</string>
+    <string name="tv_auto_check_urls_summary">Povremeno osvježavaj TV popise i automatski prebacuj neispravne omiljene tokove</string>
+    <string name="tv_check_urls_now">Provjeri URL-ove kanala sada</string>
+    <string name="media_url_check_interval">Interval automatske provjere URL-ova</string>
+    <string name="media_url_check_every_hours">Svakih %1$d sati</string>
+    <string name="media_url_check_running">Provjera URL-ova tokova…</string>
+    <string name="media_url_check_updated">Ažurirano %1$d URL-ova tokova</string>
+    <string name="media_url_check_up_to_date">Svi URL-ovi tokova su ažurirani</string>
+    <string name="media_url_check_last">Zadnja provjera %1$s</string>
+    <string name="media_url_check_last_updated">Zadnja provjera %1$s · %2$d ažurirano</string>
 </resources>

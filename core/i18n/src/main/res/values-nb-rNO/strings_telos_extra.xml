@@ -80,4 +80,17 @@
     <string name="stremio_audio_media_default">Video standard lydspor</string>
     <string name="stremio_audio_no_primary">Ikke noe primært lydspråk</string>
     <string name="stremio_audio_media_default_summary">Bruker lydsporet som er merket som standard i videoen, når det er tilgjengelig.</string>
+    <string name="radio_auto_check_urls">Sjekk stasjons-URL-er automatisk</string>
+    <string name="radio_auto_check_urls_summary">Kontroller lagrede radiostrømmer jevnlig og bytt ut ødelagte lenker automatisk</string>
+    <string name="radio_check_urls_now">Sjekk stasjons-URL-er nå</string>
+    <string name="tv_auto_check_urls">Sjekk kanal-URL-er automatisk</string>
+    <string name="tv_auto_check_urls_summary">Oppdater TV-spillelister jevnlig og bytt automatisk ut ødelagte favorittstrømmer</string>
+    <string name="tv_check_urls_now">Sjekk kanal-URL-er nå</string>
+    <string name="media_url_check_interval">Intervall for automatisk URL-sjekk</string>
+    <string name="media_url_check_every_hours">Hver %1$d. time</string>
+    <string name="media_url_check_running">Sjekker strøm-URL-er…</string>
+    <string name="media_url_check_updated">Oppdaterte %1$d strøm-URL-er</string>
+    <string name="media_url_check_up_to_date">Alle strøm-URL-er er oppdatert</string>
+    <string name="media_url_check_last">Sist sjekket %1$s</string>
+    <string name="media_url_check_last_updated">Sist sjekket %1$s · %2$d oppdatert</string>
 </resources>

@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Video vaikehelirada</string>
     <string name="stremio_audio_no_primary">Peamine helikeel puudub</string>
     <string name="stremio_audio_media_default_summary">Kasutab videos vaikeseadeks märgitud heliriba, kui see on saadaval.</string>
+    <string name="radio_auto_check_urls">Kontrolli jaamade URL-e automaatselt</string>
+    <string name="radio_auto_check_urls_summary">Kontrolli salvestatud raadiovoogude aadresse regulaarselt ja asenda katkised lingid automaatselt</string>
+    <string name="radio_check_urls_now">Kontrolli jaamade URL-e kohe</string>
+    <string name="tv_auto_check_urls">Kontrolli kanalite URL-e automaatselt</string>
+    <string name="tv_auto_check_urls_summary">Värskenda TV esitusloendeid regulaarselt ja lülita katkised lemmikvood automaatselt ümber</string>
+    <string name="tv_check_urls_now">Kontrolli kanalite URL-e kohe</string>
+    <string name="media_url_check_interval">Automaatse URL-i kontrolli intervall</string>
+    <string name="media_url_check_every_hours">Iga %1$d tunni järel</string>
+    <string name="media_url_check_running">Voogude URL-ide kontrollimine…</string>
+    <string name="media_url_check_updated">Uuendati %1$d voo URL-i</string>
+    <string name="media_url_check_up_to_date">Kõik voogude URL-id on ajakohased</string>
+    <string name="media_url_check_last">Viimati kontrollitud %1$s</string>
+    <string name="media_url_check_last_updated">Viimati kontrollitud %1$s · %2$d uuendatud</string>
 </resources>

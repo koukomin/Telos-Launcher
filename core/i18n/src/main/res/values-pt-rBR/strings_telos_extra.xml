@@ -88,4 +88,17 @@
     <string name="stremio_audio_media_default">Faixa de áudio padrão do vídeo</string>
     <string name="stremio_audio_no_primary">Nenhum idioma de áudio principal</string>
     <string name="stremio_audio_media_default_summary">Utiliza a trilha de áudio marcada como padrão no vídeo, quando disponível.</string>
+    <string name="radio_auto_check_urls">Verificar URLs das estações automaticamente</string>
+    <string name="radio_auto_check_urls_summary">Verifica periodicamente os endereços de rádio salvos e substitui links quebrados automaticamente</string>
+    <string name="radio_check_urls_now">Verificar URLs das estações agora</string>
+    <string name="tv_auto_check_urls">Verificar URLs dos canais automaticamente</string>
+    <string name="tv_auto_check_urls_summary">Atualiza periodicamente as listas de TV e troca automaticamente transmissões favoritas quebradas</string>
+    <string name="tv_check_urls_now">Verificar URLs dos canais agora</string>
+    <string name="media_url_check_interval">Intervalo de verificação automática de URLs</string>
+    <string name="media_url_check_every_hours">A cada %1$d horas</string>
+    <string name="media_url_check_running">Verificando URLs das transmissões…</string>
+    <string name="media_url_check_updated">%1$d URLs de transmissões atualizados</string>
+    <string name="media_url_check_up_to_date">Todos os URLs das transmissões estão atualizados</string>
+    <string name="media_url_check_last">Última verificação %1$s</string>
+    <string name="media_url_check_last_updated">Última verificação %1$s · %2$d atualizados</string>
 </resources>

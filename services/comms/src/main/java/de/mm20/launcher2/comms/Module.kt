@@ -32,6 +32,7 @@ val commsModule = module {
         de.mm20.launcher2.comms.tv.TvCatalog(androidContext()).also { catalog ->
             // optional extra Greek sources: started only when TV is opened (resolved lazily here)
             catalog.openHook = { get<de.mm20.launcher2.comms.tv.TvExtraSources>().launchOnOpen() }
+            catalog.refreshExtrasHook = { force -> get<de.mm20.launcher2.comms.tv.TvExtraSources>().load(force = force) }
         }
     }
     single { de.mm20.launcher2.comms.tv.TvExtraCache(androidContext()) }
@@ -41,6 +42,8 @@ val commsModule = module {
     single { de.mm20.launcher2.comms.tv.TvLibrary(get(), get()) }
     single { de.mm20.launcher2.comms.tv.TvBackup(get(), get()) }
     single { de.mm20.launcher2.comms.tv.TvPlayerController(androidContext(), get(), get(), get()) }
+    single { de.mm20.launcher2.comms.radio.RadioUrlUpdater(get()) }
+    single { de.mm20.launcher2.comms.tv.TvUrlUpdater(get(), get(), get(), get(), get()) }
     // Stremio add-on client of Telos Media
     single { de.mm20.launcher2.comms.stremio.StremioClient() }
     single { de.mm20.launcher2.comms.stremio.StremioAddons(androidContext(), get()) }

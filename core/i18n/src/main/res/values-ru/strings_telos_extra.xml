@@ -99,4 +99,17 @@
     <string name="stremio_audio_media_default">Звуковая дорожка видео по умолчанию</string>
     <string name="stremio_audio_no_primary">Нет основного языка аудио</string>
     <string name="stremio_audio_media_default_summary">Использует звуковую дорожку, помеченную в видео как используемую по умолчанию, если она доступна.</string>
+    <string name="radio_auto_check_urls">Автопроверка URL станций</string>
+    <string name="radio_auto_check_urls_summary">Периодически проверять сохранённые адреса радиостанций и автоматически заменять нерабочие ссылки</string>
+    <string name="radio_check_urls_now">Проверить URL станций сейчас</string>
+    <string name="tv_auto_check_urls">Автопроверка URL каналов</string>
+    <string name="tv_auto_check_urls_summary">Периодически обновлять плейлисты ТВ и автоматически переключать нерабочие избранные потоки</string>
+    <string name="tv_check_urls_now">Проверить URL каналов сейчас</string>
+    <string name="media_url_check_interval">Интервал автопроверки URL</string>
+    <string name="media_url_check_every_hours">Каждые %1$d ч.</string>
+    <string name="media_url_check_running">Проверка URL потоков…</string>
+    <string name="media_url_check_updated">Обновлено URL потоков: %1$d</string>
+    <string name="media_url_check_up_to_date">Все URL потоков актуальны</string>
+    <string name="media_url_check_last">Последняя проверка: %1$s</string>
+    <string name="media_url_check_last_updated">Последняя проверка: %1$s · обновлено: %2$d</string>
 </resources>

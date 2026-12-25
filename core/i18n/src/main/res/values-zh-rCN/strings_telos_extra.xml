@@ -100,4 +100,17 @@
     <string name="stremio_audio_media_default">视频默认音轨</string>
     <string name="stremio_audio_no_primary">无主要音频语言</string>
     <string name="stremio_audio_media_default_summary">使用视频中标记为默认的音轨（如果可用）。</string>
+    <string name="radio_auto_check_urls">自动检查电台链接</string>
+    <string name="radio_auto_check_urls_summary">定期验证已保存的电台播放地址并自动替换失效链接</string>
+    <string name="radio_check_urls_now">立即检查电台链接</string>
+    <string name="tv_auto_check_urls">自动检查频道链接</string>
+    <string name="tv_auto_check_urls_summary">定期刷新电视播放列表并自动切换失效的收藏直播源</string>
+    <string name="tv_check_urls_now">立即检查频道链接</string>
+    <string name="media_url_check_interval">自动检查链接间隔</string>
+    <string name="media_url_check_every_hours">每 %1$d 小时</string>
+    <string name="media_url_check_running">正在检查播放链接…</string>
+    <string name="media_url_check_updated">已更新 %1$d 个播放链接</string>
+    <string name="media_url_check_up_to_date">所有播放链接均为最新</string>
+    <string name="media_url_check_last">上次检查：%1$s</string>
+    <string name="media_url_check_last_updated">上次检查：%1$s · 已更新 %2$d 个</string>
 </resources>

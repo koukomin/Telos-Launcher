@@ -99,4 +99,17 @@
     <string name="stremio_audio_media_default">Domyślna ścieżka audio wideo</string>
     <string name="stremio_audio_no_primary">Brak podstawowego języka audio</string>
     <string name="stremio_audio_media_default_summary">Używa ścieżki dźwiękowej oznaczonej jako domyślna w filmie, jeśli jest dostępna.</string>
+    <string name="radio_auto_check_urls">Automatycznie sprawdzaj adresy URL stacji</string>
+    <string name="radio_auto_check_urls_summary">Okresowo weryfikuj zapisane adresy strumieni radia i automatycznie zastępuj niedziałające linki</string>
+    <string name="radio_check_urls_now">Sprawdź adresy URL stacji teraz</string>
+    <string name="tv_auto_check_urls">Automatycznie sprawdzaj adresy URL kanałów</string>
+    <string name="tv_auto_check_urls_summary">Okresowo odświeżaj listy TV i automatycznie przełączaj niedziałające ulubione strumienie</string>
+    <string name="tv_check_urls_now">Sprawdź adresy URL kanałów teraz</string>
+    <string name="media_url_check_interval">Interwał automatycznego sprawdzania URL</string>
+    <string name="media_url_check_every_hours">Co %1$d godz.</string>
+    <string name="media_url_check_running">Sprawdzanie adresów URL strumieni…</string>
+    <string name="media_url_check_updated">Zaktualizowano %1$d adresów URL strumieni</string>
+    <string name="media_url_check_up_to_date">Wszystkie adresy URL strumieni są aktualne</string>
+    <string name="media_url_check_last">Ostatnie sprawdzenie: %1$s</string>
+    <string name="media_url_check_last_updated">Ostatnie sprawdzenie: %1$s · zaktualizowano %2$d</string>
 </resources>

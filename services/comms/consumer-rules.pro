@@ -21,8 +21,9 @@
 -dontwarn javax.script.**
 -dontwarn jdk.dynalink.**
 
-# WorkManager persists this worker's class name across launcher updates.
+# WorkManager persists these worker class names across launcher updates.
 -keep class de.mm20.launcher2.comms.media.video.trakt.TraktScrobbleWorker { public <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class de.mm20.launcher2.comms.media.StreamUrlCheckWorker { public <init>(android.content.Context, androidx.work.WorkerParameters); }
 
 # Shizuku loads this exact UserService class from the host APK for privileged call audio capture.
 -keep class de.mm20.launcher2.comms.recording.ShizukuAudioCaptureService { public <init>(); public <init>(android.content.Context); }

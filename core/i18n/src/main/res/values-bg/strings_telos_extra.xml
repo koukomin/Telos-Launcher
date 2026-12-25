@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Аудиозапис по подразбиране на видео</string>
     <string name="stremio_audio_no_primary">Няма основен аудио език</string>
     <string name="stremio_audio_media_default_summary">Използва аудио записа, маркиран като стандартен във видеоклипа, когато е наличен.</string>
+    <string name="radio_auto_check_urls">Автоматична проверка на URL на станции</string>
+    <string name="radio_auto_check_urls_summary">Периодично проверявай запазените радио адреси и автоматично заменяй неработещите връзки</string>
+    <string name="radio_check_urls_now">Провери URL на станциите сега</string>
+    <string name="tv_auto_check_urls">Автоматична проверка на URL на канали</string>
+    <string name="tv_auto_check_urls_summary">Периодично обновявай ТВ списъците и автоматично превключвай неработещи любими потоци</string>
+    <string name="tv_check_urls_now">Провери URL на каналите сега</string>
+    <string name="media_url_check_interval">Интервал за автоматична проверка на URL</string>
+    <string name="media_url_check_every_hours">На всеки %1$d часа</string>
+    <string name="media_url_check_running">Проверка на URL на потоци…</string>
+    <string name="media_url_check_updated">Обновени %1$d URL на потоци</string>
+    <string name="media_url_check_up_to_date">Всички URL на потоци са актуални</string>
+    <string name="media_url_check_last">Последна проверка %1$s</string>
+    <string name="media_url_check_last_updated">Последна проверка %1$s · %2$d обновени</string>
 </resources>

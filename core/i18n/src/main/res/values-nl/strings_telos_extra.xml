@@ -98,4 +98,17 @@
     <string name="stremio_audio_media_default">Standaard audiospoor van video</string>
     <string name="stremio_audio_no_primary">Geen primaire audiotaal</string>
     <string name="stremio_audio_media_default_summary">Gebruikt het audiospoor dat in de video als standaard is gemarkeerd, indien beschikbaar.</string>
+    <string name="radio_auto_check_urls">Zender-URL\'s automatisch controleren</string>
+    <string name="radio_auto_check_urls_summary">Controleer opgeslagen radio-streamadressen regelmatig en vervang verbroken links automatisch</string>
+    <string name="radio_check_urls_now">Zender-URL\'s nu controleren</string>
+    <string name="tv_auto_check_urls">Kanaal-URL\'s automatisch controleren</string>
+    <string name="tv_auto_check_urls_summary">Vernieuw tv-afspeellijsten regelmatig en schakel verbroken favoriete streams automatisch om</string>
+    <string name="tv_check_urls_now">Kanaal-URL\'s nu controleren</string>
+    <string name="media_url_check_interval">Interval voor automatische URL-controle</string>
+    <string name="media_url_check_every_hours">Elke %1$d uur</string>
+    <string name="media_url_check_running">Stream-URL\'s controleren…</string>
+    <string name="media_url_check_updated">%1$d stream-URL\'s bijgewerkt</string>
+    <string name="media_url_check_up_to_date">Alle stream-URL\'s zijn actueel</string>
+    <string name="media_url_check_last">Laatst gecontroleerd %1$s</string>
+    <string name="media_url_check_last_updated">Laatst gecontroleerd %1$s · %2$d bijgewerkt</string>
 </resources>

@@ -80,4 +80,17 @@
     <string name="stremio_audio_media_default">Videó alapértelmezett hangsávja</string>
     <string name="stremio_audio_no_primary">Nincs elsődleges hangnyelv</string>
     <string name="stremio_audio_media_default_summary">A videóban alapértelmezettként megjelölt hangsávot használja, ha elérhető.</string>
+    <string name="radio_auto_check_urls">Állomás URL-ek automatikus ellenőrzése</string>
+    <string name="radio_auto_check_urls_summary">Rendszeresen ellenőrzi a mentett rádiócímeket és automatikusan lecseréli a hibás linkeket</string>
+    <string name="radio_check_urls_now">Állomás URL-ek ellenőrzése most</string>
+    <string name="tv_auto_check_urls">Csatorna URL-ek automatikus ellenőrzése</string>
+    <string name="tv_auto_check_urls_summary">Rendszeresen frissíti a TV-listákat és automatikusan vált a hibás kedvenc streamekről</string>
+    <string name="tv_check_urls_now">Csatorna URL-ek ellenőrzése most</string>
+    <string name="media_url_check_interval">Automatikus URL-ellenőrzés gyakorisága</string>
+    <string name="media_url_check_every_hours">%1$d óránként</string>
+    <string name="media_url_check_running">Stream URL-ek ellenőrzése…</string>
+    <string name="media_url_check_updated">%1$d stream URL frissítve</string>
+    <string name="media_url_check_up_to_date">Minden stream URL naprakész</string>
+    <string name="media_url_check_last">Utolsó ellenőrzés: %1$s</string>
+    <string name="media_url_check_last_updated">Utolsó ellenőrzés: %1$s · %2$d frissítve</string>
 </resources>

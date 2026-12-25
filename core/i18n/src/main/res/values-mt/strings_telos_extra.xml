@@ -80,4 +80,17 @@
     <string name="stremio_audio_media_default">Track awdjo default tal-vidjo</string>
     <string name="stremio_audio_no_primary">L-ebda lingwa awdjo primarja</string>
     <string name="stremio_audio_media_default_summary">Juża l-korsa tal-awdjo mmarkata bħala default fil-vidjo, meta disponibbli.</string>
+    <string name="radio_auto_check_urls">Iċċekkja l-URLs tal-istazzjonijiet awtomatikament</string>
+    <string name="radio_auto_check_urls_summary">Ivverifika perjodikament l-indirizzi tar-radju salvati u ibdel awtomatikament links li ma jaħdmux</string>
+    <string name="radio_check_urls_now">Iċċekkja l-URLs tal-istazzjonijiet issa</string>
+    <string name="tv_auto_check_urls">Iċċekkja l-URLs tal-kanali awtomatikament</string>
+    <string name="tv_auto_check_urls_summary">Aġġorna perjodikament il-playlists tat-TV u aqleb awtomatikament streams favoriti li ma jaħdmux</string>
+    <string name="tv_check_urls_now">Iċċekkja l-URLs tal-kanali issa</string>
+    <string name="media_url_check_interval">Intervall tal-kontroll awtomatiku tal-URL</string>
+    <string name="media_url_check_every_hours">Kull %1$d sigħat</string>
+    <string name="media_url_check_running">Qed jiġu ċċekkjati l-URLs tal-istream…</string>
+    <string name="media_url_check_updated">Aġġornati %1$d URLs tal-istream</string>
+    <string name="media_url_check_up_to_date">L-URLs tal-istream kollha huma aġġornati</string>
+    <string name="media_url_check_last">L-aħħar kontroll %1$s</string>
+    <string name="media_url_check_last_updated">L-aħħar kontroll %1$s · %2$d aġġornati</string>
 </resources>

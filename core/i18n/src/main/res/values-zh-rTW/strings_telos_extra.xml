@@ -100,4 +100,17 @@
     <string name="stremio_audio_media_default">影片預設音軌</string>
     <string name="stremio_audio_no_primary">無主要音訊語言</string>
     <string name="stremio_audio_media_default_summary">使用影片中標記為預設的音軌（如果可用）。</string>
+    <string name="radio_auto_check_urls">自動檢查電台網址</string>
+    <string name="radio_auto_check_urls_summary">定期驗證已儲存的電台串流位址並自動替換失效連結</string>
+    <string name="radio_check_urls_now">立即檢查電台網址</string>
+    <string name="tv_auto_check_urls">自動檢查頻道網址</string>
+    <string name="tv_auto_check_urls_summary">定期更新電視播放清單並自動切換失效的收藏串流</string>
+    <string name="tv_check_urls_now">立即檢查頻道網址</string>
+    <string name="media_url_check_interval">自動檢查網址間隔</string>
+    <string name="media_url_check_every_hours">每 %1$d 小時</string>
+    <string name="media_url_check_running">正在檢查串流網址…</string>
+    <string name="media_url_check_updated">已更新 %1$d 個串流網址</string>
+    <string name="media_url_check_up_to_date">所有串流網址均為最新</string>
+    <string name="media_url_check_last">上次檢查：%1$s</string>
+    <string name="media_url_check_last_updated">上次檢查：%1$s · 已更新 %2$d 個</string>
 </resources>
