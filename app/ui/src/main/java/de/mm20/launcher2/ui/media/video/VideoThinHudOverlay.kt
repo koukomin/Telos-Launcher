@@ -94,7 +94,7 @@ internal fun VideoCodecStatsOverlay(
     }
 }
 
-@OptIn(UnstableApi::class, ExperimentalMaterial3Api::class)
+@OptIn(UnstableApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun VideoThinHudOverlay(
     title: String,
@@ -212,7 +212,7 @@ internal fun VideoThinHudOverlay(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
-                .navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Row(

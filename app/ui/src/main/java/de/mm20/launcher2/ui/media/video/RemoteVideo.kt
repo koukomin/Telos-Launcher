@@ -160,10 +160,16 @@ internal class RemoteRoutingDataSource(private val context: Context, private val
     }
 
     companion object {
+        private const val DEFAULT_STREAM_UA =
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+
         fun factory(context: Context, userAgent: String? = null): DataSource.Factory {
-            val base = if (userAgent == null) DefaultDataSource.Factory(context) else DefaultDataSource.Factory(
-                context, androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent(userAgent),
-            )
+            val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(20_000)
+                .setReadTimeoutMs(30_000)
+                .setUserAgent(userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_STREAM_UA)
+            val base = DefaultDataSource.Factory(context, httpFactory)
             return DataSource.Factory { RemoteRoutingDataSource(context, base.createDataSource()) }
         }
     }
