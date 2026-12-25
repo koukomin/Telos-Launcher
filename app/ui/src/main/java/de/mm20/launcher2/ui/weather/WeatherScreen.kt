@@ -58,8 +58,6 @@ import de.mm20.launcher2.ui.component.weather.WeatherIcon as UIWeatherIcon
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
-import de.mm20.launcher2.weather.SoundscapeType
-import de.mm20.launcher2.weather.WeatherSoundscapes
 import de.mm20.launcher2.weather.openmeteo.WeatherDashboardData
 import de.mm20.launcher2.weather.openmeteo.loadWeatherDashboard
 import kotlinx.coroutines.Dispatchers
@@ -217,8 +215,6 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
-                var soundscape by remember { mutableStateOf(SoundscapeType.None) }
-                LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
@@ -464,17 +460,6 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 Text(currentForecast.provider, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        item("soundscapes") {
-                            WeatherSoundscapeCard(soundscape) { choice ->
-                                if (choice == SoundscapeType.None || choice == soundscape) {
-                                    WeatherSoundscapes.stop()
-                                    soundscape = SoundscapeType.None
-                                } else {
-                                    WeatherSoundscapes.play(choice)
-                                    soundscape = choice
-                                }
-                            }
-                        }
                     }
                     }
                 }
@@ -583,64 +568,6 @@ private val suggestedCities = listOf(
     WeatherSavedLocation("Θεσσαλονίκη", 40.6401, 22.9444),
     WeatherSavedLocation("Χανιά", 35.5138, 24.0180),
 )
-
-@Composable
-private fun WeatherSoundscapeCard(playingType: SoundscapeType, select: (SoundscapeType) -> Unit) {
-    WeatherSection(I18nR.string.weather_section_soundscapes) {
-        if (playingType != SoundscapeType.None) {
-            TextButton(onClick = { select(SoundscapeType.None) }) {
-                Text(stringResource(I18nR.string.hc_stop))
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_soft_rain), SoundscapeType.SoftRain, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.SoftRain)
-            }
-            SoundscapeChip(stringResource(I18nR.string.weather_condition_thunderstorm), SoundscapeType.Thunderstorm, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.Thunderstorm)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_waves), SoundscapeType.OceanWaves, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.OceanWaves)
-            }
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_crickets), SoundscapeType.NightCrickets, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.NightCrickets)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SoundscapeChip(
-    title: String,
-    type: SoundscapeType,
-    activeType: SoundscapeType,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val selected = activeType == type
-    Surface(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable { onClick() },
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
-    ) {
-        Box(
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = title,
-                fontSize = 11.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-            )
-        }
-    }
-}
 
 internal fun weatherArtworkMaxHeight(availableHeightDp: Float, fontScale: Float): Float =
     (availableHeightDp * if (fontScale >= 1.3f) 0.30f else 0.40f).coerceIn(96f, 280f)

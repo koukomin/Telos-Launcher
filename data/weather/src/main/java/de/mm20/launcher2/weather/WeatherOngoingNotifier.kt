@@ -120,11 +120,14 @@ class WeatherOngoingNotifier(
             PendingIntent.getBroadcast(context, NOTIFICATION_ID, Intent(context, WeatherRefreshReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
         } else null
         val settingsPending = weatherSettingsIntent(context)
+        val activeAlerts = WeatherAlertEngine.maybeNotify(context, forecasts, pendingIntent)
+        val alertVisibility = if (activeAlerts.isNotEmpty()) View.VISIBLE else View.GONE
         val compact = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_compact).apply {
             setImageViewResource(de.mm20.launcher2.weather.R.id.weather_notif_icon, notificationWeatherIcon(current.icon, current.night))
             setContentDescription(de.mm20.launcher2.weather.R.id.weather_notif_icon, current.condition)
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_title, title)
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_summary, conditionLine)
+            setViewVisibility(R.id.weather_notif_alert_badge, alertVisibility)
             setViewVisibility(R.id.weather_notif_settings, View.VISIBLE)
             setOnClickPendingIntent(R.id.weather_notif_settings, settingsPending)
             if (refreshPending != null) {
@@ -137,6 +140,7 @@ class WeatherOngoingNotifier(
             setContentDescription(de.mm20.launcher2.weather.R.id.weather_notif_icon, current.condition)
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_title, title)
             setTextViewText(R.id.weather_notif_summary, summaryLine)
+            setViewVisibility(R.id.weather_notif_alert_badge, alertVisibility)
             setViewVisibility(R.id.weather_notif_settings, View.VISIBLE)
             setOnClickPendingIntent(R.id.weather_notif_settings, settingsPending)
             if (refreshPending != null) {

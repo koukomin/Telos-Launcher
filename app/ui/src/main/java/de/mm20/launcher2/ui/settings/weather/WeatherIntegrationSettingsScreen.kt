@@ -309,6 +309,32 @@ fun WeatherIntegrationSettingsScreen() {
                             onValueChanged = { v -> viewModel.updateAlerts { it.copy(uvIndex = v) } },
                         )
                     }
+                    var severeNotifEnabled by remember {
+                        mutableStateOf(de.mm20.launcher2.weather.WeatherAlertEngine.isNotificationEnabled(context))
+                    }
+                    var severeVibrateEnabled by remember {
+                        mutableStateOf(de.mm20.launcher2.weather.WeatherAlertEngine.isVibrationEnabled(context))
+                    }
+                    SwitchPreference(
+                        title = "Severe Weather & Rain Notifications",
+                        summary = "Alert for storms, hail, rain, snow, heatwave, freeze, and strong winds",
+                        value = severeNotifEnabled,
+                        onValueChanged = { enabled ->
+                            severeNotifEnabled = enabled
+                            de.mm20.launcher2.weather.WeatherAlertEngine.setNotificationEnabled(context, enabled)
+                        },
+                    )
+                    if (severeNotifEnabled) {
+                        SwitchPreference(
+                            title = "Vibrate on Weather Alert",
+                            summary = "Trigger haptic vibration when a severe weather alert fires",
+                            value = severeVibrateEnabled,
+                            onValueChanged = { enabled ->
+                                severeVibrateEnabled = enabled
+                                de.mm20.launcher2.weather.WeatherAlertEngine.setVibrationEnabled(context, enabled)
+                            },
+                        )
+                    }
                     Preference(
                         title = stringResource(I18nR.string.preference_weather_alerts_test),
                         summary = stringResource(I18nR.string.preference_weather_alerts_test_summary),
