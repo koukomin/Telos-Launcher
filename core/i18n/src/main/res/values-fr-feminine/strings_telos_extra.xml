@@ -143,4 +143,8 @@
     <string name="stremio_plus_skip_intro">Passer l\'intro</string>
     <string name="stremio_plus_skip_intro_summary">Afficher un bouton pour passer le générique</string>
     <string name="stremio_plus_theme_accent">Thème d\'accent Stremio</string>
+    <string name="yt_power_hide_shorts">Masquer les Shorts</string>
+    <string name="yt_power_audio_only">Audio seul</string>
+    <string name="yt_power_sponsorblock">SponsorBlock</string>
+    <string name="yt_power_clean_titles">Titres propres</string>
 </resources>

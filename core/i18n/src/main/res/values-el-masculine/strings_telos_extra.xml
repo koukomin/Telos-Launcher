@@ -143,4 +143,8 @@
     <string name="stremio_plus_skip_intro">Παράλειψη εισαγωγής</string>
     <string name="stremio_plus_skip_intro_summary">Εμφάνιση κουμπιού παράλειψης στην αρχή των επεισοδίων</string>
     <string name="stremio_plus_theme_accent">Θέμα χρώματος Stremio</string>
+    <string name="yt_power_hide_shorts">Απόκρυψη Shorts</string>
+    <string name="yt_power_audio_only">Μόνο ήχος</string>
+    <string name="yt_power_sponsorblock">SponsorBlock</string>
+    <string name="yt_power_clean_titles">Καθαροί τίτλοι</string>
 </resources>

@@ -256,4 +256,8 @@
     <string name="stremio_plus_skip_intro">Skip intro</string>
     <string name="stremio_plus_skip_intro_summary">Show a quick Skip Intro button during episode openings</string>
     <string name="stremio_plus_theme_accent">Stremio theme accent</string>
+    <string name="yt_power_hide_shorts">Hide Shorts</string>
+    <string name="yt_power_audio_only">Audio-only</string>
+    <string name="yt_power_sponsorblock">SponsorBlock</string>
+    <string name="yt_power_clean_titles">Clean titles</string>
 </resources>

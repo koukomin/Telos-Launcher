@@ -467,6 +467,45 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         }
                     }
 
+                    val powerState by YouTubePowerPreferences.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(context) { YouTubePowerPreferences.load(context) }
+                    if (!music) {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item("hide-shorts") {
+                                FilterChip(
+                                    selected = powerState.hideShorts,
+                                    onClick = { YouTubePowerPreferences.setHideShorts(context, !powerState.hideShorts) },
+                                    label = { Text(stringResource(I18nR.string.yt_power_hide_shorts)) },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                )
+                            }
+                            item("audio-only") {
+                                FilterChip(
+                                    selected = powerState.audioOnlyMode,
+                                    onClick = { YouTubePowerPreferences.setAudioOnlyMode(context, !powerState.audioOnlyMode) },
+                                    label = { Text(stringResource(I18nR.string.yt_power_audio_only)) },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                )
+                            }
+                            item("sponsorblock") {
+                                FilterChip(
+                                    selected = powerState.sponsorBlock,
+                                    onClick = { YouTubePowerPreferences.setSponsorBlock(context, !powerState.sponsorBlock) },
+                                    label = { Text(stringResource(I18nR.string.yt_power_sponsorblock)) },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                )
+                            }
+                            item("clean-titles") {
+                                FilterChip(
+                                    selected = powerState.cleanTitles,
+                                    onClick = { YouTubePowerPreferences.setCleanTitles(context, !powerState.cleanTitles) },
+                                    label = { Text(stringResource(I18nR.string.yt_power_clean_titles)) },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                )
+                            }
+                        }
+                    }
+
                     if (entries.isEmpty() && !searching && visibleMessage == null) {
                         Text(
                             stringResource(I18nR.string.telos_youtube_intro),
@@ -478,14 +517,23 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             }
 
             // Flow-style Media Cards
-            gridItems(entries.distinctBy { it.url }, key = { it.url }) { entry ->
+            val powerStateFeed = YouTubePowerPreferences.state.value
+            val filteredEntries = entries.distinctBy { it.url }
+                .filter { e ->
+                    music || !powerStateFeed.hideShorts || !YouTubePowerPreferences.isShortVideo(e.url, e.title, e.durationSeconds)
+                }
+                .map { e ->
+                    if (!music && powerStateFeed.cleanTitles) e.copy(title = YouTubePowerPreferences.normalizeTitle(e.title)) else e
+                }
+            gridItems(filteredEntries, key = { it.url }) { entry ->
                 FlowMediaCard(
                     entry = entry,
                     music = music,
                     isFavorite = favorites.any { it.url == entry.url },
                     onPlay = {
-                        vm.play(context, entry, music, entries)
-                        if (!music) scope.launch { gridState.animateScrollToItem(0) }
+                        val playAudioOnly = music || powerStateFeed.audioOnlyMode
+                        vm.play(context, entry, playAudioOnly, filteredEntries)
+                        if (!playAudioOnly) scope.launch { gridState.animateScrollToItem(0) }
                     },
                     onFavorite = { vm.library.favorite(entry) },
                     onAddPlaylist = { playlistTarget = entry; playlistName = "" },
