@@ -154,4 +154,10 @@
     <string name="weather_today_tip_hot">Warm to hot — stay hydrated and wear breathable clothes</string>
     <string name="weather_today_tip_uv">Strong UV index — use sunscreen and sunglasses</string>
     <string name="weather_today_tip_windy">Windy conditions — secure loose items outdoors</string>
+    <string name="stremio_precache_action">Pre-cache stream</string>
+    <string name="stremio_plus_auto_sub_sync">Auto subtitle sync</string>
+    <string name="stremio_plus_auto_sub_sync_summary">Automatically align subtitle timing with audio</string>
+    <string name="stremio_plus_skip_intro">Skip intro</string>
+    <string name="stremio_plus_skip_intro_summary">Show a quick Skip Intro button during episode openings</string>
+    <string name="stremio_plus_theme_accent">Stremio theme accent</string>
 </resources>

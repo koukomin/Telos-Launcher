@@ -904,10 +904,34 @@ internal fun Poster(
     progress: Float? = null,
     tileWidth: Dp = 112.dp,
 ) {
+    val plusState by StremioPlusPreferences.state.collectAsStateWithLifecycle()
+    val accent = plusState.themeAccent.color
     val ratio = when (item.posterShape) {
         "landscape" -> 1.77f
         "square" -> 1f
         else -> 0.675f
+    }
+    val watchedState by vm.accountWatched.collectAsStateWithLifecycle()
+    val progressList by vm.progressHistory.collectAsStateWithLifecycle()
+    val isWatched = remember(watchedState, progressList, item.id, item.type) {
+        if (item.type != "movie") false else {
+            val local = progressList.any {
+                it.id == item.id && it.durationMs > 0 &&
+                    it.timeWatchedMs.toDouble() > it.durationMs * de.mm20.launcher2.comms.stremio.StremioProgressState.WATCHED_THRESHOLD
+            }
+            local || watchedState[item.id]?.movie == true
+        }
+    }
+    val cleanCaption = remember(caption) {
+        when {
+            caption.isNullOrBlank() -> null
+            Regex("""^tt\d+:\d+:\d+$""").matches(caption.trim()) -> {
+                val parts = caption.trim().split(":")
+                "S${parts[1]} · E${parts[2]}"
+            }
+            Regex("""^tt\d+$""").matches(caption.trim()) -> null
+            else -> caption
+        }
     }
     val posterInteraction = remember { MutableInteractionSource() }
     Column(
@@ -915,21 +939,51 @@ internal fun Poster(
             .clickable(interactionSource = posterInteraction, indication = LocalIndication.current, onClick = onClick)
             .focusable(interactionSource = posterInteraction),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(8.dp)).background(Color.Black)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFF161622))) {
             AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (isWatched) {
+                Surface(
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = accent,
+                    modifier = Modifier.align(Alignment.TopStart).padding(7.dp).size(22.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(BaseR.drawable.check_24px),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
-                    color = TelosCyber.NeonMagenta,
-                    trackColor = Color.Black.copy(alpha = 0.45f),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 7.dp)
+                        .height(3.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape),
+                    color = Color.White,
+                    trackColor = Color.Black.copy(alpha = 0.55f),
                 )
             }
         }
-        if (item.type == "movie") WatchMark(vm, item.id)
-        Text(item.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        if (caption != null) Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        else if (item.releaseInfo != null) Text(item.releaseInfo!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(
+            text = item.name,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 5.dp),
+        )
+        if (cleanCaption != null) {
+            Text(cleanCaption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else if (!item.releaseInfo.isNullOrBlank()) {
+            Text(item.releaseInfo!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
     }
 }
 
