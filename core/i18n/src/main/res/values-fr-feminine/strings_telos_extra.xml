@@ -137,4 +137,10 @@
     <string name="weather_today_tip_hot">Chaud — hydratez-vous bien</string>
     <string name="weather_today_tip_uv">Indice UV élevé — crème solaire et lunettes recommandées</string>
     <string name="weather_today_tip_windy">Conditions venteuses — prudence à l\'extérieur</string>
+    <string name="stremio_precache_action">Pré-charger dans le cache</string>
+    <string name="stremio_plus_auto_sub_sync">Synchro auto des sous-titres</string>
+    <string name="stremio_plus_auto_sub_sync_summary">Aligner automatiquement les sous-titres sur l\'audio</string>
+    <string name="stremio_plus_skip_intro">Passer l\'intro</string>
+    <string name="stremio_plus_skip_intro_summary">Afficher un bouton pour passer le générique</string>
+    <string name="stremio_plus_theme_accent">Thème d\'accent Stremio</string>
 </resources>

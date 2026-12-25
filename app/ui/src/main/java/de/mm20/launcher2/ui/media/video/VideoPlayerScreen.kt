@@ -1086,6 +1086,58 @@ private fun PlayerContent(
         }
         if (isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
             TorrentConnectionCard(torrent, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp))
+        } else if (!isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
+            val bufPct = player.bufferedPercentage.coerceIn(0, 100)
+            val resLabel = player.videoSize.height.takeIf { it > 0 }?.let { h ->
+                when {
+                    h >= 2160 -> "4K"
+                    h >= 1080 -> "1080p"
+                    h >= 720 -> "720p"
+                    else -> "${h}p"
+                }
+            }
+            val hudText = listOfNotNull(
+                "${bufPct}%",
+                resLabel,
+            ).joinToString("  ·  ")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 52.dp, end = 12.dp)
+                    .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 1.5.dp,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = hudText,
+                    color = Color(0xEEFFFFFF),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+        val skipIntroEnabled = remember { de.mm20.launcher2.ui.media.stremio.StremioPlusPreferences.state.value.skipIntroEnabled }
+        if (skipIntroEnabled && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_READY && player.currentPosition in 15_000L..120_000L) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    val dur = player.duration.coerceAtLeast(0L)
+                    val target = if (dur > 0L) (player.currentPosition + 85_000L).coerceAtMost(dur) else player.currentPosition + 85_000L
+                    player.seekTo(target)
+                },
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.6f)),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 20.dp, bottom = 84.dp),
+            ) {
+                Text(stringResource(I18nR.string.stremio_plus_skip_intro), color = Color.White)
+            }
         }
         if (isTorrent && !inPictureInPicture && controlsVisible && playbackStage != Player.STATE_BUFFERING) {
             Text(

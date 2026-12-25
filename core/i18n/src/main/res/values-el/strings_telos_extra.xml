@@ -314,4 +314,10 @@
     <string name="weather_today_tip_hot">Ζέστη — μείνετε ενυδατωμένοι με δροσερά ρούχα</string>
     <string name="weather_today_tip_uv">Υψηλός δείκτης UV — φορέστε αντηλιακό και γυαλιά ηλίου</string>
     <string name="weather_today_tip_windy">Ισχυροί άνεμοι — προσοχή σε εξωτερικούς χώρους</string>
+    <string name="stremio_precache_action">Προ-λήψη στην cache</string>
+    <string name="stremio_plus_auto_sub_sync">Αυτόματος συγχρονισμός υποτίτλων</string>
+    <string name="stremio_plus_auto_sub_sync_summary">Αυτόματη ευθυγράμμιση υποτίτλων με τον ήχο</string>
+    <string name="stremio_plus_skip_intro">Παράλειψη εισαγωγής</string>
+    <string name="stremio_plus_skip_intro_summary">Εμφάνιση κουμπιού παράλειψης στην αρχή των επεισοδίων</string>
+    <string name="stremio_plus_theme_accent">Θέμα χρώματος Stremio</string>
 </resources>

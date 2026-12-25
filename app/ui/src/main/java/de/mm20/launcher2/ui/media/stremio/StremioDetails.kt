@@ -194,8 +194,15 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                 TextButton(onClick = { vm.retryStreams(state) }) { Text(stringResource(I18nR.string.hc_retry)) }
             }
             state != null -> {
+                val preCacheMap by StremioStreamPreCache.progress.collectAsStateWithLifecycle()
                 visibleStreams.take(15).forEach { s ->
-                    val supported = s.kind != StreamItem.Kind.Unsupported
+                    val key = s.streamKey()
+                    val parsed = remember(s) { StremioStreamMetadata.parse(s) }
+                    val cacheStatus = preCacheMap[key] ?: PreCacheStatus.Idle
+                    val canPreCache = !s.url.isNullOrBlank() &&
+                        s.kind != StreamItem.Kind.Torrent &&
+                        s.kind != StreamItem.Kind.External &&
+                        s.kind != StreamItem.Kind.Unsupported
                     Surface(
                         onClick = {
                             vm.play(context, s, state) { opened ->
@@ -205,16 +212,56 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            borderColor = if (s.streamKey() == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            borderColor = if (key == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(12.dp),
                             borderWidth = 1.dp,
                             alpha = 0.5f,
                         )
                     ) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(s.name ?: s.addonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (canPreCache) {
+                                    when (cacheStatus) {
+                                        is PreCacheStatus.Downloading -> {
+                                            TextButton(
+                                                onClick = { StremioStreamPreCache.cancel(key) },
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                            ) {
+                                                Text("${cacheStatus.percent}%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                        is PreCacheStatus.Ready -> {
+                                            Text(
+                                                text = "100% ✓",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen,
+                                            )
+                                        }
+                                        else -> {
+                                            IconButton(
+                                                onClick = { s.url?.let { StremioStreamPreCache.start(context, key, it) } },
+                                                modifier = Modifier.size(36.dp),
+                                            ) {
+                                                Icon(
+                                                    painterResource(BaseR.drawable.download_24px),
+                                                    contentDescription = stringResource(I18nR.string.stremio_precache_action),
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, modifier = Modifier.size(18.dp))
+                            }
+                            StreamMetaBadgesRow(parsed)
+                            if (cacheStatus is PreCacheStatus.Downloading) {
+                                androidx.compose.material3.LinearProgressIndicator(
+                                    progress = { cacheStatus.percent / 100f },
+                                    modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
+                                )
                             }
                             s.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                             Text(
@@ -230,6 +277,39 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StreamMetaBadgesRow(meta: ParsedStreamMeta) {
+    val badges = buildList {
+        meta.resolution?.let { add(it to de.mm20.launcher2.ui.component.TelosCyber.NeonCyan) }
+        if (meta.dolbyVision) add("DV" to Color(0xFF7B5BF5))
+        if (meta.hdr) add("HDR" to Color(0xFFFFB300))
+        if (meta.cached) add("⚡" to de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
+        meta.seeders?.let { add("👤 $it" to de.mm20.launcher2.ui.component.TelosCyber.NeonGreen) }
+        meta.sizeLabel?.let { add("💾 $it" to Color(0xFF90CAF9)) }
+    }
+    if (badges.isEmpty()) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        badges.forEach { (label, tint) ->
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = tint.copy(alpha = 0.16f),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tint,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
             }
         }
     }

@@ -252,4 +252,10 @@
     <string name="weather_today_tip_hot">Warm bis heiß — viel trinken</string>
     <string name="weather_today_tip_uv">Hoher UV-Index — Sonnenschutz verwenden</string>
     <string name="weather_today_tip_windy">Windig — auf lose Gegenstände achten</string>
+    <string name="stremio_precache_action">Stream vorab cachen</string>
+    <string name="stremio_plus_auto_sub_sync">Automatische Untertitel-Synchronisierung</string>
+    <string name="stremio_plus_auto_sub_sync_summary">Untertitel automatisch mit dem Ton synchronisieren</string>
+    <string name="stremio_plus_skip_intro">Intro überspringen</string>
+    <string name="stremio_plus_skip_intro_summary">Schaltfläche zum Überspringen von Intros anzeigen</string>
+    <string name="stremio_plus_theme_accent">Stremio-Farbthema</string>
 </resources>
