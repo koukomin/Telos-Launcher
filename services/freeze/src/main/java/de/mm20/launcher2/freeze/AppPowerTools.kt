@@ -387,4 +387,33 @@ object AppPowerTools {
             )
         }.sortedWith(compareBy<PrivacyAuditEntry> { it.isSystem }.thenBy { it.label.lowercase(Locale.ROOT) })
     }
+
+    /**
+     * Uninstalls [packageName] for [userId] via Shizuku/Root (`pm uninstall --user`), falling back
+     * to Android's standard `ACTION_DELETE` dialog for user apps when no privileged shell is active.
+     */
+    suspend fun uninstallPackage(
+        context: Context,
+        packageName: String,
+        userId: Int = Process.myUid() / 100000,
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!SAFE_PACKAGE.matches(packageName) || userId < 0) return@withContext false
+        val privileged = TelosShellEngine.execResult(
+            "pm uninstall --user $userId $packageName",
+            timeoutMs = 15_000L,
+        )
+        if (privileged.isSuccess && privileged.stdout.contains("Success", ignoreCase = true)) {
+            return@withContext true
+        }
+        withContext(kotlinx.coroutines.Dispatchers.Main) {
+            runCatching {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_DELETE,
+                    android.net.Uri.parse("package:$packageName"),
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                true
+            }.getOrDefault(false)
+        }
+    }
 }

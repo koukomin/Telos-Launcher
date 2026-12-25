@@ -306,4 +306,12 @@
     <string name="store_installer_success">Εγκαταστάθηκε επιτυχώς</string>
     <string name="store_installer_pending">Μεταφέρθηκε στον εγκαταστάτη συστήματος</string>
     <string name="store_installer_skip_next">Παράλειψη στο επόμενο</string>
+    <string name="weather_today_advice_title">Συμβουλές ημέρας</string>
+    <string name="weather_today_tip_umbrella">Υψηλή πιθανότητα βροχής — πάρτε ομπρέλα</string>
+    <string name="weather_today_tip_cold">Κρύο έξω — φορέστε ζεστό μπουφάν</string>
+    <string name="weather_today_tip_chilly">Δροσιά — ένα ελαφρύ μπουφάν είναι ιδανικό</string>
+    <string name="weather_today_tip_mild">Ευχάριστη θερμοκρασία — ελαφρύ ντύσιμο</string>
+    <string name="weather_today_tip_hot">Ζέστη — μείνετε ενυδατωμένοι με δροσερά ρούχα</string>
+    <string name="weather_today_tip_uv">Υψηλός δείκτης UV — φορέστε αντηλιακό και γυαλιά ηλίου</string>
+    <string name="weather_today_tip_windy">Ισχυροί άνεμοι — προσοχή σε εξωτερικούς χώρους</string>
 </resources>

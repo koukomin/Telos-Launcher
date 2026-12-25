@@ -246,4 +246,12 @@
     <string name="store_installer_success">Instalado correctamente</string>
     <string name="store_installer_pending">Enviado al instalador del sistema</string>
     <string name="store_installer_skip_next">Saltar al siguiente</string>
+    <string name="weather_today_advice_title">Consejos de hoy</string>
+    <string name="weather_today_tip_umbrella">Alta probabilidad de lluvia — lleva paraguas</string>
+    <string name="weather_today_tip_cold">Hace frío — usa abrigo grueso</string>
+    <string name="weather_today_tip_chilly">Clima fresco — lleva una chaqueta ligera</string>
+    <string name="weather_today_tip_mild">Temperatura agradable — ropa ligera ideal</string>
+    <string name="weather_today_tip_hot">Calor — mantente hidratado</string>
+    <string name="weather_today_tip_uv">Índice UV alto — usa protector solar y gafas</string>
+    <string name="weather_today_tip_windy">Viento fuerte — precaución al aire libre</string>
 </resources>

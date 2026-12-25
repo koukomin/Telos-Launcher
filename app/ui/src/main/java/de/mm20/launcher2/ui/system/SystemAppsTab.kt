@@ -335,24 +335,29 @@ fun SystemAppsTab(
                     val activities = runCatching {
                         launcherApps?.getActivityList(null, profile.userHandle).orEmpty()
                     }.getOrDefault(emptyList())
-                    if (activities.isNotEmpty()) {
-                        for (info in activities) {
-                            val pkg = info.applicationInfo.packageName
-                            if (pkg == context.packageName) continue
-                            val key = "$userId:$pkg"
-                            if (!seen.add(key)) continue
-                            listed += buildRow(
-                                pkg = pkg,
-                                label = runCatching { info.label.toString() }.getOrDefault(pkg),
-                                sourceDir = info.applicationInfo.sourceDir,
-                                system = info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0,
-                                userId = userId,
-                                profileType = profile.type,
-                            )
-                        }
-                    } else if (profile.type == Profile.Type.Personal) {
-                        pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS)
-                            .filter { it.packageName != context.packageName }
+                    for (info in activities) {
+                        val pkg = info.applicationInfo.packageName
+                        if (pkg == context.packageName) continue
+                        val key = "$userId:$pkg"
+                        if (!seen.add(key)) continue
+                        listed += buildRow(
+                            pkg = pkg,
+                            label = runCatching { info.label.toString() }.getOrDefault(pkg),
+                            sourceDir = info.applicationInfo.sourceDir,
+                            system = info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                            userId = userId,
+                            profileType = profile.type,
+                        )
+                    }
+                    if (profile.type == Profile.Type.Personal) {
+                        val allFlags = PackageManager.MATCH_DISABLED_COMPONENTS or
+                            PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS or
+                            PackageManager.MATCH_UNINSTALLED_PACKAGES
+                        pm.getInstalledApplications(allFlags)
+                            .filter { app ->
+                                app.packageName != context.packageName &&
+                                    (app.sourceDir != null && java.io.File(app.sourceDir).exists())
+                            }
                             .forEach { app ->
                                 val pkg = app.packageName
                                 val key = "$userId:$pkg"

@@ -345,8 +345,24 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                         )
                     },
                 ) { padding ->
-                    LazyColumn(
+                    var isRefreshing by remember { mutableStateOf(false) }
+                    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = {
+                            if (canRefresh) {
+                                isRefreshing = true
+                                vm.refresh()
+                                refreshDetails++
+                                scope.launch {
+                                    kotlinx.coroutines.delay(900)
+                                    isRefreshing = false
+                                }
+                            }
+                        },
                         modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+                    ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -376,8 +392,22 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                     }
                                 }
                             }
+                            item("today-strip") {
+                                TodayWeatherQuickStrip(
+                                    forecast = currentForecast,
+                                    today = dailyForecasts.firstOrNull(),
+                                    extra = extra,
+                                    isImperial = isImperial,
+                                )
+                            }
                             if (alerts.isNotEmpty()) {
                                 item("alerts") { ForecastAlertsSection(alerts) }
+                            }
+                            item("today-advice") {
+                                TodayWeatherAdviceCard(
+                                    forecast = currentForecast,
+                                    extra = extra,
+                                )
                             }
                             item("details") { WeatherMetricsGrid(currentForecast, extra?.conditions, isImperial) }
                             item("hourly") {
@@ -445,6 +475,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
@@ -920,3 +951,113 @@ internal fun formatTemp(celsius: Double, imperial: Boolean): String {
         "${celsius.roundToInt()}°"
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodayWeatherQuickStrip(
+    forecast: Forecast,
+    today: DailyForecast?,
+    extra: WeatherDashboardData?,
+    isImperial: Boolean,
+) {
+    val tempC = forecast.temperature - 273.15
+    val feelsLikeC = extra?.conditions?.feelsLikeCelsius ?: tempC
+    val feelsLikeStr = formatTemp(feelsLikeC, isImperial)
+    val hiLo = today?.let { "${formatTemp(it.maxTemp - 273.15, isImperial)}/${formatTemp(it.minTemp - 273.15, isImperial)}" }
+    val rainPct = forecast.precipProbability?.let { "$it%" }
+    val windStr = forecast.windSpeed?.let { formatWind(it, isImperial) }
+    val uvStr = forecast.uvIndex?.let { "UV ${it.roundToInt()}" }
+    val aqiStr = extra?.air?.usIndex?.let { "AQI $it" }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AssistChip(
+                onClick = {},
+                label = { Text("${stringResource(I18nR.string.weather_metric_feels_like)} $feelsLikeStr") },
+            )
+            hiLo?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            rainPct?.let {
+                AssistChip(onClick = {}, label = { Text("☔ $it") })
+            }
+            windStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            uvStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            aqiStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayWeatherAdviceCard(
+    forecast: Forecast,
+    extra: WeatherDashboardData?,
+) {
+    val feelsC = extra?.conditions?.feelsLikeCelsius ?: (forecast.temperature - 273.15)
+    val rainPct = forecast.precipProbability ?: 0
+    val uv = forecast.uvIndex ?: 0.0
+    val windKmh = (forecast.windSpeed ?: 0.0) * 3.6
+
+    val tips = buildList {
+        if (rainPct >= 40) {
+            add("☔ " + stringResource(I18nR.string.weather_today_tip_umbrella))
+        }
+        val clothingRes = when {
+            feelsC < 8.0 -> I18nR.string.weather_today_tip_cold
+            feelsC < 16.0 -> I18nR.string.weather_today_tip_chilly
+            feelsC < 25.0 -> I18nR.string.weather_today_tip_mild
+            else -> I18nR.string.weather_today_tip_hot
+        }
+        add("🧥 " + stringResource(clothingRes))
+        if (uv >= 6.0) {
+            add("🕶️ " + stringResource(I18nR.string.weather_today_tip_uv))
+        }
+        if (windKmh >= 28.0) {
+            add("💨 " + stringResource(I18nR.string.weather_today_tip_windy))
+        }
+    }
+
+    if (tips.isEmpty()) return
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(I18nR.string.weather_today_advice_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            tips.forEach { tip ->
+                Text(
+                    text = tip,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+

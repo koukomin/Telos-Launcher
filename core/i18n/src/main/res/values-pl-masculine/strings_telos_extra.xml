@@ -129,4 +129,12 @@
     <string name="store_installer_success">Installed successfully</string>
     <string name="store_installer_pending">Handed off to system installer</string>
     <string name="store_installer_skip_next">Skip to next</string>
+    <string name="weather_today_advice_title">Today\'s advice</string>
+    <string name="weather_today_tip_umbrella">High chance of rain — carry an umbrella</string>
+    <string name="weather_today_tip_cold">Cold outside — wear a heavy coat and layers</string>
+    <string name="weather_today_tip_chilly">Chilly weather — bring a light jacket</string>
+    <string name="weather_today_tip_mild">Comfortable temperature — light clothing is ideal</string>
+    <string name="weather_today_tip_hot">Warm to hot — stay hydrated and wear breathable clothes</string>
+    <string name="weather_today_tip_uv">Strong UV index — use sunscreen and sunglasses</string>
+    <string name="weather_today_tip_windy">Windy conditions — secure loose items outdoors</string>
 </resources>

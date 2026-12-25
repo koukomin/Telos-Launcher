@@ -244,4 +244,12 @@
     <string name="store_installer_success">Erfolgreich installiert</string>
     <string name="store_installer_pending">An Systeminstaller übergeben</string>
     <string name="store_installer_skip_next">Zum nächsten springen</string>
+    <string name="weather_today_advice_title">Tipps für heute</string>
+    <string name="weather_today_tip_umbrella">Hohe Regenwahrscheinlichkeit — Regenschirm mitnehmen</string>
+    <string name="weather_today_tip_cold">Kalt draußen — warm anziehen</string>
+    <string name="weather_today_tip_chilly">Kühl — eine leichte Jacke mitnehmen</string>
+    <string name="weather_today_tip_mild">Angenehme Temperatur — leichte Kleidung ideal</string>
+    <string name="weather_today_tip_hot">Warm bis heiß — viel trinken</string>
+    <string name="weather_today_tip_uv">Hoher UV-Index — Sonnenschutz verwenden</string>
+    <string name="weather_today_tip_windy">Windig — auf lose Gegenstände achten</string>
 </resources>

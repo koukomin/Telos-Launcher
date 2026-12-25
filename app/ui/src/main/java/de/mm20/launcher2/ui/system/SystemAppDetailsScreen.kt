@@ -532,6 +532,24 @@ fun SystemAppDetailsScreen(packageName: String) {
                             Text(stringResource(I18nR.string.apps_control_export_apk))
                         }
                         OutlinedButton(
+                            enabled = !busy,
+                            onClick = {
+                                runAction {
+                                    val ok = AppPowerTools.uninstallPackage(context, packageName)
+                                    if (ok) {
+                                        backStack.removeLastOrNull()
+                                    }
+                                    ok
+                                }
+                            },
+                            modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
+                        ) {
+                            Text(
+                                text = stringResource(I18nR.string.menu_uninstall),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        OutlinedButton(
                             onClick = { showPolicy = true },
                             modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
                         ) {
