@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -80,7 +81,12 @@ fun Modifier.virtualAppGlass(blur: VirtualAppBlur, color: Color): Modifier = fro
         androidx.compose.material3.LocalContentColor provides colors.onSurface,
     ) {
         MaterialTheme(colorScheme = colors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
-            Box(Modifier.fillMaxSize().frostedGlass(backing, fallbackColor = base.surface)) { content() }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .frostedGlass(backing, fallbackColor = base.surface)
+                    .navigationBarsPadding(),
+            ) { content() }
         }
     }
 }

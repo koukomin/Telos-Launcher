@@ -45,10 +45,17 @@ class TelosChromeLocalsTest {
     }
 
     @Test
-    fun canShowTelosBackButton_showsArrowInStandaloneHost() {
-        assertTrue(
+    fun canShowTelosBackButton_hidesRootArrowInStandaloneHost() {
+        assertFalse(
             canShowTelosBackButton(
                 backStackSize = 1,
+                isEmbeddedLauncherPage = false,
+                hasTabBackHistory = false,
+            ),
+        )
+        assertTrue(
+            canShowTelosBackButton(
+                backStackSize = 2,
                 isEmbeddedLauncherPage = false,
                 hasTabBackHistory = false,
             ),
