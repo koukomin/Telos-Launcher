@@ -1,0 +1,1 @@
+- feat(view): add PDF bookmarks, reading progress, reading themes, and EXIF-strip on share (#205)
