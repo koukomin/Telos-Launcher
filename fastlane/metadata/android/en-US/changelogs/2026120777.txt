@@ -1,0 +1,1 @@
+- feat(weather): remove soundscapes, add severe alerts, Today-style notification & animated icons (#211)
