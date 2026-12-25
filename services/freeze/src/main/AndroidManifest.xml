@@ -20,6 +20,7 @@
 
     <application>
         <receiver android:name=".ScreenOffFreezeReceiver" android:exported="false" />
+        <receiver android:name=".NewAppHardeningReceiver" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

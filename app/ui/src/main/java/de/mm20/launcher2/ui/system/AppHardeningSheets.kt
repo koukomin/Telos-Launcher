@@ -34,10 +34,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.freeze.AppControlAction
 import de.mm20.launcher2.freeze.AppControlActionKind
 import de.mm20.launcher2.freeze.AppHardeningPreset
+import de.mm20.launcher2.freeze.AppHardeningPresets
+import de.mm20.launcher2.freeze.AppStandbyBucket
+import de.mm20.launcher2.freeze.CustomHardeningPreset
+import de.mm20.launcher2.freeze.InstallerProvenance
 import de.mm20.launcher2.freeze.UadSafetyTier
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -110,6 +126,30 @@ internal fun StatusTagChip(
 }
 
 @Composable
+internal fun standbyBucketLabel(bucket: AppStandbyBucket): String = stringResource(
+    when (bucket) {
+        AppStandbyBucket.Active -> I18nR.string.apps_bucket_active
+        AppStandbyBucket.WorkingSet -> I18nR.string.apps_bucket_working
+        AppStandbyBucket.Frequent -> I18nR.string.apps_bucket_frequent
+        AppStandbyBucket.Rare -> I18nR.string.apps_bucket_rare
+        AppStandbyBucket.Restricted -> I18nR.string.apps_bucket_restricted
+    }
+)
+
+@Composable
+internal fun provenanceLabel(provenance: InstallerProvenance): String = stringResource(
+    when (provenance) {
+        InstallerProvenance.PlayStore -> I18nR.string.apps_source_play
+        InstallerProvenance.FDroid -> I18nR.string.apps_source_fdroid
+        InstallerProvenance.TelosStore -> I18nR.string.apps_source_telos
+        InstallerProvenance.AuroraStore -> I18nR.string.apps_source_aurora
+        InstallerProvenance.Obtainium -> I18nR.string.apps_source_obtainium
+        InstallerProvenance.System -> I18nR.string.apps_source_system
+        InstallerProvenance.Sideloaded -> I18nR.string.apps_source_sideloaded
+    }
+)
+
+@Composable
 internal fun presetTitle(preset: AppHardeningPreset): String = stringResource(
     when (preset) {
         AppHardeningPreset.DeepSleep -> I18nR.string.apps_preset_deep_sleep
@@ -143,13 +183,17 @@ internal fun presetAccent(preset: AppHardeningPreset): Color = when (preset) {
     AppHardeningPreset.ResetDefault -> TelosCyber.NeonGreen
 }
 
-/** Bottom sheet presenting the 4 one-tap cross-subsystem hardening presets. */
+/** Bottom sheet presenting the 4 built-in presets plus user-defined custom presets. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppHardeningPresetSheet(
     targetCount: Int,
     onSelect: (AppHardeningPreset) -> Unit,
     onDismiss: () -> Unit,
+    customPresets: List<CustomHardeningPreset> = emptyList(),
+    onSelectCustom: ((CustomHardeningPreset) -> Unit)? = null,
+    onCreateCustom: (() -> Unit)? = null,
+    onDeleteCustom: ((String) -> Unit)? = null,
 ) {
     TelosBottomSheet(
         onDismissRequest = onDismiss,
@@ -219,12 +263,266 @@ internal fun AppHardeningPresetSheet(
                     }
                 }
             }
+            if (customPresets.isNotEmpty() && onSelectCustom != null) {
+                Text(
+                    text = stringResource(I18nR.string.apps_custom_presets_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                customPresets.forEach { custom ->
+                    val shape = RoundedCornerShape(20.dp)
+                    val summaryParts = buildList {
+                        if (custom.freeze) add(stringResource(I18nR.string.apps_batch_freeze))
+                        custom.standbyBucket?.let { add(it) }
+                        if (custom.blockWifi || custom.blockMobile || custom.blockBackground) {
+                            add(stringResource(I18nR.string.net_hub_cat_firewall))
+                        }
+                        if (custom.deniedAppOps.isNotEmpty()) {
+                            add("${custom.deniedAppOps.size} AppOps")
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .telosTechCard(
+                                borderColor = TelosCyber.NeonGreen,
+                                shape = shape,
+                                alpha = 0.4f,
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            )
+                            .clickable { onSelectCustom(custom) },
+                        shape = shape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .sizeIn(minHeight = UiSpacing.TouchTarget)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(BaseR.drawable.tune_24px),
+                                contentDescription = null,
+                                tint = readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, TelosCyber.NeonGreen),
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = custom.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                if (summaryParts.isNotEmpty()) {
+                                    Text(
+                                        text = summaryParts.joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            if (onDeleteCustom != null) {
+                                IconButton(onClick = { onDeleteCustom(custom.id) }) {
+                                    Icon(
+                                        painter = painterResource(BaseR.drawable.delete_24px),
+                                        contentDescription = stringResource(I18nR.string.hc_remove),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (onCreateCustom != null) {
+                OutlinedButton(
+                    onClick = onCreateCustom,
+                    modifier = Modifier.fillMaxWidth().sizeIn(minHeight = UiSpacing.TouchTarget),
+                ) {
+                    Text(stringResource(I18nR.string.apps_custom_preset_create))
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
     }
 }
 
-/** Bottom sheet showing recent Freeze / Firewall / AppOps / Preset / ART actions with 1-tap Undo. */
+/** Sheet to create a user-defined hardening preset combining Freeze, Standby Bucket, Firewall & AppOps. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun CustomPresetEditorSheet(
+    onSave: (CustomHardeningPreset) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var freeze by remember { mutableStateOf(false) }
+    var bucket by remember { mutableStateOf<AppStandbyBucket?>(null) }
+    var blockWifi by remember { mutableStateOf(false) }
+    var blockMobile by remember { mutableStateOf(false) }
+    var blockBackground by remember { mutableStateOf(true) }
+    var blockScreenOff by remember { mutableStateOf(false) }
+    var deniedOps by remember { mutableStateOf(setOf("RUN_IN_BACKGROUND", "READ_CLIPBOARD")) }
+
+    TelosBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = virtualAppPopup(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TelosCyberHeading {
+                Text(
+                    text = stringResource(I18nR.string.apps_custom_preset_create),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(I18nR.string.apps_custom_preset_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = UiSpacing.TouchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(I18nR.string.apps_batch_freeze), modifier = Modifier.weight(1f))
+                Switch(checked = freeze, onCheckedChange = { freeze = it })
+            }
+            Text(
+                text = stringResource(I18nR.string.apps_bucket_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppStandbyBucket.entries.forEach { candidate ->
+                    FilterChip(
+                        selected = bucket == candidate,
+                        onClick = { bucket = if (bucket == candidate) null else candidate },
+                        label = { Text(standbyBucketLabel(candidate)) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(I18nR.string.apps_control_firewall_inline),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FilterChip(selected = blockWifi, onClick = { blockWifi = !blockWifi }, label = { Text(stringResource(I18nR.string.netfw_t_wifi)) })
+                FilterChip(selected = blockMobile, onClick = { blockMobile = !blockMobile }, label = { Text(stringResource(I18nR.string.netfw_t_mobile)) })
+                FilterChip(selected = blockBackground, onClick = { blockBackground = !blockBackground }, label = { Text(stringResource(I18nR.string.netfw_t_background)) })
+                FilterChip(selected = blockScreenOff, onClick = { blockScreenOff = !blockScreenOff }, label = { Text(stringResource(I18nR.string.netfw_t_screen_off)) })
+            }
+            Text(
+                text = stringResource(I18nR.string.apps_control_appops_inline),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppHardeningPresets.KEY_APP_OPS.forEach { op ->
+                    val selected = op in deniedOps
+                    FilterChip(
+                        selected = selected,
+                        onClick = { deniedOps = if (selected) deniedOps - op else deniedOps + op },
+                        label = { Text(op.lowercase().replace('_', ' ')) },
+                    )
+                }
+            }
+            Button(
+                onClick = {
+                    onSave(
+                        CustomHardeningPreset(
+                            name = name.trim().ifBlank { "Custom Preset" },
+                            freeze = freeze,
+                            standbyBucket = bucket?.cliName,
+                            blockWifi = blockWifi,
+                            blockMobile = blockMobile,
+                            blockBackground = blockBackground,
+                            blockScreenOff = blockScreenOff,
+                            deniedAppOps = deniedOps.toList(),
+                        )
+                    )
+                },
+                enabled = name.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = UiSpacing.TouchTarget),
+            ) {
+                Text(stringResource(I18nR.string.hc_save))
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** Compact sheet for choosing an Android App Standby Bucket in batch operations. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun StandbyBucketPickerSheet(
+    targetCount: Int,
+    onSelect: (AppStandbyBucket) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    TelosBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = virtualAppPopup(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TelosCyberHeading {
+                Text(
+                    text = "${stringResource(I18nR.string.apps_bucket_title)} · ${stringResource(I18nR.string.apps_batch_selected, targetCount)}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            AppStandbyBucket.entries.forEach { bucket ->
+                val shape = RoundedCornerShape(16.dp)
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelect(bucket) },
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = UiSpacing.TouchTarget)
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = standbyBucketLabel(bucket),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = bucket.cliName,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** Bottom sheet showing recent Freeze / Firewall / AppOps / Preset / Bucket / Component / ART actions with 1-tap Undo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppControlHistorySheet(
@@ -289,6 +587,8 @@ internal fun AppControlHistorySheet(
                             AppControlActionKind.AppOp -> stringResource(I18nR.string.telos_apps_tab_appops)
                             AppControlActionKind.Preset -> stringResource(I18nR.string.apps_preset_title)
                             AppControlActionKind.ArtOptimize -> stringResource(I18nR.string.art_optimizer_title)
+                            AppControlActionKind.StandbyBucket -> stringResource(I18nR.string.apps_bucket_title)
+                            AppControlActionKind.ComponentToggle -> stringResource(I18nR.string.store_component_blocker)
                         }
                         val accent = when (action.kind) {
                             AppControlActionKind.Freeze -> TelosCyber.NeonCyan
@@ -297,6 +597,8 @@ internal fun AppControlHistorySheet(
                             AppControlActionKind.AppOp -> TelosCyber.NeonOrange
                             AppControlActionKind.Preset -> TelosCyber.NeonCyan
                             AppControlActionKind.ArtOptimize -> TelosCyber.NeonGreen
+                            AppControlActionKind.StandbyBucket -> TelosCyber.NeonCyan
+                            AppControlActionKind.ComponentToggle -> TelosCyber.NeonOrange
                         }
                         val shape = RoundedCornerShape(16.dp)
                         Surface(

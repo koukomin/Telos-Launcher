@@ -63,10 +63,15 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen
 import de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM
 import de.mm20.launcher2.ui.settings.freeze.FreezeDashboardScreen
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.system.AppControlHistorySheet
 import de.mm20.launcher2.ui.system.SystemAppDetailsRoute
 import de.mm20.launcher2.ui.system.SystemAppDetailsScreen
 import de.mm20.launcher2.ui.system.SystemAppsTab
+import de.mm20.launcher2.ui.system.SystemDashboardRoute
 import dev.izumi.appopsnext.EmbeddedAppOpsScreen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -98,6 +103,11 @@ fun AppsScreen() {
     val firewallController: FirewallController = koinInject()
     val history: AppControlHistory = koinInject()
     val historyEntries by history.entries.collectAsStateWithLifecycle()
+    val activeBackend by freezeManager.activeBackend.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        freezeManager.refreshBackendState()
+    }
 
     var currentTab by rememberPersistentUiState("apps.tab", 0)
     val activeTab = currentTab.coerceIn(0, AppsDestinations.lastIndex)
@@ -105,6 +115,7 @@ fun AppsScreen() {
         if (currentTab !in 0..AppsDestinations.lastIndex) currentTab = activeTab
     }
     val tabHistory = rememberVirtualTabHistory(activeTab) { currentTab = it }
+    var appOpsSubTab by rememberSaveable { mutableIntStateOf(0) }
     var toolsSubTab by rememberSaveable { mutableIntStateOf(0) }
     var selectedDetailPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var hudQuery by rememberSaveable { mutableStateOf("") }
@@ -145,6 +156,27 @@ fun AppsScreen() {
             appKey = "apps",
             onOpenSettings = { backStack.add(AppsSettingsRoute) },
             actions = {
+                // Live Shizuku / Root / Device Owner health pill
+                val backendConnected = activeBackend != null
+                val pillAccent = if (backendConnected) TelosCyber.NeonGreen else TelosCyber.NeonOrange
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = pillAccent.copy(alpha = 0.16f),
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .clickable {
+                            backStack.add(SystemDashboardRoute(tab = "shizuku", requestId = System.currentTimeMillis()))
+                        },
+                ) {
+                    Text(
+                        text = activeBackend?.name ?: stringResource(I18nR.string.apps_backend_disconnected),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerHigh, pillAccent),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
                 IconButton(onClick = { showHistorySheet = true }) {
                     BadgedBox(
                         badge = {
@@ -280,7 +312,24 @@ fun AppsScreen() {
                         )
                     }
                     activeTab == 1 -> NetworkFirewallScreen(embedInApps = true)
-                    activeTab == 2 -> EmbeddedAppOpsScreen()
+                    activeTab == 2 -> {
+                        Column(Modifier.fillMaxSize()) {
+                            TelosConnectedButtonGroup(
+                                items = listOf(
+                                    0 to stringResource(I18nR.string.telos_apps_tab_appops),
+                                    1 to stringResource(I18nR.string.apps_audit_title),
+                                ),
+                                selected = appOpsSubTab,
+                                onSelect = { appOpsSubTab = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                            )
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                if (appOpsSubTab == 0) EmbeddedAppOpsScreen() else PrivacyAuditTab()
+                            }
+                        }
+                    }
                     activeTab == 3 -> {
                         Column(Modifier.fillMaxSize()) {
                             TelosConnectedButtonGroup(

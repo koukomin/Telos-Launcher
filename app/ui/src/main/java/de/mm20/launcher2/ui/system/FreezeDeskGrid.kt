@@ -47,11 +47,13 @@ internal fun FreezeDeskGrid(
     onQuickFreeze: ((InstalledSystemRow) -> Unit)? = null,
     busyPkg: String? = null,
     highlightedRowKey: String? = null,
+    gridState: LazyGridState = rememberLazyGridState(),
 ) {
     val fontScale = LocalDensity.current.fontScale
     val haptics = LocalHapticFeedback.current
     val inMultiSelect = selectedKeys.isNotEmpty()
     LazyVerticalGrid(
+        state = gridState,
         columns =
             if (listView) GridCells.Fixed(1)
             else GridCells.Adaptive(100.dp * fontScale.coerceAtLeast(1f)),
@@ -155,7 +157,7 @@ internal fun FreezeDeskGrid(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (app.frozen || app.firewallBlocked || app.firewallLimited || app.uadTier != UadSafetyTier.Unknown) {
+                            if (app.frozen || app.firewallBlocked || app.firewallLimited || app.dormant || app.blockedHits > 0 || app.uadTier != UadSafetyTier.Unknown) {
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -165,6 +167,13 @@ internal fun FreezeDeskGrid(
                                             text = stringResource(I18nR.string.hf_freeze_frozen),
                                             accent = TelosCyber.NeonCyan,
                                             iconRes = BaseR.drawable.ac_unit_24px,
+                                        )
+                                    }
+                                    if (app.dormant && !app.frozen) {
+                                        StatusTagChip(
+                                            text = stringResource(I18nR.string.apps_status_dormant),
+                                            accent = TelosCyber.NeonOrange,
+                                            iconRes = BaseR.drawable.schedule_24px,
                                         )
                                     }
                                     if (app.firewallBlocked) {
@@ -178,6 +187,12 @@ internal fun FreezeDeskGrid(
                                             text = stringResource(I18nR.string.apps_status_net_partial),
                                             accent = TelosCyber.NeonOrange,
                                             iconRes = BaseR.drawable.rule_settings_24px,
+                                        )
+                                    }
+                                    if (app.blockedHits > 0) {
+                                        StatusTagChip(
+                                            text = stringResource(I18nR.string.apps_firewall_blocked_hits, app.blockedHits),
+                                            accent = TelosCyber.NeonMagenta,
                                         )
                                     }
                                     UadSafetyBadge(app.uadTier)

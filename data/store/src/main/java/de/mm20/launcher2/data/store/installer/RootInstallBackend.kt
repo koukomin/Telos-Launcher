@@ -30,6 +30,34 @@ internal class RootInstallBackend : InstallBackend {
     override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult =
         installForUser(apk, packageName, android.os.Process.myUid() / 100000, allowDowngrade, replaceExisting = true)
 
+    override suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        options: de.mm20.launcher2.store.installer.InstallOptions,
+    ): BackendInstallResult {
+        if (!hasPermission()) {
+            return BackendInstallResult.Failed("Root is not available")
+        }
+        return withContext(Dispatchers.IO) {
+            try {
+                installPrivilegedSession(
+                    apks = apks,
+                    userId = android.os.Process.myUid() / 100000,
+                    preserveEnabled = true,
+                    allowDowngrade = options.allowDowngrade,
+                    replaceExisting = options.replaceExisting,
+                    grantAllPermissions = options.grantAllPermissions,
+                    allUsers = options.allUsers,
+                    installerPackageName = options.installerPackageName,
+                ) { command, input ->
+                    runInstallCommand(input, startRootShell(command))
+                }
+            } catch (error: Exception) {
+                BackendInstallResult.Failed("Root split install failed", error)
+            }
+        }
+    }
+
     suspend fun installForUser(apk: File, packageName: String, userId: Int, allowDowngrade: Boolean, replaceExisting: Boolean): BackendInstallResult {
         if (!hasPermission()) {
             return BackendInstallResult.Failed("Root is not available")
