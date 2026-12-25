@@ -1,0 +1,1 @@
+- feat(apps): unified App Control Center, multi-select, hardening presets, and undo history (#197)
