@@ -62,23 +62,42 @@ object StremioStreamPreCache {
         val job = scope.launch {
             var conn: HttpURLConnection? = null
             try {
-                conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 20_000
-                    instanceFollowRedirects = true
-                    setRequestProperty("Range", "bytes=0-${targetBytes - 1}")
+                var currentUrl = url
+                var redirects = 0
+                var code = -1
+                while (redirects < 5) {
+                    conn?.disconnect()
+                    conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 20_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = false
+                        setRequestProperty(
+                            "User-Agent",
+                            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+                        )
+                        setRequestProperty("Range", "bytes=0-${targetBytes - 1}")
+                    }
+                    conn.connect()
+                    code = conn.responseCode
+                    if (code in setOf(301, 302, 303, 307, 308)) {
+                        val location = conn.getHeaderField("Location") ?: break
+                        currentUrl = URL(URL(currentUrl), location).toString()
+                        redirects++
+                    } else {
+                        break
+                    }
                 }
-                conn.connect()
-                val code = conn.responseCode
-                if (code !in 200..299) {
+                val activeConn = conn
+                if (activeConn == null || code !in 200..299) {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed("HTTP $code")) }
                     return@launch
                 }
-                val contentLen = conn.contentLengthLong.takeIf { it > 0L } ?: targetBytes
-                val effectiveTarget = minOf(contentLen, targetBytes)
+                val contentLen = activeConn.contentLengthLong.takeIf { it > 0L } ?: targetBytes
+                val effectiveTarget = minOf(contentLen, targetBytes).coerceAtLeast(1L)
                 var downloaded = 0L
+                var lastPct = -1
                 val buf = ByteArray(64 * 1024)
-                conn.inputStream.use { input ->
+                activeConn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
                         while (isActive && downloaded < effectiveTarget) {
                             val read = input.read(buf)
@@ -86,16 +105,22 @@ object StremioStreamPreCache {
                             output.write(buf, 0, read)
                             downloaded += read
                             val pct = ((downloaded * 100L) / effectiveTarget).toInt().coerceIn(0, 100)
-                            _progress.update {
-                                it + (streamKey to PreCacheStatus.Downloading(pct, downloaded, effectiveTarget))
+                            if (pct != lastPct) {
+                                lastPct = pct
+                                _progress.update {
+                                    it + (streamKey to PreCacheStatus.Downloading(pct, downloaded, effectiveTarget))
+                                }
                             }
                         }
                     }
                 }
                 if (isActive) {
                     _progress.update { it + (streamKey to PreCacheStatus.Ready(100, outFile)) }
+                } else {
+                    runCatching { outFile.delete() }
                 }
             } catch (e: Exception) {
+                runCatching { outFile.delete() }
                 if (isActive) {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed(e.message ?: "Error")) }
                 }
