@@ -122,6 +122,14 @@ class AutoFreezeController internal constructor(
             ) {
                 scope.launch { maybeRefreezeUpdated(pkg) }
             }
+            if (intent.action == Intent.ACTION_PACKAGE_ADDED &&
+                !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+            ) {
+                val store = org.koin.core.context.GlobalContext.getOrNull()?.getOrNull<CustomHardeningPresetsStore>()
+                if (store?.newAppPromptEnabled?.value == true) {
+                    NewAppHardeningNotifier.showPrompt(context, pkg)
+                }
+            }
             if (intent.action == Intent.ACTION_PACKAGES_UNSUSPENDED) {
                 scope.launch { restoreTelosOwnedFrozen() }
             }

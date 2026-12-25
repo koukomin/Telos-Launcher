@@ -62,6 +62,14 @@ import de.mm20.launcher2.ui.settings.freeze.FreezePackagePolicyDialog
 import de.mm20.launcher2.ui.settings.freeze.FreezeSettingsRoute
 import de.mm20.launcher2.ui.settings.freeze.FreezeSettingsScreenVM
 import de.mm20.launcher2.ui.store.AppIcon
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import de.mm20.launcher2.freeze.AppPowerTools
+import de.mm20.launcher2.freeze.AppStandbyBucket
+import de.mm20.launcher2.freeze.ComponentKind
+import de.mm20.launcher2.freeze.CustomHardeningPresetsStore
+import de.mm20.launcher2.freeze.InstallerProvenance
+import de.mm20.launcher2.ui.network.logs.NetworkPackageLogsRoute
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -69,7 +77,22 @@ import org.koin.compose.koinInject
 @Serializable
 data class SystemAppDetailsRoute(val packageName: String) : NavKey
 
-private data class ComponentRow(val name: ComponentName, val state: Int, val manifestEnabled: Boolean)
+private data class ComponentRow(
+    val name: ComponentName,
+    val state: Int,
+    val manifestEnabled: Boolean,
+    val kind: ComponentKind,
+    val isTracker: Boolean,
+    val isAutostart: Boolean,
+) {
+    val isCurrentlyEnabled: Boolean
+        get() = when (state) {
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> manifestEnabled
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            else -> false
+        }
+}
+
 private data class PackageDetails(
     val label: String,
     val version: String,
@@ -84,12 +107,17 @@ private data class PackageDetails(
     val audioModes: Map<String, String?>,
     val keyAppOps: List<KeyAppOpState>?,
     val rootAvailable: Boolean,
+    val standbyBucket: AppStandbyBucket?,
+    val provenance: InstallerProvenance,
+    val abiLabel: String,
+    val hasSplits: Boolean,
 )
 
 /**
  * Unified Per-App Control Center (inspired by App Manager, Thor, RethinkDNS, and Rikka App Ops).
- * Brings Freeze, Auto-Freeze policy, inline Firewall, key Privacy AppOps, 1-tap Hardening Presets,
- * ART optimization, Inure security inspection, and Component Blocker into one cohesive M3 Expressive surface.
+ * Brings Freeze, Standby Bucket (soft freeze), Auto-Freeze policy, inline Firewall & live logs,
+ * key Privacy AppOps, 1-tap Hardening Presets (built-in + custom), Split-APK export, ART
+ * optimization, Inure security inspection, and structured Tracker/Autostart Component Blocker.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -103,11 +131,13 @@ fun SystemAppDetailsScreen(packageName: String) {
     val directory: AppDirectory = koinInject()
     val netEngine: de.mm20.launcher2.network.NetworkEngine = koinInject()
     val history: AppControlHistory = koinInject()
+    val customPresetsStore: CustomHardeningPresetsStore = koinInject()
     val policy: FreezeSettingsScreenVM = viewModel()
     val descriptions: de.mm20.launcher2.freeze.BloatDescriptions = koinInject()
     val uad by descriptions.data.collectAsStateWithLifecycle()
     val appRules by firewall.appRules.collectAsStateWithLifecycle()
     val dirApps by directory.apps.collectAsStateWithLifecycle()
+    val customPresets by customPresetsStore.presets.collectAsStateWithLifecycle()
 
     var revision by remember { mutableIntStateOf(0) }
     var details by remember(packageName) { mutableStateOf<PackageDetails?>(null) }
@@ -115,10 +145,35 @@ fun SystemAppDetailsScreen(packageName: String) {
     var busy by remember { mutableStateOf(false) }
     var outcome by remember { mutableStateOf<String?>(null) }
     var showPolicy by remember { mutableStateOf(false) }
+    var showCreateCustomPreset by remember { mutableStateOf(false) }
     var showSecurity by rememberSaveable(packageName) { mutableStateOf(false) }
     var showComponents by rememberSaveable(packageName) { mutableStateOf(false) }
     var componentQuery by rememberSaveable(packageName) { mutableStateOf("") }
+    var componentKindFilter by rememberSaveable(packageName) { mutableIntStateOf(-1) }
     var pending by remember { mutableStateOf<Pair<ComponentName, Int>?>(null) }
+
+    val exportApkLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            try {
+                val res = withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        AppPowerTools.exportAppApks(context, packageName, out)
+                    }
+                }
+                outcome = if (res != null && res.ok) {
+                    context.getString(I18nR.string.apps_export_done, res.fileCount)
+                } else {
+                    context.getString(I18nR.string.apps_export_failed)
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     val appEntry = remember(dirApps, packageName) { dirApps.firstOrNull { packageName in it.packages } }
     val fwRule = remember(appEntry, appRules) { appEntry?.let { appRules[it.appId] ?: AppRule(it.appId) } }
@@ -147,20 +202,35 @@ fun SystemAppDetailsScreen(packageName: String) {
                         PackageManager.GET_PROVIDERS,
                 )
                 val app = requireNotNull(info.applicationInfo)
-                val components = (
-                    info.activities.orEmpty().map { it.name to it.enabled } +
-                        info.receivers.orEmpty().map { it.name to it.enabled } +
-                        info.services.orEmpty().map { it.name to it.enabled } +
-                        info.providers.orEmpty().map { it.name to it.enabled }
-                    ).distinctBy { it.first }.sortedBy { it.first }.map { (name, enabled) ->
-                    val component = ComponentName(packageName, name)
-                    ComponentRow(component, pm.getComponentEnabledSetting(component), enabled)
+                val inspection = AppInureInspector.inspectPackage(context, packageName)
+                val detectedTrackers = inspection?.detectedTrackers.orEmpty()
+                val autostartReceivers = AppPowerTools.findAutostartReceivers(context, packageName)
+                val rawComponents = buildList {
+                    info.activities.orEmpty().forEach { add(Triple(it.name, it.enabled, ComponentKind.Activity)) }
+                    info.services.orEmpty().forEach { add(Triple(it.name, it.enabled, ComponentKind.Service)) }
+                    info.receivers.orEmpty().forEach { add(Triple(it.name, it.enabled, ComponentKind.Receiver)) }
+                    info.providers.orEmpty().forEach { add(Triple(it.name, it.enabled, ComponentKind.Provider)) }
                 }
+                val components = rawComponents
+                    .distinctBy { it.first }
+                    .sortedBy { it.first }
+                    .map { (name, enabled, kind) ->
+                        val component = ComponentName(packageName, name)
+                        ComponentRow(
+                            name = component,
+                            state = pm.getComponentEnabledSetting(component),
+                            manifestEnabled = enabled,
+                            kind = kind,
+                            isTracker = AppPowerTools.isTrackerComponent(name, detectedTrackers),
+                            isAutostart = kind == ComponentKind.Receiver && name in autostartReceivers,
+                        )
+                    }
                 val date = java.text.DateFormat.getDateTimeInstance()
                 val apkSize = android.text.format.Formatter.formatFileSize(
                     context,
                     java.io.File(app.sourceDir ?: "").length(),
                 )
+                val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
                 PackageDetails(
                     label = app.loadLabel(pm).toString(),
                     version = "${info.versionName.orEmpty()} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)})",
@@ -170,11 +240,15 @@ fun SystemAppDetailsScreen(packageName: String) {
                     updated = date.format(java.util.Date(info.lastUpdateTime)),
                     frozen = freeze.isFrozen(packageName),
                     launch = pm.getLaunchIntentForPackage(packageName),
-                    inspection = AppInureInspector.inspectPackage(context, packageName),
+                    inspection = inspection,
                     components = components,
                     audioModes = freeze.audioModes(packageName),
                     keyAppOps = AppHardeningPresets.readKeyAppOps(packageName),
                     rootAvailable = freeze.canEditComponents(),
+                    standbyBucket = AppPowerTools.getStandbyBucket(packageName),
+                    provenance = AppPowerTools.detectInstallerProvenance(context, packageName, isSystem),
+                    abiLabel = AppPowerTools.detectAbiLabel(app),
+                    hasSplits = !app.splitSourceDirs.isNullOrEmpty(),
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -214,8 +288,15 @@ fun SystemAppDetailsScreen(packageName: String) {
         }
     }
 
-    val shownComponents = remember(details, componentQuery) {
-        details?.components.orEmpty().filter { it.name.className.contains(componentQuery, true) }
+    val selectedKind = ComponentKind.entries.getOrNull(componentKindFilter)
+    val shownComponents = remember(details, componentQuery, selectedKind) {
+        details?.components.orEmpty().filter { row ->
+            (selectedKind == null || row.kind == selectedKind) &&
+                row.name.className.contains(componentQuery, true)
+        }
+    }
+    val enabledTrackersAndAutostart = remember(details) {
+        details?.components.orEmpty().filter { (it.isTracker || it.isAutostart) && it.isCurrentlyEnabled }
     }
 
     PreferenceScreen(title = details?.label ?: packageName) {
@@ -349,6 +430,14 @@ fun SystemAppDetailsScreen(packageName: String) {
                                     iconRes = BaseR.drawable.lock_24px,
                                 )
                             }
+                            StatusTagChip(
+                                text = provenanceLabel(data.provenance),
+                                accent = TelosCyber.NeonGreen,
+                            )
+                            StatusTagChip(
+                                text = data.abiLabel,
+                                accent = TelosCyber.NeonCyan,
+                            )
                             UadSafetyBadge(uadTier)
                         }
 
@@ -432,6 +521,17 @@ fun SystemAppDetailsScreen(packageName: String) {
                             Text(stringResource(I18nR.string.apps_control_clear_cache))
                         }
                         OutlinedButton(
+                            enabled = !busy,
+                            onClick = {
+                                exportApkLauncher.launch(
+                                    AppPowerTools.suggestedApkFileName(data.label, packageName, data.hasSplits)
+                                )
+                            },
+                            modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
+                        ) {
+                            Text(stringResource(I18nR.string.apps_control_export_apk))
+                        }
+                        OutlinedButton(
                             onClick = { showPolicy = true },
                             modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
                         ) {
@@ -485,7 +585,52 @@ fun SystemAppDetailsScreen(packageName: String) {
                 }
             }
 
-            // 3. 1-Tap Cross-Subsystem Hardening Presets Card
+            // 2b. App Standby Bucket (Soft Freeze) Card
+            item {
+                PreferenceCategory(title = stringResource(I18nR.string.apps_bucket_title)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        AppStandbyBucket.entries.forEach { bucket ->
+                            val isSelected = data.standbyBucket == bucket
+                            val label = standbyBucketLabel(bucket)
+                            FilterChip(
+                                selected = isSelected,
+                                enabled = !busy,
+                                onClick = {
+                                    val prev = data.standbyBucket
+                                    busy = true
+                                    scope.launch {
+                                        try {
+                                            val ok = AppPowerTools.setStandbyBucket(packageName, bucket)
+                                            if (ok) {
+                                                history.recordStandbyBucket(
+                                                    packageName = packageName,
+                                                    appLabel = data.label,
+                                                    userId = Process.myUid() / 100000,
+                                                    previousBucket = prev,
+                                                    newBucket = bucket,
+                                                )
+                                                outcome = context.getString(I18nR.string.apps_bucket_updated, label)
+                                                revision++
+                                            } else {
+                                                outcome = context.getString(I18nR.string.hc_failed_try_again)
+                                            }
+                                        } finally {
+                                            busy = false
+                                        }
+                                    }
+                                },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 3. 1-Tap Cross-Subsystem Hardening Presets Card (Built-in + Custom)
             item {
                 PreferenceCategory(title = stringResource(I18nR.string.apps_preset_title)) {
                     FlowRow(
@@ -514,6 +659,34 @@ fun SystemAppDetailsScreen(packageName: String) {
                                     }
                                 },
                             )
+                        }
+                        customPresets.forEach { custom ->
+                            TelosTechPill(
+                                text = custom.name,
+                                isSelected = false,
+                                accentColor = TelosCyber.NeonGreen,
+                                onClick = {
+                                    if (!busy) {
+                                        runAction {
+                                            customPresetsStore.apply(
+                                                preset = custom,
+                                                packageName = packageName,
+                                                label = data.label,
+                                                freezeManager = freeze,
+                                                firewall = firewall,
+                                                directory = directory,
+                                                history = history,
+                                            ).anyApplied
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showCreateCustomPreset = true },
+                            modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
+                        ) {
+                            Text(stringResource(I18nR.string.apps_custom_preset_create))
                         }
                     }
                 }
@@ -556,6 +729,14 @@ fun SystemAppDetailsScreen(packageName: String) {
                             enabled = editable,
                             icon = BaseR.drawable.schedule_24px,
                             onValueChanged = { updateFirewallRule(fwRule.copy(blockScreenOff = it), if (it) "Screen-off blocked" else "Screen-off allowed") },
+                        )
+                    }
+                    if (appEntry != null) {
+                        Preference(
+                            title = stringResource(I18nR.string.apps_control_live_logs),
+                            summary = stringResource(I18nR.string.net_hub_logs),
+                            icon = BaseR.drawable.manage_search_24px,
+                            onClick = { backStack.add(NetworkPackageLogsRoute(appEntry.appId)) },
                         )
                     }
                     Preference(
@@ -687,7 +868,7 @@ fun SystemAppDetailsScreen(packageName: String) {
                 }
             }
 
-            // 8. Collapsible Component Blocker Card
+            // 8. Structured Collapsible Component Blocker Card
             item {
                 PreferenceCategory(title = stringResource(I18nR.string.store_component_blocker)) {
                     Preference(
@@ -696,7 +877,75 @@ fun SystemAppDetailsScreen(packageName: String) {
                         icon = BaseR.drawable.tune_24px,
                         onClick = { showComponents = !showComponents },
                     )
+                    if (enabledTrackersAndAutostart.isNotEmpty() && data.rootAvailable) {
+                        Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                            FilledTonalButton(
+                                enabled = !busy,
+                                onClick = {
+                                    val targets = enabledTrackersAndAutostart
+                                    busy = true
+                                    scope.launch {
+                                        var disabledCount = 0
+                                        try {
+                                            withContext(Dispatchers.IO) {
+                                                val uid = Process.myUid() / 100000
+                                                for (comp in targets) {
+                                                    val ok = freeze.setComponentState(
+                                                        comp.name,
+                                                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                                    )
+                                                    if (ok) {
+                                                        disabledCount++
+                                                        history.recordComponentToggle(
+                                                            packageName = packageName,
+                                                            appLabel = data.label,
+                                                            userId = uid,
+                                                            componentFlatName = comp.name.flattenToShortString(),
+                                                            previouslyEnabled = true,
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            outcome = context.getString(I18nR.string.apps_components_disabled_count, disabledCount)
+                                            revision++
+                                        } finally {
+                                            busy = false
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = UiSpacing.TouchTarget),
+                            ) {
+                                Text(stringResource(I18nR.string.apps_components_disable_trackers, enabledTrackersAndAutostart.size))
+                            }
+                        }
+                    }
                     if (showComponents) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            FilterChip(
+                                selected = componentKindFilter < 0,
+                                onClick = { componentKindFilter = -1 },
+                                label = { Text("${stringResource(I18nR.string.apps_components_all)} (${data.components.size})") },
+                            )
+                            listOf(
+                                ComponentKind.Activity to I18nR.string.apps_components_activities,
+                                ComponentKind.Service to I18nR.string.apps_components_services,
+                                ComponentKind.Receiver to I18nR.string.apps_components_receivers,
+                                ComponentKind.Provider to I18nR.string.apps_components_providers,
+                            ).forEach { (kind, labelRes) ->
+                                val count = data.components.count { it.kind == kind }
+                                if (count > 0) {
+                                    FilterChip(
+                                        selected = componentKindFilter == kind.ordinal,
+                                        onClick = { componentKindFilter = kind.ordinal },
+                                        label = { Text("${stringResource(labelRes)} ($count)") },
+                                    )
+                                }
+                            }
+                        }
                         Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                             de.mm20.launcher2.ui.component.TelosSearchBar(
                                 componentQuery,
@@ -709,11 +958,7 @@ fun SystemAppDetailsScreen(packageName: String) {
             }
             if (showComponents) {
                 items(shownComponents, key = { it.name.flattenToString() }) { component ->
-                    val enabled = when (component.state) {
-                        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> component.manifestEnabled
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                        else -> false
-                    }
+                    val enabled = component.isCurrentlyEnabled
                     Column {
                         SwitchPreference(
                             title = component.name.className,
@@ -727,13 +972,32 @@ fun SystemAppDetailsScreen(packageName: String) {
                                 }
                             },
                         )
-                        if (component.state != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
-                            TextButton(
-                                enabled = !busy && data.rootAvailable,
-                                onClick = { pending = component.name to PackageManager.COMPONENT_ENABLED_STATE_DEFAULT },
-                                modifier = Modifier.padding(horizontal = 12.dp),
+                        if (component.isTracker || component.isAutostart || component.state != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
+                            FlowRow(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Text(stringResource(I18nR.string.icon_picker_default_icon))
+                                if (component.isTracker) {
+                                    StatusTagChip(
+                                        text = stringResource(I18nR.string.apps_components_tracker_tag),
+                                        accent = TelosCyber.NeonOrange,
+                                    )
+                                }
+                                if (component.isAutostart) {
+                                    StatusTagChip(
+                                        text = stringResource(I18nR.string.apps_components_autostart_tag),
+                                        accent = TelosCyber.NeonMagenta,
+                                    )
+                                }
+                                if (component.state != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
+                                    TextButton(
+                                        enabled = !busy && data.rootAvailable,
+                                        onClick = { pending = component.name to PackageManager.COMPONENT_ENABLED_STATE_DEFAULT },
+                                    ) {
+                                        Text(stringResource(I18nR.string.icon_picker_default_icon))
+                                    }
+                                }
                             }
                         }
                     }
@@ -747,7 +1011,18 @@ fun SystemAppDetailsScreen(packageName: String) {
             showPolicy = false
         }
     }
+    if (showCreateCustomPreset) {
+        CustomPresetEditorSheet(
+            onSave = { preset ->
+                customPresetsStore.save(preset)
+                showCreateCustomPreset = false
+                outcome = context.getString(I18nR.string.apps_custom_preset_saved)
+            },
+            onDismiss = { showCreateCustomPreset = false },
+        )
+    }
     pending?.let { change ->
+        val priorEnabled = details?.components?.firstOrNull { it.name == change.first }?.isCurrentlyEnabled ?: true
         AlertDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pending = null },
@@ -756,7 +1031,19 @@ fun SystemAppDetailsScreen(packageName: String) {
             confirmButton = {
                 TextButton(onClick = {
                     pending = null
-                    runAction { freeze.setComponentState(change.first, change.second) }
+                    runAction {
+                        val ok = freeze.setComponentState(change.first, change.second)
+                        if (ok) {
+                            history.recordComponentToggle(
+                                packageName = packageName,
+                                appLabel = details?.label ?: packageName,
+                                userId = Process.myUid() / 100000,
+                                componentFlatName = change.first.flattenToShortString(),
+                                previouslyEnabled = priorEnabled,
+                            )
+                        }
+                        ok
+                    }
                 }) { Text(stringResource(I18nR.string.hc_apply)) }
             },
             dismissButton = {

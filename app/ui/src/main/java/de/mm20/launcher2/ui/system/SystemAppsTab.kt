@@ -66,14 +66,25 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.base.R as BaseR
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import de.mm20.launcher2.freeze.AppControlHistory
 import de.mm20.launcher2.freeze.AppHardeningPreset
 import de.mm20.launcher2.freeze.AppHardeningPresets
+import de.mm20.launcher2.freeze.AppPowerTools
+import de.mm20.launcher2.freeze.AppStandbyBucket
+import de.mm20.launcher2.freeze.AppUsageStatsProvider
 import de.mm20.launcher2.freeze.BloatDescriptions
+import de.mm20.launcher2.freeze.CustomHardeningPreset
+import de.mm20.launcher2.freeze.CustomHardeningPresetsStore
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.freeze.UadSafetyTier
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.network.api.AppRule
+import de.mm20.launcher2.network.api.LogController
 import de.mm20.launcher2.preferences.freeze.FreezeSettings
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
@@ -84,6 +95,7 @@ import de.mm20.launcher2.ui.component.TelosFloatingGlassToolbar
 import de.mm20.launcher2.ui.component.TelosHudAction
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -104,11 +116,20 @@ private enum class FreezeDeskFilter {
     All,
     Frozen,
     NetBlocked,
+    Dormant,
     Running,
     SafeBloat,
     Bloat,
     User,
     System,
+}
+
+private enum class FreezeDeskSort {
+    Name,
+    Size,
+    Recent,
+    Dormant,
+    Blocked,
 }
 
 private enum class BatchOperation {
@@ -132,11 +153,16 @@ internal data class InstalledSystemRow(
     val firewallLimited: Boolean = false,
     val uadTier: UadSafetyTier = UadSafetyTier.Unknown,
     val appId: Int = -1,
+    val sizeBytes: Long = 0L,
+    val lastUpdateTimeMs: Long = 0L,
+    val lastTimeUsedMs: Long = 0L,
+    val dormant: Boolean = false,
+    val blockedHits: Int = 0,
 ) {
     val rowKey: String get() = "$userId:$pkg"
 }
 
-/** Applications hub: Freeze Desk (compact Command HUD, status badges, multi-select batch bar, 1-tap presets). */
+/** Applications hub: Freeze Desk (compact Command HUD, sorting, dormant advisor, multi-select batch bar, 1-tap presets). */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SystemAppsTab(
@@ -154,17 +180,23 @@ fun SystemAppsTab(
     val freeze: FreezeManager = koinInject()
     val firewall: de.mm20.launcher2.network.api.FirewallController = koinInject()
     val directory: de.mm20.launcher2.network.api.AppDirectory = koinInject()
+    val logController: LogController = koinInject()
+    val usageStats: AppUsageStatsProvider = koinInject()
     val descriptions: BloatDescriptions = koinInject()
     val settings: FreezeSettings = koinInject()
     val profileManager: ProfileManager = koinInject()
     val history: AppControlHistory = koinInject()
+    val customPresetsStore: CustomHardeningPresetsStore = koinInject()
     val profiles by profileManager.profiles.collectAsStateWithLifecycle(emptyList())
     val uad by descriptions.data.collectAsStateWithLifecycle()
     val backend by freeze.activeBackend.collectAsStateWithLifecycle()
     val appRules by firewall.appRules.collectAsStateWithLifecycle()
     val dirApps by directory.apps.collectAsStateWithLifecycle()
+    val logSummaries by logController.appSummaries.collectAsStateWithLifecycle()
     val historyEntries by history.entries.collectAsStateWithLifecycle()
+    val customPresets by customPresetsStore.presets.collectAsStateWithLifecycle()
 
+    val gridState = rememberLazyGridState()
     var listView by rememberSaveable { mutableStateOf(true) }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedKeys by rememberSaveable { mutableStateOf(emptySet<String>()) }
@@ -173,6 +205,9 @@ fun SystemAppsTab(
     val setQuery: (String) -> Unit = onHudQuery ?: { localQuery = it }
     var filterOrdinal by rememberSaveable { mutableIntStateOf(FreezeDeskFilter.All.ordinal) }
     val filter = FreezeDeskFilter.entries.getOrElse(filterOrdinal) { FreezeDeskFilter.All }
+    var sortOrdinal by rememberSaveable { mutableIntStateOf(FreezeDeskSort.Name.ordinal) }
+    val sort = FreezeDeskSort.entries.getOrElse(sortOrdinal) { FreezeDeskSort.Name }
+    var showSortMenu by remember { mutableStateOf(false) }
     var localProfileFilter by rememberSaveable { mutableIntStateOf(-1) }
     val profileFilter = selectedProfile ?: localProfileFilter
     val setProfileFilter: (Int) -> Unit = onSelectedProfile ?: { localProfileFilter = it }
@@ -183,6 +218,8 @@ fun SystemAppsTab(
     var batchBusy by remember { mutableStateOf(false) }
     var pendingBatch by remember { mutableStateOf<BatchOperation?>(null) }
     var showBatchPresets by remember { mutableStateOf(false) }
+    var showBatchBucket by remember { mutableStateOf(false) }
+    var showCreateCustomPreset by remember { mutableStateOf(false) }
     var showSinglePresetsFor by remember { mutableStateOf<InstalledSystemRow?>(null) }
     var showLocalHistory by remember { mutableStateOf(false) }
     var historyUndoBusy by remember { mutableStateOf<String?>(null) }
@@ -195,6 +232,35 @@ fun SystemAppsTab(
             dirApps.forEach { entry -> entry.packages.forEach { put(it, entry.appId) } }
         }
     }
+    val blockedHitsByAppId = remember(logSummaries) {
+        logSummaries.associate { it.appId to (it.connectionsBlocked + it.dnsBlocked) }
+    }
+
+    val batchExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val targets = apps.filter { it.rowKey in selectedKeys }.map { it.pkg }.distinct()
+        if (targets.isEmpty()) return@rememberLauncherForActivityResult
+        batchBusy = true
+        scope.launch {
+            try {
+                val count = withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        AppPowerTools.exportBatchApks(context, targets, out)
+                    } ?: 0
+                }
+                outcome = if (count > 0) {
+                    context.getString(I18nR.string.apps_export_done, count)
+                } else {
+                    context.getString(I18nR.string.apps_export_failed)
+                }
+                selectedKeys = emptySet()
+            } finally {
+                batchBusy = false
+            }
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { revision++ }
     LaunchedEffect(Unit) {
@@ -202,7 +268,7 @@ fun SystemAppsTab(
         if (settings.bloatAutoUpdate.first()) descriptions.refresh()
         runCatching { directory.refresh() }
     }
-    LaunchedEffect(revision, uad, profiles, appRules, pkgToAppId) {
+    LaunchedEffect(revision, uad, profiles, appRules, pkgToAppId, blockedHitsByAppId) {
         loading = true
         apps =
             withContext(de.mm20.launcher2.coroutines.TelosDispatchers.Disk) {
@@ -210,6 +276,13 @@ fun SystemAppsTab(
                 val pm = context.packageManager
                 val launcherApps = context.getSystemService<LauncherApps>()
                 val runningPkgs = runningPackageNames(context)
+                val lastUsedMap = runCatching { usageStats.lastTimeUsedByPackage() }.getOrDefault(emptyMap())
+                val hasUsagePerm = usageStats.hasPermission()
+                val nowMs = System.currentTimeMillis()
+                val pkgInfoByName = runCatching {
+                    pm.getInstalledPackages(PackageManager.MATCH_DISABLED_COMPONENTS)
+                        .associateBy { it.packageName }
+                }.getOrDefault(emptyMap())
                 val listed = mutableListOf<InstalledSystemRow>()
                 val seen = HashSet<String>()
                 val profileRows = profiles.ifEmpty {
@@ -228,14 +301,19 @@ fun SystemAppsTab(
                     val fwBlocked = rule != null && (rule.blockAll || (rule.blockWifi && rule.blockMobile))
                     val fwLimited = rule != null && !fwBlocked && !rule.isEmpty
                     val uadInfo = uad[pkg]
+                    val bytes = java.io.File(sourceDir ?: "").length()
+                    val pkgInfo = pkgInfoByName[pkg]
+                    val firstInstall = pkgInfo?.firstInstallTime ?: 0L
+                    val lastUpdate = pkgInfo?.lastUpdateTime ?: 0L
+                    val lastUsed = lastUsedMap[pkg] ?: 0L
+                    val frozenNow = freeze.isFrozen(pkg, userId)
+                    val isDormant = hasUsagePerm && !system && !frozenNow &&
+                        AppUsageStatsProvider.isDormant(lastUsed, firstInstall, nowMs)
                     return InstalledSystemRow(
                         pkg = pkg,
                         label = label,
-                        size = android.text.format.Formatter.formatFileSize(
-                            context,
-                            java.io.File(sourceDir ?: "").length(),
-                        ),
-                        frozen = freeze.isFrozen(pkg, userId),
+                        size = android.text.format.Formatter.formatFileSize(context, bytes),
+                        frozen = frozenNow,
                         system = system,
                         running = userId == Process.myUid() / 100000 && pkg in runningPkgs,
                         bloat = uadInfo != null,
@@ -245,6 +323,11 @@ fun SystemAppsTab(
                         firewallLimited = fwLimited,
                         uadTier = AppHardeningPresets.safetyTier(uadInfo?.recommendation),
                         appId = appId,
+                        sizeBytes = bytes,
+                        lastUpdateTimeMs = lastUpdate,
+                        lastTimeUsedMs = lastUsed,
+                        dormant = isDormant,
+                        blockedHits = if (appId >= 0) blockedHitsByAppId[appId] ?: 0 else 0,
                     )
                 }
                 for (profile in profileRows) {
@@ -292,19 +375,21 @@ fun SystemAppsTab(
 
     val frozenCount = remember(apps) { apps.count { it.frozen } }
     val blockedCount = remember(apps) { apps.count { it.firewallBlocked || it.firewallLimited } }
+    val dormantCount = remember(apps) { apps.count { it.dormant } }
     val safeBloatCount = remember(apps) { apps.count { it.uadTier == UadSafetyTier.Recommended } }
     val profileTypes = remember(apps) { apps.map { it.profile }.distinct() }
     val visible =
-        remember(apps, query, filter, profileFilter) {
+        remember(apps, query, filter, profileFilter, sort) {
             val term = query.trim()
             val selectedProf = Profile.Type.entries.getOrNull(profileFilter)
-            apps.filter { row ->
+            val filtered = apps.filter { row ->
                 val matchesProfile = selectedProf == null || row.profile == selectedProf
                 val matchesFilter =
                     when (filter) {
                         FreezeDeskFilter.All -> true
                         FreezeDeskFilter.Frozen -> row.frozen
                         FreezeDeskFilter.NetBlocked -> row.firewallBlocked || row.firewallLimited
+                        FreezeDeskFilter.Dormant -> row.dormant
                         FreezeDeskFilter.Running -> row.running
                         FreezeDeskFilter.SafeBloat -> row.uadTier == UadSafetyTier.Recommended
                         FreezeDeskFilter.Bloat -> row.bloat
@@ -316,6 +401,19 @@ fun SystemAppsTab(
                     (term.isBlank() ||
                         row.label.contains(term, ignoreCase = true) ||
                         row.pkg.contains(term, ignoreCase = true))
+            }
+            when (sort) {
+                FreezeDeskSort.Name -> filtered.sortedBy { it.label.lowercase(java.util.Locale.ROOT) }
+                FreezeDeskSort.Size -> filtered.sortedByDescending { it.sizeBytes }
+                FreezeDeskSort.Recent -> filtered.sortedByDescending { it.lastUpdateTimeMs }
+                FreezeDeskSort.Dormant -> filtered.sortedWith(
+                    compareBy<InstalledSystemRow> { it.lastTimeUsedMs }
+                        .thenBy { it.label.lowercase(java.util.Locale.ROOT) }
+                )
+                FreezeDeskSort.Blocked -> filtered.sortedWith(
+                    compareByDescending<InstalledSystemRow> { it.blockedHits }
+                        .thenBy { it.label.lowercase(java.util.Locale.ROOT) }
+                )
             }
         }
 
@@ -447,10 +545,68 @@ fun SystemAppsTab(
         }
     }
 
+    fun runCustomPreset(preset: CustomHardeningPreset, targets: List<InstalledSystemRow>) {
+        if (batchBusy || targets.isEmpty()) return
+        batchBusy = true
+        scope.launch {
+            try {
+                var okCount = 0
+                targets.forEach { row ->
+                    val res = customPresetsStore.apply(
+                        preset = preset,
+                        packageName = row.pkg,
+                        label = row.label,
+                        userId = row.userId,
+                        freezeManager = freeze,
+                        firewall = firewall,
+                        directory = directory,
+                        history = history,
+                    )
+                    if (res.anyApplied) okCount++
+                }
+                outcome = context.getString(I18nR.string.apps_preset_applied, okCount)
+                selectedKeys = emptySet()
+                revision++
+            } finally {
+                batchBusy = false
+            }
+        }
+    }
+
+    fun runBatchStandbyBucket(bucket: AppStandbyBucket, targets: List<InstalledSystemRow>) {
+        if (batchBusy || targets.isEmpty()) return
+        batchBusy = true
+        scope.launch {
+            try {
+                var okCount = 0
+                withContext(Dispatchers.IO) {
+                    targets.forEach { row ->
+                        val prev = AppPowerTools.getStandbyBucket(row.pkg, row.userId)
+                        if (AppPowerTools.setStandbyBucket(row.pkg, bucket, row.userId)) {
+                            okCount++
+                            history.recordStandbyBucket(row.pkg, row.label, row.userId, prev, bucket)
+                        }
+                    }
+                }
+                outcome = context.getString(I18nR.string.apps_batch_done, okCount, targets.size)
+                selectedKeys = emptySet()
+                revision++
+            } finally {
+                batchBusy = false
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { revision++ },
+            modifier = Modifier.fillMaxSize(),
+        ) {
         FreezeDeskGrid(
             apps = visible,
             listView = listView,
+            gridState = gridState,
             onSelect = { row ->
                 if (highlightedPackage != null) {
                     onOpenDetails(row.pkg)
@@ -592,6 +748,63 @@ fun SystemAppsTab(
                                 )
                             }
                         }
+                        // Sort selector pill + dropdown
+                        Box {
+                            val sortLabel = stringResource(
+                                when (sort) {
+                                    FreezeDeskSort.Name -> I18nR.string.apps_sort_name
+                                    FreezeDeskSort.Size -> I18nR.string.apps_sort_size
+                                    FreezeDeskSort.Recent -> I18nR.string.apps_sort_recent
+                                    FreezeDeskSort.Dormant -> I18nR.string.apps_sort_dormant
+                                    FreezeDeskSort.Blocked -> I18nR.string.apps_sort_blocked
+                                }
+                            )
+                            TelosTechPill(
+                                text = "${stringResource(I18nR.string.apps_sort_title)}: $sortLabel",
+                                isSelected = sort != FreezeDeskSort.Name,
+                                onClick = { showSortMenu = true },
+                                accentColor = TelosCyber.NeonCyan,
+                            )
+                            TelosDropdownMenu(
+                                expanded = showSortMenu,
+                                onDismissRequest = { showSortMenu = false },
+                            ) {
+                                listOf(
+                                    FreezeDeskSort.Name to I18nR.string.apps_sort_name,
+                                    FreezeDeskSort.Size to I18nR.string.apps_sort_size,
+                                    FreezeDeskSort.Recent to I18nR.string.apps_sort_recent,
+                                    FreezeDeskSort.Dormant to I18nR.string.apps_sort_dormant,
+                                    FreezeDeskSort.Blocked to I18nR.string.apps_sort_blocked,
+                                ).forEach { (candidate, resId) ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(resId)) },
+                                        trailingIcon = {
+                                            if (sort == candidate) {
+                                                Icon(painterResource(BaseR.drawable.check_circle_24px), null)
+                                            }
+                                        },
+                                        onClick = {
+                                            sortOrdinal = candidate.ordinal
+                                            showSortMenu = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        if (dormantCount > 0 || filter == FreezeDeskFilter.Dormant) {
+                            TelosTechPill(
+                                text = "${stringResource(I18nR.string.apps_filter_dormant)} ($dormantCount)",
+                                isSelected = filter == FreezeDeskFilter.Dormant,
+                                onClick = {
+                                    filterOrdinal = if (filter == FreezeDeskFilter.Dormant) {
+                                        FreezeDeskFilter.All.ordinal
+                                    } else {
+                                        FreezeDeskFilter.Dormant.ordinal
+                                    }
+                                },
+                                accentColor = TelosCyber.NeonOrange,
+                            )
+                        }
                         listOf(
                             FreezeDeskFilter.User to (I18nR.string.netfw_filter_user to TelosCyber.NeonGreen),
                             FreezeDeskFilter.System to (I18nR.string.netfw_filter_system to TelosCyber.NeonOrange),
@@ -665,6 +878,49 @@ fun SystemAppsTab(
                 }
             },
         )
+        } // end PullToRefreshBox
+
+        // Fast A-Z side scrubber when sorted alphabetically with 20+ items
+        if (sort == FreezeDeskSort.Name && visible.size >= 20 && selectedRows.isEmpty()) {
+            val sectionIndex = remember(visible) {
+                val map = LinkedHashMap<Char, Int>()
+                visible.forEachIndexed { idx, row ->
+                    val ch = row.label.trim().firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
+                    map.putIfAbsent(ch, idx + 1)
+                }
+                map
+            }
+            if (sectionIndex.size >= 5) {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 2.dp, top = 72.dp, bottom = 72.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 3.dp, vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        sectionIndex.forEach { (letter, targetIdx) ->
+                            Text(
+                                text = letter.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clickable {
+                                        scope.launch { gridState.animateScrollToItem(targetIdx) }
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         // Floating glass multi-select batch toolbar
         AnimatedVisibility(
@@ -675,67 +931,92 @@ fun SystemAppsTab(
         ) {
             TelosFloatingGlassToolbar {
                 val toolbarBg = MaterialTheme.colorScheme.surfaceContainerHigh
-                Text(
-                    text = stringResource(I18nR.string.apps_batch_selected, selectedRows.size),
-                    style = MaterialTheme.typography.labelLarge.tabularNumbers(),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
-                IconButton(
-                    onClick = { pendingBatch = BatchOperation.Freeze },
-                    enabled = !batchBusy,
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        painterResource(BaseR.drawable.ac_unit_24px),
-                        contentDescription = stringResource(I18nR.string.apps_batch_freeze),
-                        tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                    Text(
+                        text = stringResource(I18nR.string.apps_batch_selected, selectedRows.size),
+                        style = MaterialTheme.typography.labelLarge.tabularNumbers(),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp),
                     )
-                }
-                IconButton(
-                    onClick = { pendingBatch = BatchOperation.Unfreeze },
-                    enabled = !batchBusy,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.play_arrow_24px),
-                        contentDescription = stringResource(I18nR.string.apps_batch_unfreeze),
-                        tint = readableTechTextColor(toolbarBg, TelosCyber.NeonGreen),
-                    )
-                }
-                IconButton(
-                    onClick = { pendingBatch = BatchOperation.BlockNet },
-                    enabled = !batchBusy,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.wifi_off_24px),
-                        contentDescription = stringResource(I18nR.string.apps_batch_block_net),
-                        tint = readableTechTextColor(toolbarBg, TelosCyber.NeonMagenta),
-                    )
-                }
-                IconButton(
-                    onClick = { showBatchPresets = true },
-                    enabled = !batchBusy,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.tune_24px),
-                        contentDescription = stringResource(I18nR.string.apps_preset_title),
-                        tint = readableTechTextColor(toolbarBg, TelosCyber.NeonOrange),
-                    )
-                }
-                IconButton(
-                    onClick = { pendingBatch = BatchOperation.Optimize },
-                    enabled = !batchBusy,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.speed_24px),
-                        contentDescription = stringResource(I18nR.string.apps_batch_optimize),
-                        tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
-                    )
-                }
-                IconButton(onClick = { selectedKeys = emptySet() }) {
-                    Icon(
-                        painterResource(BaseR.drawable.close_24px),
-                        contentDescription = stringResource(I18nR.string.hc_cancel),
-                    )
+                    IconButton(
+                        onClick = { pendingBatch = BatchOperation.Freeze },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.ac_unit_24px),
+                            contentDescription = stringResource(I18nR.string.apps_batch_freeze),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                        )
+                    }
+                    IconButton(
+                        onClick = { pendingBatch = BatchOperation.Unfreeze },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.play_arrow_24px),
+                            contentDescription = stringResource(I18nR.string.apps_batch_unfreeze),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonGreen),
+                        )
+                    }
+                    IconButton(
+                        onClick = { pendingBatch = BatchOperation.BlockNet },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.wifi_off_24px),
+                            contentDescription = stringResource(I18nR.string.apps_batch_block_net),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonMagenta),
+                        )
+                    }
+                    IconButton(
+                        onClick = { showBatchPresets = true },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.tune_24px),
+                            contentDescription = stringResource(I18nR.string.apps_preset_title),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonOrange),
+                        )
+                    }
+                    IconButton(
+                        onClick = { showBatchBucket = true },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.battery_3_bar_24px),
+                            contentDescription = stringResource(I18nR.string.apps_bucket_title),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                        )
+                    }
+                    IconButton(
+                        onClick = { pendingBatch = BatchOperation.Optimize },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.speed_24px),
+                            contentDescription = stringResource(I18nR.string.apps_batch_optimize),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                        )
+                    }
+                    IconButton(
+                        onClick = { batchExportLauncher.launch("telos_apps_export.zip") },
+                        enabled = !batchBusy,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.archive_24px),
+                            contentDescription = stringResource(I18nR.string.apps_batch_export_apk),
+                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonGreen),
+                        )
+                    }
+                    IconButton(onClick = { selectedKeys = emptySet() }) {
+                        Icon(
+                            painterResource(BaseR.drawable.close_24px),
+                            contentDescription = stringResource(I18nR.string.hc_cancel),
+                        )
+                    }
                 }
             }
         }
@@ -768,6 +1049,18 @@ fun SystemAppsTab(
         )
     }
 
+    if (showBatchBucket && selectedRows.isNotEmpty()) {
+        StandbyBucketPickerSheet(
+            targetCount = selectedRows.size,
+            onSelect = { bucket ->
+                val targets = selectedRows
+                showBatchBucket = false
+                runBatchStandbyBucket(bucket, targets)
+            },
+            onDismiss = { showBatchBucket = false },
+        )
+    }
+
     if (showBatchPresets && selectedRows.isNotEmpty()) {
         AppHardeningPresetSheet(
             targetCount = selectedRows.size,
@@ -776,6 +1069,17 @@ fun SystemAppsTab(
                 showBatchPresets = false
                 runPreset(preset, targets)
             },
+            customPresets = customPresets,
+            onSelectCustom = { custom ->
+                val targets = selectedRows
+                showBatchPresets = false
+                runCustomPreset(custom, targets)
+            },
+            onCreateCustom = {
+                showBatchPresets = false
+                showCreateCustomPreset = true
+            },
+            onDeleteCustom = { customPresetsStore.delete(it) },
             onDismiss = { showBatchPresets = false },
         )
     }
@@ -787,7 +1091,28 @@ fun SystemAppsTab(
                 showSinglePresetsFor = null
                 runPreset(preset, listOf(target))
             },
+            customPresets = customPresets,
+            onSelectCustom = { custom ->
+                showSinglePresetsFor = null
+                runCustomPreset(custom, listOf(target))
+            },
+            onCreateCustom = {
+                showSinglePresetsFor = null
+                showCreateCustomPreset = true
+            },
+            onDeleteCustom = { customPresetsStore.delete(it) },
             onDismiss = { showSinglePresetsFor = null },
+        )
+    }
+
+    if (showCreateCustomPreset) {
+        CustomPresetEditorSheet(
+            onSave = { preset ->
+                customPresetsStore.save(preset)
+                showCreateCustomPreset = false
+                outcome = context.getString(I18nR.string.apps_custom_preset_saved)
+            },
+            onDismiss = { showCreateCustomPreset = false },
         )
     }
 

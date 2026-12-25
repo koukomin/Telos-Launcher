@@ -80,6 +80,9 @@ private typealias IconsNetworkLogsScreen = de.mm20.launcher2.base.R.drawable
 @Serializable
 data object NetworkLogsRoute : NavKey
 
+@Serializable
+data class NetworkPackageLogsRoute(val appId: Int) : NavKey
+
 private const val TAB_CONNECTIONS = 0
 private const val TAB_DNS = 1
 private const val TAB_APPS = 2
@@ -88,7 +91,7 @@ private class LogAction(val label: String, val run: suspend () -> Unit)
 
 /** Connection log, DNS log and per app totals, with filters, CSV export and rule actions per entry. */
 @Composable
-fun NetworkLogsScreen() {
+fun NetworkLogsScreen(initialAppId: Int? = null) {
     val logs: LogController = koinInject()
     val directory: AppDirectory = koinInject()
     val settings: NetworkSettings = koinInject()
@@ -102,7 +105,7 @@ fun NetworkLogsScreen() {
     val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var blockedFilter by rememberSaveable { mutableIntStateOf(0) } // 0 all, 1 blocked, 2 allowed
-    var appFilter by rememberSaveable { mutableStateOf<Int?>(null) }
+    var appFilter by rememberSaveable(initialAppId) { mutableStateOf<Int?>(initialAppId) }
     var menu by remember { mutableStateOf(false) }
     var connDetail by remember { mutableStateOf<ConnectionLogEntry?>(null) }
     var dnsDetail by remember { mutableStateOf<DnsLogEntry?>(null) }

@@ -133,6 +133,12 @@ object AppHardeningPresets {
         KEY_APP_OPS.map { op -> KeyAppOpState(op = op, mode = parsed[op] ?: "allow") }
     }
 
+    /** Extended privacy & power ops supported by both per-app control and the Privacy Audit Matrix. */
+    val AUDIT_APP_OPS: List<String> = KEY_APP_OPS + listOf(
+        "SYSTEM_ALERT_WINDOW",
+        "WRITE_SETTINGS",
+    )
+
     /** Sets a single AppOp mode (`allow`, `ignore`, `default`, `foreground`) via shell. */
     suspend fun setAppOp(
         packageName: String,
@@ -141,7 +147,7 @@ object AppHardeningPresets {
         userId: Int = Process.myUid() / 100000,
     ): Boolean = withContext(Dispatchers.IO) {
         if (!SAFE_PACKAGE.matches(packageName)) return@withContext false
-        if (op !in KEY_APP_OPS) return@withContext false
+        if (op !in AUDIT_APP_OPS) return@withContext false
         if (mode !in setOf("allow", "ignore", "deny", "default", "foreground")) return@withContext false
         TelosShellEngine.execResult(
             "cmd appops set --user $userId $packageName $op $mode",

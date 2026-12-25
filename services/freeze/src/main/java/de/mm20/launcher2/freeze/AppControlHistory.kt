@@ -22,6 +22,8 @@ enum class AppControlActionKind {
     AppOp,
     Preset,
     ArtOptimize,
+    StandbyBucket,
+    ComponentToggle,
 }
 
 @Serializable
@@ -40,6 +42,11 @@ data class AppControlAction(
     /** AppOp name and prior mode for AppOp undo. */
     val opName: String? = null,
     val previousOpMode: String? = null,
+    /** Prior standby bucket CLI token for StandbyBucket undo. */
+    val previousBucket: String? = null,
+    /** Flattened ComponentName (`pkg/cls`) and prior enabled boolean for ComponentToggle undo. */
+    val componentFlatName: String? = null,
+    val previousComponentEnabled: Boolean? = null,
 ) {
     val canUndo: Boolean
         get() = when (kind) {
@@ -48,12 +55,14 @@ data class AppControlAction(
             AppControlActionKind.AppOp -> !opName.isNullOrBlank() && !previousOpMode.isNullOrBlank()
             AppControlActionKind.Preset -> previousFrozen != null || previousRuleJson != null
             AppControlActionKind.ArtOptimize -> false
+            AppControlActionKind.StandbyBucket -> !previousBucket.isNullOrBlank()
+            AppControlActionKind.ComponentToggle -> !componentFlatName.isNullOrBlank() && previousComponentEnabled != null
         }
 }
 
 /**
- * Persisted ring buffer of recent Freeze, Firewall, AppOps, Preset, and ART actions
- * with 1-tap undo support (inspired by App Manager v4 Operations History).
+ * Persisted ring buffer of recent Freeze, Firewall, AppOps, Preset, Standby Bucket, Component,
+ * and ART actions with 1-tap undo support (inspired by App Manager v4 Operations History).
  */
 class AppControlHistory(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -121,6 +130,24 @@ class AppControlHistory(context: Context) {
         wasFrozen: Boolean,
         previousRule: AppRule?,
     ) {
+        recordNamedPreset(
+            packageName = packageName,
+            appLabel = appLabel,
+            userId = userId,
+            presetName = preset.name,
+            wasFrozen = wasFrozen,
+            previousRule = previousRule,
+        )
+    }
+
+    fun recordNamedPreset(
+        packageName: String,
+        appLabel: String,
+        userId: Int,
+        presetName: String,
+        wasFrozen: Boolean,
+        previousRule: AppRule?,
+    ) {
         val serializedRule = previousRule?.let { runCatching { json.encodeToString(it) }.getOrNull() }
         append(
             AppControlAction(
@@ -128,7 +155,7 @@ class AppControlHistory(context: Context) {
                 appLabel = appLabel,
                 userId = userId,
                 kind = AppControlActionKind.Preset,
-                detail = preset.name,
+                detail = presetName,
                 previousFrozen = wasFrozen,
                 previousRuleJson = serializedRule,
             )
@@ -143,6 +170,46 @@ class AppControlHistory(context: Context) {
                 userId = userId,
                 kind = AppControlActionKind.ArtOptimize,
                 detail = "speed-profile",
+            )
+        )
+    }
+
+    fun recordStandbyBucket(
+        packageName: String,
+        appLabel: String,
+        userId: Int,
+        previousBucket: AppStandbyBucket?,
+        newBucket: AppStandbyBucket,
+    ) {
+        append(
+            AppControlAction(
+                packageName = packageName,
+                appLabel = appLabel,
+                userId = userId,
+                kind = AppControlActionKind.StandbyBucket,
+                detail = "${previousBucket?.cliName ?: "?"} → ${newBucket.cliName}",
+                previousBucket = previousBucket?.cliName,
+            )
+        )
+    }
+
+    fun recordComponentToggle(
+        packageName: String,
+        appLabel: String,
+        userId: Int,
+        componentFlatName: String,
+        previouslyEnabled: Boolean,
+    ) {
+        val shortClass = componentFlatName.substringAfterLast('.')
+        append(
+            AppControlAction(
+                packageName = packageName,
+                appLabel = appLabel,
+                userId = userId,
+                kind = AppControlActionKind.ComponentToggle,
+                detail = "$shortClass → ${if (previouslyEnabled) "disabled" else "enabled"}",
+                componentFlatName = componentFlatName,
+                previousComponentEnabled = previouslyEnabled,
             )
         )
     }
@@ -198,6 +265,16 @@ class AppControlHistory(context: Context) {
                 any
             }
             AppControlActionKind.ArtOptimize -> false
+            AppControlActionKind.StandbyBucket -> {
+                val prev = AppPowerTools.parseStandbyBucket(action.previousBucket.orEmpty())
+                    ?: return@withContext false
+                AppPowerTools.setStandbyBucket(action.packageName, prev, action.userId)
+            }
+            AppControlActionKind.ComponentToggle -> {
+                val flat = action.componentFlatName ?: return@withContext false
+                val wantEnabled = action.previousComponentEnabled ?: return@withContext false
+                AppPowerTools.setComponentEnabled(flat, wantEnabled, action.userId)
+            }
         }
         if (ok) removeById(action.id)
         ok
