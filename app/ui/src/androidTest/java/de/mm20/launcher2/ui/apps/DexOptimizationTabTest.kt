@@ -24,8 +24,11 @@ class DexOptimizationTabTest {
         var optimizeRequests = 0
         var trimRequests = 0
         var advancedRequests = 0
-        val advanced = InstrumentationRegistry.getInstrumentation().targetContext
-            .getString(I18nR.string.preference_category_advanced)
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val advanced = targetContext.getString(I18nR.string.preference_category_advanced)
+        val countLabel = targetContext.getString(I18nR.string.apps_dex_optimized_count, 0, 0)
+        val optimizeLabel = targetContext.getString(I18nR.string.apps_dex_speed_profile)
+        val trimLabel = targetContext.getString(I18nR.string.apps_dex_trim_bg)
 
         compose.setContent {
             MaterialTheme {
@@ -41,9 +44,9 @@ class DexOptimizationTabTest {
             }
         }
 
-        compose.onNodeWithText("0 / 0 APPS OPTIMIZED").assertIsDisplayed()
-        val optimize = compose.onNodeWithText("Dexor Speed-Profile")
-        val trim = compose.onNodeWithText("Trim BG")
+        compose.onNodeWithText(countLabel).assertIsDisplayed()
+        val optimize = compose.onNodeWithText(optimizeLabel)
+        val trim = compose.onNodeWithText(trimLabel)
         optimize.assertIsNotEnabled()
         trim.assertIsNotEnabled()
         compose.onNodeWithText(advanced).assertIsEnabled().performClick()

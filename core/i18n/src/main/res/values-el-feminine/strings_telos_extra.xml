@@ -1,2 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation"><string name="android_webview_name">Android WebView</string><string name="au22_stremio_label">Stremio Fork</string><string name="nt_title">Tor / Web3</string></resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation"><string name="android_webview_name">Android WebView</string><string name="au22_stremio_label">Stremio Fork</string><string name="nt_title">Tor / Web3</string>
+    <string name="apps_preset_title">Προφίλ θωράκισης</string>
+    <string name="apps_preset_deep_sleep">Βαθιά αδράνεια</string>
+    <string name="apps_preset_deep_sleep_summary">Πάγωμα + αποκλεισμός δικτύου παρασκηνίου + περιορισμός παρασκηνίου</string>
+    <string name="apps_preset_offline">Μόνο εκτός σύνδεσης</string>
+    <string name="apps_preset_offline_summary">Αποκλεισμός Wi-Fi, δεδομένων, περιαγωγής &amp; δικτύου παρασκηνίου</string>
+    <string name="apps_preset_privacy">Ασπίδα απορρήτου</string>
+    <string name="apps_preset_privacy_summary">Απόρριψη πρόχειρου, τοποθεσίας, κάμερας, μικροφώνου &amp; χρήσης</string>
+    <string name="apps_preset_reset">Επαναφορά προεπιλογών</string>
+    <string name="apps_preset_reset_summary">Ξεπάγωμα, καθαρισμός κανόνων firewall &amp; επαναφορά βασικών AppOps</string>
+    <string name="apps_preset_applied">Εφαρμόστηκε προφίλ σε %1$d εφαρμογή(ές)</string>
+    <string name="apps_batch_selected">%1$d επιλεγμένες</string>
+    <string name="apps_batch_select_all">Επιλογή όλων</string>
+    <string name="apps_batch_freeze">Πάγωμα</string>
+    <string name="apps_batch_unfreeze">Ξεπάγωμα</string>
+    <string name="apps_batch_block_net">Αποκλεισμός δικτύου</string>
+    <string name="apps_batch_optimize">Βελτιστοποίηση</string>
+    <string name="apps_batch_done">Ενημερώθηκαν %1$d από %2$d εφαρμογές</string>
+    <string name="apps_filter_safe_debloat">Ασφαλής καθαρισμός</string>
+    <string name="apps_filter_net_blocked">Χωρίς δίκτυο</string>
+    <string name="apps_status_net_blocked">Χωρίς δίκτυο</string>
+    <string name="apps_status_net_partial">Περιορισμένο δίκτυο</string>
+    <string name="apps_status_uad_safe">Ασφαλές</string>
+    <string name="apps_status_uad_advanced">Προχωρημένο</string>
+    <string name="apps_status_uad_expert">Ειδικό</string>
+    <string name="apps_status_uad_unsafe">Μη ασφαλές</string>
+    <string name="apps_control_quick_actions">Γρήγορες ενέργειες</string>
+    <string name="apps_control_firewall_inline">Δίκτυο &amp; Firewall</string>
+    <string name="apps_control_appops_inline">Βασικά AppOps απορρήτου</string>
+    <string name="apps_control_appops_all">Όλα τα AppOps</string>
+    <string name="apps_control_force_stop">Αναγκαστική διακοπή</string>
+    <string name="apps_control_clear_cache">Καθαρισμός cache</string>
+    <string name="apps_control_optimize_art">Βελτιστοποίηση (ART)</string>
+    <string name="apps_control_inure_security">Πιστοποιητικά &amp; Ιχνηλάτες</string>
+    <string name="apps_control_select_hint">Επιλέξτε μια εφαρμογή για έλεγχο και διαχείριση</string>
+    <string name="apps_control_sdk_label">Target SDK %1$d</string>
+    <string name="apps_history_title">Πρόσφατες αλλαγές</string>
+    <string name="apps_history_empty">Δεν υπάρχουν πρόσφατες αλλαγές</string>
+    <string name="apps_history_undo">Αναίρεση</string>
+    <string name="apps_history_undone">Η αλλαγή αναιρέθηκε</string>
+    <string name="apps_history_clear">Εκκαθάριση ιστορικού</string>
+    <string name="apps_nav_tools">Εργαλεία</string>
+    <string name="apps_firewall_filter_recent_blocked">Πρόσφατα αποκλεισμένες</string>
+    <string name="apps_firewall_blocked_hits">%1$d αποκλεισμένες</string>
+    <string name="apps_dex_optimized_label">ΒΕΛΤΙΣΤΟΠΟΙΗΣΗ DEX</string>
+    <string name="apps_dex_optimized_count">%1$d / %2$d βελτιστοποιημένες</string>
+    <string name="apps_dex_speed_profile">Μεταγλώττιση speed-profile</string>
+    <string name="apps_dex_trim_bg">Περικοπή BG</string>
+</resources>

@@ -1,3 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation"><string name="android_webview_name">Android WebView</string><string name="au22_stremio_label">Stremio Fork</string><string name="nt_title">Tor / Web3</string><string name="backup_group_keepass">Сейф KeePassTL</string>
-    </resources>
+    <string name="apps_preset_title">Профили защиты</string>
+    <string name="apps_preset_deep_sleep">Глубокий сон</string>
+    <string name="apps_preset_deep_sleep_summary">Заморозка + блок фоновой сети + ограничение фона</string>
+    <string name="apps_preset_offline">Только офлайн</string>
+    <string name="apps_preset_offline_summary">Блокировать Wi-Fi, мобильную сеть, роуминг и фон</string>
+    <string name="apps_preset_privacy">Щит приватности</string>
+    <string name="apps_preset_privacy_summary">Запретить буфер, геолокацию, камеру, микрофон и статистику</string>
+    <string name="apps_preset_reset">Сбросить по умолчанию</string>
+    <string name="apps_preset_reset_summary">Разморозить, очистить правила firewall и сбросить AppOps</string>
+    <string name="apps_preset_applied">Профиль применён к %1$d прил.</string>
+    <string name="apps_batch_selected">Выбрано: %1$d</string>
+    <string name="apps_batch_select_all">Выбрать все</string>
+    <string name="apps_batch_freeze">Заморозить</string>
+    <string name="apps_batch_unfreeze">Разморозить</string>
+    <string name="apps_batch_block_net">Блок сети</string>
+    <string name="apps_batch_optimize">Оптимизировать</string>
+    <string name="apps_batch_done">Обновлено %1$d из %2$d прил.</string>
+    <string name="apps_filter_safe_debloat">Безопасный bloat</string>
+    <string name="apps_filter_net_blocked">Сеть заблок.</string>
+    <string name="apps_status_net_blocked">Сеть заблок.</string>
+    <string name="apps_status_net_partial">Сеть огранич.</string>
+    <string name="apps_status_uad_safe">Безопасно</string>
+    <string name="apps_status_uad_advanced">Продвинутый</string>
+    <string name="apps_status_uad_expert">Эксперт</string>
+    <string name="apps_status_uad_unsafe">Опасно</string>
+    <string name="apps_control_quick_actions">Быстрые действия</string>
+    <string name="apps_control_firewall_inline">Сеть и Firewall</string>
+    <string name="apps_control_appops_inline">Ключевые AppOps</string>
+    <string name="apps_control_appops_all">Все AppOps</string>
+    <string name="apps_control_force_stop">Остановить</string>
+    <string name="apps_control_clear_cache">Очистить кэш</string>
+    <string name="apps_control_optimize_art">Оптимизировать (ART)</string>
+    <string name="apps_control_inure_security">Сертификаты и трекеры</string>
+    <string name="apps_control_select_hint">Выберите приложение для управления</string>
+    <string name="apps_control_sdk_label">Target SDK %1$d</string>
+    <string name="apps_history_title">Недавние изменения</string>
+    <string name="apps_history_empty">Изменений пока нет</string>
+    <string name="apps_history_undo">Отменить</string>
+    <string name="apps_history_undone">Изменение отменено</string>
+    <string name="apps_history_clear">Очистить историю</string>
+    <string name="apps_nav_tools">Инструменты</string>
+    <string name="apps_firewall_filter_recent_blocked">Недавно заблок.</string>
+    <string name="apps_firewall_blocked_hits">Блок: %1$d</string>
+    <string name="apps_dex_optimized_label">DEX ОПТИМИЗИРОВАН</string>
+    <string name="apps_dex_optimized_count">Оптимизировано: %1$d / %2$d</string>
+    <string name="apps_dex_speed_profile">Собрать speed-profile</string>
+    <string name="apps_dex_trim_bg">Очистить BG</string>
+</resources>
