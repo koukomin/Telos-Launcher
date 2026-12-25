@@ -340,6 +340,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.network.NetworkRoute> {
                 de.mm20.launcher2.ui.network.NetworkHomeScreen()
             }
+            entry<de.mm20.launcher2.ui.system.SavedWifiPasswordsRoute> {
+                de.mm20.launcher2.ui.system.SavedWifiPasswordsScreen()
+            }
             entry<de.mm20.launcher2.ui.network.PrivateDnsRoute> {
                 de.mm20.launcher2.ui.network.PrivateDnsScreen()
             }
