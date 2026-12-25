@@ -26,20 +26,16 @@ val LocalTelosEmbeddedLauncherPage = compositionLocalOf { false }
 /**
  * Pure policy deciding whether the top-left Back navigation button should be shown.
  *
- * - Embedded Launcher pages hide the Back button on their root route (`backStackSize <= 1`) unless
- *   a tab history dispatcher currently has back entries (`hasTabBackHistory`).
- * - Nested sub-routes (`backStackSize > 1`) and standalone Virtual App / Settings activities
- *   show the Back button so users can return to the previous route or close the activity.
+ * - Root screens (`backStackSize <= 1` and no tab back history) hide the Back arrow in both
+ *   embedded launcher pages and standalone Virtual App activities (users use system Back to exit).
+ * - Nested sub-routes (`backStackSize > 1`) or active tab back history (`hasTabBackHistory`)
+ *   show the Back button to navigate up within the app.
  */
 fun canShowTelosBackButton(
     backStackSize: Int,
     isEmbeddedLauncherPage: Boolean,
     hasTabBackHistory: Boolean,
-): Boolean {
-    if (hasTabBackHistory) return true
-    if (backStackSize > 1) return true
-    return !isEmbeddedLauncherPage
-}
+): Boolean = hasTabBackHistory || backStackSize > 1
 
 @Composable
 fun rememberCanShowTelosBackButton(): Boolean {
