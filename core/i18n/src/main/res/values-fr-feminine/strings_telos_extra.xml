@@ -129,4 +129,12 @@
     <string name="store_installer_success">Installé avec succès</string>
     <string name="store_installer_pending">Transmis à l\'installateur système</string>
     <string name="store_installer_skip_next">Passer au suivant</string>
+    <string name="weather_today_advice_title">Conseils du jour</string>
+    <string name="weather_today_tip_umbrella">Risque de pluie élevé — prenez un parapluie</string>
+    <string name="weather_today_tip_cold">Froid dehors — portez un manteau chaud</string>
+    <string name="weather_today_tip_chilly">Temps frais — prévoyez une veste légère</string>
+    <string name="weather_today_tip_mild">Température agréable — tenue légère idéale</string>
+    <string name="weather_today_tip_hot">Chaud — hydratez-vous bien</string>
+    <string name="weather_today_tip_uv">Indice UV élevé — crème solaire et lunettes recommandées</string>
+    <string name="weather_today_tip_windy">Conditions venteuses — prudence à l\'extérieur</string>
 </resources>

@@ -3,8 +3,10 @@
     android:id="@+id/weather_metric_value"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:drawablePadding="2dp"
-    android:drawableTint="?android:attr/textColorPrimary"
+    android:layout_marginHorizontal="6dp"
+    android:drawablePadding="3dp"
+    android:drawableTint="@color/weather_notif_icon_tint"
     android:gravity="center_vertical"
+    android:maxLines="1"
+    android:textSize="12sp"
     android:textAppearance="@style/TextAppearance.Compat.Notification.Info" />
