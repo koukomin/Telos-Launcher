@@ -1,0 +1,2 @@
+- feat(apps,store): Telos Apps power tools, privacy audit, and Store split-APK bundle installer (#198)
+- chore(ci): Automated daily library & dependency check - 2026-12-25
