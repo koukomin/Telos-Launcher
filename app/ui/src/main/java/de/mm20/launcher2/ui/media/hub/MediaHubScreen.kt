@@ -428,59 +428,14 @@ fun MediaHubScreen(
                         tabHistory.select(target.id)
                     },
                 )
-                if (!wide) {
+                if (!wide && compactAudio) {
                     val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
-                    val barVisible = userShowBar && !isImeVisible
-                    val showBarLabel = stringResource(I18nR.string.media_show_navigation)
-
-                    if (compactAudio) {
-                        if (!isImeVisible) HubCompactBottomBar(
-                            haze = hazeState,
-                            blurRadius = blurRadius,
-                            onLibrary = { libraryTarget = current.id; libraryRequest++ },
-                            onSearch = { showCrossSearch = true },
-                        )
-                    } else {
-                    Column(
-                        modifier = Modifier.zIndex(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .pointerInput(Unit) {
-                                    var distance = 0f
-                                    detectVerticalDragGestures(
-                                        onDragStart = { distance = 0f },
-                                        onVerticalDrag = { change, amount ->
-                                            distance += amount
-                                            if (distance < -viewConfiguration.touchSlop) { userShowBar = true; change.consume() }
-                                        },
-                                    )
-                                }
-                                .semantics { contentDescription = showBarLabel }
-                                .clickable { userShowBar = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(40.dp)
-                                    .height(4.dp)
-                                    .clip(CircleShape)
-                                    .background(TelosCyber.NeonCyan.copy(alpha = 0.7f))
-                            )
-                        }
-                        AnimatedVisibility(visible = barVisible) {
-                            HubBottomBar(
-                                current = current,
-                                groupSpaces = groupSpaces,
-                                haze = hazeState,
-                                blurRadius = blurRadius,
-                                onSelect = { dest -> tabHistory.select(dest.id) },
-                            )
-                        }
-                    }
-                    }
+                    if (!isImeVisible) HubCompactBottomBar(
+                        haze = hazeState,
+                        blurRadius = blurRadius,
+                        onLibrary = { libraryTarget = current.id; libraryRequest++ },
+                        onSearch = { showCrossSearch = true },
+                    )
                 }
             }
         }

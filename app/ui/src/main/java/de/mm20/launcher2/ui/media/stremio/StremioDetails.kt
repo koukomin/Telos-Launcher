@@ -169,8 +169,18 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
     }
 
     val items = state?.items.orEmpty()
-    val visibleStreams = remember(items, preferences) {
+    val baseStreams = remember(items, preferences) {
         preferences?.let { de.mm20.launcher2.comms.stremio.StremioStreamFilter.apply(items, it) } ?: items
+    }
+    var sourceFilter by rememberSaveable(meta.id) { mutableIntStateOf(0) }
+    val visibleStreams = remember(baseStreams, sourceFilter) {
+        when (sourceFilter) {
+            1 -> baseStreams.filter { StremioStreamMetadata.parse(it).resolution == "4K" }
+            2 -> baseStreams.filter { StremioStreamMetadata.parse(it).resolution == "1080p" }
+            3 -> baseStreams.filter { StremioStreamMetadata.parse(it).cached }
+            4 -> baseStreams.sortedByDescending { StremioStreamMetadata.parse(it).seeders ?: -1 }
+            else -> baseStreams
+        }
     }
     val loading = state?.loading == true
 
@@ -179,6 +189,19 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
             Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             TelosCyberHeading { Text(stringResource(I18nR.string.au22_stremio_inline_streams)) }
+        }
+        if (!loading && baseStreams.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val labels = listOf("All", "4K", "1080p", "⚡ Cached", "👤 Seeders")
+                items(labels.size) { idx ->
+                    FilterChip(
+                        selected = sourceFilter == idx,
+                        onClick = { sourceFilter = idx },
+                        label = { Text(labels[idx]) },
+                        shape = CircleShape,
+                    )
+                }
+            }
         }
 
         when {
