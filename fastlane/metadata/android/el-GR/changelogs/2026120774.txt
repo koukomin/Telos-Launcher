@@ -1,0 +1,1 @@
+- feat(system): add SystemPowerTools (wattage/thermal, charge limit, animation scale, cache trim, ART, logcat parser) (#208)
