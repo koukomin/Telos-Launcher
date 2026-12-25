@@ -324,4 +324,6 @@
     <string name="yt_power_audio_only">Μόνο ήχος</string>
     <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Καθαροί τίτλοι</string>
+    <string name="view_bookmark_add">Σελιδοδείκτης σελίδας %1$d</string>
+    <string name="view_bookmark_remove">Αφαίρεση σελιδοδείκτη (σελ. %1$d)</string>
 </resources>
