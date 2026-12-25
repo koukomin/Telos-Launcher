@@ -1,0 +1,1 @@
+- feat(youtube): add Hide Shorts, 1-tap Audio-Only mode, SponsorBlock toggle, and Clean Titles (#204)
