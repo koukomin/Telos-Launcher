@@ -1,0 +1,1 @@
+- fix(ui): hide root back arrow in standalone Telos apps and apply navigationBarsPadding in VirtualAppTheme (#200)
