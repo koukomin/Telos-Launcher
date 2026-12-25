@@ -1,0 +1,2 @@
+- chore(ci): add cloud environment setup in .agents/environment.json (#195)
+- chore(docs): bump sass in /docs in the docs-npm group (#194)
