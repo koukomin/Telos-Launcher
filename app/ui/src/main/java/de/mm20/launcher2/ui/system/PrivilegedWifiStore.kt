@@ -348,18 +348,21 @@ internal object PrivilegedWifiStore {
     @Suppress("UNCHECKED_CAST")
     private fun privilegedConfigurations(): List<WifiConfiguration> {
         val wm = wifiManager() ?: return emptyList()
+        val pkg = callingPackage()
         val extras = extrasBundle()
         val slice = runCatching {
-            // Attempt 1: Standard Android 13-17 method with privileged user + calling package + attribution extras
-            var res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", privilegedUser(), callingPackage(), extras)
-            // Attempt 2: Fallback without privileged user string (ColorOS / OxygenOS / OneUI 6+)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", callingPackage(), extras)
-            // Attempt 3: Fallback without extras bundle
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", privilegedUser(), callingPackage())
-            // Attempt 4: Fallback zero-arg getPrivilegedConfiguredNetworks
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks")
-            // Attempt 5: Fallback getConfiguredNetworks with extras (ColorOS 14/15)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getConfiguredNetworks", callingPackage(), extras)
+            // Attempt 1: Standard AOSP Android 13-16 signature: (String packageName, String featureId, Bundle extras)
+            var res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null, extras)
+            // Attempt 2: Android 12 / OEM variant with empty bundle
+            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null, Bundle.EMPTY)
+            // Attempt 3: Android 11 signature: (String packageName, String featureId)
+            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null)
+            // Attempt 4: Android 10 signature: (String packageName)
+            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg)
+            // Attempt 5: 2-arg OEM variant: (String packageName, Bundle extras)
+            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, extras)
+            // Attempt 6: Fallback getConfiguredNetworks(packageName, featureId, extras)
+            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getConfiguredNetworks", pkg, null, extras)
             res
         }.onFailure { Log.w(TAG, "getPrivilegedConfiguredNetworks failed", it) }.getOrNull() ?: return emptyList()
 
