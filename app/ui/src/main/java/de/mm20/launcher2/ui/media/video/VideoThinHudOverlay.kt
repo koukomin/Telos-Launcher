@@ -120,16 +120,17 @@ internal fun VideoThinHudOverlay(
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
+    val accent = de.mm20.launcher2.ui.media.stremio.StremioPlusPreferences.state.value.themeAccent.color
     Box(modifier.fillMaxSize()) {
-        // Top Bar
+        // Ultra-thin Top Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .background(Brush.verticalGradient(kotlin.collections.listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent)))
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.68f), Color.Transparent)))
                 .statusBarsPadding()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
                 Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
@@ -140,14 +141,24 @@ internal fun VideoThinHudOverlay(
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             )
 
             IconButton(onClick = onToggleCodecStats) {
-                Icon(painterResource(BaseR.drawable.info_24px), contentDescription = "Video Stats", tint = if (showCodecStats) TelosCyber.NeonCyan else Color.White)
+                Icon(
+                    painterResource(BaseR.drawable.info_24px),
+                    contentDescription = "Video Stats",
+                    tint = if (showCodecStats) accent else Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(20.dp),
+                )
             }
             IconButton(onClick = onToggleMenu) {
-                Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_playback_options), tint = Color.White)
+                Icon(
+                    painterResource(BaseR.drawable.more_vert_24px),
+                    contentDescription = stringResource(I18nR.string.hc_playback_options),
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
 
@@ -156,120 +167,163 @@ internal fun VideoThinHudOverlay(
             previous = if (player.hasPreviousMediaItem()) {
                 {
                     IconButton(onClick = { player.seekToPreviousMediaItem() }) {
-                        Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous), tint = Color.White, modifier = Modifier.size(32.dp))
+                        Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(28.dp))
                     }
                 }
             } else null,
             rewind = {
                 IconButton(onClick = { onSeekTo((currentPositionMs - 5000L).coerceAtLeast(0L)) }) {
-                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_rewind_five), tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_rewind_five), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(28.dp))
                 }
             },
             playPause = {
                 IconButton(
                     onClick = { if (isPlaying) player.pause() else player.play() },
                     modifier = Modifier
-                        .size(56.dp)
-                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                        .border(1.dp, TelosCyber.NeonCyan, CircleShape)
+                        .size(58.dp)
+                        .background(Color.Black.copy(alpha = 0.38f), CircleShape)
+                        .border(0.75.dp, Color.White.copy(alpha = 0.55f), CircleShape),
                 ) {
                     Icon(
                         painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
                         contentDescription = stringResource(if (isPlaying) I18nR.string.au_music_pause else I18nR.string.hc_play),
-                        tint = TelosCyber.NeonCyan,
-                        modifier = Modifier.size(32.dp)
+                        tint = Color.White,
+                        modifier = Modifier.size(30.dp),
                     )
                 }
             },
             forward = {
                 IconButton(onClick = { onSeekTo((currentPositionMs + 15000L).coerceAtMost(durationMs)) }) {
-                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_forward_fifteen), tint = Color.White, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = -1f))
+                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_forward_fifteen), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(28.dp).graphicsLayer(scaleX = -1f))
                 }
             },
             next = if (player.hasNextMediaItem()) {
                 {
                     IconButton(onClick = { player.seekToNextMediaItem() }) {
-                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next), tint = Color.White, modifier = Modifier.size(32.dp))
+                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(28.dp))
                     }
                 }
             } else null,
         )
 
-        // Bottom Bar
+        // Ultra-thin Bottom Bar
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(kotlin.collections.listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = formatTime(currentPositionMs),
+                    color = Color.White.copy(alpha = 0.92f),
+                    style = MaterialTheme.typography.labelSmall,
+                )
 
                 val fraction = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+                val bufferedFraction = (player.bufferedPercentage / 100f).coerceIn(0f, 1f)
                 val enabled = player.isCurrentMediaItemSeekable && durationMs > 0
                 val colors = SliderDefaults.colors(
-                    thumbColor = TelosCyber.NeonCyan,
-                    activeTrackColor = TelosCyber.NeonCyan,
-                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
+                    thumbColor = Color.White,
+                    activeTrackColor = accent,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.22f),
                 )
                 Slider(
                     state = remember { SliderState() }.apply { value = fraction },
                     enabled = enabled,
                     onValueChange = { onScrub((durationMs * it).toLong()) },
                     onValueChangeFinished = onScrubFinished,
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                    modifier = Modifier.weight(1f),
                     colors = colors,
                     thumb = {
-                        Box(Modifier.size(12.dp).background(
-                            if (enabled) TelosCyber.NeonCyan else Color.Gray, CircleShape,
-                        ))
-                    },
-                    track = { state ->
-                        SliderDefaults.Track(
-                            sliderState = state, modifier = Modifier.requiredHeight(3.dp),
-                            enabled = enabled, colors = colors,
+                        Box(
+                            Modifier
+                                .size(9.dp)
+                                .background(if (enabled) Color.White else Color.Gray, CircleShape)
+                                .border(0.75.dp, accent, CircleShape),
                         )
+                    },
+                    track = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .background(Color.White.copy(alpha = 0.22f), CircleShape),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(bufferedFraction)
+                                    .fillMaxHeight()
+                                    .background(Color.White.copy(alpha = 0.45f), CircleShape),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(fraction)
+                                    .fillMaxHeight()
+                                    .background(if (enabled) accent else Color.Gray, CircleShape),
+                            )
+                        }
                     },
                 )
 
-                Text(text = formatTime(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = formatTime(durationMs),
+                    color = Color.White.copy(alpha = 0.72f),
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
 
             if (creditsSkip != null) {
-                VideoSkipButton(creditsSkip, onSkipCredits, Modifier.align(Alignment.End))
+                VideoSkipButton(creditsSkip, onSkipCredits, Modifier.align(Alignment.End).padding(top = 4.dp))
             }
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 2.dp)
+                    .height(0.5.dp)
+                    .background(Color.White.copy(alpha = 0.14f)),
+            )
+
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 IconButton(onClick = onLockScreen) {
-                    Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
                 }
 
                 IconButton(onClick = onCycleAspect) {
-                    Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
                 }
 
                 IconButton(onClick = onToggleSubtitles) {
-                    Icon(painterResource(BaseR.drawable.description_24px), contentDescription = stringResource(I18nR.string.hc_subtitles_2), tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(BaseR.drawable.description_24px), contentDescription = stringResource(I18nR.string.hc_subtitles_2), tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
                 }
 
-                TextButton(onClick = onToggleSpeed) {
+                Surface(
+                    onClick = onToggleSpeed,
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.10f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.28f)),
+                ) {
                     Text(
-                        stringResource(I18nR.string.hc_speed) + " " + playbackSpeedLabel(speed),
+                        text = playbackSpeedLabel(speed),
                         color = Color.White,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
 
                 IconButton(onClick = onPictureInPicture) {
-                    Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
                 }
             }
         }
