@@ -1,0 +1,1 @@
+- feat(media,akou): remove clunky bottom bar & idle visualizer, add Stremio source filter pills & Akou quick copy (#203)
