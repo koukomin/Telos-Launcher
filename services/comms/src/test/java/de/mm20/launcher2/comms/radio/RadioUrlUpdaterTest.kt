@@ -61,7 +61,7 @@ class RadioUrlUpdaterTest {
                     RadioStation(
                         id = "d286d583-aab7-11e8-a907-52543be04c81",
                         name = "Off Radio - Athens",
-                        streamUrl = "http://s3.yesstreaming.net:7062/stream",
+                        streamUrl = "https://s3.yesstreaming.net:7062/stream",
                         faviconUrl = "",
                     ),
                 )
@@ -95,7 +95,7 @@ class RadioUrlUpdaterTest {
         val migratedStation = RadioStation(
             id = "migrated-uuid",
             name = "En Lefko",
-            streamUrl = "http://old-enlefko.example/stream",
+            streamUrl = "https://old-enlefko.example/stream",
             faviconUrl = "",
         )
         val repo = FakeRadioRepository(
@@ -122,7 +122,7 @@ class RadioUrlUpdaterTest {
         val byId = repo.favorites.associateBy { it.id }
         assertEquals("https://ec5.yesstreaming.net:2025/stream", byId["dead-uuid"]?.streamUrl)
         assertEquals("https://new-enlefko.example/stream", byId["migrated-uuid"]?.streamUrl)
-        assertTrue(byId["migrated-uuid"]?.alternateStreams?.contains("http://old-enlefko.example/stream") == true)
+        assertTrue(byId["migrated-uuid"]?.alternateStreams?.contains("https://old-enlefko.example/stream") == true)
     }
 
     @Test
