@@ -12,6 +12,15 @@ sealed interface InstallResult {
 /** An explicitly selectable installation path. External handlers always require user interaction. */
 data class InstallerChoice(val id: String, val label: String)
 
+/** Extra flags for split/bundle and privileged installs. */
+data class InstallOptions(
+    val allowDowngrade: Boolean = false,
+    val replaceExisting: Boolean = true,
+    val grantAllPermissions: Boolean = false,
+    val allUsers: Boolean = false,
+    val installerPackageName: String? = null,
+)
+
 interface AppInstaller {
     fun externalInstallers(): List<InstallerChoice> = emptyList()
 
@@ -30,4 +39,15 @@ interface AppInstaller {
 
     /** Installs [apk]. Suspends until the install finishes or is handed off to system UI. */
     suspend fun install(apk: File, packageName: String): InstallResult
+
+    /** Installs a split-APK bundle ([apks] must include the base APK first). */
+    suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        installOptions: InstallOptions = InstallOptions(),
+    ): InstallResult = when (apks.size) {
+        0 -> InstallResult.Failed("No APK files selected")
+        1 -> install(apks.first(), packageName)
+        else -> InstallResult.Failed("Split APK installation is not supported by this installer")
+    }
 }

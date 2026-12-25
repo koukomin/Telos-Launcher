@@ -78,7 +78,7 @@ Search, filters, and batch actions share the Store command strip. On a narrow wi
 | --- | --- |
 | Title "Store" | The screen name |
 | **Check for updates** (refresh icon) | Asks every source now |
-| **More** menu | **Add installed apps**, **Import (Obtainium file)**, **Export (Obtainium file)**, **Store settings** |
+| **More** menu | **Install APK / APKS / APKM / XAPK** (supports single APKs, split-APK bundles `.apks`/`.apkm`/`.xapk`/`.zip`, automatic ABI/DPI/locale split selection, OBB extraction, install flags like `-d`/`-g`/`-r`/Play Store installer spoof, and multi-file batch queues), **Add installed apps**, **Import (Obtainium file)**, **Export (Obtainium file)**, **Store settings** |
 | Tabs **Apps**, **Telos apps**, **Recommended** and **Play Store** | Your tracked apps, the built-in Telos apps, suggested free apps, and (when Play Store is installed) every Play-installed app including frozen ones. Opening Store with Play installed lands on **Play Store**, filters to updates, and starts a scan |
 | Search field "Search apps" | Matches the name, the package name and the category |
 | Filter chips | **All**, **Updates (N)**, **Installed**, **Not installed**, **Track only**, and one chip per category |

@@ -26,6 +26,64 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
 
     override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult = install(apk, packageName, null)
 
+    override suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        options: de.mm20.launcher2.store.installer.InstallOptions,
+    ): BackendInstallResult = installSplits(apks, packageName, freezeToken = null)
+
+    suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        freezeToken: String?,
+    ): BackendInstallResult {
+        if (apks.isEmpty()) return BackendInstallResult.Failed("No APK files provided")
+        val packageInstaller = context.packageManager.packageInstaller
+        val totalSize = apks.sumOf { it.length() }
+        val sessionId = try {
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                setAppPackageName(packageName)
+                if (totalSize > 0L) setSize(totalSize)
+                if (Build.VERSION.SDK_INT >= 34) setApplicationEnabledSettingPersistent()
+                val owner = context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+                    ?.isDeviceOwnerApp(context.packageName) == true
+                if (owner && isAtLeastApiLevel(Build.VERSION_CODES.S))
+                    setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                if (isAtLeastApiLevel(Build.VERSION_CODES.O)) {
+                    setInstallReason(android.content.pm.PackageManager.INSTALL_REASON_USER)
+                }
+            }
+            packageInstaller.createSession(params)
+        } catch (e: Exception) {
+            return BackendInstallResult.Failed("Could not create split install session: ${e.message}", e)
+        }
+
+        return try {
+            val session = packageInstaller.openSession(sessionId)
+            session.use { s ->
+                apks.forEachIndexed { index, apkFile ->
+                    val entryName = if (index == 0) "base.apk" else "split_${index}_${apkFile.nameWithoutExtension.take(32)}.apk"
+                    FileInputStream(apkFile).use { input ->
+                        val out: OutputStream = s.openWrite(entryName, 0, apkFile.length())
+                        out.use { output ->
+                            input.copyTo(output)
+                            s.fsync(output)
+                        }
+                    }
+                }
+                commitSession(s, sessionId, packageName, freezeToken).also {
+                    if (it is BackendInstallResult.Failed) {
+                        runCatching { packageInstaller.abandonSession(sessionId) }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            runCatching { packageInstaller.abandonSession(sessionId) }
+            Log.w(TAG, "Split session install failed for $packageName", e)
+            BackendInstallResult.Failed("Split install session failed: ${e.message}", e)
+        }
+    }
+
     suspend fun install(apk: File, packageName: String, freezeToken: String?): BackendInstallResult {
         return try {
             FileInputStream(apk).use { install(it, packageName, apk.length(), freezeToken) }
