@@ -408,7 +408,7 @@ fun MusicScreen(
                 if (group == null && !showNowPlaying) {
                     val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
                     val spectrumOn by commsSettings.mediaMusicSpectrum.collectAsState(true)
-                    if (spectrumOn) de.mm20.launcher2.ui.media.AudioSpectrumVisualizer(isPlaying = playing, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    if (spectrumOn && playing) de.mm20.launcher2.ui.media.AudioSpectrumVisualizer(isPlaying = playing, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                     de.mm20.launcher2.ui.media.MediaSearchBar(query, { query = it }, stringResource(I18nR.string.tsm_search_music),
                         expanded = searchExpanded, onClose = { query = ""; searchExpanded = false })
                 }
