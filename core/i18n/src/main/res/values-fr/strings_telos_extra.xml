@@ -262,4 +262,6 @@
     <string name="yt_power_audio_only">Audio seul</string>
     <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Titres propres</string>
+    <string name="view_bookmark_add">Marquer la page %1$d</string>
+    <string name="view_bookmark_remove">Supprimer le marque-page (page %1$d)</string>
 </resources>

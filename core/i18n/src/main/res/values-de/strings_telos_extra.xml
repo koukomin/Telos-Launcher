@@ -262,4 +262,6 @@
     <string name="yt_power_audio_only">Nur Audio</string>
     <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Klare Titel</string>
+    <string name="view_bookmark_add">Lesezeichen für Seite %1$d</string>
+    <string name="view_bookmark_remove">Lesezeichen entfernen (Seite %1$d)</string>
 </resources>
