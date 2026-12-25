@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Pista audio implicită video</string>
     <string name="stremio_audio_no_primary">Fără limbă audio principală</string>
     <string name="stremio_audio_media_default_summary">Folosește pista audio marcată ca implicită în videoclip, atunci când este disponibilă.</string>
+    <string name="radio_auto_check_urls">Verifică automat URL-urile posturilor</string>
+    <string name="radio_auto_check_urls_summary">Verifică periodic adresele radio salvate și înlocuiește automat linkurile nefuncționale</string>
+    <string name="radio_check_urls_now">Verifică URL-urile posturilor acum</string>
+    <string name="tv_auto_check_urls">Verifică automat URL-urile canalelor</string>
+    <string name="tv_auto_check_urls_summary">Reîmprospătează periodic listele TV și comută automat fluxurile favorite nefuncționale</string>
+    <string name="tv_check_urls_now">Verifică URL-urile canalelor acum</string>
+    <string name="media_url_check_interval">Interval de verificare automată URL</string>
+    <string name="media_url_check_every_hours">La fiecare %1$d ore</string>
+    <string name="media_url_check_running">Se verifică URL-urile fluxurilor…</string>
+    <string name="media_url_check_updated">%1$d URL-uri de flux actualizate</string>
+    <string name="media_url_check_up_to_date">Toate URL-urile fluxurilor sunt actualizate</string>
+    <string name="media_url_check_last">Ultima verificare %1$s</string>
+    <string name="media_url_check_last_updated">Ultima verificare %1$s · %2$d actualizate</string>
 </resources>

@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Predvolená zvuková stopa videa</string>
     <string name="stremio_audio_no_primary">Žiadny primárny jazyk zvuku</string>
     <string name="stremio_audio_media_default_summary">Použije zvukovú stopu označenú ako predvolenú vo videu, ak je k dispozícii.</string>
+    <string name="radio_auto_check_urls">Automaticky kontrolovať URL staníc</string>
+    <string name="radio_auto_check_urls_summary">Pravidelne overovať uložené adresy rádiových streamov a automaticky nahrádzať nefunkčné odkazy</string>
+    <string name="radio_check_urls_now">Skontrolovať URL staníc teraz</string>
+    <string name="tv_auto_check_urls">Automaticky kontrolovať URL kanálov</string>
+    <string name="tv_auto_check_urls_summary">Pravidelne obnovovať TV zoznamy a automaticky prepínať nefunkčné obľúbené streamy</string>
+    <string name="tv_check_urls_now">Skontrolovať URL kanálov teraz</string>
+    <string name="media_url_check_interval">Interval automatickej kontroly URL</string>
+    <string name="media_url_check_every_hours">Každých %1$d hodín</string>
+    <string name="media_url_check_running">Kontrola URL streamov…</string>
+    <string name="media_url_check_updated">Aktualizovaných %1$d URL streamov</string>
+    <string name="media_url_check_up_to_date">Všetky URL streamov sú aktuálne</string>
+    <string name="media_url_check_last">Naposledy skontrolované %1$s</string>
+    <string name="media_url_check_last_updated">Naposledy skontrolované %1$s · %2$d aktualizovaných</string>
 </resources>

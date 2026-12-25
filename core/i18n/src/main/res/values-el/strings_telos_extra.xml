@@ -164,4 +164,17 @@
     <string name="telos_cloned_apps_create">Δημιουργία Κλώνου</string>
     <string name="telos_settings_appearance_category">Εμφάνιση &amp; Μέγεθος Γραμματοσειράς</string>
     <string name="telos_settings_security_category">Ασφάλεια &amp; Κλείδωμα</string>
+    <string name="radio_auto_check_urls">Αυτόματος έλεγχος URL σταθμών</string>
+    <string name="radio_auto_check_urls_summary">Περιοδικός έλεγχος αποθηκευμένων διευθύνσεων Ραδιοφώνου και αυτόματη αντικατάσταση ανενεργών συνδέσμων</string>
+    <string name="radio_check_urls_now">Έλεγχος URL σταθμών τώρα</string>
+    <string name="tv_auto_check_urls">Αυτόματος έλεγχος URL καναλιών</string>
+    <string name="tv_auto_check_urls_summary">Περιοδική ανανέωση λιστών Τηλεόρασης και αυτόματη εναλλαγή ανενεργών αγαπημένων ροών</string>
+    <string name="tv_check_urls_now">Έλεγχος URL καναλιών τώρα</string>
+    <string name="media_url_check_interval">Συχνότητα αυτόματου ελέγχου URL</string>
+    <string name="media_url_check_every_hours">Κάθε %1$d ώρες</string>
+    <string name="media_url_check_running">Έλεγχος διευθύνσεων ροών…</string>
+    <string name="media_url_check_updated">Ενημερώθηκαν %1$d διευθύνσεις ροών</string>
+    <string name="media_url_check_up_to_date">Όλες οι διευθύνσεις ροών είναι ενημερωμένες</string>
+    <string name="media_url_check_last">Τελευταίος έλεγχος %1$s</string>
+    <string name="media_url_check_last_updated">Τελευταίος έλεγχος %1$s · %2$d ενημερώθηκαν</string>
 </resources>

@@ -48,7 +48,10 @@ import kotlin.text.*
  * and direct one-tap playback launch.
  */
 @Composable
-fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
+fun FavoriteMediaDrawerPage(
+    modifier: Modifier = Modifier,
+    onBackToDrawer: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val radioRepository: RadioRepository = koinInject()
     val tvLibrary: TvLibrary = koinInject()
@@ -75,20 +78,33 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
     val totalFavorites = radioFavorites.size + tvFavorites.size + playlists.size + songs.size
 
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            TelosCyberHeading {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBackToDrawer != null) {
+                IconButton(onClick = onBackToDrawer) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(de.mm20.launcher2.base.R.drawable.arrow_back_24px),
+                        contentDescription = stringResource(I18nR.string.hc_back),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                TelosCyberHeading {
+                    Text(
+                        text = stringResource(I18nR.string.hc_favorites),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TelosCyber.NeonCyan,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Text(
-                    text = stringResource(I18nR.string.hc_favorites),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TelosCyber.NeonCyan,
-                    fontWeight = FontWeight.Bold
+                    text = stringResource(I18nR.string.au_viewer_items, totalFavorites),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text(
-                text = stringResource(I18nR.string.au_viewer_items, totalFavorites),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         if (totalFavorites == 0) {

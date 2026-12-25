@@ -99,4 +99,17 @@
     <string name="stremio_audio_media_default">Video varsayılan ses parçası</string>
     <string name="stremio_audio_no_primary">Birincil ses dili yok</string>
     <string name="stremio_audio_media_default_summary">Mümkün olduğunda videoda varsayılan olarak işaretlenen ses parçasını kullanır.</string>
+    <string name="radio_auto_check_urls">İstasyon URL\'lerini otomatik kontrol et</string>
+    <string name="radio_auto_check_urls_summary">Kayıtlı Radyo yayın adreslerini düzenli olarak doğrular ve bozuk bağlantıları otomatik değiştirir</string>
+    <string name="radio_check_urls_now">İstasyon URL\'lerini şimdi kontrol et</string>
+    <string name="tv_auto_check_urls">Kanal URL\'lerini otomatik kontrol et</string>
+    <string name="tv_auto_check_urls_summary">TV oynatma listelerini düzenli olarak yeniler ve bozuk favori yayınları otomatik değiştirir</string>
+    <string name="tv_check_urls_now">Kanal URL\'lerini şimdi kontrol et</string>
+    <string name="media_url_check_interval">Otomatik URL kontrol aralığı</string>
+    <string name="media_url_check_every_hours">Her %1$d saatte bir</string>
+    <string name="media_url_check_running">Yayın URL\'leri kontrol ediliyor…</string>
+    <string name="media_url_check_updated">%1$d yayın URL\'si güncellendi</string>
+    <string name="media_url_check_up_to_date">Tüm yayın URL\'leri güncel</string>
+    <string name="media_url_check_last">Son kontrol %1$s</string>
+    <string name="media_url_check_last_updated">Son kontrol %1$s · %2$d güncellendi</string>
 </resources>

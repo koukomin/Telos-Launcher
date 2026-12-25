@@ -137,13 +137,20 @@ private fun RadioDashboardContent(
         if (uri != null) pendingRestore = uri
     }
 
+    val checkingUrls by viewModel.checkingUrls.collectAsStateWithLifecycle()
     if (showSettings) {
-        RadioSettingsScreen(settings, values, onBack = { showSettings = false },
+        RadioSettingsScreen(
+            settings = settings,
+            values = values,
+            checkingUrls = checkingUrls,
+            onBack = { showSettings = false },
             onUpdateImages = { viewModel.refreshStationImages(context) },
+            onCheckUrls = { viewModel.checkStationUrls(context) },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onExport = { exportM3uLauncher.launch("telos-radio.m3u") },
             onBackup = { backupLauncher.launch("telos-radio-backup.zip") },
-            onRestore = { restoreLauncher.launch(arrayOf("*/*")) })
+            onRestore = { restoreLauncher.launch(arrayOf("*/*")) },
+        )
         return
     }
     pendingRestore?.let { uri ->

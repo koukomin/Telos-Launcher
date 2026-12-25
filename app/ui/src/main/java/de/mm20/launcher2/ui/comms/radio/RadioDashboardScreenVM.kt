@@ -37,6 +37,7 @@ data class RadioText(@StringRes val resId: Int, val arg: Any? = null)
 class RadioDashboardScreenVM : ViewModel(), KoinComponent {
 
     private val repository: RadioRepository by inject()
+    private val urlUpdater: de.mm20.launcher2.comms.radio.RadioUrlUpdater by inject()
 
     val favorites = repository.observeFavorites()
         .catch { emit(emptyList()) } // a database that cannot be opened must not crash the screen
@@ -55,6 +56,9 @@ class RadioDashboardScreenVM : ViewModel(), KoinComponent {
     private val _isSearching = MutableStateFlow(false)
     val isSearching: StateFlow<Boolean> = _isSearching
 
+    private val _checkingUrls = MutableStateFlow(false)
+    val checkingUrls: StateFlow<Boolean> = _checkingUrls
+
     /** One-shot message for the user (shown as a toast, then cleared) */
     private val _message = MutableStateFlow<RadioText?>(null)
     val message: StateFlow<RadioText?> = _message
@@ -66,6 +70,33 @@ class RadioDashboardScreenVM : ViewModel(), KoinComponent {
 
     fun consumeMessage() {
         _message.value = null
+    }
+
+    fun checkStationUrls(context: Context) {
+        if (_checkingUrls.value) return
+        viewModelScope.launch {
+            _checkingUrls.value = true
+            try {
+                val summary = urlUpdater.checkAllFavorites()
+                RadioSettings(context.applicationContext).update {
+                    it.copy(
+                        lastUrlCheckAt = System.currentTimeMillis(),
+                        lastUrlCheckUpdated = summary.updated,
+                    )
+                }
+                _message.value = if (summary.updated > 0) {
+                    RadioText(I18nR.string.media_url_check_updated, summary.updated)
+                } else {
+                    RadioText(I18nR.string.media_url_check_up_to_date)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _message.value = RadioText(I18nR.string.au_radio_import_failed)
+            } finally {
+                _checkingUrls.value = false
+            }
+        }
     }
 
     fun updateSearchQuery(query: String) {

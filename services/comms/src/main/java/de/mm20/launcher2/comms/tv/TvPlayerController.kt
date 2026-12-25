@@ -391,14 +391,13 @@ class TvPlayerController(
                 _buffering.value = true
                 scope.launch {
                     val result = runCatching { catalog.refreshStreams() }.getOrDefault(TvRefreshResult.FAILED)
+                    runCatching { catalog.refreshExtras(force = true) }
                     if (generation != id || !wantsPlayback) return@launch
                     catalogChecked = true
-                    if (result == TvRefreshResult.UPDATED) {
-                        val fresh = _channel.value?.let { catalog.index.value?.channel(it.id) }
-                        if (fresh != null) {
-                            _channel.value = fresh
-                            ordered = TvFailover.order(fresh.streams, preferredUrl, settings.badStreams(), System.currentTimeMillis())
-                        }
+                    val fresh = _channel.value?.let { catalog.index.value?.channel(it.id) }
+                    if (fresh != null && (result == TvRefreshResult.UPDATED || fresh.streams != _channel.value?.streams)) {
+                        _channel.value = fresh
+                        ordered = TvFailover.order(fresh.streams, preferredUrl, settings.badStreams(), System.currentTimeMillis())
                     }
                     tryNext(id)
                 }

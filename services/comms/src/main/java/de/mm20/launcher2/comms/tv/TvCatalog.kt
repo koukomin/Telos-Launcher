@@ -42,6 +42,8 @@ class TvCatalog(context: Context) {
 
     /** Set by the Koin module: called (never blocking) when TV is opened, to load the optional extra sources */
     @Volatile var openHook: (() -> Unit)? = null
+    /** Set by the Koin module: suspends to refresh optional extra playlists (Free-TV, greektvm3u) */
+    @Volatile var refreshExtrasHook: (suspend (Boolean) -> Unit)? = null
     private val _status = MutableStateFlow(TvRefreshStatus())
 
     /** The current index; null until [open] (or a refresh) has produced one */
@@ -124,6 +126,11 @@ class TvCatalog(context: Context) {
      * version, which has been indexed by the time this returns. [index] then holds the new streams.
      */
     suspend fun refreshStreams(): TvRefreshResult = doRefresh(listOf(STREAMS))
+
+    /** Refreshes optional extra playlists (Free-TV, greektvm3u) when active. */
+    suspend fun refreshExtras(force: Boolean = true) {
+        runCatching { refreshExtrasHook?.invoke(force) }
+    }
 
     // ---------------------------------------------------------------------------------------
 

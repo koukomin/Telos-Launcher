@@ -766,7 +766,8 @@ Conversion units: length (m, km, dm, cm, mm, in, ft, yd, mi, nmi), mass (kg, g, 
 <!-- coderabbit-ai-generated-section:v1:42f51bd85477da0ef85eb94add53873e772a3ccbec374ae143a001d0f0d9ab9c -->
 
 - Places sort by distance when a location is cached. Quick actions keep their configured order. The empty-search drawer is alphabetical per profile (frozen apps can go last). Duplicates by item key are removed.
-- The launcher drawer also has a Media Favorites page for saved Radio stations and TV channels; swipe to it or use the visible page controls.
+- The launcher drawer also has a tab-free Media Favorites page for saved Radio stations, TV channels and playlists: swipe left on the drawer to reveal it (or open it from the search bar overflow menu / accessibility action), and swipe right or press Back to return.
+- Telos Radio and Telos TV periodically check saved station/channel stream URLs in the background (default every 6 hours, configurable 3–24h with manual **Check now** in settings) and self-heal broken streams automatically during playback (including cross-protocol redirects, Radio-Browser UUID/name fallback, and TV catalog + Greek playlist failover).
 
 <!-- /coderabbit-ai-generated:v1 -->
 

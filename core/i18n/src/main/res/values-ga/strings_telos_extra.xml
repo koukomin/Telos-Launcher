@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Rian fuaime réamhshocraithe físeán</string>
     <string name="stremio_audio_no_primary">Gan príomhtheanga fuaime</string>
     <string name="stremio_audio_media_default_summary">Úsáideann sé an rian fuaime marcáilte mar réamhshocrú san fhís, nuair atá sé ar fáil.</string>
+    <string name="radio_auto_check_urls">Seiceáil URLanna stáisiún go huathoibríoch</string>
+    <string name="radio_auto_check_urls_summary">Fíoraigh seoltaí srutha raidió go tréimhsiúil agus ionadaigh naisc briste go huathoibríoch</string>
+    <string name="radio_check_urls_now">Seiceáil URLanna stáisiún anois</string>
+    <string name="tv_auto_check_urls">Seiceáil URLanna cainéal go huathoibríoch</string>
+    <string name="tv_auto_check_urls_summary">Athnuachan liostaí teilifíse go tréimhsiúil agus aistrigh sruthanna ceanáin briste go huathoibríoch</string>
+    <string name="tv_check_urls_now">Seiceáil URLanna cainéal anois</string>
+    <string name="media_url_check_interval">Eatramh seiceála uathoibríoch URL</string>
+    <string name="media_url_check_every_hours">Gach %1$d uair an chloig</string>
+    <string name="media_url_check_running">Ag seiceáil URLanna srutha…</string>
+    <string name="media_url_check_updated">Nuashonraíodh %1$d URL srutha</string>
+    <string name="media_url_check_up_to_date">Tá gach URL srutha cothrom le dáta</string>
+    <string name="media_url_check_last">Seiceáladh go deireanach %1$s</string>
+    <string name="media_url_check_last_updated">Seiceáladh go deireanach %1$s · %2$d nuashonraithe</string>
 </resources>

@@ -17,6 +17,10 @@ class RadioSettings(context: Context) {
         val largeBuffer: Boolean = false,
         val editMetadata: Boolean = false,
         val editStreamUrls: Boolean = false,
+        val autoCheckUrls: Boolean = true,
+        val urlCheckIntervalHours: Int = DEFAULT_URL_CHECK_INTERVAL_HOURS,
+        val lastUrlCheckAt: Long = 0L,
+        val lastUrlCheckUpdated: Int = 0,
     )
     private val shared = synchronized(RadioSettings::class.java) {
         instance ?: Shared(context.applicationContext).also { instance = it }
@@ -39,16 +43,34 @@ class RadioSettings(context: Context) {
             largeBuffer = prefs.getBoolean("largeBuffer", false),
             editMetadata = prefs.getBoolean("editMetadata", false),
             editStreamUrls = prefs.getBoolean("editStreamUrls", false),
+            autoCheckUrls = prefs.getBoolean("autoCheckUrls", true),
+            urlCheckIntervalHours = prefs.getInt("urlCheckIntervalHours", DEFAULT_URL_CHECK_INTERVAL_HOURS)
+                .takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_URL_CHECK_INTERVAL_HOURS,
+            lastUrlCheckAt = prefs.getLong("lastUrlCheckAt", 0L),
+            lastUrlCheckUpdated = prefs.getInt("lastUrlCheckUpdated", 0),
         )
         @Synchronized fun update(change: (Values) -> Values) {
-            val value = change(state.value)
+            val raw = change(state.value)
+            val value = raw.copy(
+                urlCheckIntervalHours = raw.urlCheckIntervalHours.takeIf { it in ALLOWED_INTERVALS }
+                    ?: DEFAULT_URL_CHECK_INTERVAL_HOURS,
+            )
             state.value = value
             prefs.edit().putString("theme", value.theme)
                 .putBoolean("dynamicColors", value.dynamicColors).putBoolean("translucent", value.translucent)
                 .putBoolean("controlsScroll", value.controlsScroll).putBoolean("tapPlays", value.tapPlays)
                 .putBoolean("updateImages", value.updateImages).putBoolean("largeBuffer", value.largeBuffer)
-                .putBoolean("editMetadata", value.editMetadata).putBoolean("editStreamUrls", value.editStreamUrls).apply()
+                .putBoolean("editMetadata", value.editMetadata).putBoolean("editStreamUrls", value.editStreamUrls)
+                .putBoolean("autoCheckUrls", value.autoCheckUrls)
+                .putInt("urlCheckIntervalHours", value.urlCheckIntervalHours)
+                .putLong("lastUrlCheckAt", value.lastUrlCheckAt)
+                .putInt("lastUrlCheckUpdated", value.lastUrlCheckUpdated)
+                .apply()
         }
     }
-    companion object { private var instance: Shared? = null }
+    companion object {
+        const val DEFAULT_URL_CHECK_INTERVAL_HOURS = 6
+        val ALLOWED_INTERVALS = setOf(3, 6, 12, 24)
+        private var instance: Shared? = null
+    }
 }

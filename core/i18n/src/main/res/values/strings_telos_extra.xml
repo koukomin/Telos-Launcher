@@ -178,4 +178,17 @@
 <string name="telos_cloned_apps_create">Create Clone</string>
     <string name="telos_settings_appearance_category">Appearance &amp; Font Size</string>
     <string name="telos_settings_security_category">Security &amp; App Lock</string>
+    <string name="radio_auto_check_urls">Check station URLs automatically</string>
+    <string name="radio_auto_check_urls_summary">Periodically verify saved Radio stream addresses and replace broken links automatically</string>
+    <string name="radio_check_urls_now">Check station URLs now</string>
+    <string name="tv_auto_check_urls">Check channel URLs automatically</string>
+    <string name="tv_auto_check_urls_summary">Periodically refresh TV playlists and switch broken favorite streams automatically</string>
+    <string name="tv_check_urls_now">Check channel URLs now</string>
+    <string name="media_url_check_interval">Automatic URL check interval</string>
+    <string name="media_url_check_every_hours">Every %1$d hours</string>
+    <string name="media_url_check_running">Checking stream URLs…</string>
+    <string name="media_url_check_updated">Updated %1$d stream URLs</string>
+    <string name="media_url_check_up_to_date">All stream URLs are up to date</string>
+    <string name="media_url_check_last">Last checked %1$s</string>
+    <string name="media_url_check_last_updated">Last checked %1$s · %2$d updated</string>
 </resources>

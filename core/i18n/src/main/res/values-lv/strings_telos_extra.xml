@@ -81,4 +81,17 @@
     <string name="stremio_audio_media_default">Video noklusējuma audio celiņš</string>
     <string name="stremio_audio_no_primary">Nav galvenās audio valodas</string>
     <string name="stremio_audio_media_default_summary">Izmanto audio celiņu, kas videoklipā ir atzīmēts kā noklusējuma celiņš, ja tas ir pieejams.</string>
+    <string name="radio_auto_check_urls">Automātiski pārbaudīt staciju URL</string>
+    <string name="radio_auto_check_urls_summary">Periodiski pārbaudīt saglabātās radio straumju adreses un automātiski aizstāt nestrādājošās saites</string>
+    <string name="radio_check_urls_now">Pārbaudīt staciju URL tūlīt</string>
+    <string name="tv_auto_check_urls">Automātiski pārbaudīt kanālu URL</string>
+    <string name="tv_auto_check_urls_summary">Periodiski atsvaidzināt TV sarakstus un automātiski pārslēgt nestrādājošās izlases straumes</string>
+    <string name="tv_check_urls_now">Pārbaudīt kanālu URL tūlīt</string>
+    <string name="media_url_check_interval">Automātiskās URL pārbaudes intervāls</string>
+    <string name="media_url_check_every_hours">Ik pēc %1$d stundām</string>
+    <string name="media_url_check_running">Pārbauda straumju URL…</string>
+    <string name="media_url_check_updated">Atjaunināti %1$d straumju URL</string>
+    <string name="media_url_check_up_to_date">Visi straumju URL ir aktuāli</string>
+    <string name="media_url_check_last">Pēdējā pārbaude %1$s</string>
+    <string name="media_url_check_last_updated">Pēdējā pārbaude %1$s · %2$d atjaunināti</string>
 </resources>

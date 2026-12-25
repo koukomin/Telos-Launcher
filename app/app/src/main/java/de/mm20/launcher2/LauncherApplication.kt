@@ -328,6 +328,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         launch(Dispatchers.Default) { runCatching { get<StoreUpdateScheduler>().enable() } }
         launch(Dispatchers.Default) {
             runCatching { de.mm20.launcher2.comms.files.DiskCleanerWorker.enqueue(this@LauncherApplication) }
+            runCatching { de.mm20.launcher2.comms.media.StreamUrlCheckWorker.syncSchedule(this@LauncherApplication) }
         }
 
         // Telos Downloads: queue the downloads that were running when the process ended

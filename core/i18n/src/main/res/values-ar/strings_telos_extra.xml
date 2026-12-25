@@ -100,4 +100,17 @@
     <string name="stremio_audio_media_default">مسار الصوت الافتراضي للفيديو</string>
     <string name="stremio_audio_no_primary">لا توجد لغة صوتية أساسية</string>
     <string name="stremio_audio_media_default_summary">يستخدم المسار الصوتي المعيّن كافتراضي في الفيديو عند توفره.</string>
+    <string name="radio_auto_check_urls">فحص روابط المحطات تلقائياً</string>
+    <string name="radio_auto_check_urls_summary">التحقق دورياً من عناوين بث الراديو المحفوظة واستبدال الروابط المعطلة تلقائياً</string>
+    <string name="radio_check_urls_now">فحص روابط المحطات الآن</string>
+    <string name="tv_auto_check_urls">فحص روابط القنوات تلقائياً</string>
+    <string name="tv_auto_check_urls_summary">تحديث قوائم التلفاز دورياً وتبديل البثوث المفضلة المعطلة تلقائياً</string>
+    <string name="tv_check_urls_now">فحص روابط القنوات الآن</string>
+    <string name="media_url_check_interval">فترة الفحص التلقائي للروابط</string>
+    <string name="media_url_check_every_hours">كل %1$d ساعات</string>
+    <string name="media_url_check_running">جارٍ فحص روابط البث…</string>
+    <string name="media_url_check_updated">تم تحديث %1$d من روابط البث</string>
+    <string name="media_url_check_up_to_date">جميع روابط البث محدّثة</string>
+    <string name="media_url_check_last">آخر فحص %1$s</string>
+    <string name="media_url_check_last_updated">آخر فحص %1$s · تم تحديث %2$d</string>
 </resources>

@@ -64,7 +64,12 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
 
         // Streams are requested with an app specific user agent. Android's default "Dalvik/..."
         // agent is rejected by some stations (same fix as Transistor 4.3.8, for example Live365).
-        val httpFactory = DefaultHttpDataSource.Factory().setUserAgent(USER_AGENT)
+        // Cross-protocol redirects are required because many Icecast/Shoutcast redirectors jump https <-> http.
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent(USER_AGENT)
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(8_000)
+            .setReadTimeoutMs(8_000)
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder().apply {
             if (RadioSettings(this@RadioPlayerService).values.value.largeBuffer) {
                 // A larger reserve tolerates brief mobile/Wi-Fi outages, with a longer initial wait.

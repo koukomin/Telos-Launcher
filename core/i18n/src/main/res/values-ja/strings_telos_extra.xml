@@ -99,4 +99,17 @@
     <string name="stremio_audio_media_default">ビデオのデフォルトのオーディオトラック</string>
     <string name="stremio_audio_no_primary">第一音声言語なし</string>
     <string name="stremio_audio_media_default_summary">利用可能な場合は、ビデオ内でデフォルトとしてマークされたオーディオ トラックを使用します。</string>
+    <string name="radio_auto_check_urls">放送局URLを自動確認</string>
+    <string name="radio_auto_check_urls_summary">保存済みのラジオストリームURLを定期的に確認し、無効なリンクを自動で置き換えます</string>
+    <string name="radio_check_urls_now">今すぐ放送局URLを確認</string>
+    <string name="tv_auto_check_urls">チャンネルURLを自動確認</string>
+    <string name="tv_auto_check_urls_summary">TVプレイリストを定期的に更新し、再生できないお気に入りストリームを自動で切り替えます</string>
+    <string name="tv_check_urls_now">今すぐチャンネルURLを確認</string>
+    <string name="media_url_check_interval">URL自動確認の間隔</string>
+    <string name="media_url_check_every_hours">%1$d時間ごと</string>
+    <string name="media_url_check_running">ストリームURLを確認中…</string>
+    <string name="media_url_check_updated">%1$d件のストリームURLを更新しました</string>
+    <string name="media_url_check_up_to_date">すべてのストリームURLは最新です</string>
+    <string name="media_url_check_last">最終確認: %1$s</string>
+    <string name="media_url_check_last_updated">最終確認: %1$s · %2$d件更新</string>
 </resources>

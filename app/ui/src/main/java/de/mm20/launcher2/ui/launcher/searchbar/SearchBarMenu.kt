@@ -57,6 +57,7 @@ import java.util.UUID
 fun RowScope.SearchBarMenu(
     searchBarValue: String,
     onInputClear: () -> Unit,
+    onOpenFavoriteMedia: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -162,6 +163,21 @@ fun RowScope.SearchBarMenu(
                         Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null)
                     }
                 )
+                if (onOpenFavoriteMedia != null) {
+                    DropdownMenuItem(
+                        shape = MenuDefaults.middleItemShape,
+                        onClick = {
+                            showOverflowMenu = false
+                            onOpenFavoriteMedia()
+                        },
+                        text = {
+                            Text(stringResource(I18nR.string.telos_apps_tab_favorite_media))
+                        },
+                        leadingIcon = {
+                            Icon(painterResource(BaseR.drawable.music_note_24px), contentDescription = null)
+                        }
+                    )
+                }
                 DropdownMenuItem(
                     shape = MenuDefaults.middleItemShape,
                     onClick = {

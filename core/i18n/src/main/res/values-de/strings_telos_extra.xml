@@ -102,4 +102,17 @@
     <string name="stremio_audio_media_default">Standard-Audiospur für Video</string>
     <string name="stremio_audio_no_primary">Keine primäre Audiosprache</string>
     <string name="stremio_audio_media_default_summary">Verwendet die im Video als Standard markierte Audiospur, sofern verfügbar.</string>
+    <string name="radio_auto_check_urls">Sender-URLs automatisch prüfen</string>
+    <string name="radio_auto_check_urls_summary">Gespeicherte Radio-Stream-Adressen regelmäßig prüfen und defekte Links automatisch ersetzen</string>
+    <string name="radio_check_urls_now">Sender-URLs jetzt prüfen</string>
+    <string name="tv_auto_check_urls">Kanal-URLs automatisch prüfen</string>
+    <string name="tv_auto_check_urls_summary">TV-Wiedergabelisten regelmäßig aktualisieren und defekte Favoriten-Streams automatisch wechseln</string>
+    <string name="tv_check_urls_now">Kanal-URLs jetzt prüfen</string>
+    <string name="media_url_check_interval">Intervall für automatische URL-Prüfung</string>
+    <string name="media_url_check_every_hours">Alle %1$d Stunden</string>
+    <string name="media_url_check_running">Stream-URLs werden geprüft…</string>
+    <string name="media_url_check_updated">%1$d Stream-URLs aktualisiert</string>
+    <string name="media_url_check_up_to_date">Alle Stream-URLs sind aktuell</string>
+    <string name="media_url_check_last">Zuletzt geprüft %1$s</string>
+    <string name="media_url_check_last_updated">Zuletzt geprüft %1$s · %2$d aktualisiert</string>
 </resources>
