@@ -71,13 +71,21 @@ internal class SyncthingEngine(private val context: Context) {
         json("POST", "/rest/config/devices", device)
     }
 
-    suspend fun shareFolder(label: String, path: String, type: String, deviceIds: List<String>) = withContext(Dispatchers.IO) {
+    suspend fun shareFolder(
+        label: String,
+        path: String,
+        type: String,
+        deviceIds: List<String>,
+        explicitFolderId: String? = null,
+    ) = withContext(Dispatchers.IO) {
         File(path).mkdirs()
         val devices = JSONArray()
         deviceIds.filter { it.isNotBlank() }.forEach { devices.put(JSONObject().put("deviceID", it)) }
+        val resolvedId = explicitFolderId?.takeIf { it.isNotBlank() }
+            ?: (SyncthingFolders.folderId(label) + "-" + UUID.randomUUID().toString().take(8))
         val body = JSONObject()
-            .put("id", SyncthingFolders.folderId(label) + "-" + UUID.randomUUID().toString().take(8))
-            .put("label", label)
+            .put("id", resolvedId)
+            .put("label", label.ifBlank { resolvedId })
             .put("path", path)
             .put("type", type)
             .put("devices", devices)
@@ -87,7 +95,13 @@ internal class SyncthingEngine(private val context: Context) {
     }
 
     suspend fun acceptPending(folder: SyncthingPending, path: String, type: String) = withContext(Dispatchers.IO) {
-        shareFolder(folder.label.ifBlank { folder.id }, path, type, listOf(folder.from).filter { it.isNotBlank() })
+        shareFolder(
+            label = folder.label.ifBlank { folder.id },
+            path = path,
+            type = type,
+            deviceIds = listOf(folder.from).filter { it.isNotBlank() },
+            explicitFolderId = folder.id,
+        )
     }
 
     private fun startLocked() {
@@ -106,15 +120,32 @@ internal class SyncthingEngine(private val context: Context) {
         repeat(40) {
             if (gui.isFile) {
                 apiKey = Regex("<apikey>([^<]+)</apikey>").find(gui.readText())?.groupValues?.get(1).orEmpty()
-                if (apiKey.isNotBlank()) return
+                if (apiKey.isNotBlank()) {
+                    // Wait until the local REST API actually accepts connections.
+                    if (runCatching { json("GET", "/rest/system/ping") }.isSuccess) return
+                }
             }
             Thread.sleep(250)
         }
         check(apiKey.isNotBlank()) { "syncthing gui key missing" }
     }
 
-    private fun ensureBinary() {
-        if (binary.isFile && binary.canExecute() && binary.length() > 1_000_000) return
+    private val versionFile = File(context.filesDir, "syncthing.version")
+
+    fun installedVersion(): String? =
+        if (versionFile.isFile) versionFile.readText().trim().takeIf { it.isNotEmpty() } else null
+
+    suspend fun updateToLatest(): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            process?.destroy()
+            process = null
+            ensureBinary(forceUpdate = true)
+            installedVersion() ?: "latest"
+        }
+    }
+
+    private fun ensureBinary(forceUpdate: Boolean = false) {
+        if (!forceUpdate && binary.isFile && binary.canExecute() && binary.length() > 1_000_000) return
         val arch = when {
             Build.SUPPORTED_ABIS.contains("arm64-v8a") -> "arm64"
             Build.SUPPORTED_ABIS.contains("x86_64") -> "amd64"
@@ -126,6 +157,7 @@ internal class SyncthingEngine(private val context: Context) {
         api.readTimeout = 30000
         val release = api.inputStream.bufferedReader().use { JSONObject(it.readText()) }
         val tag = release.getString("tag_name")
+        if (!forceUpdate && installedVersion() == tag && binary.isFile && binary.canExecute()) return
         val asset = "syncthing-linux-$arch-$tag.tar.gz"
         val sumsUrl = release.getJSONArray("assets").let { assets ->
             (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").startsWith("sha256sum") && it.getString("name").endsWith(".txt") }
@@ -151,6 +183,7 @@ internal class SyncthingEngine(private val context: Context) {
             check(found.canonicalFile.path.startsWith(root.path + "/")) { "zip slip" }
             found.copyTo(binary, overwrite = true)
             binary.setExecutable(true, false)
+            versionFile.writeText(tag)
             unpack.deleteRecursively()
         } finally {
             gz.delete()
