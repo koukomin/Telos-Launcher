@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Alerte Meteo și Ploaie</string>
+    <string name="telos_weather_alert_channel_desc">Alerte pentru furtuni, grindină, ploaie, ninsoare, caniculă și vânt puternic</string>
+    <string name="telos_weather_alert_notif_title">Notificări Meteo și Ploaie</string>
+    <string name="telos_weather_alert_notif_summary">Alertă pentru furtuni, grindină, ploaie, ninsoare, caniculă, îngheț și vânt</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrează la alerte meteo</string>
+    <string name="telos_weather_alert_vibrate_summary">Activează vibrația la declanșarea unei alerte meteo</string>
+    <string name="telos_weather_alert_hail_title">Avertizare Grindină · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Se așteaptă grindină în următoarele ore. Rămâneți în interior.</string>
+    <string name="telos_weather_alert_storm_title">Alertă Furtună · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Furtună așteptată în curând. Evitați zonele expuse.</string>
+    <string name="telos_weather_alert_heat_title">Alertă Caniculă (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Temperaturi ridicate. Hidratați-vă și evitați soarele la prânz.</string>
+    <string name="telos_weather_alert_freeze_title">Alertă Îngheț (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperaturi sub zero grade. Atenție la polei.</string>
+    <string name="telos_weather_alert_wind_title">Vânt Puternic (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Vânt puternic așteptat. Securizați obiectele exterioare.</string>
+    <string name="telos_weather_alert_snow_title">Alertă Ninsoare · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Ninsoare sau lapoviță așteptată în următoarele ore.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Ploaie Torențială Așteptată · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Alertă Ploaie (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Luați umbrela — ploaie probabilă în următoarele %1$d ore.</string>
+</resources>

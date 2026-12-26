@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Allerte Meteo e Pioggia</string>
+    <string name="telos_weather_alert_channel_desc">Avvisi per temporali, grandine, pioggia, neve, ondate di calore e vento forte</string>
+    <string name="telos_weather_alert_notif_title">Notifiche Meteo e Pioggia</string>
+    <string name="telos_weather_alert_notif_summary">Avviso per temporali, grandine, pioggia, neve, caldo, gelo e vento forte</string>
+    <string name="telos_weather_alert_vibrate_title">Vibra per allerte meteo</string>
+    <string name="telos_weather_alert_vibrate_summary">Attiva la vibrazione quando scatta un\'allerta meteo</string>
+    <string name="telos_weather_alert_hail_title">Allerta Grandine · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Grandine prevista nelle prossime ore. Proteggi i veicoli e resta al chiuso.</string>
+    <string name="telos_weather_alert_storm_title">Allerta Temporale · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Temporali in arrivo. Evita le aree esposte.</string>
+    <string name="telos_weather_alert_heat_title">Allerta Caldo (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Temperature elevate previste. Resta idratato ed evita il sole di mezzogiorno.</string>
+    <string name="telos_weather_alert_freeze_title">Allerta Gelo (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperature sotto zero previste. Attenzione al ghiaccio sulle strade.</string>
+    <string name="telos_weather_alert_wind_title">Vento Forte (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Venti forti previsti. Fissa gli oggetti all\'aperto.</string>
+    <string name="telos_weather_alert_snow_title">Allerta Neve · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Neve o nevischio previsto nelle prossime ore.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Pioggia Intensa Prevista · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Allerta Pioggia (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Porta un ombrello — pioggia probabile nelle prossime %1$d ore.</string>
+</resources>

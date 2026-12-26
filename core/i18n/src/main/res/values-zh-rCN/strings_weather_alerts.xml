@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">恶劣天气与降雨预警</string>
+    <string name="telos_weather_alert_channel_desc">雷暴、冰雹、降雨、降雪、高温和大风预警</string>
+    <string name="telos_weather_alert_notif_title">恶劣天气与降雨通知</string>
+    <string name="telos_weather_alert_notif_summary">雷暴、冰雹、降雨、降雪、高温、结冰和大风提醒</string>
+    <string name="telos_weather_alert_vibrate_title">天气预警时振动</string>
+    <string name="telos_weather_alert_vibrate_summary">触发恶劣天气预警时启用振动</string>
+    <string name="telos_weather_alert_hail_title">冰雹预警 · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">未来几小时预计有冰雹，请保护车辆并留在室内。</string>
+    <string name="telos_weather_alert_storm_title">雷暴预警 · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">预计很快有雷暴活动，请避开空旷区域。</string>
+    <string name="telos_weather_alert_heat_title">高温预警 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">即将出现高温，请注意补水并避免正午暴晒。</string>
+    <string name="telos_weather_alert_freeze_title">结冰预警 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">预计气温低于零度，请注意路面结冰。</string>
+    <string name="telos_weather_alert_wind_title">大风预警 (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">预计有强风，请固定室外松动物品。</string>
+    <string name="telos_weather_alert_snow_title">降雪预警 · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">未来几小时预计有雪或雨夹雪。</string>
+    <string name="telos_weather_alert_heavy_rain_title">预计强降雨 · %1$s</string>
+    <string name="telos_weather_alert_rain_title">降雨提醒 (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">请带伞 — 未来 %1$d 小时内可能降雨。</string>
+</resources>

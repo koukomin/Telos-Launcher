@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Alerty pogodowe i deszczowe</string>
+    <string name="telos_weather_alert_channel_desc">Ostrzeżenia o burzach, gradzie, deszczu, śniegu, upale i silnym wietrze</string>
+    <string name="telos_weather_alert_notif_title">Powiadomienia o pogodzie i deszczu</string>
+    <string name="telos_weather_alert_notif_summary">Alerty o burzach, gradzie, deszczu, śniegu, upale, mrozie i wietrze</string>
+    <string name="telos_weather_alert_vibrate_title">Wibracje przy alercie pogodowym</string>
+    <string name="telos_weather_alert_vibrate_summary">Włącz wibracje przy ostrzeżeniu pogodowym</string>
+    <string name="telos_weather_alert_hail_title">Ostrzeżenie przed gradem · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">W najbliższych godzinach możliwy grad. Zabezpiecz pojazdy i pozostań w domu.</string>
+    <string name="telos_weather_alert_storm_title">Alert burzowy · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Wkrótce możliwe burze. Unikaj otwartych przestrzeni.</string>
+    <string name="telos_weather_alert_heat_title">Alert upałów (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Nadchodzą wysokie temperatury. Pij wodę i unikaj słońca w południe.</string>
+    <string name="telos_weather_alert_freeze_title">Alert mrozowy (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Spodziewane ujemne temperatury. Uważaj na oblodzone drogi.</string>
+    <string name="telos_weather_alert_wind_title">Silny wiatr (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Oczekiwany silny wiatr. Zabezpiecz luźne przedmioty na zewnątrz.</string>
+    <string name="telos_weather_alert_snow_title">Alert śnieżny · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">W najbliższych godzinach możliwy śnieg lub deszcz ze śniegiem.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Oczekiwany silny deszcz · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Alert deszczowy (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Weź parasol — opady prawdopodobne w ciągu najbliższych %1$d godz.</string>
+</resources>

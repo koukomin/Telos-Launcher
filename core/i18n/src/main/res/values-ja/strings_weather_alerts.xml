@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">気象・雨量アラート</string>
+    <string name="telos_weather_alert_channel_desc">雷雨、ひょう、雨、雪、猛暑、強風の警報</string>
+    <string name="telos_weather_alert_notif_title">荒天・雨量通知</string>
+    <string name="telos_weather_alert_notif_summary">雷雨、ひょう、雨、雪、猛暑、凍結、強風を通知します</string>
+    <string name="telos_weather_alert_vibrate_title">気象アラート時にバイブレーション</string>
+    <string name="telos_weather_alert_vibrate_summary">荒天アラート発生時にバイブレーションを作動します</string>
+    <string name="telos_weather_alert_hail_title">ひょう警報 · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">数時間以内にひょうの恐れがあります。屋内でお過ごしください。</string>
+    <string name="telos_weather_alert_storm_title">雷雨警報 · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">間もなく雷雨が予想されます。屋外の開けた場所を避けてください。</string>
+    <string name="telos_weather_alert_heat_title">猛暑警報 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">高温が予想されます。水分補給を心がけ、日中の直射日光を避けてください。</string>
+    <string name="telos_weather_alert_freeze_title">凍結警報 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">氷点下が予想されます。路面凍結にご注意ください。</string>
+    <string name="telos_weather_alert_wind_title">強風警報 (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">強風が予想されます。屋外の飛びやすい物を固定してください。</string>
+    <string name="telos_weather_alert_snow_title">雪警報 · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">数時間以内に雪またはみぞれが予想されます。</string>
+    <string name="telos_weather_alert_heavy_rain_title">大雨の恐れ · %1$s</string>
+    <string name="telos_weather_alert_rain_title">雨アラート (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">傘をお持ちください — 今後%1$d時間以内に雨の予報です。</string>
+</resources>

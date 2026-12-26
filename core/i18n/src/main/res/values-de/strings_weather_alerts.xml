@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Unwetter- &amp; Regenwarnungen</string>
+    <string name="telos_weather_alert_channel_desc">Warnungen vor Gewitter, Hagel, Regen, Schnee, Hitze und starkem Wind</string>
+    <string name="telos_weather_alert_notif_title">Unwetter- &amp; Regenbenachrichtigungen</string>
+    <string name="telos_weather_alert_notif_summary">Warnung bei Sturm, Hagel, Regen, Schnee, Hitzewelle, Frost und starkem Wind</string>
+    <string name="telos_weather_alert_vibrate_title">Bei Wetterwarnung vibrieren</string>
+    <string name="telos_weather_alert_vibrate_summary">Haptische Vibration bei aktiver Wetterwarnung auslösen</string>
+    <string name="telos_weather_alert_hail_title">Hagelwarnung · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">In den nächsten Stunden wird Hagel erwartet. Fahrzeuge schützen und drinnen bleiben.</string>
+    <string name="telos_weather_alert_storm_title">Gewitterwarnung · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Gewitter in Kürze erwartet. Offene Flächen meiden.</string>
+    <string name="telos_weather_alert_heat_title">Hitzewarnung (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Hohe Temperaturen erwartet. Viel trinken und Mittagssonne meiden.</string>
+    <string name="telos_weather_alert_freeze_title">Frostwarnung (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperaturen unter Null erwartet. Vorsicht vor Glätte und Frost.</string>
+    <string name="telos_weather_alert_wind_title">Sturmwarnung (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Starker Wind erwartet. Lose Gegenstände im Freien sichern.</string>
+    <string name="telos_weather_alert_snow_title">Schneewarnung · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">In den nächsten Stunden wird Schnee oder Schneeregen erwartet.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Starkregen erwartet · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Regenwarnung (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Regenschirm mitnehmen — Niederschlag in den nächsten %1$d Stunden wahrscheinlich.</string>
+</resources>

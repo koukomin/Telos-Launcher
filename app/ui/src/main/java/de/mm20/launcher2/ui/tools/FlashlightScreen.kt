@@ -84,7 +84,12 @@ fun FlashlightScreen() {
     val cameraManager = remember { context.getSystemService(Context.CAMERA_SERVICE) as CameraManager }
     val cameraId = remember {
         try {
-            cameraManager.cameraIdList.firstOrNull { id ->
+            val ids = cameraManager.cameraIdList
+            ids.firstOrNull { id ->
+                val chars = cameraManager.getCameraCharacteristics(id)
+                chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
+                    chars.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+            } ?: ids.firstOrNull { id ->
                 val chars = cameraManager.getCameraCharacteristics(id)
                 chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
             }
@@ -121,8 +126,8 @@ fun FlashlightScreen() {
 
     LaunchedEffect(toneGenerator) { if (toneGenerator == null) outputMode = FlashlightOutputMode.LightOnly }
 
-    DisposableEffect(isMorsePlaying) {
-        val active = isMorsePlaying
+    DisposableEffect(isMorsePlaying, isScreenFlashOn, isSirenPlaying) {
+        val active = isMorsePlaying || isScreenFlashOn || isSirenPlaying
         val alreadyKept = activity?.window?.attributes?.flags?.and(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0
         if (active) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { if (active && !alreadyKept) activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
@@ -143,12 +148,13 @@ fun FlashlightScreen() {
         }
     }
 
-    // Hardware Torch Strength (Dimming) API 33+
+    // Hardware Torch Strength (Dimming) API 33+ — default to saved or full brightness instead of dimmest level 1
     LaunchedEffect(cameraId) {
         if (cameraId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
                 val chars = cameraManager.getCameraCharacteristics(cameraId)
                 maxStrength = chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                torchStrength = FlashlightPowerTools.savedStrength(context, maxStrength)
             } catch (_: Exception) {}
         }
     }

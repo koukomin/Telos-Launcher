@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">惡劣天氣與降雨預警</string>
+    <string name="telos_weather_alert_channel_desc">雷暴、冰雹、降雨、降雪、高溫和強風預警</string>
+    <string name="telos_weather_alert_notif_title">惡劣天氣與降雨通知</string>
+    <string name="telos_weather_alert_notif_summary">雷暴、冰雹、降雨、降雪、高溫、結冰和強風提醒</string>
+    <string name="telos_weather_alert_vibrate_title">天氣預警時震動</string>
+    <string name="telos_weather_alert_vibrate_summary">觸發惡劣天氣預警時啟用震動</string>
+    <string name="telos_weather_alert_hail_title">冰雹預警 · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">未來幾小時預計有冰雹，請保護車輛並留在室內。</string>
+    <string name="telos_weather_alert_storm_title">雷暴預警 · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">預計很快有雷暴活動，請避開空曠區域。</string>
+    <string name="telos_weather_alert_heat_title">高溫預警 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">即將出現高溫，請注意補水並避免正午曝曬。</string>
+    <string name="telos_weather_alert_freeze_title">結冰預警 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">預計氣溫低於零度，請注意路面結冰。</string>
+    <string name="telos_weather_alert_wind_title">強風預警 (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">預計有強風，請固定室外鬆動物品。</string>
+    <string name="telos_weather_alert_snow_title">降雪預警 · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">未來幾小時預計有雪或雨夾雪。</string>
+    <string name="telos_weather_alert_heavy_rain_title">預計強降雨 · %1$s</string>
+    <string name="telos_weather_alert_rain_title">降雨提醒 (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">請帶傘 — 未來 %1$d 小時內可能降雨。</string>
+</resources>
