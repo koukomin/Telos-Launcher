@@ -2533,5 +2533,7 @@
     <string name="nd_login_fallback_hint">Enter your NextDNS email and password. Credentials are never saved; only the resulting API key is stored in the encrypted vault.</string>
     <string name="nd_login_email">@string/ermis_email</string>
 <string name="nd_login_password">@string/hc_password</string>
+    <string name="telos_system_hide_shizuku_root">Hide Shizuku (Root active)</string>
+    <string name="telos_system_show_shizuku_root">Show Shizuku on Home</string>
 </resources>
 

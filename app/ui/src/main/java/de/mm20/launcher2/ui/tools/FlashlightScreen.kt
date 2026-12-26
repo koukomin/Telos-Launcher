@@ -395,10 +395,10 @@ fun FlashlightScreen() {
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
                             TelosRadialGauge(
-                                progress = torchStrength,
-                                valueText = "${(torchStrength * 100).roundToInt()}%",
-                                labelText = stringResource(I18nR.string.hc_brightness),
-                                size = if (shortHeight) 72.dp else 96.dp,
+                                progress = torchStrength.coerceIn(0f, 1f),
+                                valueText = "${(torchStrength.coerceIn(0f, 1f) * 100).roundToInt()}%",
+                                labelText = if (shortHeight) "" else stringResource(I18nR.string.hc_brightness),
+                                size = if (shortHeight) 84.dp else 104.dp,
                                 accentColor = neonCyan
                             )
                             IconButton(
