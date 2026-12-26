@@ -1,0 +1,2 @@
+- test(nextdns): avoid literal cleartext URL in diff safety check
+- feat(nextdns): add 1-tap NextDNS account auto-connect with API-key detection and email/password fallback
