@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -77,32 +78,54 @@ fun FavoriteMediaDrawerPage(
     val songs = youtube?.library?.favorites?.collectAsStateWithLifecycle()?.value.orEmpty()
     val totalFavorites = radioFavorites.size + tvFavorites.size + playlists.size + songs.size
 
-    Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val consumeVerticalScroll = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset = androidx.compose.ui.geometry.Offset(0f, available.y)
+
+            override suspend fun onPostFling(
+                consumed: androidx.compose.ui.unit.Velocity,
+                available: androidx.compose.ui.unit.Velocity,
+            ): androidx.compose.ui.unit.Velocity = androidx.compose.ui.unit.Velocity(0f, available.y)
+        }
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBackToDrawer != null) {
-                IconButton(onClick = onBackToDrawer) {
+                IconButton(onClick = onBackToDrawer, modifier = Modifier.size(36.dp)) {
                     Icon(
                         painter = androidx.compose.ui.res.painterResource(de.mm20.launcher2.base.R.drawable.arrow_back_24px),
                         contentDescription = stringResource(I18nR.string.hc_back),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
+                Spacer(Modifier.width(4.dp))
             }
-            Column(modifier = Modifier.weight(1f)) {
-                TelosCyberHeading {
-                    Text(
-                        text = stringResource(I18nR.string.hc_favorites),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TelosCyber.NeonCyan,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+            TelosCyberHeading {
+                Text(
+                    text = stringResource(I18nR.string.hc_favorites),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TelosCyber.NeonCyan,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
                 Text(
                     text = stringResource(I18nR.string.au_viewer_items, totalFavorites),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }
@@ -117,37 +140,54 @@ fun FavoriteMediaDrawerPage(
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(140.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
+                columns = GridCells.Adaptive(116.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 20.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(consumeVerticalScroll),
             ) {
                 if (youtube != null && (playlists.isNotEmpty() || songs.isNotEmpty())) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Column {
-                            Text(stringResource(I18nR.string.telos_youtube_music_label),
-                                style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(I18nR.string.telos_youtube_music_label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = TelosCyber.NeonCyan,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                             if (youtube.resolving.collectAsStateWithLifecycle().value) {
                                 LinearProgressIndicator(Modifier.fillMaxWidth())
                             }
-                            youtube.message.collectAsStateWithLifecycle().value?.let { Text(it) }
+                            youtube.message.collectAsStateWithLifecycle().value?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
                         }
                     }
                     items(playlists.keys.toList(), key = { "playlist_$it" }) { name ->
                         val tracks = playlists.getValue(name)
-                        Card(onClick = { youtube.play(context, tracks.first(), true, tracks) }) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(name, style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(I18nR.string.telos_youtube_play_playlist))
-                                Text(stringResource(I18nR.string.au_viewer_items, tracks.size))
+                        Card(
+                            onClick = { youtube.play(context, tracks.first(), true, tracks) },
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Column(Modifier.padding(8.dp)) {
+                                Text(name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(
+                                    stringResource(I18nR.string.au_viewer_items, tracks.size),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
                             }
                         }
                     }
                     items(songs.distinctBy { it.url }, key = { "song_${it.url}" }) { song ->
-                        Card(onClick = { youtube.play(context, song, true, songs) }) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(song.title, style = MaterialTheme.typography.titleSmall)
-                                Text(song.artist, style = MaterialTheme.typography.bodySmall)
+                        Card(
+                            onClick = { youtube.play(context, song, true, songs) },
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Column(Modifier.padding(8.dp)) {
+                                Text(song.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(song.artist, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }
