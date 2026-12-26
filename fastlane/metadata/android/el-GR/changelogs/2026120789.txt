@@ -1,0 +1,1 @@
+- feat(music): add Poweramp & Poweramp Equalizer audio engine, AutoEQ parser, and per-output preset routing (#217)
