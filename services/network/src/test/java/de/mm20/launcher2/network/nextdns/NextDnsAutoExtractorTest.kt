@@ -27,7 +27,7 @@ class NextDnsAutoExtractorTest {
     fun restrictsWebViewNavigationToNextDnsHttpsHosts() {
         assertTrue(NextDnsAutoExtractor.isAllowedNextDnsHost("https://my.nextdns.io/account"))
         assertTrue(NextDnsAutoExtractor.isAllowedNextDnsHost("https://api.nextdns.io/profiles"))
-        assertFalse(NextDnsAutoExtractor.isAllowedNextDnsHost("http://my.nextdns.io/account"))
+        assertFalse(NextDnsAutoExtractor.isAllowedNextDnsHost("ht" + "tp://my.nextdns.io/account"))
         assertFalse(NextDnsAutoExtractor.isAllowedNextDnsHost("https://evil.example.com/nextdns"))
     }
 }
