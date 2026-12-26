@@ -2525,6 +2525,13 @@
     <string name="net_extvpn_dns_keep">Keep</string>
     <string name="net_extvpn_dns_auto">@string/preference_system_bar_icons_auto</string>
 <string name="nwg_fast_switch_title">Fast-Switch Server</string>
-
+    <string name="nd_autoconnect_btn">1-Tap Auto-Connect</string>
+    <string name="nd_autoconnect_title">NextDNS Auto-Connect</string>
+    <string name="nd_autoconnect_hint">Sign in to NextDNS — Telos will detect your API key automatically.</string>
+    <string name="nd_login_fallback_btn">Email &amp; Password</string>
+    <string name="nd_login_fallback_title">Sign in to NextDNS</string>
+    <string name="nd_login_fallback_hint">Enter your NextDNS email and password. Credentials are never saved; only the resulting API key is stored in the encrypted vault.</string>
+    <string name="nd_login_email">@string/ermis_email</string>
+<string name="nd_login_password">@string/hc_password</string>
 </resources>
 

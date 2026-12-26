@@ -25,6 +25,20 @@ class NextDnsRepository(context: Context) {
         vault.write(credentials)
         profile
     }
+    suspend fun connectWithApiKey(key: String, preferredProfileId: String? = null): NextDnsProfile = operation {
+        val cleanKey = NextDnsValidation.apiKey(key)
+        val validPreferred = preferredProfileId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            runCatching { NextDnsValidation.profileId(it) }.getOrNull()
+        }
+        val profile = if (validPreferred != null) {
+            api.profile(validPreferred, cleanKey)
+        } else {
+            api.listProfiles(cleanKey).firstOrNull() ?: throw NextDnsException(NextDnsErrorKind.API)
+        }
+        kotlin.coroutines.coroutineContext.ensureActive()
+        vault.write(NextDnsCredentials(profile.id, cleanKey))
+        profile
+    }
     suspend fun disconnect() = operation { vault.clear() }
     suspend fun loadLogs(search: String = "", status: String? = null, cursor: String? = null): NextDnsPage<NextDnsLog> = operation {
         val credentials = credentials()

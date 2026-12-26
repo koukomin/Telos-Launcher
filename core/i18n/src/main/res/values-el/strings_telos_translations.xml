@@ -184,4 +184,12 @@
     <string name="net_extvpn_dns_keep">Διατήρηση</string>
     <string name="net_extvpn_dns_auto">Αυτόματο</string>
     <string name="nwg_fast_switch_title">Γρήγορη Εναλλαγή Server</string>
+    <string name="nd_autoconnect_btn">Αυτόματη Σύνδεση (1-Tap)</string>
+    <string name="nd_autoconnect_title">Αυτόματη Σύνδεση NextDNS</string>
+    <string name="nd_autoconnect_hint">Συνδεθείτε στο NextDNS — το Telos θα εντοπίσει αυτόματα το API key σας.</string>
+    <string name="nd_login_fallback_btn">Email &amp; Κωδικός</string>
+    <string name="nd_login_fallback_title">Σύνδεση στο NextDNS</string>
+    <string name="nd_login_fallback_hint">Εισαγάγετε το email και τον κωδικό σας στο NextDNS. Τα στοιχεία δεν αποθηκεύονται· αποθηκεύεται μόνο το API key στο κρυπτογραφημένο vault.</string>
+    <string name="nd_login_email">Email</string>
+    <string name="nd_login_password">Κωδικός</string>
 </resources>
