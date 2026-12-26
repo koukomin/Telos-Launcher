@@ -215,12 +215,12 @@ internal fun TelosAdaptiveTopBarRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (compactHeight) 48.dp else 56.dp)
+            .heightIn(min = if (compactHeight) 44.dp else 48.dp)
             .padding(
-                start = if (showBackButton) 4.dp else 16.dp,
+                start = if (showBackButton) 4.dp else 12.dp,
                 end = 4.dp,
-                top = if (compactHeight) 2.dp else 6.dp,
-                bottom = if (compactHeight) 2.dp else 6.dp,
+                top = 2.dp,
+                bottom = 2.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -247,13 +247,9 @@ internal fun TelosAdaptiveTopBarRow(
                         Text(
                             text = title,
                             modifier = Modifier.semantics { heading() },
-                            style = if (compactHeight) {
-                                MaterialTheme.typography.titleMedium
-                            } else {
-                                MaterialTheme.typography.titleLarge
-                            },
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = if (compactHeight) 1 else 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = LocalContentColor.current,
                         )

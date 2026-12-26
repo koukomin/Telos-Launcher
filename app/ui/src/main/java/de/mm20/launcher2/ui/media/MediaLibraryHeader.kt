@@ -46,46 +46,43 @@ internal fun MediaLibraryHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Small, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Small, vertical = 2.dp),
         shape = MaterialTheme.shapes.large,
         color = virtualAppElevated(),
         contentColor = scheme.onSurface,
         border = BorderStroke(1.dp, scheme.outlineVariant),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Small, vertical = 4.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)) {
             val width = maxWidth
             val fontScale = LocalDensity.current.fontScale
             val compact = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.compactLibraryChrome(maxHeight.value, fontScale)
-            val actionsBelow = !keepActionsInline && !compact &&
-                width < 400.dp * fontScale && maxHeight >= 320.dp
 
             Column {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     leading()
-                    Box(Modifier.weight(1f).padding(horizontal = UiSpacing.Small, vertical = 4.dp)) {
+                    Box(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 2.dp)) {
                         if (titleContent != null) titleContent() else {
                             Column {
                                 Text(
                                     title,
                                     modifier = Modifier.semantics { heading() },
-                                    style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
-                                    maxLines = if (compact) 1 else 2,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                if (!status.isNullOrBlank()) {
-                                    Text(status, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                                if (!status.isNullOrBlank() && !compact && fontScale < 1.3f) {
+                                    Text(
+                                        status,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = scheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                             }
                         }
                     }
-                    if (!actionsBelow) {
-                        LibraryActionStrip(Modifier.widthIn(max = width / 2), actions)
-                    }
-                }
-                if (actionsBelow) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        LibraryActionStrip(Modifier, actions)
-                    }
+                    LibraryActionStrip(Modifier.widthIn(max = width * 0.45f), actions)
                 }
                 below()
             }
