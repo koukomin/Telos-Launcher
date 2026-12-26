@@ -140,4 +140,26 @@
     <string name="tsync_capability_server">Οι μετακινήσεις και αντιγραφές στον διακομιστή εξαρτώνται από την υπηρεσία και τα δικαιώματά σας.</string>
     <string name="tsync_capability_history">Το ιστορικό εκδόσεων είναι προαιρετικό και πρέπει να ενεργοποιηθεί για αυτή την εργασία. Η επαναφορά απαιτεί δικαίωμα εγγραφής και διατηρημένα αντίγραφα.</string>
     <string name="tsync_capability_comparison">Αν οι δύο υπηρεσίες δεν παρέχουν το ίδιο άθροισμα ελέγχου, η σύγκριση μπορεί να χρησιμοποιήσει το μέγεθος ή τον χρόνο τροποποίησης.</string>
+    <!-- Severe Weather & Rain Alerts -->
+    <string name="telos_weather_alert_channel_name">Ειδοποιήσεις Καιρού &amp; Βροχής</string>
+    <string name="telos_weather_alert_channel_desc">Προειδοποιήσεις για καταιγίδες, χαλάζι, βροχή, χιόνι, καύσωνα και ισχυρούς ανέμους</string>
+    <string name="telos_weather_alert_notif_title">Ειδοποιήσεις Επικίνδυνου Καιρού &amp; Βροχής</string>
+    <string name="telos_weather_alert_notif_summary">Ειδοποίηση για καταιγίδες, χαλάζι, βροχή, χιόνι, καύσωνα, παγετό και ισχυρούς ανέμους</string>
+    <string name="telos_weather_alert_vibrate_title">Δόνηση στις Ειδοποιήσεις Καιρού</string>
+    <string name="telos_weather_alert_vibrate_summary">Ενεργοποίηση δόνησης όταν εμφανίζεται προειδοποίηση καιρού</string>
+    <string name="telos_weather_alert_hail_title">Προειδοποίηση Χαλαζιού · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Αναμένεται χαλάζι τις επόμενες ώρες. Προστατέψτε οχήματα και μείνετε σε εσωτερικό χώρο.</string>
+    <string name="telos_weather_alert_storm_title">Προειδοποίηση Καταιγίδας · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Αναμένεται καταιγίδα σύντομα. Αποφύγετε εκτεθειμένους χώρους.</string>
+    <string name="telos_weather_alert_heat_title">Προειδοποίηση Καύσωνα (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Αναμένονται υψηλές θερμοκρασίες. Μείνετε ενυδατωμένοι και αποφύγετε τον μεσημεριανό ήλιο.</string>
+    <string name="telos_weather_alert_freeze_title">Προειδοποίηση Παγετού (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Αναμένονται θερμοκρασίες υπό το μηδέν. Προσοχή στον παγετό στους δρόμους.</string>
+    <string name="telos_weather_alert_wind_title">Ισχυροί Άνεμοι (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Αναμένονται ισχυροί άνεμοι. Ασφαλίστε εκτεθειμένα αντικείμενα.</string>
+    <string name="telos_weather_alert_snow_title">Προειδοποίηση Χιονιού · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Αναμένεται χιόνι ή χιονόνερο τις επόμενες ώρες.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Έντονη Βροχόπτωση · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Πιθανότητα Βροχής (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Πάρτε ομπρέλα — αναμένεται βροχή τις επόμενες %1$d ώρες.</string>
 </resources>

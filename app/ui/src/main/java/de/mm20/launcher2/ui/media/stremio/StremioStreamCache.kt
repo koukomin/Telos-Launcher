@@ -134,13 +134,21 @@ internal class FragmentedCacheDataSource(
     private var acquired = false
 
     override fun open(dataSpec: DataSpec): Long {
-        check(!acquired)
-        video?.acquire()
-        acquired = true
-        // DataSource callers must close even after an unsuccessful open.
-        return delegate.open(
-            dataSpec.buildUpon().setFlags(dataSpec.flags or DataSpec.FLAG_ALLOW_CACHE_FRAGMENTATION).build(),
-        )
+        if (!acquired) {
+            video?.acquire()
+            acquired = true
+        }
+        return try {
+            delegate.open(
+                dataSpec.buildUpon().setFlags(dataSpec.flags or DataSpec.FLAG_ALLOW_CACHE_FRAGMENTATION).build(),
+            )
+        } catch (t: Throwable) {
+            if (acquired) {
+                acquired = false
+                video?.release()
+            }
+            throw t
+        }
     }
 
     override fun close() {

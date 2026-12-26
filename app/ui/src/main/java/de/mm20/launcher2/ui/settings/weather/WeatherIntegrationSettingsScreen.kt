@@ -316,8 +316,8 @@ fun WeatherIntegrationSettingsScreen() {
                         mutableStateOf(de.mm20.launcher2.weather.WeatherAlertEngine.isVibrationEnabled(context))
                     }
                     SwitchPreference(
-                        title = "Severe Weather & Rain Notifications",
-                        summary = "Alert for storms, hail, rain, snow, heatwave, freeze, and strong winds",
+                        title = stringResource(I18nR.string.telos_weather_alert_notif_title),
+                        summary = stringResource(I18nR.string.telos_weather_alert_notif_summary),
                         value = severeNotifEnabled,
                         onValueChanged = { enabled ->
                             severeNotifEnabled = enabled
@@ -326,8 +326,8 @@ fun WeatherIntegrationSettingsScreen() {
                     )
                     if (severeNotifEnabled) {
                         SwitchPreference(
-                            title = "Vibrate on Weather Alert",
-                            summary = "Trigger haptic vibration when a severe weather alert fires",
+                            title = stringResource(I18nR.string.telos_weather_alert_vibrate_title),
+                            summary = stringResource(I18nR.string.telos_weather_alert_vibrate_summary),
                             value = severeVibrateEnabled,
                             onValueChanged = { enabled ->
                                 severeVibrateEnabled = enabled

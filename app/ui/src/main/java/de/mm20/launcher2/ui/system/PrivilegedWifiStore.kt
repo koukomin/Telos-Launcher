@@ -341,34 +341,93 @@ internal object PrivilegedWifiStore {
     private fun extrasBundle(): Bundle? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
         val uid = runCatching { Shizuku.getUid() }.getOrDefault(Process.SHELL_UID)
-        val source = AttributionSource.Builder(uid).setPackageName(callingPackage()).build()
+        val pkg = callingPackage()
+        val source = AttributionSource.Builder(uid)
+            .setPackageName(pkg)
+            .setAttributionTag(pkg)
+            .build()
         return Bundle().apply { putParcelable("EXTRA_PARAM_KEY_ATTRIBUTION_SOURCE", source) }
+    }
+
+    /**
+     * Returns the currently connected Wi-Fi SSID (stripped of quotes) via Shizuku IWifiManager,
+     * matching Khh-vu/wifi-password-manager's ShizukuWifiDataSourceImpl.getConnectionInfo().
+     */
+    fun connectedSsid(): String? {
+        val wm = wifiManager() ?: return null
+        val pkg = callingPackage()
+        return runCatching {
+            val iwifi = Class.forName("android.net.wifi.IWifiManager")
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val m = HiddenApiBypass.getDeclaredMethod(iwifi, "getConnectionInfo", String::class.java, String::class.java)
+                m.invoke(wm, pkg, null)
+            } else {
+                val m = HiddenApiBypass.getDeclaredMethod(iwifi, "getConnectionInfo", String::class.java)
+                m.invoke(wm, pkg)
+            } as? android.net.wifi.WifiInfo ?: return@runCatching null
+            val raw = info.ssid?.removeSurrounding("\"")
+            if (raw.isNullOrBlank() || raw == "<unknown ssid>") null else raw
+        }.getOrNull()
     }
 
     @Suppress("UNCHECKED_CAST")
     private fun privilegedConfigurations(): List<WifiConfiguration> {
         val wm = wifiManager() ?: return emptyList()
+        val user = privilegedUser()
         val pkg = callingPackage()
         val extras = extrasBundle()
-        val slice = runCatching {
-            // Attempt 1: Standard AOSP Android 13-16 signature: (String packageName, String featureId, Bundle extras)
-            var res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null, extras)
-            // Attempt 2: Android 12 / OEM variant with empty bundle
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null, Bundle.EMPTY)
-            // Attempt 3: Android 11 signature: (String packageName, String featureId)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, null)
-            // Attempt 4: Android 10 signature: (String packageName)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg)
-            // Attempt 5: 2-arg OEM variant: (String packageName, Bundle extras)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getPrivilegedConfiguredNetworks", pkg, extras)
-            // Attempt 6: Fallback getConfiguredNetworks(packageName, featureId, extras)
-            if (res == null) res = hiddenInvoke(wm.javaClass, wm, "getConfiguredNetworks", pkg, null, extras)
-            res
-        }.onFailure { Log.w(TAG, "getPrivilegedConfiguredNetworks failed", it) }.getOrNull() ?: return emptyList()
+        val iwifi = runCatching { Class.forName("android.net.wifi.IWifiManager") }.getOrNull() ?: wm.javaClass
 
-        val list = (runCatching { hiddenInvoke(slice.javaClass, slice, "getList") as? List<WifiConfiguration> }.getOrNull())
-            ?: (slice as? List<WifiConfiguration>)
-        return list.orEmpty()
+        fun tryInvoke3(methodName: String, p1: String, p2: String, bundle: Bundle?): Any? = runCatching {
+            val m = HiddenApiBypass.getDeclaredMethod(
+                iwifi, methodName, String::class.java, String::class.java, Bundle::class.java,
+            )
+            m.invoke(wm, p1, p2, bundle)
+        }.getOrNull()
+
+        fun tryInvoke2(methodName: String, p1: String, p2: String?): Any? = runCatching {
+            val m = HiddenApiBypass.getDeclaredMethod(
+                iwifi, methodName, String::class.java, String::class.java,
+            )
+            m.invoke(wm, p1, p2)
+        }.getOrNull()
+
+        fun tryInvoke1(methodName: String, p1: String): Any? = runCatching {
+            val m = HiddenApiBypass.getDeclaredMethod(iwifi, methodName, String::class.java)
+            m.invoke(wm, p1)
+        }.getOrNull()
+
+        fun extractList(slice: Any?): List<WifiConfiguration> {
+            if (slice == null) return emptyList()
+            val list = runCatching {
+                slice.javaClass.getMethod("getList").invoke(slice) as? List<WifiConfiguration>
+            }.getOrNull()
+                ?: runCatching { hiddenInvoke(slice.javaClass, slice, "getList") as? List<WifiConfiguration> }.getOrNull()
+                ?: (slice as? List<WifiConfiguration>)
+            return list.orEmpty()
+        }
+
+        // Exact Khh-vu/wifi-password-manager order:
+        // 1. Android 13–17 (API 33+): getPrivilegedConfiguredNetworks(user, callingPackage, extras)
+        // 2. Fallback with (callingPackage, callingPackage, extras)
+        // 3. Android 11–12: getPrivilegedConfiguredNetworks(user, callingPackage)
+        // 4. Android 10: getPrivilegedConfiguredNetworks(user)
+        // 5. Fallback getConfiguredNetworks(user, callingPackage, extras)
+        val candidates = listOf(
+            { tryInvoke3("getPrivilegedConfiguredNetworks", user, pkg, extras) },
+            { tryInvoke3("getPrivilegedConfiguredNetworks", pkg, pkg, extras) },
+            { tryInvoke3("getPrivilegedConfiguredNetworks", user, pkg, Bundle.EMPTY) },
+            { tryInvoke2("getPrivilegedConfiguredNetworks", user, pkg) },
+            { tryInvoke2("getPrivilegedConfiguredNetworks", pkg, pkg) },
+            { tryInvoke1("getPrivilegedConfiguredNetworks", user) },
+            { tryInvoke1("getPrivilegedConfiguredNetworks", pkg) },
+            { tryInvoke3("getConfiguredNetworks", user, pkg, extras) },
+        )
+        for (attempt in candidates) {
+            val list = extractList(attempt())
+            if (list.isNotEmpty()) return list
+        }
+        return emptyList()
     }
 
     private fun addOrUpdate(config: WifiConfiguration): Boolean {
