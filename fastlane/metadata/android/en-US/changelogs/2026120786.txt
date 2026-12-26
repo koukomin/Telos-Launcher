@@ -1,0 +1,1 @@
+- fix(ui): fix portrait/landscape clipping and wrapping across Telos apps on 320dp/large-font devices
