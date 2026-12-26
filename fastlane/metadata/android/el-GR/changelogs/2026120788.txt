@@ -1,0 +1,2 @@
+- feat(media,youtube,ytmusic): compact Favorite Media drawer without scroll-close, NewTube/NewPipe/LibreTube/Morphe YouTube tools & Metrolist YT Music tools (#216)
+- chore(ci): Automated daily library & dependency check - 2026-12-26
