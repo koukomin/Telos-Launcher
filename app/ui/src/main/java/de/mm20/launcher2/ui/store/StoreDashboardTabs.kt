@@ -294,18 +294,21 @@ internal fun AppsTab(
                             onDetailsClick = { onOpen(row) },
                             onActionClick = {
                                 val pkg = installerPkg
-                                if (pkg != null && pkg.length > 0) {
-                                    scope.launch {
-                                        freezeManager.unfreeze(listOf(pkg), fromUser = true)
-                                        val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
-                                        if (launchIntent != null) {
-                                            context.startActivity(launchIntent)
-                                        } else {
-                                            onAction(row)
-                                        }
+                                scope.launch {
+                                    // Prefer direct in-app Shizuku/Root update when available (or for shell/packageinstaller sources).
+                                    if (ExternalInstallerUpdateHelper.isSystemShellInstaller(pkg) ||
+                                        ExternalInstallerUpdateHelper.canDirectShizukuUpdate()
+                                    ) {
+                                        onAction(row)
+                                    } else {
+                                        ExternalInstallerUpdateHelper.openInstallerWithAutoRefreeze(
+                                            context = context,
+                                            freezeManager = freezeManager,
+                                            targetPackage = row.item.packageName,
+                                            installerPackage = pkg!!,
+                                            onFallbackDirectUpdate = { onAction(row) },
+                                        )
                                     }
-                                } else {
-                                    onAction(row)
                                 }
                             },
                         )
@@ -326,8 +329,12 @@ internal fun AppsTab(
                             onDetailsClick = { onOpen(row) },
                             onActionClick = {
                                 scope.launch {
-                                    freezeManager.unfreeze(listOf("com.android.vending"), fromUser = true)
-                                    PlayStoreInventory.openPlayUpdates(context)
+                                    ExternalInstallerUpdateHelper.openInstallerWithAutoRefreeze(
+                                        context = context,
+                                        freezeManager = freezeManager,
+                                        targetPackage = row.item.packageName,
+                                        installerPackage = PlayStoreInventory.PLAY_PACKAGE,
+                                    )
                                 }
                             },
                         )
