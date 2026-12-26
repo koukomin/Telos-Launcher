@@ -81,8 +81,8 @@ internal fun MediaToolbarHeader(
                     Box {
                         TextButton(onClick = onOpenSources, modifier = Modifier.fillMaxWidth().testTag("media-source-selector"),
                             contentPadding = PaddingValues(horizontal = 4.dp)) {
-                            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Icon(painterResource(BaseR.drawable.arrow_drop_down_20px), null, Modifier.size(20.dp))
                         }
                         sourceMenu()
