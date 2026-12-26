@@ -58,8 +58,6 @@ import de.mm20.launcher2.ui.component.weather.WeatherIcon as UIWeatherIcon
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
-import de.mm20.launcher2.weather.SoundscapeType
-import de.mm20.launcher2.weather.WeatherSoundscapes
 import de.mm20.launcher2.weather.openmeteo.WeatherDashboardData
 import de.mm20.launcher2.weather.openmeteo.loadWeatherDashboard
 import kotlinx.coroutines.Dispatchers
@@ -217,8 +215,6 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
-                var soundscape by remember { mutableStateOf(SoundscapeType.None) }
-                LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
@@ -345,8 +341,24 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                         )
                     },
                 ) { padding ->
-                    LazyColumn(
+                    var isRefreshing by remember { mutableStateOf(false) }
+                    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = {
+                            if (canRefresh) {
+                                isRefreshing = true
+                                vm.refresh()
+                                refreshDetails++
+                                scope.launch {
+                                    kotlinx.coroutines.delay(900)
+                                    isRefreshing = false
+                                }
+                            }
+                        },
                         modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+                    ) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -376,8 +388,22 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                     }
                                 }
                             }
+                            item("today-strip") {
+                                TodayWeatherQuickStrip(
+                                    forecast = currentForecast,
+                                    today = dailyForecasts.firstOrNull(),
+                                    extra = extra,
+                                    isImperial = isImperial,
+                                )
+                            }
                             if (alerts.isNotEmpty()) {
                                 item("alerts") { ForecastAlertsSection(alerts) }
+                            }
+                            item("today-advice") {
+                                TodayWeatherAdviceCard(
+                                    forecast = currentForecast,
+                                    extra = extra,
+                                )
                             }
                             item("details") { WeatherMetricsGrid(currentForecast, extra?.conditions, isImperial) }
                             item("hourly") {
@@ -434,17 +460,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 Text(currentForecast.provider, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        item("soundscapes") {
-                            WeatherSoundscapeCard(soundscape) { choice ->
-                                if (choice == SoundscapeType.None || choice == soundscape) {
-                                    WeatherSoundscapes.stop()
-                                    soundscape = SoundscapeType.None
-                                } else {
-                                    WeatherSoundscapes.play(choice)
-                                    soundscape = choice
-                                }
-                            }
-                        }
+                    }
                     }
                 }
             }
@@ -552,64 +568,6 @@ private val suggestedCities = listOf(
     WeatherSavedLocation("Θεσσαλονίκη", 40.6401, 22.9444),
     WeatherSavedLocation("Χανιά", 35.5138, 24.0180),
 )
-
-@Composable
-private fun WeatherSoundscapeCard(playingType: SoundscapeType, select: (SoundscapeType) -> Unit) {
-    WeatherSection(I18nR.string.weather_section_soundscapes) {
-        if (playingType != SoundscapeType.None) {
-            TextButton(onClick = { select(SoundscapeType.None) }) {
-                Text(stringResource(I18nR.string.hc_stop))
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_soft_rain), SoundscapeType.SoftRain, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.SoftRain)
-            }
-            SoundscapeChip(stringResource(I18nR.string.weather_condition_thunderstorm), SoundscapeType.Thunderstorm, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.Thunderstorm)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_waves), SoundscapeType.OceanWaves, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.OceanWaves)
-            }
-            SoundscapeChip(stringResource(I18nR.string.weather_sound_crickets), SoundscapeType.NightCrickets, playingType, Modifier.weight(1f)) {
-                select(SoundscapeType.NightCrickets)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SoundscapeChip(
-    title: String,
-    type: SoundscapeType,
-    activeType: SoundscapeType,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val selected = activeType == type
-    Surface(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable { onClick() },
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
-    ) {
-        Box(
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = title,
-                fontSize = 11.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-            )
-        }
-    }
-}
 
 internal fun weatherArtworkMaxHeight(availableHeightDp: Float, fontScale: Float): Float =
     (availableHeightDp * if (fontScale >= 1.3f) 0.30f else 0.40f).coerceIn(96f, 280f)
@@ -920,3 +878,113 @@ internal fun formatTemp(celsius: Double, imperial: Boolean): String {
         "${celsius.roundToInt()}°"
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodayWeatherQuickStrip(
+    forecast: Forecast,
+    today: DailyForecast?,
+    extra: WeatherDashboardData?,
+    isImperial: Boolean,
+) {
+    val tempC = forecast.temperature - 273.15
+    val feelsLikeC = extra?.conditions?.feelsLikeCelsius ?: tempC
+    val feelsLikeStr = formatTemp(feelsLikeC, isImperial)
+    val hiLo = today?.let { "${formatTemp(it.maxTemp - 273.15, isImperial)}/${formatTemp(it.minTemp - 273.15, isImperial)}" }
+    val rainPct = forecast.precipProbability?.let { "$it%" }
+    val windStr = forecast.windSpeed?.let { formatWind(it, isImperial) }
+    val uvStr = forecast.uvIndex?.let { "UV ${it.roundToInt()}" }
+    val aqiStr = extra?.air?.usIndex?.let { "AQI $it" }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AssistChip(
+                onClick = {},
+                label = { Text("${stringResource(I18nR.string.weather_metric_feels_like)} $feelsLikeStr") },
+            )
+            hiLo?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            rainPct?.let {
+                AssistChip(onClick = {}, label = { Text("☔ $it") })
+            }
+            windStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            uvStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+            aqiStr?.let {
+                AssistChip(onClick = {}, label = { Text(it) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayWeatherAdviceCard(
+    forecast: Forecast,
+    extra: WeatherDashboardData?,
+) {
+    val feelsC = extra?.conditions?.feelsLikeCelsius ?: (forecast.temperature - 273.15)
+    val rainPct = forecast.precipProbability ?: 0
+    val uv = forecast.uvIndex ?: 0.0
+    val windKmh = (forecast.windSpeed ?: 0.0) * 3.6
+
+    val tips = buildList {
+        if (rainPct >= 40) {
+            add("☔ " + stringResource(I18nR.string.weather_today_tip_umbrella))
+        }
+        val clothingRes = when {
+            feelsC < 8.0 -> I18nR.string.weather_today_tip_cold
+            feelsC < 16.0 -> I18nR.string.weather_today_tip_chilly
+            feelsC < 25.0 -> I18nR.string.weather_today_tip_mild
+            else -> I18nR.string.weather_today_tip_hot
+        }
+        add("🧥 " + stringResource(clothingRes))
+        if (uv >= 6.0) {
+            add("🕶️ " + stringResource(I18nR.string.weather_today_tip_uv))
+        }
+        if (windKmh >= 28.0) {
+            add("💨 " + stringResource(I18nR.string.weather_today_tip_windy))
+        }
+    }
+
+    if (tips.isEmpty()) return
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(I18nR.string.weather_today_advice_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            tips.forEach { tip ->
+                Text(
+                    text = tip,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+

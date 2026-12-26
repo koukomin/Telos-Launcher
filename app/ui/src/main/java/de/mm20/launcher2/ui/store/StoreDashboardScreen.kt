@@ -154,6 +154,19 @@ fun StoreDashboardScreen(
         }
     }
 
+    val localPackagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            context.startActivity(
+                android.content.Intent(context, ApkInstallActivity::class.java).apply {
+                    putParcelableArrayListExtra(ApkInstallActivity.EXTRA_URIS, ArrayList(uris))
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },
+            )
+        }
+    }
+
     installationError?.let { error ->
         AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_store_msg_install_failed))  } },
@@ -193,6 +206,13 @@ fun StoreDashboardScreen(
                     Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                 }
                 TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.store_installer_open_local_file)) },
+                        onClick = {
+                            menuOpen = false
+                            localPackagePicker.launch(arrayOf("*/*"))
+                        },
+                    )
                     if (tab == 0) {
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_add_installed_apps)) }, onClick = { menuOpen = false; showInstalled = true })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_import_obtainium_file)) }, onClick = { menuOpen = false; importPicker.launch(arrayOf("*/*")) })

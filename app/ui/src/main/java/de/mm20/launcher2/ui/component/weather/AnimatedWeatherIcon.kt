@@ -56,13 +56,30 @@ fun AnimatedWeatherIcon(
     size: Dp = 64.dp,
 ) {
     val scale = size.value / 64f
+    val ambientTransition = rememberInfiniteTransition(label = "telosWeatherIconAmbient")
+    val ambientPhase by ambientTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = InfiniteRepeatableSpec(
+            animation = tween(durationMillis = 4800, easing = LinearEasing)
+        ),
+        label = "telosWeatherIconPhase"
+    )
+    val driftY = (sin(ambientPhase.toDouble()) * 1.4).toFloat()
+    val pulseScale = scale * (1f + (sin(ambientPhase.toDouble()) * 0.025).toFloat())
     Box(
         modifier = modifier
             .size(size)
             .clipToBounds(),
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.size(64.dp).scale(scale), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(64.dp)
+                .offset(y = driftY.dp)
+                .scale(pulseScale),
+            contentAlignment = Alignment.Center
+        ) {
             SunMoon(icon, night, colors)
             Precipitation(icon, colors)
             LightningBolt(icon, colors)

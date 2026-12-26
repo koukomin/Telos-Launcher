@@ -23,6 +23,10 @@ class TvSettings(context: Context) {
     private val _epg = MutableStateFlow(true)
     private val _background = MutableStateFlow(true)
     private val _sortFavoritesByUsage = MutableStateFlow(true)
+    private val _autoCheckUrls = MutableStateFlow(true)
+    private val _urlCheckIntervalHours = MutableStateFlow(DEFAULT_URL_CHECK_INTERVAL_HOURS)
+    private val _lastUrlCheckAt = MutableStateFlow(0L)
+    private val _lastUrlCheckUpdated = MutableStateFlow(0)
 
     /** Countries whose channels are shown; empty means "use the suggestion for the locale" */
     val selectedCountries: StateFlow<List<String>> get() = _countries
@@ -37,6 +41,12 @@ class TvSettings(context: Context) {
     val keepPlayingInBackground: StateFlow<Boolean> get() = _background
     /** Favorites list: alphabetical, with recently/frequently played first. Default on. */
     val sortFavoritesByUsage: StateFlow<Boolean> get() = _sortFavoritesByUsage
+    /** Automatically check for updated TV channel stream URLs in the background. Default on. */
+    val autoCheckUrls: StateFlow<Boolean> get() = _autoCheckUrls
+    /** Hours between background TV stream URL checks. */
+    val urlCheckIntervalHours: StateFlow<Int> get() = _urlCheckIntervalHours
+    val lastUrlCheckAt: StateFlow<Long> get() = _lastUrlCheckAt
+    val lastUrlCheckUpdated: StateFlow<Int> get() = _lastUrlCheckUpdated
 
     private var bad: Map<String, Long> = emptyMap()
 
@@ -51,6 +61,11 @@ class TvSettings(context: Context) {
             j.optBoolean("background", true), j.optInt("backgroundPolicyVersion", 0),
         )
         _sortFavoritesByUsage.value = j.optBoolean("sortFavoritesByUsage", true)
+        _autoCheckUrls.value = j.optBoolean("autoCheckUrls", true)
+        _urlCheckIntervalHours.value = j.optInt("urlCheckIntervalHours", DEFAULT_URL_CHECK_INTERVAL_HOURS)
+            .takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_URL_CHECK_INTERVAL_HOURS
+        _lastUrlCheckAt.value = j.optLong("lastUrlCheckAt", 0L)
+        _lastUrlCheckUpdated.value = j.optInt("lastUrlCheckUpdated", 0)
         val b = j.optJSONObject("bad")
         bad = buildMap {
             if (b != null) {
@@ -93,6 +108,22 @@ class TvSettings(context: Context) {
 
     fun setSortFavoritesByUsage(enabled: Boolean) {
         _sortFavoritesByUsage.value = enabled
+        save()
+    }
+
+    fun setAutoCheckUrls(enabled: Boolean) {
+        _autoCheckUrls.value = enabled
+        save()
+    }
+
+    fun setUrlCheckIntervalHours(hours: Int) {
+        _urlCheckIntervalHours.value = hours.takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_URL_CHECK_INTERVAL_HOURS
+        save()
+    }
+
+    fun recordUrlCheck(checkedAt: Long, updatedCount: Int) {
+        _lastUrlCheckAt.value = checkedAt
+        _lastUrlCheckUpdated.value = updatedCount
         save()
     }
 
@@ -142,6 +173,8 @@ class TvSettings(context: Context) {
         .put("epg", _epg.value)
         .put("background", _background.value)
         .put("sortFavoritesByUsage", _sortFavoritesByUsage.value)
+        .put("autoCheckUrls", _autoCheckUrls.value)
+        .put("urlCheckIntervalHours", _urlCheckIntervalHours.value)
 
     fun restoreJson(j: JSONObject) {
         setSelectedCountries(j.optJSONArray("countries").toStrings())
@@ -153,6 +186,8 @@ class TvSettings(context: Context) {
         if (j.has("epg")) setEpgEnabled(j.optBoolean("epg", true))
         if (j.has("background")) setKeepPlayingInBackground(j.optBoolean("background", true))
         if (j.has("sortFavoritesByUsage")) setSortFavoritesByUsage(j.optBoolean("sortFavoritesByUsage", true))
+        if (j.has("autoCheckUrls")) setAutoCheckUrls(j.optBoolean("autoCheckUrls", true))
+        if (j.has("urlCheckIntervalHours")) setUrlCheckIntervalHours(j.optInt("urlCheckIntervalHours", DEFAULT_URL_CHECK_INTERVAL_HOURS))
     }
 
     private fun readLocked(): JSONObject = synchronized(lock) {
@@ -170,6 +205,10 @@ class TvSettings(context: Context) {
                     .put("epg", _epg.value)
                     .put("background", _background.value)
                     .put("sortFavoritesByUsage", _sortFavoritesByUsage.value)
+                    .put("autoCheckUrls", _autoCheckUrls.value)
+                    .put("urlCheckIntervalHours", _urlCheckIntervalHours.value)
+                    .put("lastUrlCheckAt", _lastUrlCheckAt.value)
+                    .put("lastUrlCheckUpdated", _lastUrlCheckUpdated.value)
                     .put("backgroundPolicyVersion", 1)
                 val b = JSONObject()
                 for ((k, v) in bad) b.put(k, v)
@@ -201,6 +240,8 @@ class TvSettings(context: Context) {
             else -> ""
         }
 
+        const val DEFAULT_URL_CHECK_INTERVAL_HOURS = 6
+        val ALLOWED_INTERVALS = setOf(3, 6, 12, 24)
         private const val FILE = "tv_prefs.json"
         private const val MAX_BAD = 500
     }

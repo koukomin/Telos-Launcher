@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Alertas Meteorológicas y Lluvia</string>
+    <string name="telos_weather_alert_channel_desc">Alertas de tormentas, granizo, lluvia, nieve, ola de calor y viento fuerte</string>
+    <string name="telos_weather_alert_notif_title">Notificaciones de Clima y Lluvia</string>
+    <string name="telos_weather_alert_notif_summary">Aviso de tormentas, granizo, lluvia, nieve, calor, heladas y vientos fuertes</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrar en alertas meteorológicas</string>
+    <string name="telos_weather_alert_vibrate_summary">Activar vibración háptica al recibir una alerta meteorológica</string>
+    <string name="telos_weather_alert_hail_title">Aviso de Granizo · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Se espera granizo en las próximas horas. Protege vehículos y permanece en interiores.</string>
+    <string name="telos_weather_alert_storm_title">Alerta de Tormenta · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Actividad tormentosa próxima. Evita zonas expuestas.</string>
+    <string name="telos_weather_alert_heat_title">Alerta de Calor (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Altas temperaturas próximas. Hidrátate y evita el sol al mediodía.</string>
+    <string name="telos_weather_alert_freeze_title">Alerta de Helada (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperaturas bajo cero previstas. Precaución por hielo en la calzada.</string>
+    <string name="telos_weather_alert_wind_title">Viento Fuerte (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Se esperan vientos fuertes. Asegura objetos sueltos en el exterior.</string>
+    <string name="telos_weather_alert_snow_title">Alerta de Nieve · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Se espera nieve o aguanieve en las próximas horas.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Lluvia Intensa Prevista · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Alerta de Lluvia (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Lleva paraguas — lluvia probable en las próximas %1$d horas.</string>
+</resources>

@@ -215,6 +215,23 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                 de.mm20.launcher2.ui.files.vault.VaultPath.isVaultFolder(java.io.File(entry.path)) ->
                 if (de.mm20.launcher2.ui.files.vault.VaultSessions.isUnlocked(entry.path)) vm.open(de.mm20.launcher2.ui.files.vault.VaultPath.build(entry.path, "/")) else dialog = FilesDialog.Unlock(entry)
             entry.isDir -> vm.open(entry.path)
+            !entry.isDir && entry.name.lowercase().let { it.endsWith(".apks") || it.endsWith(".apkm") || it.endsWith(".xapk") } -> {
+                val root = vm.rootMode
+                val adb = vm.shizukuMode
+                scope.launch {
+                    val uri = FileActions.uriFor(context, entry.path, root, adb)
+                    if (uri != null) {
+                        context.startActivity(
+                            Intent(context, de.mm20.launcher2.ui.store.ApkInstallActivity::class.java)
+                                .setData(uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                        )
+                    } else {
+                        android.widget.Toast.makeText(context, I18nR.string.au_files_cannot_open_file, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+                Unit
+            }
             ArchivePath.canOpen(entry.name) && !de.mm20.launcher2.ui.media.docs.DocumentTypes.supports(entry.name) && !RemotePath.isRemote(entry.path) && !ArchivePath.isArchive(entry.path) -> dialog = FilesDialog.Archive(entry)
             RemotePath.isRemote(entry.path) && (entry.kind == FileKind.Video || entry.kind == FileKind.Audio) -> FileActions.playRemoteVideo(context, entry, vm.entries)
             (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path)) -> vm.download(entry) { file ->

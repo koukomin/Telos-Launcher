@@ -19,6 +19,17 @@ internal interface InstallBackend {
 
     /** Installs [apk] silently (no system install confirmation UI). */
     suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean = false): BackendInstallResult
+
+    /** Installs a list of split APKs in one atomic session. */
+    suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        options: de.mm20.launcher2.store.installer.InstallOptions = de.mm20.launcher2.store.installer.InstallOptions(),
+    ): BackendInstallResult = if (apks.size == 1) {
+        install(apks.first(), packageName, options.allowDowngrade)
+    } else {
+        BackendInstallResult.Failed("Split APK install not supported by this backend")
+    }
 }
 
 internal sealed interface BackendInstallResult {

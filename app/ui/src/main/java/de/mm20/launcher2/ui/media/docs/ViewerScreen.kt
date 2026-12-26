@@ -545,7 +545,19 @@ private fun DocumentsScreen() {
 
     fun share(t: DocTarget) {
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { ShareActions.shareFile(context, t.uri, ShareActions.mimeOf(t.name), t.name) }
+            val ok = withContext(Dispatchers.IO) {
+                val isImage = t.name.lowercase().let { it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".png") }
+                if (isImage && TelosViewPreferences.state.value.stripExifOnShare) {
+                    val clean = TelosViewPreferences.stripExifToTempFile(context, t.uri, t.name)
+                    if (clean != null) {
+                        ShareActions.shareFile(context, clean, ShareActions.mimeOf(clean.name), clean.name)
+                    } else {
+                        ShareActions.shareFile(context, t.uri, ShareActions.mimeOf(t.name), t.name)
+                    }
+                } else {
+                    ShareActions.shareFile(context, t.uri, ShareActions.mimeOf(t.name), t.name)
+                }
+            }
             if (!ok) Toast.makeText(context, I18nR.string.au20_viewer_share_failed, Toast.LENGTH_SHORT).show()
         }
     }

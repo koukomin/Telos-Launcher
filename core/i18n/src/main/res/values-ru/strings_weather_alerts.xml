@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Погодные предупреждения</string>
+    <string name="telos_weather_alert_channel_desc">Оповещения о грозах, граде, дожде, снеге, жаре и сильном ветре</string>
+    <string name="telos_weather_alert_notif_title">Уведомления о непогоде и дожде</string>
+    <string name="telos_weather_alert_notif_summary">Предупреждения о грозах, граде, дожде, снеге, жаре, заморозках и ветре</string>
+    <string name="telos_weather_alert_vibrate_title">Вибрация при погодных тревогах</string>
+    <string name="telos_weather_alert_vibrate_summary">Включить вибрацию при получении погодного предупреждения</string>
+    <string name="telos_weather_alert_hail_title">Предупреждение о граде · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">В ближайшие часы ожидается град. Защитите транспорт и оставайтесь в помещении.</string>
+    <string name="telos_weather_alert_storm_title">Грозовое предупреждение · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Скоро ожидается гроза. Избегайте открытых пространств.</string>
+    <string name="telos_weather_alert_heat_title">Жара (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Ожидается высокая температура. Пейте воду и избегайте полуденного солнца.</string>
+    <string name="telos_weather_alert_freeze_title">Заморозки (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Ожидается температура ниже нуля. Осторожно, гололёд.</string>
+    <string name="telos_weather_alert_wind_title">Сильный ветер (%1$d км/ч) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Ожидается сильный ветер. Закрепите предметы на улице.</string>
+    <string name="telos_weather_alert_snow_title">Снегопад · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">В ближайшие часы ожидается снег или мокрый снег.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Ожидается сильный дождь · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Вероятность дождя (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Возьмите зонт — осадки вероятны в ближайшие %1$d ч.</string>
+</resources>

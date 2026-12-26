@@ -182,4 +182,16 @@ class RadioRepositoryImpl(
         if (stationId.startsWith("local-")) return
         apiClient.countClick(stationId)
     }
+
+    override suspend fun getStationsByUuid(uuids: List<String>): List<RadioStation> {
+        return apiClient.getStationsByUuid(uuids)
+    }
+
+    override suspend fun getFavoritesSnapshot(): List<RadioStation> {
+        return dao.getAll().map { it.toModel() }
+    }
+
+    override suspend fun isFavorite(id: String): Boolean {
+        return dao.getStation(id) != null
+    }
 }

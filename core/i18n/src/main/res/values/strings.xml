@@ -2479,5 +2479,28 @@
     <string name="preference_password_protection">Password Protection</string>
     <string name="preference_password_protection_summary">Require authentication to open this app</string>
 
+    <!-- Severe Weather & Rain Alerts -->
+    <string name="telos_weather_alert_channel_name">Severe Weather &amp; Rain Alerts</string>
+    <string name="telos_weather_alert_channel_desc">Alerts for thunderstorms, hail, rain, snow, heatwaves, and strong winds</string>
+    <string name="telos_weather_alert_notif_title">Severe Weather &amp; Rain Notifications</string>
+    <string name="telos_weather_alert_notif_summary">Alert for storms, hail, rain, snow, heatwave, freeze, and strong winds</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrate on Weather Alert</string>
+    <string name="telos_weather_alert_vibrate_summary">Trigger haptic vibration when a severe weather alert fires</string>
+    <string name="telos_weather_alert_hail_title">Hail Warning · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Hail is expected in the next few hours. Protect vehicles and stay indoors.</string>
+    <string name="telos_weather_alert_storm_title">Thunderstorm Alert · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Thunderstorm activity expected soon. Avoid exposed areas.</string>
+    <string name="telos_weather_alert_heat_title">Heatwave Alert (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">High temperatures ahead. Stay hydrated and avoid midday sun.</string>
+    <string name="telos_weather_alert_freeze_title">Freeze Alert (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Sub-zero temperatures expected. Watch for icy roads and frost.</string>
+    <string name="telos_weather_alert_wind_title">High Wind Warning (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Strong winds expected. Secure loose outdoor objects.</string>
+    <string name="telos_weather_alert_snow_title">Snow Alert · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Snow or sleet expected in the upcoming hours.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Heavy Rain Expected · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Rain Alert (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Bring an umbrella — precipitation is likely within the next %1$d hours.</string>
+
 </resources>
 

@@ -549,6 +549,24 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                                     })
                                 }
                             }
+                            if (s is DocState.Pdf) {
+                                val curPage = pdfList.firstVisibleItemIndex
+                                val isBookmarked = curPage in TelosViewPreferences.getBookmarks(context, curUri.toString())
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (isBookmarked) I18nR.string.view_bookmark_remove else I18nR.string.view_bookmark_add,
+                                                curPage + 1,
+                                            ),
+                                        )
+                                    },
+                                    onClick = {
+                                        menu = false
+                                        TelosViewPreferences.toggleBookmark(context, curUri.toString(), curPage)
+                                    },
+                                )
+                            }
                             if (!editing && office?.editing != true) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_open_with)) }, onClick = { menu = false; openWith() })
                                 de.mm20.launcher2.ui.common.share.ShareMenuItem(onClick = {
@@ -573,7 +591,18 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
             when (val s = state) {
                 DocState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 is DocState.Failed -> Text(s.message, Modifier.align(Alignment.Center).padding(32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                is DocState.Pdf -> PdfView(s.doc, pdfList, night = pdfNight, highlight = highlightMode, fileKey = curUri.toString())
+                is DocState.Pdf -> {
+                    LaunchedEffect(curUri, pdfList.firstVisibleItemIndex, s.doc.count) {
+                        TelosViewPreferences.saveReadingProgress(
+                            context = context,
+                            docKey = curUri.toString(),
+                            title = curName,
+                            page = pdfList.firstVisibleItemIndex,
+                            totalPages = s.doc.count,
+                        )
+                    }
+                    PdfView(s.doc, pdfList, night = pdfNight, highlight = highlightMode, fileKey = curUri.toString())
+                }
                 is DocState.Comic -> ComicView(s.pages, curUri)
                 is DocState.Graphic -> GraphicView(s)
                 is DocState.Blocks -> BlocksView(s.items, if (DocumentTypes.ext(curName) == "epub") epubStyle else null)

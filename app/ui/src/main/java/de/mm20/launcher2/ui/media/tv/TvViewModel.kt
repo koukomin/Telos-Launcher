@@ -66,6 +66,7 @@ class TvViewModel : ViewModel(), KoinComponent {
     private val appContext: Context by inject()
     private val epg: TvEpg by inject()
     private val extraSources: TvExtraSources by inject()
+    private val urlUpdater: de.mm20.launcher2.comms.tv.TvUrlUpdater by inject()
     val controller: TvPlayerController by inject()
 
     // ---- optional extra Greek sources and programme guide ----
@@ -78,6 +79,41 @@ class TvViewModel : ViewModel(), KoinComponent {
     fun setKeepInBackground(enabled: Boolean) = settings.setKeepPlayingInBackground(enabled)
     val sortFavoritesByUsage: StateFlow<Boolean> get() = settings.sortFavoritesByUsage
     fun setSortFavoritesByUsage(enabled: Boolean) = settings.setSortFavoritesByUsage(enabled)
+
+    val autoCheckUrls: StateFlow<Boolean> get() = settings.autoCheckUrls
+    val urlCheckIntervalHours: StateFlow<Int> get() = settings.urlCheckIntervalHours
+    val lastUrlCheckAt: StateFlow<Long> get() = settings.lastUrlCheckAt
+    val lastUrlCheckUpdated: StateFlow<Int> get() = settings.lastUrlCheckUpdated
+    private val _checkingUrls = MutableStateFlow(false)
+    val checkingUrls: StateFlow<Boolean> get() = _checkingUrls
+
+    fun setAutoCheckUrls(enabled: Boolean) {
+        settings.setAutoCheckUrls(enabled)
+        de.mm20.launcher2.comms.media.StreamUrlCheckWorker.syncSchedule(appContext, forceUpdate = true)
+    }
+
+    fun setUrlCheckIntervalHours(hours: Int) {
+        settings.setUrlCheckIntervalHours(hours)
+        de.mm20.launcher2.comms.media.StreamUrlCheckWorker.syncSchedule(appContext, forceUpdate = true)
+    }
+
+    suspend fun checkChannelUrlsNow(): Int {
+        if (!settings.disclaimerShown.value || _checkingUrls.value) return -1
+        _checkingUrls.value = true
+        return try {
+            val summary = urlUpdater.checkAll()
+            val updated = summary.updated + if (summary.catalogUpdated && summary.updated == 0) 1 else 0
+            settings.recordUrlCheck(System.currentTimeMillis(), updated)
+            updated
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            -1
+        } finally {
+            _checkingUrls.value = false
+        }
+    }
+
     val epgVersion: StateFlow<Int> get() = epg.epgVersion
     private val homeHint = MutableStateFlow("")
 

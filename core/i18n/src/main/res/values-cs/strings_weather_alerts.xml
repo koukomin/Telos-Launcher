@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Výstrahy počasí a deště</string>
+    <string name="telos_weather_alert_channel_desc">Upozornění na bouřky, krupobití, déšť, sníh, vedro a silný vítr</string>
+    <string name="telos_weather_alert_notif_title">Upozornění na počasí a déšť</string>
+    <string name="telos_weather_alert_notif_summary">Výstraha před bouřkami, krupobitím, deštěm, sněhem, vedrem, mrazem a větrem</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrovat při výstraze počasí</string>
+    <string name="telos_weather_alert_vibrate_summary">Spustit vibrace při vydání výstrahy počasí</string>
+    <string name="telos_weather_alert_hail_title">Varování před krupobitím · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">V příštích hodinách se očekává krupobití. Zůstaňte uvnitř.</string>
+    <string name="telos_weather_alert_storm_title">Výstraha před bouřkou · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Brzy se očekává bouřka. Vyhněte se otevřeným prostorám.</string>
+    <string name="telos_weather_alert_heat_title">Výstraha před vedrem (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Očekávají se vysoké teploty. Pijte vodu a vyhněte se polednímu slunci.</string>
+    <string name="telos_weather_alert_freeze_title">Výstraha před mrazem (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Očekávají se teploty pod nulou. Pozor na náledí.</string>
+    <string name="telos_weather_alert_wind_title">Silný vítr (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Očekává se silný vítr. Zajistěte volné předměty venku.</string>
+    <string name="telos_weather_alert_snow_title">Výstraha před sněhem · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">V příštích hodinách se očekává sníh nebo déšť se sněhem.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Očekáván silný déšť · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Upozornění na déšť (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Vezměte si deštník — déšť je pravděpodobný v příštích %1$d hod.</string>
+</resources>

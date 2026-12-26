@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Időjárás- és esőriasztások</string>
+    <string name="telos_weather_alert_channel_desc">Figyelmeztetések viharra, jégesőre, esőre, hóra, hőségre és erős szélre</string>
+    <string name="telos_weather_alert_notif_title">Veszélyes időjárás és eső értesítések</string>
+    <string name="telos_weather_alert_notif_summary">Riasztás vihar, jégeső, eső, hó, hőség, fagy és erős szél esetén</string>
+    <string name="telos_weather_alert_vibrate_title">Rezgés időjárás-riasztáskor</string>
+    <string name="telos_weather_alert_vibrate_summary">Rezgés indítása időjárás-riasztás érkezésekor</string>
+    <string name="telos_weather_alert_hail_title">Jégeső-riasztás · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Jégeső várható a következő órákban. Maradjon beltérben.</string>
+    <string name="telos_weather_alert_storm_title">Viharriasztás · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Hamarosan zivatar várható. Kerülje a nyílt területeket.</string>
+    <string name="telos_weather_alert_heat_title">Hőségriasztás (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Magas hőmérséklet várható. Fogyasszon sok folyadékot.</string>
+    <string name="telos_weather_alert_freeze_title">Fagyriasztás (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Fagypont alatti hőmérséklet várható. Vigyázzon a jeges utakra.</string>
+    <string name="telos_weather_alert_wind_title">Erős szél (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Erős szél várható. Rögzítse a kültéri tárgyakat.</string>
+    <string name="telos_weather_alert_snow_title">Hóriasztás · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Havazás vagy havas eső várható a következő órákban.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Heves esőzés várható · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Esőriasztás (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Vigyen esernyőt — csapadék valószínű a következő %1$d órában.</string>
+</resources>

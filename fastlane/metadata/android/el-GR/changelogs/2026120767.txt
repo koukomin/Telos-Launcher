@@ -1,0 +1,1 @@
+- feat(stremio): redesign posters, source seeders/size/pre-cache %, Plus features, and player startup HUD (#201)

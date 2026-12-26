@@ -33,7 +33,7 @@ internal fun StremioProfilesDialog(vm: StremioViewModel, onDismiss: () -> Unit) 
     AlertDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(I18nR.string.au22_stremio_profiles)) },
+        title = { Text("${stringResource(I18nR.string.au22_stremio_profiles)} (${names.size}/${StremioPlusPreferences.MAX_PROFILES})") },
         text = {
             Column(Modifier.fillMaxWidth()) {
                 TextButton(onClick = { vm.switchLocalProfile(null); active = null }) {
@@ -44,23 +44,28 @@ internal fun StremioProfilesDialog(vm: StremioViewModel, onDismiss: () -> Unit) 
                         Text(name + if (active == name) " ✓" else "")
                     }
                 }
-                OutlinedTextField(
-                    draft,
-                    { draft = it },
-                    label = { Text(stringResource(I18nR.string.au22_stremio_profile_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (names.size < StremioPlusPreferences.MAX_PROFILES) {
+                    OutlinedTextField(
+                        draft,
+                        { draft = it },
+                        label = { Text(stringResource(I18nR.string.au22_stremio_profile_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (vm.addLocalProfile(draft)) {
-                    names = vm.localProfileNames()
-                    active = vm.activeLocalProfile()
-                    draft = ""
-                }
-            }) { Text(stringResource(I18nR.string.hc_add)) }
+            TextButton(
+                enabled = names.size < StremioPlusPreferences.MAX_PROFILES,
+                onClick = {
+                    if (vm.addLocalProfile(draft)) {
+                        names = vm.localProfileNames()
+                        active = vm.activeLocalProfile()
+                        draft = ""
+                    }
+                },
+            ) { Text(stringResource(I18nR.string.hc_add)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) }

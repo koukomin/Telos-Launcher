@@ -113,6 +113,26 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                     SwitchPreference(title = stringResource(I18nR.string.au22_stremio_notify_episodes), value = s.notifyNewEpisodes,
                         onValueChanged = { settings = s.copy(notifyNewEpisodes = it) })
 
+                    val plusState by StremioPlusPreferences.state.collectAsState()
+                    LaunchedEffect(context) { StremioPlusPreferences.load(context) }
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.stremio_plus_auto_sub_sync),
+                        summary = stringResource(I18nR.string.stremio_plus_auto_sub_sync_summary),
+                        value = plusState.autoSubtitleSync,
+                        onValueChanged = { StremioPlusPreferences.setAutoSubtitleSync(context, it) },
+                    )
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.stremio_plus_skip_intro),
+                        summary = stringResource(I18nR.string.stremio_plus_skip_intro_summary),
+                        value = plusState.skipIntroEnabled,
+                        onValueChanged = { StremioPlusPreferences.setSkipIntro(context, it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.stremio_plus_theme_accent),
+                        value = plusState.themeAccent,
+                        items = StremioThemeAccent.entries.map { ListPreferenceItem(it.label, it) },
+                        onValueChanged = { StremioPlusPreferences.setThemeAccent(context, it) },
+                    )
                 }
                 item {
                     ListPreference(title = stringResource(I18nR.string.stremio_http_cache), value = s.cacheGb,

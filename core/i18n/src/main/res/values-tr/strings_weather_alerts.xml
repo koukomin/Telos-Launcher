@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Hava Durumu ve Yağmur Uyarıları</string>
+    <string name="telos_weather_alert_channel_desc">Fırtına, dolu, yağmur, kar, sıcak hava dalgası ve kuvvetli rüzgar uyarıları</string>
+    <string name="telos_weather_alert_notif_title">Şiddetli Hava ve Yağmur Bildirimleri</string>
+    <string name="telos_weather_alert_notif_summary">Fırtına, dolu, yağmur, kar, sıcak, don ve kuvvetli rüzgar uyarısı</string>
+    <string name="telos_weather_alert_vibrate_title">Hava Uyarısında Titreşim</string>
+    <string name="telos_weather_alert_vibrate_summary">Şiddetli hava uyarısı geldiğinde titreşimi tetikle</string>
+    <string name="telos_weather_alert_hail_title">Dolu Uyarısı · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Önümüzdeki saatlerde dolu bekleniyor. Araçları koruyun ve içeride kalın.</string>
+    <string name="telos_weather_alert_storm_title">Fırtına Uyarısı · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Yakında gök gürültülü fırtına bekleniyor. Açık alanlardan kaçının.</string>
+    <string name="telos_weather_alert_heat_title">Sıcak Hava Uyarısı (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Yüksek sıcaklık bekleniyor. Bol su için ve öğle güneşinden kaçının.</string>
+    <string name="telos_weather_alert_freeze_title">Don Uyarısı (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Sıfırın altında sıcaklık bekleniyor. Buzlanmaya dikkat edin.</string>
+    <string name="telos_weather_alert_wind_title">Kuvvetli Rüzgar (%1$d km/sa) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Kuvvetli rüzgar bekleniyor. Dışarıdaki eşyaları sabitleyin.</string>
+    <string name="telos_weather_alert_snow_title">Kar Uyarısı · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Önümüzdeki saatlerde kar veya karla karışık yağmur bekleniyor.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Şiddetli Yağmur Bekleniyor · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Yağmur Uyarısı (%%%1$d) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Şemsiye alın — önümüzdeki %1$d saat içinde yağış bekleniyor.</string>
+</resources>

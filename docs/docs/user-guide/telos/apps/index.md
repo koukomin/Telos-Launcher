@@ -18,13 +18,20 @@ Search and profile filters are inside the Applications tab. Work, private and cl
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-| Tab | What it does |
+| Destination | What it does |
 | --- | --- |
-| Apps | Installed packages: freeze badges, filters, details |
-| Freeze | Smart Freeze dashboard (same freeze backends as before) |
-| AppOps | Embedded AppOps (Shizuku or root) |
-| Firewall | Per-app Wi-Fi/mobile rules stored in **Telos Network**. The VPN, DNS and global firewall stay in Network |
-| ART / dex | Compilation audit from the ART optimizer |
+| Apps | Installed packages with compact Command HUD, sorting (Name, Size, Recently updated, Least used, Most blocked), **Dormant (30d+)** freeze advisor, pull-to-refresh, fast A–Z scrubber, inline Freeze / Firewall / Dormant / UAD safety badges, multi-select batch bar (Freeze, Unfreeze, Block network, Hardening Presets, Standby Bucket, ART Optimize, Batch APK Export), and 2-pane Master-Detail on wide screens |
+| Firewall | Per-app Wi-Fi/mobile rules stored in **Telos Network**, blocked hit counts, and a **Recently blocked** filter. The VPN, DNS and global firewall stay in Network |
+| AppOps | Connected switcher for **Embedded AppOps** (Shizuku or root) and the **Privacy Audit Matrix** (inspect all apps currently allowed a sensitive permission, with 1-tap revoke and bulk user-app revoke) |
+| Tools | Connected switcher for **ART / dex** compilation audit, **Virtual / Cloned Apps**, and the **Smart Freeze dashboard** |
+
+### Unified App Control Center, Standby Buckets & Custom Hardening Presets
+
+Opening an app displays a unified control surface with installer provenance & ABI badges, quick actions (Freeze/Unfreeze, Force Stop, ART Optimize, Clear Cache, **Export APK / `.apks`**, Policy, Launch, System Settings, Share), **App Standby Bucket (soft freeze)** (`Active`, `Working`, `Frequent`, `Rare`, `Restricted`), **1-Tap Hardening Presets** (built-in **Deep Sleep**, **Offline Only**, **Privacy Shield**, **Reset** plus user-defined **Custom presets**), inline **Network & Firewall** toggles with a direct **Live connections & DNS** shortcut, inline **Key Privacy AppOps** switches, Audio Modes, collapsible **Certificates & Trackers**, and a structured **Component Blocker** (Activities / Services / Receivers / Providers with Tracker & Autostart highlights and a 1-tap **Disable trackers & autostart** button).
+
+### Backend Health Pill, Recent Changes & Policy Backup
+
+The top bar shows a live **Shizuku / Root / Device Owner** health pill (tapping opens Shizuku setup) alongside the **Recent changes** button recording Freeze/Unfreeze, Firewall rule, AppOps, Preset, Standby Bucket, Component toggle, and ART actions (up to 50 persisted entries) with 1-tap **Undo**. In **Applications Settings**, you can also enable opt-in **Prompt to harden new apps** notifications on install, manage custom presets, and **Export / Import policy JSON** backups.
 
 The firewall tab uses the same `FirewallController` and `NetworkEngine` as Telos Network. Turning the VPN on or off is done in Network. Applications only edits per-app rules.
 
@@ -32,7 +39,7 @@ The firewall tab uses the same `FirewallController` and `NetworkEngine` as Telos
 
 <!-- coderabbit-ai-generated-section:v1:3a6a10f0a4ccce236bc048f7b2e45aac0d206925ffd4d1260bd0dcd0fc1fc962 -->
 
-The overflow menu opens Freeze settings and password protection (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default. In **ART / dex**, tap **Advanced** for the full optimizer.
+The overflow menu opens Freeze settings and password protection (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default. In **Tools → ART / dex**, tap **Advanced** for the full optimizer.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

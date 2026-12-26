@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">기상 및 비 알림</string>
+    <string name="telos_weather_alert_channel_desc">뇌우, 우박, 비, 눈, 폭염, 강풍 경보</string>
+    <string name="telos_weather_alert_notif_title">악천후 및 비 알림</string>
+    <string name="telos_weather_alert_notif_summary">뇌우, 우박, 비, 눈, 폭염, 결빙, 강풍 시 알림</string>
+    <string name="telos_weather_alert_vibrate_title">기상 알림 시 진동</string>
+    <string name="telos_weather_alert_vibrate_summary">기상 경보 발생 시 진동 울림</string>
+    <string name="telos_weather_alert_hail_title">우박 주의보 · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">곧 우박이 예상됩니다. 차량을 보호하고 실내에 머무르세요.</string>
+    <string name="telos_weather_alert_storm_title">뇌우 경보 · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">곧 뇌우가 예상됩니다. 개방된 장소를 피하세요.</string>
+    <string name="telos_weather_alert_heat_title">폭염 경보 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">고온이 예상됩니다. 수분을 섭취하고 한낮 햇볕을 피하세요.</string>
+    <string name="telos_weather_alert_freeze_title">결빙 경보 (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">영하의 기온이 예상됩니다. 빙판길에 주의하세요.</string>
+    <string name="telos_weather_alert_wind_title">강풍 경보 (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">강풍이 예상됩니다. 야외 물건을 고정하세요.</string>
+    <string name="telos_weather_alert_snow_title">눈 알림 · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">향후 몇 시간 내 눈 또는 진눈깨비가 예상됩니다.</string>
+    <string name="telos_weather_alert_heavy_rain_title">폭우 예상 · %1$s</string>
+    <string name="telos_weather_alert_rain_title">비 알림 (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">우산을 챙기세요 — 향후 %1$d시간 내 비가 올 가능성이 높습니다.</string>
+</resources>

@@ -1,0 +1,1 @@
+- feat(apps,weather): show all frozen/system apps + uninstall, Today Weather notification & UI polish (#199)

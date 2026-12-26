@@ -198,4 +198,123 @@ class TelosPackageInstaller(
             install(temporary, packageName)
         } finally { temporary.delete() }
     }
+
+    override suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        installOptions: de.mm20.launcher2.store.installer.InstallOptions,
+    ): InstallResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        if (apks.isEmpty()) return@withContext failed(IllegalArgumentException("No APK files selected"))
+        if (freezeManager.hasPendingFrozenUpdate(packageName)) {
+            return@withContext InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.hf_store_installing))
+        }
+        val baseApk = apks.first()
+        val isolate = options.global.value.playUpdateBlockNetwork
+        if (isolate) autoFreeze.isolateNetworkForUpdate(packageName)
+        val result = try {
+            installSplitsOnIo(baseApk, apks, packageName, installOptions)
+        } catch (error: Exception) {
+            if (isolate) autoFreeze.endNetworkIsolation(packageName)
+            throw error
+        }
+        if (isolate && result !is InstallResult.Pending) {
+            autoFreeze.endNetworkIsolation(packageName)
+        }
+        result
+    }
+
+    private suspend fun installSplitsOnIo(
+        baseApk: File,
+        apks: List<File>,
+        packageName: String,
+        installOptions: de.mm20.launcher2.store.installer.InstallOptions,
+    ): InstallResult {
+        StoreInstallSecurity.scanAndLog(context, baseApk, packageName)
+        if (!StoreInstallSecurity.signatureMatchesInstalled(context, baseApk, packageName)) {
+            return InstallResult.Failed("APK signature does not match the installed app.", signatureMismatch = true)
+        }
+        StoreInstallSecurity.backupInstalledApk(context, packageName)
+
+        val archive = context.packageManager.getPackageArchiveInfo(baseApk.path, 0)
+            ?: return failed(IllegalArgumentException("Invalid base APK"))
+        if (archive.packageName != packageName) {
+            return failed(IllegalArgumentException("APK package does not match the selected app"))
+        }
+
+        val effectiveOptions = installOptions.copy(
+            allowDowngrade = installOptions.allowDowngrade || options.global.value.allowDowngrade,
+        )
+        val selected = options.global.value.installer
+        val selectedBackend = when (selected) { "shizuku" -> shizuku; "root" -> root; else -> null }
+        val privileged = StoreInstallPolicy.backends(selected, shizuku.isAvailable(), root.isAvailable()).mapNotNull { id ->
+            when (id) {
+                "shizuku" -> shizuku
+                "root" -> root
+                else -> null
+            }
+        }.ifEmpty { listOfNotNull(selectedBackend) }
+
+        for (backend in privileged) {
+            if (!backend.isAvailable() || !backend.requestPermission()) break
+            var result: BackendInstallResult = BackendInstallResult.Failed("Split install did not start")
+            var restored = true
+            var lease: String? = null
+            try {
+                lease = freezeManager.beginFrozenUpdate(
+                    packageName,
+                    if (backend === shizuku) "Shizuku" else "Root",
+                    thawFirst = false,
+                )
+                result = backend.installSplits(apks, packageName, effectiveOptions)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                result = BackendInstallResult.Failed(error.message ?: "Split install failed", error)
+            } finally {
+                restored = lease?.let { freezeManager.finishFrozenUpdate(packageName, it) } ?: true
+            }
+            if (!restored) {
+                return InstallResult.Failed(
+                    context.getString(de.mm20.launcher2.i18n.R.string.freeze_restore_all) + ": " +
+                        context.getString(de.mm20.launcher2.i18n.R.string.pdft_error_title),
+                )
+            }
+            return when (val installed = result) {
+                is BackendInstallResult.Success -> {
+                    val versionCode = resolveInstalledVersionCode(context, packageName)
+                    AppDatabase.getInstance(context).storeItemDao()
+                        .updateInstalledVersion(packageName, versionCode)
+                    File(context.cacheDir, "apk-backups/$packageName-backup.apk").let { StoreApkCleanup.delete(it) }
+                    InstallResult.Success
+                }
+                is BackendInstallResult.Failed -> {
+                    CrashReporter.logException(Exception("${backend::class.simpleName}: ${installed.reason}", installed.cause))
+                    break
+                }
+            }
+        }
+
+        // Fallback to standard PackageInstaller multi-APK session (shows system confirmation UI)
+        var pending = false
+        var lease: String? = null
+        try {
+            val frozen = freezeManager.isFrozen(packageName)
+            if (frozen) runCatching { freezeManager.unfreeze(packageName, fromUser = false) }
+            val restorationBackend = if (frozen) freezeBackend()
+                ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
+                else "DeviceOwner"
+            lease = freezeManager.beginFrozenUpdate(packageName, restorationBackend)
+            return when (val result = sessionApi.installSplits(apks, packageName, lease)) {
+                is BackendInstallResult.Success -> { pending = true; InstallResult.Pending }
+                is BackendInstallResult.Failed -> failed(result.cause, result.reason)
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            CrashReporter.logException(error)
+            return failed(error)
+        } finally {
+            if (!pending) lease?.let { freezeManager.finishFrozenUpdate(packageName, it) }
+        }
+    }
 }

@@ -1,0 +1,1 @@
+- feat(weather,i18n): add severe weather alert translations for all major supported locales (#215)

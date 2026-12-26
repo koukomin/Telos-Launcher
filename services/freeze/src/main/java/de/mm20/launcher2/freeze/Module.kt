@@ -5,6 +5,8 @@ import org.koin.dsl.module
 
 val freezeModule = module {
     single { BloatDescriptions(androidContext()) }
+    single { AppControlHistory(androidContext()) }
+    single { CustomHardeningPresetsStore(androidContext()) }
     single { FreezeManager(androidContext(), get(), get(), get()) }
     single(createdAtStart = true) { RecentsFreezeMonitor(androidContext(), get(), get(), get()) }
     single { FreezeProfileManager(get(), get()) }

@@ -1,0 +1,2 @@
+- chore(i18n): deduplicate identical translation strings and add linking tool
+- docs(agents): codify 2026 M3 Expressive, adaptive UI, zero-legacy, and APK size rules in AGENTS.md

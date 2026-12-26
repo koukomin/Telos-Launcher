@@ -313,6 +313,16 @@ fun AkouScreen() {
                             },
                         )
                         DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.hc_copy)) },
+                            onClick = {
+                                menuSong = null
+                                val text = "${song.artist} - ${song.title}".trim(' ', '-')
+                                context.getSystemService(android.content.ClipboardManager::class.java)
+                                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Telos Akou", text))
+                                android.widget.Toast.makeText(context, I18nR.string.hc_copy, android.widget.Toast.LENGTH_SHORT).show()
+                            },
+                        )
+                        DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.menu_share)) },
                             onClick = {
                                 menuSong = null

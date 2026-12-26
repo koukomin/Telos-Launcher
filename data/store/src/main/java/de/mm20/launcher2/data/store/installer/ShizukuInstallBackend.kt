@@ -69,6 +69,34 @@ internal class ShizukuInstallBackend(private val context: android.content.Contex
     override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult =
         installForUser(apk, packageName, android.os.Process.myUid() / 100000, allowDowngrade, replaceExisting = true)
 
+    override suspend fun installSplits(
+        apks: List<File>,
+        packageName: String,
+        options: de.mm20.launcher2.store.installer.InstallOptions,
+    ): BackendInstallResult = withContext(Dispatchers.IO) {
+        if (!hasPermission()) {
+            return@withContext BackendInstallResult.Failed("Shizuku is not authorized")
+        }
+        try {
+            de.mm20.launcher2.ktx.ShizukuProcesses.init(context.applicationContext)
+            installPrivilegedSession(
+                apks = apks,
+                userId = android.os.Process.myUid() / 100000,
+                preserveEnabled = true,
+                allowDowngrade = options.allowDowngrade,
+                replaceExisting = options.replaceExisting,
+                grantAllPermissions = options.grantAllPermissions,
+                allUsers = options.allUsers,
+                installerPackageName = options.installerPackageName,
+            ) { command, input ->
+                runInstallCommand(input, de.mm20.launcher2.ktx.ShizukuProcesses.start(command.toTypedArray()))
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Shizuku split install failed for $packageName", e)
+            BackendInstallResult.Failed("Shizuku install failed: ${e.message}", e)
+        }
+    }
+
     suspend fun installForUser(apk: File, packageName: String, userId: Int, allowDowngrade: Boolean, replaceExisting: Boolean): BackendInstallResult =
         withContext(Dispatchers.IO) {
             if (!hasPermission()) {

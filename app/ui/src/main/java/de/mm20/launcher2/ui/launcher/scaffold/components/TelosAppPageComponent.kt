@@ -165,6 +165,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.NetworkProxiesRoute> { de.mm20.launcher2.ui.network.NetworkProxiesScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkStatsRoute> { de.mm20.launcher2.ui.network.NetworkStatsScreen() }
         entry<de.mm20.launcher2.ui.network.logs.NetworkLogsRoute> { de.mm20.launcher2.ui.network.logs.NetworkLogsScreen() }
+        entry<de.mm20.launcher2.ui.network.logs.NetworkPackageLogsRoute> { key -> de.mm20.launcher2.ui.network.logs.NetworkLogsScreen(initialAppId = key.appId) }
         entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> { de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab, it.requestId) }
         entry<de.mm20.launcher2.ui.apps.AppsRoute> { de.mm20.launcher2.ui.apps.AppsScreen() }
         entry<de.mm20.launcher2.ui.apps.AppsSettingsRoute> { de.mm20.launcher2.ui.apps.AppsSettingsScreen() }

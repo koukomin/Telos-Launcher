@@ -83,8 +83,43 @@ class AppUsageStatsProvider internal constructor(
             .mapValues { (_, entries) -> entries.sumOf { it.totalTimeInForeground } }
     }
 
+    /**
+     * Most recent [android.app.usage.UsageStats.getLastTimeUsed] timestamp per package across
+     * the last [lookbackMs] (default: 60 days). Used to surface dormant apps and sort by usage.
+     */
+    fun lastTimeUsedByPackage(lookbackMs: Long = SIXTY_DAYS_MS): Map<String, Long> {
+        if (!hasPermission()) return emptyMap()
+        val usageStatsManager = context.getSystemService<UsageStatsManager>() ?: return emptyMap()
+        val end = System.currentTimeMillis()
+        val begin = (end - lookbackMs).coerceAtLeast(0L)
+        val stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_MONTHLY, begin, end)
+            ?: return emptyMap()
+        val result = HashMap<String, Long>(stats.size)
+        for (entry in stats) {
+            val prev = result[entry.packageName] ?: 0L
+            if (entry.lastTimeUsed > prev) result[entry.packageName] = entry.lastTimeUsed
+        }
+        return result
+    }
+
     companion object {
         private const val FOREGROUND_LOOKBACK_MS = 24 * 60 * 60 * 1000L
         private const val ONE_DAY_MS = 24 * 60 * 60 * 1000L
+        private const val SIXTY_DAYS_MS = 60L * 24 * 60 * 60 * 1000L
+        const val DORMANT_THRESHOLD_MS = 30L * 24 * 60 * 60 * 1000L
+
+        /**
+         * Pure dormant heuristic: true when the app was installed longer than [thresholdMs] ago
+         * and its last recorded foreground use is either absent (0) or older than [thresholdMs].
+         */
+        fun isDormant(
+            lastTimeUsedMs: Long,
+            firstInstallTimeMs: Long,
+            nowMs: Long = System.currentTimeMillis(),
+            thresholdMs: Long = DORMANT_THRESHOLD_MS,
+        ): Boolean {
+            if (firstInstallTimeMs > 0L && (nowMs - firstInstallTimeMs) < thresholdMs) return false
+            return lastTimeUsedMs <= 0L || (nowMs - lastTimeUsedMs) >= thresholdMs
+        }
     }
 }

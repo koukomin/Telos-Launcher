@@ -60,6 +60,8 @@ only for the same station ID or the same stream and name; manually edited and im
 sent for this lookup. Disable that setting to stop automatic lookups. A generic icon remains when no
 matching image is available.
 
+When **Check station URLs automatically** is enabled (default: every 6 hours, configurable from 3 to 24 hours in Radio settings), Telos periodically verifies saved Radio stream addresses and replaces dead or changed links using Radio-Browser UUID and station-name lookups. If a saved stream fails during playback, Telos also attempts live self-healing automatically before reporting an error. You can trigger a check immediately with **Check station URLs now** (and the matching **Check channel URLs automatically** / **Check channel URLs now** controls in Telos TV playback settings).
+
 | Tab | Contents |
 
 <!-- /coderabbit-ai-generated:v1 -->

@@ -33,4 +33,13 @@ interface RadioRepository {
 
     /** Lets radio-browser.info know a station was played (their community click counter) */
     suspend fun countClick(stationId: String)
+
+    /** Looks up current stream metadata by radio-browser.info station UUIDs. */
+    suspend fun getStationsByUuid(uuids: List<String>): List<RadioStation> = emptyList()
+
+    /** One-shot snapshot of all saved stations without keeping a Flow active. */
+    suspend fun getFavoritesSnapshot(): List<RadioStation> = emptyList()
+
+    /** True when a station with [id] is saved in the user's collection. */
+    suspend fun isFavorite(id: String): Boolean = false
 }
