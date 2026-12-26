@@ -1,0 +1,1 @@
+- feat(icons): Telos 2026 Neo-Adaptive Icon Theme Engine & Built-in Global/Greek Icon Pack (#218)
