@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Погодні попередження</string>
+    <string name="telos_weather_alert_channel_desc">Сповіщення про грози, град, дощ, сніг, спеку та сильний вітер</string>
+    <string name="telos_weather_alert_notif_title">Сповіщення про негоду та дощ</string>
+    <string name="telos_weather_alert_notif_summary">Попередження про грози, град, дощ, сніг, спеку, заморозки та вітер</string>
+    <string name="telos_weather_alert_vibrate_title">Вібрація при погодній тривозі</string>
+    <string name="telos_weather_alert_vibrate_summary">Увімкнути вібрацію при погодному попередженні</string>
+    <string name="telos_weather_alert_hail_title">Попередження про град · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Найближчими годинами очікується град. Залишайтеся в приміщенні.</string>
+    <string name="telos_weather_alert_storm_title">Грозове попередження · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Незабаром очікується гроза. Уникайте відкритих місць.</string>
+    <string name="telos_weather_alert_heat_title">Спека (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Очікується висока температура. Пийте воду та уникайте сонця опівдні.</string>
+    <string name="telos_weather_alert_freeze_title">Заморозки (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Очікується температура нижче нуля. Обережно, ожеледиця.</string>
+    <string name="telos_weather_alert_wind_title">Сильний вітер (%1$d км/год) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Очікується сильний вітер. Закріпіть речі на вулиці.</string>
+    <string name="telos_weather_alert_snow_title">Снігопад · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Найближчими годинами очікується сніг або мокрий сніг.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Очікується сильний дощ · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Ймовірність дощу (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Візьміть парасольку — опади ймовірні протягом %1$d год.</string>
+</resources>

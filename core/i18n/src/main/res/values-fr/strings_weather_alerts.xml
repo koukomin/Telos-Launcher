@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Alertes Météo &amp; Pluie</string>
+    <string name="telos_weather_alert_channel_desc">Alertes pour orages, grêle, pluie, neige, canicule et vents forts</string>
+    <string name="telos_weather_alert_notif_title">Notifications Météo &amp; Pluie</string>
+    <string name="telos_weather_alert_notif_summary">Alerte pour orages, grêle, pluie, neige, canicule, gel et vents forts</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrer lors d\'une alerte météo</string>
+    <string name="telos_weather_alert_vibrate_summary">Déclencher une vibration lors d\'une alerte météo sévère</string>
+    <string name="telos_weather_alert_hail_title">Alerte Grêle · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Grêle attendue dans les prochaines heures. Protégez vos véhicules et restez à l\'abri.</string>
+    <string name="telos_weather_alert_storm_title">Alerte Orage · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Orage attendu prochainement. Évitez les zones exposées.</string>
+    <string name="telos_weather_alert_heat_title">Alerte Canicule (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Fortes chaleurs prévues. Hydratez-vous et évitez le soleil de midi.</string>
+    <string name="telos_weather_alert_freeze_title">Alerte Gel (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Températures négatives prévues. Attention au verglas.</string>
+    <string name="telos_weather_alert_wind_title">Vents Forts (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Vents violents prévus. Sécurisez les objets extérieurs.</string>
+    <string name="telos_weather_alert_snow_title">Alerte Neige · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Neige ou grésil attendu dans les prochaines heures.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Fortes Pluies Prévues · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Alerte Pluie (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Prenez un parapluie — pluie probable dans les %1$d prochaines heures.</string>
+</resources>

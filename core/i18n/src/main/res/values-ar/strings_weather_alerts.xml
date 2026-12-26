@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">تنبيهات الطقس والأمطار</string>
+    <string name="telos_weather_alert_channel_desc">تنبيهات للعواصف والبرد والمطر والثلج وموجات الحر والرياح القوية</string>
+    <string name="telos_weather_alert_notif_title">إشعارات الطقس القاسي والأمطار</string>
+    <string name="telos_weather_alert_notif_summary">تنبيه للعواصف والبرد والمطر والثلج والحر والصقيع والرياح القوية</string>
+    <string name="telos_weather_alert_vibrate_title">الاهتزاز عند تنبيه الطقس</string>
+    <string name="telos_weather_alert_vibrate_summary">تفعيل الاهتزاز عند وصول تنبيه طقس قاسٍ</string>
+    <string name="telos_weather_alert_hail_title">تحذير من البرد · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">من المتوقع تساقط البرد خلال الساعات القادمة. احمِ المركبات وابقَ بالداخل.</string>
+    <string name="telos_weather_alert_storm_title">تنبيه عاصفة رعدية · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">عاصفة رعدية متوقعة قريباً. تجنب الأماكن المكشوفة.</string>
+    <string name="telos_weather_alert_heat_title">تنبيه موجة حر (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">درجات حرارة مرتفعة قادمة. اشرب الماء وتجنب شمس الظهيرة.</string>
+    <string name="telos_weather_alert_freeze_title">تنبيه صقيع (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">درجات حرارة تحت الصفر متوقعة. احذر من الجليد على الطرق.</string>
+    <string name="telos_weather_alert_wind_title">تحذير رياح قوية (%1$d كم/س) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">رياح قوية متوقعة. ثبّت الأغراض الخارجية.</string>
+    <string name="telos_weather_alert_snow_title">تنبيه ثلوج · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">من المتوقع تساقط الثلوج خلال الساعات القادمة.</string>
+    <string name="telos_weather_alert_heavy_rain_title">أمطار غزيرة متوقعة · %1$s</string>
+    <string name="telos_weather_alert_rain_title">تنبيه أمطار (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">احمل مظلة — هطول الأمطار محتمل خلال %1$d ساعات قادمة.</string>
+</resources>

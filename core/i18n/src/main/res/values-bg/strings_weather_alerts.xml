@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Сигнали за времето и дъжд</string>
+    <string name="telos_weather_alert_channel_desc">Предупреждения за бури, градушка, дъжд, сняг, горещини и силен вятър</string>
+    <string name="telos_weather_alert_notif_title">Известия за лошо време и дъжд</string>
+    <string name="telos_weather_alert_notif_summary">Сигнал за бури, градушка, дъжд, сняг, горещина, студ и силен вятър</string>
+    <string name="telos_weather_alert_vibrate_title">Вибрация при сигнал за времето</string>
+    <string name="telos_weather_alert_vibrate_summary">Включване на вибрация при предупреждение за времето</string>
+    <string name="telos_weather_alert_hail_title">Предупреждение за градушка · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Очаква се градушка в следващите часове. Останете на закрито.</string>
+    <string name="telos_weather_alert_storm_title">Предупреждение за буря · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Скоро се очаква гръмотевична буря. Избягвайте открити места.</string>
+    <string name="telos_weather_alert_heat_title">Гореща вълна (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Очакват се високи температури. Пийте вода и избягвайте обедното слънце.</string>
+    <string name="telos_weather_alert_freeze_title">Предупреждение за студ (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Очакват се отрицателни температури. Внимавайте за заледявания.</string>
+    <string name="telos_weather_alert_wind_title">Силен вятър (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Очаква се силен вятър. Обезопасете предметите на открито.</string>
+    <string name="telos_weather_alert_snow_title">Предупреждение за сняг · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Очаква се сняг или суграшица в следващите часове.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Очаква се силен дъжд · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Вероятност за дъжд (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Вземете чадър — вероятен е дъжд в следващите %1$d часа.</string>
+</resources>

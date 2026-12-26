@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Weer- &amp; Regenwaarschuwingen</string>
+    <string name="telos_weather_alert_channel_desc">Meldingen voor onweer, hagel, regen, sneeuw, hittegolf en harde wind</string>
+    <string name="telos_weather_alert_notif_title">Noodweer- &amp; Regenmeldingen</string>
+    <string name="telos_weather_alert_notif_summary">Waarschuwing voor storm, hagel, regen, sneeuw, hitte, vorst en harde wind</string>
+    <string name="telos_weather_alert_vibrate_title">Trillen bij weerwaarschuwing</string>
+    <string name="telos_weather_alert_vibrate_summary">Trilmelding geven bij een weerwaarschuwing</string>
+    <string name="telos_weather_alert_hail_title">Hagelwaarschuwing · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Hagel verwacht in de komende uren. Bescherm voertuigen en blijf binnen.</string>
+    <string name="telos_weather_alert_storm_title">Onweerswaarschuwing · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Onweer op komst. Vermijd open gebieden.</string>
+    <string name="telos_weather_alert_heat_title">Hittewaarschuwing (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Hoge temperaturen verwacht. Drink voldoende en vermijd de middagzon.</string>
+    <string name="telos_weather_alert_freeze_title">Vorstwaarschuwing (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperaturen onder nul verwacht. Pas op voor gladheid.</string>
+    <string name="telos_weather_alert_wind_title">Harde Wind (%1$d km/u) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Sterke wind verwacht. Zet losse spullen buiten vast.</string>
+    <string name="telos_weather_alert_snow_title">Sneeuwwaarschuwing · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Sneeuw of natte sneeuw verwacht in de komende uren.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Zware Regen Verwacht · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Regenwaarschuwing (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Neem een paraplu mee — regen waarschijnlijk binnen %1$d uur.</string>
+</resources>

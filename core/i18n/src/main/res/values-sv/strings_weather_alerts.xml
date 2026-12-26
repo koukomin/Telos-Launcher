@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Väder- och regnvarningar</string>
+    <string name="telos_weather_alert_channel_desc">Varningar för åska, hagel, regn, snö, värmebölja och hård vind</string>
+    <string name="telos_weather_alert_notif_title">Väder- och regnaviseringar</string>
+    <string name="telos_weather_alert_notif_summary">Varning för storm, hagel, regn, snö, värme, frost och hård vind</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrera vid vädervarning</string>
+    <string name="telos_weather_alert_vibrate_summary">Aktivera vibration vid en vädervarning</string>
+    <string name="telos_weather_alert_hail_title">Hagelvarning · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Hagel väntas inom några timmar. Skydda fordon och stanna inomhus.</string>
+    <string name="telos_weather_alert_storm_title">Åskvarning · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Åskväder väntas snart. Undvik öppna ytor.</string>
+    <string name="telos_weather_alert_heat_title">Värmevarning (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Höga temperaturer väntas. Drick vatten och undvik middagssolen.</string>
+    <string name="telos_weather_alert_freeze_title">Frostvarning (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Minusgrader väntas. Se upp för halka.</string>
+    <string name="telos_weather_alert_wind_title">Hård vind (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Starka vindar väntas. Säkra lösa föremål utomhus.</string>
+    <string name="telos_weather_alert_snow_title">Snövarning · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Snö eller snöblandat regn väntas inom några timmar.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Kraftigt regn väntas · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Regnvarning (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Ta med paraply — regn troligt inom de närmaste %1$d timmarna.</string>
+</resources>
