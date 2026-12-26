@@ -192,4 +192,6 @@
     <string name="nd_login_fallback_hint">Εισαγάγετε το email και τον κωδικό σας στο NextDNS. Τα στοιχεία δεν αποθηκεύονται· αποθηκεύεται μόνο το API key στο κρυπτογραφημένο vault.</string>
     <string name="nd_login_email">Email</string>
     <string name="nd_login_password">Κωδικός</string>
+    <string name="telos_system_hide_shizuku_root">Απόκρυψη Shizuku (υπάρχει Root)</string>
+    <string name="telos_system_show_shizuku_root">Εμφάνιση Shizuku στην αρχική</string>
 </resources>

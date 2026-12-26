@@ -533,93 +533,161 @@ private fun ShazamListeningOrb(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "akouOrb")
-    val pulseScale1 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.35f,
+    val compactLandscape = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
+    val stageHeight = if (compactLandscape) 156.dp else 252.dp
+    val orbSize = if (compactLandscape) 104.dp else 148.dp
+
+    val infiniteTransition = rememberInfiniteTransition(label = "shazamAkou")
+    val wavePhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+            animation = tween(2200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "pulse1"
+        label = "wavePhase",
     )
-    val pulseAlpha1 by infiniteTransition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 0f,
+    val breathe by infiniteTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.07f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+            animation = tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
         ),
-        label = "alpha1"
+        label = "breathe",
+    )
+    val eqPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (Math.PI * 2.0).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "eqPhase",
     )
 
-    val pulseScale2 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.6f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, delayMillis = 400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "pulse2"
-    )
-    val pulseAlpha2 by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, delayMillis = 400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "alpha2"
-    )
+    val shazamBlue = Color(0xFF0088FF)
+    val shazamDeep = Color(0xFF0048BA)
+    val shazamGlow = Color(0xFF33C3FF)
+    val activeScale = if (listening && !reduceAnimations) breathe else 1f
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = if (compactLandscape) 2.dp else 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(220.dp),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.fillMaxWidth().height(stageHeight),
+            contentAlignment = Alignment.Center,
         ) {
-            if (listening && !reduceAnimations) {
-                Box(
-                    modifier = Modifier
-                        .size(136.dp * pulseScale2)
-                        .border(3.dp, TelosCyber.NeonMagenta.copy(alpha = pulseAlpha2), CircleShape)
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                val baseRadius = (orbSize.toPx() / 2f) * activeScale
+                val maxRippleRadius = minOf(size.width, size.height) * 0.49f
+
+                // Soft ambient Shazam blue halo
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            (if (listening) shazamGlow else shazamBlue).copy(alpha = if (listening) 0.34f else 0.18f),
+                            Color.Transparent,
+                        ),
+                        center = center,
+                        radius = baseRadius * 1.9f,
+                    ),
+                    radius = baseRadius * 1.9f,
+                    center = center,
                 )
-                Box(
-                    modifier = Modifier
-                        .size(136.dp * pulseScale1)
-                        .border(3.dp, TelosCyber.NeonCyan.copy(alpha = pulseAlpha1), CircleShape)
-                )
+
+                if (listening && !reduceAnimations) {
+                    // 4 staggered expanding sonar ripple rings (Shazam signature)
+                    for (i in 0..3) {
+                        val p = (wavePhase + i * 0.25f) % 1f
+                        val r = baseRadius + (maxRippleRadius - baseRadius) * p
+                        val alpha = (1f - p) * (1f - p) * 0.55f
+                        drawCircle(
+                            color = shazamGlow.copy(alpha = alpha),
+                            radius = r,
+                            center = center,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = (3.5f - p * 2f).dp.toPx()),
+                        )
+                    }
+
+                    // 360-degree animated acoustic equalizer bars orbiting the orb
+                    val barCount = 32
+                    for (i in 0 until barCount) {
+                        val angle = (i.toFloat() / barCount) * (Math.PI * 2.0)
+                        val wave = kotlin.math.sin(eqPhase + i * 0.65f).toFloat() * 0.5f + 0.5f
+                        val wave2 = kotlin.math.cos(eqPhase * 1.5f - i * 0.4f).toFloat() * 0.5f + 0.5f
+                        val barLen = (6.dp.toPx() + 14.dp.toPx() * wave * wave2)
+                        val rStart = baseRadius + 5.dp.toPx()
+                        val rEnd = rStart + barLen
+                        val cosA = kotlin.math.cos(angle).toFloat()
+                        val sinA = kotlin.math.sin(angle).toFloat()
+                        drawLine(
+                            color = shazamGlow.copy(alpha = 0.45f + 0.45f * wave),
+                            start = androidx.compose.ui.geometry.Offset(center.x + cosA * rStart, center.y + sinA * rStart),
+                            end = androidx.compose.ui.geometry.Offset(center.x + cosA * rEnd, center.y + sinA * rEnd),
+                            strokeWidth = 2.6.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        )
+                    }
+                }
             }
+
+            // Central Shazam-inspired glowing orb button
             Box(
                 modifier = Modifier
-                    .size(148.dp)
+                    .size(orbSize * activeScale)
                     .clip(CircleShape)
                     .background(
-                        Brush.radialGradient(
-                            colors = if (listening) listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
-                            else listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh)
+                        Brush.verticalGradient(
+                            colors = if (listening) {
+                                listOf(shazamGlow, shazamBlue, shazamDeep)
+                            } else {
+                                listOf(shazamBlue, shazamDeep)
+                            },
                         )
                     )
                     .border(
-                        width = 3.dp,
-                        brush = Brush.linearGradient(
-                            listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
+                        width = 2.5.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.65f), shazamGlow.copy(alpha = 0.25f)),
                         ),
-                        shape = CircleShape
+                        shape = CircleShape,
                     )
                     .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    painter = painterResource(BaseR.drawable.mic_24px),
-                    contentDescription = stringResource(
-                        if (listening) I18nR.string.akou_listening_now else I18nR.string.akou_tap_listen
-                    ),
-                    tint = if (listening) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(72.dp)
-                )
+                // Crisp interlocking acoustic S-wave emblem (Shazam-inspired original vector)
+                androidx.compose.foundation.Canvas(modifier = Modifier.size(orbSize * 0.54f)) {
+                    val stroke = (orbSize.toPx() * 0.085f).coerceIn(5.dp.toPx(), 12.dp.toPx())
+                    val style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = stroke,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                    val w = size.width
+                    val h = size.height
+                    // Upper-left interlocking acoustic loop
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 155f,
+                        sweepAngle = 215f,
+                        useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(w * 0.08f, h * 0.06f),
+                        size = androidx.compose.ui.geometry.Size(w * 0.62f, h * 0.62f),
+                        style = style,
+                    )
+                    // Lower-right interlocking acoustic loop
+                    drawArc(
+                        color = Color.White.copy(alpha = 0.92f),
+                        startAngle = -25f,
+                        sweepAngle = 215f,
+                        useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(w * 0.30f, h * 0.32f),
+                        size = androidx.compose.ui.geometry.Size(w * 0.62f, h * 0.62f),
+                        style = style,
+                    )
+                }
             }
         }
         Text(
@@ -632,11 +700,11 @@ private fun ShazamListeningOrb(
             ),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (listening) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface,
+            color = if (listening) shazamGlow else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
-        if (phase == 1) {
+        if (phase == 1 && !compactLandscape) {
             Text(
                 text = stringResource(I18nR.string.akou_recording),
                 style = MaterialTheme.typography.bodyMedium,

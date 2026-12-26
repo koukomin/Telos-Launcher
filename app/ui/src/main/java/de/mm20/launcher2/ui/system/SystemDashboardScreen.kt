@@ -132,6 +132,18 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     var showHubSearch by rememberSaveable { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showFontSize by remember { mutableStateOf(false) }
+    val sysPrefs = remember { context.applicationContext.getSharedPreferences("telos_system_ui", Context.MODE_PRIVATE) }
+    var hideShizukuWhenRoot by remember { mutableStateOf(sysPrefs.getBoolean("hide_shizuku_when_root", true)) }
+    var rootAvailable by remember { mutableStateOf<Boolean?>(null) }
+    var startingShizuku by remember { mutableStateOf(false) }
+    val shizukuStatus by de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.status.collectAsState()
+    LaunchedEffect(Unit) {
+        rootAvailable = withContext(Dispatchers.IO) {
+            runCatching { de.mm20.launcher2.ktx.PrivilegedShell.rootAvailable() }.getOrDefault(false)
+        }
+        de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.refresh(context)
+    }
+    val showShizukuOnHome = (rootAvailable != true) || !hideShizukuWhenRoot
     val homeListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
@@ -226,6 +238,23 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                             showMenu = false
                             showFontSize = true
                         })
+                        if (rootAvailable == true) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            if (hideShizukuWhenRoot) I18nR.string.telos_system_show_shizuku_root
+                                            else I18nR.string.telos_system_hide_shizuku_root,
+                                        )
+                                    )
+                                },
+                                onClick = {
+                                    hideShizukuWhenRoot = !hideShizukuWhenRoot
+                                    sysPrefs.edit().putBoolean("hide_shizuku_when_root", hideShizukuWhenRoot).apply()
+                                    showMenu = false
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -250,6 +279,75 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (showShizukuOnHome) {
+                    item {
+                        val running = shizukuStatus.running
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .telosTechSurface(
+                                    borderColor = if (running) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                )
+                                .clickable { tabHistory.select(3) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(BaseR.drawable.settings_24px),
+                                contentDescription = null,
+                                tint = if (running) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = stringResource(I18nR.string.telos_shizuku_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = stringResource(if (running) I18nR.string.net_hub_state_on else I18nR.string.net_hub_state_off),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (running) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                            if (!running) {
+                                Button(
+                                    enabled = !startingShizuku,
+                                    onClick = {
+                                        startingShizuku = true
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) {
+                                                val method = if (rootAvailable == true) {
+                                                    de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.StartMethod.Root
+                                                } else {
+                                                    de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.StartMethod.Wireless
+                                                }
+                                                de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.start(context, method)
+                                                de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.refresh(context)
+                                            }
+                                            startingShizuku = false
+                                        }
+                                    },
+                                ) {
+                                    if (startingShizuku) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Text(stringResource(I18nR.string.net_hub_start))
+                                    }
+                                }
+                            } else {
+                                androidx.compose.material3.OutlinedButton(onClick = { tabHistory.select(3) }) {
+                                    Text(stringResource(I18nR.string.hc_open))
+                                }
+                            }
+                        }
+                    }
+                }
                 item {
                     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
                     LaunchedEffect(Unit) {
@@ -310,12 +408,14 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                     TelosFeatureSection(stringResource(I18nR.string.battery_tab), power, hubQuery, TelosCyber.NeonOrange)
                 }
                 item {
-                    val security = listOf(
-                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
-                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
-                        TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) },
-                        TelosHubFeature("dhizuku", "Dhizuku", stringResource(I18nR.string.preference_screen_freeze_summary), "dhizuku device owner freeze", BaseR.drawable.ac_unit_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute) },
-                    )
+                    val security = buildList {
+                        add(TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) })
+                        add(TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) })
+                        if (showShizukuOnHome) {
+                            add(TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) })
+                        }
+                        add(TelosHubFeature("dhizuku", "Dhizuku", stringResource(I18nR.string.preference_screen_freeze_summary), "dhizuku device owner freeze", BaseR.drawable.ac_unit_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute) })
+                    }
                     TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), security, hubQuery, TelosCyber.NeonMagenta)
                 }
                 item {
