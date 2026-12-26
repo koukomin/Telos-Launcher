@@ -205,7 +205,7 @@ private fun PlayerContent(
             )
             val upstream = RemoteRoutingDataSource.factory(context, userAgent)
             val factory = runCatching<androidx.media3.datasource.DataSource.Factory> {
-                if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true) return@runCatching upstream
+                if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true || settings.cacheBytes <= 0L) return@runCatching upstream
                 val cache = StremioStreamCache.obtain(context, settings.cacheBytes)
                 val video = StremioStreamCache.VideoScope(
                     cache, stremioIntent?.getStringExtra("stremio_video_id").orEmpty(), uris[startIndex].toString(),

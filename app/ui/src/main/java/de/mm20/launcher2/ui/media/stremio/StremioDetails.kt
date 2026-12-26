@@ -8,6 +8,7 @@ import de.mm20.launcher2.base.R as BaseR
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -137,11 +138,23 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
             }
         }
     }
+    val selectedVideoId = vm.streams.collectAsStateWithLifecycle().value?.videoId
+    val accent = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
     val episodes = remember(meta, season) { meta.videos.filter { (it.season ?: 1) == season }.sortedBy { it.episode ?: 0 } }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         episodes.forEach { v ->
+            val isSelected = selectedVideoId == v.id
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.showStreams(meta, v, sheet = false) }.padding(vertical = 8.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isSelected) accent.copy(alpha = 0.16f) else Color.Transparent)
+                    .then(
+                        if (isSelected) Modifier.border(1.5.dp, accent, RoundedCornerShape(12.dp))
+                        else Modifier
+                    )
+                    .clickable { vm.showStreams(meta, v, sheet = false) }
+                    .padding(horizontal = if (isSelected) 10.dp else 4.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (v.thumbnail != null) {
@@ -149,9 +162,30 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
                     Spacer(Modifier.width(12.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(listOfNotNull(v.episode?.toString(), v.title).joinToString(". "), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        listOfNotNull(v.episode?.toString(), v.title).joinToString(". "),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelected) accent else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     WatchMark(vm, meta.id, v.id, videoOrder, v.season, v.episode)
                     v.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                }
+                if (isSelected) {
+                    Spacer(Modifier.width(8.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = accent,
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.play_arrow_24px),
+                            contentDescription = null,
+                            tint = Color.Black,
+                            modifier = Modifier.padding(6.dp).size(18.dp),
+                        )
+                    }
                 }
             }
         }

@@ -11,6 +11,7 @@ import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.i18n.R as I18nR
 import kotlin.math.roundToInt
 
 enum class SevereWeatherAlertType {
@@ -76,10 +77,16 @@ object WeatherAlertEngine {
             .edit().putBoolean(KEY_VIBRATION_ENABLED, enabled).apply()
     }
 
-    fun evaluateAlerts(forecasts: List<Forecast>, windowHours: Int = 6): List<SevereWeatherAlert> {
+    fun evaluateAlerts(
+        forecasts: List<Forecast>,
+        windowHours: Int = 6,
+        context: Context? = null,
+    ): List<SevereWeatherAlert> {
         if (forecasts.isEmpty()) return emptyList()
         val window = forecasts.take(windowHours.coerceAtLeast(1))
-        val location = window.first().location.ifBlank { "Weather" }
+        val location = window.first().location.ifBlank {
+            context?.getString(I18nR.string.widget_name_weather) ?: "Weather"
+        }
         val alerts = mutableListOf<SevereWeatherAlert>()
 
         val hasHail = window.any {
@@ -91,8 +98,10 @@ object WeatherAlertEngine {
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.HAIL,
                 severity = SevereWeatherAlertSeverity.SEVERE,
-                title = "Hail Warning · $location",
-                description = "Hail is expected in the next few hours. Protect vehicles and stay indoors.",
+                title = context?.getString(I18nR.string.telos_weather_alert_hail_title, location)
+                    ?: "Hail Warning · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_hail_desc)
+                    ?: "Hail is expected in the next few hours. Protect vehicles and stay indoors.",
                 location = location,
             )
         }
@@ -106,41 +115,52 @@ object WeatherAlertEngine {
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.THUNDERSTORM,
                 severity = SevereWeatherAlertSeverity.SEVERE,
-                title = "Thunderstorm Alert · $location",
-                description = "Thunderstorm activity expected soon. Avoid exposed areas.",
+                title = context?.getString(I18nR.string.telos_weather_alert_storm_title, location)
+                    ?: "Thunderstorm Alert · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_storm_desc)
+                    ?: "Thunderstorm activity expected soon. Avoid exposed areas.",
                 location = location,
             )
         }
 
         val maxTempC = window.maxOf { it.temperature - KELVIN_OFFSET }
         if (maxTempC >= 36.0) {
+            val deg = maxTempC.roundToInt()
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.HEATWAVE,
                 severity = if (maxTempC >= 40.0) SevereWeatherAlertSeverity.SEVERE else SevereWeatherAlertSeverity.WARNING,
-                title = "Heatwave Alert (${maxTempC.roundToInt()}°C) · $location",
-                description = "High temperatures ahead. Stay hydrated and avoid midday sun.",
+                title = context?.getString(I18nR.string.telos_weather_alert_heat_title, deg, location)
+                    ?: "Heatwave Alert (${deg}°C) · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_heat_desc)
+                    ?: "High temperatures ahead. Stay hydrated and avoid midday sun.",
                 location = location,
             )
         }
 
         val minTempC = window.minOf { it.temperature - KELVIN_OFFSET }
         if (minTempC <= 0.0) {
+            val deg = minTempC.roundToInt()
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.FREEZE,
                 severity = if (minTempC <= -4.0) SevereWeatherAlertSeverity.SEVERE else SevereWeatherAlertSeverity.WARNING,
-                title = "Freeze Alert (${minTempC.roundToInt()}°C) · $location",
-                description = "Sub-zero temperatures expected. Watch for icy roads and frost.",
+                title = context?.getString(I18nR.string.telos_weather_alert_freeze_title, deg, location)
+                    ?: "Freeze Alert (${deg}°C) · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_freeze_desc)
+                    ?: "Sub-zero temperatures expected. Watch for icy roads and frost.",
                 location = location,
             )
         }
 
         val maxWindKmh = window.mapNotNull { it.windSpeed }.maxOrNull()?.times(3.6) ?: 0.0
         if (maxWindKmh >= 50.0) {
+            val kmh = maxWindKmh.roundToInt()
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.HIGH_WIND,
                 severity = if (maxWindKmh >= 75.0) SevereWeatherAlertSeverity.SEVERE else SevereWeatherAlertSeverity.WARNING,
-                title = "High Wind Warning (${maxWindKmh.roundToInt()} km/h) · $location",
-                description = "Strong winds expected. Secure loose outdoor objects.",
+                title = context?.getString(I18nR.string.telos_weather_alert_wind_title, kmh, location)
+                    ?: "High Wind Warning ($kmh km/h) · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_wind_desc)
+                    ?: "Strong winds expected. Secure loose outdoor objects.",
                 location = location,
             )
         }
@@ -152,8 +172,10 @@ object WeatherAlertEngine {
             alerts += SevereWeatherAlert(
                 type = SevereWeatherAlertType.SNOW,
                 severity = SevereWeatherAlertSeverity.WARNING,
-                title = "Snow Alert · $location",
-                description = "Snow or sleet expected in the upcoming hours.",
+                title = context?.getString(I18nR.string.telos_weather_alert_snow_title, location)
+                    ?: "Snow Alert · $location",
+                description = context?.getString(I18nR.string.telos_weather_alert_snow_desc)
+                    ?: "Snow or sleet expected in the upcoming hours.",
                 location = location,
             )
         }
@@ -168,8 +190,15 @@ object WeatherAlertEngine {
             alerts += SevereWeatherAlert(
                 type = if (heavy) SevereWeatherAlertType.HEAVY_RAIN else SevereWeatherAlertType.RAIN,
                 severity = if (heavy) SevereWeatherAlertSeverity.WARNING else SevereWeatherAlertSeverity.ADVISORY,
-                title = if (heavy) "Heavy Rain Expected · $location" else "Rain Alert ($maxPrecipProb%) · $location",
-                description = "Bring an umbrella — precipitation is likely within the next $windowHours hours.",
+                title = if (heavy) {
+                    context?.getString(I18nR.string.telos_weather_alert_heavy_rain_title, location)
+                        ?: "Heavy Rain Expected · $location"
+                } else {
+                    context?.getString(I18nR.string.telos_weather_alert_rain_title, maxPrecipProb, location)
+                        ?: "Rain Alert ($maxPrecipProb%) · $location"
+                },
+                description = context?.getString(I18nR.string.telos_weather_alert_rain_desc, windowHours)
+                    ?: "Bring an umbrella — precipitation is likely within the next $windowHours hours.",
                 location = location,
             )
         }
@@ -178,7 +207,7 @@ object WeatherAlertEngine {
     }
 
     fun maybeNotify(context: Context, forecasts: List<Forecast>, openIntent: PendingIntent): List<SevereWeatherAlert> {
-        val alerts = evaluateAlerts(forecasts)
+        val alerts = evaluateAlerts(forecasts, context = context)
         if (alerts.isEmpty() || !isNotificationEnabled(context)) return alerts
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return alerts
 
@@ -196,10 +225,10 @@ object WeatherAlertEngine {
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Severe Weather & Rain Alerts",
+                context.getString(I18nR.string.telos_weather_alert_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Alerts for thunderstorms, hail, rain, snow, heatwaves, and strong winds"
+                description = context.getString(I18nR.string.telos_weather_alert_channel_desc)
                 enableVibration(false)
             }
             manager.createNotificationChannel(channel)
