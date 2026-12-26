@@ -1,0 +1,2 @@
+- feat(network): add live sparkline graph to Speed Test and latency bar chart to Network Scan
+- feat(network): add tun0 stats, torrent kill-switch, auto-resume, DNS sync, QS tile, WireGuard fast-switch, and Expressive VPN card

@@ -66,6 +66,11 @@ class NextDnsVM : ViewModel(), KoinComponent {
         mutable.update { NextDnsEditorState(profileId = selected.id, connected = true, loading = true) }
         refreshContent()
     }
+    fun connectWithApiKey(key: String, preferredProfileId: String? = null) = operation {
+        val selected = repository.connectWithApiKey(key.trim(), preferredProfileId)
+        mutable.update { NextDnsEditorState(profileId = selected.id, connected = true, loading = true) }
+        refreshContent()
+    }
     fun disconnect() = operation {
         repository.disconnect()
         mutable.value = NextDnsEditorState(loading = true)

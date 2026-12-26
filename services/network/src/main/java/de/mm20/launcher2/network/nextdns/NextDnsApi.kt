@@ -11,6 +11,16 @@ internal class NextDnsApi(private val transport: NextDnsTransport) {
         val data = request("GET", "/profiles/$id", key).objectValue()
         return NextDnsProfile(id, data.string("name", 512) ?: id)
     }
+    suspend fun listProfiles(key: String): List<NextDnsProfile> {
+        val data = request("GET", "/profiles", key).data
+        val arr = data as? JsonArray ?: throw NextDnsException(NextDnsErrorKind.API)
+        return arr.mapNotNull { elem ->
+            val obj = elem as? JsonObject ?: return@mapNotNull null
+            val id = obj.string("id", 32) ?: return@mapNotNull null
+            val validId = runCatching { NextDnsValidation.profileId(id) }.getOrNull() ?: return@mapNotNull null
+            NextDnsProfile(validId, obj.string("name", 512) ?: validId)
+        }
+    }
     suspend fun settings(profile: String, key: String, page: NextDnsSettingsPage): NextDnsSettings {
         val id = NextDnsValidation.profileId(profile)
         val values = request("GET", "/profiles/$id/${page.apiPath}", key).objectValue()

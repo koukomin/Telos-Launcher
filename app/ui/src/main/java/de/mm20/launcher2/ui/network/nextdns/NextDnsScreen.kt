@@ -59,6 +59,9 @@ fun NextDnsScreen() {
     var rewriteName by rememberSaveable { mutableStateOf("") }
     var rewriteContent by rememberSaveable { mutableStateOf("") }
     var forget by remember { mutableStateOf(false) }
+    var showAutoConnect by remember { mutableStateOf(false) }
+    var showPasswordFallback by remember { mutableStateOf(false) }
+    var fallbackCreds by remember { mutableStateOf<Pair<String, String>?>(null) }
     var selectedSettingsPage by rememberSaveable { mutableStateOf(NextDnsSettingsPage.SECURITY.name) }
     var requestedSettingsPage by remember { mutableStateOf<NextDnsSettingsPage?>(null) }
     LaunchedEffect(state.profileId) { state.profileId?.let { profile = it } }
@@ -124,6 +127,23 @@ fun NextDnsScreen() {
                         val browser = LocalUriHandler.current
                         var browserError by remember { mutableStateOf(false) }
                         Text(stringResource(I18nR.string.nd_help), style = MaterialTheme.typography.bodySmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                enabled = !state.loading,
+                                onClick = {
+                                    fallbackCreds = null
+                                    showAutoConnect = true
+                                },
+                            ) {
+                                Text(stringResource(I18nR.string.nd_autoconnect_btn))
+                            }
+                            OutlinedButton(
+                                enabled = !state.loading,
+                                onClick = { showPasswordFallback = true },
+                            ) {
+                                Text(stringResource(I18nR.string.nd_login_fallback_btn))
+                            }
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = {
                                 browserError = runCatching { browser.openUri("https://my.nextdns.io/") }.isFailure
@@ -473,6 +493,32 @@ fun NextDnsScreen() {
     }
     if (forget) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { forget = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_disconnect))  } }, text = { Text(state.profileId.orEmpty()) },
         confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.disconnect(); key = ""; settings = false; forget = false }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { forget = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
+    if (showPasswordFallback) {
+        NextDnsPasswordLoginDialog(
+            onSubmit = { email, password ->
+                showPasswordFallback = false
+                fallbackCreds = email to password
+                showAutoConnect = true
+            },
+            onDismiss = { showPasswordFallback = false },
+        )
+    }
+    if (showAutoConnect) {
+        NextDnsAutoConnectDialog(
+            initialEmail = fallbackCreds?.first,
+            initialPassword = fallbackCreds?.second,
+            onCaptured = { apiKey, detectedProfileId ->
+                showAutoConnect = false
+                fallbackCreds = null
+                settings = false
+                vm.connectWithApiKey(apiKey, detectedProfileId ?: profile.takeIf { it.length == 6 })
+            },
+            onDismiss = {
+                showAutoConnect = false
+                fallbackCreds = null
+            },
+        )
+    }
 }
 
 private fun errorString(kind: NextDnsErrorKind): Int = when (kind) {
