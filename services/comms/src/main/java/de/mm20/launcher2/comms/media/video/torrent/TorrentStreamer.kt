@@ -62,6 +62,7 @@ object TorrentStreamer {
     @Volatile private var info: TorrentInfo? = null
     @Volatile private var metadataHash: org.libtorrent4j.Sha1Hash? = null
     @Volatile private var startedAt: Long = 0
+    @Volatile private var lastMetadataReannounceSec: Long = 0
     @Volatile private var saveDir: File? = null
     private var server: ServerSocket? = null
     private val sockets = java.util.Collections.synchronizedSet(HashSet<Socket>())
@@ -277,6 +278,19 @@ object TorrentStreamer {
             val trackers = h?.trackers().orEmpty()
             val working = trackers.count { t -> t.endpoints().any { it.infohashV1().isWorking() } }
             val failed = trackers.count { t -> t.endpoints().any { it.infohashV1().fails() > 0 } }
+            val elapsed = if (startedAt == 0L) 0L else (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000
+            val dhtNodes = sm.dhtNodes()
+            // On a cold session start, fetchMagnet adds the torrent before DHT has bootstrapped.
+            // Re-announce periodically while waiting for metadata with 0 peers once DHT is active.
+            if (handle == null && h != null && (status?.numPeers() ?: 0) == 0 && dhtNodes > 0) {
+                val shouldKick = (elapsed >= 8L && lastMetadataReannounceSec == 0L) ||
+                    (elapsed - lastMetadataReannounceSec >= 15L && elapsed >= 20L)
+                if (shouldKick) {
+                    lastMetadataReannounceSec = elapsed
+                    runCatching { h.forceDHTAnnounce() }
+                    runCatching { h.forceReannounce() }
+                }
+            }
             if (closed || generation.get() != currentGeneration) return
             _state.value = _state.value.copy(
                 peers = status?.numPeers() ?: 0,
@@ -286,8 +300,8 @@ object TorrentStreamer {
                 trackers = trackers.size,
                 workingTrackers = working,
                 failedTrackers = failed,
-                dhtNodes = sm.dhtNodes(),
-                elapsedSeconds = if (startedAt == 0L) 0 else (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000,
+                dhtNodes = dhtNodes,
+                elapsedSeconds = elapsed,
             )
         }
     }
@@ -468,6 +482,7 @@ object TorrentStreamer {
         info = null
         metadataHash = null
         startedAt = 0
+        lastMetadataReannounceSec = 0
         saveDir?.let { dir -> Thread { runCatching { dir.deleteRecursively() } }.start() }
         saveDir = null
         _state.value = TorrentState()

@@ -495,10 +495,12 @@ class StremioViewModel : ViewModel(), KoinComponent {
             account.awaitReady()
             if (refreshAddons) withTimeoutOrNull(8_000) { store.refresh() }
             val all = client.allStreams(addons.value, state.type, state.videoId)
-            val sorted = all.distinct().sortedWith(compareBy<StreamItem>(
+            val sorted = de.mm20.launcher2.comms.stremio.StremioStreamFilter.sortStreams(
+                all.distinct(),
+                state.lastUsed,
+            ).sortedWith(compareBy<StreamItem>(
                 { it.kind == StreamItem.Kind.Unsupported },
                 { it.kind == StreamItem.Kind.External },
-                { it.streamKey() != state.lastUsed },
             ))
             _streams.update { if (it?.videoId == state.videoId) it.copy(items = sorted, loading = false) else it }
         }
@@ -534,15 +536,13 @@ class StremioViewModel : ViewModel(), KoinComponent {
             val sharedTorrent = if (stream.kind == StreamItem.Kind.Torrent && playbackSettings.sharedServer) {
                 try {
                     StremioStreamingServer.settings(playbackSettings.streamingServer)
-                    StremioStreamingServer.streamingUrl(playbackSettings.streamingServer, stream) ?: error("Unsupported torrent")
-                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (_: Exception) {
-                    _streams.update { it?.copy(loading = false) }
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                        android.widget.Toast.makeText(context, I18nR.string.stremio_shared_unavailable, android.widget.Toast.LENGTH_LONG).show()
-                    }
-                    onDone(false)
-                    return@launch
+                    StremioStreamingServer.streamingUrl(playbackSettings.streamingServer, stream)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Shared Stremio streaming server is offline or unreachable:
+                    // fall back seamlessly to Telos's built-in libtorrent player.
+                    null
                 }
             } else null
             val needsPlayer = stream.kind in setOf(StreamItem.Kind.Web, StreamItem.Kind.Torrent, StreamItem.Kind.YouTube)

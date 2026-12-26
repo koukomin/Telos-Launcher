@@ -64,12 +64,18 @@ internal object StremioEpisodeContinuation {
             if (stream.kind == StreamItem.Kind.Web) {
                 intent.putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(stream.playableUrl ?: return@withContext null))
             } else {
-                if (preferences.sharedServer) {
-                    try { StremioStreamingServer.settings(preferences.streamingServer) }
-                    catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                    catch (_: Exception) { return@withContext null }
-                    val url = StremioStreamingServer.streamingUrl(preferences.streamingServer, stream) ?: return@withContext null
-                    intent.putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(url))
+                val sharedUrl = if (preferences.sharedServer) {
+                    try {
+                        StremioStreamingServer.settings(preferences.streamingServer)
+                        StremioStreamingServer.streamingUrl(preferences.streamingServer, stream)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else null
+                if (sharedUrl != null) {
+                    intent.putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sharedUrl))
                     intent.putExtra("stremio_shared_server", true)
                 } else {
                     val magnet = StremioProtocol.magnet(stream, title) ?: return@withContext null

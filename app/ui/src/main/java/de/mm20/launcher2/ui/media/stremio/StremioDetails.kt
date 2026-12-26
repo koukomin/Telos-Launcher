@@ -84,11 +84,22 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                 } else {
                     val facts = listOfNotNull(meta.releaseInfo, meta.runtime, meta.imdbRating?.let { "★ $it" }, meta.genres.take(3).joinToString(", ").takeIf { it.isNotBlank() })
                     if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val playbackPrefs by androidx.compose.runtime.produceState<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings?>(null) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
+                        }
+                    }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!meta.isSeries) {
                             Button(onClick = {
                                 val state = vm.streams.value
-                                val playable = state?.items?.firstOrNull { it.kind != StreamItem.Kind.Unsupported }
+                                val ranked = state?.items?.let { raw ->
+                                    playbackPrefs?.let { de.mm20.launcher2.comms.stremio.StremioStreamFilter.apply(raw, it) }
+                                        ?: de.mm20.launcher2.comms.stremio.StremioStreamFilter.sortStreams(raw, state.lastUsed)
+                                }.orEmpty()
+                                val playable = ranked.firstOrNull {
+                                    it.kind != StreamItem.Kind.Unsupported && it.kind != StreamItem.Kind.External
+                                } ?: ranked.firstOrNull { it.kind != StreamItem.Kind.Unsupported }
                                 if (state != null && playable != null) vm.play(context, playable, state) { opened ->
                                     if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                                 } else vm.showStreams(meta, null, sheet = false)
