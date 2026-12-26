@@ -1,0 +1,2 @@
+- feat(network): add External VPN monitor, Surfshark/ProtonVPN WireGuard quick-import, and link/optimize i18n strings
+- fix(ui): compact single-row top bars across Stremio and all Telos apps and codify in AGENTS.md

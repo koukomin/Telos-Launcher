@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+enum class ExternalVpnDnsSync { Keep, Auto, NextDns }
+
 /** Snapshot of an active external Android VPN (e.g. Surfshark, ProtonVPN, Mullvad). */
 data class ExternalVpnState(
     val active: Boolean = false,
@@ -35,8 +37,13 @@ data class ExternalVpnState(
     val txBytesPerSec: Long = 0L,
     val totalRxBytes: Long = 0L,
     val totalTxBytes: Long = 0L,
+    val perInterfaceStats: Boolean = false,
     val dropAlertEnabled: Boolean = false,
     val droppedAlertActive: Boolean = false,
+    val torrentKillSwitchEnabled: Boolean = false,
+    val torrentKillSwitchEngaged: Boolean = false,
+    val autoResumeTelosVpn: Boolean = false,
+    val dnsSyncMode: ExternalVpnDnsSync = ExternalVpnDnsSync.Keep,
 ) {
     /** True when a third-party VPN owns Android's single VpnService slot. */
     val isExternalActive: Boolean get() = active && !isTelosOwnVpn
@@ -96,6 +103,34 @@ object ExternalVpnParser {
     fun evaluateDropAlert(wasExternalActive: Boolean, isExternalActive: Boolean, alertEnabled: Boolean): Boolean {
         return alertEnabled && wasExternalActive && !isExternalActive
     }
+
+    /**
+     * Parses `/proc/net/dev` for a specific tunnel interface (e.g. `tun0`) and returns `(rxBytes, txBytes)`.
+     * Returns null when the interface is absent or the file is unreadable.
+     */
+    fun parseProcNetDev(content: String?, interfaceName: String): Pair<Long, Long>? {
+        if (content.isNullOrBlank() || interfaceName.isBlank()) return null
+        val target = interfaceName.trim()
+        for (line in content.lineSequence()) {
+            val colon = line.indexOf(':')
+            if (colon <= 0) continue
+            val iface = line.substring(0, colon).trim()
+            if (iface != target) continue
+            val cols = line.substring(colon + 1).trim().split(Regex("\\s+"))
+            if (cols.size < 10) return null
+            val rx = cols[0].toLongOrNull() ?: return null
+            val tx = cols[8].toLongOrNull() ?: return null
+            return rx to tx
+        }
+        return null
+    }
+
+    fun shouldAutoResumeTelosVpn(
+        wasExternalActive: Boolean,
+        isExternalActive: Boolean,
+        telosWasActiveBeforeExternal: Boolean,
+        autoResumeEnabled: Boolean,
+    ): Boolean = autoResumeEnabled && wasExternalActive && !isExternalActive && telosWasActiveBeforeExternal
 }
 
 /**
@@ -112,9 +147,18 @@ class ExternalVpnMonitor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _state = MutableStateFlow(
-        ExternalVpnState(dropAlertEnabled = prefs.getBoolean(KEY_DROP_ALERT, false)),
+        ExternalVpnState(
+            dropAlertEnabled = prefs.getBoolean(KEY_DROP_ALERT, false),
+            torrentKillSwitchEnabled = prefs.getBoolean(KEY_TORRENT_KILL_SWITCH, false),
+            autoResumeTelosVpn = prefs.getBoolean(KEY_AUTO_RESUME_TELOS, false),
+            dnsSyncMode = runCatching {
+                ExternalVpnDnsSync.valueOf(prefs.getString(KEY_DNS_SYNC, ExternalVpnDnsSync.Keep.name)!!)
+            }.getOrDefault(ExternalVpnDnsSync.Keep),
+        ),
     )
     val state: StateFlow<ExternalVpnState> = _state.asStateFlow()
+
+    @Volatile private var telosWasActiveBeforeExternal = false
 
     private val vpnNetworks = LinkedHashMap<Network, LinkProperties?>()
     private var registered = false
@@ -171,7 +215,27 @@ class ExternalVpnMonitor(
     }
 
     fun dismissDropAlert() {
-        _state.update { it.copy(droppedAlertActive = false) }
+        _state.update { it.copy(droppedAlertActive = false, torrentKillSwitchEngaged = false) }
+    }
+
+    fun setTorrentKillSwitchEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TORRENT_KILL_SWITCH, enabled).apply()
+        _state.update {
+            it.copy(
+                torrentKillSwitchEnabled = enabled,
+                torrentKillSwitchEngaged = if (!enabled) false else it.torrentKillSwitchEngaged,
+            )
+        }
+    }
+
+    fun setAutoResumeTelosVpn(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_RESUME_TELOS, enabled).apply()
+        _state.update { it.copy(autoResumeTelosVpn = enabled) }
+    }
+
+    fun setDnsSyncMode(mode: ExternalVpnDnsSync) {
+        prefs.edit().putString(KEY_DNS_SYNC, mode.name).apply()
+        _state.update { it.copy(dnsSyncMode = mode) }
     }
 
     private fun seedInitialVpn() {
@@ -193,7 +257,25 @@ class ExternalVpnMonitor(
         val telosOwn = engine.state.value is NetState.On || engine.state.value is NetState.Starting
         val isExternalNow = hasVpn && !telosOwn
         val prevExternal = _state.value.isExternalActive
+        if (telosOwn && !isExternalNow) {
+            telosWasActiveBeforeExternal = true
+        }
         val dropped = ExternalVpnParser.evaluateDropAlert(prevExternal, isExternalNow, _state.value.dropAlertEnabled)
+        val killSwitchTriggered = ExternalVpnParser.evaluateDropAlert(
+            prevExternal,
+            isExternalNow,
+            _state.value.torrentKillSwitchEnabled,
+        )
+        val shouldResumeTelos = ExternalVpnParser.shouldAutoResumeTelosVpn(
+            wasExternalActive = prevExternal,
+            isExternalActive = isExternalNow,
+            telosWasActiveBeforeExternal = telosWasActiveBeforeExternal,
+            autoResumeEnabled = _state.value.autoResumeTelosVpn,
+        )
+        if (shouldResumeTelos) {
+            telosWasActiveBeforeExternal = false
+            runCatching { engine.start() }
+        }
         val pkg = if (isExternalNow) resolveActiveVpnPackage() else null
         val appName = pkg?.let { resolveAppName(it) }
 
@@ -205,6 +287,7 @@ class ExternalVpnMonitor(
                 packageName = pkg,
                 appName = appName,
                 droppedAlertActive = if (isExternalNow) false else (cur.droppedAlertActive || dropped),
+                torrentKillSwitchEngaged = if (isExternalNow) false else (cur.torrentKillSwitchEngaged || killSwitchTriggered),
                 rxBytesPerSec = if (isExternalNow) cur.rxBytesPerSec else 0L,
                 txBytesPerSec = if (isExternalNow) cur.txBytesPerSec else 0L,
             )
@@ -220,13 +303,21 @@ class ExternalVpnMonitor(
         }
         if (trafficJob?.isActive == true) return
         trafficJob = scope.launch {
-            var prevRx = TrafficStats.getTotalRxBytes()
-            var prevTx = TrafficStats.getTotalTxBytes()
+            fun sampleBytes(): Triple<Long, Long, Boolean> {
+                val iface = _state.value.interfaceName ?: "tun0"
+                val procText = runCatching { java.io.File("/proc/net/dev").readText() }.getOrNull()
+                val ifaceBytes = ExternalVpnParser.parseProcNetDev(procText, iface)
+                return if (ifaceBytes != null) {
+                    Triple(ifaceBytes.first, ifaceBytes.second, true)
+                } else {
+                    Triple(TrafficStats.getTotalRxBytes(), TrafficStats.getTotalTxBytes(), false)
+                }
+            }
+            var (prevRx, prevTx, _) = sampleBytes()
             var prevTime = SystemClock.elapsedRealtime()
             while (isActive && _state.value.isExternalActive) {
                 delay(1500L)
-                val curRx = TrafficStats.getTotalRxBytes()
-                val curTx = TrafficStats.getTotalTxBytes()
+                val (curRx, curTx, isPerIface) = sampleBytes()
                 val now = SystemClock.elapsedRealtime()
                 val (rxRate, txRate) = ExternalVpnParser.computeThroughput(prevRx, prevTx, curRx, curTx, now - prevTime)
                 prevRx = curRx
@@ -238,6 +329,7 @@ class ExternalVpnMonitor(
                         txBytesPerSec = txRate,
                         totalRxBytes = curRx.coerceAtLeast(0L),
                         totalTxBytes = curTx.coerceAtLeast(0L),
+                        perInterfaceStats = isPerIface,
                     )
                 }
             }
@@ -283,5 +375,8 @@ class ExternalVpnMonitor(
 
     companion object {
         private const val KEY_DROP_ALERT = "drop_alert_enabled"
+        private const val KEY_TORRENT_KILL_SWITCH = "torrent_kill_switch_enabled"
+        private const val KEY_AUTO_RESUME_TELOS = "auto_resume_telos_vpn"
+        private const val KEY_DNS_SYNC = "dns_sync_mode"
     }
 }

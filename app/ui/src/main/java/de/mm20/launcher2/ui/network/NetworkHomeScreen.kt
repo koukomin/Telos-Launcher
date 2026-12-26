@@ -168,12 +168,15 @@ fun NetworkHomeScreen() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (externalVpn.isExternalActive || externalVpn.droppedAlertActive) {
+                if (externalVpn.isExternalActive || externalVpn.droppedAlertActive || externalVpn.torrentKillSwitchEngaged) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         ExternalVpnStatusCard(
                             state = externalVpn,
                             onToggleDropAlert = { externalVpnMonitor.setDropAlertEnabled(it) },
                             onDismissDropAlert = { externalVpnMonitor.dismissDropAlert() },
+                            onToggleTorrentKillSwitch = { externalVpnMonitor.setTorrentKillSwitchEnabled(it) },
+                            onToggleAutoResumeTelos = { externalVpnMonitor.setAutoResumeTelosVpn(it) },
+                            onSelectDnsSync = { externalVpnMonitor.setDnsSyncMode(it) },
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
