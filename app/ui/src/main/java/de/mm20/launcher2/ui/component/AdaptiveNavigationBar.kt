@@ -15,14 +15,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.layout.UiSpacing
 
-/** Three-destination bars with natural label height; large fonts never compete with a fixed 80dp bar. */
+/** Adaptive destination bar: compact single-row pills in short landscape, crisp 1-line labels in portrait. */
 @Composable
 fun AdaptiveNavigationBar(
     modifier: Modifier = Modifier,
@@ -30,14 +32,16 @@ fun AdaptiveNavigationBar(
     scrollFrom: Int? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 480
     Surface(modifier = modifier, color = containerColor) {
         val scrollModifier = if (scrollFrom == null) Modifier
             else Modifier.horizontalScroll(rememberScrollState(scrollFrom))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(UiSpacing.Small)
+            Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()
+                .padding(horizontal = 6.dp, vertical = if (compactHeight) 2.dp else 4.dp)
                 .then(scrollModifier),
-            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
-            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
     }
@@ -54,28 +58,50 @@ fun RowScope.AdaptiveNavigationItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        (if (fixedWidth == null) modifier.weight(1f) else modifier.width(fixedWidth)).clip(MaterialTheme.shapes.medium)
-            .then(
-                if (onLongClick != null) Modifier.semantics { this.selected = selected }.combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    role = Role.Tab,
-                ) else Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick),
-            )
-            .heightIn(min = UiSpacing.TouchTarget).padding(vertical = UiSpacing.Small),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant) {
-            Box(
-                Modifier.background(if (selected) colors.secondaryContainer else Color.Transparent, MaterialTheme.shapes.large)
-                    .padding(horizontal = UiSpacing.Content, vertical = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) { icon() }
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 480
+    val itemMod = (if (fixedWidth == null) modifier.weight(1f) else modifier.width(fixedWidth))
+        .clip(MaterialTheme.shapes.medium)
+        .then(
+            if (onLongClick != null) Modifier.semantics { this.selected = selected }.combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                role = Role.Tab,
+            ) else Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        )
+    if (compactHeight) {
+        Row(
+            modifier = itemMod
+                .background(if (selected) colors.secondaryContainer else Color.Transparent, MaterialTheme.shapes.large)
+                .heightIn(min = 40.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant) {
+                icon()
+            }
+            CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant) {
+                ProvideTextStyle(MaterialTheme.typography.labelSmall) { label() }
+            }
         }
-        CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSurface else colors.onSurfaceVariant) {
-            ProvideTextStyle(MaterialTheme.typography.labelMedium.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center)) { label() }
+    } else {
+        Column(
+            modifier = itemMod
+                .heightIn(min = UiSpacing.TouchTarget)
+                .padding(vertical = 4.dp, horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant) {
+                Box(
+                    Modifier.background(if (selected) colors.secondaryContainer else Color.Transparent, MaterialTheme.shapes.large)
+                        .padding(horizontal = 12.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) { icon() }
+            }
+            CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSurface else colors.onSurfaceVariant) {
+                ProvideTextStyle(MaterialTheme.typography.labelSmall.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center)) { label() }
+            }
         }
     }
 }

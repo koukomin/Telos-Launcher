@@ -52,6 +52,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
@@ -250,12 +252,13 @@ fun StoreDashboardScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonCyan, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonGreen, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonOrange, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, accentColor = TelosCyber.NeonCyan, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, accentColor = TelosCyber.NeonGreen, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, accentColor = TelosCyber.NeonOrange, compact = true)
                     if (showStoreTab) {
                         TelosTechPill(
                             preferredStoreTitle,
@@ -265,7 +268,6 @@ fun StoreDashboardScreen(
                                     PlayStoreInventory.openPreferredStoreUpdates(context, freezeManager)
                                 }
                             },
-                            modifier = Modifier.weight(1f),
                             accentColor = TelosCyber.NeonMagenta,
                             compact = true,
                         )
