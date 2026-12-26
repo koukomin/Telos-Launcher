@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_icon_theme_category">Telos 2026 Icon Theme</string>
+    <string name="telos_icon_theme_style_title">Icon Theme Style</string>
+    <string name="telos_icon_theme_style_auto">Auto Dual-Mode (Light Gradient / Dark Obsidian)</string>
+    <string name="telos_icon_theme_style_light">Vibrant Light Gradient</string>
+    <string name="telos_icon_theme_style_dark">Obsidian Neon Dark</string>
+    <string name="telos_icon_theme_style_monet">Monet / Material You Tinted</string>
+    <string name="telos_icon_theme_universal_title">Universal Auto-Theming</string>
+    <string name="telos_icon_theme_universal_summary">Automatically theme installed Android apps into matching Telos Light &amp; Dark tiles</string>
+</resources>

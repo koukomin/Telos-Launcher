@@ -418,6 +418,41 @@ fun IconsSettingsScreen() {
             }
         }
         item {
+            var selectedStyle by remember {
+                mutableStateOf(de.mm20.launcher2.search.TelosIconThemeEngine.getStyle(context))
+            }
+            var universalAutoTheme by remember {
+                mutableStateOf(de.mm20.launcher2.search.TelosIconThemeEngine.isUniversalAutoThemeEnabled(context))
+            }
+            PreferenceCategory(
+                title = stringResource(I18nR.string.telos_icon_theme_category),
+            ) {
+                ListPreference(
+                    title = stringResource(I18nR.string.telos_icon_theme_style_title),
+                    items = listOf(
+                        stringResource(I18nR.string.telos_icon_theme_style_auto) to de.mm20.launcher2.search.TelosIconStyle.AUTO_DUAL,
+                        stringResource(I18nR.string.telos_icon_theme_style_light) to de.mm20.launcher2.search.TelosIconStyle.VIBRANT_LIGHT,
+                        stringResource(I18nR.string.telos_icon_theme_style_dark) to de.mm20.launcher2.search.TelosIconStyle.OBSIDIAN_DARK,
+                        stringResource(I18nR.string.telos_icon_theme_style_monet) to de.mm20.launcher2.search.TelosIconStyle.MONET_TINTED,
+                    ),
+                    value = selectedStyle,
+                    onValueChanged = { style ->
+                        selectedStyle = style
+                        de.mm20.launcher2.search.TelosIconThemeEngine.setStyle(context, style)
+                    },
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.telos_icon_theme_universal_title),
+                    summary = stringResource(I18nR.string.telos_icon_theme_universal_summary),
+                    value = universalAutoTheme,
+                    onValueChanged = { enabled ->
+                        universalAutoTheme = enabled
+                        de.mm20.launcher2.search.TelosIconThemeEngine.setUniversalAutoThemeEnabled(context, enabled)
+                    },
+                )
+            }
+        }
+        item {
             PreferenceCategory(
                 title = stringResource(I18nR.string.preference_category_badges),
             ) {

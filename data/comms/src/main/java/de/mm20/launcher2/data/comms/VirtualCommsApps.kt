@@ -45,7 +45,7 @@ internal class VirtualPhoneApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_phone_fg, 0xFF0A2472.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_phone_fg, 0xFF0A2472.toInt(, domain = Domain))
 
 
     companion object {
@@ -85,7 +85,7 @@ internal class VirtualMessagesApp(private val context: Context) : VirtualApplica
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_messages_fg, 0xFF00897B.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_messages_fg, 0xFF00897B.toInt(, domain = Domain))
 
 
     companion object {
@@ -124,7 +124,7 @@ internal class VirtualRadioApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_radio_fg, 0xFF2E9E3F.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_radio_fg, 0xFF2E9E3F.toInt(, domain = Domain))
 
 
     companion object {
@@ -163,7 +163,7 @@ internal class VirtualMusicApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_music_fg, 0xFF7B2FC9.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_music_fg, 0xFF7B2FC9.toInt(, domain = Domain))
 
 
     companion object {
@@ -202,7 +202,7 @@ internal class VirtualYouTubeApp(private val context: Context) : VirtualApplicat
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_youtube_fg, 0xFF00796B.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_youtube_fg, 0xFF00796B.toInt(, domain = Domain))
 
 
     companion object {
@@ -241,7 +241,7 @@ internal class VirtualYouTubeMusicApp(private val context: Context) : VirtualApp
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_youtube_music_fg, 0xFF7B2FC9.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_youtube_music_fg, 0xFF7B2FC9.toInt(, domain = Domain))
 
 
     companion object {
@@ -280,7 +280,7 @@ internal class VirtualVideoApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_video_fg, 0xFFE53935.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_video_fg, 0xFFE53935.toInt(, domain = Domain))
 
 
     companion object {
@@ -319,7 +319,7 @@ internal class VirtualTvApp(private val context: Context) : VirtualApplication {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_tv_fg, 0xFF3949AB.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_tv_fg, 0xFF3949AB.toInt(, domain = Domain))
 
 
     companion object {
@@ -358,7 +358,7 @@ internal class VirtualStremioApp(private val context: Context) : VirtualApplicat
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_stremio_fg, 0xFF7C4DFF.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_stremio_fg, 0xFF7C4DFF.toInt(, domain = Domain))
 
 
     companion object {
@@ -397,7 +397,7 @@ internal class VirtualPhotosApp(private val context: Context) : VirtualApplicati
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_photos_fg, 0xFFE91E63.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_photos_fg, 0xFFE91E63.toInt(, domain = Domain))
 
 
     companion object {
@@ -436,7 +436,7 @@ internal class VirtualViewerApp(private val context: Context) : VirtualApplicati
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_viewer_fg, 0xFF3F6BE8.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_viewer_fg, 0xFF3F6BE8.toInt(, domain = Domain))
 
 
     companion object {
@@ -475,7 +475,7 @@ internal class VirtualFilesApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_files_fg, 0xFFF57C00.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_files_fg, 0xFFF57C00.toInt(, domain = Domain))
 
 
     companion object {
@@ -514,7 +514,7 @@ internal class VirtualCalculatorApp(private val context: Context) : VirtualAppli
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_calculator_fg, 0xFF37474F.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_calculator_fg, 0xFF37474F.toInt(, domain = Domain))
 
 
     companion object {
@@ -553,7 +553,7 @@ internal class VirtualVoiceRecorderApp(private val context: Context) : VirtualAp
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_voice_recorder_fg, 0xFF00838F.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_voice_recorder_fg, 0xFF00838F.toInt(, domain = Domain))
 
 
     companion object {
@@ -592,7 +592,7 @@ internal class VirtualCameraApp(private val context: Context) : VirtualApplicati
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_camera_fg, 0xFFE65100.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_camera_fg, 0xFFE65100.toInt(, domain = Domain))
 
 
     companion object {
@@ -631,7 +631,7 @@ internal class VirtualScreenRecorderApp(private val context: Context) : VirtualA
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_screen_recorder_fg, 0xFFF4511E.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_screen_recorder_fg, 0xFFF4511E.toInt(, domain = Domain))
 
 
     companion object {
@@ -670,7 +670,7 @@ internal class VirtualScreenshotApp(private val context: Context) : VirtualAppli
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_screenshot_fg, 0xFF1A6DFF.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_screenshot_fg, 0xFF1A6DFF.toInt(, domain = Domain))
 
 
     companion object {
@@ -709,7 +709,7 @@ internal class VirtualNotesApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_notes_fg, 0xFFF9A825.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_notes_fg, 0xFFF9A825.toInt(, domain = Domain))
 
 
     companion object {
@@ -738,7 +738,7 @@ internal class VirtualGamesApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_games_fg, 0xFF00695C.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_games_fg, 0xFF00695C.toInt(, domain = Domain))
 }
 
 internal class VirtualContactsApp(private val context: Context) : VirtualApplication {
@@ -762,7 +762,7 @@ internal class VirtualContactsApp(private val context: Context) : VirtualApplica
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_contacts_fg, 0xFF4527A0.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_contacts_fg, 0xFF4527A0.toInt(, domain = Domain))
 }
 
 internal class VirtualErmisApp(private val context: Context) : VirtualApplication {
@@ -793,7 +793,7 @@ internal class VirtualErmisApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_ermis_fg, 0xFFD93025.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_ermis_fg, 0xFFD93025.toInt(, domain = Domain))
 
 
     companion object {
@@ -832,7 +832,7 @@ internal class VirtualCalendarApp(private val context: Context) : VirtualApplica
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_calendar_fg, 0xFF1E88E5.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_calendar_fg, 0xFF1E88E5.toInt(, domain = Domain))
 
 
     companion object {
@@ -871,7 +871,7 @@ internal class VirtualDownloadsApp(private val context: Context) : VirtualApplic
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_downloads_fg, 0xFF5E35B1.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_downloads_fg, 0xFF5E35B1.toInt(, domain = Domain))
 
 
     companion object {
@@ -910,7 +910,7 @@ internal class VirtualMediaApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_media_fg, 0xFF5E35B1.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_media_fg, 0xFF5E35B1.toInt(, domain = Domain))
 
 
     companion object {
@@ -949,7 +949,7 @@ internal class VirtualNetworkApp(private val context: Context) : VirtualApplicat
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_network_fg, 0xFF0B6B4D.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_network_fg, 0xFF0B6B4D.toInt(, domain = Domain))
 
 
     companion object {
@@ -1001,7 +1001,7 @@ internal class VirtualSystemApp(
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_system_fg, 0xFF102A43.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_system_fg, 0xFF102A43.toInt(, domain = Domain))
 
 
     companion object {
@@ -1037,7 +1037,7 @@ internal class VirtualAppsApp(private val context: Context) : VirtualApplication
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_apps_fg, 0xFF1B5E20.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_apps_fg, 0xFF1B5E20.toInt(, domain = Domain))
 
     companion object {
         const val Domain = "telos_apps_app"
@@ -1069,7 +1069,7 @@ internal class VirtualHelpApp(private val context: Context) : VirtualApplication
         }
     }
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.help_24px, 0xFF102A43.toInt(), foregroundScale = 0.6f)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.help_24px, 0xFF102A43.toInt(, domain = Domain), foregroundScale = 0.6f)
 
     companion object {
         const val Domain = "telos_help_app"
@@ -1107,7 +1107,7 @@ internal class VirtualBackupApp(private val context: Context) : VirtualApplicati
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_backup_fg, 0xFF3F51B5.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_backup_fg, 0xFF3F51B5.toInt(, domain = Domain))
 
 
     companion object {
@@ -1146,7 +1146,7 @@ internal class VirtualKeyboardApp(private val context: Context) : VirtualApplica
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_keyboard_fg, 0xFF3F51B5.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_keyboard_fg, 0xFF3F51B5.toInt(, domain = Domain))
 
 
     companion object {
@@ -1185,7 +1185,7 @@ internal class VirtualKeePassApp(private val context: Context) : VirtualApplicat
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_keepass_fg, 0xFF00BCD4.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_keepass_fg, 0xFF00BCD4.toInt(, domain = Domain))
 
 
     companion object {
