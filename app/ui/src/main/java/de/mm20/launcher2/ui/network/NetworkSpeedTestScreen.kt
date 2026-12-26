@@ -70,6 +70,8 @@ fun NetworkSpeedTestScreen() {
     var testing by remember { mutableStateOf(false) }
     var loadingServers by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
+    var downloadSamples by remember { mutableStateOf(emptyList<Float>()) }
+    var uploadSamples by remember { mutableStateOf(emptyList<Float>()) }
     val busy = testing || loadingServers
     val automatic = selectedServer == null && customUrl.isBlank()
 
@@ -98,6 +100,18 @@ fun NetworkSpeedTestScreen() {
                         null -> if (busy) I18nR.string.nsp_load_servers else null
                     }
                     SpeedTestPanel(result, progress, mode, phaseLabel)
+                    if (downloadSamples.size >= 2 || uploadSamples.size >= 2) {
+                        Column(
+                            Modifier.fillMaxWidth().telosTechSurface().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Text("● ${stringResource(I18nR.string.nsp_download)}", color = TelosCyber.NeonCyan, style = MaterialTheme.typography.labelMedium)
+                                Text("● ${stringResource(I18nR.string.nsp_upload)}", color = TelosCyber.NeonMagenta, style = MaterialTheme.typography.labelMedium)
+                            }
+                            SpeedTestSparklineGraph(downloadSamples = downloadSamples, uploadSamples = uploadSamples)
+                        }
+                    }
                     if (phaseLabel != null && progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (testing) {
                         OutlinedButton(onClick = { job?.cancel() }, modifier = Modifier.fillMaxWidth()) {
@@ -119,11 +133,24 @@ fun NetworkSpeedTestScreen() {
                                 error = null
                                 progress = null
                                 activeServer = null
+                                downloadSamples = emptyList()
+                                uploadSamples = emptyList()
                                 job = scope.launch {
                                     try {
                                         val server = fixedServer ?: client.selectAutomaticServer()
                                         activeServer = server
-                                        result = client.run(server) { progress = it }
+                                        result = client.run(server) { p ->
+                                            progress = p
+                                            when (p.phase) {
+                                                NetworkSpeedTestPhase.DOWNLOAD -> p.downloadMbps?.toFloat()?.takeIf { it >= 0f }?.let {
+                                                    downloadSamples = (downloadSamples + it).takeLast(48)
+                                                }
+                                                NetworkSpeedTestPhase.UPLOAD -> p.uploadMbps?.toFloat()?.takeIf { it >= 0f }?.let {
+                                                    uploadSamples = (uploadSamples + it).takeLast(48)
+                                                }
+                                                else -> {}
+                                            }
+                                        }
                                     } catch (cancelled: CancellationException) {
                                         throw cancelled
                                     } catch (_: Exception) {

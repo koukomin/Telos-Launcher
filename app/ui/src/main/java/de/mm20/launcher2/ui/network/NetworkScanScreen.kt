@@ -38,6 +38,8 @@ import de.mm20.launcher2.network.scanner.DiscoveredHost
 import de.mm20.launcher2.network.scanner.NetworkScannerClient
 import de.mm20.launcher2.network.scanner.PingResult
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Job
@@ -200,64 +202,101 @@ fun NetworkScanScreen() {
                     }
                 }
 
-                // Discovered Hosts List
+                // Discovered Hosts List + Live Latency Chart
                 if (foundHosts.isNotEmpty()) {
-                    Text(
-                        stringResource(I18nR.string.net_scan_found_devices, foundHosts.size),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    foundHosts.forEach { host ->
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .telosTechSurface()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val avgLatency = remember(foundHosts) {
+                            foundHosts.map { it.latencyMs }.average().toLong()
+                        }
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(
-                                        host.ip,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                    )
+                            Text(
+                                stringResource(I18nR.string.net_scan_found_devices, foundHosts.size),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "avg ${avgLatency}ms",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TelosCyber.NeonCyan,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        NetworkScanLatencyChart(hosts = foundHosts)
+                    }
+                    foundHosts.forEach { host ->
+                        val latencyColor = when {
+                            host.latencyMs < 15 -> TelosCyber.NeonGreen
+                            host.latencyMs < 50 -> TelosCyber.NeonCyan
+                            host.latencyMs < 120 -> TelosCyber.NeonOrange
+                            else -> TelosCyber.NeonMagenta
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .telosTechSurface(
+                                    borderColor = if (host.isGateway) TelosCyber.NeonCyan else MaterialTheme.colorScheme.outlineVariant,
+                                )
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    host.ip,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     if (host.isGateway) {
                                         Text(
                                             stringResource(I18nR.string.net_scan_gateway),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold,
                                         )
                                     }
-                                }
-                                if (host.hostname.isNotBlank()) {
                                     Text(
-                                        host.hostname,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        "${host.latencyMs}ms",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = latencyColor,
+                                        fontWeight = FontWeight.Bold,
                                     )
                                 }
+                            }
+                            if (host.hostname.isNotBlank()) {
                                 Text(
-                                    "Latency: ${host.latencyMs}ms",
+                                    host.hostname,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                host.macAddress?.let { mac ->
-                                    val vendorStr = host.vendor?.let { " ($it)" }.orEmpty()
-                                    Text(
-                                        "MAC: $mac$vendorStr",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                    )
-                                }
-                                if (host.openPorts.isNotEmpty()) {
-                                    Text(
-                                        stringResource(I18nR.string.net_scan_open_ports, host.openPorts.joinToString()),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary,
-                                    )
-                                }
+                            }
+                            host.macAddress?.let { mac ->
+                                val vendorStr = host.vendor?.let { " ($it)" }.orEmpty()
+                                Text(
+                                    "MAC: $mac$vendorStr",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                            }
+                            if (host.openPorts.isNotEmpty()) {
+                                Text(
+                                    stringResource(I18nR.string.net_scan_open_ports, host.openPorts.joinToString()),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
                             }
                         }
                     }
@@ -377,6 +416,45 @@ fun NetworkScanScreen() {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NetworkScanLatencyChart(hosts: List<DiscoveredHost>) {
+    val visible = remember(hosts) { hosts.sortedBy { it.latencyMs }.take(24) }
+    val maxLatency = (visible.maxOfOrNull { it.latencyMs } ?: 1L).coerceAtLeast(10L).toFloat()
+    val trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+    androidx.compose.foundation.Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(68.dp),
+    ) {
+        val count = visible.size.coerceAtLeast(1)
+        val gap = 4.dp.toPx()
+        val barWidth = ((size.width - gap * (count - 1)) / count).coerceIn(4.dp.toPx(), 24.dp.toPx())
+        visible.forEachIndexed { idx, host ->
+            val x = idx * (barWidth + gap)
+            val fraction = (host.latencyMs / maxLatency).coerceIn(0.12f, 1f)
+            val barHeight = size.height * fraction
+            val color = when {
+                host.latencyMs < 15 -> TelosCyber.NeonGreen
+                host.latencyMs < 50 -> TelosCyber.NeonCyan
+                host.latencyMs < 120 -> TelosCyber.NeonOrange
+                else -> TelosCyber.NeonMagenta
+            }
+            drawRoundRect(
+                color = trackColor,
+                topLeft = androidx.compose.ui.geometry.Offset(x, 0f),
+                size = androidx.compose.ui.geometry.Size(barWidth, size.height),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+            )
+            drawRoundRect(
+                color = color,
+                topLeft = androidx.compose.ui.geometry.Offset(x, size.height - barHeight),
+                size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+            )
         }
     }
 }
