@@ -17,11 +17,24 @@ object VirtualAppIcon {
         @DrawableRes foreground: Int,
         backgroundColor: Int,
         foregroundScale: Float = 1f,
+        domain: String? = null,
     ): LauncherIcon? {
-        val drawable = ContextCompat.getDrawable(context, foreground) ?: return null
+        val rawDrawable = ContextCompat.getDrawable(context, foreground) ?: return null
+        val palette = if (domain != null) {
+            TelosIconThemeEngine.paletteForDomain(domain, backgroundColor)
+        } else {
+            TelosIconThemeEngine.paletteFromSeed(backgroundColor)
+        }
+        val colors = TelosIconThemeEngine.resolveColors(
+            palette = palette,
+            style = TelosIconThemeEngine.getStyle(context),
+            isSystemDark = TelosIconThemeEngine.isSystemDarkMode(context),
+        )
+        val fg = TelosIconThemeEngine.tintForegroundDrawable(rawDrawable, colors)
+        val bg = TelosIconThemeEngine.createBackgroundDrawable(colors)
         return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, foregroundScale),
-            backgroundLayer = StaticIconLayer(ColorDrawable(backgroundColor), 1f),
+            foregroundLayer = StaticIconLayer(fg, foregroundScale),
+            backgroundLayer = StaticIconLayer(bg, 1f),
         )
     }
 
@@ -31,7 +44,7 @@ object VirtualAppIcon {
         @DrawableRes fallback: Int,
     ): LauncherIcon? {
         val res = TelosAppIcons.foreground(domain) ?: fallback
-        return adaptive(context, res, TelosAppAccents.argb(domain))
+        return adaptive(context, res, TelosAppAccents.argb(domain), domain = domain)
     }
 
     fun tileOnPlate(
@@ -41,6 +54,6 @@ object VirtualAppIcon {
         backgroundColor: Int,
     ): LauncherIcon? {
         val res = TelosAppIcons.foreground(domain) ?: fallback
-        return adaptive(context, res, backgroundColor)
+        return adaptive(context, res, backgroundColor, domain = domain)
     }
 }
