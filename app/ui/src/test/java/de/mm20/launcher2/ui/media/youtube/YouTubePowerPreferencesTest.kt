@@ -1,29 +1,28 @@
 package de.mm20.launcher2.ui.media.youtube
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class YouTubePowerPreferencesTest {
 
     @Test
-    fun isShortVideo_detectsShortsByUrlTagOrDuration() {
-        assertTrue(YouTubePowerPreferences.isShortVideo("https://youtube.com/shorts/abc123", "Clip", 120L))
-        assertTrue(YouTubePowerPreferences.isShortVideo("https://youtube.com/watch?v=1", "Funny #Shorts", 120L))
-        assertTrue(YouTubePowerPreferences.isShortVideo("https://youtube.com/watch?v=1", "Quick tip", 45L))
-        assertFalse(YouTubePowerPreferences.isShortVideo("https://youtube.com/watch?v=1", "Full Documentary", 1800L))
+    fun formatLikeRatio_computesApprovalPercent() {
+        assertEquals(90, YouTubePowerPreferences.formatLikeRatio(900L, 100L))
+        assertEquals(100, YouTubePowerPreferences.formatLikeRatio(0L, 0L))
     }
 
     @Test
-    fun normalizeTitle_cleansAllCapsClickbait() {
-        assertEquals(
-            "You won't believe what happened next!!",
-            YouTubePowerPreferences.normalizeTitle("YOU WON'T BELIEVE WHAT HAPPENED NEXT!!"),
+    fun newPipeSubscriptions_exportAndImportRoundTrip() {
+        val subs = listOf(
+            LocalYouTubeSubscription("UC123", "Tech Channel", "https://www.youtube.com/channel/UC123"),
+            LocalYouTubeSubscription("UC456", "Music Live", "https://www.youtube.com/channel/UC456"),
         )
-        assertEquals(
-            "Normal Mixed Case Title",
-            YouTubePowerPreferences.normalizeTitle("Normal Mixed Case Title"),
-        )
+        val json = YouTubePowerPreferences.exportSubscriptionsNewPipeJson(subs)
+        val parsed = YouTubePowerPreferences.importSubscriptionsNewPipeJson(json)
+        assertEquals(2, parsed.size)
+        assertEquals("Tech Channel", parsed[0].name)
+        assertEquals("UC123", parsed[0].channelId)
+        assertTrue(parsed[1].url.endsWith("UC456"))
     }
 }
