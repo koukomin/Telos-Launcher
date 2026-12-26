@@ -97,8 +97,10 @@ fun NetworkHomeScreen() {
     val logs: LogController = koinInject()
     val firewall: FirewallController = koinInject()
     val blocklists: BlocklistController = koinInject()
+    val externalVpnMonitor: de.mm20.launcher2.network.vpn.ExternalVpnMonitor = koinInject()
 
     val state by engine.state.collectAsState()
+    val externalVpn by externalVpnMonitor.state.collectAsStateWithLifecycle()
     val selectedDns by dnsController.selected.collectAsState()
     val wgConfigs by wireguard.configs.collectAsState()
     val wgStatus by wireguard.status.collectAsState()
@@ -166,6 +168,16 @@ fun NetworkHomeScreen() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (externalVpn.isExternalActive || externalVpn.droppedAlertActive) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ExternalVpnStatusCard(
+                            state = externalVpn,
+                            onToggleDropAlert = { externalVpnMonitor.setDropAlertEnabled(it) },
+                            onDismissDropAlert = { externalVpnMonitor.dismissDropAlert() },
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(
                         modifier = Modifier

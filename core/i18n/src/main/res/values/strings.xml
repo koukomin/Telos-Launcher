@@ -2502,5 +2502,23 @@
     <string name="telos_weather_alert_rain_title">Rain Alert (%1$d%%) · %2$s</string>
     <string name="telos_weather_alert_rain_desc">Bring an umbrella — precipitation is likely within the next %1$d hours.</string>
 
+    <!-- External VPN Monitor & Surfshark/ProtonVPN WireGuard Quick Import -->
+    <string name="net_extvpn_active_title">Active External VPN</string>
+    <string name="net_extvpn_unknown_app">External VPN</string>
+    <string name="net_extvpn_single_vpn_note">Telos VpnService features are paused while an external VPN is active; Shizuku/Root per-app firewall remains usable.</string>
+    <string name="net_extvpn_open_app">Open %1$s</string>
+    <string name="net_extvpn_open_settings">VPN Settings</string>
+    <string name="net_extvpn_drop_alert">Drop alert</string>
+    <string name="net_extvpn_dropped_title">External VPN Disconnected</string>
+    <string name="net_extvpn_dropped_summary">Your external VPN tunnel dropped. Open VPN settings to reconnect.</string>
+    <string name="nwg_quick_import_title">Surfshark / Proton VPN Import</string>
+    <string name="nwg_quick_import_summary">1-tap WireGuard .conf import with optional NextDNS / custom DNS override</string>
+    <string name="nwg_quick_import_surfshark_hint">Download a WireGuard .conf file from your Surfshark account (VPN → Manual setup → WireGuard) and import it here.</string>
+    <string name="nwg_quick_import_proton_hint">Download a WireGuard .conf file from your Proton VPN account (Downloads → WireGuard configuration) and import it here.</string>
+    <string name="nwg_quick_import_dns_override">Custom DNS / NextDNS override (optional)</string>
+    <string name="nwg_quick_import_clipboard">Paste .conf</string>
+    <string name="nwg_quick_import_err_empty">Clipboard is empty. Copy a WireGuard .conf first.</string>
+    <string name="nwg_quick_import_err_sections">Invalid WireGuard .conf: missing [Interface] or [Peer] section.</string>
+
 </resources>
 

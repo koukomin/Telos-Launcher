@@ -138,7 +138,6 @@
     <string name="apps_status_net_partial">Réseau limité</string>
     <string name="apps_status_uad_safe">Sûr</string>
     <string name="apps_status_uad_advanced">Avancé</string>
-    <string name="apps_status_uad_expert">Expert</string>
     <string name="apps_status_uad_unsafe">Risqué</string>
     <string name="apps_control_quick_actions">Actions rapides</string>
     <string name="apps_control_firewall_inline">Réseau et pare-feu</string>
@@ -174,7 +173,6 @@
     <string name="apps_bucket_active">Actif</string>
     <string name="apps_bucket_working">En cours</string>
     <string name="apps_bucket_frequent">Fréquent</string>
-    <string name="apps_bucket_rare">Rare</string>
     <string name="apps_bucket_restricted">Restreint</string>
     <string name="apps_bucket_updated">Niveau de veille défini sur %1$s</string>
     <string name="apps_components_all">Tout</string>
@@ -192,10 +190,6 @@
     <string name="apps_export_done">%1$d fichier(s) exporté(s)</string>
     <string name="apps_export_failed">Échec de l\'export APK</string>
     <string name="apps_source_play">Play Store</string>
-    <string name="apps_source_fdroid">F-Droid</string>
-    <string name="apps_source_telos">Telos Store</string>
-    <string name="apps_source_aurora">Aurora Store</string>
-    <string name="apps_source_obtainium">Obtainium</string>
     <string name="apps_source_system">Système</string>
     <string name="apps_source_sideloaded">Source externe</string>
     <string name="apps_backend_disconnected">Moteur hors ligne</string>
@@ -233,7 +227,6 @@
     <string name="store_installer_auto_select">Sélection auto</string>
     <string name="store_installer_split_base">APK de base</string>
     <string name="store_installer_split_feature">Module de fonctionnalité</string>
-    <string name="store_installer_split_incompatible">Incompatible</string>
     <string name="store_installer_options_title">Options d\'installation</string>
     <string name="store_installer_opt_downgrade">Autoriser la rétrogradation (-d)</string>
     <string name="store_installer_opt_grant_perms">Accorder toutes les permissions (-g)</string>
@@ -260,7 +253,6 @@
     <string name="stremio_plus_theme_accent">Thème d\'accent Stremio</string>
     <string name="yt_power_hide_shorts">Masquer les Shorts</string>
     <string name="yt_power_audio_only">Audio seul</string>
-    <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Titres propres</string>
     <string name="view_bookmark_add">Marquer la page %1$d</string>
     <string name="view_bookmark_remove">Supprimer le marque-page (page %1$d)</string>

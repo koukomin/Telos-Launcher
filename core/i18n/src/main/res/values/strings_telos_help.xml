@@ -4,8 +4,8 @@
 <string name="telos_help_subtitle">Learn the launcher, Telos apps, and the settings that matter.</string>
     <string name="telos_help_start_tutorial">Start tutorial</string>
     <string name="telos_help_tutorial">Tutorial</string>
-    <string name="telos_help_open_app">Open %1$s</string>
-    <string name="telos_help_try_it">Try it</string>
+    <string name="telos_help_open_app">@string/net_extvpn_open_app</string>
+<string name="telos_help_try_it">Try it</string>
     <string name="telos_help_search_topics">Search Help</string>
     <string name="telos_help_step">Step %1$d of %2$d</string>
     <string name="telos_help_chapter_launcher">The launcher in one minute</string>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Výstrahy pred silným počasím a dažďom</string>
+    <string name="telos_weather_alert_channel_desc">Výstrahy pred búrkou, krupobitím, dažďom, snehom, horúčavou a silným vetrom</string>
+    <string name="telos_weather_alert_notif_title">Upozornenia na silné počasie a dážď</string>
+    <string name="telos_weather_alert_notif_summary">Upozornenie na búrky, krupobitie, dážď, sneh, horúčavu, mráz a silný vietor</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrovať pri výstraha počasia</string>
+    <string name="telos_weather_alert_vibrate_summary">Spustiť hmatovú vibráciu pri výstraha pred silným počasím</string>
+    <string name="telos_weather_alert_hail_title">Výstraha pred krupobitím · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">V najbližších hodinách sa očakáva krupobitie. Chráňte vozidlá a zostaňte vo vnútri.</string>
+    <string name="telos_weather_alert_storm_title">Výstraha pred búrkou · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Čoskoro sa očakáva búrková činnosť. Vyhnite sa otvoreným priestranstvám.</string>
+    <string name="telos_weather_alert_heat_title">Výstraha pred horúčavou (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Očakávajú sa vysoké teploty. Pite dostatok tekutín a vyhnite sa poludňajšiemu slnku.</string>
+    <string name="telos_weather_alert_freeze_title">Výstraha pred mrazom (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Očakávajú sa teploty pod nulou. Pozor na poľadovicu a mráz.</string>
+    <string name="telos_weather_alert_wind_title">Výstraha pred silným vetrom (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Očakáva sa silný vietor. Zabezpečte voľné predmety vonku.</string>
+    <string name="telos_weather_alert_snow_title">Výstraha pred snehom · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">V najbližších hodinách sa očakáva sneh alebo dážď so snehom.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Očakáva sa silný dážď · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Výstraha pred dažďom (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Vezmite si dáždnik — zrážky sú pravdepodobné v najbližších %1$d hodinách.</string>
+</resources>

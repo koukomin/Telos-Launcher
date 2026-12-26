@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">তীব্র আবহাওয়া ও বৃষ্টির সতর্কতা</string>
+    <string name="telos_weather_alert_channel_desc">ঝড়, শিলাবৃষ্টি, বৃষ্টি, তুষার, তাপপ্রবাহ ও প্রবল বাতাসের সতর্কতা</string>
+    <string name="telos_weather_alert_notif_title">তীব্র আবহাওয়া ও বৃষ্টির বিজ্ঞপ্তি</string>
+    <string name="telos_weather_alert_notif_summary">ঝড়, শিলা, বৃষ্টি, তুষার, তাপপ্রবাহ, তুষারপাত ও প্রবল বাতাসের সতর্কতা</string>
+    <string name="telos_weather_alert_vibrate_title">আবহাওয়া সতর্কতায় ভাইব্রেশন</string>
+    <string name="telos_weather_alert_vibrate_summary">তীব্র আবহাওয়া সতর্কতা এলে হ্যাপটিক ভাইব্রেশন চালু করুন</string>
+    <string name="telos_weather_alert_hail_title">শিলাবৃষ্টি সতর্কতা · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">আগামী কয়েক ঘণ্টায় শিলাবৃষ্টি হতে পারে। যানবাহন সুরক্ষিত রাখুন এবং ঘরের ভিতরে থাকুন।</string>
+    <string name="telos_weather_alert_storm_title">ঝড়ের সতর্কতা · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">শীঘ্রই বজ্রঝড় হতে পারে। খোলা এলাকা এড়িয়ে চলুন।</string>
+    <string name="telos_weather_alert_heat_title">তাপপ্রবাহ সতর্কতা (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">আগে উচ্চ তাপমাত্রা থাকবে। পানি পান করুন এবং দুপুরের রোদ এড়িয়ে চলুন।</string>
+    <string name="telos_weather_alert_freeze_title">তুষারপাত সতর্কতা (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">শূন্যের নিচে তাপমাত্রা হতে পারে। বরফে ঢাকা রাস্তা ও তুষারপাতের দিকে খেয়াল রাখুন।</string>
+    <string name="telos_weather_alert_wind_title">প্রবল বাতাসের সতর্কতা (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">প্রবল বাতাস আসতে পারে। বাইরের আলগা জিনিসপত্র সুরক্ষিত করুন।</string>
+    <string name="telos_weather_alert_snow_title">তুষার সতর্কতা · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">আগামী কয়েক ঘণ্টায় তুষার বা শিলামিশ্রিত বৃষ্টি হতে পারে।</string>
+    <string name="telos_weather_alert_heavy_rain_title">ভারী বৃষ্টির সম্ভাবনা · %1$s</string>
+    <string name="telos_weather_alert_rain_title">বৃষ্টি সতর্কতা (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">ছাতা সঙ্গে রাখুন — আগামী %1$d ঘণ্টায় বৃষ্টি হতে পারে।</string>
+</resources>

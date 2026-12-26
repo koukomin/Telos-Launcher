@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Advarsler om uvejr og regn</string>
+    <string name="telos_weather_alert_channel_desc">Advarsler om torden, hagl, regn, sne, hedebølge og kraftig vind</string>
+    <string name="telos_weather_alert_notif_title">Meddelelser om uvejr og regn</string>
+    <string name="telos_weather_alert_notif_summary">Advarsel ved storm, hagl, regn, sne, hedebølge, frost og kraftig vind</string>
+    <string name="telos_weather_alert_vibrate_title">Vibrer ved vejralarm</string>
+    <string name="telos_weather_alert_vibrate_summary">Udløs haptisk vibration, når en uvejrsalarm udløses</string>
+    <string name="telos_weather_alert_hail_title">Haglvarsel · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Hagl forventes i de kommende timer. Beskyt køretøjer og bliv indendørs.</string>
+    <string name="telos_weather_alert_storm_title">Tordenvarsel · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Tordenvejr ventes snart. Undgå udsatte områder.</string>
+    <string name="telos_weather_alert_heat_title">Hedebølgevarsel (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Høje temperaturer i vente. Drik vand og undgå middagssolen.</string>
+    <string name="telos_weather_alert_freeze_title">Frostvarsel (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperaturer under frysepunktet ventes. Pas på glatte veje og frost.</string>
+    <string name="telos_weather_alert_wind_title">Vindvarsel (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Kraftig vind ventes. Fastgør løse genstande udendørs.</string>
+    <string name="telos_weather_alert_snow_title">Snevarsel · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Sne eller slud ventes i de kommende timer.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Kraftig regn ventes · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Regnvarsel (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Tag en paraply med — nedbør er sandsynlig inden for de næste %1$d timer.</string>
+</resources>

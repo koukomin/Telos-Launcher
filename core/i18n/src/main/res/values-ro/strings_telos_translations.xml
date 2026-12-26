@@ -607,4 +607,11 @@
     <string name="telos_shizuku_started_title">Shizuku a pornit</string>
     <string name="telos_shizuku_started_text">Serverul Telos Shizuku rulează.</string>
     <string name="telos_sync_app_label">Sincronizare</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Creșterea volumului peste 100% poate distorsiona sunetul sau poate deteriora difuzorul. Telos nu răspunde pentru daune hardware. Folosiți pe propria răspundere.</string>
+    <string name="preference_search_locations_theme_map_summary">Aplică schema de culori a lansatorului pe hartă</string>
+    <string name="preference_search_tasks_summary">Caută sarcini în aplicația Tasks</string>
+    <string name="preference_wallpaper_pause_battery_saver_summary">Îngheață cadrul curent cât timp este activă economisirea bateriei</string>
+    <string name="quick_event_title">Eveniment rapid (limbaj natural)</string>
+    <string name="tag_no_items_message">Niciun element nu este atribuit acestei etichete. Dacă continuați, eticheta va fi ștearsă</string>
+    <string name="typo_preview_long">Vând jumătate de copcă, zeci de bivoli și un oxigen 1234790</string>
+</resources>

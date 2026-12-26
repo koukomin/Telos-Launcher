@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Upozorenja na opasno vrijeme i kišu</string>
+    <string name="telos_weather_alert_channel_desc">Upozorenja na grmljavinu, tuču, kišu, snijeg, vrućine i jak vjetar</string>
+    <string name="telos_weather_alert_notif_title">Obavijesti o opasnom vremenu i kiši</string>
+    <string name="telos_weather_alert_notif_summary">Upozorenje na oluje, tuču, kišu, snijeg, vrućinu, mraz i jak vjetar</string>
+    <string name="telos_weather_alert_vibrate_title">Vibriraj pri vremenskom upozorenju</string>
+    <string name="telos_weather_alert_vibrate_summary">Pokreni haptičku vibraciju kad se aktivira upozorenje na opasno vrijeme</string>
+    <string name="telos_weather_alert_hail_title">Upozorenje na tuču · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">U sljedećim satima očekuje se tuča. Zaštitite vozila i ostanite u zatvorenom.</string>
+    <string name="telos_weather_alert_storm_title">Upozorenje na grmljavinu · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Uskoro se očekuje grmljavinska aktivnost. Izbjegavajte izložena područja.</string>
+    <string name="telos_weather_alert_heat_title">Upozorenje na vrućinu (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Očekuju se visoke temperature. Ostanite hidrirani i izbjegavajte podnevno sunce.</string>
+    <string name="telos_weather_alert_freeze_title">Upozorenje na mraz (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Očekuju se temperature ispod nule. Pripazite na poledicu i mraz.</string>
+    <string name="telos_weather_alert_wind_title">Upozorenje na jak vjetar (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Očekuje se jak vjetar. Osigurajte labave predmete na otvorenom.</string>
+    <string name="telos_weather_alert_snow_title">Upozorenje na snijeg · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">U narednim satima očekuje se snijeg ili susnježica.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Očekuje se jaka kiša · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Upozorenje na kišu (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Ponesite kišobran — oborine su vjerojatne u sljedećih %1$d sati.</string>
+</resources>

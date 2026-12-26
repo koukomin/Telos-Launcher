@@ -56,4 +56,5 @@ val networkModule = module {
             components = listOf(get<DnsController>(), get<WireguardController>(), get<BlocklistController>(), get<WireguardLocalProxy>(), get<de.mm20.launcher2.network.tor.TorController>(), get<de.mm20.launcher2.network.api.ProxyController>()),
         )
     }
+    single { de.mm20.launcher2.network.vpn.ExternalVpnMonitor(androidContext(), get()) }
 }

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Foláirimh aimsire crua agus báistí</string>
+    <string name="telos_weather_alert_channel_desc">Foláirimh do stoirmeacha, clocha sneachta, báisteach, sneachta, teas agus gaoth láidir</string>
+    <string name="telos_weather_alert_notif_title">Fógraí aimsire crua agus báistí</string>
+    <string name="telos_weather_alert_notif_summary">Foláireamh do stoirmeacha, clocha sneachta, báisteach, sneachta, teas, sioc agus gaoth láidir</string>
+    <string name="telos_weather_alert_vibrate_title">Creathadh ar foláireamh aimsire</string>
+    <string name="telos_weather_alert_vibrate_summary">Cuir creathadh haptic ar siúl nuair a bhriseann foláireamh aimsire crua</string>
+    <string name="telos_weather_alert_hail_title">Foláireamh clocha sneachta · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Tá clocha sneachta ag súil leis sna huaireanta atá romhainn. Cosain feithiclí agus fan istigh.</string>
+    <string name="telos_weather_alert_storm_title">Foláireamh stoirme · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Tá gníomhaíocht stoirme ag súil leis go luath. Seachain limistéir nochta.</string>
+    <string name="telos_weather_alert_heat_title">Foláireamh teasthonn (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Teochtaí arda le teacht. Fan hiodráitithe agus seachain grian an mheánlae.</string>
+    <string name="telos_weather_alert_freeze_title">Foláireamh sioc (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Teochtaí faoi bhun nialais ag súil leo. Tabhair aire do bhóithre oighreata agus sioc.</string>
+    <string name="telos_weather_alert_wind_title">Foláireamh gaoithe láidre (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Gaoth láidir ag súil léi. Daingnigh rudaí scaoilte amuigh.</string>
+    <string name="telos_weather_alert_snow_title">Foláireamh sneachta · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Sneachta nó flichshneachta ag súil leis sna huaireanta atá romhainn.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Báisteach throm ag súil léi · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Foláireamh báistí (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Tabhair scáth fearthainne leat — is dócha go mbeidh frasaíocht laistigh de %1$d uair an chloig.</string>
+</resources>

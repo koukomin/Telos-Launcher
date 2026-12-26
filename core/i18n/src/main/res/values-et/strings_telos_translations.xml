@@ -584,4 +584,5 @@
     <string name="telos_shizuku_started_text">Telos Shizuku server töötab.</string>
     <string name="telos_sync_app_label">Sünkroon</string>
     <string name="telos_sync_engine_cloud">Pilv</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Helitugevuse tõstmine üle 100% võib heli moonutada või kõlarit kahjustada. Telos ei vastuta riistvarakahjustuste eest. Kasutage omal vastutusel.</string>
+</resources>

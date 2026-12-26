@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Opozorila ob hudem vremenu in dežju</string>
+    <string name="telos_weather_alert_channel_desc">Opozorila pred nevihtami, točo, dežjem, snegom, vročinskimi valovi in močnim vetrom</string>
+    <string name="telos_weather_alert_notif_title">Obvestila ob hudem vremenu in dežju</string>
+    <string name="telos_weather_alert_notif_summary">Opozorilo ob nevihtah, toči, dežju, snegu, vročinskem valu, zmrzali in močnem vetru</string>
+    <string name="telos_weather_alert_vibrate_title">Vibriraj ob vremenskem opozorilu</string>
+    <string name="telos_weather_alert_vibrate_summary">Sproži haptično vibracijo ob hudem vremenskem opozorilu</string>
+    <string name="telos_weather_alert_hail_title">Opozorilo pred točo · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">V naslednjih urah se pričakuje toča. Zaščitite vozila in ostanite v zaprtih prostorih.</string>
+    <string name="telos_weather_alert_storm_title">Opozorilo pred nevihto · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Kmalu se pričakuje nevihtna dejavnost. Izogibajte se izpostavljenim območjem.</string>
+    <string name="telos_weather_alert_heat_title">Opozorilo pred vročinskim valom (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Pričakujejo se visoke temperature. Pijte dovolj tekočine in se izogibajte opoldanskemu soncu.</string>
+    <string name="telos_weather_alert_freeze_title">Opozorilo pred zmrzaljo (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Pričakujejo se temperature pod ničlo. Pazite na poledico in zmrzal.</string>
+    <string name="telos_weather_alert_wind_title">Opozorilo pred močnim vetrom (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Pričakuje se močan veter. Zavarujte ohlapne predmete na prostem.</string>
+    <string name="telos_weather_alert_snow_title">Opozorilo pred snegom · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">V prihodnjih urah se pričakuje sneg ali snežni dež.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Pričakuje se močan dež · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Opozorilo pred dežjem (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Vzemite dežnik — padavine so verjetne v naslednjih %1$d urah.</string>
+</resources>
