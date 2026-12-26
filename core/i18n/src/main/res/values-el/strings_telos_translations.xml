@@ -162,4 +162,20 @@
     <string name="telos_weather_alert_heavy_rain_title">Έντονη Βροχόπτωση · %1$s</string>
     <string name="telos_weather_alert_rain_title">Πιθανότητα Βροχής (%1$d%%) · %2$s</string>
     <string name="telos_weather_alert_rain_desc">Πάρτε ομπρέλα — αναμένεται βροχή τις επόμενες %1$d ώρες.</string>
+    <string name="net_extvpn_active_title">Ενεργό Εξωτερικό VPN</string>
+    <string name="net_extvpn_unknown_app">Εξωτερικό VPN</string>
+    <string name="net_extvpn_single_vpn_note">Οι λειτουργίες VpnService του Telos είναι σε παύση όσο τρέχει εξωτερικό VPN· το Shizuku/Root firewall ανά εφαρμογή παραμένει ενεργό.</string>
+    <string name="net_extvpn_open_app">Άνοιγμα %1$s</string>
+    <string name="net_extvpn_open_settings">Ρυθμίσεις VPN</string>
+    <string name="net_extvpn_drop_alert">Ειδοποίηση πτώσης</string>
+    <string name="net_extvpn_dropped_title">Αποσύνδεση Εξωτερικού VPN</string>
+    <string name="net_extvpn_dropped_summary">Η σύνδεση του εξωτερικού VPN διακόπηκε. Ανοίξτε τις ρυθμίσεις VPN για επανασύνδεση.</string>
+    <string name="nwg_quick_import_title">Εισαγωγή Surfshark / Proton VPN</string>
+    <string name="nwg_quick_import_summary">Γρήγορη εισαγωγή WireGuard .conf με προαιρετικό NextDNS / custom DNS</string>
+    <string name="nwg_quick_import_surfshark_hint">Κατεβάστε ένα αρχείο WireGuard .conf από τον λογαριασμό σας Surfshark (VPN → Manual setup → WireGuard) και εισαγάγετέ το εδώ.</string>
+    <string name="nwg_quick_import_proton_hint">Κατεβάστε ένα αρχείο WireGuard .conf από τον λογαριασμό σας Proton VPN (Downloads → WireGuard configuration) και εισαγάγετέ το εδώ.</string>
+    <string name="nwg_quick_import_dns_override">Προσαρμοσμένο DNS / NextDNS (προαιρετικό)</string>
+    <string name="nwg_quick_import_clipboard">Επικόλληση .conf</string>
+    <string name="nwg_quick_import_err_empty">Το πρόχειρο είναι άδειο. Αντιγράψτε πρώτα ένα WireGuard .conf.</string>
+    <string name="nwg_quick_import_err_sections">Μη έγκυρο WireGuard .conf: λείπει το τμήμα [Interface] ή [Peer].</string>
 </resources>

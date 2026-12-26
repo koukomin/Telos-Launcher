@@ -707,4 +707,5 @@
     <string name="telos_shizuku_started_text">Сървърът Telos Shizuku работи.</string>
     <string name="telos_sync_app_label">Синхронизация</string>
     <string name="telos_sync_engine_cloud">Облак</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Усилването над 100% може да изкриви звука или да повреди високоговорителя. Telos не носи отговорност за повреда на хардуера. Използвайте на свой риск.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Tugeva ilma ja vihmahoiatused</string>
+    <string name="telos_weather_alert_channel_desc">Hoiatused äikese, rahe, vihma, lume, kuumalaine ja tugeva tuule kohta</string>
+    <string name="telos_weather_alert_notif_title">Tugeva ilma ja vihmateavitused</string>
+    <string name="telos_weather_alert_notif_summary">Hoiatus tormi, rahe, vihma, lume, kuumalaine, külma ja tugeva tuule korral</string>
+    <string name="telos_weather_alert_vibrate_title">Vibreeri ilmahäire korral</string>
+    <string name="telos_weather_alert_vibrate_summary">Käivita haptiline vibratsioon tugeva ilmahäire korral</string>
+    <string name="telos_weather_alert_hail_title">Rahehoiatus · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Lähitundidel oodatakse rahet. Kaitske sõidukeid ja jääge siseruumidesse.</string>
+    <string name="telos_weather_alert_storm_title">Äikesehoiatus · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Peagi oodatakse äikest. Vältige avatud alasid.</string>
+    <string name="telos_weather_alert_heat_title">Kuumalainehoiatus (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Ees on kõrged temperatuurid. Jooge piisavalt ja vältige keskpäevast päikest.</string>
+    <string name="telos_weather_alert_freeze_title">Külmahoiatus (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Oodatakse miinuskraade. Jälgige jäiseid teid ja härmatist.</string>
+    <string name="telos_weather_alert_wind_title">Tuulehoiatus (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Oodatakse tugevat tuult. Kinnitage lahtised esemed õues.</string>
+    <string name="telos_weather_alert_snow_title">Lumehoiatus · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Lähitundidel oodatakse lund või lörtsi.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Oodatakse tugevat vihma · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Vihmahoiatus (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Võtke vihmavari kaasa — sademeid on oodata järgmise %1$d tunni jooksul.</string>
+</resources>

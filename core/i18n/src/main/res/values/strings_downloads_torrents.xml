@@ -55,8 +55,8 @@
     <string name="dl_t_tracker_url">Tracker address</string>
     <string name="dl_t_tracker_hint">http, https or udp address</string>
     <string name="dl_t_tracker_failed">The tracker could not be added</string>
-    <string name="dl_t_tracker_working">Working</string>
-    <string name="dl_t_tracker_updating">@string/dl_m_updating</string>
+    <string name="dl_t_tracker_working">@string/apps_bucket_working</string>
+<string name="dl_t_tracker_updating">@string/dl_m_updating</string>
 <string name="dl_t_tracker_idle">Not contacted yet</string>
     <string name="dl_t_tracker_error">Error (%1$d failures)</string>
     <string name="dl_t_piece_map">Pieces</string>

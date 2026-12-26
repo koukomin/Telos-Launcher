@@ -614,4 +614,5 @@
     <string name="telos_shizuku_started_text">Telos Shizuku -palvelin on käynnissä.</string>
     <string name="telos_sync_app_label">Synkronointi</string>
     <string name="telos_sync_engine_cloud">Pilvi</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Äänen vahvistaminen yli 100 % voi vääristää ääntä tai vahingoittaa kaiutinta. Telos ei vastaa laitteistovaurioista. Käytä omalla vastuulla.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Perspėjimai apie pavojingus orus ir lietų</string>
+    <string name="telos_weather_alert_channel_desc">Perspėjimai apie perkūniją, krušą, lietų, sniegą, kaitrą ir stiprų vėją</string>
+    <string name="telos_weather_alert_notif_title">Pranešimai apie pavojingus orus ir lietų</string>
+    <string name="telos_weather_alert_notif_summary">Perspėjimas apie audras, krušą, lietų, sniegą, kaitrą, šalną ir stiprų vėją</string>
+    <string name="telos_weather_alert_vibrate_title">Vibruoti orų perspėjimo metu</string>
+    <string name="telos_weather_alert_vibrate_summary">Paleisti haptišką vibraciją, kai suveikia pavojingų orų perspėjimas</string>
+    <string name="telos_weather_alert_hail_title">Perspėjimas apie krušą · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Per artimiausias valandas tikimasi krušos. Apsaugokite transporto priemones ir likite viduje.</string>
+    <string name="telos_weather_alert_storm_title">Perspėjimas apie perkūniją · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Netrukus tikimasi perkūnijos. Venkite atvirų vietų.</string>
+    <string name="telos_weather_alert_heat_title">Perspėjimas apie kaitrą (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Laukiama aukšta temperatūra. Gerkite pakankamai skysčių ir venkite vidurdienio saulės.</string>
+    <string name="telos_weather_alert_freeze_title">Perspėjimas apie šalną (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Laukiama temperatūra žemiau nulio. Saugokitės apledėjusių kelių ir šalnos.</string>
+    <string name="telos_weather_alert_wind_title">Perspėjimas apie stiprų vėją (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Laukiama stipraus vėjo. Pritvirtinkite palaidus daiktus lauke.</string>
+    <string name="telos_weather_alert_snow_title">Perspėjimas apie sniegą · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Per artimiausias valandas tikimasi sniego arba šlapdribos.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Laukiama smarkaus lietaus · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Perspėjimas apie lietų (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Pasiimkite skėtį — krituliai tikėtini per kitas %1$d valandas.</string>
+</resources>

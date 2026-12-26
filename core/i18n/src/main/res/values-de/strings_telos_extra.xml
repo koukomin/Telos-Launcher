@@ -163,7 +163,6 @@
     <string name="apps_dex_speed_profile">speed-profile kompilieren</string>
     <string name="apps_dex_trim_bg">BG bereinigen</string>
     <string name="apps_sort_title">Sortieren nach</string>
-    <string name="apps_sort_name">Name (A–Z)</string>
     <string name="apps_sort_size">Größe (größte)</string>
     <string name="apps_sort_recent">Kürzlich aktualisiert</string>
     <string name="apps_sort_dormant">Am seltensten genutzt</string>
@@ -182,8 +181,6 @@
     <string name="apps_components_services">Dienste</string>
     <string name="apps_components_receivers">Empfänger</string>
     <string name="apps_components_providers">Anbieter</string>
-    <string name="apps_components_tracker_tag">Tracker</string>
-    <string name="apps_components_autostart_tag">Autostart</string>
     <string name="apps_components_disable_trackers">Tracker &amp; Autostart deaktivieren (%1$d)</string>
     <string name="apps_components_disabled_count">%1$d Tracker-/Autostart-Komponenten deaktiviert</string>
     <string name="apps_control_live_logs">Live-Verbindungen &amp; DNS</string>
@@ -192,13 +189,8 @@
     <string name="apps_export_done">%1$d Datei(en) exportiert</string>
     <string name="apps_export_failed">APK-Export fehlgeschlagen</string>
     <string name="apps_source_play">Play Store</string>
-    <string name="apps_source_fdroid">F-Droid</string>
-    <string name="apps_source_telos">Telos Store</string>
-    <string name="apps_source_aurora">Aurora Store</string>
-    <string name="apps_source_obtainium">Obtainium</string>
     <string name="apps_source_system">System</string>
     <string name="apps_source_sideloaded">Sideload</string>
-    <string name="apps_backend_disconnected">Backend offline</string>
     <string name="apps_audit_title">Datenschutz-Audit</string>
     <string name="apps_audit_allowed_count">%1$d Apps erlaubt</string>
     <string name="apps_audit_revoke">Entziehen</string>
@@ -224,7 +216,6 @@
     <string name="store_installer_encrypted_apkm_title">Verschlüsseltes APKM-Paket</string>
     <string name="store_installer_encrypted_apkm_desc">Diese .apkm-Datei ist verschlüsselt und kann nicht direkt entpackt werden.</string>
     <string name="store_installer_version_upgrade">Aktualisierung: %1$s → %2$s</string>
-    <string name="store_installer_version_downgrade">Downgrade: %1$s → %2$s</string>
     <string name="store_installer_version_reinstall">Neuinstallation: %1$s</string>
     <string name="store_installer_version_new">Neuinstallation: %1$s</string>
     <string name="store_installer_min_sdk_incompatible">Erfordert API %1$d+</string>
@@ -260,7 +251,6 @@
     <string name="stremio_plus_theme_accent">Stremio-Farbthema</string>
     <string name="yt_power_hide_shorts">Shorts ausblenden</string>
     <string name="yt_power_audio_only">Nur Audio</string>
-    <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Klare Titel</string>
     <string name="view_bookmark_add">Lesezeichen für Seite %1$d</string>
     <string name="view_bookmark_remove">Lesezeichen entfernen (Seite %1$d)</string>

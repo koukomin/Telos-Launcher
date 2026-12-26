@@ -8,8 +8,8 @@
     <string name="pdft_add_images">Add images</string>
     <string name="pdft_add">@string/hc_add</string>
     <string name="pdft_group_organize">Organize</string>
-    <string name="pdft_group_optimize">Optimize</string>
-    <string name="pdft_group_security">Security</string>
+    <string name="pdft_group_optimize">@string/apps_batch_optimize</string>
+<string name="pdft_group_security">Security</string>
     <string name="pdft_group_edit">@string/hc_edit</string>
     <string name="pdft_group_convert">Convert</string>
     <string name="pdft_group_view">View and compare</string>

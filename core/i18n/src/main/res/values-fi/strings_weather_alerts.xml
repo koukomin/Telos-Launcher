@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Sää- ja sadevaroitukset</string>
+    <string name="telos_weather_alert_channel_desc">Varoitukset ukkosesta, rakeista, sateesta, lumesta, helteestä ja kovasta tuulesta</string>
+    <string name="telos_weather_alert_notif_title">Sää- ja sadeilmoitukset</string>
+    <string name="telos_weather_alert_notif_summary">Varoitus ukkosesta, rakeista, sateesta, lumesta, helleaallosta, pakkasesta ja kovasta tuulesta</string>
+    <string name="telos_weather_alert_vibrate_title">Värinä säävaroituksesta</string>
+    <string name="telos_weather_alert_vibrate_summary">Käynnistä värinä, kun vakava säävaroitus aktivoituu</string>
+    <string name="telos_weather_alert_hail_title">Raevaroitus · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Rakeita odotetaan lähitunteina. Suojaa ajoneuvot ja pysy sisällä.</string>
+    <string name="telos_weather_alert_storm_title">Ukkosvaroitus · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Ukkostoimintaa odotetaan pian. Vältä avoimia alueita.</string>
+    <string name="telos_weather_alert_heat_title">Hellevaroitus (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Korkeita lämpötiloja odotettavissa. Juo riittävästi ja vältä keskipäivän aurinkoa.</string>
+    <string name="telos_weather_alert_freeze_title">Pakkasvaroitus (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Pakkasasteita odotettavissa. Varo liukkaita teitä ja huurretta.</string>
+    <string name="telos_weather_alert_wind_title">Tuulivaroitus (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Kovaa tuulta odotettavissa. Kiinnitä irtonaiset esineet ulkona.</string>
+    <string name="telos_weather_alert_snow_title">Lumivaroitus · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Lunta tai räntää odotetaan lähitunteina.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Rankkasadetta odotettavissa · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Sadevaroitus (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Ota sateenvarjo mukaan — sadetta on odotettavissa seuraavan %1$d tunnin aikana.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">गंभीर मौसम और वर्षा अलर्ट</string>
+    <string name="telos_weather_alert_channel_desc">आंधी, ओलावृष्टि, वर्षा, हिमपात, गर्मी और तेज़ हवाओं की चेतावनियाँ</string>
+    <string name="telos_weather_alert_notif_title">गंभीर मौसम और वर्षा सूचनाएँ</string>
+    <string name="telos_weather_alert_notif_summary">आंधी, ओला, वर्षा, बर्फ, गर्मी, पाला और तेज़ हवाओं की चेतावनी</string>
+    <string name="telos_weather_alert_vibrate_title">मौसम अलर्ट पर कंपन</string>
+    <string name="telos_weather_alert_vibrate_summary">गंभीर मौसम अलर्ट आने पर कंपन चलाएँ</string>
+    <string name="telos_weather_alert_hail_title">ओलावृष्टि चेतावनी · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">अगले कुछ घंटों में ओलावृष्टि की संभावना है। वाहनों की रक्षा करें और घर के अंदर रहें।</string>
+    <string name="telos_weather_alert_storm_title">आंधी-तूफान चेतावनी · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">जल्द आंधी-तूफान की संभावना है। खुले क्षेत्रों से दूर रहें।</string>
+    <string name="telos_weather_alert_heat_title">गर्मी की लहर चेतावनी (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">आगे उच्च तापमान है। पानी पिएँ और दोपहर की धूप से बचें।</string>
+    <string name="telos_weather_alert_freeze_title">पाला चेतावनी (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">शून्य से नीचे तापमान की संभावना है। बर्फीली सड़कों और पाले का ध्यान रखें।</string>
+    <string name="telos_weather_alert_wind_title">तेज़ हवा चेतावनी (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">तेज़ हवाएँ आने वाली हैं। बाहर पड़ी ढीली वस्तुओं को बाँधें।</string>
+    <string name="telos_weather_alert_snow_title">हिमपात चेतावनी · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">अगले कुछ घंटों में बर्फ या ओले-मिश्रित वर्षा की संभावना है।</string>
+    <string name="telos_weather_alert_heavy_rain_title">तेज़ बारिश की संभावना · %1$s</string>
+    <string name="telos_weather_alert_rain_title">वर्षा चेतावनी (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">छाता साथ रखें — अगले %1$d घंटों में वर्षा की संभावना है।</string>
+</resources>

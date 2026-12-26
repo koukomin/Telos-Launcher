@@ -635,4 +635,5 @@
     <string name="telos_shizuku_started_text">Сервер Telos Shizuku запущено.</string>
     <string name="telos_sync_app_label">Синхронізація</string>
     <string name="telos_sync_engine_cloud">Хмара</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Підсилення звуку понад 100% може спотворити звук або пошкодити динамік. Telos не несе відповідальності за пошкодження обладнання. Використовуйте на свій ризик.</string>
+</resources>

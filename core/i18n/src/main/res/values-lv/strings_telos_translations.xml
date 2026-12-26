@@ -694,4 +694,5 @@
     <string name="telos_shizuku_started_text">Telos Shizuku serveris darbojas.</string>
     <string name="telos_sync_app_label">Sinhronizācija</string>
     <string name="telos_sync_engine_cloud">Mākonis</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Skaļuma palielināšana virs 100% var izkropļot skaņu vai sabojāt skaļruni. Telos nav atbildīgs par aparatūras bojājumiem. Izmantojiet uz savu risku.</string>
+</resources>

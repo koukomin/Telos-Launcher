@@ -100,23 +100,39 @@ fun NetworkWireguardScreen() {
     var addMenu by remember { mutableStateOf(false) }
     var defaultMenu by remember { mutableStateOf(false) }
     var pasting by remember { mutableStateOf(false) }
+    var quickImportSheet by remember { mutableStateOf(false) }
+    var pendingDnsOverride by remember { mutableStateOf<String?>(null) }
 
     fun report(result: Result<WireguardConfig>) {
         result.exceptionOrNull()?.let { Toast.makeText(context, errorText(context, it), Toast.LENGTH_LONG).show() }
     }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val dns = pendingDnsOverride
+        pendingDnsOverride = null
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { readText(context, uri) }
             if (text == null) Toast.makeText(context, context.getString(I18nR.string.nwg_err_other), Toast.LENGTH_LONG).show()
-            else report(wg.importConf(text, null))
+            else {
+                val finalConf = de.mm20.launcher2.network.impl.wg.WgProviderPresets.applyDnsOverride(text, dns)
+                val check = de.mm20.launcher2.network.impl.wg.WgProviderPresets.validateConfText(finalConf)
+                val suggested = (check as? de.mm20.launcher2.network.impl.wg.WgConfValidationResult.Valid)?.suggestedName
+                report(wg.importConf(finalConf, suggested))
+            }
         }
     }
     val qrPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val dns = pendingDnsOverride
+        pendingDnsOverride = null
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { decodeQr(context, uri) }
             if (text == null) Toast.makeText(context, context.getString(I18nR.string.nwg_qr_not_found), Toast.LENGTH_LONG).show()
-            else report(wg.importConf(text, null))
+            else {
+                val finalConf = de.mm20.launcher2.network.impl.wg.WgProviderPresets.applyDnsOverride(text, dns)
+                val check = de.mm20.launcher2.network.impl.wg.WgProviderPresets.validateConfText(finalConf)
+                val suggested = (check as? de.mm20.launcher2.network.impl.wg.WgConfValidationResult.Valid)?.suggestedName
+                report(wg.importConf(finalConf, suggested))
+            }
         }
     }
 
@@ -183,6 +199,14 @@ fun NetworkWireguardScreen() {
             }
             item {
                 ListItem(
+                    supportingContent = { Text(stringResource(I18nR.string.nwg_quick_import_summary)) },
+                    leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.lock_24px), contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { quickImportSheet = true },
+                ) { Text(stringResource(I18nR.string.nwg_quick_import_title)) }
+            }
+            item {
+                ListItem(
                     supportingContent = { Text(stringResource(I18nR.string.nwg_apps_summary)) },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.apps_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -239,6 +263,17 @@ fun NetworkWireguardScreen() {
                 }
             }
         }
+    }
+
+    if (quickImportSheet) {
+        WireguardQuickImportSheet(
+            onDismiss = { quickImportSheet = false },
+            onPickFile = { dns -> pendingDnsOverride = dns; filePicker.launch(arrayOf("*/*")) },
+            onPickQr = { dns -> pendingDnsOverride = dns; qrPicker.launch("image/*") },
+            onImportConfText = { confText, name ->
+                scope.launch { report(wg.importConf(confText, name)) }
+            },
+        )
     }
 
     editing?.let { draft ->

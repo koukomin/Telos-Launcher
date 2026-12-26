@@ -578,4 +578,5 @@
     <string name="telos_shizuku_started_title">Shizuku startet</string>
     <string name="telos_shizuku_started_text">Telos Shizuku-serveren kører.</string>
     <string name="telos_sync_app_label">Synk</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Forstærkning over 100 % kan forvrænge lyden eller beskadige højttaleren. Telos er ikke ansvarlig for hardwareskader. Brug på eget ansvar.</string>
+</resources>

@@ -609,4 +609,5 @@
     <string name="telos_shizuku_started_text">Telos Shizuku serveris veikia.</string>
     <string name="telos_sync_app_label">Sinchronizavimas</string>
     <string name="telos_sync_engine_cloud">Debesis</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Garsumo padidinimas virš 100% gali iškraipyti garsą arba pažeisti garsiakalbį. Telos neatsako už techninės įrangos pažeidimus. Naudokite savo rizika.</string>
+</resources>

@@ -194,10 +194,6 @@
     <string name="apps_export_done">Exportados %1$d archivo(s)</string>
     <string name="apps_export_failed">Error al exportar APK</string>
     <string name="apps_source_play">Play Store</string>
-    <string name="apps_source_fdroid">F-Droid</string>
-    <string name="apps_source_telos">Telos Store</string>
-    <string name="apps_source_aurora">Aurora Store</string>
-    <string name="apps_source_obtainium">Obtainium</string>
     <string name="apps_source_system">Sistema</string>
     <string name="apps_source_sideloaded">Externa</string>
     <string name="apps_backend_disconnected">Motor desconectado</string>
@@ -235,7 +231,6 @@
     <string name="store_installer_auto_select">Selección automática</string>
     <string name="store_installer_split_base">APK base</string>
     <string name="store_installer_split_feature">Módulo de función</string>
-    <string name="store_installer_split_incompatible">Incompatible</string>
     <string name="store_installer_options_title">Opciones de instalación</string>
     <string name="store_installer_opt_downgrade">Permitir degradación (-d)</string>
     <string name="store_installer_opt_grant_perms">Conceder todos los permisos (-g)</string>
@@ -262,7 +257,6 @@
     <string name="stremio_plus_theme_accent">Tema de color de Stremio</string>
     <string name="yt_power_hide_shorts">Ocultar Shorts</string>
     <string name="yt_power_audio_only">Solo audio</string>
-    <string name="yt_power_sponsorblock">SponsorBlock</string>
     <string name="yt_power_clean_titles">Títulos limpios</string>
     <string name="view_bookmark_add">Marcar página %1$d</string>
     <string name="view_bookmark_remove">Quitar marcador (página %1$d)</string>

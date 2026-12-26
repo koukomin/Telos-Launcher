@@ -646,4 +646,5 @@
     <string name="telos_shizuku_started_text">Telos Shizuku-servern körs.</string>
     <string name="telos_sync_app_label">Synk</string>
     <string name="telos_sync_engine_cloud">Moln</string>
-    </resources>
+    <string name="hc_high_volume_warning_text">Att höja ljudet över 100 % kan förvränga ljudet eller skada högtalaren. Telos ansvarar inte för hårdvaruskador. Använd på egen risk.</string>
+</resources>

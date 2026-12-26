@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="telos_weather_alert_channel_name">Twissijiet ta’ temp ħażin u xita</string>
+    <string name="telos_weather_alert_channel_desc">Twissijiet għal maltempati, silġ, xita, borra, sħana u rih qawwi</string>
+    <string name="telos_weather_alert_notif_title">Notifiki ta’ temp ħażin u xita</string>
+    <string name="telos_weather_alert_notif_summary">Twissija għal maltempati, silġ, xita, borra, mewġa ta’ sħana, ġlata u rih qawwi</string>
+    <string name="telos_weather_alert_vibrate_title">Ivibra fuq twissija tat-temp</string>
+    <string name="telos_weather_alert_vibrate_summary">Iskatta vibrazzjoni haptika meta tinħareġ twissija ta’ temp ħażin</string>
+    <string name="telos_weather_alert_hail_title">Twissija tas-silġ · %1$s</string>
+    <string name="telos_weather_alert_hail_desc">Hu mistenni silġ fis-sigħat li ġejjin. Ipproteġi l-vetturi u ibqa’ ġewwa.</string>
+    <string name="telos_weather_alert_storm_title">Twissija ta’ maltempata · %1$s</string>
+    <string name="telos_weather_alert_storm_desc">Attività ta’ maltempata mistennija dalwaqt. Evita żoni esposti.</string>
+    <string name="telos_weather_alert_heat_title">Twissija ta’ mewġa ta’ sħana (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_heat_desc">Temperatura għolja mistennija. Ibqa’ idratat u evita x-xemx ta’ nofsinhar.</string>
+    <string name="telos_weather_alert_freeze_title">Twissija tal-ġlata (%1$d°C) · %2$s</string>
+    <string name="telos_weather_alert_freeze_desc">Temperatura taħt iż-żero mistennija. Oqgħod attent mit-toroq silġ u l-ġlata.</string>
+    <string name="telos_weather_alert_wind_title">Twissija ta’ rih qawwi (%1$d km/h) · %2$s</string>
+    <string name="telos_weather_alert_wind_desc">Rih qawwi mistenni. Waħħal oġġetti maħlula barra.</string>
+    <string name="telos_weather_alert_snow_title">Twissija tal-borra · %1$s</string>
+    <string name="telos_weather_alert_snow_desc">Borra jew silġ imdewweb mistennija fis-sigħat li ġejjin.</string>
+    <string name="telos_weather_alert_heavy_rain_title">Xita qawwija mistennija · %1$s</string>
+    <string name="telos_weather_alert_rain_title">Twissija tax-xita (%1$d%%) · %2$s</string>
+    <string name="telos_weather_alert_rain_desc">Ħu umbrella — xita hija probabbli fi żmien %1$d siegħat.</string>
+</resources>
