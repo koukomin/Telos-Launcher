@@ -1,0 +1,2 @@
+- feat(store): direct Shizuku update for other-store apps and auto-unfreeze/refreeze installer after update
+- feat(ui): Shazam-style animated Akou orb, Telos System top Shizuku card with root auto-hide, and Flashlight landscape gauge fix
