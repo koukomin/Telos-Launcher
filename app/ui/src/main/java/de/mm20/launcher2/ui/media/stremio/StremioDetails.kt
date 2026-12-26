@@ -62,9 +62,10 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
     val meta = d.meta
     val preview = d.preview
     val saved by vm.saved.collectAsStateWithLifecycle()
+    val compactLandscape = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow, contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(240.dp)) {
+            Box(Modifier.fillMaxWidth().height(if (compactLandscape) 124.dp else 210.dp)) {
                 AsyncImage(
                     model = meta?.background ?: meta?.poster ?: preview.poster,
                     contentDescription = null,

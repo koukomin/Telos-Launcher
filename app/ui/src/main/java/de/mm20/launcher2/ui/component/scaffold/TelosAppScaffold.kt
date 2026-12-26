@@ -179,7 +179,15 @@ fun TelosAppScaffold(
                                     .fillMaxSize()
                                     .consumeWindowInsets(innerPadding)
                             ) {
-                                navigationRail()
+                                Box(
+                                    Modifier
+                                        .padding(
+                                            top = innerPadding.calculateTopPadding(),
+                                            bottom = innerPadding.calculateBottomPadding(),
+                                        )
+                                ) {
+                                    navigationRail()
+                                }
                                 Box(Modifier.weight(1f).fillMaxSize()) {
                                     content(innerPadding)
                                 }

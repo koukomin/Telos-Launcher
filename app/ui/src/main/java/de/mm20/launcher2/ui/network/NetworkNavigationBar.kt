@@ -80,7 +80,13 @@ internal fun NetworkNavigationBar(selected: NetworkSection) {
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
-                }, label = { Text(stringResource(title)) }, fixedWidth = width.takeIf { scrollable })
+                }, label = {
+                    Text(
+                        stringResource(title),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }, fixedWidth = width.takeIf { scrollable })
             }
         }
     }

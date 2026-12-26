@@ -194,13 +194,17 @@ fun NetworkHomeScreen() {
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val accent = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                        val compactLandscape = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
+                        val outerCircle = if (compactLandscape) 88.dp else 132.dp
+                        val innerCircle = if (compactLandscape) 68.dp else 98.dp
+                        val iconSize = if (compactLandscape) 32.dp else 42.dp
                         Column(
                             Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (compactLandscape) 6.dp else 8.dp),
                         ) {
                             Box(
-                                modifier = Modifier.size(154.dp)
+                                modifier = Modifier.size(outerCircle)
                                     .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.22f), Color.Transparent)), CircleShape)
                                     .border(1.dp, accent.copy(alpha = 0.35f), CircleShape),
                                 contentAlignment = Alignment.Center,
@@ -216,7 +220,7 @@ fun NetworkHomeScreen() {
                                             engine.start()
                                         }
                                     },
-                                    modifier = Modifier.size(112.dp),
+                                    modifier = Modifier.size(innerCircle),
                                     shape = CircleShape,
                                     color = MaterialTheme.colorScheme.primaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -225,11 +229,11 @@ fun NetworkHomeScreen() {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(painterResource(Icons.power_settings_new_24px),
                                             contentDescription = stringResource(if (stopAction) I18nR.string.net_hub_stop else I18nR.string.net_hub_start),
-                                            modifier = Modifier.size(46.dp))
+                                            modifier = Modifier.size(iconSize))
                                     }
                                 }
                             }
-                            Text(stringResource(statusLabel), style = MaterialTheme.typography.titleLarge,
+                            Text(stringResource(statusLabel), style = if (compactLandscape) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             Text(stringResource(if (stopAction) I18nR.string.net_hub_stop else I18nR.string.net_hub_start),
