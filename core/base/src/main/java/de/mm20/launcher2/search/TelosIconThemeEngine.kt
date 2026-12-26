@@ -43,7 +43,7 @@ object TelosIconThemeEngine {
     private const val KEY_STYLE = "icon_style"
     private const val KEY_UNIVERSAL_AUTO_THEME = "universal_auto_theme"
 
-    private val _style = MutableStateFlow(TelosIconStyle.AUTO_DUAL)
+    private val _style = MutableStateFlow(TelosIconStyle.VIBRANT_LIGHT)
     val style: StateFlow<TelosIconStyle> = _style.asStateFlow()
 
     private val _universalAutoTheme = MutableStateFlow(true)
@@ -51,8 +51,8 @@ object TelosIconThemeEngine {
 
     fun getStyle(context: Context): TelosIconStyle {
         val key = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_STYLE, TelosIconStyle.AUTO_DUAL.key)
-        val resolved = TelosIconStyle.entries.firstOrNull { it.key == key } ?: TelosIconStyle.AUTO_DUAL
+            .getString(KEY_STYLE, TelosIconStyle.VIBRANT_LIGHT.key)
+        val resolved = TelosIconStyle.entries.firstOrNull { it.key == key } ?: TelosIconStyle.VIBRANT_LIGHT
         _style.value = resolved
         return resolved
     }
