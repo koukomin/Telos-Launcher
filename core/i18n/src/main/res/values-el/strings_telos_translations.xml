@@ -178,4 +178,10 @@
     <string name="nwg_quick_import_clipboard">Επικόλληση .conf</string>
     <string name="nwg_quick_import_err_empty">Το πρόχειρο είναι άδειο. Αντιγράψτε πρώτα ένα WireGuard .conf.</string>
     <string name="nwg_quick_import_err_sections">Μη έγκυρο WireGuard .conf: λείπει το τμήμα [Interface] ή [Peer].</string>
+    <string name="net_extvpn_torrent_killswitch">Kill-switch torrent</string>
+    <string name="net_extvpn_killswitch_engaged">Το VPN έπεσε — ενεργοποιήθηκε το kill-switch torrent για προστασία της IP σας.</string>
+    <string name="net_extvpn_auto_resume">Αυτόματη επαναφορά Telos VPN</string>
+    <string name="net_extvpn_dns_keep">Διατήρηση</string>
+    <string name="net_extvpn_dns_auto">Αυτόματο</string>
+    <string name="nwg_fast_switch_title">Γρήγορη Εναλλαγή Server</string>
 </resources>

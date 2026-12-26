@@ -214,6 +214,37 @@ fun NetworkWireguardScreen() {
                 ) { Text(stringResource(I18nR.string.nwg_apps)) }
                 HorizontalDivider()
             }
+            if (configs.size >= 2) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        Text(
+                            text = stringResource(I18nR.string.nwg_fast_switch_title),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                        androidx.compose.foundation.lazy.LazyRow(
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(configs, key = { "fast_${it.id}" }) { server ->
+                                androidx.compose.material3.FilterChip(
+                                    selected = server.enabled,
+                                    onClick = {
+                                        scope.launch {
+                                            configs.filter { it.enabled && it.id != server.id }.forEach { other ->
+                                                wg.setEnabled(other.id, false)
+                                            }
+                                            wg.setEnabled(server.id, !server.enabled)
+                                        }
+                                    },
+                                    label = { Text(server.name, maxLines = 1) },
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             item {
                 Text(
                     stringResource(I18nR.string.nwg_configs),

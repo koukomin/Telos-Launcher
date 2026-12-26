@@ -2519,6 +2519,12 @@
     <string name="nwg_quick_import_clipboard">Paste .conf</string>
     <string name="nwg_quick_import_err_empty">Clipboard is empty. Copy a WireGuard .conf first.</string>
     <string name="nwg_quick_import_err_sections">Invalid WireGuard .conf: missing [Interface] or [Peer] section.</string>
+    <string name="net_extvpn_torrent_killswitch">Torrent kill-switch</string>
+    <string name="net_extvpn_killswitch_engaged">VPN dropped — torrent kill-switch engaged to protect your IP.</string>
+    <string name="net_extvpn_auto_resume">Auto-resume Telos VPN</string>
+    <string name="net_extvpn_dns_keep">Keep</string>
+    <string name="net_extvpn_dns_auto">@string/preference_system_bar_icons_auto</string>
+<string name="nwg_fast_switch_title">Fast-Switch Server</string>
 
 </resources>
 

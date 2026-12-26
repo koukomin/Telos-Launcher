@@ -40,4 +40,24 @@ class ExternalVpnParserTest {
         assertFalse(ExternalVpnParser.evaluateDropAlert(wasExternalActive = false, isExternalActive = false, alertEnabled = true))
         assertFalse(ExternalVpnParser.evaluateDropAlert(wasExternalActive = true, isExternalActive = true, alertEnabled = true))
     }
+
+    @Test
+    fun parsesProcNetDevForTunInterface() {
+        val sample = """
+            Inter-|   Receive                                                |  Transmit
+             face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+              lo:    1000      10    0    0    0     0          0         0     1000      10    0    0    0     0       0          0
+            tun0: 1234567     900    0    0    0     0          0         0   765432     600    0    0    0     0       0          0
+        """.trimIndent()
+        assertEquals(1234567L to 765432L, ExternalVpnParser.parseProcNetDev(sample, "tun0"))
+        assertNull(ExternalVpnParser.parseProcNetDev(sample, "tun1"))
+    }
+
+    @Test
+    fun evaluatesAutoResumeTelosVpnPolicy() {
+        assertTrue(ExternalVpnParser.shouldAutoResumeTelosVpn(true, false, true, true))
+        assertFalse(ExternalVpnParser.shouldAutoResumeTelosVpn(true, false, false, true))
+        assertFalse(ExternalVpnParser.shouldAutoResumeTelosVpn(true, false, true, false))
+        assertFalse(ExternalVpnParser.shouldAutoResumeTelosVpn(true, true, true, true))
+    }
 }
