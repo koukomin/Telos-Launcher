@@ -5,6 +5,7 @@ files:
   - "ui-kmp/**/*.kt"
   - "!**/src/test/**"
   - "!**/src/androidTest/**"
+  - "!**/src/commonTest/**"
 ---
 
 # Lazy list keys must be unique for every possible list content
@@ -38,8 +39,12 @@ A key is fine when it combines the fields that identify the element, such as
 profile/user + package (+ activity or task id), or add-on base URL + type + id.
 Removing duplicates with `distinctBy { it.key }` is fine only when entries with
 the same key really are the same item; otherwise it hides real entries. Avoid
-keys from `list.indexOf(it)` or the item position: they are O(n²), change when
-the list reorders and lose scroll and animation state.
+keys from the item position (`key = { idx, _ -> idx }` or `list.indexOf(it)`):
+when items are inserted, removed or reordered the position now points at a
+different element, so remembered state, scroll position and animations attach
+to the wrong row. `list.indexOf(it)` is also a linear search per item (O(n²)
+for the whole list) and returns the first match, so equal elements get the
+same key.
 
 Incorrect:
 

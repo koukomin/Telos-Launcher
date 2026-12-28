@@ -4,19 +4,31 @@ files:
   - "**/*.java"
   - "!**/src/test/**"
   - "!**/src/androidTest/**"
+  - "!**/src/commonTest/**"
   - "!tools/**"
 ---
 
 # Android APIs above API 26 need a runtime SDK check
 
 Telos supports Android 8.0 and newer (`minSdk = "26"` in
-`gradle/libs.versions.toml`). Any class, method, field or constant added in a
-later Android version must only be reached when
+`gradle/libs.versions.toml`). Any class, method or non-constant field added in
+a later Android version must only be reached when
 `Build.VERSION.SDK_INT >= Build.VERSION_CODES.<level>` (or inside a function or
 class annotated `@RequiresApi(<level>)` whose callers check it), with a working
 fallback on older versions. Without it the launcher crashes with
-`NoSuchMethodError`, `NoClassDefFoundError` or a `null` system service on older
-devices.
+`NoSuchMethodError`, `NoClassDefFoundError`, `NoSuchFieldError` or a `null`
+system service on older devices.
+
+Compile-time constants (`static final` primitives and strings, such as
+`Build.VERSION_CODES.TIRAMISU`, `Manifest.permission.POST_NOTIFICATIONS` or newer
+`Intent`/`Settings` action strings) are inlined into the caller as literal
+values, so referencing them never loads a newer field and is not by itself a
+problem; comparing `SDK_INT` with a newer `VERSION_CODES` value is the guard,
+not a violation. What matters is where the value goes: flag it only when it is
+passed to an API that does not accept or understand it on the older device
+(for example a new flag bit that an old method rejects, or an intent action
+that no older activity handles) and nothing checks the SDK level or provides a
+fallback.
 
 Nothing else catches this reliably: lint is non-fatal
 (`lint.abortOnError = false` in `app/app/build.gradle.kts`), and
