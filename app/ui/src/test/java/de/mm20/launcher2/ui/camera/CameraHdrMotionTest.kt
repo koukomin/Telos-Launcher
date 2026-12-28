@@ -23,4 +23,11 @@ class CameraHdrMotionTest {
         frame[3] = 0x080808
         assertFalse(hdrEdgeMoved(base, frame, 4, 4, 3))
     }
+
+    @Test fun referenceFirstAndBoundsRespected() {
+        assertEquals(listOf(0, -3, 3), hdrExposureOrder(0, -6, 6, 1f / 3))
+        assertEquals(listOf(2, 0, 3), hdrExposureOrder(2, -3, 3, .5f))
+        assertTrue(hdrExposureOrder(3, -3, 3, .5f).isEmpty())
+        assertTrue(hdrExposureOrder(0, -3, 3, Float.NaN).isEmpty())
+    }
 }

@@ -11,3 +11,21 @@ private val presets = listOf(1 to "AWB", 2 to "≈2800K", 3 to "≈4000K", 4 to 
     5 to "≈5500K", 6 to "≈6500K", 7 to "≈10000K", 8 to "≈7500K")
 
 internal fun balancePresets(modes: List<Int>) = presets.filter { it.first in modes }
+
+// INVARIANT: compare fields of view across different sensor sizes, never raw focal lengths.
+internal fun relativeZoom(focal: Float, width: Float, baseFocal: Float, baseWidth: Float): Float? {
+    if (listOf(focal, width, baseFocal, baseWidth).any { !it.isFinite() || it <= 0f }) return null
+    return ((focal / width) / (baseFocal / baseWidth)).takeIf { it.isFinite() && it > 0f }
+}
+
+internal fun zoomStops(low: Float, high: Float, physical: List<Float>): List<Float> = buildList<Float> {
+    fun addStop(value: Float) {
+        if (value in low..high && none { kotlin.math.abs(it - value) < .08f }) add(value)
+    }
+    addStop(1f)
+    if (low < .95f) addStop(low)
+    physical.sorted().forEach { addStop(it) }
+    addStop(2f)
+    if (physical.none { it in 2.1f..high }) addStop(3.5f)
+    addStop(7f)
+}.sorted()

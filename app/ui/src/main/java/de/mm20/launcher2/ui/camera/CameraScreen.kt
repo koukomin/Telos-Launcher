@@ -390,15 +390,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         if (canFinish(token)) error(failure.message.orEmpty())
                         return@launch
                     }
-                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames), onDone = { uri ->
-                    frames.forEach { it.delete() }
-                    if (canFinish(token)) {
-                        if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
-                            if (!hidden && uri != null) lastPhoto = uri.toString()
-                            saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }, onError = { failure -> frames.forEach { it.delete() }; if (canFinish(token)) error(failure) })
+                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames.drop(1)),
+                        reference = frames.firstOrNull(), onDone = { uri ->
+                            if (canFinish(token)) {
+                                if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
+                                    if (!hidden && uri != null) lastPhoto = uri.toString()
+                                    saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }, onError = { failure -> if (canFinish(token)) error(failure) })
                 }
             }
         }
@@ -655,13 +655,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         val minZoom = zoomRange?.minZoomRatio ?: 1f
                         val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
                         if (ready && zoomRange != null) {
-                            val presets = buildList {
-                                if (minZoom < 0.95f) add(minZoom)
-                                listOf(1f, 2f, 3.5f, 7f).forEach { target ->
-                                    if (target in minZoom..zoomRange.maxZoomRatio && none { kotlin.math.abs(it - target) < 0.08f }) {
-                                        add(target)
-                                    }
+                            val id = camera.cameraId
+                            var physical by remember(id) { mutableStateOf(emptyList<Float>()) }
+                            LaunchedEffect(id) {
+                                if (id != null) physical = withContext(Dispatchers.IO) {
+                                    physicalZoomStops(context.applicationContext, id)
                                 }
+                            }
+                            val presets = remember(minZoom, zoomRange.maxZoomRatio, physical) {
+                                zoomStops(minZoom, zoomRange.maxZoomRatio, physical)
                             }
                             if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
