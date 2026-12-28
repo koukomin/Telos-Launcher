@@ -248,7 +248,9 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             }
                         val info = Camera2CameraInfo.from(camera!!.cameraInfo)
                         val capabilities = info.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: intArrayOf()
-                        rawAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities
+                        rawAvailable = mode == MODE_PHOTO &&
+                            CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities &&
+                            CameraRawCapture.supportsPair(info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP))
                         macroAvailable = mode == MODE_PHOTO && CaptureRequest.CONTROL_AF_MODE_MACRO in
                             (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())
                         extensionActive = mode in modes

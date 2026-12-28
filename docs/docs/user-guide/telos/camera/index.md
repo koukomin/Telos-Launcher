@@ -81,6 +81,8 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 ## RAW and panorama
 
+RAW capture requires the selected camera to advertise RAW support and both RAW sensor and JPEG output sizes. Some devices still reject the combined session. Each single-shot reader holds one image, and Telos writes the JPEG in chunks of up to 64 KiB.
+
 On Android 9 and newer, Telos estimates zoom shortcuts from reported sensor widths and focal lengths when available. Android chooses the active physical sensor. A zoom shortcut does not force an optical switch.
 
 In standard Photo, **Burst ×3 HDR** captures the reference JPEG first, followed by a darker and a brighter exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Strong edge reversals along either axis retain the reference pixel to reduce ghosting. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
