@@ -23,6 +23,16 @@
 
 ## Camera framing and capture options
 
+Camera device verification (CPH2747): use the signed updated build and measure ten standard captures (tap to capture callback, tap to saved file), then repeat with flash, HDR and Pro. Compare matching tripod scenes with moving subjects, highlights, shadow detail and skin tones. Inspect saved JPEG/DNG dimensions, EXIF, exposure and focus. Test lens switching, unsupported feature visibility, LUT preview/export, repeated shots, rotation and backgrounding. Record `adb shell dumpsys meminfo com.dimitris.telos.release` before capture, during a bracket and after repeated captures. Installed baseline 1.46.162 had total PSS 345660 KiB at a single observation; the screen/activity was not controlled, so it is only a reference. New build measurements remain pending.
+
+Camera upgrade research (working branch `camera/adaptive-capture`):
+
+- RawLens (GPL-3.0-or-later) documents scene-referred RAW, HDR+/LK-R/MFSR fusion, learned demosaic, highlight recovery, AgX/ACES/OpenDRT, LUT preview and RAW video. Validate native dependencies, model and LUT licenses and memory budgets before porting.
+- CustomCamera (MIT) documents CameraX manual controls, capability-discovered modes, ZSL, Ultra HDR, concurrent cameras, focus peaking, 35 mm-equivalent lens selection, burst and device-adaptive layouts. Its CameraX use-case separation is closest to Telos.
+- eszdman/PhotonCamera (GPL-3.0-or-later) uses enhanced image processing and HDRX. Inspect shader, alignment, sensor calibration and device-specific tuning code before any integration.
+- bjzhou/PhotonCamera (Apache-2.0 except separately licensed assets) documents RAW tuning, stacking and super-resolution, multiple LUT formats, motion photos, burst, depth bokeh and system-camera integration. Audit model and third-party asset licenses separately.
+- Current implementation starts with device-supported HDR extensions, lower-latency standard capture, and resetting unsupported camera controls on rebind. Remaining work includes dedicated capability-aware Pro UI, physical lens binding with fallback, ZSL with compatible use cases, manual RAW, motion-aware burst fusion, sensor calibration, tone mapping and LUT processing, bounded asynchronous export, and physical-device latency/quality benchmarking. No upstream source has been imported in this stage.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:0a2a8332b279095ef189759c3f33ed0b366242863fa41d5c2fdaabbefe8033f8 -->

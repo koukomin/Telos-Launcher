@@ -55,7 +55,7 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 - Manual sensor exposure: ISO and shutter duration controls appear only when the selected camera advertises manual sensor support. For tripod shots, the 8, 15 and 30 second presets appear only when the sensor supports them.
 
 <!-- /coderabbit-ai-generated:v1 -->
-- Portrait and night: shown only when the device supplies the corresponding CameraX OEM extension. Telos does not emulate a proprietary computational photography engine.
+- HDR, Portrait and Night: shown only when the selected camera supplies the corresponding CameraX OEM extension. Automatic standard Photo requests CameraX zero-shutter-lag when supported with flash off and falls back to low-latency capture. Pro exposes ISO and shutter duration in the viewfinder on manual-capable cameras. Standard capture otherwise requests lower latency, while High resolution and OEM extension captures request maximum quality. Actual capture timing and HDR processing depend on the device.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -81,9 +81,15 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 ## RAW and panorama
 
+In standard Photo, **Burst ×3 HDR** takes a darker and a brighter JPEG before the reference exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
+
+Pro offers manual focus (MF) on lenses that report an adjustable focus distance. Turn MF off to restore autofocus. On cameras exposing multiple independently selectable cameras on the same side, the focal-length buttons select a camera; the zoom slider adjusts its zoom ratio.
+
+In photo settings, use **LUT (.cube)** to choose an RGB lookup table for still-image export. Tap again to clear it. Tables must use standard 0–1 input coordinates, 2–33 grid points per channel, and fit in 2 MiB. The table affects the exported image. Android 13 and later also request a live shader preview. The selection lasts for the current camera screen.
+
 <!-- /coderabbit-ai-generated:v1 -->
 
-On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. RAW uses that session's automatic exposure, rather than the CameraX manual settings. Hardware-dependent RAW behavior requires device testing.
+On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. When manual exposure is enabled, the RAW and JPEG pair uses the selected ISO and shutter duration within the active sensor limits. Hardware-dependent RAW behavior requires device testing.
 
 The panorama option assembles 2–8 manually aligned left-to-right captures with 20% overlap. Keep the horizon level and overlap consistently. The bounded local stitcher streams source files, downsamples each to at most 1024 pixels on its longest edge, limits the combined image to 8 MP, and blends seams; it does not perform computer-vision alignment or spherical correction. Original slices remain saved.
 

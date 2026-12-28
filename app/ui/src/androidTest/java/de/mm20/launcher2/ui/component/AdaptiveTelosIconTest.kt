@@ -37,22 +37,33 @@ class AdaptiveTelosIconTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.size(80.dp).testTag("icon").background(Color.Magenta)) {
-                    ShapedLauncherIcon(size = 80.dp, icon = { icon.value }, shape = shape.value)
+                    androidx.compose.runtime.key(icon.value) {
+                        ShapedLauncherIcon(size = 80.dp, icon = { icon.value }, shape = shape.value)
+                    }
                 }
             }
         }
-        fun corner(): Int {
+        fun matchesShape(circle: Boolean): Boolean {
             val bitmap = compose.onNodeWithTag("icon").captureToImage().asAndroidBitmap()
-            return bitmap.getPixel(bitmap.width / 10, bitmap.height / 10)
+            // The adaptive plate is a gradient. Verify clipping against the test backdrop.
+            val backdrop = android.graphics.Color.MAGENTA
+            if (bitmap.getPixel(bitmap.width / 2, bitmap.height / 2) == backdrop) return false
+            val x = bitmap.width / 10
+            val y = bitmap.height / 10
+            return listOf(x, bitmap.width - 1 - x).all { px ->
+                listOf(y, bitmap.height - 1 - y).all { py ->
+                    (bitmap.getPixel(px, py) == backdrop) == circle
+                }
+            }
         }
         for ((foreground, background) in cases) {
             compose.runOnIdle {
                 shape.value = RectangleShape
                 icon.value = VirtualAppIcon.adaptive(context, foreground, background)
             }
-            compose.waitUntil(10_000) { corner() == background }
+            compose.waitUntil(10_000) { matchesShape(circle = false) }
             compose.runOnIdle { shape.value = CircleShape }
-            compose.waitUntil(10_000) { corner() == android.graphics.Color.MAGENTA }
+            compose.waitUntil(10_000) { matchesShape(circle = true) }
         }
     }
 }

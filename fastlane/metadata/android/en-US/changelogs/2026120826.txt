@@ -1,0 +1,1 @@
+Add optional three-frame JPEG HDR, .cube color tables, selectable CameraX cameras, and Pro manual focus for supported lenses.
