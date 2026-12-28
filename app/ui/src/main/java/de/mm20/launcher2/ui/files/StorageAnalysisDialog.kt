@@ -97,7 +97,7 @@ internal fun duplicateExclusions(text: String): List<String> =
 
 internal fun isExcluded(file: File, root: String, exclusions: List<String>): Boolean {
     if (exclusions.isEmpty()) return false
-    val relative = file.path.removePrefix(root.trimEnd('/')).trim('/')
+    val relative = file.invariantSeparatorsPath.removePrefix(File(root).invariantSeparatorsPath.trimEnd('/')).trim('/')
     val folders = relative.split('/').dropLast(1)
     return exclusions.any { rule ->
         if ('/' in rule) relative.startsWith("$rule/", ignoreCase = true) else folders.any { it.equals(rule, ignoreCase = true) }
