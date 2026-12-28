@@ -43,12 +43,12 @@ Flag a change when:
 Optional dependencies that may legitimately be missing must use `getOrNull()`
 and handle `null`, not `get()`.
 
-Incorrect — `AutoSnapshotManager` was injected in the UI but never registered,
-so opening the screen crashed:
+Incorrect — `AutoSnapshotManager` was injected by the home screen scaffold and
+the backup screens but never registered, so composing them crashed:
 
 ```kotlin
 // LauncherScaffold.kt
-val autoSnapshots: AutoSnapshotManager = koinInject()
+val autoSnapshotManager = koinInject<AutoSnapshotManager>()
 
 // services/backup/.../Module.kt
 val backupModule = module {
