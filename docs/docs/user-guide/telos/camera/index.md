@@ -81,7 +81,7 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 ## RAW and panorama
 
-In standard Photo, **Burst ×3 HDR** takes a darker and a brighter JPEG before the reference exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
+In standard Photo, **Burst ×3 HDR** takes a darker and a brighter JPEG before the reference exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Strong edge reversals along either axis retain the reference pixel to reduce ghosting. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
 
 Pro offers manual focus (MF) on lenses that report an adjustable focus distance. Turn MF off to restore autofocus. On cameras exposing multiple independently selectable cameras on the same side, the focal-length buttons select a camera; the zoom slider adjusts its zoom ratio.
 
