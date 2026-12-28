@@ -55,9 +55,15 @@ Flag a change when:
   a `ContentProvider` is created before `Application.onCreate()`. There
   `inject()`, `get()`, `getKoin()` and even `getKoin().getOrNull<T>()` throw
   because the container itself is missing; `getOrNull()` only covers a missing
-  definition in a started container. Such code must check
-  `ProcessInfo.isolatedPlayer` first or use
-  `GlobalContext.getOrNull()?.getOrNull<T>()`, and still handle `null`.
+  definition in a started container. Code that only runs after
+  `LauncherApplication.onCreate()` (activities, services, screens) may check
+  `ProcessInfo.isolatedPlayer` first. That flag is only set by
+  `ProcessInfo.init()` inside `onCreate()` and is `false` before it, so it does
+  not prove a container exists in code that can run earlier: a
+  `ContentProvider` (`onCreate()`, `query()`, ...) or anything it calls must
+  use `GlobalContext.getOrNull()?.getOrNull<T>()` or defer the lookup until
+  after application startup, and still handle `null`. Flag a provider that
+  relies on the `ProcessInfo.isolatedPlayer` check alone.
 
 Optional dependencies that may legitimately be missing must use `getOrNull()`
 and handle `null`, not `get()`.
@@ -108,11 +114,29 @@ container was started, so `getKoin()` throws before `getOrNull()` runs:
 val dataStore: LauncherDataStore? = getKoin().getOrNull()
 ```
 
-Correct — check the process first, as `VideoPlayerScreen` does, or look up the
-container nullably as well:
+Correct — in a screen that runs after `LauncherApplication.onCreate()`, check
+the process first, as `VideoPlayerScreen` does:
 
 ```kotlin
 if (ProcessInfo.isolatedPlayer) return // use PlayerBridge or plain files instead
+val dataStore: LauncherDataStore? = getKoin().getOrNull()
+```
+
+Incorrect — a `ContentProvider` is created before `Application.onCreate()`,
+where `ProcessInfo.isolatedPlayer` is still `false` and no container exists yet:
+
+```kotlin
+override fun onCreate(): Boolean {
+    if (ProcessInfo.isolatedPlayer) return true
+    val dataStore: LauncherDataStore? = getKoin().getOrNull()
+    // ...
+}
+```
+
+Correct — look up the container nullably as well, or defer the lookup until
+after application startup:
+
+```kotlin
 val dataStore: LauncherDataStore? = GlobalContext.getOrNull()?.getOrNull()
 ```
 
