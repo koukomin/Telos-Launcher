@@ -40,8 +40,13 @@ Also flag a change that:
 - adds `fallbackToDestructiveMigration()` (or uncomments it in
   `AppDatabase`), or a destructive fallback that is not limited to downgrades;
 - bumps a version without any migration for the new step, or skips a version;
-- adds a `NOT NULL` column in a migration without a `DEFAULT`, which fails on
-  tables that already have rows.
+- adds a `NOT NULL` column with `ALTER TABLE ... ADD COLUMN` and no
+  `DEFAULT`, which fails on tables that already have rows. This does not
+  apply to a table rebuild (create the new table, `INSERT INTO ... SELECT`,
+  drop the old table, rename) whose `SELECT` supplies a non-null value for the
+  new column in every copied row, as `Migration_7_8` does with
+  `-1 as rainPropability`. Do flag a rebuild that leaves a new `NOT NULL`
+  column without a value or copies a column that may hold `NULL` into one.
 
 Incorrect — new column on an entity with no version bump or migration:
 

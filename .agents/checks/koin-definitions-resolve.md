@@ -12,7 +12,9 @@ files:
 Koin resolves dependencies at runtime. A class that is requested through
 `get()`, `by inject()`, `koinInject()`, `koinViewModel()` or a module
 definition must have a definition (`single`, `factory`, `viewModel`, ...) for
-that exact type in a `Module.kt`, and that module must be listed in
+that exact type and qualifier in a loaded module. Modules usually live in a
+`Module.kt`, but any `val xxxModule = module { ... }` counts (for example
+`snapshotFilesModule` in `SnapshotFilesPicker.kt`); the module must be listed in
 `startKoin { modules(...) }` or `koin.loadModules(...)` in
 `app/app/src/main/java/de/mm20/launcher2/LauncherApplication.kt`. Otherwise the
 code compiles and then crashes with `NoDefinitionFoundException` (or
@@ -26,19 +28,36 @@ lists it as a hard guardrail ("Koin Runtime DI Safety").
 Flag a change when:
 
 - a class is newly requested from Koin (`by inject()`, `get<T>()`,
-  `koinInject<T>()`, `koinViewModel<T>()`) and no module registers `T`
-  (or registers it only under a different type, such as the implementation
-  instead of the interface it is bound to);
+  `koinInject<T>()`, `koinViewModel<T>()`) and no loaded module registers `T`
+  with the same qualifier (or registers it only under a different type, such
+  as the implementation instead of the interface it is bound to). Type and
+  qualifier form one binding: `get<T>()` without a qualifier does not resolve
+  a definition registered only with `named<X>()`, and `get(named<X>())` does
+  not resolve an unqualified definition or one under another name;
+- a qualifier is added, removed or changed on a lookup or on its definition so
+  that the two no longer match. For example, `services/search/.../Module.kt`
+  requests `get(named<Application>())`, which only resolves because
+  `applicationsModule` registers `SearchableRepository<Application>` with
+  `named<Application>()`;
 - a constructor of a Koin-built class gains or changes a parameter type and the
   module definition still passes `get()` for it while nothing provides the new
   type, or the definition was not updated at all;
-- a new `Module.kt` (or a new `val xxxModule = module { ... }`) is added but is
-  not passed to `startKoin`/`loadModules` in `LauncherApplication`;
+- a new `val xxxModule = module { ... }` is added, in a `Module.kt` or any
+  other file, but is not passed to `startKoin`/`loadModules` in `LauncherApplication`;
 - a definition is removed or renamed while callers still request it;
 - code that runs in another process or very early (keyboard service,
   isolated player process, `ContentProvider`, `BroadcastReceiver` started
   before the application finished loading modules) hard-requires a definition
-  that may not be loaded there. Use `getOrNull()` with a fallback in that case.
+  that may not be loaded there. Use `getOrNull()` with a fallback in that case;
+- code that may run where no Koin container exists at all uses Koin without a
+  guard. The isolated player process (`:player`) returns from
+  `LauncherApplication.onCreate()` before `startKoin` (see `ProcessInfo`), and
+  a `ContentProvider` is created before `Application.onCreate()`. There
+  `inject()`, `get()`, `getKoin()` and even `getKoin().getOrNull<T>()` throw
+  because the container itself is missing; `getOrNull()` only covers a missing
+  definition in a started container. Such code must check
+  `ProcessInfo.isolatedPlayer` first or use
+  `GlobalContext.getOrNull()?.getOrNull<T>()`, and still handle `null`.
 
 Optional dependencies that may legitimately be missing must use `getOrNull()`
 and handle `null`, not `get()`.
@@ -75,12 +94,31 @@ its process:
 private val otp: OtpDetector by inject()
 ```
 
-Correct:
+Correct — the keyboard service runs where Koin is started, so only the
+definition may be missing:
 
 ```kotlin
 private val otp: OtpDetector? by lazy { getKoin().getOrNull() }
 ```
 
-Only report a missing definition after searching every `Module.kt` and the
-module lists in `LauncherApplication` for the type, including definitions
-bound with `bind`, `binds` or `single<Interface> { Impl(...) }`.
+Incorrect — code reachable from the isolated player process, where no Koin
+container was started, so `getKoin()` throws before `getOrNull()` runs:
+
+```kotlin
+val dataStore: LauncherDataStore? = getKoin().getOrNull()
+```
+
+Correct — check the process first, as `VideoPlayerScreen` does, or look up the
+container nullably as well:
+
+```kotlin
+if (ProcessInfo.isolatedPlayer) return // use PlayerBridge or plain files instead
+val dataStore: LauncherDataStore? = GlobalContext.getOrNull()?.getOrNull()
+```
+
+Only report a missing definition after following every module listed in
+`LauncherApplication` to the file that declares it (start with the `Module.kt`
+files, but do not stop there) and searching those modules for the type with the
+same qualifier, including definitions bound with `bind`, `binds`,
+`single<Interface> { Impl(...) }` or a qualifier such as
+`factory<T>(named<X>()) { ... }`.
