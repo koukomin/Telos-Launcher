@@ -29,8 +29,8 @@ the app.
 Flag a change when it calls such an API without a guard, for example
 `LocaleManager` / `applicationLocales` (33), `PackageManager.PackageInfoFlags`
 (33), `Context.registerReceiver(..., flags)` with `RECEIVER_EXPORTED` (33),
-`signingInfo` (28), `HiddenApiBypass` (28), `Path.readText`-style NIO helpers
-or `InputStream.readAllBytes()` (33), `Notification`/`PendingIntent` options
+`signingInfo` (28), `HiddenApiBypass` (28), Java 9+ library methods such as
+`InputStream.readNBytes()` / `readAllBytes()` (33), `Notification`/`PendingIntent` options
 from 31+, or `getSystemService(X::class.java)` for a service that does not
 exist on older versions. Also flag a guard that checks a lower level than the
 API needs, and a guarded branch whose fallback crashes or silently does
