@@ -59,4 +59,11 @@ class CacheMaintenanceTest {
             assertFalse(CacheMaintenance.manualCandidate(temp.root, sample(path, 2)))
         }
     }
+
+    @Test fun activeRootOutputsAreNeverManualCleanupCandidates() {
+        for (path in listOf("telos-bracket7.jpg", "camera-export2.tmp", "scrubbed_1.jpg", "viewer-thumb-1.zip")) {
+            assertFalse(CacheMaintenance.manualCandidate(temp.root, sample(path, 0)))
+        }
+        assertTrue(CacheMaintenance.manualCandidate(temp.root, sample("user_playlists_cache-7.json", 1)))
+    }
 }

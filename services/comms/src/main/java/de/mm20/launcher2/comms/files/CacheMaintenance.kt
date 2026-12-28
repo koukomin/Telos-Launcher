@@ -24,11 +24,14 @@ internal object CacheMaintenance {
     private val page = Regex(""".+\.(jpg|jpeg|png|webp|gif|bmp|avif)""", RegexOption.IGNORE_CASE)
     private val manualFolders = setOf("", "lyrics", "file-thumbs", "telos_icons_144")
 
+    // INVARIANT: the manual scan must never offer active camera or sharing intermediates.
     fun manualCandidate(directory: File, file: File): Boolean {
+        if (Files.isSymbolicLink(directory.toPath())) return false
         val root = directory.canonicalFile
         val parent = file.absoluteFile.parentFile ?: return false
         val folder = if (parent == root) "" else parent.name
         if (folder !in manualFolders || (parent != root && parent.parentFile != root)) return false
+        if (folder.isEmpty() && !file.name.startsWith("user_playlists_cache-")) return false
         return formats.getValue(folder).matches(file.name) && safe(root, file.absoluteFile)
     }
 
