@@ -255,13 +255,15 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
-                        manualAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities && mode == MODE_PHOTO
+                        isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
+                        exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
+                        manualAvailable = mode == MODE_PHOTO && !extensionActive &&
+                            CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities &&
+                            usableProRanges(isoRange?.lower, isoRange?.upper, exposureRange?.lower, exposureRange?.upper)
                         maxFocusDiopters = if (manualAvailable && CaptureRequest.CONTROL_AF_MODE_OFF in
                             (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())) {
                             info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f
                         } else 0f
-                        isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
-                        exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
                         onReady(modes)
                     } catch (error: Exception) { onError(error.message.orEmpty()) }
                 }, main)
@@ -351,13 +353,39 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         val capture = photo ?: run { onError("Camera not ready"); return }
         capture.targetRotation = viewfinder?.display?.rotation ?: android.view.Surface.ROTATION_0
         capture.flashMode = if (flash) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
+        val metadata = ImageCapture.Metadata().apply { this.location = location }
+        val passthrough = options.canKeepOriginalJpeg(format, keepExif)
+        // INVARIANT: only untouched, public JPEGs can bypass Telos export and EXIF policy.
+        if (passthrough && !hidden && Build.VERSION.SDK_INT >= 29) {
+            try {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.jpg")
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Telos")
+                }
+                val output = ImageCapture.OutputFileOptions.Builder(
+                    context.contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values,
+                ).setMetadata(metadata).build()
+                capture.takePicture(output, main, object : ImageCapture.OnImageSavedCallback {
+                    override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                        val uri = output.savedUri
+                        if (uri != null) onDone(uri) else onError("Media storage unavailable")
+                    }
+                    override fun onError(error: ImageCaptureException) {
+                        main.execute { onError(error.message.orEmpty()) }
+                    }
+                })
+            } catch (error: Exception) {
+                onError(error.message.orEmpty())
+            }
+            return
+        }
         val temporary = try {
             File.createTempFile("capture", ".jpg", context.cacheDir)
         } catch (error: Exception) {
             onError(error.message.orEmpty())
             return
         }
-        val metadata = ImageCapture.Metadata().apply { this.location = location }
         try {
             capture.takePicture(ImageCapture.OutputFileOptions.Builder(temporary).setMetadata(metadata).build(), photoSaver, object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
@@ -376,9 +404,6 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         } else null
                         val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
                         try {
-                            val passthrough = format == "JPEG" && keepExif &&
-                                options.aspect == null && options.watermark == null && options.filter == 0 &&
-                                options.effect == CameraPhotoEffect.None && options.lut == null && options.brackets.isEmpty()
                             val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
                             try {
                                 if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)

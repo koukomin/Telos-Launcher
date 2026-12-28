@@ -265,6 +265,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             }, onReady = {
             supported = it
             if (!camera.manualAvailable) manual = false
+            camera.isoRange?.let { iso = it.clamp(iso.toInt()).toFloat() }
+            camera.exposureRange?.let { shutter = it.clamp((shutter * 1_000_000.0).toLong()) / 1_000_000f }
             if (camera.camera?.cameraInfo?.hasFlashUnit() != true) flash = false
             if (!camera.aeLockAvailable) aeLock = false
             if (whiteBalance !in camera.awbModes) whiteBalance = android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO
@@ -289,7 +291,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode, focusDiopters) {
-        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive, focusDiopters)
+        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock && !manual, whiteBalance, macroActive, focusDiopters)
     }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
@@ -637,26 +639,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             }
                         }
                         if (manual && ready && camera.manualAvailable) {
-                            if (camera.maxFocusDiopters > 0f) {
-                                FilterChip(focusDiopters != null, { focusDiopters = if (focusDiopters == null) 0f else null }, { Text("MF") })
-                                focusDiopters?.let { distance ->
-                                    Slider(distance.coerceIn(0f, camera.maxFocusDiopters), { focusDiopters = it }, valueRange = 0f..camera.maxFocusDiopters)
-                                }
-                            }
-                            camera.isoRange?.let { range ->
-                                Text("${stringResource(I18nR.string.camera_native_iso)} · ${range.clamp(iso.toInt())}", color = Color.White)
-                                if (range.upper > range.lower) Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()),
-                                    { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat())
-                            }
-                            camera.exposureRange?.let { range ->
-                                val low = range.lower / 1_000_000f
-                                val high = minOf(range.upper / 1_000_000f, 30_000f)
-                                if (low > 0 && high > low) {
-                                    val duration = shutter.coerceIn(low, high)
-                                    Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.2f".format(duration)} ms", color = Color.White)
-                                    Slider(kotlin.math.ln(duration), { shutter = kotlin.math.exp(it) }, valueRange = kotlin.math.ln(low)..kotlin.math.ln(high))
-                                }
-                            }
+                            CameraProBar(camera, iso, shutter, focusDiopters, whiteBalance,
+                                onIso = { iso = it }, onShutter = { shutter = it },
+                                onFocus = { focusDiopters = it }, onBalance = { whiteBalance = it })
                         }
                         val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
                         if (ready && camera.lenses.size > 1) {
@@ -705,7 +690,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
                                     inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
                             val evState = camera.camera?.cameraInfo?.exposureState
-                            if (evState?.isExposureCompensationSupported == true) {
+                            if (!manual && evState?.isExposureCompensationSupported == true) {
                                 val ev = exposure * evState.exposureCompensationStep.toFloat()
                                 val evText = if (ev > 0.05f) "EV +${"%.1f".format(ev)}" else "EV ${"%.1f".format(ev)}"
                                 Surface(
@@ -885,24 +870,19 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             Toggle(I18nR.string.camera_exif, keepExif) { keepExif = it; preferences.edit().putBoolean("exif", it).apply() }
             Text(stringResource(I18nR.string.camera_native_formats), style = MaterialTheme.typography.bodySmall)
             camera.camera?.cameraInfo?.exposureState?.let { state ->
-                if (state.isExposureCompensationSupported) {
+                if (!manual && state.isExposureCompensationSupported) {
                     Text(stringResource(I18nR.string.camera_native_exposure))
                     Slider(exposure, { exposure = it; camera.exposure(it.toInt()) }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
                 }
             }
-            if (camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
-            if (camera.awbModes.size > 1) {
-                val options = listOf(1 to "Auto", 2 to "2800K", 3 to "4000K", 5 to "5500K", 6 to "6500K", 8 to "7500K").filter { it.first in camera.awbModes }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    options.forEach { (value, label) -> FilterChip(whiteBalance == value, { whiteBalance = value }, { Text(stringResource(I18nR.string.camera_wb, if (value == 1) stringResource(I18nR.string.camera_native_auto) else label)) }) }
-                }
-            }
+            if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
+            CameraBalanceOptions(camera.awbModes, whiteBalance) { whiteBalance = it }
             if (camera.manualAvailable) {
                 Toggle(I18nR.string.camera_native_auto, !manual) { manual = !it }
                 if (manual) {
                     camera.isoRange?.let { range -> Text("${stringResource(I18nR.string.camera_native_iso)} · ${iso.toInt()}"); Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()), { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat()) }
                     camera.exposureRange?.let { range ->
-                        val low = (range.lower / 1_000_000f).coerceAtLeast(.01f); val high = (range.upper / 1_000_000f).coerceAtMost(30_000f).coerceAtLeast(low + .01f)
+                        val low = range.lower / 1_000_000f; val high = minOf(range.upper / 1_000_000f, 30_000f)
                         val actual = shutter.coerceIn(low, high)
                         Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.1f".format(actual)}")
                         Slider(kotlin.math.ln(actual), { shutter = kotlin.math.exp(it) },

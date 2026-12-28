@@ -31,6 +31,11 @@ internal data class CameraPhotoOptions(
     val brackets: List<File> = emptyList(),
 )
 
+// INVARIANT: stripping metadata or requesting any pixel change must run the export pipeline.
+internal fun CameraPhotoOptions.canKeepOriginalJpeg(format: String, keepExif: Boolean): Boolean =
+    format == "JPEG" && keepExif && aspect == null && watermark == null && filter == 0 &&
+        effect == CameraPhotoEffect.None && lut == null && brackets.isEmpty()
+
 internal fun encodeCameraPhoto(
     source: File,
     target: File,
