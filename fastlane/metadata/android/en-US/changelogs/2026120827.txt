@@ -1,1 +1,8 @@
-A compact camera viewfinder puts the shutter, gallery and flash within reach. Tap the three dots for Pro controls and lens options. HDR captures the reference frame first. Scheduled cleanup limits disposable caches and protects recovery files. Stremio can use removable cache storage.
+- feat(windows-vm): add portable/installer Windows Android VM with encrypted growable storage & auto-updates
+- Require a nullable container lookup in content providers
+- Refine the Koin and Room migration checks
+- chore(checks): add Koin definition and Room migration checks
+- chore(checks): add Koin definition and Room migration checks
+- Refine API level and lazy list key checks
+- Update AGENTS.md with Sourcery review instructions
+- chore(checks): correct Java 9+ API examples in API level check

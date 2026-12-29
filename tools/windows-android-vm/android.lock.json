@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "channels": {
+    "stable": {
+      "source": "sourceforge",
+      "project": "blissos-x86",
+      "folder": "Official/BlissOS16/FOSS/Generic",
+      "id": "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011",
+      "version": "16.9.7",
+      "androidVersion": "13",
+      "date": "20241011",
+      "filename": "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso",
+      "url": "https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso",
+      "sha256": "735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e",
+      "sha256Url": "https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso.sha256",
+      "rssUrl": "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic"
+    },
+    "beta": {
+      "source": "sourceforge",
+      "project": "blissos-dev",
+      "folder": "Official",
+      "id": "BlissOS-20-Channel",
+      "version": "20.x",
+      "androidVersion": "15+",
+      "rssUrl": "https://sourceforge.net/projects/blissos-dev/rss?path=/Official",
+      "notes": "Opt-in newer BlissOS development builds. Always keeps android-data.qcow2 untouched."
+    }
+  },
+  "toolchain": {
+    "qemuUrl": "https://qemu.weilnetz.de/w64/2026/qemu-w64-setup-20261218.exe",
+    "scrcpyUrl": "https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-win64-v5.2.zip",
+    "scrcpyVersion": "5.2"
+  },
+  "telos": {
+    "repo": "koukomin/Telos-Launcher",
+    "packageId": "com.dimitris.telos",
+    "launcherActivity": "de.mm20.launcher2.ui.launcher.LauncherActivity",
+    "apkAssetName": "telos-x86_64.apk"
+  },
+  "keepDataDiskOnUpgrade": true
+}
