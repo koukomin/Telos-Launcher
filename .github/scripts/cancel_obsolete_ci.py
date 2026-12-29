@@ -102,10 +102,20 @@ def request_cancellation(api, run, reason, recheck, now):
     if is_stale_queued:
         try:
             api(f"{path}/force-cancel", "POST")
-            return "force_requested"
         except subprocess.CalledProcessError as error:
             if "HTTP 409" in (error.stderr or "") and api(path).get("status") == "completed":
                 return "already_finished"
+        try:
+            current = api(path)
+            if current.get("status") != "completed":
+                age = now - datetime.fromisoformat(current.get("created_at", "").replace("Z", "+00:00"))
+                if age >= timedelta(hours=1):
+                    jobs_info = api(f"{path}/jobs?per_page=1")
+                    if int(jobs_info.get("total_count", -1)) == 0:
+                        api(path, "DELETE")
+        except subprocess.CalledProcessError:
+            pass
+        return "force_requested"
     try:
         api(f"{path}/cancel", "POST")
         return "requested"
