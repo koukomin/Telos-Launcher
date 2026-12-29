@@ -267,6 +267,8 @@ Choose **Apps** in the overflow menu, search by app name or package and choose *
 
 ## Automatic cache maintenance
 
+File dock imports are capped at 128 MiB each and 256 MiB total, leaving 64 MiB free. Remove dock entries manually to make room.
+
 Trash shows loading progress while reading its entries. Scheduled cleanup defaults to daily for new settings and respects an existing explicit off choice. It removes stale regenerable lyric, playlist, file thumbnail and launcher icon cache files, with a configurable per-directory budget. Modifying user documents, recordings, media databases, or active streaming caches requires their own controls. Broader junk cleaning remains a manual action.
 
 Map tiles use a 48 MiB disk cache. Automatic maintenance also expires diagnostic crash reports after 30 days and reduces older reports to an 8 MiB budget. New floating dock file copies are stored as durable app files; the generic junk scanner excludes cache directories containing dock files, recovery work, active streaming data and other non-regenerable files.
