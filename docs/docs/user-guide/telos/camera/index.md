@@ -79,6 +79,12 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+## Viewfinder controls
+
+The gallery is on the left, capture is in the center, and flash and camera switching are on the right. Use the upper menu for settings or the video button to switch between stills and video. Tap the three dots to reveal lens, framing, timer, grid, mode and Pro controls. Tap the preview or press Back to collapse the panel. The sun opens exposure compensation when available.
+
+The compact layout draws on [Footej Camera](https://footej.camera/) with original Compose controls and Telos icons.
+
 ## RAW and panorama
 
 RAW capture requires the selected camera to advertise RAW support and both RAW sensor and JPEG output sizes. Some devices still reject the combined session. Each single-shot reader holds one image, and Telos writes the JPEG in chunks of up to 64 KiB.
