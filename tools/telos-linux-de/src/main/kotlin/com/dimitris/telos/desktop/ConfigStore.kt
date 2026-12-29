@@ -26,6 +26,11 @@ object ConfigStore {
                 .split(',')
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
+            val kbLayouts = props.getProperty("keyboardLayouts", "us,gr")
+                .split(',')
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() }
+                .ifEmpty { listOf("us", "gr") }
             val places = props.getProperty("fileManagerPlaces", "")
                 .split('|')
                 .map { it.trim() }
@@ -35,6 +40,15 @@ object ConfigStore {
                 preferredInstallSource = RuntimeInstallSource.entries.firstOrNull { it.id == srcId } ?: RuntimeInstallSource.DISTRO,
                 pinnedAppIds = pinned,
                 autoCheckUpdates = props.getProperty("autoCheckUpdates", "true").toBooleanStrictOrNull() ?: true,
+                uiLanguage = props.getProperty("uiLanguage", "auto"),
+                keyboardLayouts = kbLayouts,
+                keyboardSwitchOption = props.getProperty("keyboardSwitchOption", "grp:alt_shift_toggle"),
+                euroSignOption = props.getProperty("euroSignOption", "eurosign:e"),
+                keyboardRepeatDelayMs = (props.getProperty("keyboardRepeatDelayMs", "350").toIntOrNull() ?: 350).coerceIn(150, 1000),
+                keyboardRepeatRate = (props.getProperty("keyboardRepeatRate", "30").toIntOrNull() ?: 30).coerceIn(10, 60),
+                oskEnabled = props.getProperty("oskEnabled", "false").toBooleanStrictOrNull() ?: false,
+                dndEnabled = props.getProperty("dndEnabled", "false").toBooleanStrictOrNull() ?: false,
+                lowRamMode = props.getProperty("lowRamMode", "true").toBooleanStrictOrNull() ?: true,
                 accentId = props.getProperty("accentId", "win11-blue"),
                 wallpaperPath = props.getProperty("wallpaperPath", ""),
                 wallpaperMode = props.getProperty("wallpaperMode", "fill"),
@@ -71,6 +85,15 @@ object ConfigStore {
             props.setProperty("preferredInstallSource", cfg.preferredInstallSource.id)
             props.setProperty("pinnedAppIds", cfg.pinnedAppIds.joinToString(","))
             props.setProperty("autoCheckUpdates", cfg.autoCheckUpdates.toString())
+            props.setProperty("uiLanguage", cfg.uiLanguage)
+            props.setProperty("keyboardLayouts", cfg.keyboardLayouts.joinToString(","))
+            props.setProperty("keyboardSwitchOption", cfg.keyboardSwitchOption)
+            props.setProperty("euroSignOption", cfg.euroSignOption)
+            props.setProperty("keyboardRepeatDelayMs", cfg.keyboardRepeatDelayMs.toString())
+            props.setProperty("keyboardRepeatRate", cfg.keyboardRepeatRate.toString())
+            props.setProperty("oskEnabled", cfg.oskEnabled.toString())
+            props.setProperty("dndEnabled", cfg.dndEnabled.toString())
+            props.setProperty("lowRamMode", cfg.lowRamMode.toString())
             props.setProperty("accentId", cfg.accentId)
             props.setProperty("wallpaperPath", cfg.wallpaperPath)
             props.setProperty("wallpaperMode", cfg.wallpaperMode)

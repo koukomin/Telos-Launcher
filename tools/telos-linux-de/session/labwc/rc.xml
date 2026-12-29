@@ -78,8 +78,14 @@
 
   <desktops number="4" prefix="Desktop " />
 
+  <focus>
+    <followMouse>no</followMouse>
+  </focus>
+
   <keyboard>
     <default />
+    <repeatRate>30</repeatRate>
+    <repeatDelay>350</repeatDelay>
 
     <!-- Windows 11 Snap & Window Management -->
     <keybind key="W-Left">

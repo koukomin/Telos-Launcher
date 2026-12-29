@@ -29,6 +29,16 @@ if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
     chmod +x "${HOME}/.config/labwc/autostart"
   fi
 
+  # Seed Windows-like keyboard defaults (Alt+Shift switch, Ctrl+Alt+E Euro) without overwriting user vars
+  ENV_FILE="${HOME}/.config/labwc/environment"
+  touch "${ENV_FILE}"
+  if ! grep -q '^XKB_DEFAULT_LAYOUT=' "${ENV_FILE}"; then
+    echo 'XKB_DEFAULT_LAYOUT=us,gr' >> "${ENV_FILE}"
+  fi
+  if ! grep -q '^XKB_DEFAULT_OPTIONS=' "${ENV_FILE}"; then
+    echo 'XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle,eurosign:e' >> "${ENV_FILE}"
+  fi
+
   # Seed Windows 11 centered taskbar (Waybar) & toast notifications (mako)
   if [ -f "${SESSION_SRC}/waybar/config.jsonc" ] && [ ! -f "${HOME}/.config/waybar/telos-win11.jsonc" ]; then
     cp "${SESSION_SRC}/waybar/config.jsonc" "${HOME}/.config/waybar/telos-win11.jsonc"

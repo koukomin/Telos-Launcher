@@ -44,6 +44,38 @@ data class AccentPreset(
     val softHex: Long,
 )
 
+data class KeyboardLayoutOption(
+    val code: String,
+    val label: String,
+)
+
+val KEYBOARD_LAYOUT_OPTIONS = listOf(
+    KeyboardLayoutOption("us", "English (US)"),
+    KeyboardLayoutOption("gr", "Greek (Ελληνικά)"),
+    KeyboardLayoutOption("de", "German (Deutsch)"),
+    KeyboardLayoutOption("fr", "French (Français)"),
+    KeyboardLayoutOption("es", "Spanish (Español)"),
+    KeyboardLayoutOption("it", "Italian (Italiano)"),
+    KeyboardLayoutOption("pt", "Portuguese (PT)"),
+    KeyboardLayoutOption("ru", "Russian (Русский)"),
+    KeyboardLayoutOption("tr", "Turkish (Türkçe)"),
+    KeyboardLayoutOption("nl", "Dutch (NL)"),
+)
+
+val KEYBOARD_SWITCH_OPTIONS = listOf(
+    "grp:alt_shift_toggle" to "Alt + Shift (Windows Default)",
+    "grp:ctrl_shift_toggle" to "Ctrl + Shift",
+    "grp:win_space_toggle" to "Win + Space",
+    "grp:caps_toggle" to "Caps Lock",
+)
+
+val EURO_SIGN_OPTIONS = listOf(
+    "eurosign:e" to "Ctrl+Alt+E / AltGr+E (Windows Default)",
+    "eurosign:5" to "Ctrl+Alt+5 / AltGr+5",
+    "eurosign:4" to "Ctrl+Alt+4 / AltGr+4",
+    "eurosign:2" to "Ctrl+Alt+2 / AltGr+2",
+)
+
 val TELOS_ACCENT_PRESETS = listOf(
     AccentPreset("win11-blue", "Windows 11 Blue", 0xFF0067C0, 0xFF60CDFF),
     AccentPreset("plasma-breeze", "Plasma Breeze", 0xFF1D99F3, 0xFF3DAEE9),
@@ -122,6 +154,15 @@ data class TelosDesktopConfig(
     val preferredInstallSource: RuntimeInstallSource = RuntimeInstallSource.DISTRO,
     val pinnedAppIds: List<String> = emptyList(),
     val autoCheckUpdates: Boolean = true,
+    val uiLanguage: String = "auto",
+    val keyboardLayouts: List<String> = listOf("us", "gr"),
+    val keyboardSwitchOption: String = "grp:alt_shift_toggle",
+    val euroSignOption: String = "eurosign:e",
+    val keyboardRepeatDelayMs: Int = 350,
+    val keyboardRepeatRate: Int = 30,
+    val oskEnabled: Boolean = false,
+    val dndEnabled: Boolean = false,
+    val lowRamMode: Boolean = true,
     val accentId: String = "win11-blue",
     val wallpaperPath: String = "",
     val wallpaperMode: String = "fill",
