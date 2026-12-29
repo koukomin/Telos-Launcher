@@ -90,8 +90,22 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor, has
 
 
 def request_cancellation(api, run, reason, recheck, now):
-    """Retry a rejected normal cancellation only for an old, still-queued closed PR."""
+    """Escalate old, still-queued closed-PR runs to force-cancel (even if /cancel returns 202)."""
     path = f"actions/runs/{run['id']}"
+    is_stale_queued = False
+    if reason == CLOSED_PR and run.get("status") == "queued":
+        try:
+            age = now - datetime.fromisoformat(run.get("created_at", "").replace("Z", "+00:00"))
+            is_stale_queued = age >= timedelta(minutes=30)
+        except (ValueError, TypeError):
+            is_stale_queued = False
+    if is_stale_queued:
+        try:
+            api(f"{path}/force-cancel", "POST")
+            return "force_requested"
+        except subprocess.CalledProcessError as error:
+            if "HTTP 409" in (error.stderr or "") and api(path).get("status") == "completed":
+                return "already_finished"
     try:
         api(f"{path}/cancel", "POST")
         return "requested"
