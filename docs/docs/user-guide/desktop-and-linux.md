@@ -2,7 +2,7 @@
 
 Telos extends beyond Android phones with two complementary desktop experiences:
 
-1. **Cross-Platform Desktop Android VM** (`tools/telos-android-vm/` & `tools/windows-android-vm/`) — runs full encrypted Android on **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)**.
+1. **Cross-Platform Desktop Android VM** (`tools/telos-android-vm/` & `tools/windows-android-vm/`) — is designed to run encrypted Android on **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)**.
 2. **Native Linux Desktop Environment** (`tools/telos-linux-de/`) — turns Telos's own **Kotlin + Compose Multiplatform** interface into a native Linux desktop session selectable directly from **GDM, SDDM, or LightDM**.
 
 ---
@@ -17,20 +17,28 @@ Telos extends beyond Android phones with two complementary desktop experiences:
 | macOS | `x64` *(Intel)* | `HVF` | BlissOS `x86_64` | `.dmg` / `.app` |
 | Linux | `x64` / `arm64` | `KVM` | BlissOS `x86_64` / ARM64 | Portable `.tar.gz` + `.AppImage` |
 
+Check [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for the actual desktop assets attached to a version. The formats in the table are intended packaging targets, not a guarantee that every release contains them. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
+
 ### Key Features
 - **Encrypted Growable Storage (`LUKS AES-256 qcow2`)**: defaults to **64 GB** quota (selectable `16 / 32 / 64 / 128 / 256 GB` during setup). Only actual stored data uses disk space. Includes **Grow** and **Safe Compact/Shrink** (verified with `qemu-img check`, keeping a `.bak` backup).
 - **Portable or Installed Mode**: choose self-contained portable mode (`portable.flag`) or full install with **Start Menu / Applications & Desktop shortcuts** using the official Telos icon.
 - **OS Keychain Integration**: optional Vault passphrase storage via **Windows DPAPI**, **macOS Keychain**, or **Linux Secret Service (`libsecret`)**.
-- **Automatic Updates Enabled by Default**: separate update cards for **Telos Launcher** (native `telos-arm64-v8a.apk` on ARM64, `telos-x86_64.apk` on x64) and **Android OS** with SHA-256 verification and **Rollback**.
+- **Update checks enabled by default**: separate update cards for Telos Launcher (ARM64 or x86_64 APK, when present in the release) and Android OS. Android image verification requires a published expected SHA-256; a missing checksum does not establish verification.
 - **Seamless Bridge**: drag-and-drop APKs/files into the window, clipboard autosync via `scrcpy`, and live bidirectional `TelosShared` (`ToAndroid` / `FromAndroid`) folder sync.
 
-> **Note:** On **Windows ARM64**, hardware CPU acceleration (`WHPX`) requires Windows 11 24H2 or newer; guest graphics may use software rendering (`llvmpipe`).
+### Setup requirements
+
+The VM needs QEMU, `qemu-img`, ADB and scrcpy. Check the bundled tools and install any missing host-architecture tools separately. On macOS/Linux they can be located through your system or PATH. Windows ARM64 also needs a compatible QEMU build.
+
+On Intel/AMD hosts, the configured stable guest is BlissOS x86_64. The ARM64 guest channels currently have no automatic image URL: select a compatible, independently verified ARM64 system image in **Updates → Custom System Image**. Do not use the x86_64 ISO on ARM64. If Telos installs but does not become the home app, select it manually in the guest's **Settings → Apps → Default apps → Home app** (the stable package is `com.dimitris.telos.release`).
+
+> On Windows ARM64, WHPX availability depends on the OS and QEMU build. Guest graphics may use software rendering.
 
 ---
 
 ## 2. Native Linux Desktop Environment (`tools/telos-linux-de/`)
 
-Telos Linux DE is a standalone **Kotlin JVM 21 + Compose Multiplatform (Material 3)** desktop shell — matching the exact visual style of Telos on Android, with zero VM overhead.
+Telos Linux DE is a standalone **Kotlin JVM 21 + Compose Multiplatform (Material 3)** desktop shell — with a Telos-inspired visual style and no Android VM required for native apps. The shell still uses the JVM and needs Java 21 and a compatible compositor/session environment.
 
 ### What Works Natively (Without Waydroid or a VM)
 - **Login Manager Integration**: installs `/usr/share/wayland-sessions/telos.desktop` (`labwc` / `cage`) and `/usr/share/xsessions/telos.desktop` (`openbox` fallback) for **GDM, SDDM, and LightDM**.
@@ -51,10 +59,15 @@ You can tick **"Remember my runtime choice"** or leave it on **Always Ask**.
 
 ### Quick Install on Linux
 ```bash
-tar -xzf telos-linux-de-<version>-linux.tar.gz
-cd telos-linux-de-stage
+# Replace this with the exact downloaded tarball name.
+archive="telos-linux-de-VERSION-linux.tar.gz"
+mkdir -p telos-linux-de
+tar -xzf "$archive" -C telos-linux-de
+cd telos-linux-de
 ./scripts/install.sh                  # Standalone Desktop Environment
 ./scripts/install.sh --with-waydroid  # Optional: include Waydroid
 ./scripts/install.sh --with-atl       # Optional: include ATL
 ```
+The archive contains its install script and the JVM application distribution. The installer uses sudo to install session files. Ensure Java 21 and your chosen compositor are installed before logging out.
+
 Then log out and select **`Telos Desktop (Wayland)`** or **`Telos Desktop (X11)`** from your login manager.

@@ -43,7 +43,8 @@ features:
 
   - icon: 💻
     title: Desktop VM & Linux DE
-    text: Run encrypted Android on Windows, macOS & Linux (Intel + ARM64), or log directly into Telos as a native Linux desktop with optional Waydroid/ATL support.
+    text: Experimental desktop VM for Windows, macOS and Linux, plus a native Linux session. Check the release assets and setup guide for available builds and runtime requirements.
+    link: /docs/user-guide/desktop-and-linux
   - icon: 🎬
     title: Media
     text: Listen, Watch and Live in one app — local files, YouTube, TV, Stremio Fork (deep links, calendar, continue watching), NextLib decoders.
@@ -62,16 +63,16 @@ features:
   import { withBase } from 'vitepress'
   import Footer from '.vitepress/theme/Footer.vue'
   const shots = [
-    { src: '/images/telos-shots/01-home-widgets.png', caption: 'Home screen & widgets' },
-    { src: '/images/telos-shots/02-search-omnibar.png', caption: 'Search & quick actions' },
-    { src: '/images/telos-shots/03-phone-app.png', caption: 'Built-in Phone' },
-    { src: '/images/telos-shots/04-messages-app.png', caption: 'Built-in Messages' },
-    { src: '/images/telos-shots/05-files-cloud.png', caption: 'Telos Files' },
-    { src: '/images/telos-shots/06-network-hub.png', caption: 'Telos Network' },
-    { src: '/images/telos-shots/07-store-installer.png', caption: 'Telos Store' },
-    { src: '/images/telos-shots/08-freeze-manager.png', caption: 'Smart Freeze' },
-    { src: '/images/telos-shots/09-system-appops.png', caption: 'Telos System' },
-    { src: '/images/telos-shots/10-cyberpunk-preset.png', caption: 'Cyberpunk preset' },
+    { src: '/img/telos-development-01-launcher.webp', caption: 'Launcher home & search' },
+    { src: '/img/telos-development-13-phone.webp', caption: 'Built-in Phone' },
+    { src: '/img/telos-development-14-messages.webp', caption: 'Built-in Messages' },
+    { src: '/img/telos-development-06-files.webp', caption: 'Telos Files' },
+    { src: '/img/telos-development-21-network.webp', caption: 'Telos Network' },
+    { src: '/img/telos-development-07-store.webp', caption: 'Telos Store' },
+    { src: '/img/telos-development-02-media-listen.webp', caption: 'Telos Media' },
+    { src: '/img/telos-development-22-system.webp', caption: 'Telos System' },
+    { src: '/img/telos-development-24-camera.webp', caption: 'Telos Camera' },
+    { src: '/img/telos-development-30-settings.webp', caption: 'Telos Settings' },
   ]
 </script>
 
@@ -81,6 +82,9 @@ features:
     <figcaption>{{ shot.caption }}</figcaption>
   </figure>
 </div>
+
+[View all 30 development screenshots and capture details](/docs/user-guide/telos/screenshots).
+
 <div class="telos-story">
 
 ## Latest improvements

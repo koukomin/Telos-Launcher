@@ -100,10 +100,10 @@ Manual fallback: type the 6-digit code on a computer with `adb pair IP:PORT`.
 USB debugging on, device authorized, then the command printed on the Shizuku tab:
 
 ```bash
-adb shell /data/app/~~HASH~~/com.dimitris.telos-XXXX/lib/arm64/libshizuku.so --apk=/data/app/~~HASH~~/com.dimitris.telos-XXXX/base.apk
+adb shell /data/app/~~HASH~~/com.dimitris.telos.release-XXXX/lib/arm64/libshizuku.so --apk=/data/app/~~HASH~~/com.dimitris.telos.release-XXXX/base.apk
 ```
 
-Copy it from the app. Do not reuse a path from another phone or build: `libshizuku.so` and `base.apk` live under this install's `/data/app/…/com.dimitris.telos-…/` directory. After a successful start, grant permission in Telos.
+Copy it from the app. Do not reuse a path from another phone or build: `libshizuku.so` and `base.apk` live under this install's `/data/app/…/com.dimitris.telos.release-…/ (stable variant)` directory. After a successful start, grant permission in Telos.
 
 Pairing from a computer (once per ADB key):
 

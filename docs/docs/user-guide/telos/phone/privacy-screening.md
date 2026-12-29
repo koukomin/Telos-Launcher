@@ -75,7 +75,7 @@ instead.
 | Hidden contacts (list) | Privacy | | Lists every hidden number with an **Unhide** button and a **Lock hidden contacts** button |
 | Hide this menu after PIN is set | Privacy | off | Stealth: the Hidden contacts items disappear from settings until you dial `#PIN#` |
 
-Conversations with hidden numbers are also left out of the [Messages](../messages/#privacy) list, and the
+Conversations with hidden numbers are also left out of the [Messages](../messages/#limitations) list, and the
 notification of a text from a hidden number reads "New message" without the text.
 
 ### Unlock lifetime and lockout

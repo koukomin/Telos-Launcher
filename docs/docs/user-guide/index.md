@@ -44,34 +44,33 @@ If you use [Obtainium](https://obtainium.imranr.dev/), tap below to import Telos
 
 ### Manual Installation
 
-Two kinds of build are published on the [releases page](https://github.com/koukomin/Telos-Launcher/releases):
+Choose between stable APKs on the [releases page](https://github.com/koukomin/Telos-Launcher/releases) and development builds from GitHub Actions.
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:26b3dfa9d9dc5f414225fd66908eca099a09afea8de3fa992b140a10320baf72 -->
 
 - **Stable releases** are signed with the Telos release key. These are the recommended builds for everyday use. Android publication requires the version and security checks and both release APKs to pass. Documentation changes alone do not queue an APK release.
-- **Development builds** can be published from the development workflow. Check the release or workflow page for the available files and signing information.
+- **Development builds** are available from the [Build Debug APK workflow](https://github.com/koukomin/Telos-Launcher/actions/workflows/build-debug.yml) as Actions artifacts when a build succeeds. They are debug-signed; the artifact contains the APK and may expire.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
 1. Open the [releases page](https://github.com/koukomin/Telos-Launcher/releases) on your phone. For everyday use,
-   download the APK for your phone from the latest release, see **Which APK?** below; to try the newest changes,
-   download `telos-debug.apk` from a pre-release.
+   download the APK for your phone from the latest release (see **Which APK?** below). To test development changes, download and extract the debug APK artifact from a successful Actions run.
 2. Open the file. Android asks you to allow installing apps from this source (your browser or file manager). Allow
    it once, then confirm the installation.
 3. Open Telos and set it as your home app, see below.
 
 ### Which APK?
 
-A stable release has two files, one per CPU type. Each contains only the libraries of its own CPU, so neither is bigger than needed:
+The Android phone release has two APKs, one per ARM CPU type, plus signature sidecars. Other desktop assets may be attached separately.
 
 | File | Phones |
 | --- | --- |
 | `telos-arm64-v8a.apk` | **Almost every phone of the last ~8 years (64-bit ARM). Take this one if unsure.** |
 | `telos-armeabi-v7a.apk` | Old 32-bit ARM phones, and some cheap phones that run a 32-bit Android on a 64-bit chip. Use it only if the 64-bit file cannot be installed |
 
-Install only one. Both are signed with the same key, so you can switch later without uninstalling. Telos Store updates Telos itself and picks the right file for your phone. You can see the CPU type of your phone in **Settings > About phone**, or with an app such as CPU-Z.
+Install only the APK compatible with your device; both stable ARM APKs use the same release signing identity. Do not install an `x86_64` VM APK on an ARM phone. A compatible build with the same package ID, signing certificate and an acceptable version code can update the installed build without uninstalling. You can see the CPU type of your phone in **Settings > About phone**, or with an app such as CPU-Z.
 
 ::: warning Early software
 Telos is a personal fork and a work in progress. Development builds in particular are debug-signed test builds with

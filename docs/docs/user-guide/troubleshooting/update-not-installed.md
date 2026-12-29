@@ -1,35 +1,27 @@
-# Update Problems
+# Update problems
 
-If installing a new Telos build fails with a message such as "App not installed" or "Package conflicts with an
-existing package", the new APK is signed with a different key than the one that is installed. Android never
-updates an app over one that was signed with another key.
+An Android installation can fail for several reasons. **Do not uninstall Telos just because Android reports "App not installed."** Uninstalling removes app data that a backup may not contain.
 
-## Why this happens
+## Check the downloaded APK
 
-The builds on the [releases page](https://github.com/koukomin/Telos-Launcher/releases) are debug-signed test
-builds. A debug build can be signed with a different debug key than an earlier one, for example when it is
-built on a different machine. Telos Store has the same limit for the apps it updates: Android refuses an update that
-is signed with another key, see [Store](../telos/store/).
+- Download a fresh copy from [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases). Stable Telos Android builds are signed with the repository's release key.
+- Choose `telos-arm64-v8a.apk` for most modern phones, or `telos-armeabi-v7a.apk` for a 32-bit ARM device. The VM's x86_64 APK is not a phone update for ARM phones.
+- Install an APK, not its `.idsig` sidecar, a ZIP artifact or a desktop executable. Make sure Android permits installation from the browser or file manager and there is sufficient storage.
+- Check whether Android reports a signing mismatch, a version downgrade, incompatibility, corruption, or another error.
 
-## What to do
+## Stable, debug and nightly builds
 
-You cannot keep the data of the installed build and switch to a build with another signature in one step. Back up
-first, then reinstall:
+The stable release has package ID `com.dimitris.telos.release`. A development build uses `com.dimitris.telos.debug` and a debug signing key; nightly uses `com.dimitris.telos.nightly`. These are separate apps. A debug artifact is not a direct update to the stable app. Android requires the same installed package ID and signing identity for an update, and may reject an older version code.
 
-1. Open Settings > Advanced > **Backup and restore** and create a backup. It is a plain ZIP file with your
-   settings, favorites, hidden items, names, icons, tags, themes, widgets and quick actions. It leaves out cloud
-   logins, intruder photos, and the passwords and API keys of the Telos apps, so note those separately.
-2. Uninstall Telos and install the new APK.
-3. Open Settings > Advanced > **Backup and restore** > **Restore** and pick your backup.
+If you have ADB available, you can get the exact Android installer error with `adb install -r path/to/telos.apk` using the correct, downloaded APK. This requests an in-place update rather than deleting the app. Do not add a downgrade flag or uninstall until you understand the failure.
 
-::: warning
-A backup from a different *major* format version cannot be restored, and one from a different *minor* version
-restores with a warning. If a restore is refused, install the build that made the backup first, restore, and
-then update.
-:::
+## Back up before changing builds
 
-## Before you uninstall
+If you must change to a build with a different signature or package ID:
 
-Uninstalling removes everything the backup does not contain. The backup leaves out cloud logins, intruder photos,
-the passwords and API keys of the Telos apps, and the hidden and protected call numbers, so write those down first.
-On restore, secrets that are already on the device are kept.
+1. Create a regular launcher backup and, where appropriate, a [Telos Full Snapshot](../telos/launcher/full-snapshot). Choose the components you need and save the archive outside app-private storage.
+2. Keep any encryption passphrase and verify that the archive can be opened. Cloud logins, account passwords, device-bound keys and connection credentials are not included. Other app data may also be excluded.
+3. Prefer installing the other variant alongside the existing app when its package ID differs. Only uninstall an existing build if a verified backup and the specific migration procedure make it necessary.
+4. Restore the applicable backup in Telos and reconnect accounts. If a format or schema is incompatible, keep the old build/data until you can export a compatible backup.
+
+See [Telos Store](../telos/store/) for the same Android signing and update constraints on installed applications.
