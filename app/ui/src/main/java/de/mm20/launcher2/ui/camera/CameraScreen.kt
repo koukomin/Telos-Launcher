@@ -257,7 +257,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     }
     val canFuseRaw = raw && manual && camera.rawHdrAvailable && camera.manualAvailable &&
         camera.exposureRange?.let { rawBracket((shutter * 1_000_000.0).toLong(), it.lower, it.upper) } != null
-    var rawHdr by remember(canFuseRaw, lensId, front) { mutableStateOf(false) }
+    var rawHdr by remember(raw, manual, lensId, front, mode) { mutableStateOf(false) }
     var rawExport by remember(rawHdr) { mutableStateOf(false) }
     val burstActive = burstHdr && mode == NativeCamera.MODE_PHOTO && usePhotoOptions && !manual && !flash && !aeLock
     val automaticPhoto = usePhotoOptions && !manual && !flash && !burstActive
@@ -381,11 +381,22 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     val export = rawExport && rawExposure?.hdr == true && Build.VERSION.SDK_INT >= 29
                     camera.unbind()
                     try {
-                        withContext(Dispatchers.IO) {
+                        val queued = withContext(Dispatchers.IO) {
                             val pair = CameraRawCapture.capture(context, id, rotation, rawExposure)
-                            if (export) RawRenderWorker.enqueue(context.applicationContext, pair.first(), pair.last())
+                            if (!export) true else try {
+                                RawRenderWorker.enqueue(context.applicationContext, pair.first(), pair.last())
+                                true
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                android.util.Log.w("RawRender", "Cannot enqueue optional render", failure)
+                                false
+                            }
                         }
-                        if (canFinish(token)) saved()
+                        if (canFinish(token)) {
+                            saved()
+                            if (!queued) message = context.getString(I18nR.string.camera_native_failed, "DNG → JPEG · N17")
+                        }
                     }
                     catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
