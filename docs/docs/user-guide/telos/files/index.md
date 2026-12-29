@@ -279,4 +279,6 @@ Abandoned HDR bracket and still-export temporary files expire after seven days. 
 
 The scheduled budget applies per directory. The cleaner considers generated playlist, lyrics, icon, thumbnail, remote preview, temporary document copies, extracted comic pages, shifted subtitle, photo sharing, HDR, and Stremio pre-cache files. Files younger than a day are protected even when the folder exceeds its budget. Older files are removed oldest first to meet the target, and eligible files expire after seven days. The schedule can be disabled. Removable cache maintenance only targets Stremio pre-cache files.
 
+Private file dock copies return when the floating service restarts. Removing a dock entry removes its private copy and leaves the original alone. Text entries last for the current session.
+
 The cleaner leaves imported subtitles, office undo files, PDF results, pending messages, edited clips, dock items, rollback copies, downloads and backups to the screens that own them. Live HTTP, image and media caches enforce their own budgets.

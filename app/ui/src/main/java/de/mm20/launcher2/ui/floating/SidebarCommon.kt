@@ -289,11 +289,7 @@ internal fun SidebarToolsOverlay(onTool: (SidebarTool) -> Unit, onDismiss: () ->
  */
 internal const val APP_DRAG_CLIP_LABEL = "kvaesitso_app_icon"
 
-/**
- * Something dragged onto the floating launcher from another app and held temporarily - OxygenOS
- * calls this the File Dock. Cleared whenever the service restarts (i.e. genuinely temporary, not
- * persisted to disk/settings), matching what "temporary storage" means there.
- */
+/** File copies survive service restarts. Text remains session-only. */
 internal sealed interface FileDockItem {
     val id: String
 
@@ -311,7 +307,7 @@ internal sealed interface FileDockItem {
 }
 
 /**
- * Copies [sourceUri]'s content into this app's cache dir and returns a FileProvider URI pointing
+ * Copies [sourceUri]'s content into this app's private dock directory and returns a FileProvider URI pointing
  * at that copy. Needed because the URI permission grant that comes with a drag-and-drop only
  * covers the drag itself - reading it later (when the user taps a File Dock item) can't rely on
  * that grant still being valid, so this makes an independent copy we own outright while the grant
@@ -327,15 +323,47 @@ internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType:
                 append(UUID.randomUUID().toString())
                 if (extension != null) append(".").append(extension)
             })
-            context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            } ?: return@withContext null
-            FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+            val staging = File(dockDir, file.name + ".part")
+            try {
+                context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                    staging.outputStream().use { output -> input.copyTo(output) }
+                } ?: return@withContext null
+                val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+                check(staging.renameTo(file))
+                uri
+            } finally {
+                staging.delete()
+            }
         } catch (e: Exception) {
             null
         }
     }
 
+
+private val dockCopyName = Regex("""[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\.[a-zA-Z0-9]+)?""")
+
+// INVARIANT: only files created by the dock can be restored or explicitly removed.
+private fun dockUri(context: Context, file: File): Uri? = runCatching {
+    val root = File(context.filesDir, "floating_launcher_dock")
+    if (file.parentFile != root || !dockCopyName.matches(file.name) || !file.isFile ||
+        file.canonicalFile != file.absoluteFile) return null
+    FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+}.getOrNull()
+
+internal suspend fun restoreDockCopies(context: Context) = withContext(Dispatchers.IO) {
+    val root = File(context.filesDir, "floating_launcher_dock")
+    root.listFiles().orEmpty().mapNotNull { file ->
+        val uri = dockUri(context, file) ?: return@mapNotNull null
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension)
+        FileDockItem.MediaItem(file.name, uri, type ?: "*/*", file.name)
+    }
+}
+
+internal suspend fun removeDockCopy(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
+    val name = uri.lastPathSegment ?: return@withContext
+    val copy = File(context.filesDir, "floating_launcher_dock/$name")
+    if (dockUri(context, copy) == uri) runCatching { copy.delete() }
+}
 
 /**
  * A single cell in the panel's grid. Icons-only outside edit mode, matching the default OxygenOS
