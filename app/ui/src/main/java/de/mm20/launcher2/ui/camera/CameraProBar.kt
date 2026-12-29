@@ -51,10 +51,11 @@ internal fun CameraProBar(
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 @Composable fun control(key: ProControl, label: String) {
                     val description = when (key) {
-                        ProControl.ISO -> stringResource(I18nR.string.camera_native_iso)
-                        ProControl.S -> stringResource(I18nR.string.camera_native_shutter)
+                        ProControl.ISO -> stringResource(I18nR.string.camera_native_iso) + " " + iso.toInt()
+                        ProControl.S -> stringResource(I18nR.string.camera_native_shutter) + " " + "%.3f".format(shutter)
                         ProControl.WB -> stringResource(I18nR.string.camera_wb, presets.firstOrNull { it.first == balance }?.second.orEmpty())
-                        ProControl.MF -> stringResource(I18nR.string.camera_focus_manual)
+                        ProControl.MF -> if (focus == null) stringResource(I18nR.string.camera_focus_auto)
+                            else stringResource(I18nR.string.camera_focus_manual) + " " + "%.2f D".format(focus)
                     }
                     FilterChip(selected == key, { selected = key },
                         { Text(label, style = MaterialTheme.typography.labelMedium.tabularNumbers()) },
