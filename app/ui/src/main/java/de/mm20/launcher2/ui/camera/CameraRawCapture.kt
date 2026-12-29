@@ -24,11 +24,11 @@ import kotlin.coroutines.resumeWithException
 internal object CameraRawCapture {
     data class Exposure(val sensitivity: Int, val durationNs: Long, val focusDiopters: Float?, val whiteBalance: Int)
 
-    fun supported(context: Context, cameraId: String): Boolean = runCatching {
-        val manager = context.getSystemService(CameraManager::class.java)
-        manager.getCameraCharacteristics(cameraId).get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
-            ?.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW) == true
-    }.getOrDefault(false)
+    fun supportsPair(map: android.hardware.camera2.params.StreamConfigurationMap?): Boolean =
+        runCatching {
+            map != null && !map.getOutputSizes(ImageFormat.RAW_SENSOR).isNullOrEmpty() &&
+                !map.getOutputSizes(ImageFormat.JPEG).isNullOrEmpty()
+        }.getOrDefault(false)
 
     @SuppressLint("MissingPermission")
     suspend fun capture(context: Context, cameraId: String, rotation: Int, exposure: Exposure? = null): List<Uri> = withTimeout(20_000L + (exposure?.durationNs ?: 0L) / 1_000_000L) {
@@ -59,15 +59,18 @@ internal object CameraRawCapture {
             try {
                 val manager = context.getSystemService(CameraManager::class.java)
                 val characteristics = manager.getCameraCharacteristics(cameraId)
-                check(supported(context, cameraId)) { "RAW unavailable" }
+                check(characteristics[CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES]
+                    ?.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW) == true) { "RAW unavailable" }
                 val sizes = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?: error("No camera outputs")
+                check(supportsPair(sizes)) { "RAW/JPEG unavailable" }
                 val rawSize = sizes.getOutputSizes(ImageFormat.RAW_SENSOR)?.minByOrNull { it.width.toLong() * it.height } ?: error("No RAW output")
                 val jpegSizes = sizes.getOutputSizes(ImageFormat.JPEG) ?: error("No JPEG output")
                 val jpegSize = jpegSizes.filter { it.width.toLong() * it.height <= 12_000_000 }.maxByOrNull { it.width.toLong() * it.height }
                     ?: jpegSizes.minBy { it.width.toLong() * it.height }
-                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, 2)
-                val jpegOutput = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 2)
-                rawReader = rawOutput; jpegReader = jpegOutput
+                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, 1)
+                rawReader = rawOutput
+                val jpegOutput = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 1)
+                jpegReader = jpegOutput
                 fun finishIfReady() {
                     val r = raw ?: return
                     val j = jpeg ?: return
@@ -84,8 +87,7 @@ internal object CameraRawCapture {
                             }
                         }
                         saved += save(context, "$stem.jpg", "image/jpeg") { output ->
-                            val buffer = j.planes[0].buffer
-                            val bytes = ByteArray(buffer.remaining()); buffer.get(bytes); output.write(bytes)
+                            writeCameraJpeg(j.planes[0].buffer, output)
                         }
                         if (continuation.isActive) continuation.resume(saved)
                     } catch (error: Throwable) {
@@ -95,13 +97,13 @@ internal object CameraRawCapture {
                 }
                 rawOutput.setOnImageAvailableListener({ reader ->
                     try {
-                        val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                        val image = reader.acquireNextImage() ?: return@setOnImageAvailableListener
                         if (complete) image.close() else { raw?.close(); raw = image; finishIfReady() }
                     } catch (error: Exception) { fail(error) }
                 }, handler)
                 jpegOutput.setOnImageAvailableListener({ reader ->
                     try {
-                        val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                        val image = reader.acquireNextImage() ?: return@setOnImageAvailableListener
                         if (complete) image.close() else { jpeg?.close(); jpeg = image; finishIfReady() }
                     } catch (error: Exception) { fail(error) }
                 }, handler)

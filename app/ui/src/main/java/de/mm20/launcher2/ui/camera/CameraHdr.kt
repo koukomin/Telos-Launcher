@@ -15,7 +15,6 @@ internal fun fuseCameraBracket(base: Bitmap, files: List<File>, sample: Int) {
     val pixels = IntArray(baseline.size)
     base.getPixels(baseline, 0, width, 0, 0, width, height)
     val row = IntArray(width)
-    fun luminance(c: Int) = ((c ushr 16 and 255) * 54 + (c ushr 8 and 255) * 183 + (c and 255) * 19) ushr 8
     for ((index, file) in files.withIndex()) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
@@ -38,9 +37,9 @@ internal fun fuseCameraBracket(base: Bitmap, files: List<File>, sample: Int) {
                     val a = y * width + x
                     val b = a + shiftY * width + shiftX
                     for (offset in offsets) {
-                        val gradient = luminance(baseline[a + offset]) - luminance(baseline[a])
+                        val gradient = hdrLuminance(baseline[a + offset]) - hdrLuminance(baseline[a])
                         if (abs(gradient) < 6) continue
-                        val other = luminance(pixels[b + offset]) - luminance(pixels[b])
+                        val other = hdrLuminance(pixels[b + offset]) - hdrLuminance(pixels[b])
                         edges++
                         if (gradient * other <= 0) disagree++
                     }
@@ -57,19 +56,17 @@ internal fun fuseCameraBracket(base: Bitmap, files: List<File>, sample: Int) {
                     if (x + dx !in 0 until width) continue
                     val c = baseline[y * width + x]
                     val d = pixels[(y + dy) * width + x + dx]
-                    val luma = luminance(c)
-                    val delta = luminance(d) - luma
+                    val luma = hdrLuminance(c)
+                    val delta = hdrLuminance(d) - luma
                     val amount = if (index == 0 && delta in -130..-3) ((luma - 165) / 90f).coerceIn(0f, 1f)
                         else if (index == 1 && delta in 3..130) ((90 - luma) / 90f).coerceIn(0f, 1f) else 0f
                     if (amount <= 0f) continue
                     // Reject local edges that move independently of the global alignment.
-                    if (x > 0 && x < width - 1 && x + dx > 0 && x + dx < width - 1) {
-                        val a = y * width + x
-                        val b = (y + dy) * width + x + dx
-                        val referenceEdge = luminance(baseline[a + 1]) - luminance(baseline[a - 1])
-                        val bracketEdge = luminance(pixels[b + 1]) - luminance(pixels[b - 1])
-                        if (abs(referenceEdge) > 12 && abs(bracketEdge) > 12 && referenceEdge * bracketEdge < 0) continue
-                    }
+                    if (x <= 0 || x >= width - 1 || x + dx !in 1 until width - 1 ||
+                        y <= 0 || y >= height - 1 || y + dy !in 1 until height - 1) continue
+                    val reference = y * width + x
+                    val aligned = (y + dy) * width + x + dx
+                    if (hdrEdgeMoved(baseline, pixels, reference, aligned, width)) continue
                     var out = 0xff000000.toInt()
                     for (shift in 0..16 step 8) {
                         val a = c ushr shift and 255

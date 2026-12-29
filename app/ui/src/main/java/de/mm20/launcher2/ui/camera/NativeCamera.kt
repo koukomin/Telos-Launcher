@@ -38,7 +38,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.math.roundToInt
 
 /** Lifecycle-bound native capture; never hands the camera off to another application. */
 @androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class, ExperimentalZeroShutterLag::class)
@@ -69,6 +68,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     private var boundUseCases = emptyList<UseCase>()
     private var videoSession: Any? = null
     private var videoExport: CameraVideoExport? = null
+    val meter = kotlinx.coroutines.flow.MutableStateFlow<Pair<Int, Long>?>(null)
     var faceAvailable = false; private set
     @Volatile var onFace: (() -> Unit)? = null
     @Volatile var onMotion: (() -> Unit)? = null
@@ -120,13 +120,28 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val initialInfo = Camera2CameraInfo.from(cameraInfo)
                         val faceModes = initialInfo.getCameraCharacteristic(CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES) ?: intArrayOf()
                         faceAvailable = mode == MODE_PHOTO && CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE in faceModes
-                        if (faceAvailable) Camera2Interop.Extender(previewBuilder)
-                            .setCaptureRequestOption(CaptureRequest.STATISTICS_FACE_DETECT_MODE, CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE)
-                            .setSessionCaptureCallback(object : CameraCaptureSession.CaptureCallback() {
+                        if (mode == MODE_PHOTO) {
+                            val interop = Camera2Interop.Extender(previewBuilder)
+                            val detectFaces = faceAvailable
+                            if (detectFaces) interop.setCaptureRequestOption(
+                                CaptureRequest.STATISTICS_FACE_DETECT_MODE, CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE)
+                            interop.setSessionCaptureCallback(object : CameraCaptureSession.CaptureCallback() {
+                                private var nextSample = 0L
                                 override fun onCaptureCompleted(session: CameraCaptureSession, request: CaptureRequest, result: TotalCaptureResult) {
-                                    if (binding.accepts(token) && !result.get(CaptureResult.STATISTICS_FACES).isNullOrEmpty()) trigger(true, token)
+                                    if (!binding.accepts(token)) return
+                                    if (detectFaces && !result.get(CaptureResult.STATISTICS_FACES).isNullOrEmpty()) trigger(true, token)
+                                    val now = android.os.SystemClock.elapsedRealtime()
+                                    if (now < nextSample) return
+                                    nextSample = now + 500L
+                                    val sensitivity = result.get(CaptureResult.SENSOR_SENSITIVITY) ?: return
+                                    val duration = result.get(CaptureResult.SENSOR_EXPOSURE_TIME) ?: return
+                                    if (sensitivity <= 0 || duration <= 0L) return
+                                    main.execute {
+                                        if (binding.accepts(token)) meter.value = sensitivity to duration
+                                    }
                                 }
                             })
+                        }
                         val preview = previewBuilder.build().also { it.setSurfaceProvider(view.surfaceProvider) }
                         val allowZsl = automaticPhoto && mode == MODE_PHOTO && !highResolution && cameraInfo.isZslSupported
                         fun buildPhoto(high: Boolean, zsl: Boolean = false): ImageCapture = ImageCapture.Builder().apply {
@@ -249,19 +264,23 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             }
                         val info = Camera2CameraInfo.from(camera!!.cameraInfo)
                         val capabilities = info.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: intArrayOf()
-                        rawAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities
+                        rawAvailable = mode == MODE_PHOTO &&
+                            CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities &&
+                            CameraRawCapture.supportsPair(info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP))
                         macroAvailable = mode == MODE_PHOTO && CaptureRequest.CONTROL_AF_MODE_MACRO in
                             (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
-                        manualAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities && mode == MODE_PHOTO
+                        isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
+                        exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
+                        manualAvailable = mode == MODE_PHOTO && !extensionActive &&
+                            CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities &&
+                            usableProRanges(isoRange?.lower, isoRange?.upper, exposureRange?.lower, exposureRange?.upper)
                         maxFocusDiopters = if (manualAvailable && CaptureRequest.CONTROL_AF_MODE_OFF in
                             (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())) {
                             info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f
                         } else 0f
-                        isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
-                        exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
                         onReady(modes)
                     } catch (error: Exception) { onError(error.message.orEmpty()) }
                 }, main)
@@ -269,9 +288,23 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }, main)
     }
 
-    fun focus(view: PreviewView, x: Float, y: Float) {
-        val point = view.meteringPointFactory.createPoint(x, y)
-        camera?.cameraControl?.startFocusAndMetering(FocusMeteringAction.Builder(point).setAutoCancelDuration(5, java.util.concurrent.TimeUnit.SECONDS).build())
+    fun focus(view: PreviewView, x: Float, y: Float, exposure: androidx.compose.ui.geometry.Offset? = null): Boolean {
+        val bound = camera ?: return false
+        return runCatching {
+            val factory = view.meteringPointFactory
+            val point = factory.createPoint(x, y)
+            val builder = if (exposure == null) FocusMeteringAction.Builder(point) else {
+                val info = Camera2CameraInfo.from(bound.cameraInfo)
+                if ((info.getCameraCharacteristic(CameraCharacteristics.CONTROL_MAX_REGIONS_AE) ?: 0) < 1 ||
+                    (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_MAX_REGIONS_AF) ?: 0) < 1) return false
+                FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF)
+                    .addPoint(factory.createPoint(exposure.x, exposure.y), FocusMeteringAction.FLAG_AE)
+            }
+            val action = builder.setAutoCancelDuration(5, java.util.concurrent.TimeUnit.SECONDS).build()
+            if (!bound.cameraInfo.isFocusMeteringSupported(action)) return false
+            bound.cameraControl.startFocusAndMetering(action)
+            true
+        }.getOrDefault(false)
     }
     fun zoom(ratio: Float) {
         val state = camera?.cameraInfo?.zoomState?.value ?: return
@@ -284,7 +317,10 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         val token = binding.snapshot()
         val state = bound.cameraInfo.exposureState
         val middle = state.exposureCompensationIndex
-        val step = (1f / state.exposureCompensationStep.toFloat()).roundToInt().coerceAtLeast(1)
+        val indices = hdrExposureOrder(middle, state.exposureCompensationRange.lower,
+            state.exposureCompensationRange.upper, state.exposureCompensationStep.toFloat())
+        if (indices.isEmpty()) return emptyList()
+        val rotation = viewfinder?.display?.rotation ?: Surface.ROTATION_0
         val files = mutableListOf<File>()
         suspend fun compensate(index: Int) {
             check(binding.accepts(token))
@@ -292,10 +328,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
             withContext(Dispatchers.IO) { future.get(5, java.util.concurrent.TimeUnit.SECONDS) }
         }
         try {
-            for (offset in listOf(-step, step)) {
-                val index = state.exposureCompensationRange.clamp(middle + offset)
-                check(index != middle)
-                compensate(index)
+            for (index in indices) {
+                if (index != middle) compensate(index)
                 check(binding.accepts(token))
                 val file = withContext(Dispatchers.IO) {
                     File.createTempFile("telos-bracket", ".jpg", context.cacheDir).also(files::add)
@@ -303,7 +337,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                 withTimeout(10_000) {
                     suspendCancellableCoroutine<Unit> { continuation ->
                         imageCapture.flashMode = ImageCapture.FLASH_MODE_OFF
-                        imageCapture.targetRotation = viewfinder?.display?.rotation ?: Surface.ROTATION_0
+                        imageCapture.targetRotation = rotation
                         imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), photoSaver,
                             object : ImageCapture.OnImageSavedCallback {
                                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
@@ -347,54 +381,84 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
         control.setCaptureRequestOptions(options.build())
     }
-    fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, options: CameraPhotoOptions, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
+    fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, options: CameraPhotoOptions, reference: File?, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
+        val metadata = ImageCapture.Metadata().apply { this.location = location }
+        val passthrough = options.canKeepOriginalJpeg(format, keepExif)
+        fun publish(temporary: File) {
+            try {
+                val mime = when (format) { "PNG" -> "image/png"; "WebP" -> "image/webp"; else -> "image/jpeg" }
+                val extension = when (format) { "PNG" -> "png"; "WebP" -> "webp"; else -> "jpg" }
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.$extension")
+                    put(MediaStore.Images.Media.MIME_TYPE, mime)
+                    if (Build.VERSION.SDK_INT >= 29) { put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Telos"); put(MediaStore.Images.Media.IS_PENDING, 1) }
+                }
+                val hiddenFile = if (hidden) File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "TelosHidden").let { directory ->
+                    check(directory.exists() || directory.mkdirs())
+                    File(directory, ".nomedia").createNewFile()
+                    File(directory, values.getAsString(MediaStore.Images.Media.DISPLAY_NAME))
+                } else null
+                val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
+                try {
+                    val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
+                    try {
+                        if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
+                        (hiddenFile?.outputStream() ?: context.contentResolver.openOutputStream(uri))?.use { destination ->
+                            encoded.inputStream().use { it.copyTo(destination) }
+                        } ?: error("Media storage unavailable")
+                    } finally { if (encoded !== temporary) encoded.delete() }
+                    if (hiddenFile == null && Build.VERSION.SDK_INT >= 29) {
+                        check(context.contentResolver.update(uri, ContentValues().apply {
+                            put(MediaStore.Images.Media.IS_PENDING, 0)
+                        }, null, null) == 1) { "Could not publish photo" }
+                    }
+                    main.execute { onDone(uri) }
+                } catch (error: Exception) { if (hiddenFile != null) hiddenFile.delete() else context.contentResolver.delete(uri, null, null); throw error }
+            } catch (error: Exception) { main.execute { onError(error.message.orEmpty()) } }
+            finally { temporary.delete(); options.brackets.forEach { it.delete() } }
+        }
+        if (reference != null) {
+            photoSaver.execute { publish(reference) }
+            return
+        }
         val capture = photo ?: run { onError("Camera not ready"); return }
         capture.targetRotation = viewfinder?.display?.rotation ?: android.view.Surface.ROTATION_0
         capture.flashMode = if (flash) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
+        // INVARIANT: only untouched, public JPEGs can bypass Telos export and EXIF policy.
+        if (passthrough && !hidden && Build.VERSION.SDK_INT >= 29) {
+            try {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.jpg")
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Telos")
+                }
+                val output = ImageCapture.OutputFileOptions.Builder(
+                    context.contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values,
+                ).setMetadata(metadata).build()
+                capture.takePicture(output, main, object : ImageCapture.OnImageSavedCallback {
+                    override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                        val uri = output.savedUri
+                        if (uri != null) onDone(uri) else onError("Media storage unavailable")
+                    }
+                    override fun onError(error: ImageCaptureException) {
+                        main.execute { onError(error.message.orEmpty()) }
+                    }
+                })
+            } catch (error: Exception) {
+                onError(error.message.orEmpty())
+            }
+            return
+        }
         val temporary = try {
             File.createTempFile("capture", ".jpg", context.cacheDir)
         } catch (error: Exception) {
             onError(error.message.orEmpty())
             return
         }
-        val metadata = ImageCapture.Metadata().apply { this.location = location }
         try {
             capture.takePicture(ImageCapture.OutputFileOptions.Builder(temporary).setMetadata(metadata).build(), photoSaver, object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    try {
-                        val mime = when (format) { "PNG" -> "image/png"; "WebP" -> "image/webp"; else -> "image/jpeg" }
-                        val extension = when (format) { "PNG" -> "png"; "WebP" -> "webp"; else -> "jpg" }
-                        val values = ContentValues().apply {
-                            put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.$extension")
-                            put(MediaStore.Images.Media.MIME_TYPE, mime)
-                            if (Build.VERSION.SDK_INT >= 29) { put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Telos"); put(MediaStore.Images.Media.IS_PENDING, 1) }
-                        }
-                        val hiddenFile = if (hidden) File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "TelosHidden").let { directory ->
-                            check(directory.exists() || directory.mkdirs())
-                            File(directory, ".nomedia").createNewFile()
-                            File(directory, values.getAsString(MediaStore.Images.Media.DISPLAY_NAME))
-                        } else null
-                        val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
-                        try {
-                            val passthrough = format == "JPEG" && keepExif &&
-                                options.aspect == null && options.watermark == null && options.filter == 0 &&
-                                options.effect == CameraPhotoEffect.None && options.lut == null && options.brackets.isEmpty()
-                            val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
-                            try {
-                                if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
-                                (hiddenFile?.outputStream() ?: context.contentResolver.openOutputStream(uri))?.use { destination ->
-                                    encoded.inputStream().use { it.copyTo(destination) }
-                                } ?: error("Media storage unavailable")
-                            } finally { if (encoded !== temporary) encoded.delete() }
-                            if (hiddenFile == null && Build.VERSION.SDK_INT >= 29) {
-                                check(context.contentResolver.update(uri, ContentValues().apply {
-                                    put(MediaStore.Images.Media.IS_PENDING, 0)
-                                }, null, null) == 1) { "Could not publish photo" }
-                            }
-                            main.execute { onDone(uri) }
-                        } catch (error: Exception) { if (hiddenFile != null) hiddenFile.delete() else context.contentResolver.delete(uri, null, null); throw error }
-                    } catch (error: Exception) { main.execute { onError(error.message.orEmpty()) } }
-                    finally { temporary.delete() }
+                    publish(temporary)
                 }
                 override fun onError(error: ImageCaptureException) { temporary.delete(); main.execute { onError(error.message.orEmpty()) } }
             })
@@ -508,6 +572,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         maxFocusDiopters = 0f
         analysisAvailable = false
         faceAvailable = false
+        meter.value = null
         aeLockAvailable = false
         awbModes = emptyList()
         isoRange = null
