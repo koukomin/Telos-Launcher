@@ -83,6 +83,8 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 The gallery is on the left, capture is in the center, and flash and camera switching are on the right. Use the upper menu for settings or the video button to switch between stills and video. Tap the three dots to reveal lens, framing, timer, grid, mode and Pro controls. Tap the preview or press Back to collapse the panel. The sun opens exposure compensation when available.
 
+Tap to focus. On cameras that support separate focus and exposure regions, long-press a second spot to meter light there while retaining the white focus point. The orange ring marks exposure. In Photo mode, the amber readout shows sensor ISO and shutter speed where the camera reports them and space permits.
+
 The compact layout draws on [Footej Camera](https://footej.camera/) with original Compose controls and Telos icons.
 
 ## RAW and panorama

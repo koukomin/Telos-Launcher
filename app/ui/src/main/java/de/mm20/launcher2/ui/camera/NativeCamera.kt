@@ -68,6 +68,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     private var boundUseCases = emptyList<UseCase>()
     private var videoSession: Any? = null
     private var videoExport: CameraVideoExport? = null
+    val meter = kotlinx.coroutines.flow.MutableStateFlow<Pair<Int, Long>?>(null)
     var faceAvailable = false; private set
     @Volatile var onFace: (() -> Unit)? = null
     @Volatile var onMotion: (() -> Unit)? = null
@@ -119,13 +120,28 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val initialInfo = Camera2CameraInfo.from(cameraInfo)
                         val faceModes = initialInfo.getCameraCharacteristic(CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES) ?: intArrayOf()
                         faceAvailable = mode == MODE_PHOTO && CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE in faceModes
-                        if (faceAvailable) Camera2Interop.Extender(previewBuilder)
-                            .setCaptureRequestOption(CaptureRequest.STATISTICS_FACE_DETECT_MODE, CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE)
-                            .setSessionCaptureCallback(object : CameraCaptureSession.CaptureCallback() {
+                        if (mode == MODE_PHOTO) {
+                            val interop = Camera2Interop.Extender(previewBuilder)
+                            val detectFaces = faceAvailable
+                            if (detectFaces) interop.setCaptureRequestOption(
+                                CaptureRequest.STATISTICS_FACE_DETECT_MODE, CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE)
+                            interop.setSessionCaptureCallback(object : CameraCaptureSession.CaptureCallback() {
+                                private var nextSample = 0L
                                 override fun onCaptureCompleted(session: CameraCaptureSession, request: CaptureRequest, result: TotalCaptureResult) {
-                                    if (binding.accepts(token) && !result.get(CaptureResult.STATISTICS_FACES).isNullOrEmpty()) trigger(true, token)
+                                    if (!binding.accepts(token)) return
+                                    if (detectFaces && !result.get(CaptureResult.STATISTICS_FACES).isNullOrEmpty()) trigger(true, token)
+                                    val now = android.os.SystemClock.elapsedRealtime()
+                                    if (now < nextSample) return
+                                    nextSample = now + 500L
+                                    val sensitivity = result.get(CaptureResult.SENSOR_SENSITIVITY) ?: return
+                                    val duration = result.get(CaptureResult.SENSOR_EXPOSURE_TIME) ?: return
+                                    if (sensitivity <= 0 || duration <= 0L) return
+                                    main.execute {
+                                        if (binding.accepts(token)) meter.value = sensitivity to duration
+                                    }
                                 }
                             })
+                        }
                         val preview = previewBuilder.build().also { it.setSurfaceProvider(view.surfaceProvider) }
                         val allowZsl = automaticPhoto && mode == MODE_PHOTO && !highResolution && cameraInfo.isZslSupported
                         fun buildPhoto(high: Boolean, zsl: Boolean = false): ImageCapture = ImageCapture.Builder().apply {
@@ -272,9 +288,23 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }, main)
     }
 
-    fun focus(view: PreviewView, x: Float, y: Float) {
-        val point = view.meteringPointFactory.createPoint(x, y)
-        camera?.cameraControl?.startFocusAndMetering(FocusMeteringAction.Builder(point).setAutoCancelDuration(5, java.util.concurrent.TimeUnit.SECONDS).build())
+    fun focus(view: PreviewView, x: Float, y: Float, exposure: androidx.compose.ui.geometry.Offset? = null): Boolean {
+        val bound = camera ?: return false
+        return runCatching {
+            val factory = view.meteringPointFactory
+            val point = factory.createPoint(x, y)
+            val builder = if (exposure == null) FocusMeteringAction.Builder(point) else {
+                val info = Camera2CameraInfo.from(bound.cameraInfo)
+                if ((info.getCameraCharacteristic(CameraCharacteristics.CONTROL_MAX_REGIONS_AE) ?: 0) < 1 ||
+                    (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_MAX_REGIONS_AF) ?: 0) < 1) return false
+                FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF)
+                    .addPoint(factory.createPoint(exposure.x, exposure.y), FocusMeteringAction.FLAG_AE)
+            }
+            val action = builder.setAutoCancelDuration(5, java.util.concurrent.TimeUnit.SECONDS).build()
+            if (!bound.cameraInfo.isFocusMeteringSupported(action)) return false
+            bound.cameraControl.startFocusAndMetering(action)
+            true
+        }.getOrDefault(false)
     }
     fun zoom(ratio: Float) {
         val state = camera?.cameraInfo?.zoomState?.value ?: return
@@ -542,6 +572,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         maxFocusDiopters = 0f
         analysisAvailable = false
         faceAvailable = false
+        meter.value = null
         aeLockAvailable = false
         awbModes = emptyList()
         isoRange = null

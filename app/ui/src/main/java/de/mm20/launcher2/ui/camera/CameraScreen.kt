@@ -487,25 +487,40 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         CameraLevelIndicator(Modifier.align(Alignment.Center))
                     }
                     var marker by remember(ready, mode, front, lensId) { mutableStateOf<Offset?>(null) }
-                    LaunchedEffect(marker) { if (marker != null) { delay(1600); marker = null } }
+                    var metered by remember(ready, mode, front, lensId) { mutableStateOf<Offset?>(null) }
+                    LaunchedEffect(marker, metered) {
+                        if (marker != null) { delay(5000); marker = null; metered = null }
+                    }
                     Box(Modifier.fillMaxSize().pointerInput(ready) {
                         detectTransformGestures { _, _, scale, _ ->
                             val state = camera.camera?.cameraInfo?.zoomState?.value
                             zoom = (zoom * scale).coerceIn(state?.minZoomRatio ?: 1f, state?.maxZoomRatio ?: 4f)
                             camera.zoom(zoom)
                         }
-                    }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen) { detectTapGestures {
-                        if (toolsOpen || evOpen) {
-                            toolsOpen = false
-                            evOpen = false
-                            return@detectTapGestures
+                    }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen, manual, aeLock) {
+                        detectTapGestures(onLongPress = { target ->
+                            if (ready && !toolsOpen && !evOpen && !manual && !aeLock && focusDiopters == null) {
+                                val focus = marker ?: Offset(size.width / 2f, size.height / 2f)
+                                if (camera.focus(preview, focus.x, focus.y, target)) {
+                                    marker = focus
+                                    metered = target
+                                }
+                            }
+                        }) {
+                            if (toolsOpen || evOpen) {
+                                toolsOpen = false
+                                evOpen = false
+                                return@detectTapGestures
+                            }
+                            if (ready && focusDiopters == null && camera.focus(preview, it.x, it.y)) {
+                                marker = it
+                                metered = null
+                            }
+                            if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
+                                tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
+                            }
                         }
-                        if (ready && focusDiopters == null) marker = it
-                        if (focusDiopters == null) camera.focus(preview, it.x, it.y)
-                        if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
-                            tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
-                        }
-                    } })
+                    })
                     if (activePhotoEffect == CameraPhotoEffect.TiltShift && !discreet) Canvas(Modifier.fillMaxSize()) {
                         val dashes = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
                         for (edge in listOf(tiltFocusY - .12f, tiltFocusY + .12f)) {
@@ -517,7 +532,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     marker?.let { center ->
                         Canvas(Modifier.fillMaxSize()) {
                             drawCircle(Color.White, 29.dp.toPx(), center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-                            drawCircle(Color(0xFFFFAA23), 19.dp.toPx(), center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                            drawCircle(Color(0xFFFFAA23), 19.dp.toPx(), metered ?: center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                         }
                     }
                     if (discreet) Box(Modifier.fillMaxSize().background(Color.Black))
@@ -840,11 +855,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = if (landscape) 6.dp else 96.dp)
                     .background(glass, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (manual && !toolsOpen && usableHeight >= 390.dp) {
-                        Text("S\n${"%.1f".format(shutter)} ms\nISO\n${iso.toInt()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color(0xFFFFBD28),
-                            modifier = Modifier.padding(8.dp))
+                    if (ready && !toolsOpen && !discreet && mode == NativeCamera.MODE_PHOTO &&
+                        usableHeight >= (if (landscape) 330.dp else 442.dp) &&
+                        androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.35f) {
+                        CameraMeter(camera)
                     }
                     if (!manual && !codeMode && !toolsOpen && usableHeight >= (if (landscape) 222.dp else 310.dp) &&
                         camera.camera?.cameraInfo?.exposureState?.isExposureCompensationSupported == true) {
@@ -1029,4 +1043,14 @@ private fun CameraSwitchGlyph() {
         val b = androidx.compose.ui.graphics.Path().apply { moveTo(size.width * 0.97f, size.height * 0.48f); lineTo(size.width * 0.97f, size.height * 0.73f); lineTo(size.width * 0.75f, size.height * 0.64f); close() }
         drawPath(a, Color.White); drawPath(b, Color.White)
     }
+}
+
+@Composable
+private fun CameraMeter(camera: NativeCamera) {
+    val reading by camera.meter.collectAsStateWithLifecycle()
+    val (iso, ns) = reading ?: return
+    val speed = remember(ns) { if (ns < 500_000_000L) "1/${(1_000_000_000.0 / ns).toInt()}" else "%.1fs".format(ns / 1e9) }
+    Text("S\n$speed\nISO\n$iso", style = MaterialTheme.typography.labelSmall,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color(0xFFFFC036),
+        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
 }
