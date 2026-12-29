@@ -1,0 +1,60 @@
+# Desktop VM & Native Linux Desktop Environment
+
+Telos extends beyond Android phones with two complementary desktop experiences:
+
+1. **Cross-Platform Desktop Android VM** (`tools/telos-android-vm/` & `tools/windows-android-vm/`) — runs full encrypted Android on **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)**.
+2. **Native Linux Desktop Environment** (`tools/telos-linux-de/`) — turns Telos's own **Kotlin + Compose Multiplatform** interface into a native Linux desktop session selectable directly from **GDM, SDDM, or LightDM**.
+
+---
+
+## 1. Cross-Platform Desktop Android VM
+
+| OS | Architecture | Acceleration | Android Guest | Release Assets |
+| --- | --- | --- | --- | --- |
+| Windows | `x64` | `WHPX` | BlissOS `x86_64` | Portable `.zip` + Setup `.exe` |
+| Windows | `arm64` *(Win 11 24H2+)* | `WHPX` (`qemu-system-aarch64`) | ARM64 LineageOS / Cuttlefish | Portable `.zip` + Setup `.exe` |
+| macOS | `arm64` *(Apple Silicon)* | `HVF` | ARM64 LineageOS / QEMU | `.dmg` / `.app` |
+| macOS | `x64` *(Intel)* | `HVF` | BlissOS `x86_64` | `.dmg` / `.app` |
+| Linux | `x64` / `arm64` | `KVM` | BlissOS `x86_64` / ARM64 | Portable `.tar.gz` + `.AppImage` |
+
+### Key Features
+- **Encrypted Growable Storage (`LUKS AES-256 qcow2`)**: defaults to **64 GB** quota (selectable `16 / 32 / 64 / 128 / 256 GB` during setup). Only actual stored data uses disk space. Includes **Grow** and **Safe Compact/Shrink** (verified with `qemu-img check`, keeping a `.bak` backup).
+- **Portable or Installed Mode**: choose self-contained portable mode (`portable.flag`) or full install with **Start Menu / Applications & Desktop shortcuts** using the official Telos icon.
+- **OS Keychain Integration**: optional Vault passphrase storage via **Windows DPAPI**, **macOS Keychain**, or **Linux Secret Service (`libsecret`)**.
+- **Automatic Updates Enabled by Default**: separate update cards for **Telos Launcher** (native `telos-arm64-v8a.apk` on ARM64, `telos-x86_64.apk` on x64) and **Android OS** with SHA-256 verification and **Rollback**.
+- **Seamless Bridge**: drag-and-drop APKs/files into the window, clipboard autosync via `scrcpy`, and live bidirectional `TelosShared` (`ToAndroid` / `FromAndroid`) folder sync.
+
+> **Note:** On **Windows ARM64**, hardware CPU acceleration (`WHPX`) requires Windows 11 24H2 or newer; guest graphics may use software rendering (`llvmpipe`).
+
+---
+
+## 2. Native Linux Desktop Environment (`tools/telos-linux-de/`)
+
+Telos Linux DE is a standalone **Kotlin JVM 21 + Compose Multiplatform (Material 3)** desktop shell — matching the exact visual style of Telos on Android, with zero VM overhead.
+
+### What Works Natively (Without Waydroid or a VM)
+- **Login Manager Integration**: installs `/usr/share/wayland-sessions/telos.desktop` (`labwc` / `cage`) and `/usr/share/xsessions/telos.desktop` (`openbox` fallback) for **GDM, SDDM, and LightDM**.
+- **Linux App Discovery**: automatically scans `/usr/share/applications`, `~/.local/share/applications`, **Flatpak**, and **Snap** `.desktop` entries with instant search and category filters.
+- **Telos Virtual Apps**: built-in native **Files**, **Calculator**, and **Notes** apps run directly inside the Compose Desktop shell without Android.
+
+### Optional Android App Support (No VM Required)
+Standard Android `.apk` files require an Android runtime (`ART`, Android Framework, `bionic` libc). When you launch an Android app or tap **Run .APK**, Telos shows a **modern runtime picker dialog** letting you choose:
+
+1. **Waydroid (LXC Container)** — full Android compatibility with near-native CPU/GPU speed (no VM; requires `binder` kernel support).
+2. **ATL (`android_translation_layer`)** — experimental lightweight translator with no container and no VM (best for simple FOSS APKs).
+
+For **both** runtimes, you can install directly from inside the UI via either:
+- **Distro Repository** (`apt`, `dnf`, `pacman`, or `zypper`)
+- **Built-in Telos Installer** (`scripts/install-android-runtime.sh`)
+
+You can tick **"Remember my runtime choice"** or leave it on **Always Ask**.
+
+### Quick Install on Linux
+```bash
+tar -xzf telos-linux-de-<version>-linux.tar.gz
+cd telos-linux-de-stage
+./scripts/install.sh                  # Standalone Desktop Environment
+./scripts/install.sh --with-waydroid  # Optional: include Waydroid
+./scripts/install.sh --with-atl       # Optional: include ATL
+```
+Then log out and select **`Telos Desktop (Wayland)`** or **`Telos Desktop (X11)`** from your login manager.

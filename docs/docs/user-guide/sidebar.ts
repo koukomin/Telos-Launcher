@@ -10,6 +10,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
     link: '/docs/user-guide/faq',
   },
   {
+    text: 'Desktop VM & Linux DE',
+    link: '/docs/user-guide/desktop-and-linux',
+  },
+  {
     text: 'Telos',
     items: [
       { text: 'Telos at a glance', link: '/docs/user-guide/telos/' },
@@ -305,7 +309,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         link: '/docs/user-guide/troubleshooting/crashreporter',
       },
       {
-        text: 'Reccuring Permission Requests',
+        text: 'Recurring Permission Requests',
         link: '/docs/user-guide/troubleshooting/granted-permissions',
       },
       {

@@ -43,24 +43,13 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 > Video, green for Radio, orange for Camera). The name and the final branding are
 > still in progress.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:870c363774b87b5f3c0247fc8ca13fb101ae635bac5a3ad9b1de86f2afcaef91 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:8cbe37d10ec53042eaee28f37bb000811e128114578cb3332d424a29e4bfbbed -->
-
 Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use Apache-2.0 EvalEx 3.8.0.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ## Contents
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 - [The story behind Telos](#the-story-behind-telos)
 - [What is Telos](#what-is-telos)
+- [Desktop VM & Native Linux DE](#desktop-vm--native-linux-de)
 - [Download](#download)
 - [The launcher](#the-launcher)
 - [The built-in apps](#the-built-in-apps)
@@ -641,6 +630,15 @@ Telos Launcher is built from the ground up to be **100% AI-Agent-Native**. Every
 - **Component Registry (`.artifacts/COMPONENT_REGISTRY.md`)**: Single source of truth database for reusable Compose UI preferences, MVI architecture contracts (`UiState`, `UiEvent`), and Koin repositories.
 - **Troubleshooting Memory Bank (`.artifacts/TROUBLESHOOTING.md`)**: Institutional memory for complex Android platform gotchas (Shizuku Binder limits, Media3 surface lifecycles, Room schema migrations, zero-allocation `GreekFold` loops).
 - **Automated Token-Budget Validator (`tools/validation/check-file-sizes.py`)**: Reports changed Kotlin files over 500 lines and shows up to three examples.
+
+## Desktop VM & Native Linux DE
+
+Telos also runs on desktop computers:
+
+- **Cross-Platform Desktop Android VM** (`tools/telos-android-vm/` & `tools/windows-android-vm/`): **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)** with encrypted growable **LUKS AES-256 `qcow2`** storage (default **64 GB**), Portable or Installed mode, automatic updates for both Telos and Android OS, drag & drop, clipboard sync, and `TelosShared` folder bridge.
+- **Native Linux Desktop Environment** (`tools/telos-linux-de/`): **Kotlin JVM 21 + Compose Multiplatform** shell selectable from **GDM, SDDM, or LightDM** with Linux/Flatpak/Snap app discovery, native Telos Virtual Apps, and an interactive **Android Runtime Picker** (**Waydroid** or **ATL**, installable from **Distro Repo** or **Built-in Installer**).
+
+See the full guide: [Desktop VM & Native Linux DE](https://koukomin.github.io/Telos-Launcher/docs/user-guide/desktop-and-linux).
 
 ## Download
 
