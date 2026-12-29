@@ -41,15 +41,6 @@ application {
     applicationDefaultJvmArgs = lowRamJvmArgs
 }
 
-compose.desktop {
-    application {
-        mainClass = "com.dimitris.telos.desktop.MainKt"
-        jvmArgs.addAll(lowRamJvmArgs)
-        nativeDistributions {
-            packageName = "telos-desktop"
-            packageVersion = version.toString().substringBefore("-").ifBlank { "1.0.0" }
-            description = "Telos Native Linux Desktop Environment"
-            vendor = "Telos Launcher"
-        }
-    }
-}
+// The Gradle application plugin owns run/installDist. Declaring a second
+// compose.desktop.application registers a conflicting run task. The Compose
+// plugin remains enabled for its desktop dependencies and compiler integration.

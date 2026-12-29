@@ -1,49 +1,51 @@
 name: Build Telos Native Linux Desktop Environment
 
 on:
-  push:
-    tags:
-      - "v*"
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-linux-de.yml'
+      - 'tools/telos-linux-de/**'
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Optional version override (e.g. 1.46.174)"
-        required: false
-        type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: telos-linux-de-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-linux-de:
     name: Build Telos Linux DE (JDK 21 + Compose Desktop)
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Resolve version
         id: ver
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          TAG="${{ github.ref_name }}"
-          OVERRIDE="${{ inputs.version }}"
-          if [ -n "$OVERRIDE" ]; then
-            V="${OVERRIDE#v}"
-          elif [[ "$TAG" == v* ]]; then
-            V="${TAG#v}"
-          else
-            V="1.0.0-dev"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            TAG="v$(sed -n 's/^versionName=//p' version.properties)"
           fi
-          echo "version=$V" >> "$GITHUB_OUTPUT"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          gradle-version: '8.12.1'
 
       - name: Build installDist bundle
         working-directory: tools/telos-linux-de
@@ -55,7 +57,10 @@ jobs:
           OUT="telos-linux-de-out"
           STAGE="telos-linux-de-stage"
           mkdir -p "$OUT" "$STAGE"
-          cp -R tools/telos-linux-de/build tools/telos-linux-de/session tools/telos-linux-de/scripts "$STAGE/"
+          mkdir -p "$STAGE/build/install"
+          test -x tools/telos-linux-de/build/install/telos-linux-de/bin/telos-linux-de
+          cp -R tools/telos-linux-de/build/install/telos-linux-de "$STAGE/build/install/"
+          cp -R tools/telos-linux-de/session tools/telos-linux-de/scripts "$STAGE/"
           if [ -f assets/icons/Telos.png ]; then
             cp assets/icons/Telos.png "$STAGE/telos.png"
           fi
@@ -63,16 +68,28 @@ jobs:
           tar -C "$STAGE" -czf "$OUT/telos-linux-de-${{ steps.ver.outputs.version }}-linux.tar.gz" .
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: telos-linux-de-${{ steps.ver.outputs.version }}
           path: telos-linux-de-out/*
+          if-no-files-found: error
 
-      - name: Attach to GitHub Release on tag push
-        if: startsWith(github.ref, 'refs/tags/v')
+  publish:
+    needs: build-linux-de
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: telos-linux-de-*
+          path: telos-linux-de-out
+          merge-multiple: true
+      - name: Attach to existing published GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          TAG="${{ github.ref_name }}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Telos $TAG" --generate-notes
-          gh release upload "$TAG" telos-linux-de-out/* --clobber
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          gh release upload "$TAG" telos-linux-de-out/* --repo "$GITHUB_REPOSITORY" --clobber

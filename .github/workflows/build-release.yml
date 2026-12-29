@@ -272,3 +272,26 @@ jobs:
           gh release upload "$TAG" release-assets/* --clobber
           gh release edit "$TAG" --draft=false --latest \
             --title "Telos $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+  desktop-release:
+    name: Start desktop release builds
+    needs: [version, release]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Dispatch desktop builds for the published tag
+        run: |
+          set -euo pipefail
+          # GITHUB_TOKEN pushes do not trigger tag workflows. Dispatch explicitly
+          # only after the signed Android assets and security gate have passed.
+          failed=0
+          for workflow in build-desktop-vm.yml build-linux-de.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$TAG" || failed=1
+          done
+          exit "$failed"
