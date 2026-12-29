@@ -1,0 +1,1 @@
+- feat(linux-de): add full Display/Theme/Icon/Cursor settings and Dolphin-grade Telos Files manager
