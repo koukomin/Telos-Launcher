@@ -21,6 +21,7 @@ object ConfigStore {
             configFile.inputStream().use { props.load(it) }
             val rtId = props.getProperty("defaultAndroidRuntime", "ask")
             val srcId = props.getProperty("preferredInstallSource", "distro")
+            val powerId = props.getProperty("powerProfile", "balanced")
             val pinned = props.getProperty("pinnedAppIds", "")
                 .split(',')
                 .map { it.trim() }
@@ -30,6 +31,15 @@ object ConfigStore {
                 preferredInstallSource = RuntimeInstallSource.entries.firstOrNull { it.id == srcId } ?: RuntimeInstallSource.DISTRO,
                 pinnedAppIds = pinned,
                 autoCheckUpdates = props.getProperty("autoCheckUpdates", "true").toBooleanStrictOrNull() ?: true,
+                accentId = props.getProperty("accentId", "win11-blue"),
+                wallpaperPath = props.getProperty("wallpaperPath", ""),
+                nightLightEnabled = props.getProperty("nightLightEnabled", "false").toBooleanStrictOrNull() ?: false,
+                nightLightTempK = (props.getProperty("nightLightTempK", "4200").toIntOrNull() ?: 4200).coerceIn(2700, 6500),
+                displayScale = (props.getProperty("displayScale", "1.0").toDoubleOrNull() ?: 1.0).coerceIn(1.0, 2.0),
+                powerProfile = PowerProfile.entries.firstOrNull { it.id == powerId } ?: PowerProfile.BALANCED,
+                showDesktopWidgets = props.getProperty("showDesktopWidgets", "true").toBooleanStrictOrNull() ?: true,
+                clipboardHistoryEnabled = props.getProperty("clipboardHistoryEnabled", "true").toBooleanStrictOrNull() ?: true,
+                virtualDesktopCount = (props.getProperty("virtualDesktopCount", "4").toIntOrNull() ?: 4).coerceIn(2, 8),
             )
         } catch (_: Exception) {
             TelosDesktopConfig()
@@ -44,6 +54,15 @@ object ConfigStore {
             props.setProperty("preferredInstallSource", cfg.preferredInstallSource.id)
             props.setProperty("pinnedAppIds", cfg.pinnedAppIds.joinToString(","))
             props.setProperty("autoCheckUpdates", cfg.autoCheckUpdates.toString())
+            props.setProperty("accentId", cfg.accentId)
+            props.setProperty("wallpaperPath", cfg.wallpaperPath)
+            props.setProperty("nightLightEnabled", cfg.nightLightEnabled.toString())
+            props.setProperty("nightLightTempK", cfg.nightLightTempK.toString())
+            props.setProperty("displayScale", cfg.displayScale.toString())
+            props.setProperty("powerProfile", cfg.powerProfile.id)
+            props.setProperty("showDesktopWidgets", cfg.showDesktopWidgets.toString())
+            props.setProperty("clipboardHistoryEnabled", cfg.clipboardHistoryEnabled.toString())
+            props.setProperty("virtualDesktopCount", cfg.virtualDesktopCount.toString())
             configFile.outputStream().use { props.store(it, "Telos Linux Desktop Environment configuration") }
         } catch (_: Exception) {
             // Best-effort persistence

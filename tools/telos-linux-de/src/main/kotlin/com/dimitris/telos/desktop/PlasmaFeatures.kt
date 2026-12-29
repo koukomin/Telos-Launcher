@@ -1,0 +1,911 @@
+package com.dimitris.telos.desktop
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.awt.Toolkit
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.StringSelection
+import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
+import javax.swing.JFileChooser
+import javax.swing.filechooser.FileNameExtensionFilter
+import kotlin.math.pow
+
+private val PlasmaBg = Color(0xFF202020)
+private val PlasmaCard = Color(0xFF2B2B2B)
+private val PlasmaBorder = Color(0xFF3C3C3C)
+private val PlasmaText = Color(0xFFF3F3F3)
+private val PlasmaMuted = Color(0xFFB4B4B4)
+
+// --- Safe Linux/Wayland System Controls (KDE Plasma core actions) ---
+object SystemControls {
+    private var nightLightProc: Process? = null
+    private var wallpaperProc: Process? = null
+
+    fun hasCommand(cmd: String): Boolean {
+        return try {
+            val p = ProcessBuilder("which", cmd).redirectErrorStream(true).start()
+            p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun runCapture(vararg cmd: String): String? {
+        return try {
+            val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText().trim()
+            if (p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0) out else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun runDetached(vararg cmd: String): Boolean {
+        return try {
+            ProcessBuilder(*cmd).start()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    // Audio (PipeWire wpctl)
+    fun getVolumePercent(): Int {
+        val out = runCapture("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@") ?: return 50
+        val m = Regex("([0-9]+\\.[0-9]+)").find(out) ?: return 50
+        return (m.groupValues[1].toDouble() * 100).toInt().coerceIn(0, 150)
+    }
+
+    fun isMuted(): Boolean {
+        val out = runCapture("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@") ?: return false
+        return out.contains("[MUTED]")
+    }
+
+    fun setVolumePercent(pct: Int) {
+        val clamped = pct.coerceIn(0, 100)
+        runDetached("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "${clamped}%")
+    }
+
+    fun toggleMute() {
+        runDetached("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle")
+    }
+
+    // Brightness (brightnessctl)
+    fun getBrightnessPercent(): Int? {
+        if (!hasCommand("brightnessctl")) return null
+        val cur = runCapture("brightnessctl", "g")?.toDoubleOrNull() ?: return null
+        val max = runCapture("brightnessctl", "m")?.toDoubleOrNull() ?: return null
+        if (max <= 0.0) return null
+        return ((cur / max) * 100).toInt().coerceIn(1, 100)
+    }
+
+    fun setBrightnessPercent(pct: Int) {
+        val clamped = pct.coerceIn(5, 100)
+        runDetached("brightnessctl", "set", "${clamped}%")
+    }
+
+    // Power Profile (powerprofilesctl)
+    fun setPowerProfile(profile: PowerProfile): Boolean {
+        if (!hasCommand("powerprofilesctl")) return false
+        return runDetached("powerprofilesctl", "set", profile.id)
+    }
+
+    // Night Light / Plasma Night Color (wlsunset / gammastep)
+    fun applyNightLight(enabled: Boolean, tempK: Int): String {
+        nightLightProc?.destroy()
+        nightLightProc = null
+        if (!enabled) {
+            runDetached("pkill", "-x", "wlsunset")
+            return "Night Light turned off"
+        }
+        val clamped = tempK.coerceIn(2700, 6500)
+        return when {
+            hasCommand("wlsunset") -> {
+                nightLightProc = ProcessBuilder("wlsunset", "-T", (clamped + 100).toString(), "-t", clamped.toString()).start()
+                "Night Light enabled (${clamped}K)"
+            }
+            hasCommand("gammastep") -> {
+                nightLightProc = ProcessBuilder("gammastep", "-O", clamped.toString()).start()
+                "Night Light enabled via gammastep (${clamped}K)"
+            }
+            else -> "Install wlsunset or gammastep for live Night Light"
+        }
+    }
+
+    // Display Scaling (wlr-randr)
+    fun applyDisplayScale(scale: Double): String {
+        if (!hasCommand("wlr-randr")) return "Install wlr-randr to apply live Wayland display scaling"
+        val out = runCapture("wlr-randr") ?: return "Could not read displays"
+        val firstOutput = out.lineSequence().firstOrNull { !it.startsWith(" ") && it.isNotBlank() }?.substringBefore(" ")
+            ?: return "No Wayland display found"
+        val ok = runDetached("wlr-randr", "--output", firstOutput, "--scale", "%.2f".format(scale))
+        return if (ok) "Applied ${scale}x scale on $firstOutput" else "Failed applying scale"
+    }
+
+    // Wallpaper (swaybg)
+    fun applyWallpaper(path: String): String {
+        if (path.isBlank() || !File(path).exists()) return "Wallpaper file not found"
+        if (!hasCommand("swaybg")) return "Install swaybg to display custom wallpapers"
+        wallpaperProc?.destroy()
+        runDetached("pkill", "-x", "swaybg")
+        wallpaperProc = ProcessBuilder("swaybg", "-i", path, "-m", "fill").start()
+        return "Wallpaper updated"
+    }
+
+    // Network & Bluetooth Quick Actions
+    fun isWifiEnabled(): Boolean? {
+        if (!hasCommand("nmcli")) return null
+        val out = runCapture("nmcli", "radio", "wifi") ?: return null
+        return out.equals("enabled", ignoreCase = true)
+    }
+
+    fun setWifiEnabled(enabled: Boolean): Boolean {
+        if (!hasCommand("nmcli")) return false
+        return runDetached("nmcli", "radio", "wifi", if (enabled) "on" else "off")
+    }
+
+    fun openNetworkSettings() {
+        when {
+            hasCommand("nm-connection-editor") -> runDetached("nm-connection-editor")
+            hasCommand("gnome-control-center") -> runDetached("gnome-control-center", "wifi")
+            hasCommand("kcmshell6") -> runDetached("kcmshell6", "kcm_networkmanagement")
+        }
+    }
+
+    fun openBluetoothSettings() {
+        when {
+            hasCommand("blueman-manager") -> runDetached("blueman-manager")
+            hasCommand("kcmshell6") -> runDetached("kcmshell6", "kcm_bluetooth")
+        }
+    }
+
+    fun toggleBluetooth(on: Boolean): Boolean {
+        if (!hasCommand("bluetoothctl")) return false
+        return runDetached("bluetoothctl", "power", if (on) "on" else "off")
+    }
+
+    // KDE Connect
+    fun hasKdeConnect(): Boolean = hasCommand("kdeconnect-app") || hasCommand("kdeconnect-cli")
+    fun openKdeConnect(): Boolean = when {
+        hasCommand("kdeconnect-app") -> runDetached("kdeconnect-app")
+        hasCommand("kdeconnect-settings") -> runDetached("kdeconnect-settings")
+        else -> false
+    }
+
+    // Spectacle-style Screenshot (grim + slurp)
+    fun takeScreenshot(mode: String, delaySeconds: Int = 0): String {
+        val dir = File(System.getProperty("user.home"), "Pictures/Screenshots")
+        dir.mkdirs()
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
+        val target = File(dir, "Telos-$stamp.png").absolutePath
+        if (!hasCommand("grim")) return "Install grim (and slurp for region capture)"
+        if (delaySeconds > 0) Thread.sleep(delaySeconds * 1000L)
+        return when (mode) {
+            "region" -> {
+                if (!hasCommand("slurp")) return "Install slurp for region screenshots"
+                val geom = runCapture("slurp")?.trim().orEmpty()
+                if (geom.isEmpty()) return "Screenshot cancelled"
+                val ok = runCapture("grim", "-g", geom, target) != null
+                if (ok) "Saved $target" else "Region capture failed"
+            }
+            else -> {
+                val p = ProcessBuilder("grim", target).start()
+                if (p.waitFor(8, TimeUnit.SECONDS) && p.exitValue() == 0) "Saved $target" else "Screenshot failed"
+            }
+        }
+    }
+
+    // KRunner shell / URL launcher
+    fun runShellCommand(command: String): Boolean {
+        if (command.isBlank()) return false
+        return try {
+            val shell = System.getenv("SHELL")?.takeIf { it.isNotBlank() } ?: "/bin/sh"
+            ProcessBuilder(shell, "-c", command).start()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun openUrl(url: String): Boolean = runDetached("xdg-open", url)
+
+    // Power & Session Actions
+    fun lockScreen() {
+        when {
+            hasCommand("swaylock") -> runDetached("swaylock", "-f", "-c", "141A24")
+            hasCommand("gtklock") -> runDetached("gtklock")
+            hasCommand("loginctl") -> runDetached("loginctl", "lock-session")
+        }
+    }
+
+    fun suspendSystem() = runDetached("systemctl", "suspend")
+    fun rebootSystem() = runDetached("systemctl", "reboot")
+    fun powerOffSystem() = runDetached("systemctl", "poweroff")
+
+    // Sync virtual desktop count into ~/.config/labwc/rc.xml
+    fun updateLabwcDesktopCount(count: Int) {
+        try {
+            val rc = File(System.getProperty("user.home"), ".config/labwc/rc.xml")
+            if (!rc.exists()) return
+            val clamped = count.coerceIn(2, 8)
+            val updated = rc.readText().replace(
+                Regex("<desktops\\s+number=\"\\d+\""),
+                "<desktops number=\"$clamped\""
+            )
+            rc.writeText(updated)
+            runDetached("labwc", "--reconfigure")
+        } catch (_: Exception) {
+            // Best-effort
+        }
+    }
+}
+
+// --- Klipper-style Clipboard History ---
+object ClipboardHistory {
+    private val items = mutableListOf<String>()
+
+    fun pollCurrent(): List<String> {
+        val text = try {
+            val sys = Toolkit.getDefaultToolkit().systemClipboard
+            if (sys.isDataFlavorAvailable(DataFlavor.stringFlavor)) {
+                (sys.getData(DataFlavor.stringFlavor) as? String)?.trim()
+            } else null
+        } catch (_: Exception) {
+            null
+        }
+        if (!text.isNullOrBlank()) {
+            synchronized(items) {
+                if (items.firstOrNull() != text) {
+                    items.remove(text)
+                    items.add(0, text)
+                    if (items.size > 30) items.removeAt(items.lastIndex)
+                }
+            }
+        }
+        return snapshot()
+    }
+
+    fun snapshot(): List<String> = synchronized(items) { items.toList() }
+
+    fun copyToClipboard(text: String) {
+        try {
+            Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+        } catch (_: Exception) {
+            // Best-effort
+        }
+        synchronized(items) {
+            items.remove(text)
+            items.add(0, text)
+        }
+    }
+
+    fun clear() = synchronized(items) { items.clear() }
+}
+
+// --- Real Linux System Monitor Reader (KSysGuard / Plasma System Monitor) ---
+object SystemMonitorReader {
+    private var lastTotal = 0L
+    private var lastIdle = 0L
+
+    fun read(): SystemStats {
+        val cpuPct = readCpuPercent()
+        val (usedGb, totalGb, ramPct) = readMemory()
+        val root = File("/")
+        val diskTotal = root.totalSpace / 1_073_741_824.0
+        val diskFree = root.usableSpace / 1_073_741_824.0
+        val diskUsed = (diskTotal - diskFree).coerceAtLeast(0.0)
+        val diskPct = if (diskTotal > 0.0) ((diskUsed / diskTotal) * 100).toInt().coerceIn(0, 100) else 0
+        val (batPct, charging) = readBattery()
+        return SystemStats(
+            cpuPercent = cpuPct,
+            cpuCores = Runtime.getRuntime().availableProcessors(),
+            ramUsedGb = usedGb,
+            ramTotalGb = totalGb,
+            ramPercent = ramPct,
+            diskUsedGb = diskUsed,
+            diskTotalGb = diskTotal,
+            diskPercent = diskPct,
+            batteryPercent = batPct,
+            batteryCharging = charging,
+            uptimeLabel = readUptime(),
+        )
+    }
+
+    private fun readCpuPercent(): Int {
+        return try {
+            val line = File("/proc/stat").bufferedReader().use { it.readLine() } ?: return 0
+            val parts = line.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
+            if (parts.size < 4) return 0
+            val idle = parts[3] + (parts.getOrNull(4) ?: 0L)
+            val total = parts.sum()
+            val diffTotal = total - lastTotal
+            val diffIdle = idle - lastIdle
+            lastTotal = total
+            lastIdle = idle
+            if (diffTotal <= 0L) 0 else (((diffTotal - diffIdle).toDouble() / diffTotal) * 100).toInt().coerceIn(0, 100)
+        } catch (_: Exception) {
+            0
+        }
+    }
+
+    private fun readMemory(): Triple<Double, Double, Int> {
+        return try {
+            var totalKb = 0L
+            var availKb = 0L
+            File("/proc/meminfo").forEachLine { line ->
+                when {
+                    line.startsWith("MemTotal:") -> totalKb = Regex("\\d+").find(line)?.value?.toLongOrNull() ?: 0L
+                    line.startsWith("MemAvailable:") -> availKb = Regex("\\d+").find(line)?.value?.toLongOrNull() ?: 0L
+                }
+            }
+            if (totalKb <= 0L) return Triple(0.0, 0.0, 0)
+            val usedKb = (totalKb - availKb).coerceAtLeast(0L)
+            val pct = ((usedKb.toDouble() / totalKb) * 100).toInt().coerceIn(0, 100)
+            Triple(usedKb / 1_048_576.0, totalKb / 1_048_576.0, pct)
+        } catch (_: Exception) {
+            Triple(0.0, 0.0, 0)
+        }
+    }
+
+    private fun readBattery(): Pair<Int?, Boolean> {
+        return try {
+            val dir = File("/sys/class/power_supply")
+            val bat = dir.listFiles()?.firstOrNull { it.name.startsWith("BAT") } ?: return null to false
+            val cap = File(bat, "capacity").takeIf { it.exists() }?.readText()?.trim()?.toIntOrNull()
+            val status = File(bat, "status").takeIf { it.exists() }?.readText()?.trim().orEmpty()
+            cap to status.equals("Charging", ignoreCase = true)
+        } catch (_: Exception) {
+            null to false
+        }
+    }
+
+    private fun readUptime(): String {
+        return try {
+            val secs = File("/proc/uptime").readText().substringBefore(" ").toDouble().toLong()
+            val hrs = secs / 3600
+            val mins = (secs % 3600) / 60
+            "${hrs}h ${mins}m"
+        } catch (_: Exception) {
+            ""
+        }
+    }
+}
+
+// --- Proper Recursive-Descent Math Evaluator (KRunner + Calculator) ---
+fun evaluateMathExpression(raw: String): String {
+    val expr = raw.trim().removePrefix("=").replace(" ", "")
+    if (expr.isEmpty() || !Regex("^[0-9+\\-*/%^().]+$").matches(expr)) return ""
+    var pos = 0
+
+    fun peek(): Char? = if (pos < expr.length) expr[pos] else null
+    fun eat(): Char = expr[pos++]
+
+    fun parseExpression(): Double {
+        var v = parseTerm()
+        while (peek() == '+' || peek() == '-') {
+            val op = eat()
+            val r = parseTerm()
+            v = if (op == '+') v + r else v - r
+        }
+        return v
+    }
+
+    fun parseTerm(): Double {
+        var v = parsePower()
+        while (peek() == '*' || peek() == '/' || peek() == '%') {
+            val op = eat()
+            val r = parsePower()
+            v = when (op) {
+                '*' -> v * r
+                '/' -> if (r == 0.0) Double.NaN else v / r
+                else -> v % r
+            }
+        }
+        return v
+    }
+
+    fun parsePower(): Double {
+        val base = parseFactor()
+        return if (peek() == '^') {
+            eat()
+            base.pow(parsePower())
+        } else base
+    }
+
+    fun parseFactor(): Double {
+        val c = peek() ?: return Double.NaN
+        return when {
+            c == '+' -> { eat(); parseFactor() }
+            c == '-' -> { eat(); -parseFactor() }
+            c == '(' -> {
+                eat()
+                val v = parseExpression()
+                if (peek() == ')') eat()
+                v
+            }
+            c.isDigit() || c == '.' -> {
+                val start = pos
+                while (peek()?.let { it.isDigit() || it == '.' } == true) eat()
+                expr.substring(start, pos).toDoubleOrNull() ?: Double.NaN
+            }
+            else -> Double.NaN
+        }
+    }
+
+    return try {
+        val result = parseExpression()
+        if (pos != expr.length || result.isNaN() || result.isInfinite()) ""
+        else if (result % 1.0 == 0.0) result.toLong().toString()
+        else "%.6f".format(result).trimEnd('0').trimEnd('.')
+    } catch (_: Exception) {
+        ""
+    }
+}
+
+// --- KDE Plasma-style System Settings Dialog ---
+@Composable
+fun SystemSettingsDialog(
+    config: TelosDesktopConfig,
+    accentSoft: Color,
+    onUpdateConfig: (TelosDesktopConfig) -> Unit,
+    onStatus: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var tab by remember { mutableStateOf(0) }
+    var volume by remember { mutableStateOf(SystemControls.getVolumePercent().toFloat()) }
+    var muted by remember { mutableStateOf(SystemControls.isMuted()) }
+    var brightness by remember { mutableStateOf(SystemControls.getBrightnessPercent()?.toFloat()) }
+    val tabs = listOf("Appearance", "Display", "Audio & Power", "Desktop", "Shortcuts")
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            color = PlasmaBg,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.width(680.dp).heightIn(max = 560.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))
+        ) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Tune, contentDescription = null, tint = accentSoft)
+                        Text("Telos System Settings", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PlasmaText)
+                    }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = PlasmaMuted) }
+                }
+
+                // Navigation Tabs
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    tabs.forEachIndexed { idx, label ->
+                        Surface(
+                            color = if (tab == idx) accentSoft.copy(alpha = 0.22f) else PlasmaCard,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .border(1.dp, if (tab == idx) accentSoft else PlasmaBorder, RoundedCornerShape(8.dp))
+                                .clickable { tab = idx }
+                        ) {
+                            Text(
+                                label,
+                                fontSize = 12.sp,
+                                fontWeight = if (tab == idx) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (tab == idx) PlasmaText else PlasmaMuted,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = PlasmaBorder)
+
+                LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when (tab) {
+                        0 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("Accent Color (Fluent / Breeze)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    TELOS_ACCENT_PRESETS.forEach { preset ->
+                                        val selected = config.accentId == preset.id
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(CircleShape)
+                                                .background(Color(preset.softHex))
+                                                .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else PlasmaBorder, CircleShape)
+                                                .clickable {
+                                                    onUpdateConfig(config.copy(accentId = preset.id))
+                                                    onStatus("Accent set to ${preset.label}")
+                                                }
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Wallpaper", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Button(onClick = {
+                                        val chooser = JFileChooser().apply {
+                                            dialogTitle = "Select Wallpaper Image"
+                                            fileFilter = FileNameExtensionFilter("Images", "png", "jpg", "jpeg", "webp")
+                                        }
+                                        if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+                                            val p = chooser.selectedFile.absolutePath
+                                            onUpdateConfig(config.copy(wallpaperPath = p))
+                                            onStatus(SystemControls.applyWallpaper(p))
+                                        }
+                                    }) { Text("Choose Image…", fontSize = 12.sp) }
+                                    Text(
+                                        config.wallpaperPath.ifBlank { "Default Win11 Dark gradient" }.substringAfterLast("/"),
+                                        fontSize = 12.sp,
+                                        color = PlasmaMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        1 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column {
+                                        Text("Night Light (Plasma Night Color)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Warmer screen temperature (${config.nightLightTempK}K)", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(
+                                        checked = config.nightLightEnabled,
+                                        onCheckedChange = { on ->
+                                            val next = config.copy(nightLightEnabled = on)
+                                            onUpdateConfig(next)
+                                            onStatus(SystemControls.applyNightLight(on, next.nightLightTempK))
+                                        }
+                                    )
+                                }
+                                Slider(
+                                    value = config.nightLightTempK.toFloat(),
+                                    onValueChange = { onUpdateConfig(config.copy(nightLightTempK = it.toInt())) },
+                                    onValueChangeFinished = {
+                                        if (config.nightLightEnabled) {
+                                            onStatus(SystemControls.applyNightLight(true, config.nightLightTempK))
+                                        }
+                                    },
+                                    valueRange = 2700f..6500f,
+                                )
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Display Scale (Wayland / wlr-randr)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(1.0, 1.25, 1.5, 2.0).forEach { scale ->
+                                        OutlinedButton(
+                                            onClick = {
+                                                onUpdateConfig(config.copy(displayScale = scale))
+                                                onStatus(SystemControls.applyDisplayScale(scale))
+                                            },
+                                            colors = if (config.displayScale == scale) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                        ) { Text("${(scale * 100).toInt()}%", fontSize = 12.sp) }
+                                    }
+                                }
+                            }
+                        }
+                        2 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Volume: ${volume.toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                    TextButton(onClick = {
+                                        SystemControls.toggleMute()
+                                        muted = !muted
+                                    }) { Text(if (muted) "Unmute" else "Mute", fontSize = 12.sp) }
+                                }
+                                Slider(
+                                    value = volume.coerceIn(0f, 100f),
+                                    onValueChange = {
+                                        volume = it
+                                        SystemControls.setVolumePercent(it.toInt())
+                                    },
+                                    valueRange = 0f..100f,
+                                )
+                                if (brightness != null) {
+                                    Text("Brightness: ${brightness!!.toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                    Slider(
+                                        value = brightness!!,
+                                        onValueChange = {
+                                            brightness = it
+                                            SystemControls.setBrightnessPercent(it.toInt())
+                                        },
+                                        valueRange = 5f..100f,
+                                    )
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Power Profile", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PowerProfile.entries.forEach { p ->
+                                        OutlinedButton(
+                                            onClick = {
+                                                onUpdateConfig(config.copy(powerProfile = p))
+                                                val ok = SystemControls.setPowerProfile(p)
+                                                onStatus(if (ok) "Power profile: ${p.label}" else "Install power-profiles-daemon to switch profiles")
+                                            },
+                                            colors = if (config.powerProfile == p) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                        ) { Text(p.label, fontSize = 12.sp) }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = { SystemControls.openNetworkSettings() }) { Text("Network Manager", fontSize = 12.sp) }
+                                    OutlinedButton(onClick = { SystemControls.openBluetoothSettings() }) { Text("Bluetooth", fontSize = 12.sp) }
+                                    if (SystemControls.hasKdeConnect()) {
+                                        OutlinedButton(onClick = { SystemControls.openKdeConnect() }) { Text("KDE Connect", fontSize = 12.sp) }
+                                    }
+                                }
+                            }
+                        }
+                        3 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text("Show Desktop Widgets (System Health & Quick Toggles)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Compact Plasma-style cards above your app grid", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(checked = config.showDesktopWidgets, onCheckedChange = { onUpdateConfig(config.copy(showDesktopWidgets = it)) })
+                                }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text("Clipboard History (Klipper)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Keep last 30 copied text items locally", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(checked = config.clipboardHistoryEnabled, onCheckedChange = { onUpdateConfig(config.copy(clipboardHistoryEnabled = it)) })
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Virtual Desktops (${config.virtualDesktopCount})", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(2, 4, 6, 8).forEach { n ->
+                                        OutlinedButton(
+                                            onClick = {
+                                                onUpdateConfig(config.copy(virtualDesktopCount = n))
+                                                SystemControls.updateLabwcDesktopCount(n)
+                                                onStatus("Set $n virtual desktops in labwc")
+                                            },
+                                            colors = if (config.virtualDesktopCount == n) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                        ) { Text("$n", fontSize = 12.sp) }
+                                    }
+                                }
+                            }
+                        }
+                        4 -> item {
+                            val keys = listOf(
+                                "Win + Left / Right" to "Snap window left / right half",
+                                "Win + Up / Down" to "Maximize / restore window",
+                                "Win + 1 / 2 / 3 / 4" to "Quarter screen Snap Layouts",
+                                "Win + Ctrl + Left / Right" to "Switch virtual desktop",
+                                "Alt + Tab" to "Windows 11 / Plasma window switcher",
+                                "Win + D" to "Show desktop (minimize all)",
+                                "Win + E" to "Open File Manager",
+                                "Print" to "Take screenshot to ~/Pictures/Screenshots",
+                                "= 2*(14+6)" to "KRunner instant math in search bar",
+                                "> htop" to "Run shell command from search bar",
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                keys.forEach { (k, d) ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(PlasmaCard).padding(horizontal = 12.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(k, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = accentSoft)
+                                        Text(d, fontSize = 12.sp, color = PlasmaMuted)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- Klipper-style Clipboard History Dialog ---
+@Composable
+fun ClipboardDialog(
+    accentSoft: Color,
+    onCopied: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var items by remember { mutableStateOf(ClipboardHistory.pollCurrent()) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(color = PlasmaBg, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(520.dp).heightIn(max = 500.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.ContentPaste, contentDescription = null, tint = accentSoft)
+                        Text("Clipboard History (Klipper)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = PlasmaText)
+                    }
+                    Row {
+                        TextButton(onClick = {
+                            ClipboardHistory.clear()
+                            items = emptyList()
+                        }) { Text("Clear", fontSize = 12.sp) }
+                        IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = PlasmaMuted) }
+                    }
+                }
+                if (items.isEmpty()) {
+                    Text("No clipboard entries yet. Copy text in any app.", fontSize = 12.sp, color = PlasmaMuted)
+                } else {
+                    LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(items) { entry ->
+                            Surface(
+                                color = PlasmaCard,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth().border(1.dp, PlasmaBorder, RoundedCornerShape(10.dp)).clickable {
+                                    ClipboardHistory.copyToClipboard(entry)
+                                    onCopied("Copied back to clipboard")
+                                    onDismiss()
+                                }
+                            ) {
+                                Text(entry, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = PlasmaText, modifier = Modifier.padding(10.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- Plasma System Monitor Dialog ---
+@Composable
+fun SystemMonitorDialog(accentSoft: Color, onDismiss: () -> Unit) {
+    var stats by remember { mutableStateOf(SystemMonitorReader.read()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            stats = withContext(Dispatchers.IO) { SystemMonitorReader.read() }
+            delay(2000)
+        }
+    }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(color = PlasmaBg, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(480.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = accentSoft)
+                        Text("System Monitor", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = PlasmaText)
+                    }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = PlasmaMuted) }
+                }
+                MonitorRow("CPU (${stats.cpuCores} cores)", "${stats.cpuPercent}%", stats.cpuPercent / 100f, accentSoft)
+                MonitorRow("Memory (RAM)", "${"%.1f".format(stats.ramUsedGb)} / ${"%.1f".format(stats.ramTotalGb)} GB (${stats.ramPercent}%)", stats.ramPercent / 100f, Color(0xFF6CCB5F))
+                MonitorRow("Root Disk (/)", "${"%.1f".format(stats.diskUsedGb)} / ${"%.1f".format(stats.diskTotalGb)} GB (${stats.diskPercent}%)", stats.diskPercent / 100f, Color(0xFFFBBF24))
+                if (stats.batteryPercent != null) {
+                    MonitorRow(
+                        if (stats.batteryCharging) "Battery (Charging)" else "Battery",
+                        "${stats.batteryPercent}%",
+                        stats.batteryPercent!! / 100f,
+                        Color(0xFF38BDF8),
+                    )
+                }
+                if (stats.uptimeLabel.isNotBlank()) {
+                    Text("Uptime: ${stats.uptimeLabel}", fontSize = 12.sp, color = PlasmaMuted)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonitorRow(label: String, value: String, progress: Float, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, fontSize = 12.5.sp, color = PlasmaText)
+            Text(value, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = PlasmaMuted)
+        }
+        LinearProgressIndicator(
+            progress = { progress.coerceIn(0f, 1f) },
+            color = color,
+            trackColor = PlasmaCard,
+            modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
+        )
+    }
+}
+
+// --- Spectacle-style Screenshot Dialog ---
+@Composable
+fun SpectacleDialog(
+    accentSoft: Color,
+    onCapture: (mode: String, delaySeconds: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(color = PlasmaBg, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(420.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.ScreenshotMonitor, contentDescription = null, tint = accentSoft)
+                        Text("Screenshot (Spectacle)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = PlasmaText)
+                    }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = PlasmaMuted) }
+                }
+                Text("Captures are saved to ~/Pictures/Screenshots", fontSize = 12.sp, color = PlasmaMuted)
+                Button(onClick = { onDismiss(); onCapture("full", 0) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Full Screen (Instant)")
+                }
+                OutlinedButton(onClick = { onDismiss(); onCapture("region", 0) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Select Region (slurp)")
+                }
+                OutlinedButton(onClick = { onDismiss(); onCapture("full", 3) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Full Screen (3s Delay)")
+                }
+            }
+        }
+    }
+}
+
+// --- KDE Plasma Power & Session Dialog ---
+@Composable
+fun PowerMenuDialog(
+    accentSoft: Color,
+    onExitSession: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(color = PlasmaBg, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(420.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Session & Power", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PlasmaText)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PowerTile("Lock", Icons.Rounded.Lock, accentSoft, Modifier.weight(1f)) { SystemControls.lockScreen(); onDismiss() }
+                    PowerTile("Sleep", Icons.Rounded.Bedtime, Color(0xFF818CF8), Modifier.weight(1f)) { SystemControls.suspendSystem(); onDismiss() }
+                    PowerTile("Log Out", Icons.Rounded.Logout, Color(0xFFFBBF24), Modifier.weight(1f)) { onExitSession() }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PowerTile("Restart", Icons.Rounded.RestartAlt, Color(0xFF38BDF8), Modifier.weight(1f)) { SystemControls.rebootSystem(); onDismiss() }
+                    PowerTile("Shut Down", Icons.Rounded.PowerSettingsNew, Color(0xFFEF4444), Modifier.weight(1f)) { SystemControls.powerOffSystem(); onDismiss() }
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Cancel") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PowerTile(label: String, icon: ImageVector, tint: Color, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(PlasmaCard)
+            .border(1.dp, PlasmaBorder, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Text(label, fontSize = 12.sp, color = PlasmaText)
+    }
+}
