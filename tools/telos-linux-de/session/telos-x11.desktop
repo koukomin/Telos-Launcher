@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Telos Desktop (X11)
+Comment=Native Telos Linux Desktop Environment (X11 fallback)
+Exec=/usr/local/bin/telos-session x11
+Type=Application
+DesktopNames=Telos

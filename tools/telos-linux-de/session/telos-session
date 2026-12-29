@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="${1:-wayland}"
+export XDG_CURRENT_DESKTOP=Telos
+export XDG_SESSION_DESKTOP=telos
+
+if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
+  mkdir -p "${HOME}/.config/labwc"
+  if [ -f /usr/share/telos-desktop/session/labwc-autostart ] && [ ! -f "${HOME}/.config/labwc/autostart" ]; then
+    cp /usr/share/telos-desktop/session/labwc-autostart "${HOME}/.config/labwc/autostart"
+    chmod +x "${HOME}/.config/labwc/autostart"
+  fi
+  exec labwc
+fi
+
+if [ "${MODE}" = "wayland" ] && command -v cage >/dev/null 2>&1; then
+  exec cage -- /usr/local/bin/telos-desktop --session
+fi
+
+if command -v openbox-session >/dev/null 2>&1; then
+  /usr/local/bin/telos-desktop --session &
+  exec openbox-session
+fi
+
+exec /usr/local/bin/telos-desktop --session

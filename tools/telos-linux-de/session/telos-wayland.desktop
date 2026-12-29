@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Telos Desktop (Wayland)
+Comment=Native Telos Linux Desktop Environment powered by Compose Multiplatform
+Exec=/usr/local/bin/telos-session wayland
+Type=Application
+DesktopNames=Telos
