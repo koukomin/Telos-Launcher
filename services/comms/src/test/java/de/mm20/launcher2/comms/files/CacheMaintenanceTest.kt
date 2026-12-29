@@ -15,6 +15,19 @@ class CacheMaintenanceTest {
         check(setLastModified(now - days * 86_400_000L))
     }
 
+    @Test fun prunesInterruptedOwnedDownloadsOnly() {
+        val base = "remote_previews/" + "a".repeat(64)
+        val old = sample("$base.pdf.part", 9)
+        val active = sample("$base.jpg.part", 0)
+        val unrelated = sample("remote_previews/notes.pdf.part", 9)
+        val thumb = sample("viewer-thumb-aB12.zip", 9)
+        CacheMaintenance.prune(temp.root, 1024L, now)
+        assertFalse(old.exists())
+        assertFalse(thumb.exists())
+        assertTrue(active.exists())
+        assertTrue(unrelated.exists())
+    }
+
     @Test fun protectsRecoveryAndPersonalFiles() {
         val keep = listOf("doc_undo/a.bak", "pdftools/out/r_1.pdf", "floating_launcher_dock/x.apk",
             "mms/in_1.dat", "backup/settings.json", "subtitles/import-movie.srt", "torrent/x.mp4",

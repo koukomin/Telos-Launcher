@@ -7,12 +7,12 @@ import java.nio.file.Files
 internal object CacheMaintenance {
     private const val DAY = 86_400_000L
     private val formats = mapOf(
-        "" to Regex("""(?:user_playlists_cache-[\w-]+\.json|viewer-thumb-\d+\.zip|scrubbed_\d+\.jpg|telos-bracket[a-zA-Z0-9_-]+\.jpg|camera-export[a-zA-Z0-9_-]+\.tmp)"""),
+        "" to Regex("""(?:user_playlists_cache-[\w-]+\.json|viewer-thumb-[a-zA-Z0-9_-]+\.zip|scrubbed_\d+\.jpg|telos-bracket[a-zA-Z0-9_-]+\.jpg|camera-export[a-zA-Z0-9_-]+\.tmp)"""),
         "doc_view" to Regex("""-?\d+_.+"""),
         "lyrics" to Regex("""[a-f0-9]{32}\.(json|tmp)"""),
         "file-thumbs" to Regex("""[a-f0-9]{1,8}\.jpg"""),
         "telos_icons_144" to Regex("""[\w.-]+_\d+_\d+\.cache"""),
-        "remote_previews" to Regex("""[a-f0-9]{64}\.[\w]+"""),
+        "remote_previews" to Regex("""[a-f0-9]{64}\.\w+(?:\.part)?"""),
         "photos" to Regex("""clean_\d+\.(jpg|png)"""),
         "exif-stripped" to Regex(""".+_clean\.(jpg|jpeg|png|webp)"""),
         "share_guard" to Regex("""scrubbed_[a-f0-9-]{36}\.jpg"""),

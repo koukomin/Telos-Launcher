@@ -115,13 +115,22 @@ fun TrashScreen() {
     var priv by remember { mutableStateOf(cleaner.privileged) }
     val selected = remember { mutableStateMapOf<DiskCleaner.Kind, Boolean>() }
 
+    val binGeneration = remember { java.util.concurrent.atomic.AtomicLong() }
     fun reloadBin() {
+        val generation = binGeneration.incrementAndGet()
         scope.launch {
+            if (generation != binGeneration.get()) return@launch
             loadingBin = true
-            try { bin = trash.entries() }
+            try {
+                val snapshot = trash.entries()
+                if (generation == binGeneration.get()) bin = snapshot
+            }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (failure: Exception) { status = failure.localizedMessage.orEmpty() }
-            finally { loadingBin = false }
+            catch (failure: Exception) {
+                if (generation == binGeneration.get()) status = failure.localizedMessage.orEmpty()
+            } finally {
+                if (generation == binGeneration.get()) loadingBin = false
+            }
         }
     }
     LaunchedEffect(Unit) { reloadBin() }

@@ -77,6 +77,7 @@ import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropGridState
 import de.mm20.launcher2.ui.launcher.shutters.ShutterGate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -313,8 +314,11 @@ internal sealed interface FileDockItem {
  * that grant still being valid, so this makes an independent copy we own outright while the grant
  * is still fresh.
  */
+private val dockImports = Dispatchers.IO.limitedParallelism(1)
+
+// INVARIANT: reject excess imports without evicting any user-held dock item.
 internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType: String?): Uri? =
-    withContext(Dispatchers.IO) {
+    withContext(dockImports) {
         try {
             // Dock entries outlive a cache clear and may be the only copy accessible through a URI grant.
             val dockDir = File(context.filesDir, "floating_launcher_dock").apply { mkdirs() }
@@ -326,7 +330,21 @@ internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType:
             val staging = File(dockDir, "." + file.name + ".part")
             try {
                 context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                    staging.outputStream().use { output -> input.copyTo(output) }
+                    val mib = 1024L * 1024
+                    val used = dockDir.listFiles()?.sumOf { it.length() } ?: return@withContext null
+                    var remaining = minOf(128 * mib, 256 * mib - used, dockDir.usableSpace - 64 * mib)
+                    check(remaining > 0)
+                    staging.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            check(count > 0 && count <= remaining)
+                            output.write(buffer, 0, count)
+                            remaining -= count
+                        }
+                    }
                 } ?: return@withContext null
                 val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
                 check(staging.renameTo(file))

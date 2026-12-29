@@ -131,7 +131,7 @@ object StremioStreamPreCache {
                     if (!isActive) return@launch
                     check(target.renameTo(completed))
                     _progress.update { entries ->
-                        entries.filterValues { it !is PreCacheStatus.Ready } +
+                        entries.filterValues { it !is PreCacheStatus.Ready || it.file.parentFile != dir } +
                             (streamKey to PreCacheStatus.Ready(100, completed))
                     }
                 }
