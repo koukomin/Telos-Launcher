@@ -42,7 +42,8 @@ sealed interface PreCacheStatus {
 object StremioStreamPreCache {
 
     private const val DEFAULT_PRECACHE_BYTES = 48L * 1024L * 1024L // 48 MB fast-start buffer
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val owned = Regex("""[a-f0-9]{24}\.cache""")
     private val jobs = ConcurrentHashMap<String, Job>()
     private val _progress = MutableStateFlow<Map<String, PreCacheStatus>>(emptyMap())
     val progress: StateFlow<Map<String, PreCacheStatus>> = _progress.asStateFlow()
@@ -53,8 +54,7 @@ object StremioStreamPreCache {
         url: String,
         targetBytes: Long = DEFAULT_PRECACHE_BYTES,
     ) {
-        if (jobs[streamKey]?.isActive == true) return
-        if (jobs.isNotEmpty()) return
+        if (jobs.values.any { it.isActive }) return
         val app = context.applicationContext
         val budget = targetBytes.coerceIn(1L, DEFAULT_PRECACHE_BYTES)
         val hash = sha256(streamKey).take(24)
@@ -68,10 +68,8 @@ object StremioStreamPreCache {
                 val settings = de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(app)
                 val root = requireNotNull(settings.cacheDirectory(app))
                 val dir = File(root, "stremio-precache").apply { mkdirs() }
-                val previous = dir.listFiles().orEmpty().filter { it.isFile && it.extension == "cache" }
-                previous.forEach { it.delete() }
-                _progress.update { entries -> entries.filterValues { it !is PreCacheStatus.Ready } }
-                val target = File(dir, "$hash.cache")
+                val completed = File(dir, "$hash.cache")
+                val target = File.createTempFile("precache-", ".part", dir)
                 outFile = target
                 var currentUrl = url
                 var redirects = 0
@@ -103,8 +101,8 @@ object StremioStreamPreCache {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed("HTTP $code")) }
                     return@launch
                 }
-                val contentLen = activeConn.contentLengthLong.takeIf { it > 0L } ?: budget
-                val effectiveTarget = minOf(contentLen, budget).coerceAtLeast(1L)
+                val contentLen = activeConn.contentLengthLong
+                val effectiveTarget = bufferTarget(code, contentLen, activeConn.getHeaderField("Content-Range"), budget)
                 var downloaded = 0L
                 var lastPct = -1
                 val buf = ByteArray(64 * 1024)
@@ -113,6 +111,7 @@ object StremioStreamPreCache {
                         while (isActive && downloaded < effectiveTarget) {
                             val read = input.read(buf, 0, minOf(buf.size.toLong(), effectiveTarget - downloaded).toInt())
                             if (read == -1) break
+                            if (!isActive) return@launch
                             output.write(buf, 0, read)
                             downloaded += read
                             val pct = ((downloaded * 100L) / effectiveTarget).toInt().coerceIn(0, 100)
@@ -125,22 +124,31 @@ object StremioStreamPreCache {
                         }
                     }
                 }
-                if (isActive) {
-                    _progress.update { it + (streamKey to PreCacheStatus.Ready(100, target)) }
-                } else {
-                    runCatching { target.delete() }
+                if (!isActive) return@launch
+                check(downloaded == effectiveTarget || (code == 200 && contentLen < 0 && downloaded > 0)) { "Incomplete stream" }
+                // Never evict a usable buffer until its replacement has been fully written.
+                synchronized(this@StremioStreamPreCache) {
+                    if (!isActive) return@launch
+                    check(target.renameTo(completed))
+                    _progress.update { entries ->
+                        entries.filterValues { it !is PreCacheStatus.Ready } +
+                            (streamKey to PreCacheStatus.Ready(100, completed))
+                    }
                 }
+                dir.listFiles().orEmpty().filter {
+                    it != completed && owned.matches(it.name) && it.isFile
+                }.forEach { it.delete() }
             } catch (e: Exception) {
-                runCatching { outFile?.delete() }
                 if (isActive) {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed(e.message ?: "Error")) }
                 }
             } finally {
-                conn?.disconnect()
-                jobs.remove(streamKey)
+                runCatching { outFile?.delete() }
+                runCatching { conn?.disconnect() }
             }
         }
         jobs[streamKey] = job
+        job.invokeOnCompletion { jobs.remove(streamKey, job) }
         job.start()
     }
 
@@ -152,13 +160,14 @@ object StremioStreamPreCache {
     @Synchronized fun clearAll(context: Context) {
         jobs.values.forEach { it.cancel() }
         _progress.value = emptyMap()
-        if (jobs.isEmpty()) scope.launch {
-            synchronized(this@StremioStreamPreCache) {
-                if (jobs.isEmpty()) {
-                    val app = context.applicationContext
-                    val roots = listOf(app.cacheDir) + app.externalCacheDirs.filterNotNull()
-                    roots.forEach { root -> File(root, "stremio-precache").listFiles().orEmpty()
-                        .filter { it.isFile && it.extension == "cache" }.forEach { it.delete() } }
+        val app = context.applicationContext
+        // Serialized with the blocking writer, before any subsequent start.
+        scope.launch {
+            runCatching {
+                val roots = listOf(app.cacheDir) + app.externalCacheDirs.filterNotNull()
+                roots.forEach { root ->
+                    File(root, "stremio-precache").listFiles().orEmpty()
+                        .filter { it.isFile && owned.matches(it.name) }.forEach { it.delete() }
                 }
             }
         }
