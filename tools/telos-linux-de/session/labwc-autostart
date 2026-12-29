@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Autostart script for labwc running Telos Native Linux Desktop Environment
+
+if command -v nm-applet >/dev/null 2>&1; then
+  nm-applet --indicator &
+fi
+
+if command -v pipewire >/dev/null 2>&1; then
+  pipewire &
+fi
+
+/usr/local/bin/telos-desktop --session &
