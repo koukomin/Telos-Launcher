@@ -114,6 +114,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
     val dateFormatter = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy") }
     val hasPlayer = remember { SystemControls.hasPlayerCtl() }
+    val hasKdeConnect = remember { SystemControls.hasKdeConnect() }
 
     val activePreset = remember(config.accentId) {
         TELOS_ACCENT_PRESETS.firstOrNull { it.id == config.accentId } ?: TELOS_ACCENT_PRESETS.first()
@@ -123,7 +124,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
     fun updateConfig(next: TelosDesktopConfig) {
         config = next
-        ConfigStore.save(next)
+        scope.launch(Dispatchers.IO) { ConfigStore.save(next) }
     }
 
     fun togglePin(appId: String) {
@@ -176,9 +177,10 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
         }
     }
 
+    val quickMathRegex = remember { Regex("^[0-9().+\\-*/%^\\s]+$") }
     val mathPreview = remember(searchQuery) {
         val q = searchQuery.trim()
-        if (q.startsWith("=") || Regex("^[0-9().+\\-*/%^\\s]+$").matches(q) && q.any { it in "+-*/^%" }) {
+        if (q.startsWith("=") || (quickMathRegex.matches(q) && q.any { it in "+-*/^%" })) {
             evaluateMathExpression(q)
         } else ""
     }
@@ -244,8 +246,10 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 }
             }
             else -> {
-                val ok = DesktopAppScanner.launchLinuxApp(app)
-                statusBanner = if (ok) "Launched ${app.name}" else "Failed to launch ${app.name}"
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { DesktopAppScanner.launchLinuxApp(app) }
+                    statusBanner = if (ok) "Launched ${app.name}" else "Failed to launch ${app.name}"
+                }
             }
         }
     }
@@ -571,7 +575,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                             }
                             TextButton(onClick = { SystemControls.lockScreen() }) { Text(I18n.t(uiLang, "lock"), fontSize = 11.5.sp, color = TelosText) }
                             TextButton(onClick = { showSpectacleDialog = true }) { Text(I18n.t(uiLang, "capture"), fontSize = 11.5.sp, color = TelosText) }
-                            if (SystemControls.hasKdeConnect()) {
+                            if (hasKdeConnect) {
                                 TextButton(onClick = { SystemControls.openKdeConnect() }) { Text("KDE Connect", fontSize = 11.5.sp, color = accentSoft) }
                             }
                         }

@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private val OskBg = Color(0xF0202020)
 private val OskKeyBg = Color(0xFF2E2E2E)
@@ -94,12 +96,23 @@ fun TelosOskPanel(
     var capsLock by remember { mutableStateOf(false) }
     var sendExternal by remember { mutableStateOf(false) }
 
+    val scope = rememberCoroutineScope()
+    val hasWtype = remember { SystemControls.hasCommand("wtype") }
     val curCode = activeList[layoutIdx % activeList.size]
     val rows = if (symbolsMode) LAYOUT_ROWS["sym"]!! else (LAYOUT_ROWS[curCode] ?: LAYOUT_ROWS["us"]!!)
 
     fun emitText(txt: String) {
-        if (sendExternal && SystemControls.hasCommand("wtype")) {
-            ProcessBuilder("wtype", txt).start()
+        if (sendExternal && hasWtype) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    ProcessBuilder("wtype", "--", txt)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                } catch (_: Exception) {
+                    // Best-effort external typing
+                }
+            }
         } else {
             onInsertText(txt)
         }
@@ -107,8 +120,17 @@ fun TelosOskPanel(
     }
 
     fun emitKey(name: String, fallback: () -> Unit) {
-        if (sendExternal && SystemControls.hasCommand("wtype")) {
-            ProcessBuilder("wtype", "-k", name).start()
+        if (sendExternal && hasWtype) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    ProcessBuilder("wtype", "-k", name)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                } catch (_: Exception) {
+                    // Best-effort external key
+                }
+            }
         } else {
             fallback()
         }

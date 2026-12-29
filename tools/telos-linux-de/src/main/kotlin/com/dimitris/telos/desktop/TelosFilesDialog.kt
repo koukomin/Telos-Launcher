@@ -31,6 +31,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -97,8 +100,23 @@ private fun formatBytes(bytes: Long): String {
     return "%.2f GB".format(mb / 1024.0)
 }
 
+private val FILE_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+private val TRASH_STAMP_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+
+private fun sanitizeEntryName(raw: String): String? {
+    val clean = raw.trim().replace("/", "").replace("\u0000", "")
+    if (clean.isEmpty() || clean == "." || clean == "..") return null
+    return clean
+}
+
+private fun isSameOrDescendant(src: Path, dst: Path): Boolean {
+    val s = src.toAbsolutePath().normalize()
+    val d = dst.toAbsolutePath().normalize()
+    return d == s || d.startsWith(s)
+}
+
 private fun formatDate(ms: Long): String =
-    Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+    Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(FILE_DATE_FORMATTER)
 
 private fun trashFilesDir(): File {
     val f = File(System.getProperty("user.home"), ".local/share/Trash/files")
@@ -158,9 +176,12 @@ private fun copyRecursivelySafe(src: Path, dst: Path) {
 private fun moveToTrash(file: File): Boolean {
     return try {
         val dest = uniqueTargetFile(trashFilesDir(), file.name)
-        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))
+        val stamp = LocalDateTime.now().format(TRASH_STAMP_FORMATTER)
         val info = File(trashInfoDir(), "${dest.name}.trashinfo")
-        info.writeText("[Trash Info]\nPath=${file.absolutePath}\nDeletionDate=$stamp\n")
+        val encodedPath = file.absolutePath.split('/').joinToString("/") { seg ->
+            if (seg.isEmpty()) "" else URLEncoder.encode(seg, StandardCharsets.UTF_8).replace("+", "%20")
+        }
+        info.writeText("[Trash Info]\nPath=$encodedPath\nDeletionDate=$stamp\n")
         try {
             Files.move(file.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
         } catch (_: Exception) {
@@ -175,9 +196,12 @@ private fun moveToTrash(file: File): Boolean {
 
 private fun restoreFromTrash(file: File): String {
     val info = File(trashInfoDir(), "${file.name}.trashinfo")
-    val originalPath = if (info.exists()) {
+    val rawPath = if (info.exists()) {
         info.readLines().firstOrNull { it.startsWith("Path=") }?.removePrefix("Path=")?.trim()
     } else null
+    val originalPath = rawPath?.let {
+        try { URLDecoder.decode(it.replace("+", "%2B"), StandardCharsets.UTF_8) } catch (_: Exception) { it }
+    }
     val target = if (!originalPath.isNullOrBlank()) {
         val orig = File(originalPath)
         orig.parentFile?.mkdirs()
@@ -196,13 +220,14 @@ private fun restoreFromTrash(file: File): String {
 
 private fun createZipArchive(sources: List<File>, outZip: File): String {
     return try {
+        val outNorm = outZip.toPath().toAbsolutePath().normalize()
         ZipOutputStream(FileOutputStream(outZip)).use { zos ->
             for (src in sources) {
                 val baseParent = src.parentFile?.toPath() ?: continue
                 if (src.isDirectory) {
                     Files.walk(src.toPath()).use { stream ->
                         stream.forEach { p ->
-                            if (!Files.isDirectory(p)) {
+                            if (!Files.isDirectory(p) && p.toAbsolutePath().normalize() != outNorm) {
                                 val rel = baseParent.relativize(p).toString().replace('\\', '/')
                                 zos.putNextEntry(ZipEntry(rel))
                                 Files.copy(p, zos)
@@ -210,7 +235,7 @@ private fun createZipArchive(sources: List<File>, outZip: File): String {
                             }
                         }
                     }
-                } else {
+                } else if (src.toPath().toAbsolutePath().normalize() != outNorm) {
                     zos.putNextEntry(ZipEntry(src.name))
                     Files.copy(src.toPath(), zos)
                     zos.closeEntry()
@@ -335,7 +360,9 @@ fun TelosFilesDialog(
     var deleteConfirmTargets by remember { mutableStateOf<List<File>?>(null) }
     var propertiesTarget by remember { mutableStateOf<File?>(null) }
 
-    val mountedDrives = remember(refreshTick) { discoverMountedDrives() }
+    val mountedDrives by produceState(initialValue = emptyList<File>(), refreshTick) {
+        value = withContext(Dispatchers.IO) { discoverMountedDrives() }
+    }
 
     val leftPane = tabs.getOrElse(activeTabIndex) { tabs.first() }
     val activePane = if (splitEnabled && rightPaneFocused) rightPane else leftPane
@@ -398,6 +425,9 @@ fun TelosFilesDialog(
                 for (p in clip.paths) {
                     val src = File(p)
                     if (!src.exists()) continue
+                    if (src.isDirectory && isSameOrDescendant(src.toPath(), targetDir.toPath())) {
+                        continue
+                    }
                     val dst = uniqueTargetFile(targetDir, src.name)
                     try {
                         if (isMove) {
@@ -878,10 +908,16 @@ fun TelosFilesDialog(
                                 }) { Text("Copy Path", fontSize = 11.sp) }
 
                                 if (previewFile.isFile && previewFile.extension.lowercase() in TEXT_EXTS && previewFile.length() < 120_000) {
-                                    val snippet = remember(previewFile.absolutePath, refreshTick) {
-                                        try {
-                                            previewFile.readText().take(900)
-                                        } catch (_: Exception) { "" }
+                                    val snippet by produceState(initialValue = "", previewFile.absolutePath, refreshTick) {
+                                        value = withContext(Dispatchers.IO) {
+                                            try {
+                                                previewFile.inputStream().bufferedReader().use { reader ->
+                                                    val buf = CharArray(900)
+                                                    val n = reader.read(buf)
+                                                    if (n > 0) String(buf, 0, n) else ""
+                                                }
+                                            } catch (_: Exception) { "" }
+                                        }
                                     }
                                     if (snippet.isNotEmpty()) {
                                         Surface(color = FmBg, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -930,12 +966,14 @@ fun TelosFilesDialog(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { showNewDialog = null }) { Text("Cancel") }
                         Button(onClick = {
-                            val clean = newNameDraft.trim().replace("/", "")
-                            if (clean.isNotEmpty()) {
+                            val clean = sanitizeEntryName(newNameDraft)
+                            if (clean != null) {
                                 val target = File(activePane.currentDir, clean)
                                 if (isFolder) target.mkdirs() else target.createNewFile()
                                 refreshTick++
                                 statusText = "Created $clean"
+                            } else {
+                                statusText = "Invalid name"
                             }
                             showNewDialog = null
                         }) { Text("Create") }
@@ -956,11 +994,13 @@ fun TelosFilesDialog(
                         TextButton(onClick = { renameTarget = null }) { Text("Cancel") }
                         Button(onClick = {
                             val src = renameTarget!!
-                            val clean = renameDraft.trim().replace("/", "")
-                            if (clean.isNotEmpty()) {
+                            val clean = sanitizeEntryName(renameDraft)
+                            if (clean != null) {
                                 val ok = src.renameTo(File(src.parentFile, clean))
                                 statusText = if (ok) "Renamed to $clean" else "Rename failed"
                                 refreshTick++
+                            } else {
+                                statusText = "Invalid name"
                             }
                             renameTarget = null
                         }) { Text("Save") }
@@ -1079,13 +1119,14 @@ private fun FilePaneView(
                 .filter { showHidden || !it.name.startsWith(".") }
                 .filter { pane.filterQuery.isBlank() || it.name.contains(pane.filterQuery, ignoreCase = true) }
                 .map { EntryMeta(it, it.isDirectory, if (it.isFile) it.length() else 0L, it.lastModified(), it.extension.lowercase()) }
-            val comp = when (sortField) {
-                SortField.NAME -> compareBy<EntryMeta> { !it.isDir }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.file.name }
-                SortField.SIZE -> compareBy<EntryMeta> { !it.isDir }.thenBy { it.sizeBytes }
-                SortField.MODIFIED -> compareBy<EntryMeta> { !it.isDir }.thenBy { it.modifiedMs }
-                SortField.TYPE -> compareBy<EntryMeta> { !it.isDir }.thenBy { it.ext }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.file.name }
+            val fieldComp: Comparator<EntryMeta> = when (sortField) {
+                SortField.NAME -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.file.name }
+                SortField.SIZE -> compareBy { it.sizeBytes }
+                SortField.MODIFIED -> compareBy { it.modifiedMs }
+                SortField.TYPE -> compareBy<EntryMeta> { it.ext }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.file.name }
             }
-            if (sortAsc) raw.sortedWith(comp) else raw.sortedWith(comp.reversed())
+            val finalComp = compareBy<EntryMeta> { !it.isDir }.then(if (sortAsc) fieldComp else fieldComp.reversed())
+            raw.sortedWith(finalComp)
         }
     }
 

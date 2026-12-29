@@ -1,15 +1,24 @@
 package com.dimitris.telos.desktop
 
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 
 object AndroidRuntimeManager {
     private val safePkgRegex = Regex("^[a-zA-Z0-9._-]+$")
 
+    private val commandCache = ConcurrentHashMap<String, Boolean>()
+
+    fun clearCommandCache() = commandCache.clear()
+
     fun commandExists(cmd: String): Boolean {
-        val path = System.getenv("PATH") ?: return false
-        return path.split(File.pathSeparator).any { dir ->
-            val f = File(dir, cmd)
-            f.exists() && f.canExecute()
+        if (cmd.isBlank()) return false
+        return commandCache.getOrPut(cmd) {
+            val path = System.getenv("PATH") ?: return@getOrPut false
+            path.split(File.pathSeparator).any { dir ->
+                val f = File(dir, cmd)
+                f.exists() && f.canExecute()
+            }
         }
     }
 
@@ -134,21 +143,54 @@ object AndroidRuntimeManager {
         }
     }
 
-    private fun isWaydroidSessionRunning(): Boolean {
+    fun runCaptureWithTimeout(cmd: List<String>, timeoutSeconds: Long = 3): Pair<Int, String>? {
         return try {
-            val p = ProcessBuilder("waydroid", "status").redirectErrorStream(true).start()
-            val out = p.inputStream.bufferedReader().readText()
-            p.waitFor()
-            out.contains("RUNNING", ignoreCase = true)
+            val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
+            val buf = StringBuilder()
+            val reader = Thread {
+                try {
+                    p.inputStream.bufferedReader(Charsets.UTF_8).use { r ->
+                        val tmp = CharArray(2048)
+                        while (true) {
+                            val n = r.read(tmp)
+                            if (n < 0) break
+                            buf.append(tmp, 0, n)
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Process terminated
+                }
+            }.apply { isDaemon = true; start() }
+            val finished = p.waitFor(timeoutSeconds, TimeUnit.SECONDS)
+            if (!finished) {
+                p.destroyForcibly()
+                reader.join(500)
+                return null
+            }
+            reader.join(1000)
+            p.exitValue() to buf.toString()
         } catch (_: Exception) {
-            false
+            null
         }
+    }
+
+    private fun isWaydroidSessionRunning(): Boolean {
+        val res = runCaptureWithTimeout(listOf("waydroid", "status"), timeoutSeconds = 3) ?: return false
+        return res.second.contains("RUNNING", ignoreCase = true)
     }
 
     private fun runQuietOk(cmd: List<String>): Boolean {
         return try {
-            val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
-            p.waitFor() == 0
+            val p = ProcessBuilder(cmd)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
+            val finished = p.waitFor(3, TimeUnit.SECONDS)
+            if (!finished) {
+                p.destroyForcibly()
+                return false
+            }
+            p.exitValue() == 0
         } catch (_: Exception) {
             false
         }
