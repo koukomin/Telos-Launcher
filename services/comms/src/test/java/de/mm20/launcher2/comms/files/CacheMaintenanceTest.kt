@@ -66,4 +66,12 @@ class CacheMaintenanceTest {
         }
         assertTrue(CacheMaintenance.manualCandidate(temp.root, sample("user_playlists_cache-7.json", 1)))
     }
+
+    @Test fun expiredMixedSuffixesOnlyMatchOwnedOutputs() {
+        sample("telos-bracket7aB9.jpg", 10)
+        sample("camera-export_a8D.tmp", 10)
+        val keep = sample("camera-export_a8D.jpg", 10)
+        assertEquals(8L, CacheMaintenance.prune(temp.root, 100, now))
+        assertTrue(keep.exists())
+    }
 }
