@@ -501,12 +501,16 @@ object SystemControls {
                 xml = if (REPEAT_RATE_REGEX.containsMatchIn(xml)) {
                     xml.replace(REPEAT_RATE_REGEX, "<repeatRate>$rateClamped</repeatRate>")
                 } else {
-                    xml.replaceFirst(KEYBOARD_OPEN_TAG_REGEX) { "${it.value}\n    <repeatRate>$rateClamped</repeatRate>" }
+                    KEYBOARD_OPEN_TAG_REGEX.find(xml)?.let { match ->
+                        xml.replaceRange(match.range, "${match.value}\n    <repeatRate>$rateClamped</repeatRate>")
+                    } ?: xml
                 }
                 xml = if (REPEAT_DELAY_REGEX.containsMatchIn(xml)) {
                     xml.replace(REPEAT_DELAY_REGEX, "<repeatDelay>$delayClamped</repeatDelay>")
                 } else {
-                    xml.replaceFirst(KEYBOARD_OPEN_TAG_REGEX) { "${it.value}\n    <repeatDelay>$delayClamped</repeatDelay>" }
+                    KEYBOARD_OPEN_TAG_REGEX.find(xml)?.let { match ->
+                        xml.replaceRange(match.range, "${match.value}\n    <repeatDelay>$delayClamped</repeatDelay>")
+                    } ?: xml
                 }
                 rc.writeText(xml)
             }
@@ -730,66 +734,71 @@ private val MATH_EXPR_REGEX = Regex("^[0-9+\\-*/%^().]+$")
 fun evaluateMathExpression(raw: String): String {
     val expr = raw.trim().removePrefix("=").replace(" ", "")
     if (expr.isEmpty() || !MATH_EXPR_REGEX.matches(expr)) return ""
-    var pos = 0
+    // Class members can mutually recurse; local function declarations cannot refer forward.
+    class Parser {
+        var pos = 0
 
-    fun peek(): Char? = if (pos < expr.length) expr[pos] else null
-    fun eat(): Char = expr[pos++]
+        fun peek(): Char? = if (pos < expr.length) expr[pos] else null
+        fun eat(): Char = expr[pos++]
 
-    fun parseExpression(): Double {
-        var v = parseTerm()
-        while (peek() == '+' || peek() == '-') {
-            val op = eat()
-            val r = parseTerm()
-            v = if (op == '+') v + r else v - r
-        }
-        return v
-    }
-
-    fun parseTerm(): Double {
-        var v = parsePower()
-        while (peek() == '*' || peek() == '/' || peek() == '%') {
-            val op = eat()
-            val r = parsePower()
-            v = when (op) {
-                '*' -> v * r
-                '/' -> if (r == 0.0) Double.NaN else v / r
-                else -> v % r
+        fun parseExpression(): Double {
+            var v = parseTerm()
+            while (peek() == '+' || peek() == '-') {
+                val op = eat()
+                val r = parseTerm()
+                v = if (op == '+') v + r else v - r
             }
+            return v
         }
-        return v
-    }
 
-    fun parsePower(): Double {
-        val base = parseFactor()
-        return if (peek() == '^') {
-            eat()
-            base.pow(parsePower())
-        } else base
-    }
+        fun parseTerm(): Double {
+            var v = parsePower()
+            while (peek() == '*' || peek() == '/' || peek() == '%') {
+                val op = eat()
+                val r = parsePower()
+                v = when (op) {
+                    '*' -> v * r
+                    '/' -> if (r == 0.0) Double.NaN else v / r
+                    else -> v % r
+                }
+            }
+            return v
+        }
 
-    fun parseFactor(): Double {
-        val c = peek() ?: return Double.NaN
-        return when {
-            c == '+' -> { eat(); parseFactor() }
-            c == '-' -> { eat(); -parseFactor() }
-            c == '(' -> {
+        fun parsePower(): Double {
+            val base = parseFactor()
+            return if (peek() == '^') {
                 eat()
-                val v = parseExpression()
-                if (peek() == ')') eat()
-                v
+                base.pow(parsePower())
+            } else base
+        }
+
+        fun parseFactor(): Double {
+            val c = peek() ?: return Double.NaN
+            return when {
+                c == '+' -> { eat(); parseFactor() }
+                c == '-' -> { eat(); -parseFactor() }
+                c == '(' -> {
+                    eat()
+                    val v = parseExpression()
+                    if (peek() == ')') eat()
+                    v
+                }
+                c.isDigit() || c == '.' -> {
+                    val start = pos
+                    while (peek()?.let { it.isDigit() || it == '.' } == true) eat()
+                    expr.substring(start, pos).toDoubleOrNull() ?: Double.NaN
+                }
+                else -> Double.NaN
             }
-            c.isDigit() || c == '.' -> {
-                val start = pos
-                while (peek()?.let { it.isDigit() || it == '.' } == true) eat()
-                expr.substring(start, pos).toDoubleOrNull() ?: Double.NaN
-            }
-            else -> Double.NaN
         }
     }
+
+    val parser = Parser()
 
     return try {
-        val result = parseExpression()
-        if (pos != expr.length || result.isNaN() || result.isInfinite()) ""
+        val result = parser.parseExpression()
+        if (parser.pos != expr.length || result.isNaN() || result.isInfinite()) ""
         else if (result % 1.0 == 0.0) result.toLong().toString()
         else "%.6f".format(result).trimEnd('0').trimEnd('.')
     } catch (_: Exception) {
