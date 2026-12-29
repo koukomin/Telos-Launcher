@@ -19,11 +19,18 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
         val now = System.currentTimeMillis()
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             CacheMaintenance.prune(applicationContext.cacheDir, limit, now)
-            applicationContext.externalCacheDirs.filterNotNull().forEach { volume ->
+            val volumes = try {
+                applicationContext.externalCacheDirs.filterNotNull()
+            } catch (_: SecurityException) {
+                emptyList()
+            }
+            volumes.forEach { volume ->
                 try {
                     CacheMaintenance.prune(volume, limit, now, external = true)
                 } catch (_: java.io.IOException) {
                     // A removable volume can be ejected during the scan.
+                } catch (_: SecurityException) {
+                    // Android may revoke removable-volume access after enumeration.
                 }
             }
         }
