@@ -39,6 +39,42 @@ jobs:
       - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r linux-x64 --self-contained true
       - run: python tools/release-shizuku-native-check-test.py
 
+  validate-macos-package:
+    name: Validate Intel-hosted macOS DMG packaging
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Cross-publish and verify both macOS disk images
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pillow
+          python3 tools/telos-android-vm/scripts/make_icons.py assets/icons/Telos.png tools/telos-android-vm/src/TelosAndroidVm
+          VERSION="$(sed -n 's/^versionName=//p' version.properties)"
+          for ARCH in x64 arm64; do
+            STAGE="$RUNNER_TEMP/macos-$ARCH-stage"
+            DMG="$RUNNER_TEMP/telos-macos-$ARCH.dmg"
+            dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj \
+              -c Release -r "osx-$ARCH" --self-contained true \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:Version="$VERSION" -o "$STAGE"
+            cp tools/telos-android-vm/src/TelosAndroidVm/telos.* "$STAGE/"
+            CPU="$ARCH"
+            if [ "$ARCH" = x64 ]; then CPU=x86_64; fi
+            lipo -verify_arch "$CPU" "$STAGE/TelosAndroidVm"
+            bash tools/telos-android-vm/scripts/package_macos_dmg.sh "$STAGE" "$DMG" "$VERSION" "$ARCH"
+            test -s "$DMG"
+            hdiutil verify "$DMG"
+          done
+
   build-x86-apk:
     name: Build Telos x86_64 APK
     if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
@@ -227,12 +263,15 @@ jobs:
             os: windows-latest
             arch: arm64
             apk: telos-arm64-v8a.apk
+          # Both DMGs can be cross-packaged on an Intel host: .NET targets the
+          # explicit RID and hdiutil does not execute the target binary. This
+          # avoids the unavailable macOS ARM64 hosted runner pool.
           - rid: osx-arm64
-            os: macos-15
+            os: macos-15-intel
             arch: arm64
             apk: telos-arm64-v8a.apk
           - rid: osx-x64
-            os: macos-15
+            os: macos-15-intel
             arch: x64
             apk: telos-x86_64.apk
           - rid: linux-x64
@@ -339,12 +378,16 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         shell: bash
         run: |
+          CPU="${{ matrix.arch }}"
+          if [ "$CPU" = x64 ]; then CPU=x86_64; fi
+          lipo -verify_arch "$CPU" tools/telos-android-vm/dist-stage/TelosAndroidVm
           chmod +x tools/telos-android-vm/scripts/package_macos_dmg.sh
           tools/telos-android-vm/scripts/package_macos_dmg.sh \
             tools/telos-android-vm/dist-stage \
             "tools/telos-android-vm/release-out/telos-android-vm-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.dmg" \
             "${{ steps.ver.outputs.version }}" \
             "${{ matrix.arch }}"
+          hdiutil verify "tools/telos-android-vm/release-out/telos-android-vm-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.dmg"
 
       - name: Install pinned AppImage packaging tool
         if: startsWith(matrix.rid, 'linux-')
