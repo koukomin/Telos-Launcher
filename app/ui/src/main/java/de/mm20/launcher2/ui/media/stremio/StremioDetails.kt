@@ -285,6 +285,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
             }
             state != null -> {
                 val preCacheMap by StremioStreamPreCache.progress.collectAsStateWithLifecycle()
+                val preCacheBusy = preCacheMap.values.any { it is PreCacheStatus.Downloading }
                 visibleStreams.take(15).forEach { s ->
                     val key = s.streamKey()
                     val parsed = remember(s) { StremioStreamMetadata.parse(s) }
@@ -332,6 +333,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                                         else -> {
                                             IconButton(
                                                 onClick = { s.url?.let { StremioStreamPreCache.start(context, key, it) } },
+                                                enabled = !preCacheBusy,
                                                 modifier = Modifier.size(36.dp),
                                             ) {
                                                 Icon(

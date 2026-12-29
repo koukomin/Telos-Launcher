@@ -72,7 +72,7 @@ internal data class SyncJob(
     private val extra get() = flags.split(Regex("\\s+")).filter(String::isNotBlank)
 
     fun archive(root: String, versions: Boolean): String {
-        val parent = if (root.startsWith('/')) File(root).parent!! + "/" else root.substringBefore(':') + ":"
+        val parent = if (root.startsWith('/')) File(root).parentFile!!.invariantSeparatorsPath.trimEnd('/') + "/" else root.substringBefore(':') + ":"
         // Local-to-local siblings need disjoint histories even when both paths change in one run.
         val side = when {
             !local.startsWith('/') && !remote.startsWith('/') -> if (root == local) "/source" else "/destination"

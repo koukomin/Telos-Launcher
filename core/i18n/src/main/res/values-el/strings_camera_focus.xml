@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Αυτόματη εστίαση</string>
+    <string name="camera_focus_manual">Χειροκίνητη εστίαση</string>
+</resources>

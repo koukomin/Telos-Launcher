@@ -16,8 +16,8 @@ class SdCardSyncHelperTest {
         val presets = SdCardSyncHelper.quickLaptopPresets(listOf(internal, sd))
         assertEquals(4, presets.size)
         assertTrue(presets.first().isSdCard)
-        assertEquals("/storage/ABCD-1234", presets.first().path.path)
-        assertTrue(presets.any { it.id == "camera" && it.path.path.endsWith("DCIM/Camera") })
+        assertEquals("/storage/ABCD-1234", presets.first().path.invariantSeparatorsPath)
+        assertTrue(presets.any { it.id == "camera" && it.path.invariantSeparatorsPath.endsWith("DCIM/Camera") })
         assertTrue(presets.any { it.id == "downloads" })
         assertTrue(presets.any { it.id == "documents" })
     }

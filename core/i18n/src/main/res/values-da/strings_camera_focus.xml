@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Autofokus</string>
+    <string name="camera_focus_manual">Manuel fokus</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">فوکوس خودکار</string>
+    <string name="camera_focus_manual">فوکوس دستی</string>
+</resources>

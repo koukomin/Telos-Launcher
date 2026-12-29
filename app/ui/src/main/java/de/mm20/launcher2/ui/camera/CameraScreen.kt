@@ -31,7 +31,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
+import kotlin.math.roundToInt
+import androidx.compose.foundation.border
+import de.mm20.launcher2.ui.component.tabularNumbers
+import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -265,6 +268,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             }, onReady = {
             supported = it
             if (!camera.manualAvailable) manual = false
+            camera.isoRange?.let { iso = it.clamp(iso.toInt()).toFloat() }
+            camera.exposureRange?.let { shutter = it.clamp((shutter * 1_000_000.0).toLong()) / 1_000_000f }
             if (camera.camera?.cameraInfo?.hasFlashUnit() != true) flash = false
             if (!camera.aeLockAvailable) aeLock = false
             if (whiteBalance !in camera.awbModes) whiteBalance = android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO
@@ -289,7 +294,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode, focusDiopters) {
-        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive, focusDiopters)
+        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock && !manual, whiteBalance, macroActive, focusDiopters)
     }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
@@ -388,15 +393,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         if (canFinish(token)) error(failure.message.orEmpty())
                         return@launch
                     }
-                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames), onDone = { uri ->
-                    frames.forEach { it.delete() }
-                    if (canFinish(token)) {
-                        if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
-                            if (!hidden && uri != null) lastPhoto = uri.toString()
-                            saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }, onError = { failure -> frames.forEach { it.delete() }; if (canFinish(token)) error(failure) })
+                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames.drop(1)),
+                        reference = frames.firstOrNull(), onDone = { uri ->
+                            if (canFinish(token)) {
+                                if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
+                                    if (!hidden && uri != null) lastPhoto = uri.toString()
+                                    saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }, onError = { failure -> if (canFinish(token)) error(failure) })
                 }
             }
         }
@@ -460,65 +465,13 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         onCountChanged = { recoveryCount = it },
         onDismiss = { showVideoRecovery = false },
     )
-    Scaffold(containerColor = Color.Black, contentColor = Color.White, topBar = {
-        TopAppBar(
-            title = {
-                TelosCyberAppBarTitle(
-                    title = stringResource(if (codeMode) I18nR.string.camera_scan_code else I18nR.string.camera_title),
-                    titleColor = Color.White,
-                )
-            },
-            navigationIcon = {
-            if (backStack.size > 1) {
-                IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
-            }
-        }, actions = {
-            if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording) {
-                BadgedBox(badge = { Badge { Text(recoveryCount.toString()) } }) {
-                    Icon(painterResource(BaseR.drawable.save_24px),
-                        stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video), tint = Color.White)
-                }
-            }
-            if (usePhotoOptions && permission) {
-                var framingMenu by remember { mutableStateOf(false) }
-                Box {
-                    TextButton(onClick = { framingMenu = true }, enabled = !busy && !recording,
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                        Text(cameraFramingLabel(framing), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    }
-                    TelosDropdownMenu(expanded = framingMenu, onDismissRequest = { framingMenu = false }) {
-                        CameraPhotoFraming.entries.forEach { choice ->
-                            DropdownMenuItem(text = { Text(cameraFramingLabel(choice)) },
-                                onClick = { setFraming(choice); framingMenu = false })
-                        }
-                    }
-                }
-            }
-            if (!codeMode) IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
-                BadgedBox(badge = { if (timer > 0) Badge { Text(timer.toString()) } }) {
-                    CameraToggleGlyph(BaseR.drawable.timer_24px, stringResource(I18nR.string.camera_native_timer), timer > 0)
-                }
-            }
-            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(
-                onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
-                enabled = ready && !recording && !busy,
-            ) {
-                CameraToggleGlyph(
-                    BaseR.drawable.bolt_24px, stringResource(if (codeMode) I18nR.string.telos_flashlight_app_label else I18nR.string.camera_native_flash),
-                    if (codeMode) scanTorch else flash,
-                )
-            }
-            IconButton(onClick = { reviewScan = true }, enabled = !busy && !recording) {
-                BadgedBox(badge = { if (scanPages.isNotEmpty()) Badge { Text(scanPages.size.toString()) } }) {
-                    Icon(painterResource(BaseR.drawable.description_24px), stringResource(I18nR.string.camera_scan_pdf), tint = Color.White)
-                }
-            }
-            IconButton(onClick = { settings = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.camera_native_settings), tint = Color.White) }
-        }, colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = if (permission) Color.Black.copy(alpha = 0.56f) else Color.Black,
-            actionIconContentColor = Color.White,
-        ))
-    }) { padding ->
+    var toolsOpen by remember { mutableStateOf(false) }
+    var evOpen by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = (toolsOpen || evOpen) && !settings && !reviewScan) {
+        toolsOpen = false
+        evOpen = false
+    }
+    Scaffold(containerColor = Color.Black, contentColor = Color.White) { padding ->
         if (!permission) {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
                 Text(stringResource(I18nR.string.camera_need_permission))
@@ -532,8 +485,13 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             @Composable fun Viewfinder(modifier: Modifier) {
                 Box(modifier.background(Color.Black)) {
                     AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
-                    if (ready && !codeMode) {
+                    if (ready && !codeMode && !discreet && (grid || toolsOpen)) {
                         CameraLevelIndicator(Modifier.align(Alignment.Center))
+                    }
+                    var marker by remember(ready, mode, front, lensId) { mutableStateOf<Offset?>(null) }
+                    var metered by remember(ready, mode, front, lensId) { mutableStateOf<Offset?>(null) }
+                    LaunchedEffect(marker, metered) {
+                        if (marker != null) { delay(5000); marker = null; metered = null }
                     }
                     Box(Modifier.fillMaxSize().pointerInput(ready) {
                         detectTransformGestures { _, _, scale, _ ->
@@ -541,18 +499,42 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             zoom = (zoom * scale).coerceIn(state?.minZoomRatio ?: 1f, state?.maxZoomRatio ?: 4f)
                             camera.zoom(zoom)
                         }
-                    }.pointerInput(ready, activePhotoEffect) { detectTapGestures {
-                        if (focusDiopters == null) camera.focus(preview, it.x, it.y)
-                        if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
-                            tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
+                    }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen, manual, aeLock) {
+                        detectTapGestures(onLongPress = { target ->
+                            if (ready && !toolsOpen && !evOpen && !manual && !aeLock && focusDiopters == null) {
+                                val focus = marker ?: Offset(size.width / 2f, size.height / 2f)
+                                if (camera.focus(preview, focus.x, focus.y, target)) {
+                                    marker = focus
+                                    metered = target
+                                }
+                            }
+                        }) {
+                            if (toolsOpen || evOpen) {
+                                toolsOpen = false
+                                evOpen = false
+                                return@detectTapGestures
+                            }
+                            if (ready && focusDiopters == null && camera.focus(preview, it.x, it.y)) {
+                                marker = it
+                                metered = null
+                            }
+                            if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
+                                tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
+                            }
                         }
-                    } })
+                    })
                     if (activePhotoEffect == CameraPhotoEffect.TiltShift && !discreet) Canvas(Modifier.fillMaxSize()) {
                         val dashes = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
                         for (edge in listOf(tiltFocusY - .12f, tiltFocusY + .12f)) {
                             if (edge in 0f..1f) drawLine(Color.White.copy(alpha = .8f),
                                 Offset(0f, size.height * edge), Offset(size.width, size.height * edge),
                                 2.dp.toPx(), pathEffect = dashes)
+                        }
+                    }
+                    marker?.let { center ->
+                        Canvas(Modifier.fillMaxSize()) {
+                            drawCircle(Color.White, 29.dp.toPx(), center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                            drawCircle(Color(0xFFFFAA23), 19.dp.toPx(), metered ?: center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                         }
                     }
                     if (discreet) Box(Modifier.fillMaxSize().background(Color.Black))
@@ -589,135 +571,174 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             @Composable fun Controls(modifier: Modifier) {
                 Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    if (toolsOpen || panorama || evOpen) Column(
+                        Modifier.weight(1f, fill = false).fillMaxWidth()
+                            .background(Color.Black.copy(alpha = .64f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                            .verticalScroll(rememberScrollState()).padding(start = 10.dp, end = if (landscape) 10.dp else 58.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            val modes = buildList<Pair<Int, Int>> {
-                                add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video)
-                                add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
-                                add(NativeCamera.MODE_CODE to I18nR.string.camera_scan_code)
-                                if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
-                                if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
-                                if (ExtensionMode.HDR in supported) add(ExtensionMode.HDR to I18nR.string.camera_hdr)
+                        val ev = camera.camera?.cameraInfo?.exposureState
+                        if (evOpen && !manual && ev?.isExposureCompensationSupported == true) {
+                            val range = ev.exposureCompensationRange
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("EV ${"%+.1f".format(exposure * ev.exposureCompensationStep.toFloat())}",
+                                    style = MaterialTheme.typography.labelSmall.tabularNumbers(), color = Color.White)
+                                Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } },
+                                    Modifier.weight(1f), valueRange = range.lower.toFloat()..range.upper.toFloat())
                             }
-                            @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
-                                Surface(
-                                    onClick = action, enabled = !recording && !busy,
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                    color = if (selected) Color.White else Color.Transparent,
-                                    contentColor = if (selected) Color.Black else Color.White.copy(alpha = 0.8f),
-                                    modifier = Modifier.heightIn(min = 48.dp).semantics { selectedSemantics = selected },
-                                ) {
-                                    Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                        Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        }
+                        if (toolsOpen) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                                if (usePhotoOptions && permission) {
+                                    var framingMenu by remember { mutableStateOf(false) }
+                                    Box {
+                                        TextButton(onClick = { framingMenu = true }, enabled = !busy && !recording,
+                                            colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                                            Text(cameraFramingLabel(framing), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                        }
+                                        TelosDropdownMenu(expanded = framingMenu, onDismissRequest = { framingMenu = false }) {
+                                            CameraPhotoFraming.entries.forEach { choice ->
+                                                DropdownMenuItem(text = { Text(cameraFramingLabel(choice)) },
+                                                    onClick = { setFraming(choice); framingMenu = false })
+                                            }
+                                        }
+                                    }
+                                }
+                                if (!codeMode) IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
+                                    BadgedBox(badge = { if (timer > 0) Badge { Text(timer.toString()) } }) {
+                                        CameraToggleGlyph(BaseR.drawable.timer_24px, stringResource(I18nR.string.camera_native_timer), timer > 0)
+                                    }
+                                }
+                                IconButton(onClick = { reviewScan = true }, enabled = !busy && !recording) {
+                                    BadgedBox(badge = { if (scanPages.isNotEmpty()) Badge { Text(scanPages.size.toString()) } }) {
+                                        Icon(painterResource(BaseR.drawable.description_24px), stringResource(I18nR.string.camera_scan_pdf), tint = Color.White)
+                                    }
+                                }
+                                IconButton(onClick = { grid = !grid; preferences.edit().putBoolean("grid", grid).apply() }) {
+                                    val label = stringResource(I18nR.string.camera_grid)
+                                    Canvas(Modifier.size(18.dp).semantics { contentDescription = label; selectedSemantics = grid }) {
+                                        val ink = if (grid) Color(0xFFFFBA33) else Color.White
+                                        for (i in 1..2) {
+                                            val d = size.width * i / 3f
+                                            drawLine(ink, Offset(d, 0f), Offset(d, size.height), 1.dp.toPx())
+                                            drawLine(ink, Offset(0f, d), Offset(size.width, d), 1.dp.toPx())
+                                        }
                                     }
                                 }
                             }
-                            modes.forEach { (value, label) ->
-                                ModeChip(stringResource(label), mode == value && !scanMode && !manual) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                val modes = buildList<Pair<Int, Int>> {
+                                    add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video)
+                                    add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
+                                    add(NativeCamera.MODE_CODE to I18nR.string.camera_scan_code)
+                                    if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
+                                    if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
+                                    if (ExtensionMode.HDR in supported) add(ExtensionMode.HDR to I18nR.string.camera_hdr)
+                                }
+                                @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
+                                    Surface(
+                                        onClick = action, enabled = !recording && !busy,
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                        color = Color.Transparent,
+                                        contentColor = if (selected) Color(0xFFFFC047) else Color.White,
+                                        modifier = Modifier.heightIn(min = 48.dp).semantics { selectedSemantics = selected },
+                                    ) {
+                                        Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                                            Text(label, style = MaterialTheme.typography.labelMedium)
+                                        }
+                                    }
+                                }
+                                modes.forEach { (value, label) ->
+                                    ModeChip(stringResource(label), mode == value && !scanMode && !manual) {
+                                        manual = false
+                                        message = null
+                                        detectedCode = null
+                                        scanMode = false
+                                        if (value != NativeCamera.MODE_PHOTO) {
+                                            raw = false
+                                            panorama = false
+                                            slices.clear()
+                                        }
+                                        mode = value
+                                        toolsOpen = false
+                                    }
+                                }
+                                if (ready && camera.manualAvailable && !scanMode && !panorama) {
+                                    ModeChip(stringResource(I18nR.string.camera_mode_pro), manual) { manual = !manual }
+                                }
+                                ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) {
                                     manual = false
                                     message = null
-                                    detectedCode = null
-                                    scanMode = false
-                                    if (value != NativeCamera.MODE_PHOTO) {
-                                        raw = false
-                                        panorama = false
-                                        slices.clear()
-                                    }
-                                    mode = value
+                                    scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO
                                 }
                             }
-                            if (ready && camera.manualAvailable && !scanMode && !panorama) {
-                                ModeChip(stringResource(I18nR.string.camera_mode_pro), manual) { manual = !manual }
+                            if (manual && ready && camera.manualAvailable) {
+                                CameraProBar(camera, iso, shutter, focusDiopters, whiteBalance,
+                                    onIso = { iso = it }, onShutter = { shutter = it },
+                                    onFocus = { focusDiopters = it }, onBalance = { whiteBalance = it })
                             }
-                            ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) {
-                                manual = false
-                                message = null
-                                scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO
-                            }
-                        }
-                        if (manual && ready && camera.manualAvailable) {
-                            if (camera.maxFocusDiopters > 0f) {
-                                FilterChip(focusDiopters != null, { focusDiopters = if (focusDiopters == null) 0f else null }, { Text("MF") })
-                                focusDiopters?.let { distance ->
-                                    Slider(distance.coerceIn(0f, camera.maxFocusDiopters), { focusDiopters = it }, valueRange = 0f..camera.maxFocusDiopters)
-                                }
-                            }
-                            camera.isoRange?.let { range ->
-                                Text("${stringResource(I18nR.string.camera_native_iso)} · ${range.clamp(iso.toInt())}", color = Color.White)
-                                if (range.upper > range.lower) Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()),
-                                    { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat())
-                            }
-                            camera.exposureRange?.let { range ->
-                                val low = range.lower / 1_000_000f
-                                val high = minOf(range.upper / 1_000_000f, 30_000f)
-                                if (low > 0 && high > low) {
-                                    val duration = shutter.coerceIn(low, high)
-                                    Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.2f".format(duration)} ms", color = Color.White)
-                                    Slider(kotlin.math.ln(duration), { shutter = kotlin.math.exp(it) }, valueRange = kotlin.math.ln(low)..kotlin.math.ln(high))
-                                }
-                            }
-                        }
-                        val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
-                        if (ready && camera.lenses.size > 1) {
-                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                camera.lenses.forEach { lens ->
-                                    FilterChip(camera.cameraId == lens.id, { lensId = lens.id }, enabled = !busy && !recording,
-                                        label = { Text("${"%.1f".format(lens.focalLengthMm)} mm") })
-                                }
-                            }
-                        }
-                        val minZoom = zoomRange?.minZoomRatio ?: 1f
-                        val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
-                        if (ready && zoomRange != null) {
-                            val presets = buildList {
-                                if (minZoom < 0.95f) add(minZoom)
-                                listOf(1f, 2f, 3.5f, 7f).forEach { target ->
-                                    if (target in minZoom..zoomRange.maxZoomRatio && none { kotlin.math.abs(it - target) < 0.08f }) {
-                                        add(target)
+                            val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
+                            if (ready && camera.lenses.size > 1) {
+                                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    camera.lenses.forEach { lens ->
+                                        FilterChip(camera.cameraId == lens.id, { lensId = lens.id }, enabled = !busy && !recording,
+                                            label = { Text("${"%.1f".format(lens.focalLengthMm)} mm") })
                                     }
                                 }
                             }
-                            if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                presets.forEach { target ->
-                                    val selected = kotlin.math.abs(zoom - target) < .05f
-                                    val label = if (kotlin.math.abs(target - kotlin.math.round(target)) < 0.05f) {
-                                        "${kotlin.math.round(target).toInt()}×"
-                                    } else {
-                                        "${"%.1f".format(target)}×"
+                            val minZoom = zoomRange?.minZoomRatio ?: 1f
+                            val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
+                            if (ready && zoomRange != null) {
+                                val id = camera.cameraId
+                                var physical by remember(id) { mutableStateOf(emptyList<Float>()) }
+                                LaunchedEffect(id) {
+                                    if (id != null) physical = withContext(Dispatchers.IO) {
+                                        physicalZoomStops(context.applicationContext, id)
                                     }
-                                    FilterChip(selected,
-                                        { zoom = target; camera.zoom(target) },
-                                        { Text(label, fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            labelColor = Color.White,
-                                            selectedLabelColor = Color(0xFFF5B841),
-                                            selectedContainerColor = Color.Black.copy(alpha = 0.65f),
-                                        ))
+                                }
+                                val presets = remember(minZoom, zoomRange.maxZoomRatio, physical) {
+                                    zoomStops(minZoom, zoomRange.maxZoomRatio, physical)
+                                }
+                                if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    presets.forEach { target ->
+                                        val selected = kotlin.math.abs(zoom - target) < .05f
+                                        val label = if (kotlin.math.abs(target - kotlin.math.round(target)) < 0.05f) {
+                                            "${kotlin.math.round(target).toInt()}×"
+                                        } else {
+                                            "${"%.1f".format(target)}×"
+                                        }
+                                        FilterChip(selected,
+                                            { zoom = target; camera.zoom(target) },
+                                            { Text(label, fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                labelColor = Color.White,
+                                                selectedLabelColor = Color(0xFFF5B841),
+                                                selectedContainerColor = Color.Black.copy(alpha = 0.65f),
+                                            ))
+                                    }
                                 }
                             }
-                        }
-                        if (ready && zoomRange != null && zoomRange.maxZoomRatio > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${"%.1f".format(zoom)}×", color = Color.White)
-                            Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
-                                modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
-                                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
-                                    inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
-                            val evState = camera.camera?.cameraInfo?.exposureState
-                            if (evState?.isExposureCompensationSupported == true) {
-                                val ev = exposure * evState.exposureCompensationStep.toFloat()
-                                val evText = if (ev > 0.05f) "EV +${"%.1f".format(ev)}" else "EV ${"%.1f".format(ev)}"
-                                Surface(
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                                    color = Color.Black.copy(alpha = 0.6f),
-                                ) {
-                                    Text(
-                                        text = evText,
-                                        color = if (kotlin.math.abs(ev) > 0.05f) Color(0xFFF5B841) else Color.White,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    )
+                            if (ready && zoomRange != null && zoomRange.maxZoomRatio > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${"%.1f".format(zoom)}×", color = Color.White, style = MaterialTheme.typography.labelMedium.tabularNumbers())
+                                Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
+                                    modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
+                                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
+                                        inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
+                                val evState = camera.camera?.cameraInfo?.exposureState
+                                if (!manual && evState?.isExposureCompensationSupported == true) {
+                                    val ev = exposure * evState.exposureCompensationStep.toFloat()
+                                    val evText = if (ev > 0.05f) "EV +${"%.1f".format(ev)}" else "EV ${"%.1f".format(ev)}"
+                                    Surface(
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                        color = Color.Black.copy(alpha = 0.6f),
+                                    ) {
+                                        Text(
+                                            text = evText,
+                                            color = if (kotlin.math.abs(ev) > 0.05f) Color(0xFFF5B841) else Color.White,
+                                            style = MaterialTheme.typography.labelSmall.tabularNumbers(),
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -736,22 +757,39 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         Text(stringResource(videoMode.label), color = Color.White,
                             modifier = Modifier.background(Color.Black.copy(alpha = .65f)).padding(horizontal = 8.dp, vertical = 4.dp))
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(48.dp)) {
-                            CameraSwitchGlyph()
+                    Box(Modifier.fillMaxWidth().height(80.dp)) {
+                        Box(Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
+                            IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null && !recording && !busy, modifier = Modifier.size(48.dp)) {
+                                Box(Modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
+                                    Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
+                                    if (lastPhoto != null) coil.compose.AsyncImage(model = lastPhoto, contentDescription = stringResource(I18nR.string.camera_native_gallery),
+                                        modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                }
+                            }
                         }
                         val captureLabel = stringResource(if (recording) I18nR.string.camera_native_stop else if (mode == NativeCamera.MODE_VIDEO) I18nR.string.camera_native_record else I18nR.string.camera_native_capture)
-                        if (!codeMode) IconButton(onClick = ::capture, enabled = ready && (!busy || recording), modifier = Modifier.size(80.dp).semantics { contentDescription = captureLabel }) {
-                            Box(Modifier.size(76.dp)
-                                .background(if (recording || mode == NativeCamera.MODE_VIDEO) Color(0xFFEA3038) else Color(0xFFFF7A22), CircleShape), contentAlignment = Alignment.Center) {
+                        if (!codeMode) IconButton(onClick = ::capture, enabled = ready && (!busy || recording),
+                            modifier = Modifier.align(Alignment.Center).size(76.dp).semantics { contentDescription = captureLabel }) {
+                            val fill = if (mode == NativeCamera.MODE_VIDEO) Color(0xFFE83446) else Color.White
+                            Box(Modifier.size(68.dp).background(Color.White, CircleShape)
+                                .padding(3.dp).border(2.dp, Color(0xFF0099E6), CircleShape)
+                                .padding(5.dp).background(if (ready) fill else Color.LightGray, CircleShape),
+                                contentAlignment = Alignment.Center) {
                                 if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
                             }
                         }
-                        IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null && !recording && !busy, modifier = Modifier.size(48.dp)) {
-                            Box(Modifier.size(48.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
-                                Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
-                                if (lastPhoto != null) coil.compose.AsyncImage(model = lastPhoto, contentDescription = stringResource(I18nR.string.camera_native_gallery),
-                                    modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                        Row(Modifier.align(Alignment.CenterEnd).background(Color.Black.copy(alpha = .4f), CircleShape), verticalAlignment = Alignment.CenterVertically) {
+                            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(
+                                onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
+                                enabled = ready && !recording && !busy,
+                            ) {
+                                CameraToggleGlyph(
+                                    BaseR.drawable.bolt_24px, stringResource(if (codeMode) I18nR.string.telos_flashlight_app_label else I18nR.string.camera_native_flash),
+                                    if (codeMode) scanTorch else flash,
+                                )
+                            }
+                            IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(48.dp)) {
+                                CameraSwitchGlyph()
                             }
                         }
                     }
@@ -772,14 +810,78 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             }
             Viewfinder(frame.align(Alignment.Center))
             Box(Modifier.fillMaxSize().padding(padding)) {
-                val translucent = Modifier.background(Color.Black.copy(alpha = 0.56f))
-                if (landscape) {
-                    Controls(Modifier.align(Alignment.CenterEnd).widthIn(max = minOf(300.dp, cameraWidth * 0.46f))
-                        .fillMaxHeight().then(translucent))
-                } else {
-                    Controls(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                        .heightIn(max = minOf(280.dp, (cameraHeight - padding.calculateTopPadding() -
-                            padding.calculateBottomPadding()).coerceAtLeast(0.dp) * 0.55f)).then(translucent))
+                val glass = Color.Black.copy(alpha = .62f)
+                val usableHeight = (cameraHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()).coerceAtLeast(0.dp)
+                Row(Modifier.align(Alignment.TopStart).padding(6.dp).background(glass, CircleShape)) {
+                    if (backStack.size > 1) {
+                        IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
+                    }
+                    if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording) {
+                        BadgedBox(badge = { Badge { Text(recoveryCount.toString()) } }) {
+                            Icon(painterResource(BaseR.drawable.save_24px),
+                                stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video), tint = Color.White)
+                        }
+                    }
+                }
+                val panelWidth = if (landscape) minOf(420.dp, cameraWidth * .66f) else minOf(480.dp, cameraWidth)
+                val controlsAnchor = Alignment.BottomCenter
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(92.dp).background(Color.Black.copy(alpha = .28f)))
+                Controls(Modifier.align(controlsAnchor).then(if (landscape) Modifier.padding(horizontal = 58.dp) else Modifier)
+                    .width(panelWidth).heightIn(max = minOf(436.dp, usableHeight)))
+                Column(Modifier.align(Alignment.TopEnd).padding(6.dp)
+                    .background(glass, CircleShape), horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(onClick = { settings = true }) {
+                        Icon(painterResource(if (toolsOpen) BaseR.drawable.settings_24px else BaseR.drawable.menu_24px),
+                            stringResource(I18nR.string.camera_native_settings), tint = Color.White, modifier = Modifier.size(19.dp))
+                    }
+                    if (!foodScanner && usableHeight >= (if (landscape) 168.dp else 310.dp)) {
+                        val video = mode == NativeCamera.MODE_VIDEO
+                        IconButton(onClick = {
+                            manual = false
+                            scanMode = false
+                            raw = false
+                            panorama = false
+                            slices.clear()
+                            message = null
+                            detectedCode = null
+                            evOpen = false
+                            toolsOpen = false
+                            mode = if (video) NativeCamera.MODE_PHOTO else NativeCamera.MODE_VIDEO
+                        }, enabled = !busy && !recording) {
+                            Icon(painterResource(if (video) BaseR.drawable.ic_glyph_camera else BaseR.drawable.videocam_24px),
+                                stringResource(if (video) I18nR.string.camera_mode_photo else I18nR.string.camera_mode_video),
+                                tint = Color.White, modifier = Modifier.size(19.dp))
+                        }
+                    }
+                }
+                Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = if (landscape) 6.dp else 96.dp)
+                    .background(glass, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (ready && !toolsOpen && !discreet && mode == NativeCamera.MODE_PHOTO &&
+                        usableHeight >= (if (landscape) 330.dp else 442.dp) &&
+                        androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.35f) {
+                        CameraMeter(camera)
+                    }
+                    if (!manual && !codeMode && !toolsOpen && usableHeight >= (if (landscape) 222.dp else 310.dp) &&
+                        camera.camera?.cameraInfo?.exposureState?.isExposureCompensationSupported == true) {
+                        IconButton(onClick = { evOpen = !evOpen }, enabled = ready && !busy) {
+                            val label = stringResource(I18nR.string.camera_native_exposure)
+                            Canvas(Modifier.size(20.dp).semantics { contentDescription = label; selectedSemantics = evOpen }) {
+                                val ink = if (evOpen) Color(0xFFFFBD28) else Color.White
+                                drawCircle(ink, size.width * .26f)
+                                for (i in 0..7) {
+                                    val angle = i * Math.PI / 4
+                                    val dir = Offset(kotlin.math.cos(angle).toFloat(), kotlin.math.sin(angle).toFloat())
+                                    drawLine(ink, center + dir * (size.width * .36f), center + dir * (size.width * .49f), 1.5.dp.toPx())
+                                }
+                            }
+                        }
+                    }
+                    IconButton(onClick = { evOpen = false; toolsOpen = !toolsOpen }) {
+                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_tools),
+                            tint = if (toolsOpen) Color(0xFFFFBD28) else Color.White,
+                            modifier = Modifier.size(22.dp).rotate(90f).semantics { selectedSemantics = toolsOpen })
+                    }
                 }
             }
         }
@@ -885,24 +987,19 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             Toggle(I18nR.string.camera_exif, keepExif) { keepExif = it; preferences.edit().putBoolean("exif", it).apply() }
             Text(stringResource(I18nR.string.camera_native_formats), style = MaterialTheme.typography.bodySmall)
             camera.camera?.cameraInfo?.exposureState?.let { state ->
-                if (state.isExposureCompensationSupported) {
+                if (!manual && state.isExposureCompensationSupported) {
                     Text(stringResource(I18nR.string.camera_native_exposure))
-                    Slider(exposure, { exposure = it; camera.exposure(it.toInt()) }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
+                    Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
                 }
             }
-            if (camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
-            if (camera.awbModes.size > 1) {
-                val options = listOf(1 to "Auto", 2 to "2800K", 3 to "4000K", 5 to "5500K", 6 to "6500K", 8 to "7500K").filter { it.first in camera.awbModes }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    options.forEach { (value, label) -> FilterChip(whiteBalance == value, { whiteBalance = value }, { Text(stringResource(I18nR.string.camera_wb, if (value == 1) stringResource(I18nR.string.camera_native_auto) else label)) }) }
-                }
-            }
+            if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
+            CameraBalanceOptions(camera.awbModes, whiteBalance) { whiteBalance = it }
             if (camera.manualAvailable) {
                 Toggle(I18nR.string.camera_native_auto, !manual) { manual = !it }
                 if (manual) {
                     camera.isoRange?.let { range -> Text("${stringResource(I18nR.string.camera_native_iso)} · ${iso.toInt()}"); Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()), { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat()) }
                     camera.exposureRange?.let { range ->
-                        val low = (range.lower / 1_000_000f).coerceAtLeast(.01f); val high = (range.upper / 1_000_000f).coerceAtMost(30_000f).coerceAtLeast(low + .01f)
+                        val low = range.lower / 1_000_000f; val high = minOf(range.upper / 1_000_000f, 30_000f)
                         val actual = shutter.coerceIn(low, high)
                         Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.1f".format(actual)}")
                         Slider(kotlin.math.ln(actual), { shutter = kotlin.math.exp(it) },
@@ -926,7 +1023,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
 
 @Composable
 private fun CameraToggleGlyph(icon: Int, label: String, enabled: Boolean) {
-    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), label, tint = if (enabled) Color(0xFFFF8A2B) else Color.White)
         if (!enabled) Canvas(Modifier.matchParentSize()) {
             drawLine(Color.Black, Offset(size.width * 0.13f, size.height * 0.13f), Offset(size.width * 0.87f, size.height * 0.87f), strokeWidth = 4.dp.toPx())
@@ -939,7 +1036,7 @@ private fun CameraToggleGlyph(icon: Int, label: String, enabled: Boolean) {
 @Composable
 private fun CameraSwitchGlyph() {
     val label = stringResource(I18nR.string.camera_flip)
-    Canvas(Modifier.size(30.dp).semantics { contentDescription = label }) {
+    Canvas(Modifier.size(22.dp).semantics { contentDescription = label }) {
         val stroke = 2.dp.toPx()
         drawArc(Color.White, 30f, 145f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         drawArc(Color.White, 210f, 145f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
@@ -948,4 +1045,16 @@ private fun CameraSwitchGlyph() {
         val b = androidx.compose.ui.graphics.Path().apply { moveTo(size.width * 0.97f, size.height * 0.48f); lineTo(size.width * 0.97f, size.height * 0.73f); lineTo(size.width * 0.75f, size.height * 0.64f); close() }
         drawPath(a, Color.White); drawPath(b, Color.White)
     }
+}
+
+@Composable
+private fun CameraMeter(camera: NativeCamera) {
+    val reading by camera.meter.collectAsStateWithLifecycle()
+    val (iso, ns) = reading ?: return
+    val speed = remember(ns) { if (ns < 500_000_000L) "1/${(1_000_000_000.0 / ns).toInt()}" else "%.1fs".format(ns / 1e9) }
+    val description = stringResource(I18nR.string.camera_native_shutter) + " " + "%.2f".format(ns / 1e6) +
+        ", " + stringResource(I18nR.string.camera_native_iso) + " " + iso
+    Text("S\n$speed\nISO\n$iso", style = MaterialTheme.typography.labelSmall.tabularNumbers(),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color(0xFFFFC036),
+        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp).semantics { contentDescription = description })
 }

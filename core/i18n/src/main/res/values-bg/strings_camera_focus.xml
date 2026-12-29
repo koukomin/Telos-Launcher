@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Автоматичен фокус</string>
+    <string name="camera_focus_manual">Ръчен фокус</string>
+</resources>

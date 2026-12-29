@@ -13,12 +13,21 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val cleaner = DiskCleaner(applicationContext)
         if (!cleaner.shouldRunNow()) return Result.success()
-        val junk = cleaner.scan()
-        if (junk.isEmpty()) {
-            cleaner.markRan()
-            return Result.success()
+        cleaner.pruneDiagnosticReports()
+        cleaner.pruneExpiredSessions()
+        val limit = cleaner.cacheLimitMb * 1024L * 1024L
+        val now = System.currentTimeMillis()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            CacheMaintenance.prune(applicationContext.cacheDir, limit, now)
+            applicationContext.externalCacheDirs.filterNotNull().forEach { volume ->
+                try {
+                    CacheMaintenance.prune(volume, limit, now, external = true)
+                } catch (_: java.io.IOException) {
+                    // A removable volume can be ejected during the scan.
+                }
+            }
         }
-        cleaner.fillTrash(TelosTrash(applicationContext), junk)
+        cleaner.markRan()
         return Result.success()
     }
 
@@ -34,6 +43,7 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
             val hours = c.intervalHours.coerceIn(1, 24 * 31).toLong()
             val constraints = Constraints.Builder()
                 .setRequiresCharging(c.onlyCharging)
+                .setRequiresBatteryNotLow(true)
                 .build()
             val req = PeriodicWorkRequestBuilder<DiskCleanerWorker>(hours, TimeUnit.HOURS)
                 .setConstraints(constraints)

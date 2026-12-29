@@ -63,8 +63,8 @@ class FilesTransferQueue internal constructor(folder: File) {
     }
     fun enqueue(sources: List<String>, destination: String, move: Boolean) {
         require(sources.isNotEmpty() && sources.size <= 1000)
-        require(sources.all { it.startsWith("/") && it.length <= 8192 && '\u0000' !in it })
-        require(destination.startsWith("/") && destination.length <= 8192 && '\u0000' !in destination)
+        require(sources.all { File(it).isAbsolute && it.length <= 8192 && '\u0000' !in it })
+        require(File(destination).isAbsolute && destination.length <= 8192 && '\u0000' !in destination)
         require(sources.sumOf { it.length.toLong() } <= 128 * 1024)
         val item = Item(UUID.randomUUID().toString(), sources, destination, move, Status.QUEUED)
         synchronized(guard) {
@@ -234,9 +234,9 @@ class FilesTransferQueue internal constructor(folder: File) {
         require(sources.length() in 1..1000)
         val id = json.getString("id"); file(id)
         val paths = (0 until sources.length()).map { sources.getString(it) }
-        require(paths.all { it.startsWith("/") && it.length <= 8192 && '\u0000' !in it } && paths.sumOf { it.length.toLong() } <= 128 * 1024)
+        require(paths.all { File(it).isAbsolute && it.length <= 8192 && '\u0000' !in it } && paths.sumOf { it.length.toLong() } <= 128 * 1024)
         val destination = json.getString("destination")
-        require(destination.startsWith("/") && destination.length <= 8192 && '\u0000' !in destination)
+        require(File(destination).isAbsolute && destination.length <= 8192 && '\u0000' !in destination)
         return Item(id, paths, destination,
             json.getBoolean("move"), Status.valueOf(json.getString("status")), created = json.getLong("created"))
     }

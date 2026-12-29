@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">自動對焦</string>
+    <string name="camera_focus_manual">手動對焦</string>
+</resources>

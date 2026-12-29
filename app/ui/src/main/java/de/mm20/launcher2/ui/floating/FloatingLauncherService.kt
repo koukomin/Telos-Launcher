@@ -147,7 +147,7 @@ class FloatingLauncherService : Service(), SavedStateRegistryOwner, ViewModelSto
     private var panelView: ComposeView? = null
     private var torchOn = false
 
-    // Not persisted, like the temporary storage of the Smart Sidebar: cleared when the service restarts.
+    // Text stays in memory. Private copies are restored after the service starts.
     private val fileDockItemsState = mutableStateOf<List<FileDockItem>>(emptyList())
 
     override fun onCreate() {
@@ -159,6 +159,13 @@ class FloatingLauncherService : Service(), SavedStateRegistryOwner, ViewModelSto
 
         startForeground(NOTIFICATION_ID, buildNotification())
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+
+        scope.launch {
+            val restored = restoreDockCopies(applicationContext)
+            val items = fileDockItemsState.value
+            val existing = items.filterIsInstance<FileDockItem.MediaItem>().map { it.uri }.toSet()
+            fileDockItemsState.value = items + restored.filterNot { it.uri in existing }
+        }
 
         // the handle follows the settings: side, height and position
         scope.launch {
@@ -408,7 +415,9 @@ class FloatingLauncherService : Service(), SavedStateRegistryOwner, ViewModelSto
     }
 
     private fun removeFileDockItem(id: String) {
+        val item = fileDockItemsState.value.firstOrNull { it.id == id } ?: return
         fileDockItemsState.value = fileDockItemsState.value.filterNot { it.id == id }
+        if (item is FileDockItem.MediaItem) scope.launch { removeDockCopy(applicationContext, item.uri) }
     }
 
     /**

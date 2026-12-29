@@ -55,7 +55,7 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 - Manual sensor exposure: ISO and shutter duration controls appear only when the selected camera advertises manual sensor support. For tripod shots, the 8, 15 and 30 second presets appear only when the sensor supports them.
 
 <!-- /coderabbit-ai-generated:v1 -->
-- HDR, Portrait and Night: shown only when the selected camera supplies the corresponding CameraX OEM extension. Automatic standard Photo requests CameraX zero-shutter-lag when supported with flash off and falls back to low-latency capture. Pro exposes ISO and shutter duration in the viewfinder on manual-capable cameras. Standard capture otherwise requests lower latency, while High resolution and OEM extension captures request maximum quality. Actual capture timing and HDR processing depend on the device.
+- HDR, Portrait and Night: shown only when the selected camera supplies the corresponding CameraX OEM extension. Automatic standard Photo requests CameraX zero-shutter-lag when supported with flash off and falls back to low-latency capture. Pro shows a scrollable control row. Select ISO or shutter speed to adjust it on a logarithmic slider. White balance presets and manual focus appear when supported. Temperature labels approximate device presets. Tap AF to restore autofocus. Exposure compensation and AE lock are available with automatic exposure. On Android 10 and newer, unchanged public JPEGs with EXIF enabled go directly to CameraX MediaStore output. Private photos, metadata removal and edits retain the Telos export path. Standard capture otherwise requests lower latency, while High resolution and OEM extension captures request maximum quality. Actual capture timing and HDR processing depend on the device.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -79,9 +79,21 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+## Viewfinder controls
+
+The gallery is on the left, capture is in the center, and flash and camera switching are on the right. Use the upper menu for settings or the video button to switch between stills and video. Tap the three dots to reveal lens, framing, timer, grid, mode and Pro controls. Tap the preview or press Back to collapse the panel. The sun opens exposure compensation when available.
+
+Tap to focus. On cameras that support separate focus and exposure regions, long-press a second spot to meter light there while retaining the white focus point. The orange ring marks exposure. In Photo mode, the amber readout shows sensor ISO and shutter speed where the camera reports them and space permits.
+
+The compact layout draws on [Footej Camera](https://footej.camera/) with original Compose controls and Telos icons.
+
 ## RAW and panorama
 
-In standard Photo, **Burst ×3 HDR** takes a darker and a brighter JPEG before the reference exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
+RAW capture requires the selected camera to advertise RAW support and both RAW sensor and JPEG output sizes. Some devices still reject the combined session. Each single-shot reader holds one image, and Telos writes the JPEG in chunks of up to 64 KiB.
+
+On Android 9 and newer, Telos estimates zoom shortcuts from reported sensor widths and focal lengths when available. Android chooses the active physical sensor. A zoom shortcut does not force an optical switch.
+
+In standard Photo, **Burst ×3 HDR** captures the reference JPEG first, followed by a darker and a brighter exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Strong edge reversals along either axis retain the reference pixel to reduce ghosting. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
 
 Pro offers manual focus (MF) on lenses that report an adjustable focus distance. Turn MF off to restore autofocus. On cameras exposing multiple independently selectable cameras on the same side, the focal-length buttons select a camera; the zoom slider adjusts its zoom ratio.
 

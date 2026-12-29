@@ -19,7 +19,7 @@ class DiskCleaner(private val context: Context) {
     data class CleanResult(val moved: Int, val deleted: Int, val failed: Int, val bytes: Long)
 
     var intervalHours: Int
-        get() = prefs.getInt("intervalHours", 0)
+        get() = prefs.getInt("intervalHours", 24)
         set(v) { prefs.edit().putInt("intervalHours", v).apply() }
     var onlyCharging: Boolean
         get() = prefs.getBoolean("onlyCharging", false)
@@ -30,6 +30,10 @@ class DiskCleaner(private val context: Context) {
     var privileged: Boolean
         get() = prefs.getBoolean("privileged", false)
         set(v) { prefs.edit().putBoolean("privileged", v).apply() }
+
+    var cacheLimitMb: Int
+        get() = prefs.getInt("cacheLimitMb", 64).coerceIn(16, 512)
+        set(value) { prefs.edit().putInt("cacheLimitMb", value.coerceIn(16, 512)).apply() }
 
     private val prefs = context.getSharedPreferences("telos_disk_cleaner", Context.MODE_PRIVATE)
 
@@ -51,6 +55,50 @@ class DiskCleaner(private val context: Context) {
         prefs.edit().putLong("lastRun", System.currentTimeMillis()).apply()
     }
 
+    /** Only independent, regenerable cache files are eligible for unattended deletion. */
+    fun isDisposableCache(file: File): Boolean = runCatching {
+        CacheMaintenance.manualCandidate(context.cacheDir, file)
+    }.getOrDefault(false)
+
+    suspend fun disposableCache(): List<Junk> = withContext(Dispatchers.IO) {
+        val root = context.cacheDir
+        (root.listFiles().orEmpty().asList() + File(root, "lyrics").listFiles().orEmpty().asList() +
+            File(root, "file-thumbs").listFiles().orEmpty().asList() + File(root, "telos_icons_144").listFiles().orEmpty().asList())
+            .filter { it.isFile && isDisposableCache(it) }
+            .map { Junk(it, Kind.Cache, it.length()) }
+    }
+
+    suspend fun pruneDiagnosticReports(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        // The crash reporter's app-specific external directory contains diagnostic text only.
+        val directory = context.getExternalFilesDir(null)?.let { File(it, "crashReports") } ?: return@withContext
+        val reports = directory.listFiles().orEmpty().filter {
+            it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) &&
+                (it.name.endsWith("_crash.txt") || it.name.endsWith("_exception.txt"))
+        }
+        var bytes = reports.sumOf { it.length() }
+        for (report in reports.sortedBy { it.lastModified() }) {
+            val age = now - report.lastModified()
+            if (age <= 30L * 86400_000 && (age <= 7L * 86400_000 || bytes <= 8L * 1024 * 1024)) continue
+            val size = report.length()
+            if (report.delete()) bytes -= size
+        }
+    }
+
+    /** These formats already have an expiry contract in their owning viewers/pickers. */
+    suspend fun pruneExpiredSessions(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        val root = context.cacheDir.canonicalFile
+        val policies = listOf(Triple("photo-sessions", "json", 7L), Triple("stremio-picker", "dat", 1L))
+        for ((folder, extension, days) in policies) {
+            val directory = File(root, folder)
+            if (directory.canonicalFile.parentFile != root || java.nio.file.Files.isSymbolicLink(directory.toPath())) continue
+            directory.listFiles().orEmpty().filter { file ->
+                file.isFile && !java.nio.file.Files.isSymbolicLink(file.toPath()) && file.extension == extension &&
+                    runCatching { java.util.UUID.fromString(file.nameWithoutExtension).toString() == file.nameWithoutExtension }.getOrDefault(false) &&
+                    file.lastModified() < now - days * 86400_000L
+            }.forEach { it.delete() }
+        }
+    }
+
     suspend fun scan(): List<Junk> = withContext(Dispatchers.IO) {
         val out = ArrayList<Junk>()
         val seen = HashSet<String>()
@@ -62,8 +110,10 @@ class DiskCleaner(private val context: Context) {
             if (kind == Kind.EmptyDir && size > 0) return
             out += Junk(f, kind, size)
         }
-        context.cacheDir?.walkTopDown()?.maxDepth(6)?.forEach { if (it.isFile) add(it, Kind.Cache) }
-        context.externalCacheDir?.walkTopDown()?.maxDepth(6)?.forEach { if (it.isFile) add(it, Kind.Cache) }
+        // A directory named cache can contain persistent dock items, imported subtitles,
+        // draft recovery, installer rollback files and active transfers. Only offer independent
+        // regenerable files to this generic cleaner; other caches have their own owners.
+        disposableCache().forEach { add(it.file, Kind.Cache) }
         val roots = publicRoots()
         for (root in roots) {
             listOf(".thumbnails", "Thumbnails").forEach { name ->
@@ -130,7 +180,7 @@ class DiskCleaner(private val context: Context) {
             if (ok) bytes += j.size
         }
         if (privileged) runCatching { privilegedShell("pm trim-caches 512M") }
-        markRan()
+        // Only scheduled maintenance advances its own clock.
         CleanResult(moved, deleted, failed, bytes)
     }
 

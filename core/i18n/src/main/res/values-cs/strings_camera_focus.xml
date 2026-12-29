@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatické ostření</string>
+    <string name="camera_focus_manual">Ruční ostření</string>
+</resources>

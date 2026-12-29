@@ -17,7 +17,7 @@ internal fun resolveDocumentTree(id: String, primary: File, volumes: Map<String,
     val relative = id.substringAfter(':')
     if (relative.startsWith('/') || relative.split('/').any { it == ".." || it == "." } || '\\' in relative || relative.any { it.isISOControl() }) return null
     val file = File(root, relative).canonicalFile
-    return file.takeIf { it == root || it.path.startsWith(root.path.trimEnd('/') + "/") }
+    return file.takeIf { it.toPath().startsWith(root.toPath()) }
 }
 
 internal data class SyncVolume(val id: String, val label: String, val path: File, val removable: Boolean)

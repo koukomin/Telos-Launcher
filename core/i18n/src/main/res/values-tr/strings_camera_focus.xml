@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Otomatik odaklama</string>
+    <string name="camera_focus_manual">Manuel odaklama</string>
+</resources>

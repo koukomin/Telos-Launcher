@@ -264,3 +264,23 @@ Directory browsing, listings, file sizes, downloads and resumed downloads are su
 ## Export installed apps
 
 Choose **Apps** in the overflow menu, search by app name or package and choose **Export**. Android asks where to create the file. Single-APK apps export as an APK; split apps export a ZIP containing base.apk and every split APK. A ZIP is not directly installable: installation requires a compatible split-package installer. App data and settings are not included. Interrupted exports are removed where the destination provider permits deletion; an app update during export is treated as a failed export.
+
+## Automatic cache maintenance
+
+File dock imports are capped at 128 MiB each and 256 MiB total, leaving 64 MiB free. Remove dock entries manually to make room.
+
+Trash shows loading progress while reading its entries. Scheduled cleanup defaults to daily for new settings and respects an existing explicit off choice. It removes stale regenerable lyric, playlist, file thumbnail and launcher icon cache files, with a configurable per-directory budget. Modifying user documents, recordings, media databases, or active streaming caches requires their own controls. Broader junk cleaning remains a manual action.
+
+Map tiles use a 48 MiB disk cache. Automatic maintenance also expires diagnostic crash reports after 30 days and reduces older reports to an 8 MiB budget. New floating dock file copies are stored as durable app files; the generic junk scanner excludes cache directories containing dock files, recovery work, active streaming data and other non-regenerable files.
+
+The worker also removes expired gallery selection snapshots (seven days) and Stremio picker state (one day), using the same expiry rules as the owning screens. Lyrics have a 16 MiB write-time limit and recent access refreshes their eviction order.
+
+Abandoned HDR bracket and still-export temporary files expire after seven days. The installer cleanup command only deletes the Store's temporary installer files; APK copies in dock, sharing, download or rollback folders are preserved.
+
+### Cache budget and protected files
+
+The scheduled budget applies per directory. The cleaner considers generated playlist, lyrics, icon, thumbnail, remote preview, temporary document copies, extracted comic pages, shifted subtitle, photo sharing, HDR, and Stremio pre-cache files. Files younger than a day are protected even when the folder exceeds its budget. Older files are removed oldest first to meet the target, and eligible files expire after seven days. The schedule can be disabled. Removable cache maintenance only targets Stremio pre-cache files.
+
+Private file dock copies return when the floating service restarts. Removing a dock entry removes its private copy and leaves the original alone. Text entries last for the current session.
+
+The cleaner leaves imported subtitles, office undo files, PDF results, pending messages, edited clips, dock items, rollback copies, downloads and backups to the screens that own them. Live HTTP, image and media caches enforce their own budgets.

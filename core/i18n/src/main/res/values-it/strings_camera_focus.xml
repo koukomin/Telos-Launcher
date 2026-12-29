@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Messa a fuoco automatica</string>
+    <string name="camera_focus_manual">Messa a fuoco manuale</string>
+</resources>

@@ -77,6 +77,7 @@ import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropGridState
 import de.mm20.launcher2.ui.launcher.shutters.ShutterGate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -289,11 +290,7 @@ internal fun SidebarToolsOverlay(onTool: (SidebarTool) -> Unit, onDismiss: () ->
  */
 internal const val APP_DRAG_CLIP_LABEL = "kvaesitso_app_icon"
 
-/**
- * Something dragged onto the floating launcher from another app and held temporarily - OxygenOS
- * calls this the File Dock. Cleared whenever the service restarts (i.e. genuinely temporary, not
- * persisted to disk/settings), matching what "temporary storage" means there.
- */
+/** File copies survive service restarts. Text remains session-only. */
 internal sealed interface FileDockItem {
     val id: String
 
@@ -311,30 +308,96 @@ internal sealed interface FileDockItem {
 }
 
 /**
- * Copies [sourceUri]'s content into this app's cache dir and returns a FileProvider URI pointing
+ * Copies [sourceUri]'s content into this app's private dock directory and returns a FileProvider URI pointing
  * at that copy. Needed because the URI permission grant that comes with a drag-and-drop only
  * covers the drag itself - reading it later (when the user taps a File Dock item) can't rely on
  * that grant still being valid, so this makes an independent copy we own outright while the grant
  * is still fresh.
  */
+private val dockImports = Dispatchers.IO.limitedParallelism(1)
+
+// INVARIANT: reject excess imports without evicting any user-held dock item.
 internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType: String?): Uri? =
-    withContext(Dispatchers.IO) {
+    withContext(dockImports) {
         try {
-            val dockDir = File(context.cacheDir, "floating_launcher_dock").apply { mkdirs() }
+            // Dock entries outlive a cache clear and may be the only copy accessible through a URI grant.
+            val dockDir = File(context.filesDir, "floating_launcher_dock").apply { mkdirs() }
             val extension = mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
             val file = File(dockDir, buildString {
                 append(UUID.randomUUID().toString())
                 if (extension != null) append(".").append(extension)
             })
-            context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            } ?: return@withContext null
-            FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+            val staging = File(dockDir, "." + file.name + ".part")
+            try {
+                context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                    val mib = 1024L * 1024
+                    val used = dockDir.listFiles()?.sumOf { it.length() } ?: return@withContext null
+                    var remaining = minOf(128 * mib, 256 * mib - used, dockDir.usableSpace - 64 * mib)
+                    check(remaining > 0)
+                    staging.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            check(count > 0 && count <= remaining)
+                            output.write(buffer, 0, count)
+                            remaining -= count
+                        }
+                    }
+                } ?: return@withContext null
+                val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+                check(staging.renameTo(file))
+                val label = sourceUri.lastPathSegment?.substringAfterLast('/')?.take(255)
+                if (!label.isNullOrBlank()) {
+                    context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE).edit()
+                        .putString(file.name, label).apply()
+                }
+                uri
+            } finally {
+                staging.delete()
+            }
         } catch (e: Exception) {
             null
         }
     }
 
+
+private val dockCopyName = Regex("""[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\.[a-zA-Z0-9]+)?""")
+
+// INVARIANT: only files created by the dock can be restored or explicitly removed.
+private fun dockUri(context: Context, file: File): Uri? = runCatching {
+    val root = File(context.filesDir, "floating_launcher_dock")
+    if (file.parentFile != root || !dockCopyName.matches(file.name) || !file.isFile ||
+        file.canonicalFile != file.absoluteFile) return null
+    FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+}.getOrNull()
+
+internal suspend fun restoreDockCopies(context: Context) = withContext(Dispatchers.IO) {
+    val root = File(context.filesDir, "floating_launcher_dock")
+    val labels = context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE)
+    val cutoff = System.currentTimeMillis() - 86_400_000L
+    root.listFiles().orEmpty().mapNotNull { file ->
+        if (file.name.startsWith(".") && file.name.endsWith(".part") &&
+            dockCopyName.matches(file.name.drop(1).removeSuffix(".part")) &&
+            file.lastModified() in 1 until cutoff && file.isFile &&
+            runCatching { file.canonicalFile == file.absoluteFile }.getOrDefault(false)) {
+            file.delete()
+            return@mapNotNull null
+        }
+        val uri = dockUri(context, file) ?: return@mapNotNull null
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension)
+        FileDockItem.MediaItem(file.name, uri, type ?: "*/*", labels.getString(file.name, null) ?: file.name)
+    }
+}
+
+internal suspend fun removeDockCopy(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
+    val name = uri.lastPathSegment ?: return@withContext
+    val copy = File(context.filesDir, "floating_launcher_dock/$name")
+    if (dockUri(context, copy) == uri && runCatching { copy.delete() }.getOrDefault(false)) {
+        context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE).edit().remove(name).apply()
+    }
+}
 
 /**
  * A single cell in the panel's grid. Icons-only outside edit mode, matching the default OxygenOS

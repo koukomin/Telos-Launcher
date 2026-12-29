@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatikus élességállítás</string>
+    <string name="camera_focus_manual">Kézi élességállítás</string>
+</resources>

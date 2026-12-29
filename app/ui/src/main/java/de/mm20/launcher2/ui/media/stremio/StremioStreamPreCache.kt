@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.media.stremio
 
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -41,27 +42,35 @@ sealed interface PreCacheStatus {
 object StremioStreamPreCache {
 
     private const val DEFAULT_PRECACHE_BYTES = 48L * 1024L * 1024L // 48 MB fast-start buffer
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val owned = Regex("""[a-f0-9]{24}\.cache""")
     private val jobs = ConcurrentHashMap<String, Job>()
     private val _progress = MutableStateFlow<Map<String, PreCacheStatus>>(emptyMap())
     val progress: StateFlow<Map<String, PreCacheStatus>> = _progress.asStateFlow()
 
-    fun start(
+    @Synchronized fun start(
         context: Context,
         streamKey: String,
         url: String,
         targetBytes: Long = DEFAULT_PRECACHE_BYTES,
     ) {
-        if (jobs[streamKey]?.isActive == true) return
-        val dir = File(context.applicationContext.cacheDir, "stremio-precache").apply { mkdirs() }
+        if (jobs.values.any { it.isActive }) return
+        val app = context.applicationContext
+        val budget = targetBytes.coerceIn(1L, DEFAULT_PRECACHE_BYTES)
         val hash = sha256(streamKey).take(24)
-        val outFile = File(dir, "$hash.cache")
 
-        _progress.update { it + (streamKey to PreCacheStatus.Downloading(0, 0L, targetBytes)) }
+        _progress.update { it + (streamKey to PreCacheStatus.Downloading(0, 0L, budget)) }
 
-        val job = scope.launch {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             var conn: HttpURLConnection? = null
+            var outFile: File? = null
             try {
+                val settings = de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(app)
+                val root = requireNotNull(settings.cacheDirectory(app))
+                val dir = File(root, "stremio-precache").apply { mkdirs() }
+                val completed = File(dir, "$hash.cache")
+                val target = File.createTempFile("precache-", ".part", dir)
+                outFile = target
                 var currentUrl = url
                 var redirects = 0
                 var code = -1
@@ -75,7 +84,7 @@ object StremioStreamPreCache {
                             "User-Agent",
                             "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
                         )
-                        setRequestProperty("Range", "bytes=0-${targetBytes - 1}")
+                        setRequestProperty("Range", "bytes=0-${budget - 1}")
                     }
                     conn.connect()
                     code = conn.responseCode
@@ -92,16 +101,17 @@ object StremioStreamPreCache {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed("HTTP $code")) }
                     return@launch
                 }
-                val contentLen = activeConn.contentLengthLong.takeIf { it > 0L } ?: targetBytes
-                val effectiveTarget = minOf(contentLen, targetBytes).coerceAtLeast(1L)
+                val contentLen = activeConn.contentLengthLong
+                val effectiveTarget = bufferTarget(code, contentLen, activeConn.getHeaderField("Content-Range"), budget)
                 var downloaded = 0L
                 var lastPct = -1
                 val buf = ByteArray(64 * 1024)
                 activeConn.inputStream.use { input ->
-                    FileOutputStream(outFile).use { output ->
+                    FileOutputStream(target).use { output ->
                         while (isActive && downloaded < effectiveTarget) {
-                            val read = input.read(buf)
+                            val read = input.read(buf, 0, minOf(buf.size.toLong(), effectiveTarget - downloaded).toInt())
                             if (read == -1) break
+                            if (!isActive) return@launch
                             output.write(buf, 0, read)
                             downloaded += read
                             val pct = ((downloaded * 100L) / effectiveTarget).toInt().coerceIn(0, 100)
@@ -114,35 +124,52 @@ object StremioStreamPreCache {
                         }
                     }
                 }
-                if (isActive) {
-                    _progress.update { it + (streamKey to PreCacheStatus.Ready(100, outFile)) }
-                } else {
-                    runCatching { outFile.delete() }
+                if (!isActive) return@launch
+                check(downloaded == effectiveTarget || (code == 200 && contentLen < 0 && downloaded > 0)) { "Incomplete stream" }
+                // Never evict a usable buffer until its replacement has been fully written.
+                synchronized(this@StremioStreamPreCache) {
+                    if (!isActive) return@launch
+                    check(target.renameTo(completed))
+                    _progress.update { entries ->
+                        entries.filterValues { it !is PreCacheStatus.Ready || it.file.parentFile != dir } +
+                            (streamKey to PreCacheStatus.Ready(100, completed))
+                    }
                 }
+                dir.listFiles().orEmpty().filter {
+                    it != completed && owned.matches(it.name) && it.isFile
+                }.forEach { it.delete() }
             } catch (e: Exception) {
-                runCatching { outFile.delete() }
                 if (isActive) {
                     _progress.update { it + (streamKey to PreCacheStatus.Failed(e.message ?: "Error")) }
                 }
             } finally {
-                conn?.disconnect()
-                jobs.remove(streamKey)
+                runCatching { outFile?.delete() }
+                runCatching { conn?.disconnect() }
             }
         }
         jobs[streamKey] = job
+        job.invokeOnCompletion { jobs.remove(streamKey, job) }
+        job.start()
     }
 
-    fun cancel(streamKey: String) {
-        jobs.remove(streamKey)?.cancel()
+    @Synchronized fun cancel(streamKey: String) {
+        jobs[streamKey]?.cancel()
         _progress.update { it - streamKey }
     }
 
-    fun clearAll(context: Context) {
+    @Synchronized fun clearAll(context: Context) {
         jobs.values.forEach { it.cancel() }
-        jobs.clear()
         _progress.value = emptyMap()
-        runCatching {
-            File(context.applicationContext.cacheDir, "stremio-precache").deleteRecursively()
+        val app = context.applicationContext
+        // Serialized with the blocking writer, before any subsequent start.
+        scope.launch {
+            runCatching {
+                val roots = listOf(app.cacheDir) + app.externalCacheDirs.filterNotNull()
+                roots.forEach { root ->
+                    File(root, "stremio-precache").listFiles().orEmpty()
+                        .filter { it.isFile && owned.matches(it.name) }.forEach { it.delete() }
+                }
+            }
         }
     }
 

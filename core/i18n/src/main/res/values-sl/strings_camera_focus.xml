@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Samodejno ostrenje</string>
+    <string name="camera_focus_manual">Ročno ostrenje</string>
+</resources>

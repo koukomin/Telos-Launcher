@@ -542,3 +542,8 @@ The headset firmware decides what its double tap sends to Android. If it sends
 Next Track, Android treats it as a skip. Telos uses the sessions that are still
 available, so a closed stream or a session in a different player process may
 need to be reopened from Media.
+## Stremio cache location
+
+When Android exposes mounted removable storage, Stremio's HTTP cache settings offer an SD card or USB storage option. New playback sessions use the selected volume. If the selected volume is unavailable, playback can continue without persistent HTTP caching. Existing cache files are not moved automatically. Torrent and pre-cache storage are separate.
+
+Stremio pre-cache uses the selected cache volume, with one active pre-cache job and a maximum 48 MiB buffer per volume. Watched HTTP playback cache is already removed on completion when automatic deletion is enabled.

@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatinis fokusavimas</string>
+    <string name="camera_focus_manual">Rankinis fokusavimas</string>
+</resources>
