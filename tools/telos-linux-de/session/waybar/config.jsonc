@@ -1,0 +1,54 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 46,
+  "spacing": 4,
+  "exclusive": true,
+  "modules-left": [],
+  "modules-center": ["custom/start", "wlr/taskbar"],
+  "modules-right": ["tray", "pulseaudio", "network", "battery", "clock", "custom/showdesktop"],
+  "custom/start": {
+    "format": "⊞",
+    "tooltip-format": "Telos Start (Win+R)",
+    "on-click": "/usr/local/bin/telos-desktop --session"
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 22,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "ignore-list": ["Telos Desktop"]
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "🔇",
+    "format-icons": {
+      "default": ["🔈", "🔉", "🔊"]
+    },
+    "on-click": "sh -c 'command -v wpctl >/dev/null 2>&1 && wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'"
+  },
+  "network": {
+    "format-wifi": "󰖩 {signalStrength}%",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format": "{ifname}: {ipaddr}"
+  },
+  "battery": {
+    "format": "{capacity}% {icon}",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+  },
+  "clock": {
+    "format": "{:%H:%M\n%d/%m/%Y}",
+    "tooltip-format": "{:%A, %d %B %Y}"
+  },
+  "custom/showdesktop": {
+    "format": " ",
+    "tooltip-format": "Show Desktop (Win+D)",
+    "on-click": "sh -c 'command -v wtype >/dev/null 2>&1 && wtype -M logo d -m logo'"
+  }
+}

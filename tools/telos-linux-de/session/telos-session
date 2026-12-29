@@ -4,13 +4,42 @@ set -euo pipefail
 MODE="${1:-wayland}"
 export XDG_CURRENT_DESKTOP=Telos
 export XDG_SESSION_DESKTOP=telos
+export XDG_DATA_DIRS="${HOME}/.local/share:/usr/local/share:/usr/share"
+
+THEME_SRC="/usr/share/themes/TelosWin11Dark"
+SESSION_SRC="/usr/share/telos-desktop/session"
 
 if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
-  mkdir -p "${HOME}/.config/labwc"
-  if [ -f /usr/share/telos-desktop/session/labwc-autostart ] && [ ! -f "${HOME}/.config/labwc/autostart" ]; then
-    cp /usr/share/telos-desktop/session/labwc-autostart "${HOME}/.config/labwc/autostart"
+  mkdir -p "${HOME}/.config/labwc" "${HOME}/.local/share/themes/TelosWin11Dark/openbox-3" "${HOME}/.config/waybar" "${HOME}/.config/mako"
+
+  # Sync Windows 11 Dark Fluent theme assets into user profile
+  if [ -d "${THEME_SRC}/openbox-3" ]; then
+    cp -f "${THEME_SRC}/openbox-3/"* "${HOME}/.local/share/themes/TelosWin11Dark/openbox-3/"
+  fi
+
+  # Seed labwc config (preserving user edits once created)
+  if [ -f "${SESSION_SRC}/labwc/rc.xml" ] && [ ! -f "${HOME}/.config/labwc/rc.xml" ]; then
+    cp "${SESSION_SRC}/labwc/rc.xml" "${HOME}/.config/labwc/rc.xml"
+  fi
+  if [ -f "${SESSION_SRC}/labwc/menu.xml" ] && [ ! -f "${HOME}/.config/labwc/menu.xml" ]; then
+    cp "${SESSION_SRC}/labwc/menu.xml" "${HOME}/.config/labwc/menu.xml"
+  fi
+  if [ -f "${SESSION_SRC}/labwc-autostart" ] && [ ! -f "${HOME}/.config/labwc/autostart" ]; then
+    cp "${SESSION_SRC}/labwc-autostart" "${HOME}/.config/labwc/autostart"
     chmod +x "${HOME}/.config/labwc/autostart"
   fi
+
+  # Seed Windows 11 centered taskbar (Waybar) & toast notifications (mako)
+  if [ -f "${SESSION_SRC}/waybar/config.jsonc" ] && [ ! -f "${HOME}/.config/waybar/telos-win11.jsonc" ]; then
+    cp "${SESSION_SRC}/waybar/config.jsonc" "${HOME}/.config/waybar/telos-win11.jsonc"
+  fi
+  if [ -f "${SESSION_SRC}/waybar/style.css" ] && [ ! -f "${HOME}/.config/waybar/telos-win11.css" ]; then
+    cp "${SESSION_SRC}/waybar/style.css" "${HOME}/.config/waybar/telos-win11.css"
+  fi
+  if [ -f "${SESSION_SRC}/mako/config" ] && [ ! -f "${HOME}/.config/mako/telos-win11.conf" ]; then
+    cp "${SESSION_SRC}/mako/config" "${HOME}/.config/mako/telos-win11.conf"
+  fi
+
   exec labwc
 fi
 
