@@ -59,6 +59,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     var lenses = emptyList<Lens>(); private set
     var rawAvailable = false; private set
     var analysisAvailable = false; private set
+    private var automaticFocusMode: Int? = null
     var macroAvailable = false; private set
     var awbModes: List<Int> = emptyList(); private set
     var aeLockAvailable = false; private set
@@ -267,6 +268,11 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         rawAvailable = mode == MODE_PHOTO &&
                             CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities &&
                             CameraRawCapture.supportsPair(info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP))
+                        val focusModes = info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf()
+                        automaticFocusMode = if (mode == MODE_PHOTO) listOf(
+                            CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE,
+                            CaptureRequest.CONTROL_AF_MODE_AUTO,
+                        ).firstOrNull { it in focusModes } else null
                         macroAvailable = mode == MODE_PHOTO && CaptureRequest.CONTROL_AF_MODE_MACRO in
                             (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())
                         extensionActive = mode in modes
@@ -369,6 +375,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
             options.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, focusDiopters.coerceIn(0f, maxFocusDiopters))
         } else if (macro && macroAvailable) {
             options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_MACRO)
+        } else if (enabled) {
+            automaticFocusMode?.let { options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, it) }
         }
         if (aeLockAvailable) options.setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, aeLock)
         if (whiteBalance in awbModes) options.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, whiteBalance)
