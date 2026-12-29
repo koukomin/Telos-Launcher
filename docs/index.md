@@ -41,6 +41,9 @@ features:
     title: Customizable
     text: Presets, themes, custom icon packs, fonts, shapes, widgets and a flexible home screen grid.
 
+  - icon: 💻
+    title: Desktop VM & Linux DE
+    text: Run encrypted Android on Windows, macOS & Linux (Intel + ARM64), or log directly into Telos as a native Linux desktop with optional Waydroid/ATL support.
   - icon: 🎬
     title: Media
     text: Listen, Watch and Live in one app — local files, YouTube, TV, Stremio Fork (deep links, calendar, continue watching), NextLib decoders.
