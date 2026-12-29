@@ -82,7 +82,7 @@ internal object CameraRawCapture {
                     RawFusion(rawSize.width, rawSize.height, IntArray(4) { pattern.getOffsetForIndex(it % 2, it / 2) },
                         requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_WHITE_LEVEL]))
                 }
-                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, if (fusion == null) 1 else 2)
+                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, bracket?.size ?: 1)
                 rawReader = rawOutput
                 val jpegOutput = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 1)
                 jpegReader = jpegOutput
@@ -96,15 +96,23 @@ internal object CameraRawCapture {
                     val saved = mutableListOf<Uri>()
                     try {
                         val stem = "TELOS_${System.currentTimeMillis()}"
-                        saved += save(context, "$stem.dng", "image/x-adobe-dng") { output ->
+                        saved += save(context, "$stem.dng", "image/x-adobe-dng", publish = false) { output ->
                             DngCreator(characteristics, metadata).use { creator ->
                                 creator.setOrientation(when (rotation) { 90 -> 6; 180 -> 3; 270 -> 8; else -> 1 })
                                 if (fusion == null) creator.writeImage(output, requireNotNull(raw))
                                 else creator.writeByteBuffer(output, rawSize, fusion.data, 0L)
                             }
                         }
-                        saved += save(context, "$stem.jpg", "image/jpeg") { output ->
+                        saved += save(context, "$stem.jpg", "image/jpeg", publish = false) { output ->
                             writeCameraJpeg(j.planes[0].buffer, output)
+                        }
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            val updates = saved.mapTo(ArrayList()) { uri ->
+                                android.content.ContentProviderOperation.newUpdate(uri)
+                                    .withValue(MediaStore.Images.Media.IS_PENDING, 0)
+                                    .withExpectedCount(1).build()
+                            }
+                            context.contentResolver.applyBatch(MediaStore.AUTHORITY, updates)
                         }
                         if (continuation.isActive) continuation.resume(saved)
                     } catch (error: Throwable) {
@@ -208,7 +216,7 @@ internal object CameraRawCapture {
         }
     }
 
-    internal fun save(context: Context, name: String, mime: String, write: (java.io.OutputStream) -> Unit): Uri {
+    internal fun save(context: Context, name: String, mime: String, publish: Boolean = true, write: (java.io.OutputStream) -> Unit): Uri {
         if (Build.VERSION.SDK_INT < 29) {
             val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DCIM), "TelosCamera/$name").apply { parentFile?.mkdirs() }
             try { file.outputStream().use(write) } catch (error: Exception) { file.delete(); throw error }
@@ -222,7 +230,7 @@ internal object CameraRawCapture {
         }) ?: throw IOException("Cannot create image")
         try {
             (resolver.openOutputStream(uri) ?: throw IOException("Cannot write image")).use(write)
-            check(resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null) == 1)
+            if (publish) check(resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null) == 1)
             return uri
         } catch (error: Exception) { resolver.delete(uri, null, null); throw error }
     }

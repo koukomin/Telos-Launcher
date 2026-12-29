@@ -27,4 +27,7 @@
     <string name="camera_hdr" translatable="false">HDR</string>
     <string name="camera_ae_lock">AE lock</string>
     <string name="camera_wb">White balance %1$s</string>
+    <string name="camera_raw_hdr_format" translatable="false">RAW HDR</string>
+    <string name="camera_n17_render" translatable="false">DNG → JPEG · N17</string>
+    <string name="camera_n17_lut" translatable="false">LUT · N17</string>
 </resources>

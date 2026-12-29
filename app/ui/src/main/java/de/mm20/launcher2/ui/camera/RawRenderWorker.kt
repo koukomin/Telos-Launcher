@@ -32,6 +32,13 @@ class RawRenderWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val resolver = applicationContext.contentResolver
         var tmp: File? = null
         try {
+            val name = "TELOS_HDR_$id.jpg"
+            val images = android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            val exists = resolver.query(images, arrayOf("_id"),
+                "_display_name = ? AND relative_path = ? AND is_pending = 0",
+                arrayOf(name, "DCIM/TelosCamera/"), null)?.use { it.moveToFirst() }
+                ?: throw java.io.IOException("No media cursor")
+            if (exists) return@withContext Result.success(workDataOf("rendered" to true))
             val source = ImageDecoder.createSource(resolver, raw)
             val photo = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
@@ -69,12 +76,12 @@ class RawRenderWorker(context: Context, params: WorkerParameters) : CoroutineWor
             exif.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())
             exif.saveAttributes()
             ensureActive()
-            resolver.openFileDescriptor(raw, "r")?.use {
-                CameraRawCapture.save(applicationContext, "TELOS_HDR_$id.jpg", "image/jpeg") { out ->
+            (resolver.openFileDescriptor(raw, "r") ?: throw java.io.IOException("Missing DNG")).use {
+                CameraRawCapture.save(applicationContext, name, "image/jpeg") { out ->
                     file.inputStream().use { it.copyTo(out) }
                 }
             }
-            Result.success()
+            Result.success(workDataOf("rendered" to true))
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

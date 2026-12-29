@@ -41,6 +41,13 @@ class RawFusionTest {
         assertEquals(172, out[212].toInt())
     }
 
+    @Test fun blackNeverWrapsToUnsignedWhite() {
+        val f = RawFusion(200, 200, IntArray(4) { 64 }, 4095)
+        f.add(image { _, _ -> 0 }, 408, 1.0, true)
+        f.add(image { _, _ -> 0 }, 408, 4.0, false)
+        assertTrue((f.data.asShortBuffer()[2000].toInt() and 65535) <= 64)
+    }
+
     @Test fun alignsEvenShift() {
         val f = RawFusion(200, 200, IntArray(4), 4095)
         fun pattern(x: Int, y: Int) = 100 + ((x * 71 + y * 43 + x * y) and 511)

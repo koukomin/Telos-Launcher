@@ -395,7 +395,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         }
                         if (canFinish(token)) {
                             saved()
-                            if (!queued) message = context.getString(I18nR.string.camera_native_failed, "DNG → JPEG · N17")
+                            if (!queued) message = context.getString(I18nR.string.camera_native_failed, context.getString(I18nR.string.camera_n17_render))
                         }
                     }
                     catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
@@ -918,10 +918,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 val rawSupported = camera.rawAvailable
                 if (rawSupported && !hidden) Toggle(I18nR.string.camera_raw, raw) { raw = it; if (it) panorama = false }
                 if (ready && canFuseRaw) FilterChip(rawHdr, { rawHdr = !rawHdr }, enabled = !busy, label = {
-                    Text("RAW HDR · " + stringResource(I18nR.string.camera_burst, 4))
+                    Text(stringResource(I18nR.string.camera_raw_hdr_format) + " · " + stringResource(I18nR.string.camera_burst, 4))
                 })
                 if (rawHdr && canFuseRaw && Build.VERSION.SDK_INT >= 29) {
-                    FilterChip(rawExport, { rawExport = !rawExport }, enabled = !busy, label = { Text("DNG → JPEG · N17") })
+                    FilterChip(rawExport, { rawExport = !rawExport }, enabled = !busy, label = { Text(stringResource(I18nR.string.hc_save) + " · " + stringResource(I18nR.string.camera_n17_render)) })
                 }
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
@@ -936,7 +936,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 }
                 FilterChip(colorLut === CameraColorLut.natural, {
                     colorLut = if (colorLut === CameraColorLut.natural) null else CameraColorLut.natural
-                }, { Text("LUT · N17") })
+                }, { Text(stringResource(I18nR.string.camera_n17_lut)) })
                 FilterChip(colorLut != null && colorLut !== CameraColorLut.natural, {
                     if (colorLut != null && colorLut !== CameraColorLut.natural) colorLut = null else importLut.launch(arrayOf("*/*"))
                 }, { Text("LUT (.cube)") })

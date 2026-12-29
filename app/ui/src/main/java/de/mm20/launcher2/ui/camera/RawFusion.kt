@@ -61,7 +61,7 @@ internal class RawFusion(
                 val b = src.get((y + dy) * pitch + x + dx).toInt() and 65535
                 if (b >= white * 97 / 100) continue
                 val a = pixels.get(i).toInt() and 65535
-                val mapped = floor + (((b - floor) * scale + 2048) shr 12)
+                val mapped = (floor + (((b - floor) * scale + 2048) shr 12)).coerceIn(0, white)
                 if (abs(mapped - a) > white / 64 + abs(a - floor) / 8) continue
                 val previous = 1 + weights[i]
                 val total = previous + weight

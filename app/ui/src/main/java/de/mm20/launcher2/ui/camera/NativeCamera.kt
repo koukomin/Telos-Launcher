@@ -276,7 +276,9 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT) in 0..3 &&
                             (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { !it.isLowRamDevice && it.memoryClass >= 256 } &&
                             info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                                ?.getOutputSizes(android.graphics.ImageFormat.RAW_SENSOR)?.any { it.width.toLong() * it.height <= 12_600_000L } == true
+                                ?.getOutputSizes(android.graphics.ImageFormat.RAW_SENSOR)?.minByOrNull { it.width.toLong() * it.height }?.let {
+                                    it.width >= 160 && it.height >= 160 && it.width.toLong() * it.height <= 12_600_000L
+                                } == true
                         val focusModes = info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf()
                         automaticFocusMode = if (mode == MODE_PHOTO) listOf(
                             CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE,
