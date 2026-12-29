@@ -6,7 +6,7 @@ Telos ships the Shizuku **server** (starter + `libshizuku.so` from [Shizuku-Next
 
 <!-- coderabbit-ai-generated-section:v1:eb7b49bf72fca428c926bf326a147de83b2174cbcb1c5b1cfc00d18a93e1be18 -->
 
-Open **Telos System → Shizuku**. Copy the live `adb` line from that screen; the `/data/app/~~…/com.dimitris.telos-…/` path changes every install.
+Open **Telos System → Shizuku**. Copy the live `adb` line from that screen; the `/data/app/~~…/com.dimitris.telos.release-…/ (stable variant)` path changes every install.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -35,16 +35,17 @@ Authorize those apps on **Telos System → Shizuku → Shizuku apps** (the switc
 ## Computer ADB
 
 ```bash
-adb shell /data/app/~~HASH~~/com.dimitris.telos-XXXX/lib/arm64/libshizuku.so --apk=/data/app/~~HASH~~/com.dimitris.telos-XXXX/base.apk
+adb shell /data/app/~~HASH~~/com.dimitris.telos.release-XXXX/lib/arm64/libshizuku.so --apk=/data/app/~~HASH~~/com.dimitris.telos.release-XXXX/base.apk
 ```
 
-On 32-bit devices the extracted native-library directory differs. Copy the exact command from the app; do not guess the ABI directory.
+Debug and nightly package IDs differ, and on 32-bit or x86_64 devices the extracted native-library directory differs. This command is illustrative only. Copy the exact command from the app; do not guess the ABI directory.
 
 Pairing from a computer (once):
 
 ```bash
 adb pair IP:PAIRING_PORT
 # type the 6-digit code from the wireless debugging pairing dialog
+adb connect IP:CONNECT_PORT  # use the connect port shown in Wireless debugging
 adb shell …/libshizuku.so --apk=…/base.apk
 ```
 

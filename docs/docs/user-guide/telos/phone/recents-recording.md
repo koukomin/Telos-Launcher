@@ -91,7 +91,7 @@ The subject is "Call history". The export contains the calls currently included 
 ### Names that are not in your contacts
 
 When a call has no cached name, Telos looks the number up in the cached
-[FRITZ!Box phonebook](./sip-fritzbox#fritzbox-remote-phonebook) (if enabled) and shows that name.
+[FRITZ!Box phonebook](./sip-fritzbox#fritz-box-remote-phonebook) (if enabled) and shows that name.
 
 ## Call recording
 

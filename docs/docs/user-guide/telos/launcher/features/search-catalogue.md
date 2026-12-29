@@ -59,7 +59,7 @@ Notes on the table:
 - **No full-text search.** Names, titles, tags and custom names are matched. File contents, message
   texts and note bodies are not searched.
 - **No search history.** The launcher does not store the queries you type. Only usage counts of the
-  items you launch are stored, see [Ranking](#4-ranking-and-ordering).
+  items you launch are stored, see [Ranking](#_4-ranking-and-ordering).
 
 ### What each source matches
 
@@ -97,10 +97,10 @@ star to pin the item to [favorites](../favorites-tags) when favorites are on.
 | Calculator | Nothing | Long-press the result to copy the raw number and feel a haptic tick |
 | Unit converter | Nothing | "Show all" for the full list, a disclaimer link for currencies |
 | Web app | Open the web app | Pin, Edit web app, Replace or Remove (in the dock) |
-| Quick action | Start the action | See [section 3](#3-quick-actions) |
+| Quick action | Start the action | See [section 3](#_3-quick-actions) |
 
 **Customize** opens a sheet to set a custom icon, a custom label, tags, and where the item shows up
-(see [Excluded and hidden results](#8-excluded-and-hidden-results)).
+(see [Excluded and hidden results](#_8-excluded-and-hidden-results)).
 
 Grouping details:
 - Calendar events and reminders are two separate groups. Events are ranked by name match like any other
@@ -371,7 +371,7 @@ source gives up.
 | Visibility per item | Settings > Search > Excluded search results | Default | App grid and search, search only, or never |
 | Tags | Settings > Search > Tags | None | Create, rename, delete, duplicate tags. Pin a tag as a favorite to use it as a folder |
 | Auto-organize | Settings > Search > Tags | n/a | One-off action that tags installed apps by their system category. It does not run again by itself |
-| Default filter | Settings > Search | See [Filters](#5-filters) | Edit with the same chips |
+| Default filter | Settings > Search | See [Filters](#_5-filters) | Edit with the same chips |
 | Android system settings | Settings > Search | On | Search Android settings screens |
 | Telos settings | Settings > Search | On | Search launcher settings screens |
 | Telos app settings | Settings > Search | On | Search built-in Telos app settings, with the app name on each result |

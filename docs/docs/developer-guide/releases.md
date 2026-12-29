@@ -16,7 +16,7 @@ The workflow checks versioning and runs the security gates before compiling. It 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Download the ARM64 APK for most devices or ARMv7 for older 32-bit devices. The current stable workflow does not publish a Linux, Windows, or x86_64 APK. Historical releases can contain different assets. The `sip-libs` prerelease is a native build input.
+Download the ARM64 APK for most phones or ARMv7 for older 32-bit phones. The Android workflow publishes those two phone APKs. The separate desktop VM and native Linux DE workflows package desktop builds and a signed x86_64 VM APK when those builds pass; see the actual assets on each version's release. Desktop assets may appear after Android publication and should not be assumed present. The `sip-libs` prerelease is a native build input, not a launcher release.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -108,6 +108,7 @@ Heavy PR workflows group concurrency by PR number. Closing or merging a PR
 cancels its older checks through a skipped `closed` run. Publication stays
 serialized and is never cancelled by a PR update. Before upload, the publisher
 checks that the remote tag still names the built commit and that current main
+contains it.
 
 ### Selective CI Reruns for Agents & Developers
 
@@ -115,7 +116,6 @@ When AI agents or developers need to retry transient runner failures on an activ
 - Do **NOT** push dummy or empty commits when code hasn't changed. Creating a new commit cancels all passing checks (`✓`) and restarts the entire 28-workflow suite from scratch.
 - Use `gh run rerun <run_id> --failed` to rerun **ONLY** the failed jobs in a workflow run.
 - For path-filtered workflows (e.g. `validate-contact-db.yml`), dispatch the workflow directly via `gh workflow run <workflow_file> --ref <branch>` if concurrency canceled an earlier run.
-contains it.
 
 `cancel-obsolete-ci.yml` also cancels checks for already closed PRs and older
 ancestor commits on the default branch, including managed dependency-submission
