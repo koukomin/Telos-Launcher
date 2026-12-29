@@ -1,0 +1,1 @@
+- feat(linux-de): add Telos OSK, 10-language i18n (OS default), keyboard settings (Alt+Shift, Ctrl+Alt+E Euro), DND/media & low-RAM optimization
