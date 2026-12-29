@@ -1,0 +1,1 @@
+- fix(linux-de): harden subprocess timeouts, fix pkill/wtype/self-copy bugs, add async UI I/O, zero-fork command cache, OSK & 10-language i18n
