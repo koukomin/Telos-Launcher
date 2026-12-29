@@ -48,38 +48,55 @@ object SystemControls {
     private var nightLightProc: Process? = null
     private var wallpaperProc: Process? = null
 
-    fun hasCommand(cmd: String): Boolean {
-        return try {
-            val p = ProcessBuilder("which", cmd).redirectErrorStream(true).start()
-            p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0
-        } catch (_: Exception) {
-            false
-        }
-    }
+    private val VOL_NUM_REGEX = Regex("([0-9]+\\.[0-9]+)")
+    private val HEX_COLOR_REGEX = Regex("^#[0-9A-Fa-f]{6}$")
+    private val XKB_OPT_REGEX = Regex("^[a-z0-9_:]+$")
+    private val REPEAT_RATE_REGEX = Regex("<repeatRate>\\d+</repeatRate>")
+    private val REPEAT_DELAY_REGEX = Regex("<repeatDelay>\\d+</repeatDelay>")
+    private val KEYBOARD_OPEN_TAG_REGEX = Regex("<keyboard(?:\\s[^>]*)?>")
+    private val SCREENSHOT_STAMP_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+
+    @Volatile private var lastVolumePct: Int = -1
+    @Volatile private var lastBrightnessPct: Int = -1
+
+    fun hasCommand(cmd: String): Boolean = AndroidRuntimeManager.commandExists(cmd)
 
     private fun runCapture(vararg cmd: String): String? {
-        return try {
-            val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
-            val out = p.inputStream.bufferedReader().readText().trim()
-            if (p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0) out else null
-        } catch (_: Exception) {
-            null
-        }
+        val res = AndroidRuntimeManager.runCaptureWithTimeout(cmd.toList(), timeoutSeconds = 3) ?: return null
+        return if (res.first == 0) res.second.trim() else null
     }
 
     private fun runDetached(vararg cmd: String): Boolean {
         return try {
-            ProcessBuilder(*cmd).start()
+            ProcessBuilder(*cmd)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
             true
         } catch (_: Exception) {
             false
         }
     }
 
+    private fun waitForPkill(processName: String) {
+        if (!hasCommand("pkill")) return
+        try {
+            val p = ProcessBuilder("pkill", "-x", processName)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
+            if (!p.waitFor(1, TimeUnit.SECONDS)) {
+                p.destroyForcibly()
+            }
+        } catch (_: Exception) {
+            // Best-effort cleanup
+        }
+    }
+
     // Audio (PipeWire wpctl)
     fun getVolumePercent(): Int {
         val out = runCapture("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@") ?: return 50
-        val m = Regex("([0-9]+\\.[0-9]+)").find(out) ?: return 50
+        val m = VOL_NUM_REGEX.find(out) ?: return 50
         return (m.groupValues[1].toDouble() * 100).toInt().coerceIn(0, 150)
     }
 
@@ -90,6 +107,8 @@ object SystemControls {
 
     fun setVolumePercent(pct: Int) {
         val clamped = pct.coerceIn(0, 100)
+        if (clamped == lastVolumePct) return
+        lastVolumePct = clamped
         runDetached("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "${clamped}%")
     }
 
@@ -108,6 +127,8 @@ object SystemControls {
 
     fun setBrightnessPercent(pct: Int) {
         val clamped = pct.coerceIn(5, 100)
+        if (clamped == lastBrightnessPct) return
+        lastBrightnessPct = clamped
         runDetached("brightnessctl", "set", "${clamped}%")
     }
 
@@ -121,18 +142,25 @@ object SystemControls {
     fun applyNightLight(enabled: Boolean, tempK: Int): String {
         nightLightProc?.destroy()
         nightLightProc = null
+        waitForPkill("wlsunset")
+        waitForPkill("gammastep")
         if (!enabled) {
-            runDetached("pkill", "-x", "wlsunset")
             return "Night Light turned off"
         }
         val clamped = tempK.coerceIn(2700, 6500)
         return when {
             hasCommand("wlsunset") -> {
-                nightLightProc = ProcessBuilder("wlsunset", "-T", (clamped + 100).toString(), "-t", clamped.toString()).start()
+                nightLightProc = ProcessBuilder("wlsunset", "-T", (clamped + 100).toString(), "-t", clamped.toString())
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
                 "Night Light enabled (${clamped}K)"
             }
             hasCommand("gammastep") -> {
-                nightLightProc = ProcessBuilder("gammastep", "-O", clamped.toString()).start()
+                nightLightProc = ProcessBuilder("gammastep", "-O", clamped.toString())
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
                 "Night Light enabled via gammastep (${clamped}K)"
             }
             else -> "Install wlsunset or gammastep for live Night Light"
@@ -209,14 +237,20 @@ object SystemControls {
     fun applyWallpaper(path: String, mode: String = "fill", colorHex: String = "#141A24"): String {
         if (!hasCommand("swaybg")) return "Install swaybg to apply custom wallpapers or solid backgrounds"
         wallpaperProc?.destroy()
-        runDetached("pkill", "-x", "swaybg")
+        waitForPkill("swaybg")
         return if (path.isNotBlank() && File(path).exists()) {
             val validMode = mode.takeIf { it in setOf("fill", "fit", "stretch", "center", "tile") } ?: "fill"
-            wallpaperProc = ProcessBuilder("swaybg", "-i", path, "-m", validMode).start()
+            wallpaperProc = ProcessBuilder("swaybg", "-i", path, "-m", validMode)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
             "Wallpaper updated ($validMode)"
         } else {
-            val hex = colorHex.takeIf { Regex("^#[0-9A-Fa-f]{6}$").matches(it) } ?: "#141A24"
-            wallpaperProc = ProcessBuilder("swaybg", "-c", hex).start()
+            val hex = colorHex.takeIf { HEX_COLOR_REGEX.matches(it) } ?: "#141A24"
+            wallpaperProc = ProcessBuilder("swaybg", "-c", hex)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
             "Background color set to $hex"
         }
     }
@@ -353,7 +387,7 @@ object SystemControls {
     fun takeScreenshot(mode: String, delaySeconds: Int = 0): String {
         val dir = File(System.getProperty("user.home"), "Pictures/Screenshots")
         dir.mkdirs()
-        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
+        val stamp = LocalDateTime.now().format(SCREENSHOT_STAMP_FMT)
         val target = File(dir, "Telos-$stamp.png").absolutePath
         if (!hasCommand("grim")) return "Install grim (and slurp for region capture)"
         if (delaySeconds > 0) Thread.sleep(delaySeconds * 1000L)
@@ -366,8 +400,19 @@ object SystemControls {
                 if (ok) "Saved $target" else "Region capture failed"
             }
             else -> {
-                val p = ProcessBuilder("grim", target).start()
-                if (p.waitFor(8, TimeUnit.SECONDS) && p.exitValue() == 0) "Saved $target" else "Screenshot failed"
+                val p = ProcessBuilder("grim", target)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
+                val finished = p.waitFor(8, TimeUnit.SECONDS)
+                if (!finished) {
+                    p.destroyForcibly()
+                    "Screenshot timed out"
+                } else if (p.exitValue() == 0) {
+                    "Saved $target"
+                } else {
+                    "Screenshot failed"
+                }
             }
         }
     }
@@ -437,7 +482,7 @@ object SystemControls {
         val safeLayouts = layouts.map { it.trim().lowercase() }.filter { it in validLayoutCodes }.distinct().ifEmpty { listOf("us") }
         val layoutStr = safeLayouts.joinToString(",")
         val opts = listOf(switchOption.trim(), euroOption.trim())
-            .filter { it.matches(Regex("^[a-z0-9_:]+$")) }
+            .filter { it.matches(XKB_OPT_REGEX) }
             .distinct()
             .joinToString(",")
         val delayClamped = repeatDelayMs.coerceIn(150, 1000)
@@ -453,15 +498,15 @@ object SystemControls {
             val rc = File(System.getProperty("user.home"), ".config/labwc/rc.xml")
             if (rc.exists()) {
                 var xml = rc.readText()
-                xml = if (Regex("<repeatRate>\\d+</repeatRate>").containsMatchIn(xml)) {
-                    xml.replace(Regex("<repeatRate>\\d+</repeatRate>"), "<repeatRate>$rateClamped</repeatRate>")
+                xml = if (REPEAT_RATE_REGEX.containsMatchIn(xml)) {
+                    xml.replace(REPEAT_RATE_REGEX, "<repeatRate>$rateClamped</repeatRate>")
                 } else {
-                    xml.replace("<keyboard>", "<keyboard>\n    <repeatRate>$rateClamped</repeatRate>")
+                    xml.replaceFirst(KEYBOARD_OPEN_TAG_REGEX) { "${it.value}\n    <repeatRate>$rateClamped</repeatRate>" }
                 }
-                xml = if (Regex("<repeatDelay>\\d+</repeatDelay>").containsMatchIn(xml)) {
-                    xml.replace(Regex("<repeatDelay>\\d+</repeatDelay>"), "<repeatDelay>$delayClamped</repeatDelay>")
+                xml = if (REPEAT_DELAY_REGEX.containsMatchIn(xml)) {
+                    xml.replace(REPEAT_DELAY_REGEX, "<repeatDelay>$delayClamped</repeatDelay>")
                 } else {
-                    xml.replace("<keyboard>", "<keyboard>\n    <repeatDelay>$delayClamped</repeatDelay>")
+                    xml.replaceFirst(KEYBOARD_OPEN_TAG_REGEX) { "${it.value}\n    <repeatDelay>$delayClamped</repeatDelay>" }
                 }
                 rc.writeText(xml)
             }
@@ -616,10 +661,13 @@ object SystemMonitorReader {
         )
     }
 
+    private val WS_REGEX = Regex("\\s+")
+    private val DIGITS_REGEX = Regex("\\d+")
+
     private fun readCpuPercent(): Int {
         return try {
             val line = File("/proc/stat").bufferedReader().use { it.readLine() } ?: return 0
-            val parts = line.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
+            val parts = line.trim().split(WS_REGEX).drop(1).mapNotNull { it.toLongOrNull() }
             if (parts.size < 4) return 0
             val idle = parts[3] + (parts.getOrNull(4) ?: 0L)
             val total = parts.sum()
@@ -639,8 +687,8 @@ object SystemMonitorReader {
             var availKb = 0L
             File("/proc/meminfo").forEachLine { line ->
                 when {
-                    line.startsWith("MemTotal:") -> totalKb = Regex("\\d+").find(line)?.value?.toLongOrNull() ?: 0L
-                    line.startsWith("MemAvailable:") -> availKb = Regex("\\d+").find(line)?.value?.toLongOrNull() ?: 0L
+                    line.startsWith("MemTotal:") -> totalKb = DIGITS_REGEX.find(line)?.value?.toLongOrNull() ?: 0L
+                    line.startsWith("MemAvailable:") -> availKb = DIGITS_REGEX.find(line)?.value?.toLongOrNull() ?: 0L
                 }
             }
             if (totalKb <= 0L) return Triple(0.0, 0.0, 0)
@@ -676,10 +724,12 @@ object SystemMonitorReader {
     }
 }
 
+private val MATH_EXPR_REGEX = Regex("^[0-9+\\-*/%^().]+$")
+
 // --- Proper Recursive-Descent Math Evaluator (KRunner + Calculator) ---
 fun evaluateMathExpression(raw: String): String {
     val expr = raw.trim().removePrefix("=").replace(" ", "")
-    if (expr.isEmpty() || !Regex("^[0-9+\\-*/%^().]+$").matches(expr)) return ""
+    if (expr.isEmpty() || !MATH_EXPR_REGEX.matches(expr)) return ""
     var pos = 0
 
     fun peek(): Char? = if (pos < expr.length) expr[pos] else null
@@ -757,16 +807,40 @@ fun SystemSettingsDialog(
     onDismiss: () -> Unit,
 ) {
     var tab by remember { mutableStateOf(0) }
-    var volume by remember { mutableStateOf(SystemControls.getVolumePercent().toFloat()) }
-    var muted by remember { mutableStateOf(SystemControls.isMuted()) }
-    var brightness by remember { mutableStateOf(SystemControls.getBrightnessPercent()?.toFloat()) }
-    val displays = remember { SystemControls.listDisplays() }
-    val gtkThemes = remember { SystemControls.listGtkThemes() }
-    val wmThemes = remember { SystemControls.listWindowThemes() }
-    val iconThemes = remember { SystemControls.listIconThemes() }
-    val cursorThemes = remember { SystemControls.listCursorThemes() }
+    var volume by remember { mutableStateOf(50f) }
+    var muted by remember { mutableStateOf(false) }
+    var brightness by remember { mutableStateOf<Float?>(null) }
+    var displays by remember { mutableStateOf<List<DisplayOutputInfo>>(emptyList()) }
+    var gtkThemes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var wmThemes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var iconThemes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var cursorThemes by remember { mutableStateOf<List<String>>(emptyList()) }
     val uiLang = remember(config.uiLanguage) { resolveUiLanguage(config.uiLanguage) }
     val hasPlayer = remember { SystemControls.hasPlayerCtl() }
+    val hasKdeConnect = remember { SystemControls.hasKdeConnect() }
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            val v = SystemControls.getVolumePercent().toFloat()
+            val m = SystemControls.isMuted()
+            val b = SystemControls.getBrightnessPercent()?.toFloat()
+            val d = SystemControls.listDisplays()
+            val g = SystemControls.listGtkThemes()
+            val w = SystemControls.listWindowThemes()
+            val i = SystemControls.listIconThemes()
+            val c = SystemControls.listCursorThemes()
+            withContext(Dispatchers.Main) {
+                volume = v
+                muted = m
+                brightness = b
+                displays = d
+                gtkThemes = g
+                wmThemes = w
+                iconThemes = i
+                cursorThemes = c
+            }
+        }
+    }
     val tabs = remember(uiLang) {
         listOf(
             I18n.t(uiLang, "tab_appearance"),
@@ -1194,7 +1268,7 @@ fun SystemSettingsDialog(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(onClick = { SystemControls.openNetworkSettings() }) { Text("Network Manager", fontSize = 12.sp) }
                                     OutlinedButton(onClick = { SystemControls.openBluetoothSettings() }) { Text("Bluetooth", fontSize = 12.sp) }
-                                    if (SystemControls.hasKdeConnect()) {
+                                    if (hasKdeConnect) {
                                         OutlinedButton(onClick = { SystemControls.openKdeConnect() }) { Text("KDE Connect", fontSize = 12.sp) }
                                     }
                                 }

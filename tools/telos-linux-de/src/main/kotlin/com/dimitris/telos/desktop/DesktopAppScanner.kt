@@ -45,14 +45,18 @@ object DesktopAppScanner {
         ),
     )
 
+    private val execFieldCodesRegex = Regex("%[fFuUdDnNickvm]")
+
     fun scanAll(): List<DesktopApp> {
+        AndroidRuntimeManager.clearCommandCache()
+        val iconCache = HashMap<String, String?>()
         val byName = LinkedHashMap<String, DesktopApp>()
         virtualApps.forEach { byName[it.id] = it }
 
         for ((dir, source) in searchDirs) {
             if (!dir.exists() || !dir.isDirectory) continue
             dir.listFiles { f -> f.isFile && f.name.endsWith(".desktop") }?.forEach { file ->
-                val app = parseDesktopFile(file, source) ?: return@forEach
+                val app = parseDesktopFile(file, source, iconCache) ?: return@forEach
                 byName.putIfAbsent(app.id, app)
             }
         }
@@ -66,7 +70,7 @@ object DesktopAppScanner {
         )
     }
 
-    private fun parseDesktopFile(file: File, source: AppSource): DesktopApp? {
+    private fun parseDesktopFile(file: File, source: AppSource, iconCache: MutableMap<String, String?>): DesktopApp? {
         return try {
             var inDesktopEntry = false
             var name: String? = null
@@ -116,7 +120,7 @@ object DesktopAppScanner {
                 comment = comment,
                 exec = exec,
                 desktopFilePath = file.absolutePath,
-                iconPath = resolveIconPath(iconName),
+                iconPath = iconName?.let { key -> iconCache.getOrPut(key) { resolveIconPath(key) } },
                 categories = categories,
                 source = if (pkg != null) AppSource.ANDROID else source,
                 packageName = pkg,
@@ -129,11 +133,9 @@ object DesktopAppScanner {
     private fun scanWaydroidApps(): List<DesktopApp> {
         if (!AndroidRuntimeManager.commandExists("waydroid")) return emptyList()
         return try {
-            val proc = ProcessBuilder("waydroid", "app", "list")
-                .redirectErrorStream(true)
-                .start()
-            val output = proc.inputStream.bufferedReader().readText()
-            proc.waitFor()
+            val res = AndroidRuntimeManager.runCaptureWithTimeout(listOf("waydroid", "app", "list"), timeoutSeconds = 4)
+                ?: return emptyList()
+            val output = res.second
             val apps = mutableListOf<DesktopApp>()
             var curName: String? = null
             output.lineSequence().forEach { raw ->
@@ -190,16 +192,20 @@ object DesktopAppScanner {
             if (app.desktopFilePath.isNotBlank() && AndroidRuntimeManager.commandExists("gtk-launch")) {
                 val desktopId = File(app.desktopFilePath).nameWithoutExtension
                 ProcessBuilder("gtk-launch", desktopId)
-                    .inheritIO()
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start()
                 true
             } else {
                 val cleaned = app.exec
-                    .replace(Regex("%[fFuUdDnNickvm]"), "")
+                    .replace(execFieldCodesRegex, "")
                     .trim()
                 val args = splitCommand(cleaned)
                 if (args.isEmpty()) return false
-                ProcessBuilder(args).start()
+                ProcessBuilder(args)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
                 true
             }
         } catch (_: Exception) {
@@ -210,11 +216,19 @@ object DesktopAppScanner {
     private fun splitCommand(cmd: String): List<String> {
         val result = mutableListOf<String>()
         val current = StringBuilder()
-        var inQuotes = false
+        var inDouble = false
+        var inSingle = false
+        var escaped = false
         for (c in cmd) {
             when {
-                c == '"' -> inQuotes = !inQuotes
-                c.isWhitespace() && !inQuotes -> {
+                escaped -> {
+                    current.append(c)
+                    escaped = false
+                }
+                c == '\\' && !inSingle -> escaped = true
+                c == '"' && !inSingle -> inDouble = !inDouble
+                c == '\'' && !inDouble -> inSingle = !inSingle
+                c.isWhitespace() && !inDouble && !inSingle -> {
                     if (current.isNotEmpty()) {
                         result.add(current.toString())
                         current.clear()
