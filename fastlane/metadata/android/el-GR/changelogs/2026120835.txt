@@ -1,0 +1,5 @@
+- chore(ci): Automated daily library & dependency check - 2026-12-29
+- fix(camera): handle late RAW metadata and publish complete pairs with retry-safe renders
+- fix(camera): retain HDR through rebind and report saved originals independently of render scheduling
+- feat(camera): align four RAW exposures and queue optional N17 JPEG renders
+- fix(storage): tolerate revoked removable volume access during scheduled cleanup
