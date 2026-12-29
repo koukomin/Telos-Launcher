@@ -104,6 +104,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     var showClipboardDialog by remember { mutableStateOf(false) }
     var showSpectacleDialog by remember { mutableStateOf(false) }
     var showPowerDialog by remember { mutableStateOf(false) }
+    var showFilesDialog by remember { mutableStateOf(false) }
     var systemStats by remember { mutableStateOf(SystemStats()) }
     var installLogs by remember { mutableStateOf<List<String>>(emptyList()) }
     var isInstalling by remember { mutableStateOf(false) }
@@ -139,8 +140,10 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
     LaunchedEffect(Unit) {
         refreshAppsAndStatus()
-        if (config.wallpaperPath.isNotBlank()) {
-            withContext(Dispatchers.IO) { SystemControls.applyWallpaper(config.wallpaperPath) }
+        if (config.wallpaperPath.isNotBlank() || config.wallpaperColorHex.isNotBlank()) {
+            withContext(Dispatchers.IO) {
+                SystemControls.applyWallpaper(config.wallpaperPath, config.wallpaperMode, config.wallpaperColorHex)
+            }
         }
         if (config.nightLightEnabled) {
             withContext(Dispatchers.IO) { SystemControls.applyNightLight(true, config.nightLightTempK) }
@@ -213,10 +216,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     fun launchApp(app: DesktopApp) {
         when (app.source) {
             AppSource.VIRTUAL -> when (app.virtualId) {
-                "files" -> {
-                    val home = System.getProperty("user.home")
-                    ProcessBuilder("xdg-open", home).start()
-                }
+                "files" -> showFilesDialog = true
                 "calculator" -> showCalcDialog = true
                 "notes" -> showNotesDialog = true
                 "android-hub" -> {
@@ -319,6 +319,10 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                         Icon(Icons.Rounded.AddCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Run .APK", fontSize = 12.sp)
+                    }
+
+                    IconButton(onClick = { showFilesDialog = true }) {
+                        Icon(Icons.Rounded.FolderOpen, contentDescription = "Telos Files (Dolphin)", tint = TelosMuted)
                     }
 
                     IconButton(onClick = { showClipboardDialog = true }) {
@@ -675,6 +679,14 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 accentSoft = accentSoft,
                 onExitSession = onExitSession,
                 onDismiss = { showPowerDialog = false },
+            )
+        }
+        if (showFilesDialog) {
+            TelosFilesDialog(
+                config = config,
+                accentSoft = accentSoft,
+                onUpdateConfig = { updateConfig(it) },
+                onDismiss = { showFilesDialog = false },
             )
         }
     }
