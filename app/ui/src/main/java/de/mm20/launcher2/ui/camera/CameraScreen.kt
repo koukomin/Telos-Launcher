@@ -255,6 +255,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
         preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
     }
+    val canFuseRaw = raw && manual && camera.rawHdrAvailable && camera.manualAvailable &&
+        camera.exposureRange?.let { rawBracket((shutter * 1_000_000.0).toLong(), it.lower, it.upper) } != null
+    var rawHdr by remember(raw, manual, lensId, front, mode) { mutableStateOf(false) }
+    var rawExport by remember(rawHdr) { mutableStateOf(false) }
     val burstActive = burstHdr && mode == NativeCamera.MODE_PHOTO && usePhotoOptions && !manual && !flash && !aeLock
     val automaticPhoto = usePhotoOptions && !manual && !flash && !burstActive
     LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality, automaticPhoto, lensId) {
@@ -372,10 +376,28 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 if (raw && id != null && camera.rawAvailable) {
                     val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
                     val rawExposure = if (manual && camera.manualAvailable) {
-                        CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong(), focusDiopters, whiteBalance)
+                        CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong(), focusDiopters, whiteBalance, canFuseRaw && rawHdr)
                     } else null
+                    val export = rawExport && rawExposure?.hdr == true && Build.VERSION.SDK_INT >= 29
                     camera.unbind()
-                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation, rawExposure) }; if (canFinish(token)) saved() }
+                    try {
+                        val queued = withContext(Dispatchers.IO) {
+                            val pair = CameraRawCapture.capture(context, id, rotation, rawExposure)
+                            if (!export) true else try {
+                                RawRenderWorker.enqueue(context.applicationContext, pair.first(), pair.last())
+                                true
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                android.util.Log.w("RawRender", "Cannot enqueue optional render", failure)
+                                false
+                            }
+                        }
+                        if (canFinish(token)) {
+                            saved()
+                            if (!queued) message = context.getString(I18nR.string.camera_native_failed, context.getString(I18nR.string.camera_n17_render))
+                        }
+                    }
                     catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                     catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
@@ -895,6 +917,12 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             if (mode == NativeCamera.MODE_PHOTO) {
                 val rawSupported = camera.rawAvailable
                 if (rawSupported && !hidden) Toggle(I18nR.string.camera_raw, raw) { raw = it; if (it) panorama = false }
+                if (ready && canFuseRaw) FilterChip(rawHdr, { rawHdr = !rawHdr }, enabled = !busy, label = {
+                    Text(stringResource(I18nR.string.camera_raw_hdr_format) + " · " + stringResource(I18nR.string.camera_burst, 4))
+                })
+                if (rawHdr && canFuseRaw && Build.VERSION.SDK_INT >= 29) {
+                    FilterChip(rawExport, { rawExport = !rawExport }, enabled = !busy, label = { Text(stringResource(I18nR.string.hc_save) + " · " + stringResource(I18nR.string.camera_n17_render)) })
+                }
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
             if (usePhotoOptions) {
@@ -906,8 +934,11 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         Text(stringResource(I18nR.string.camera_burst, 3) + " HDR")
                     })
                 }
-                FilterChip(colorLut != null, {
-                    if (colorLut != null) colorLut = null else importLut.launch(arrayOf("*/*"))
+                FilterChip(colorLut === CameraColorLut.natural, {
+                    colorLut = if (colorLut === CameraColorLut.natural) null else CameraColorLut.natural
+                }, { Text(stringResource(I18nR.string.camera_n17_lut)) })
+                FilterChip(colorLut != null && colorLut !== CameraColorLut.natural, {
+                    if (colorLut != null && colorLut !== CameraColorLut.natural) colorLut = null else importLut.launch(arrayOf("*/*"))
                 }, { Text("LUT (.cube)") })
                 CameraCreativePhotoSettings(photoEffect, camera.macroAvailable, macro, enabled = ready && !busy,
                     onEffect = { photoEffect = it }, onMacro = { macro = it })

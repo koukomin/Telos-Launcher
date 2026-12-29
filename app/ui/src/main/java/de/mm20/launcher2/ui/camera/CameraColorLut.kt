@@ -36,6 +36,21 @@ internal class CameraColorLut private constructor(val size: Int, private val val
     }
 
     companion object {
+        // Display-referred creative matrix. Each row sums to one to preserve neutrals.
+        val natural by lazy {
+            val n = 17
+            val data = FloatArray(n * n * n * 3)
+            var k = 0
+            for (b in 0 until n) for (g in 0 until n) for (r in 0 until n) {
+                val skin = r >= g && g >= b
+                val gain = if (skin) .01f else .055f
+                data[k++] = ((r + gain * (r - g)) / 16f).coerceIn(0f, 1f)
+                data[k++] = ((g + gain * (g - (r + b) * .5f)) / 16f).coerceIn(0f, 1f)
+                data[k++] = ((b + gain * (b - g)) / 16f).coerceIn(0f, 1f)
+            }
+            CameraColorLut(n, data)
+        }
+
         private val whitespace = Regex("\\s+")
         fun read(stream: InputStream): CameraColorLut {
             val buffer = ByteArray(2 * 1024 * 1024 + 1)

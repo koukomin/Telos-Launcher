@@ -88,6 +88,15 @@ class CacheMaintenanceTest {
         assertTrue(keep.exists())
     }
 
+    @Test fun externalVolumeNeverPrunesCameraOrOtherCaches() {
+        val camera = sample("camera-export123.tmp", 10)
+        val photo = sample("file-thumbs/af.jpg", 10)
+        val movie = sample("stremio-precache/" + "a".repeat(24) + ".cache", 10)
+        assertEquals(4L, CacheMaintenance.prune(temp.root, 1, now, external = true))
+        assertTrue(camera.exists() && photo.exists())
+        assertFalse(movie.exists())
+    }
+
     @Test fun expiredStreamStagingIsScopedToOwnedFiles() {
         sample("stremio-precache/precache-123.part", 9)
         val active = sample("stremio-precache/precache-456.part", 0)

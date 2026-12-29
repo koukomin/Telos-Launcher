@@ -4,6 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CameraColorLutTest {
+    @Test fun naturalKeepsGrayRampAndAlpha() {
+        for (i in 0..255) {
+            val gray = 0x7f000000 or (i * 0x010101)
+            assertEquals(gray, CameraColorLut.natural.transform(gray))
+        }
+    }
+
     @Test fun interpolatesCubeWithRedVaryingFastestAndPreservesAlpha() {
         val swapRedBlue = buildString {
             appendLine("LUT_3D_SIZE 2")
