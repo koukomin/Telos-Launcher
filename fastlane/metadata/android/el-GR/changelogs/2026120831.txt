@@ -1,0 +1,1 @@
+- feat(linux-de): add Windows 11 Dark Fluent labwc theme, Snap Layouts, keybinds, Waybar taskbar, and mako toasts
