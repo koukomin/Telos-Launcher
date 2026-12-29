@@ -180,7 +180,7 @@ class DiskCleaner(private val context: Context) {
             if (ok) bytes += j.size
         }
         if (privileged) runCatching { privilegedShell("pm trim-caches 512M") }
-        markRan()
+        // Only scheduled maintenance advances its own clock.
         CleanResult(moved, deleted, failed, bytes)
     }
 
