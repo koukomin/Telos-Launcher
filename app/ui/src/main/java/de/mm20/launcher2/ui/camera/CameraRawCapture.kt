@@ -22,7 +22,7 @@ import kotlin.coroutines.resumeWithException
 
 /** CameraX must release the device before this one-shot RAW+JPEG session, then rebind afterwards. */
 internal object CameraRawCapture {
-    data class Exposure(val sensitivity: Int, val durationNs: Long, val focusDiopters: Float?, val whiteBalance: Int)
+    data class Exposure(val sensitivity: Int, val durationNs: Long, val focusDiopters: Float?, val whiteBalance: Int, val hdr: Boolean = false)
 
     fun supportsPair(map: android.hardware.camera2.params.StreamConfigurationMap?): Boolean =
         runCatching {
@@ -43,8 +43,13 @@ internal object CameraRawCapture {
             var jpeg: Image? = null
             var result: TotalCaptureResult? = null
             var complete = false
+            val pending = mutableMapOf<Long, Image>()
+            val results = mutableMapOf<Long, TotalCaptureResult>()
+            var processed = 0
+            var baseExposure = 0.0
             fun close() {
                 runCatching { session?.close() }; runCatching { device?.close() }
+                pending.values.forEach { it.close() }; pending.clear()
                 runCatching { raw?.close() }; runCatching { jpeg?.close() }
                 runCatching { rawReader?.close() }; runCatching { jpegReader?.close() }
                 thread.quitSafely()
@@ -67,12 +72,23 @@ internal object CameraRawCapture {
                 val jpegSizes = sizes.getOutputSizes(ImageFormat.JPEG) ?: error("No JPEG output")
                 val jpegSize = jpegSizes.filter { it.width.toLong() * it.height <= 12_000_000 }.maxByOrNull { it.width.toLong() * it.height }
                     ?: jpegSizes.minBy { it.width.toLong() * it.height }
-                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, 1)
+                val bracket = exposure?.takeIf { it.hdr }?.let {
+                    val range = requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE])
+                    requireNotNull(rawBracket(it.durationNs, range.lower, range.upper))
+                }
+                val fusion = bracket?.let {
+                    require(rawSize.width.toLong() * rawSize.height <= 12_600_000L)
+                    val pattern = requireNotNull(characteristics[CameraCharacteristics.SENSOR_BLACK_LEVEL_PATTERN])
+                    RawFusion(rawSize.width, rawSize.height, IntArray(4) { pattern.getOffsetForIndex(it % 2, it / 2) },
+                        requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_WHITE_LEVEL]))
+                }
+                val rawOutput = ImageReader.newInstance(rawSize.width, rawSize.height, ImageFormat.RAW_SENSOR, if (fusion == null) 1 else 2)
                 rawReader = rawOutput
                 val jpegOutput = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 1)
                 jpegReader = jpegOutput
                 fun finishIfReady() {
-                    val r = raw ?: return
+                    if (fusion == null && raw == null) return
+                    if (fusion != null && processed != bracket?.size) return
                     val j = jpeg ?: return
                     val metadata = result ?: return
                     if (complete || !continuation.isActive) return
@@ -83,7 +99,8 @@ internal object CameraRawCapture {
                         saved += save(context, "$stem.dng", "image/x-adobe-dng") { output ->
                             DngCreator(characteristics, metadata).use { creator ->
                                 creator.setOrientation(when (rotation) { 90 -> 6; 180 -> 3; 270 -> 8; else -> 1 })
-                                creator.writeImage(output, r)
+                                if (fusion == null) creator.writeImage(output, requireNotNull(raw))
+                                else creator.writeByteBuffer(output, rawSize, fusion.data, 0L)
                             }
                         }
                         saved += save(context, "$stem.jpg", "image/jpeg") { output ->
@@ -95,10 +112,31 @@ internal object CameraRawCapture {
                         if (continuation.isActive) continuation.resumeWithException(error)
                     } finally { close() }
                 }
+                fun consume(timestamp: Long) {
+                    if (complete) return
+                    val frame = pending[timestamp] ?: return
+                    val meta = results[timestamp] ?: return
+                    pending.remove(timestamp)
+                    results.remove(timestamp)
+                    if (fusion == null) {
+                        raw = frame
+                        result = meta
+                    } else frame.use {
+                        check(meta.request.tag == processed)
+                        val ev = requireNotNull(meta[CaptureResult.SENSOR_EXPOSURE_TIME]).toDouble() *
+                            requireNotNull(meta[CaptureResult.SENSOR_SENSITIVITY])
+                        if (processed == 0) { result = meta; baseExposure = ev }
+                        val plane = it.planes.single()
+                        check(plane.pixelStride == 2)
+                        fusion.add(plane.buffer, plane.rowStride, ev / baseExposure, processed == 0)
+                        processed++
+                    }
+                    finishIfReady()
+                }
                 rawOutput.setOnImageAvailableListener({ reader ->
                     try {
                         val image = reader.acquireNextImage() ?: return@setOnImageAvailableListener
-                        if (complete) image.close() else { raw?.close(); raw = image; finishIfReady() }
+                        if (complete) image.close() else { pending[image.timestamp] = image; consume(image.timestamp) }
                     } catch (error: Exception) { fail(error) }
                 }, handler)
                 jpegOutput.setOnImageAvailableListener({ reader ->
@@ -139,12 +177,25 @@ internal object CameraRawCapture {
                                         }
                                         set(CaptureRequest.JPEG_ORIENTATION, rotation)
                                     }
-                                    configured.capture(request.build(), object : CameraCaptureSession.CaptureCallback() {
+                                    val callback = object : CameraCaptureSession.CaptureCallback() {
                                         override fun onCaptureCompleted(s: CameraCaptureSession, request: CaptureRequest, metadata: TotalCaptureResult) {
-                                            result = metadata; finishIfReady()
+                                            if (complete) return
+                                            try {
+                                                val timestamp = requireNotNull(metadata[CaptureResult.SENSOR_TIMESTAMP])
+                                                results[timestamp] = metadata
+                                                consume(timestamp)
+                                            } catch (error: Exception) { fail(error) }
                                         }
                                         override fun onCaptureFailed(s: CameraCaptureSession, request: CaptureRequest, failure: CaptureFailure) = fail(IOException("RAW capture failed"))
-                                    }, handler)
+                                    }
+                                    if (bracket == null) configured.capture(request.build(), callback, handler)
+                                    else configured.captureBurst(bracket.mapIndexed { index, duration ->
+                                        if (index == 1) request.addTarget(jpegOutput.surface)
+                                        else if (index == 0 || index == 2) request.removeTarget(jpegOutput.surface)
+                                        request.setTag(index)
+                                        request.set(CaptureRequest.SENSOR_EXPOSURE_TIME, duration)
+                                        request.build()
+                                    }, callback, handler)
                                 } catch (error: Exception) { fail(error) }
                             }
                             override fun onConfigureFailed(s: CameraCaptureSession) = fail(IOException("Unsupported RAW/JPEG combination"))
@@ -157,7 +208,7 @@ internal object CameraRawCapture {
         }
     }
 
-    private fun save(context: Context, name: String, mime: String, write: (java.io.OutputStream) -> Unit): Uri {
+    internal fun save(context: Context, name: String, mime: String, write: (java.io.OutputStream) -> Unit): Uri {
         if (Build.VERSION.SDK_INT < 29) {
             val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DCIM), "TelosCamera/$name").apply { parentFile?.mkdirs() }
             try { file.outputStream().use(write) } catch (error: Exception) { file.delete(); throw error }
@@ -171,7 +222,7 @@ internal object CameraRawCapture {
         }) ?: throw IOException("Cannot create image")
         try {
             (resolver.openOutputStream(uri) ?: throw IOException("Cannot write image")).use(write)
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+            check(resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null) == 1)
             return uri
         } catch (error: Exception) { resolver.delete(uri, null, null); throw error }
     }

@@ -57,6 +57,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     var maxFocusDiopters = 0f; private set
     data class Lens(val id: String, val focalLengthMm: Float)
     var lenses = emptyList<Lens>(); private set
+    var rawHdrAvailable = false; private set
     var rawAvailable = false; private set
     var analysisAvailable = false; private set
     private var automaticFocusMode: Int? = null
@@ -268,6 +269,14 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         rawAvailable = mode == MODE_PHOTO &&
                             CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities &&
                             CameraRawCapture.supportsPair(info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP))
+                        rawHdrAvailable = rawAvailable &&
+                            CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_BURST_CAPTURE in capabilities &&
+                            info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_WHITE_LEVEL) != null &&
+                            info.getCameraCharacteristic(CameraCharacteristics.SENSOR_BLACK_LEVEL_PATTERN) != null &&
+                            info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT) in 0..3 &&
+                            (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { !it.isLowRamDevice && it.memoryClass >= 256 } &&
+                            info.getCameraCharacteristic(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                                ?.getOutputSizes(android.graphics.ImageFormat.RAW_SENSOR)?.any { it.width.toLong() * it.height <= 12_600_000L } == true
                         val focusModes = info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf()
                         automaticFocusMode = if (mode == MODE_PHOTO) listOf(
                             CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE,
@@ -576,6 +585,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         video = null
         macroAvailable = false
         rawAvailable = false
+        rawHdrAvailable = false
         manualAvailable = false
         maxFocusDiopters = 0f
         analysisAvailable = false

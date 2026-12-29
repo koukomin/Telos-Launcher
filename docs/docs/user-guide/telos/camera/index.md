@@ -89,6 +89,10 @@ The compact layout draws on [Footej Camera](https://footej.camera/) with origina
 
 ## RAW and panorama
 
+Enable RAW and manual exposure to see **RAW HDR** on compatible Bayer sensors with burst support and sufficient memory. Choose a shutter time up to 125 ms with room for both a quarter and twice that exposure. For still subjects the four frames (−2, 0, 0, +1 EV) are aligned in two-pixel steps and combined at the shortest exposure’s scale. The DNG is a composite and may look dark. A separate normal-exposure camera JPEG is retained. Use ordinary photo mode for the shortest shutter delay or moving subjects.
+
+On Android 10 and newer, **DNG → JPEG · N17** queues an additional tone-mapped JPEG, up to 5 MP, after the originals are saved. It requires the device decoder to read the DNG. If decoding fails, both originals remain available. **LUT · N17** is also available for standard photos. It is a creative color matrix that preserves gray and limits saturation changes on warm colors. It is not a measured camera profile.
+
 RAW capture requires the selected camera to advertise RAW support and both RAW sensor and JPEG output sizes. Some devices still reject the combined session. Each single-shot reader holds one image, and Telos writes the JPEG in chunks of up to 64 KiB.
 
 On Android 9 and newer, Telos estimates zoom shortcuts from reported sensor widths and focal lengths when available. Android chooses the active physical sensor. A zoom shortcut does not force an optical switch.
