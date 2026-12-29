@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatické zaostrovanie</string>
+    <string name="camera_focus_manual">Manuálne zaostrovanie</string>
+</resources>

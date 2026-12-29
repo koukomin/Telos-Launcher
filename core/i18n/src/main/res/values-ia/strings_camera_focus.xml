@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Focalisation automatic</string>
+    <string name="camera_focus_manual">Focalisation manual</string>
+</resources>

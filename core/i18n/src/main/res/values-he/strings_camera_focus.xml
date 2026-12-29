@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">מיקוד אוטומטי</string>
+    <string name="camera_focus_manual">מיקוד ידני</string>
+</resources>

@@ -6,6 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.ui.component.tabularNumbers
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
@@ -28,7 +31,7 @@ internal fun CameraProBar(
     val maxFocus = camera.maxFocusDiopters
     val presets = remember(camera.awbModes) { balancePresets(camera.awbModes) }
     var selected by remember(camera.cameraId, maxFocus, presets) { mutableStateOf(ProControl.ISO) }
-    Surface(shape = MaterialTheme.shapes.medium) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
             when (selected) {
                 ProControl.ISO -> Slider(ln(iso.coerceIn(sensitivity.lower.toFloat(), sensitivity.upper.toFloat())),
@@ -38,14 +41,24 @@ internal fun CameraProBar(
                     { onShutter(exp(it).coerceIn(low, high)) }, valueRange = ln(low)..ln(high))
                 ProControl.WB -> CameraBalanceOptions(camera.awbModes, balance, onBalance)
                 ProControl.MF -> if (maxFocus > 0f) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(focus == null, { onFocus(null) }, { Text("AF") })
+                    val automatic = stringResource(I18nR.string.camera_focus_auto)
+                    FilterChip(focus == null, { onFocus(null) }, { Text("AF") },
+                        modifier = Modifier.semantics { contentDescription = automatic })
                     Slider((focus ?: 0f).coerceIn(0f, maxFocus), onFocus, Modifier.weight(1f),
                         valueRange = 0f..maxFocus)
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 @Composable fun control(key: ProControl, label: String) {
-                    FilterChip(selected == key, { selected = key }, { Text(label) })
+                    val description = when (key) {
+                        ProControl.ISO -> stringResource(I18nR.string.camera_native_iso)
+                        ProControl.S -> stringResource(I18nR.string.camera_native_shutter)
+                        ProControl.WB -> stringResource(I18nR.string.camera_wb, presets.firstOrNull { it.first == balance }?.second.orEmpty())
+                        ProControl.MF -> stringResource(I18nR.string.camera_focus_manual)
+                    }
+                    FilterChip(selected == key, { selected = key },
+                        { Text(label, style = MaterialTheme.typography.labelMedium.tabularNumbers()) },
+                        modifier = Modifier.semantics { contentDescription = description })
                 }
                 control(ProControl.ISO, "ISO ${iso.toInt()}")
                 control(ProControl.S, "S ${"%.3f".format(shutter)} ms")

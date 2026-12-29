@@ -31,7 +31,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import kotlin.math.roundToInt
 import androidx.compose.foundation.border
+import de.mm20.launcher2.ui.component.tabularNumbers
 import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -579,8 +581,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             val range = ev.exposureCompensationRange
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("EV ${"%+.1f".format(exposure * ev.exposureCompensationStep.toFloat())}",
-                                    style = MaterialTheme.typography.labelSmall, color = Color.White)
-                                Slider(exposure, { exposure = it; camera.exposure(it.toInt()) },
+                                    style = MaterialTheme.typography.labelSmall.tabularNumbers(), color = Color.White)
+                                Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } },
                                     Modifier.weight(1f), valueRange = range.lower.toFloat()..range.upper.toFloat())
                             }
                         }
@@ -717,7 +719,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 }
                             }
                             if (ready && zoomRange != null && zoomRange.maxZoomRatio > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("${"%.1f".format(zoom)}×", color = Color.White)
+                                Text("${"%.1f".format(zoom)}×", color = Color.White, style = MaterialTheme.typography.labelMedium.tabularNumbers())
                                 Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
                                     modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
                                     colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
@@ -733,7 +735,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                         Text(
                                             text = evText,
                                             color = if (kotlin.math.abs(ev) > 0.05f) Color(0xFFF5B841) else Color.White,
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         )
                                     }
@@ -776,7 +778,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
                             }
                         }
-                        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.align(Alignment.CenterEnd).background(Color.Black.copy(alpha = .4f), CircleShape), verticalAlignment = Alignment.CenterVertically) {
                             if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(
                                 onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
                                 enabled = ready && !recording && !busy,
@@ -808,9 +810,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             }
             Viewfinder(frame.align(Alignment.Center))
             Box(Modifier.fillMaxSize().padding(padding)) {
-                val glass = Color.Black.copy(alpha = .32f)
+                val glass = Color.Black.copy(alpha = .62f)
                 val usableHeight = (cameraHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()).coerceAtLeast(0.dp)
-                Row(Modifier.align(Alignment.TopStart).padding(6.dp)) {
+                Row(Modifier.align(Alignment.TopStart).padding(6.dp).background(glass, CircleShape)) {
                     if (backStack.size > 1) {
                         IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
                     }
@@ -823,7 +825,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 }
                 val panelWidth = if (landscape) minOf(420.dp, cameraWidth * .66f) else minOf(480.dp, cameraWidth)
                 val controlsAnchor = Alignment.BottomCenter
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(92.dp).background(Color.Black.copy(alpha = .18f)))
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(92.dp).background(Color.Black.copy(alpha = .28f)))
                 Controls(Modifier.align(controlsAnchor).then(if (landscape) Modifier.padding(horizontal = 58.dp) else Modifier)
                     .width(panelWidth).heightIn(max = minOf(436.dp, usableHeight)))
                 Column(Modifier.align(Alignment.TopEnd).padding(6.dp)
@@ -876,7 +878,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         }
                     }
                     IconButton(onClick = { evOpen = false; toolsOpen = !toolsOpen }) {
-                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.camera_native_settings),
+                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_tools),
                             tint = if (toolsOpen) Color(0xFFFFBD28) else Color.White,
                             modifier = Modifier.size(22.dp).rotate(90f).semantics { selectedSemantics = toolsOpen })
                     }
@@ -987,7 +989,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             camera.camera?.cameraInfo?.exposureState?.let { state ->
                 if (!manual && state.isExposureCompensationSupported) {
                     Text(stringResource(I18nR.string.camera_native_exposure))
-                    Slider(exposure, { exposure = it; camera.exposure(it.toInt()) }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
+                    Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
                 }
             }
             if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
@@ -1050,7 +1052,9 @@ private fun CameraMeter(camera: NativeCamera) {
     val reading by camera.meter.collectAsStateWithLifecycle()
     val (iso, ns) = reading ?: return
     val speed = remember(ns) { if (ns < 500_000_000L) "1/${(1_000_000_000.0 / ns).toInt()}" else "%.1fs".format(ns / 1e9) }
-    Text("S\n$speed\nISO\n$iso", style = MaterialTheme.typography.labelSmall,
+    val description = stringResource(I18nR.string.camera_native_shutter) + " " + "%.2f".format(ns / 1e6) +
+        ", " + stringResource(I18nR.string.camera_native_iso) + " " + iso
+    Text("S\n$speed\nISO\n$iso", style = MaterialTheme.typography.labelSmall.tabularNumbers(),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color(0xFFFFC036),
-        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
+        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp).semantics { contentDescription = description })
 }

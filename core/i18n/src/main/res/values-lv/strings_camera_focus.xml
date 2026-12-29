@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automātiska fokusēšana</string>
+    <string name="camera_focus_manual">Manuāla fokusēšana</string>
+</resources>

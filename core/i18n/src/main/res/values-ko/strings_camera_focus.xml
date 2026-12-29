@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">자동 초점</string>
+    <string name="camera_focus_manual">수동 초점</string>
+</resources>

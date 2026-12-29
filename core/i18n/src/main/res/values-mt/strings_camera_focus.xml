@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Fokus awtomatiku</string>
+    <string name="camera_focus_manual">Fokus manwali</string>
+</resources>

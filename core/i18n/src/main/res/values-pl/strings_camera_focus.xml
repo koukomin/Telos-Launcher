@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatyczne ustawianie ostrości</string>
+    <string name="camera_focus_manual">Ręczne ustawianie ostrości</string>
+</resources>

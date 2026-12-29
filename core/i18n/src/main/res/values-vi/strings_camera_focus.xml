@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Lấy nét tự động</string>
+    <string name="camera_focus_manual">Lấy nét thủ công</string>
+</resources>

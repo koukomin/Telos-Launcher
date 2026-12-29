@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automaatne teravustamine</string>
+    <string name="camera_focus_manual">Käsitsi teravustamine</string>
+</resources>

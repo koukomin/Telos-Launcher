@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">تركيز تلقائي</string>
+    <string name="camera_focus_manual">تركيز يدوي</string>
+</resources>

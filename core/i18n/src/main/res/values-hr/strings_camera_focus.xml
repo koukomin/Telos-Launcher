@@ -1,0 +1,4 @@
+<resources>
+    <string name="camera_focus_auto">Automatsko fokusiranje</string>
+    <string name="camera_focus_manual">Ručno fokusiranje</string>
+</resources>
