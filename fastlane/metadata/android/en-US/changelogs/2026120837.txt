@@ -1,0 +1,5 @@
+- fix(desktop): compile keyboard settings and recursive calculator parser
+- fix(desktop): avoid duplicate Gradle run task in Linux distribution
+- test(release): verify VM x86_64 APK before merge
+- test(release): validate desktop packages on pull requests
+- fix(release): publish signed Telos VM and native desktop packages
