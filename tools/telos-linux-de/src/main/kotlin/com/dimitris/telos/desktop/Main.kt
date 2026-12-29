@@ -99,8 +99,34 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     var showRuntimeModal by remember { mutableStateOf(false) }
     var showNotesDialog by remember { mutableStateOf(false) }
     var showCalcDialog by remember { mutableStateOf(false) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+    var showMonitorDialog by remember { mutableStateOf(false) }
+    var showClipboardDialog by remember { mutableStateOf(false) }
+    var showSpectacleDialog by remember { mutableStateOf(false) }
+    var showPowerDialog by remember { mutableStateOf(false) }
+    var systemStats by remember { mutableStateOf(SystemStats()) }
     var installLogs by remember { mutableStateOf<List<String>>(emptyList()) }
     var isInstalling by remember { mutableStateOf(false) }
+
+    val activePreset = remember(config.accentId) {
+        TELOS_ACCENT_PRESETS.firstOrNull { it.id == config.accentId } ?: TELOS_ACCENT_PRESETS.first()
+    }
+    val accentPrimary = Color(activePreset.primaryHex)
+    val accentSoft = Color(activePreset.softHex)
+
+    fun updateConfig(next: TelosDesktopConfig) {
+        config = next
+        ConfigStore.save(next)
+    }
+
+    fun togglePin(appId: String) {
+        val updated = if (config.pinnedAppIds.contains(appId)) {
+            config.pinnedAppIds - appId
+        } else {
+            config.pinnedAppIds + appId
+        }
+        updateConfig(config.copy(pinnedAppIds = updated))
+    }
 
     fun refreshAppsAndStatus() {
         scope.launch {
@@ -113,10 +139,39 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
     LaunchedEffect(Unit) {
         refreshAppsAndStatus()
+        if (config.wallpaperPath.isNotBlank()) {
+            withContext(Dispatchers.IO) { SystemControls.applyWallpaper(config.wallpaperPath) }
+        }
+        if (config.nightLightEnabled) {
+            withContext(Dispatchers.IO) { SystemControls.applyNightLight(true, config.nightLightTempK) }
+        }
+        var ticks = 0
         while (true) {
             now = LocalDateTime.now()
-            delay(15_000)
+            if (config.showDesktopWidgets || ticks == 0) {
+                systemStats = withContext(Dispatchers.IO) { SystemMonitorReader.read() }
+            }
+            if (config.clipboardHistoryEnabled) {
+                withContext(Dispatchers.IO) { ClipboardHistory.pollCurrent() }
+            }
+            ticks++
+            delay(5_000)
         }
+    }
+
+    val mathPreview = remember(searchQuery) {
+        val q = searchQuery.trim()
+        if (q.startsWith("=") || Regex("^[0-9().+\\-*/%^\\s]+$").matches(q) && q.any { it in "+-*/^%" }) {
+            evaluateMathExpression(q)
+        } else ""
+    }
+    val isShellQuery = remember(searchQuery) { searchQuery.trim().startsWith(">") }
+    val isUrlQuery = remember(searchQuery) {
+        val q = searchQuery.trim()
+        q.startsWith("http://") || q.startsWith("https://")
+    }
+    val pinnedApps = remember(allApps, config.pinnedAppIds) {
+        config.pinnedAppIds.mapNotNull { pid -> allApps.firstOrNull { it.id == pid } }
     }
 
     val filteredApps = remember(allApps, searchQuery, activeFilter) {
@@ -266,12 +321,28 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                         Text("Run .APK", fontSize = 12.sp)
                     }
 
+                    IconButton(onClick = { showClipboardDialog = true }) {
+                        Icon(Icons.Rounded.ContentPaste, contentDescription = "Clipboard (Klipper)", tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = { showMonitorDialog = true }) {
+                        Icon(Icons.Rounded.MonitorHeart, contentDescription = "System Monitor", tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = { showSpectacleDialog = true }) {
+                        Icon(Icons.Rounded.ScreenshotMonitor, contentDescription = "Screenshot", tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = { showSettingsDialog = true }) {
+                        Icon(Icons.Rounded.Tune, contentDescription = "System Settings", tint = accentSoft)
+                    }
+
                     IconButton(onClick = { refreshAppsAndStatus() }) {
                         Icon(Icons.Rounded.Refresh, contentDescription = "Refresh apps", tint = TelosMuted)
                     }
 
-                    IconButton(onClick = onExitSession) {
-                        Icon(Icons.Rounded.Logout, contentDescription = "Exit session", tint = TelosMuted)
+                    IconButton(onClick = { showPowerDialog = true }) {
+                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = "Session & Power", tint = TelosMuted)
                     }
                 }
             }
@@ -295,8 +366,8 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search Linux apps, Flatpak, Android apps, Telos Virtual…", color = TelosMuted) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = TelosIndigoSoft) },
+                    placeholder = { Text("KRunner: search apps, =2+2 math, >cmd shell, or https:// URL…", color = TelosMuted) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = accentSoft) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
@@ -309,11 +380,56 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = TelosCard,
                         unfocusedContainerColor = TelosCard,
-                        focusedBorderColor = TelosIndigo,
+                        focusedBorderColor = accentPrimary,
                         unfocusedBorderColor = TelosBorder,
                     ),
                     modifier = Modifier.fillMaxWidth(0.72f),
                 )
+
+                // KRunner instant action strip (math / shell / URL)
+                if (mathPreview.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Surface(
+                        color = accentPrimary.copy(alpha = 0.22f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .border(1.dp, accentSoft.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                            .clickable {
+                                ClipboardHistory.copyToClipboard(mathPreview)
+                                statusBanner = "Copied result: $mathPreview"
+                            }
+                    ) {
+                        Text(
+                            "= $mathPreview  (click to copy)",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TelosText,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+                        )
+                    }
+                } else if (isShellQuery && searchQuery.trim().length > 1) {
+                    val cmd = searchQuery.trim().removePrefix(">").trim()
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = {
+                        val ok = SystemControls.runShellCommand(cmd)
+                        statusBanner = if (ok) "Executed: $cmd" else "Failed: $cmd"
+                    }) {
+                        Icon(Icons.Rounded.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Run shell: $cmd", fontSize = 12.sp)
+                    }
+                } else if (isUrlQuery) {
+                    val url = searchQuery.trim()
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = {
+                        SystemControls.openUrl(url)
+                        statusBanner = "Opened $url"
+                    }) {
+                        Icon(Icons.Rounded.OpenInBrowser, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Open URL: $url", fontSize = 12.sp)
+                    }
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -358,7 +474,90 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            // Plasma Desktop Widgets Row (System Health + Quick Toggles)
+            if (config.showDesktopWidgets && searchQuery.isBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        color = TelosCard.copy(alpha = 0.92f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, TelosBorder, RoundedCornerShape(14.dp))
+                            .clickable { showMonitorDialog = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WidgetMetric("CPU", "${systemStats.cpuPercent}%", accentSoft)
+                            WidgetMetric("RAM", "${systemStats.ramPercent}%", TelosEmerald)
+                            WidgetMetric("Disk", "${systemStats.diskPercent}%", TelosAmber)
+                            if (systemStats.batteryPercent != null) {
+                                WidgetMetric("Battery", "${systemStats.batteryPercent}%", Color(0xFF38BDF8))
+                            }
+                        }
+                    }
+                    Surface(
+                        color = TelosCard.copy(alpha = 0.92f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, TelosBorder, RoundedCornerShape(14.dp))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextButton(onClick = {
+                                val next = !config.nightLightEnabled
+                                updateConfig(config.copy(nightLightEnabled = next))
+                                statusBanner = SystemControls.applyNightLight(next, config.nightLightTempK)
+                            }) { Text(if (config.nightLightEnabled) "Night On" else "Night Light", fontSize = 11.5.sp, color = if (config.nightLightEnabled) TelosAmber else TelosText) }
+                            TextButton(onClick = {
+                                SystemControls.toggleMute()
+                                statusBanner = "Toggled audio mute"
+                            }) { Text("Mute", fontSize = 11.5.sp, color = TelosText) }
+                            TextButton(onClick = { SystemControls.lockScreen() }) { Text("Lock", fontSize = 11.5.sp, color = TelosText) }
+                            TextButton(onClick = { showSpectacleDialog = true }) { Text("Capture", fontSize = 11.5.sp, color = TelosText) }
+                            if (SystemControls.hasKdeConnect()) {
+                                TextButton(onClick = { SystemControls.openKdeConnect() }) { Text("KDE Connect", fontSize = 11.5.sp, color = accentSoft) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Pinned Favorites Strip (Kickoff / Taskbar Favorites)
+            if (pinnedApps.isNotEmpty() && searchQuery.isBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.PushPin, contentDescription = null, tint = accentSoft, modifier = Modifier.size(14.dp))
+                    Text("Pinned:", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TelosMuted)
+                    pinnedApps.take(8).forEach { app ->
+                        Surface(
+                            color = TelosCard,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .border(1.dp, accentSoft.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                                .clickable { launchApp(app) }
+                        ) {
+                            Text(app.name, fontSize = 12.sp, color = TelosText, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), maxLines = 1)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
 
             // Unified Apps Grid
             LazyVerticalGrid(
@@ -368,7 +567,12 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             ) {
                 items(filteredApps, key = { it.id }) { app ->
-                    AppCard(app = app, onClick = { launchApp(app) })
+                    AppCard(
+                        app = app,
+                        pinned = config.pinnedAppIds.contains(app.id),
+                        onTogglePin = { togglePin(app.id) },
+                        onClick = { launchApp(app) },
+                    )
                 }
             }
         }
@@ -432,6 +636,55 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
         if (showNotesDialog) {
             QuickNotesDialog(onDismiss = { showNotesDialog = false })
         }
+        if (showSettingsDialog) {
+            SystemSettingsDialog(
+                config = config,
+                accentSoft = accentSoft,
+                onUpdateConfig = { updateConfig(it) },
+                onStatus = { statusBanner = it },
+                onDismiss = { showSettingsDialog = false },
+            )
+        }
+        if (showMonitorDialog) {
+            SystemMonitorDialog(
+                accentSoft = accentSoft,
+                onDismiss = { showMonitorDialog = false },
+            )
+        }
+        if (showClipboardDialog) {
+            ClipboardDialog(
+                accentSoft = accentSoft,
+                onCopied = { statusBanner = it },
+                onDismiss = { showClipboardDialog = false },
+            )
+        }
+        if (showSpectacleDialog) {
+            SpectacleDialog(
+                accentSoft = accentSoft,
+                onCapture = { mode, delaySec ->
+                    scope.launch {
+                        val msg = withContext(Dispatchers.IO) { SystemControls.takeScreenshot(mode, delaySec) }
+                        statusBanner = msg
+                    }
+                },
+                onDismiss = { showSpectacleDialog = false },
+            )
+        }
+        if (showPowerDialog) {
+            PowerMenuDialog(
+                accentSoft = accentSoft,
+                onExitSession = onExitSession,
+                onDismiss = { showPowerDialog = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WidgetMetric(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color)
+        Text(label, fontSize = 10.5.sp, color = TelosMuted)
     }
 }
 
@@ -455,9 +708,14 @@ private fun FilterChipItem(label: String, selected: Boolean, onClick: () -> Unit
 }
 
 @Composable
-private fun AppCard(app: DesktopApp, onClick: () -> Unit) {
+private fun AppCard(
+    app: DesktopApp,
+    pinned: Boolean,
+    onTogglePin: () -> Unit,
+    onClick: () -> Unit,
+) {
     val (accent, icon) = when (app.source) {
-        AppSource.VIRTUAL -> TelosIndigo to Icons.Rounded.AutoAwesome
+        AppSource.VIRTUAL -> TelosIndigoSoft to Icons.Rounded.AutoAwesome
         AppSource.ANDROID -> TelosEmerald to Icons.Rounded.Android
         AppSource.FLATPAK -> Color(0xFF38BDF8) to Icons.Rounded.Inventory2
         AppSource.SNAP -> TelosAmber to Icons.Rounded.Extension
@@ -468,7 +726,7 @@ private fun AppCard(app: DesktopApp, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(TelosCard)
-            .border(1.dp, TelosBorder, RoundedCornerShape(14.dp))
+            .border(1.dp, if (pinned) TelosIndigoSoft.copy(alpha = 0.55f) else TelosBorder, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -484,7 +742,15 @@ private fun AppCard(app: DesktopApp, onClick: () -> Unit) {
             ) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
             }
-            Text(app.source.label, fontSize = 10.sp, color = accent, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(app.source.label, fontSize = 10.sp, color = accent, fontWeight = FontWeight.SemiBold)
+                Icon(
+                    imageVector = Icons.Rounded.PushPin,
+                    contentDescription = if (pinned) "Unpin" else "Pin",
+                    tint = if (pinned) TelosIndigoSoft else TelosMuted.copy(alpha = 0.5f),
+                    modifier = Modifier.size(15.dp).clickable(onClick = onTogglePin),
+                )
+            }
         }
         Text(
             text = app.name,
@@ -710,30 +976,7 @@ private fun QuickCalculatorDialog(onDismiss: () -> Unit) {
     }
 }
 
-private fun evalSimpleMath(raw: String): String {
-    val cleaned = raw.trim().replace(" ", "")
-    if (cleaned.isEmpty() || !Regex("^[0-9+\\-*/.]+$").matches(cleaned)) return ""
-    return try {
-        val parts = Regex("(?<=[+\\-*/])|(?=[+\\-*/])").split(cleaned).filter { it.isNotEmpty() }
-        var acc = parts[0].toDouble()
-        var i = 1
-        while (i + 1 < parts.size) {
-            val op = parts[i]
-            val rhs = parts[i + 1].toDouble()
-            acc = when (op) {
-                "+" -> acc + rhs
-                "-" -> acc - rhs
-                "*" -> acc * rhs
-                "/" -> if (rhs == 0.0) return "∞" else acc / rhs
-                else -> return ""
-            }
-            i += 2
-        }
-        if (acc % 1.0 == 0.0) acc.toLong().toString() else "%.4f".format(acc).trimEnd('0').trimEnd('.')
-    } catch (_: Exception) {
-        ""
-    }
-}
+private fun evalSimpleMath(raw: String): String = evaluateMathExpression(raw)
 
 @Composable
 private fun QuickNotesDialog(onDismiss: () -> Unit) {

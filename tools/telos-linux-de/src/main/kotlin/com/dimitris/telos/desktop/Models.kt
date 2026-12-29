@@ -31,6 +31,28 @@ enum class RuntimeInstallSource(val id: String, val label: String) {
     BUILTIN("builtin", "Built-in Telos Installer"),
 }
 
+enum class PowerProfile(val id: String, val label: String) {
+    POWER_SAVER("power-saver", "Power Saver"),
+    BALANCED("balanced", "Balanced"),
+    PERFORMANCE("performance", "Performance"),
+}
+
+data class AccentPreset(
+    val id: String,
+    val label: String,
+    val primaryHex: Long,
+    val softHex: Long,
+)
+
+val TELOS_ACCENT_PRESETS = listOf(
+    AccentPreset("win11-blue", "Windows 11 Blue", 0xFF0067C0, 0xFF60CDFF),
+    AccentPreset("plasma-breeze", "Plasma Breeze", 0xFF1D99F3, 0xFF3DAEE9),
+    AccentPreset("telos-indigo", "Telos Indigo", 0xFF6366F1, 0xFF818CF8),
+    AccentPreset("emerald", "Emerald", 0xFF10B981, 0xFF6CCB5F),
+    AccentPreset("amber", "Amber", 0xFFD97706, 0xFFFBBF24),
+    AccentPreset("rose", "Rose", 0xFFE11D48, 0xFFFB7185),
+)
+
 data class DesktopApp(
     val id: String,
     val name: String,
@@ -54,9 +76,32 @@ data class RuntimeEnvironmentStatus(
     val binderSupported: Boolean,
 )
 
+data class SystemStats(
+    val cpuPercent: Int = 0,
+    val cpuCores: Int = 1,
+    val ramUsedGb: Double = 0.0,
+    val ramTotalGb: Double = 0.0,
+    val ramPercent: Int = 0,
+    val diskUsedGb: Double = 0.0,
+    val diskTotalGb: Double = 0.0,
+    val diskPercent: Int = 0,
+    val batteryPercent: Int? = null,
+    val batteryCharging: Boolean = false,
+    val uptimeLabel: String = "",
+)
+
 data class TelosDesktopConfig(
     val defaultAndroidRuntime: AndroidRuntime = AndroidRuntime.ASK,
     val preferredInstallSource: RuntimeInstallSource = RuntimeInstallSource.DISTRO,
     val pinnedAppIds: List<String> = emptyList(),
     val autoCheckUpdates: Boolean = true,
+    val accentId: String = "win11-blue",
+    val wallpaperPath: String = "",
+    val nightLightEnabled: Boolean = false,
+    val nightLightTempK: Int = 4200,
+    val displayScale: Double = 1.0,
+    val powerProfile: PowerProfile = PowerProfile.BALANCED,
+    val showDesktopWidgets: Boolean = true,
+    val clipboardHistoryEnabled: Boolean = true,
+    val virtualDesktopCount: Int = 4,
 )

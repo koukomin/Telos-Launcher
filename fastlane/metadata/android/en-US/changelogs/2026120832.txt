@@ -1,1 +1,1 @@
-Optional four-frame RAW HDR in Pro mode, N17 color preset and background DNG rendering on supported devices. Safer scheduled cleanup if SD access changes.
+- feat(linux-de): add core KDE Plasma features (System Settings, Night Light, Klipper, System Monitor, KRunner, Spectacle, Power Menu)
