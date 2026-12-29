@@ -1,12 +1,28 @@
 #!/usr/bin/env bash
-# Autostart script for labwc running Telos Native Linux Desktop Environment
+# Autostart script for labwc running Telos Native Linux Desktop Environment (Windows 11 Dark Fluent theme)
 
+# Subtle dark Windows 11-style background fallback
+if command -v swaybg >/dev/null 2>&1; then
+  swaybg -c "#141A24" &
+fi
+
+# Network & audio
 if command -v nm-applet >/dev/null 2>&1; then
   nm-applet --indicator &
 fi
-
 if command -v pipewire >/dev/null 2>&1; then
   pipewire &
 fi
 
+# Windows 11-style Fluent toast notifications (optional)
+if command -v mako >/dev/null 2>&1 && [ -f "${HOME}/.config/mako/telos-win11.conf" ]; then
+  mako -c "${HOME}/.config/mako/telos-win11.conf" &
+fi
+
+# Windows 11-style centered translucent taskbar (optional)
+if command -v waybar >/dev/null 2>&1 && [ -f "${HOME}/.config/waybar/telos-win11.jsonc" ]; then
+  waybar -c "${HOME}/.config/waybar/telos-win11.jsonc" -s "${HOME}/.config/waybar/telos-win11.css" &
+fi
+
+# Telos Native Linux Desktop Shell
 /usr/local/bin/telos-desktop --session &

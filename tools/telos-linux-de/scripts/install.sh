@@ -16,8 +16,17 @@ for arg in "$@"; do
   esac
 done
 
-echo "[Telos Linux DE] Installing session files for GDM / SDDM / LightDM..."
-sudo install -d /usr/local/bin /usr/share/telos-desktop/scripts /usr/share/telos-desktop/session /usr/share/wayland-sessions /usr/share/xsessions /usr/share/icons/hicolor/256x256/apps
+echo "[Telos Linux DE] Installing session files & Windows 11 Dark Fluent theme for GDM / SDDM / LightDM..."
+sudo install -d \
+  /usr/local/bin \
+  /usr/share/telos-desktop/scripts \
+  /usr/share/telos-desktop/session/labwc \
+  /usr/share/telos-desktop/session/waybar \
+  /usr/share/telos-desktop/session/mako \
+  /usr/share/themes/TelosWin11Dark/openbox-3 \
+  /usr/share/wayland-sessions \
+  /usr/share/xsessions \
+  /usr/share/icons/hicolor/256x256/apps
 
 if [ -f "${ROOT_DIR}/bin/telos-desktop" ]; then
   sudo install -m 755 "${ROOT_DIR}/bin/telos-desktop" /usr/local/bin/telos-desktop
@@ -34,6 +43,26 @@ sudo install -m 644 "${ROOT_DIR}/session/telos-wayland.desktop" /usr/share/wayla
 sudo install -m 644 "${ROOT_DIR}/session/telos-x11.desktop" /usr/share/xsessions/telos.desktop
 sudo install -m 755 "${ROOT_DIR}/scripts/install-android-runtime.sh" /usr/share/telos-desktop/scripts/install-android-runtime.sh
 
+# Install Windows 11 Dark Fluent labwc window manager theme & configs
+if [ -d "${ROOT_DIR}/session/labwc/theme/openbox-3" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/labwc/theme/openbox-3/"* /usr/share/themes/TelosWin11Dark/openbox-3/
+fi
+if [ -f "${ROOT_DIR}/session/labwc/rc.xml" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/labwc/rc.xml" /usr/share/telos-desktop/session/labwc/rc.xml
+fi
+if [ -f "${ROOT_DIR}/session/labwc/menu.xml" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/labwc/menu.xml" /usr/share/telos-desktop/session/labwc/menu.xml
+fi
+if [ -f "${ROOT_DIR}/session/waybar/config.jsonc" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/waybar/config.jsonc" /usr/share/telos-desktop/session/waybar/config.jsonc
+fi
+if [ -f "${ROOT_DIR}/session/waybar/style.css" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/waybar/style.css" /usr/share/telos-desktop/session/waybar/style.css
+fi
+if [ -f "${ROOT_DIR}/session/mako/config" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/mako/config" /usr/share/telos-desktop/session/mako/config
+fi
+
 if [ -f "${ROOT_DIR}/telos.png" ]; then
   sudo install -m 644 "${ROOT_DIR}/telos.png" /usr/share/icons/hicolor/256x256/apps/telos.png
 fi
@@ -45,4 +74,6 @@ if [ "${WITH_ATL}" -eq 1 ]; then
   sudo bash "${ROOT_DIR}/scripts/install-android-runtime.sh" atl "${RT_SOURCE}"
 fi
 
-echo "[Telos Linux DE] Installed! Log out and choose 'Telos Desktop (Wayland)' or 'Telos Desktop (X11)' from GDM/SDDM/LightDM."
+echo "[Telos Linux DE] Installed with TelosWin11Dark theme (labwc + optional Waybar taskbar & mako toasts)."
+echo "[Telos Linux DE] Log out and choose 'Telos Desktop (Wayland)' or 'Telos Desktop (X11)' from GDM/SDDM/LightDM."
+echo "[Telos Linux DE] Tip: install 'labwc waybar mako swaybg grim' for the full Windows 11 desktop experience."
