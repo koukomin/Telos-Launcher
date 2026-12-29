@@ -53,6 +53,33 @@ val TELOS_ACCENT_PRESETS = listOf(
     AccentPreset("rose", "Rose", 0xFFE11D48, 0xFFFB7185),
 )
 
+val WALLPAPER_COLOR_PRESETS = listOf(
+    "#141A24" to "Win11 Midnight",
+    "#202020" to "Mica Graphite",
+    "#0B1220" to "Obsidian",
+    "#1E1B2E" to "Deep Indigo",
+    "#0F2027" to "Teal Dusk",
+    "#1B241E" to "Forest Dark",
+)
+
+data class DisplayModeInfo(
+    val width: Int,
+    val height: Int,
+    val refreshHz: String,
+    val current: Boolean = false,
+) {
+    val resolution: String get() = "${width}x${height}"
+    val label: String get() = "${width}x${height} @ ${refreshHz}Hz"
+}
+
+data class DisplayOutputInfo(
+    val name: String,
+    val currentResolution: String,
+    val currentRefreshHz: String,
+    val currentScale: Double,
+    val modes: List<DisplayModeInfo>,
+)
+
 data class DesktopApp(
     val id: String,
     val name: String,
@@ -97,6 +124,16 @@ data class TelosDesktopConfig(
     val autoCheckUpdates: Boolean = true,
     val accentId: String = "win11-blue",
     val wallpaperPath: String = "",
+    val wallpaperMode: String = "fill",
+    val wallpaperColorHex: String = "#141A24",
+    val gtkTheme: String = "",
+    val windowTheme: String = "TelosWin11Dark",
+    val iconTheme: String = "",
+    val cursorTheme: String = "",
+    val cursorSize: Int = 24,
+    val displayOutput: String = "",
+    val displayResolution: String = "",
+    val displayRefreshHz: String = "",
     val nightLightEnabled: Boolean = false,
     val nightLightTempK: Int = 4200,
     val displayScale: Double = 1.0,
@@ -104,4 +141,7 @@ data class TelosDesktopConfig(
     val showDesktopWidgets: Boolean = true,
     val clipboardHistoryEnabled: Boolean = true,
     val virtualDesktopCount: Int = 4,
+    val fileManagerPlaces: List<String> = emptyList(),
+    val showHiddenFiles: Boolean = false,
+    val fileViewMode: String = "list",
 )

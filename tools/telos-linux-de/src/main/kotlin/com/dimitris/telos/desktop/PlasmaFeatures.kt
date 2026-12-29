@@ -139,24 +139,176 @@ object SystemControls {
         }
     }
 
-    // Display Scaling (wlr-randr)
-    fun applyDisplayScale(scale: Double): String {
-        if (!hasCommand("wlr-randr")) return "Install wlr-randr to apply live Wayland display scaling"
-        val out = runCapture("wlr-randr") ?: return "Could not read displays"
-        val firstOutput = out.lineSequence().firstOrNull { !it.startsWith(" ") && it.isNotBlank() }?.substringBefore(" ")
-            ?: return "No Wayland display found"
-        val ok = runDetached("wlr-randr", "--output", firstOutput, "--scale", "%.2f".format(scale))
-        return if (ok) "Applied ${scale}x scale on $firstOutput" else "Failed applying scale"
+    // Display Discovery, Resolution, Refresh Rate & Scaling (wlr-randr)
+    fun listDisplays(): List<DisplayOutputInfo> {
+        val out = runCapture("wlr-randr") ?: return emptyList()
+        val outputs = mutableListOf<DisplayOutputInfo>()
+        var curName: String? = null
+        var curModes = mutableListOf<DisplayModeInfo>()
+        var curRes = ""
+        var curHz = ""
+        var curScale = 1.0
+
+        fun flush() {
+            val n = curName ?: return
+            outputs.add(DisplayOutputInfo(n, curRes, curHz, curScale, curModes.distinctBy { "${it.width}x${it.height}@${it.refreshHz}" }))
+        }
+
+        val modeRegex = Regex("^\\s+(\\d+)x(\\d+)\\s+px,\\s+([0-9.]+)\\s+Hz(.*)$")
+        val scaleRegex = Regex("Scale:\\s+([0-9.]+)")
+
+        for (line in out.lines()) {
+            if (line.isNotBlank() && !line.startsWith(" ")) {
+                flush()
+                curName = line.substringBefore(" ").trim()
+                curModes = mutableListOf()
+                curRes = ""
+                curHz = ""
+                curScale = 1.0
+            } else {
+                val m = modeRegex.find(line)
+                if (m != null) {
+                    val w = m.groupValues[1].toIntOrNull() ?: continue
+                    val h = m.groupValues[2].toIntOrNull() ?: continue
+                    val hz = "%.0f".format(m.groupValues[3].toDoubleOrNull() ?: 60.0)
+                    val isCurrent = m.groupValues[4].contains("current")
+                    curModes.add(DisplayModeInfo(w, h, hz, isCurrent))
+                    if (isCurrent) {
+                        curRes = "${w}x${h}"
+                        curHz = hz
+                    }
+                } else {
+                    val s = scaleRegex.find(line)
+                    if (s != null) {
+                        curScale = s.groupValues[1].toDoubleOrNull() ?: 1.0
+                    }
+                }
+            }
+        }
+        flush()
+        return outputs
     }
 
-    // Wallpaper (swaybg)
-    fun applyWallpaper(path: String): String {
-        if (path.isBlank() || !File(path).exists()) return "Wallpaper file not found"
-        if (!hasCommand("swaybg")) return "Install swaybg to display custom wallpapers"
+    fun applyDisplayMode(output: String, resolution: String, refreshHz: String, scale: Double): String {
+        if (!hasCommand("wlr-randr")) return "Install wlr-randr to change resolution, refresh rate, or scale"
+        val targetOut = output.ifBlank { listDisplays().firstOrNull()?.name.orEmpty() }
+        if (targetOut.isBlank()) return "No Wayland display found"
+        val args = mutableListOf("wlr-randr", "--output", targetOut)
+        if (resolution.isNotBlank()) {
+            val modeArg = if (refreshHz.isNotBlank()) "${resolution}@${refreshHz}Hz" else resolution
+            args.addAll(listOf("--mode", modeArg))
+        }
+        args.addAll(listOf("--scale", "%.2f".format(scale)))
+        val ok = runDetached(*args.toTypedArray())
+        return if (ok) "Applied ${resolution.ifBlank { "current" }} @ ${refreshHz.ifBlank { "auto" }}Hz (${(scale * 100).toInt()}%) on $targetOut" else "Failed applying display mode"
+    }
+
+    fun applyDisplayScale(scale: Double): String = applyDisplayMode("", "", "", scale)
+
+    // Wallpaper Engine (swaybg: image + fit mode OR solid color)
+    fun applyWallpaper(path: String, mode: String = "fill", colorHex: String = "#141A24"): String {
+        if (!hasCommand("swaybg")) return "Install swaybg to apply custom wallpapers or solid backgrounds"
         wallpaperProc?.destroy()
         runDetached("pkill", "-x", "swaybg")
-        wallpaperProc = ProcessBuilder("swaybg", "-i", path, "-m", "fill").start()
-        return "Wallpaper updated"
+        return if (path.isNotBlank() && File(path).exists()) {
+            val validMode = mode.takeIf { it in setOf("fill", "fit", "stretch", "center", "tile") } ?: "fill"
+            wallpaperProc = ProcessBuilder("swaybg", "-i", path, "-m", validMode).start()
+            "Wallpaper updated ($validMode)"
+        } else {
+            val hex = colorHex.takeIf { Regex("^#[0-9A-Fa-f]{6}$").matches(it) } ?: "#141A24"
+            wallpaperProc = ProcessBuilder("swaybg", "-c", hex).start()
+            "Background color set to $hex"
+        }
+    }
+
+    // Theme, Window Decoration, Icon & Cursor Discovery
+    private fun themeDirs(): List<File> = listOf(
+        File(System.getProperty("user.home"), ".local/share/themes"),
+        File(System.getProperty("user.home"), ".themes"),
+        File("/usr/share/themes"),
+    )
+
+    private fun iconDirs(): List<File> = listOf(
+        File(System.getProperty("user.home"), ".local/share/icons"),
+        File(System.getProperty("user.home"), ".icons"),
+        File("/usr/share/icons"),
+    )
+
+    fun listGtkThemes(): List<String> = themeDirs()
+        .flatMap { it.listFiles()?.toList().orEmpty() }
+        .filter { it.isDirectory && (File(it, "gtk-3.0").isDirectory || File(it, "gtk-4.0").isDirectory) }
+        .map { it.name }.distinct().sorted()
+
+    fun listWindowThemes(): List<String> = themeDirs()
+        .flatMap { it.listFiles()?.toList().orEmpty() }
+        .filter { it.isDirectory && File(it, "openbox-3/themerc").isFile }
+        .map { it.name }.distinct().sorted()
+
+    fun listIconThemes(): List<String> = iconDirs()
+        .flatMap { it.listFiles()?.toList().orEmpty() }
+        .filter { it.isDirectory && it.name != "default" && it.name != "hicolor" && File(it, "index.theme").isFile }
+        .map { it.name }.distinct().sorted()
+
+    fun listCursorThemes(): List<String> = iconDirs()
+        .flatMap { it.listFiles()?.toList().orEmpty() }
+        .filter { it.isDirectory && it.name != "default" && File(it, "cursors").isDirectory }
+        .map { it.name }.distinct().sorted()
+
+    fun applyAppearanceThemes(gtkTheme: String, windowTheme: String, iconTheme: String, cursorTheme: String, cursorSize: Int): String {
+        val home = File(System.getProperty("user.home"))
+        try {
+            // 1. Apply via gsettings for Wayland/GTK apps
+            if (hasCommand("gsettings")) {
+                if (gtkTheme.isNotBlank()) runDetached("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtkTheme)
+                if (iconTheme.isNotBlank()) runDetached("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", iconTheme)
+                if (cursorTheme.isNotBlank()) runDetached("gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", cursorTheme)
+                runDetached("gsettings", "set", "org.gnome.desktop.interface", "cursor-size", cursorSize.toString())
+            }
+            // 2. Write GTK 3 & GTK 4 settings.ini
+            for (sub in listOf(".config/gtk-3.0", ".config/gtk-4.0")) {
+                val dir = File(home, sub)
+                dir.mkdirs()
+                val ini = buildString {
+                    appendLine("[Settings]")
+                    if (gtkTheme.isNotBlank()) appendLine("gtk-theme-name=$gtkTheme")
+                    if (iconTheme.isNotBlank()) appendLine("gtk-icon-theme-name=$iconTheme")
+                    if (cursorTheme.isNotBlank()) appendLine("gtk-cursor-theme-name=$cursorTheme")
+                    appendLine("gtk-cursor-theme-size=$cursorSize")
+                    appendLine("gtk-application-prefer-dark-theme=1")
+                }
+                File(dir, "settings.ini").writeText(ini)
+            }
+            // 3. Fallback cursor theme for XWayland/legacy apps
+            if (cursorTheme.isNotBlank()) {
+                val defDir = File(home, ".icons/default")
+                defDir.mkdirs()
+                File(defDir, "index.theme").writeText("[Icon Theme]\nInherits=$cursorTheme\n")
+            }
+            // 4. Update labwc environment + window theme & reconfigure
+            val labwcDir = File(home, ".config/labwc")
+            labwcDir.mkdirs()
+            val envFile = File(labwcDir, "environment")
+            val envLines = mutableListOf<String>()
+            if (cursorTheme.isNotBlank()) envLines.add("XCURSOR_THEME=$cursorTheme")
+            envLines.add("XCURSOR_SIZE=$cursorSize")
+            envFile.writeText(envLines.joinToString("\n") + "\n")
+
+            if (windowTheme.isNotBlank()) {
+                val rc = File(labwcDir, "rc.xml")
+                if (rc.exists()) {
+                    val safeName = windowTheme.replace("<", "").replace(">", "").replace("&", "")
+                    val updated = rc.readText().replace(
+                        Regex("<theme>\\s*<name>[^<]*</name>"),
+                        "<theme>\n    <name>$safeName</name>"
+                    )
+                    rc.writeText(updated)
+                }
+            }
+            if (hasCommand("labwc")) runDetached("labwc", "--reconfigure")
+            return "Applied appearance themes, icons & cursor (${cursorSize}px)"
+        } catch (e: Exception) {
+            return "Theme update failed: ${e.message}"
+        }
     }
 
     // Network & Bluetooth Quick Actions
@@ -482,13 +634,18 @@ fun SystemSettingsDialog(
     var volume by remember { mutableStateOf(SystemControls.getVolumePercent().toFloat()) }
     var muted by remember { mutableStateOf(SystemControls.isMuted()) }
     var brightness by remember { mutableStateOf(SystemControls.getBrightnessPercent()?.toFloat()) }
-    val tabs = listOf("Appearance", "Display", "Audio & Power", "Desktop", "Shortcuts")
+    val displays = remember { SystemControls.listDisplays() }
+    val gtkThemes = remember { SystemControls.listGtkThemes() }
+    val wmThemes = remember { SystemControls.listWindowThemes() }
+    val iconThemes = remember { SystemControls.listIconThemes() }
+    val cursorThemes = remember { SystemControls.listCursorThemes() }
+    val tabs = listOf("Appearance", "Themes & Icons", "Display", "Audio & Power", "Desktop", "Shortcuts")
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             color = PlasmaBg,
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.width(680.dp).heightIn(max = 560.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))
+            modifier = Modifier.width(740.dp).heightIn(max = 600.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))
         ) {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
@@ -515,10 +672,10 @@ fun SystemSettingsDialog(
                         ) {
                             Text(
                                 label,
-                                fontSize = 12.sp,
+                                fontSize = 11.5.sp,
                                 fontWeight = if (tab == idx) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (tab == idx) PlasmaText else PlasmaMuted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }
                     }
@@ -548,7 +705,7 @@ fun SystemSettingsDialog(
                                     }
                                 }
                                 HorizontalDivider(color = PlasmaBorder)
-                                Text("Wallpaper", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Text("Wallpaper Image & Fit Mode", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Button(onClick = {
                                         val chooser = JFileChooser().apply {
@@ -557,22 +714,152 @@ fun SystemSettingsDialog(
                                         }
                                         if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
                                             val p = chooser.selectedFile.absolutePath
-                                            onUpdateConfig(config.copy(wallpaperPath = p))
-                                            onStatus(SystemControls.applyWallpaper(p))
+                                            val next = config.copy(wallpaperPath = p)
+                                            onUpdateConfig(next)
+                                            onStatus(SystemControls.applyWallpaper(p, next.wallpaperMode, next.wallpaperColorHex))
                                         }
                                     }) { Text("Choose Image…", fontSize = 12.sp) }
+                                    if (config.wallpaperPath.isNotBlank()) {
+                                        OutlinedButton(onClick = {
+                                            val next = config.copy(wallpaperPath = "")
+                                            onUpdateConfig(next)
+                                            onStatus(SystemControls.applyWallpaper("", next.wallpaperMode, next.wallpaperColorHex))
+                                        }) { Text("Clear", fontSize = 12.sp) }
+                                    }
                                     Text(
-                                        config.wallpaperPath.ifBlank { "Default Win11 Dark gradient" }.substringAfterLast("/"),
+                                        config.wallpaperPath.ifBlank { "Solid color (${config.wallpaperColorHex})" }.substringAfterLast("/"),
                                         fontSize = 12.sp,
                                         color = PlasmaMuted,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf("fill", "fit", "stretch", "center", "tile").forEach { m ->
+                                        OutlinedButton(
+                                            onClick = {
+                                                val next = config.copy(wallpaperMode = m)
+                                                onUpdateConfig(next)
+                                                onStatus(SystemControls.applyWallpaper(next.wallpaperPath, m, next.wallpaperColorHex))
+                                            },
+                                            colors = if (config.wallpaperMode == m) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        ) { Text(m.replaceFirstChar { it.uppercase() }, fontSize = 11.5.sp) }
+                                    }
+                                }
+                                Text("Solid Background Color", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    WALLPAPER_COLOR_PRESETS.forEach { (hex, label) ->
+                                        val selected = config.wallpaperPath.isBlank() && config.wallpaperColorHex.equals(hex, ignoreCase = true)
+                                        Box(
+                                            modifier = Modifier
+                                                .size(30.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(Color(java.lang.Long.parseLong("FF" + hex.removePrefix("#"), 16)))
+                                                .border(if (selected) 2.5.dp else 1.dp, if (selected) accentSoft else PlasmaBorder, RoundedCornerShape(8.dp))
+                                                .clickable {
+                                                    val next = config.copy(wallpaperPath = "", wallpaperColorHex = hex)
+                                                    onUpdateConfig(next)
+                                                    onStatus(SystemControls.applyWallpaper("", next.wallpaperMode, hex) + " ($label)")
+                                                }
+                                        )
+                                    }
+                                }
                             }
                         }
                         1 -> item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("GTK Application Theme", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                ThemeChipPicker(gtkThemes, config.gtkTheme, accentSoft, "No GTK themes found in /usr/share/themes") { sel ->
+                                    onUpdateConfig(config.copy(gtkTheme = sel))
+                                }
+                                Text("Window Manager Decoration (labwc / Openbox)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                ThemeChipPicker(wmThemes, config.windowTheme, accentSoft, "Using TelosWin11Dark") { sel ->
+                                    onUpdateConfig(config.copy(windowTheme = sel))
+                                }
+                                Text("Icon Theme", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                ThemeChipPicker(iconThemes, config.iconTheme, accentSoft, "No icon themes found in /usr/share/icons") { sel ->
+                                    onUpdateConfig(config.copy(iconTheme = sel))
+                                }
+                                Text("Cursor Theme", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                ThemeChipPicker(cursorThemes, config.cursorTheme, accentSoft, "No cursor themes found") { sel ->
+                                    onUpdateConfig(config.copy(cursorTheme = sel))
+                                }
+                                Text("Cursor Size (${config.cursorSize}px)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(20, 24, 32, 36, 48).forEach { sz ->
+                                        OutlinedButton(
+                                            onClick = { onUpdateConfig(config.copy(cursorSize = sz)) },
+                                            colors = if (config.cursorSize == sz) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        ) { Text("${sz}px", fontSize = 11.5.sp) }
+                                    }
+                                }
+                                Button(onClick = {
+                                    onStatus(
+                                        SystemControls.applyAppearanceThemes(
+                                            config.gtkTheme,
+                                            config.windowTheme,
+                                            config.iconTheme,
+                                            config.cursorTheme,
+                                            config.cursorSize,
+                                        )
+                                    )
+                                }) { Text("Apply Themes, Icons & Cursor", fontSize = 12.sp) }
+                            }
+                        }
+                        2 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("Display Resolution & Refresh Rate (wlr-randr)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                if (displays.isEmpty()) {
+                                    Text("No wlr-randr outputs detected. Install wlr-randr to select resolution & refresh rate.", fontSize = 12.sp, color = PlasmaMuted)
+                                } else {
+                                    val activeOut = displays.firstOrNull { it.name == config.displayOutput } ?: displays.first()
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        displays.forEach { d ->
+                                            OutlinedButton(
+                                                onClick = { onUpdateConfig(config.copy(displayOutput = d.name)) },
+                                                colors = if (d.name == activeOut.name) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                            ) { Text("${d.name} (${d.currentResolution})", fontSize = 11.5.sp) }
+                                        }
+                                    }
+                                    val groupedModes = activeOut.modes.take(12)
+                                    groupedModes.chunked(3).forEach { rowModes ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            rowModes.forEach { mode ->
+                                                val selected = config.displayResolution == mode.resolution && config.displayRefreshHz == mode.refreshHz
+                                                OutlinedButton(
+                                                    onClick = {
+                                                        val next = config.copy(
+                                                            displayOutput = activeOut.name,
+                                                            displayResolution = mode.resolution,
+                                                            displayRefreshHz = mode.refreshHz,
+                                                        )
+                                                        onUpdateConfig(next)
+                                                        onStatus(SystemControls.applyDisplayMode(activeOut.name, mode.resolution, mode.refreshHz, next.displayScale))
+                                                    },
+                                                    colors = if (selected || mode.current) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                                ) { Text(mode.label, fontSize = 11.sp) }
+                                            }
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Display Scale (Wayland / wlr-randr)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(1.0, 1.25, 1.5, 2.0).forEach { scale ->
+                                        OutlinedButton(
+                                            onClick = {
+                                                val next = config.copy(displayScale = scale)
+                                                onUpdateConfig(next)
+                                                onStatus(SystemControls.applyDisplayMode(next.displayOutput, next.displayResolution, next.displayRefreshHz, scale))
+                                            },
+                                            colors = if (config.displayScale == scale) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                        ) { Text("${(scale * 100).toInt()}%", fontSize = 12.sp) }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -601,22 +888,9 @@ fun SystemSettingsDialog(
                                     },
                                     valueRange = 2700f..6500f,
                                 )
-                                HorizontalDivider(color = PlasmaBorder)
-                                Text("Display Scale (Wayland / wlr-randr)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(1.0, 1.25, 1.5, 2.0).forEach { scale ->
-                                        OutlinedButton(
-                                            onClick = {
-                                                onUpdateConfig(config.copy(displayScale = scale))
-                                                onStatus(SystemControls.applyDisplayScale(scale))
-                                            },
-                                            colors = if (config.displayScale == scale) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
-                                        ) { Text("${(scale * 100).toInt()}%", fontSize = 12.sp) }
-                                    }
-                                }
                             }
                         }
-                        2 -> item {
+                        3 -> item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("Volume: ${volume.toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
@@ -668,7 +942,7 @@ fun SystemSettingsDialog(
                                 }
                             }
                         }
-                        3 -> item {
+                        4 -> item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Column {
@@ -700,7 +974,7 @@ fun SystemSettingsDialog(
                                 }
                             }
                         }
-                        4 -> item {
+                        5 -> item {
                             val keys = listOf(
                                 "Win + Left / Right" to "Snap window left / right half",
                                 "Win + Up / Down" to "Maximize / restore window",
@@ -726,6 +1000,33 @@ fun SystemSettingsDialog(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeChipPicker(
+    options: List<String>,
+    selected: String,
+    accentSoft: Color,
+    emptyText: String,
+    onSelect: (String) -> Unit,
+) {
+    if (options.isEmpty()) {
+        Text(emptyText, fontSize = 11.5.sp, color = PlasmaMuted)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.take(16).chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { name ->
+                    OutlinedButton(
+                        onClick = { onSelect(name) },
+                        colors = if (name == selected) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) { Text(name, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
