@@ -1,0 +1,2 @@
+- fix(ci): escalate stale queued closed-PR runs to force-cancel and switch Windows VM APK build to JDK 21
+- feat(windows-vm): add portable/installer Windows Android VM with encrypted growable storage & auto-updates
