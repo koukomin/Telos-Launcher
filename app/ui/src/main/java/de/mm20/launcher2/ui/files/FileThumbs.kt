@@ -56,6 +56,9 @@ internal object FileThumbs {
     private val failed: MutableSet<String> = Collections.synchronizedSet(HashSet())
     private val gate = Semaphore(3)
     private val diskLock = Any()
+    private var remainingBytes = 0L
+    private var remainingFiles = 0
+    private val thumbnailName = Regex("""[a-f0-9]{1,8}\.jpg""")
     private const val DISK_CAP_BYTES = 48L * 1024 * 1024
     /** PdfRenderer is not thread safe: only one PDF is rendered at a time */
     private val pdfLock = Any()
@@ -73,14 +76,22 @@ internal object FileThumbs {
         val dir = diskDir(context)
         val target = File(dir, diskName(key))
         runCatching { target.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 82, it) } }
-        val files = dir.listFiles().orEmpty().filter { it.isFile }
+        // Count replacements as new writes. This conservative estimate cannot hide growth.
+        remainingBytes -= target.length()
+        remainingFiles--
+        if (remainingBytes >= 0 && remainingFiles >= 0) return@synchronized
+        val files = dir.listFiles().orEmpty().filter {
+            thumbnailName.matches(it.name) && it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath())
+        }
         var bytes = files.sumOf { it.length() }
         var count = files.size
-        for (file in files.sortedBy { it.lastModified() }) {
-            if (bytes <= DISK_CAP_BYTES && count <= 800) break
+        if (bytes > DISK_CAP_BYTES || count > 800) for (file in files.sortedBy { it.lastModified() }) {
+            if (bytes <= DISK_CAP_BYTES * 9 / 10 && count <= 720) break
             val length = file.length()
             if (file.delete()) { bytes -= length; count-- }
         }
+        remainingBytes = DISK_CAP_BYTES - bytes
+        remainingFiles = 800 - count
     }
 
     fun keyOf(e: FsEntry, req: Int) = "${e.path}|${e.modified}|${e.size}|$req"
