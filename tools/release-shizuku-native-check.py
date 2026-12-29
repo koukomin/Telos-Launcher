@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check actual packaged Shizuku binaries, including ARM64 16 KB ELF/RELRO alignment."""
+"""Check actual packaged Shizuku binaries, including 16 KB ELF/RELRO alignment of 64-bit payloads."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 from pathlib import Path
@@ -7,9 +7,13 @@ import struct
 import zipfile
 
 
-def check_arm64(data, name):
+ELF64_MACHINES = {'arm64-v8a': (183, 'AArch64'), 'x86_64': (62, 'x86_64')}
+
+
+def check_elf64(data, name, abi):
+    machine, label = ELF64_MACHINES[abi]
     assert data[:6] == b'\x7fELF\x02\x01', f'{name}: expected little-endian ELF64'
-    assert struct.unpack_from('<H', data, 18)[0] == 183, f'{name}: expected AArch64'
+    assert struct.unpack_from('<H', data, 18)[0] == machine, f'{name}: expected {label}'
     offset = struct.unpack_from('<Q', data, 32)[0]
     size, count = struct.unpack_from('<HH', data, 54)
     assert size >= 56 and offset + size * count <= len(data), f'{name}: invalid program headers'
@@ -43,12 +47,12 @@ def check_apk(apk, require_both=False, allow_x86_64=False):
                 assert name in names, f'missing {name}'
                 data = archive.read(name)
                 assert data.startswith(b'\x7fELF'), f'{name}: not an ELF binary'
-                if abi == 'x86_64':
-                    assert data[:6] == b'\x7fELF\x02\x01', f'{name}: expected little-endian ELF64'
-                    assert struct.unpack_from('<H', data, 18)[0] == 62, f'{name}: expected x86_64'
-                if abi == 'arm64-v8a':
-                    check_arm64(data, name)
+                if abi in ELF64_MACHINES:
+                    check_elf64(data, name, abi)
                 print(f'OK {name}')
+        if allow_x86_64:
+            # The AppOps daemon asset is an ARM64 executable and must not ship in x86_64 APKs.
+            assert not any(name.startswith('assets/arm64-v8a/') for name in names), 'x86_64 APK contains ARM64 assets'
 
 
 if __name__ == '__main__':

@@ -186,8 +186,7 @@ public sealed class VmController : IDisposable
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
         if (localPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
         {
-            Log?.Invoke($"Installing APK: {Path.GetFileName(localPath)}");
-            await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r \"{localPath}\"");
+            await InstallApkAsync(cfg, localPath);
         }
         else
         {
@@ -195,6 +194,16 @@ public sealed class VmController : IDisposable
             await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell mkdir -p /sdcard/Download/TelosShared");
             await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} push \"{localPath}\" \"/sdcard/Download/TelosShared/{Path.GetFileName(localPath)}\"");
         }
+    }
+
+    public async Task<bool> InstallApkAsync(VmConfig cfg, string apkPath)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        Log?.Invoke($"Installing APK: {Path.GetFileName(apkPath)}");
+        var output = await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r \"{apkPath}\"");
+        var ok = output.Contains("Success", StringComparison.Ordinal);
+        if (!ok) Log?.Invoke($"APK install failed: {Path.GetFileName(apkPath)}");
+        return ok;
     }
 
     public async Task StopAsync(VmConfig cfg)
@@ -274,20 +283,51 @@ public sealed class VmController : IDisposable
 
     private async Task SideloadTelosApkIfPresentAsync(string adb, VmConfig cfg)
     {
-        var apkName = PlatformInfo.PreferredApkAssetName;
-        var candidates = new[]
-        {
-            Path.Combine(ConfigStore.AppBaseDir, apkName),
-            Path.Combine(ConfigStore.ResolveDataRoot(cfg), "updates", apkName),
-            Path.Combine(ConfigStore.AppBaseDir, "telos-arm64-v8a.apk"),
-            Path.Combine(ConfigStore.AppBaseDir, "telos-x86_64.apk"),
-        };
-        var apk = candidates.FirstOrDefault(File.Exists);
-        if (apk == null) return;
+        var selected = SelectTelosApk(cfg);
+        if (selected == null) return;
+        var (apk, version) = selected.Value;
 
         Log?.Invoke($"Installing/updating Telos Launcher ({Path.GetFileName(apk)})...");
-        await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r \"{apk}\"");
+        if (!await InstallApkAsync(cfg, apk)) return;
+        if (version != null && UpdateEngine.CompareVersions(version, cfg.CurrentTelosVersion) > 0)
+        {
+            cfg.CurrentTelosVersion = version;
+            ConfigStore.Save(cfg);
+        }
         await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell cmd package set-home-activity com.dimitris.telos/de.mm20.launcher2.ui.launcher.LauncherActivity");
+    }
+
+    // A downloaded update wins only when it is newer than the APK bundled with this desktop
+    // release; the bundled APK stays the fallback for fresh installations.
+    private static (string Path, string? Version)? SelectTelosApk(VmConfig cfg)
+    {
+        var apkName = PlatformInfo.PreferredApkAssetName;
+        var downloaded = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "updates", apkName);
+        var bundled = new[]
+        {
+            Path.Combine(ConfigStore.AppBaseDir, apkName),
+            Path.Combine(ConfigStore.AppBaseDir, "telos-arm64-v8a.apk"),
+            Path.Combine(ConfigStore.AppBaseDir, "telos-x86_64.apk"),
+        }.FirstOrDefault(File.Exists);
+        var bundledVersion = BundledTelosVersion;
+        var downloadedVersion = cfg.DownloadedTelosVersion;
+
+        if (File.Exists(downloaded) && !string.IsNullOrEmpty(downloadedVersion)
+            && (bundled == null || bundledVersion == null || UpdateEngine.CompareVersions(downloadedVersion, bundledVersion) > 0))
+            return (downloaded, downloadedVersion);
+        if (bundled != null) return (bundled, bundledVersion);
+        return File.Exists(downloaded) ? (downloaded, downloadedVersion) : null;
+    }
+
+    // Release packages are published with -p:Version set to the tag of the bundled Telos APK.
+    private static string? BundledTelosVersion
+    {
+        get
+        {
+            var version = typeof(VmController).Assembly.GetName().Version;
+            if (version == null || (version.Major == 0 && version.Minor == 0)) return null;
+            return $"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
+        }
     }
 
     private static string ProbeAccel(string qemu)

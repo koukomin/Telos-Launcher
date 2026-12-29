@@ -262,6 +262,7 @@ public partial class MainWindow : Window
                 });
                 await _vm.StartAsync(_cfg, pwd, dlProgress);
                 HomeProgressCard.IsVisible = false;
+                ApplyConfigToUi();
                 RefreshStorageStats();
             }
         }
@@ -380,11 +381,14 @@ public partial class MainWindow : Window
                 UpdateProgressPct.Text = $"{p.Percent:F0}%";
             });
             await UpdateEngine.DownloadFileWithProgressAsync(_pendingTelosUpdate.ApkUrl, dest, null, progress);
-            if (_vm.IsRunning) await _vm.PushFileToAndroidAsync(_cfg, dest);
-            _cfg.CurrentTelosVersion = _pendingTelosUpdate.LatestVersion;
+            _cfg.DownloadedTelosVersion = _pendingTelosUpdate.LatestVersion;
+            var installed = _vm.IsRunning && await _vm.InstallApkAsync(_cfg, dest);
+            if (installed) _cfg.CurrentTelosVersion = _pendingTelosUpdate.LatestVersion;
             ConfigStore.Save(_cfg);
             ApplyConfigToUi();
-            AppendLog($"Telos ({PlatformInfo.PreferredApkAssetName}) updated to v{_cfg.CurrentTelosVersion}.");
+            AppendLog(installed
+                ? $"Telos ({PlatformInfo.PreferredApkAssetName}) updated to v{_cfg.CurrentTelosVersion}."
+                : $"Telos v{_pendingTelosUpdate.LatestVersion} downloaded; it will be installed when the Android VM starts.");
         }
         catch (Exception ex)
         {

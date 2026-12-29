@@ -31,6 +31,10 @@ abstract class NativeDaemonAssetTask : Exec() {
     abstract val assetsDirectory: DirectoryProperty
 }
 
+// The daemon is an ARM64 executable; only ARM64 APKs (the default ABI) may package it, other ABIs
+// keep the UserService fallback. Keep the default in sync with app/app/build.gradle.kts.
+val daemonAbiIsArm64 = (providers.gradleProperty("telos.abi").orNull?.takeIf { it.isNotBlank() } ?: "arm64-v8a") == "arm64-v8a"
+
 val buildNativeDaemon = tasks.register<NativeDaemonAssetTask>("buildNativeDaemon") {
     workingDir = file("daemon")
     inputs.files(fileTree("daemon") { include("**/*.go", "go.mod") })
@@ -41,7 +45,7 @@ val buildNativeDaemon = tasks.register<NativeDaemonAssetTask>("buildNativeDaemon
     val executable = assetsDirectory.file("arm64-v8a/appopsnextd").get().asFile
     commandLine("go", "build", "-trimpath", "-buildvcs=false", "-buildmode=pie", "-ldflags=-s -w -buildid=", "-o", executable.absolutePath, "./cmd/appopsnextd")
     val outputDirectory = executable.parentFile
-    val buildForArm64 = providers.gradleProperty("telos.abi").orNull != "armeabi-v7a"
+    val buildForArm64 = daemonAbiIsArm64
     doFirst { outputDirectory.mkdirs() }
     onlyIf {
         buildForArm64 && runCatching {
@@ -52,7 +56,7 @@ val buildNativeDaemon = tasks.register<NativeDaemonAssetTask>("buildNativeDaemon
 
 androidComponents {
     onVariants(selector().all()) { variant ->
-        if (providers.gradleProperty("telos.abi").orNull != "armeabi-v7a") {
+        if (daemonAbiIsArm64) {
             variant.sources.assets?.addGeneratedSourceDirectory(buildNativeDaemon, NativeDaemonAssetTask::assetsDirectory)
         }
     }

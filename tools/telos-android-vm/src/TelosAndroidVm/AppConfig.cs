@@ -24,6 +24,8 @@ public sealed class VmConfig
     public string? CustomAndroidImagePath { get; set; }
     public string? PreviousAndroidImage { get; set; }
     public string CurrentTelosVersion { get; set; } = "0.0.0";
+    // Version of the APK downloaded to the "updates" folder; installed at boot when newer than the bundled APK.
+    public string? DownloadedTelosVersion { get; set; }
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateAppMenuShortcut { get; set; } = true;
 }
