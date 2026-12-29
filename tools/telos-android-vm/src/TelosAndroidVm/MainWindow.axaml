@@ -1,0 +1,350 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Telos.AndroidVm.MainWindow"
+        Title="Telos Android VM"
+        Width="1060" Height="700"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#090D16"
+        Foreground="#F3F4F6"
+        DragDrop.AllowDrop="True">
+    <Grid ColumnDefinitions="236,*">
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="#0D1320" BorderBrush="#1F2937" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True" Margin="14,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="4,0,0,22">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1">
+                        <Image x:Name="BrandIconImage" Width="26" Height="26" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Telos Android" FontSize="15" FontWeight="Bold" Foreground="#F3F4F6" />
+                        <TextBlock x:Name="PlatformBadgeText" Text="Desktop VM" FontSize="11" Foreground="#818CF8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Background="#0A0F1A" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="10" Padding="12">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse x:Name="VmStatusDot" Width="8" Height="8" Fill="#6B7280" VerticalAlignment="Center" />
+                            <TextBlock x:Name="VmStatusLabel" Text="VM Stopped" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock x:Name="VmAccelLabel" Text="Accel: Auto" FontSize="11" Foreground="#9CA3AF" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Spacing="4">
+                    <Button x:Name="NavHomeBtn" Classes="nav active" Content="Home &amp; Control" Tag="Home" Click="Nav_Click" />
+                    <Button x:Name="NavUpdatesBtn" Classes="nav" Content="Updates" Tag="Updates" Click="Nav_Click" />
+                    <Button x:Name="NavStorageBtn" Classes="nav" Content="Storage Vault" Tag="Storage" Click="Nav_Click" />
+                    <Button x:Name="NavModeBtn" Classes="nav" Content="Setup &amp; Mode" Tag="Mode" Click="Nav_Click" />
+                    <Button x:Name="NavSettingsBtn" Classes="nav" Content="Settings" Tag="Settings" Click="Nav_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Panels -->
+        <Grid Grid.Column="1" Margin="24,20">
+            <!-- HOME -->
+            <ScrollViewer x:Name="PanelHome">
+                <StackPanel Spacing="14">
+                    <DockPanel>
+                        <StackPanel>
+                            <TextBlock Text="Telos Android VM" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="Windows, macOS &amp; Linux (Intel + ARM64) · Encrypted growable storage, drag &amp; drop, clipboard sync." FontSize="12.5" Foreground="#9CA3AF" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Classes="secondary" Content="Open TelosShared" Click="OpenShared_Click" />
+                            <Button x:Name="OpenWindowBtn" Classes="secondary" Content="Focus Window" Click="FocusWindow_Click" IsEnabled="False" />
+                            <Button x:Name="StartStopBtn" Classes="emerald" Content="Start Android VM" Click="StartStop_Click" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Classes="card">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Vault Unlock Password (AES-256 LUKS)" FontSize="12" FontWeight="SemiBold" Foreground="#9CA3AF" />
+                                <TextBox x:Name="HomeVaultPassword" Classes="dark" PasswordChar="•" Watermark="Enter encrypted vault password" />
+                            </StackPanel>
+                            <CheckBox x:Name="HomeRememberPwdCheck" Grid.Column="1" Content="Remember in OS Keychain" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Telos Version" FontSize="11.5" Foreground="#9CA3AF" />
+                                <TextBlock x:Name="HomeTelosVerText" Text="Latest" FontSize="16" FontWeight="Bold" />
+                                <TextBlock x:Name="HomeTelosAutoText" Text="Auto-update ON" FontSize="11" Foreground="#10B981" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="card">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Android OS" FontSize="11.5" Foreground="#9CA3AF" />
+                                <TextBlock x:Name="HomeAndroidVerText" Text="—" FontSize="16" FontWeight="Bold" />
+                                <TextBlock x:Name="HomeAndroidAutoText" Text="Auto-update ON" FontSize="11" Foreground="#10B981" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Encrypted Storage" FontSize="11.5" Foreground="#9CA3AF" />
+                                <TextBlock x:Name="HomeStorageText" Text="0 / 64 GB" FontSize="16" FontWeight="Bold" />
+                                <TextBlock x:Name="HomeStorageEncText" Text="LUKS AES-256" FontSize="11" Foreground="#818CF8" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Classes="card">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Mode &amp; Arch" FontSize="11.5" Foreground="#9CA3AF" />
+                                <TextBlock x:Name="HomeModeText" Text="Portable" FontSize="16" FontWeight="Bold" />
+                                <TextBlock x:Name="HomeArchText" Text="x86_64" FontSize="11" Foreground="#9CA3AF" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Background="#0E1525" BorderBrush="#4338CA" BorderThickness="1.5" CornerRadius="12" Padding="22" DragDrop.AllowDrop="True">
+                        <StackPanel HorizontalAlignment="Center" Spacing="4">
+                            <TextBlock Text="Drag &amp; Drop Files or APKs Here" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#C7D2FE" />
+                            <TextBlock Text="APKs install straight into Android · Files push to /sdcard/Download/TelosShared · Clipboard syncs automatically" FontSize="12" Foreground="#9CA3AF" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="HomeProgressCard" Classes="card" IsVisible="False">
+                        <StackPanel Spacing="6">
+                            <DockPanel>
+                                <TextBlock x:Name="HomeProgressLabel" Text="Working..." FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="HomeProgressPct" Text="0%" FontSize="12" Foreground="#9CA3AF" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <ProgressBar x:Name="HomeProgressBar" Minimum="0" Maximum="100" Value="0" Height="10" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <TextBlock Text="Activity" FontSize="13" FontWeight="SemiBold" />
+                                <Button Classes="secondary" Content="Clear" Padding="10,4" FontSize="11" HorizontalAlignment="Right" Click="ClearLog_Click" />
+                            </DockPanel>
+                            <TextBox x:Name="ActivityLogBox" Height="155" Background="#070B12" Foreground="#CBD5E1" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="11.5" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- UPDATES -->
+            <ScrollViewer x:Name="PanelUpdates" IsVisible="False">
+                <StackPanel Spacing="14">
+                    <DockPanel>
+                        <StackPanel>
+                            <TextBlock Text="Updates" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="Automatic updates for Telos Launcher and Android OS — encrypted storage is always preserved." FontSize="12.5" Foreground="#9CA3AF" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Classes="primary" Content="Check All Updates" Click="CheckAllUpdates_Click" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Automatic Update Policy" FontSize="14" FontWeight="SemiBold" />
+                            <CheckBox x:Name="AutoUpdateTelosCheck" Content="Automatically check for Telos Launcher &amp; Desktop VM updates (Recommended)" IsChecked="True" Click="AutoUpdateToggle_Changed" />
+                            <CheckBox x:Name="AutoUpdateAndroidCheck" Content="Automatically check for newer Android OS releases (Recommended)" IsChecked="True" Click="AutoUpdateToggle_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <DockPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Telos Launcher &amp; Desktop VM" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock x:Name="TelosUpdateStatusText" Text="Installed: —" FontSize="12.5" Foreground="#9CA3AF" />
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Classes="secondary" Content="Check Telos" Click="CheckTelosUpdate_Click" />
+                                <Button x:Name="InstallTelosBtn" Classes="emerald" Content="Update Telos APK" Click="InstallTelosUpdate_Click" IsEnabled="False" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <DockPanel>
+                                <StackPanel Spacing="3">
+                                    <TextBlock x:Name="AndroidOsCardTitle" Text="Android System OS" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="AndroidUpdateStatusText" Text="Installed: —" FontSize="12.5" Foreground="#9CA3AF" />
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button Classes="secondary" Content="Check Android" Click="CheckAndroidUpdate_Click" />
+                                    <Button x:Name="InstallAndroidBtn" Classes="primary" Content="Upgrade Android OS" Click="UpgradeAndroid_Click" IsEnabled="False" />
+                                    <Button Classes="secondary" Content="Rollback" Click="RollbackAndroid_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Channel:" VerticalAlignment="Center" Foreground="#9CA3AF" FontSize="12.5" />
+                                <ComboBox x:Name="AndroidChannelCombo" Width="220" SelectedIndex="0" SelectionChanged="AndroidChannel_Changed">
+                                    <ComboBoxItem Content="Stable (Recommended)" Tag="stable" />
+                                    <ComboBoxItem Content="Beta / Next" Tag="beta" />
+                                </ComboBox>
+                                <Button Classes="secondary" Content="Pick Custom .iso / .img" Click="PickCustomImage_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="UpdateProgressCard" Classes="card" IsVisible="False">
+                        <StackPanel Spacing="6">
+                            <DockPanel>
+                                <TextBlock x:Name="UpdateProgressLabel" Text="Downloading..." FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="UpdateProgressPct" Text="0%" FontSize="12" Foreground="#9CA3AF" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <ProgressBar x:Name="UpdateProgressBar" Minimum="0" Maximum="100" Value="0" Height="10" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- STORAGE VAULT -->
+            <ScrollViewer x:Name="PanelStorage" IsVisible="False">
+                <StackPanel Spacing="14">
+                    <DockPanel>
+                        <StackPanel>
+                            <TextBlock Text="Encrypted Storage Vault" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="Growable LUKS AES-256 qcow2 filesystem — grows only as you store data inside Android." FontSize="12.5" Foreground="#9CA3AF" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Classes="secondary" Content="Refresh Stats" Click="RefreshStorage_Click" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <TextBlock x:Name="StorageSummaryTitle" Text="Actual footprint: 0.00 GB / Quota: 64 GB" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock x:Name="StorageEncryptionBadge" Text="AES-256 LUKS" FontSize="12" Foreground="#10B981" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <ProgressBar x:Name="StorageUsageBar" Minimum="0" Maximum="64" Value="0" Height="10" />
+                            <TextBlock x:Name="StoragePathText" Text="Path: —" FontSize="11.5" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Resize Filesystem Quota (VM must be stopped)" FontSize="14.5" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Target Size (GB):" VerticalAlignment="Center" />
+                                <TextBox x:Name="StorageTargetGbBox" Classes="dark" Width="88" Text="64" />
+                                <Button Classes="secondary" Content="16" Tag="16" Click="QuickSize_Click" />
+                                <Button Classes="secondary" Content="32" Tag="32" Click="QuickSize_Click" />
+                                <Button Classes="secondary" Content="64 (Default)" Tag="64" Click="QuickSize_Click" />
+                                <Button Classes="secondary" Content="128" Tag="128" Click="QuickSize_Click" />
+                                <Button Classes="secondary" Content="256" Tag="256" Click="QuickSize_Click" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="GrowDiskBtn" Classes="primary" Content="Increase Size (Grow)" Click="GrowDisk_Click" />
+                                <Button x:Name="CompactDiskBtn" Classes="secondary" Content="Compact &amp; Safe Shrink" Click="CompactDisk_Click" />
+                                <Button Classes="secondary" Content="Backup Encrypted Vault" Click="BackupVault_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- SETUP & MODE -->
+            <ScrollViewer x:Name="PanelMode" IsVisible="False">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Setup &amp; Installation Mode" FontSize="22" FontWeight="Bold" />
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Shortcuts &amp; Telos Icon Integration" FontSize="15" FontWeight="SemiBold" />
+                            <CheckBox x:Name="ModeDesktopShortcutCheck" Content="Create Desktop shortcut with Telos icon" IsChecked="True" />
+                            <CheckBox x:Name="ModeAppMenuShortcutCheck" Content="Create Start Menu / Applications launcher with Telos icon" IsChecked="True" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Classes="primary" Content="Install / Refresh Shortcuts" Click="InstallShortcuts_Click" />
+                                <Button Classes="secondary" Content="Remove Shortcuts" Click="RemoveShortcuts_Click" />
+                                <Button Classes="secondary" Content="Re-run First-Time Wizard" Click="OpenWizard_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Active Mode Details" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="ModeDetailsText" Text="—" FontSize="12.5" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- SETTINGS -->
+            <ScrollViewer x:Name="PanelSettings" IsVisible="False">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="VM Hardware &amp; Bridge Settings" FontSize="22" FontWeight="Bold" />
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="RAM (MB)" FontSize="12" Foreground="#9CA3AF" />
+                                    <TextBox x:Name="SettingsRamBox" Classes="dark" Text="4096" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="CPU Cores" FontSize="12" Foreground="#9CA3AF" />
+                                    <TextBox x:Name="SettingsCpuBox" Classes="dark" Text="4" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="ADB Local Port" FontSize="12" Foreground="#9CA3AF" />
+                                    <TextBox x:Name="SettingsAdbPortBox" Classes="dark" Text="5557" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Shared Folder (Host &lt;-&gt; Android)" FontSize="12" Foreground="#9CA3AF" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="secondary" Content="Open" Click="OpenShared_Click" Margin="8,0,0,0" />
+                                    <TextBox x:Name="SettingsSharedFolderBox" Classes="dark" />
+                                </DockPanel>
+                            </StackPanel>
+                            <Button Classes="primary" Content="Save Settings" Click="SaveSettings_Click" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- FIRST-RUN SETUP WIZARD OVERLAY -->
+        <Grid x:Name="WizardOverlay" Grid.ColumnSpan="2" Background="#E6060911" IsVisible="False">
+            <Border MaxWidth="560" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="16" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1">
+                            <Image x:Name="WizardIconImage" Width="26" Height="26" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Welcome to Telos Android VM" FontSize="18" FontWeight="Bold" />
+                            <TextBlock x:Name="WizardSubtitleText" Text="Cross-platform encrypted Android setup." FontSize="12" Foreground="#9CA3AF" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="1. Choose Mode" FontSize="13" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <RadioButton x:Name="WizPortableRadio" Content="Portable (Self-contained folder)" IsChecked="True" />
+                        <RadioButton x:Name="WizInstalledRadio" Content="Installed (OS Data Dir + Shortcuts)" />
+                    </StackPanel>
+                    <CheckBox x:Name="WizDesktopIconCheck" Content="Create Desktop shortcut with Telos icon" IsChecked="True" />
+                    <CheckBox x:Name="WizAppMenuIconCheck" Content="Create Start Menu / Applications icon" IsChecked="True" />
+
+                    <TextBlock Text="2. Encrypted Growable Filesystem Size (Default: 64 GB)" FontSize="13" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <ComboBox x:Name="WizDiskSizeCombo" Width="190" SelectedIndex="2">
+                            <ComboBoxItem Content="16 GB" Tag="16" />
+                            <ComboBoxItem Content="32 GB" Tag="32" />
+                            <ComboBoxItem Content="64 GB (Recommended)" Tag="64" />
+                            <ComboBoxItem Content="128 GB" Tag="128" />
+                            <ComboBoxItem Content="256 GB" Tag="256" />
+                        </ComboBox>
+                        <TextBlock Text="Grows only as you use space." FontSize="11.5" Foreground="#9CA3AF" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <CheckBox x:Name="WizEncryptCheck" Content="Encrypt storage with AES-256 LUKS (Recommended)" IsChecked="True" />
+                    <TextBox x:Name="WizPasswordBox" Classes="dark" PasswordChar="•" Watermark="Create Vault password" />
+                    <CheckBox x:Name="WizRememberPwdCheck" Content="Remember password securely in OS Keychain" />
+
+                    <TextBlock Text="3. Automatic Updates (Enabled by default)" FontSize="13" FontWeight="SemiBold" />
+                    <CheckBox x:Name="WizAutoTelosCheck" Content="Auto-check Telos Launcher &amp; Desktop VM updates" IsChecked="True" />
+                    <CheckBox x:Name="WizAutoAndroidCheck" Content="Auto-check Android OS updates" IsChecked="True" />
+
+                    <Button Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
