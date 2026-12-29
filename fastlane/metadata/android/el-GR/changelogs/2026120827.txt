@@ -1,0 +1,8 @@
+- feat(windows-vm): add portable/installer Windows Android VM with encrypted growable storage & auto-updates
+- Require a nullable container lookup in content providers
+- Refine the Koin and Room migration checks
+- chore(checks): add Koin definition and Room migration checks
+- chore(checks): add Koin definition and Room migration checks
+- Refine API level and lazy list key checks
+- Update AGENTS.md with Sourcery review instructions
+- chore(checks): correct Java 9+ API examples in API level check
