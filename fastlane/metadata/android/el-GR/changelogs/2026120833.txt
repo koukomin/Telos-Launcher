@@ -1,1 +1,1 @@
-Προαιρετικό RAW HDR τεσσάρων λήψεων στη λειτουργία Pro, χρωματικό προφίλ N17 και επεξεργασία DNG στο παρασκήνιο σε συμβατές συσκευές. Ασφαλέστερος καθαρισμός όταν αλλάζει η πρόσβαση στην κάρτα SD.
+- feat(linux-de): add full Display/Theme/Icon/Cursor settings and Dolphin-grade Telos Files manager

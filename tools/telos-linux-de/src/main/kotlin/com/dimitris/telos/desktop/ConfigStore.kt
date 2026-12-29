@@ -26,6 +26,10 @@ object ConfigStore {
                 .split(',')
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
+            val places = props.getProperty("fileManagerPlaces", "")
+                .split('|')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
             TelosDesktopConfig(
                 defaultAndroidRuntime = AndroidRuntime.entries.firstOrNull { it.id == rtId } ?: AndroidRuntime.ASK,
                 preferredInstallSource = RuntimeInstallSource.entries.firstOrNull { it.id == srcId } ?: RuntimeInstallSource.DISTRO,
@@ -33,6 +37,16 @@ object ConfigStore {
                 autoCheckUpdates = props.getProperty("autoCheckUpdates", "true").toBooleanStrictOrNull() ?: true,
                 accentId = props.getProperty("accentId", "win11-blue"),
                 wallpaperPath = props.getProperty("wallpaperPath", ""),
+                wallpaperMode = props.getProperty("wallpaperMode", "fill"),
+                wallpaperColorHex = props.getProperty("wallpaperColorHex", "#141A24"),
+                gtkTheme = props.getProperty("gtkTheme", ""),
+                windowTheme = props.getProperty("windowTheme", "TelosWin11Dark"),
+                iconTheme = props.getProperty("iconTheme", ""),
+                cursorTheme = props.getProperty("cursorTheme", ""),
+                cursorSize = (props.getProperty("cursorSize", "24").toIntOrNull() ?: 24).coerceIn(16, 64),
+                displayOutput = props.getProperty("displayOutput", ""),
+                displayResolution = props.getProperty("displayResolution", ""),
+                displayRefreshHz = props.getProperty("displayRefreshHz", ""),
                 nightLightEnabled = props.getProperty("nightLightEnabled", "false").toBooleanStrictOrNull() ?: false,
                 nightLightTempK = (props.getProperty("nightLightTempK", "4200").toIntOrNull() ?: 4200).coerceIn(2700, 6500),
                 displayScale = (props.getProperty("displayScale", "1.0").toDoubleOrNull() ?: 1.0).coerceIn(1.0, 2.0),
@@ -40,6 +54,9 @@ object ConfigStore {
                 showDesktopWidgets = props.getProperty("showDesktopWidgets", "true").toBooleanStrictOrNull() ?: true,
                 clipboardHistoryEnabled = props.getProperty("clipboardHistoryEnabled", "true").toBooleanStrictOrNull() ?: true,
                 virtualDesktopCount = (props.getProperty("virtualDesktopCount", "4").toIntOrNull() ?: 4).coerceIn(2, 8),
+                fileManagerPlaces = places,
+                showHiddenFiles = props.getProperty("showHiddenFiles", "false").toBooleanStrictOrNull() ?: false,
+                fileViewMode = props.getProperty("fileViewMode", "list"),
             )
         } catch (_: Exception) {
             TelosDesktopConfig()
@@ -56,6 +73,16 @@ object ConfigStore {
             props.setProperty("autoCheckUpdates", cfg.autoCheckUpdates.toString())
             props.setProperty("accentId", cfg.accentId)
             props.setProperty("wallpaperPath", cfg.wallpaperPath)
+            props.setProperty("wallpaperMode", cfg.wallpaperMode)
+            props.setProperty("wallpaperColorHex", cfg.wallpaperColorHex)
+            props.setProperty("gtkTheme", cfg.gtkTheme)
+            props.setProperty("windowTheme", cfg.windowTheme)
+            props.setProperty("iconTheme", cfg.iconTheme)
+            props.setProperty("cursorTheme", cfg.cursorTheme)
+            props.setProperty("cursorSize", cfg.cursorSize.toString())
+            props.setProperty("displayOutput", cfg.displayOutput)
+            props.setProperty("displayResolution", cfg.displayResolution)
+            props.setProperty("displayRefreshHz", cfg.displayRefreshHz)
             props.setProperty("nightLightEnabled", cfg.nightLightEnabled.toString())
             props.setProperty("nightLightTempK", cfg.nightLightTempK.toString())
             props.setProperty("displayScale", cfg.displayScale.toString())
@@ -63,6 +90,9 @@ object ConfigStore {
             props.setProperty("showDesktopWidgets", cfg.showDesktopWidgets.toString())
             props.setProperty("clipboardHistoryEnabled", cfg.clipboardHistoryEnabled.toString())
             props.setProperty("virtualDesktopCount", cfg.virtualDesktopCount.toString())
+            props.setProperty("fileManagerPlaces", cfg.fileManagerPlaces.joinToString("|"))
+            props.setProperty("showHiddenFiles", cfg.showHiddenFiles.toString())
+            props.setProperty("fileViewMode", cfg.fileViewMode)
             configFile.outputStream().use { props.store(it, "Telos Linux Desktop Environment configuration") }
         } catch (_: Exception) {
             // Best-effort persistence
