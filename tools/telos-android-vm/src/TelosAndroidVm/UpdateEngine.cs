@@ -259,7 +259,7 @@ public static class UpdateEngine
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
-    private static int CompareVersions(string a, string b)
+    internal static int CompareVersions(string a, string b)
     {
         var pa = a.Split('.').Select(s => int.TryParse(s, out var n) ? n : 0).ToArray();
         var pb = b.Split('.').Select(s => int.TryParse(s, out var n) ? n : 0).ToArray();

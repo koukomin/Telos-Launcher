@@ -18,7 +18,9 @@ implementation supersedes that approach.
 The native targets also use explicit 16 KB LOAD/RELRO linker alignment with the pinned NDK 27.
 `tools/release-shizuku-native-check.py` validates the actual packaged ARM binaries, and the release
 publisher runs that check before signing. The same check verifies both ARM payloads in the
-pairing workflow. The reported phone currently has 4 KB kernel pages; ELF alignment validation
+pairing workflow. With `--allow-x86-64` it applies the same 16 KB LOAD/RELRO checks to the x86_64
+Desktop VM payloads and rejects ARM64-only assets such as the AppOps daemon. The reported phone
+currently has 4 KB kernel pages; ELF alignment validation
 must not be described as physical testing on a 16 KB kernel.
 
 <!-- coderabbit-ai-generated:v1 -->
