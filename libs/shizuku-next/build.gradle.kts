@@ -78,7 +78,13 @@ android {
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
         consumerProguardFiles("consumer-rules.pro")
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk {
+            abiFilters += if (findProperty("telos.abi") == "x86_64") {
+                listOf("x86_64")
+            } else {
+                listOf("arm64-v8a", "armeabi-v7a")
+            }
+        }
         externalNativeBuild {
             cmake {
                 targets("libshizuku.so", "adb", "rish")

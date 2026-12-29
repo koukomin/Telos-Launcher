@@ -60,16 +60,16 @@
                     </DockPanel>
 
                     <Border Classes="card">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <Grid ColumnDefinitions="*,14,Auto">
                             <StackPanel Grid.Column="0" Spacing="6">
                                 <TextBlock Text="Vault Unlock Password (AES-256 LUKS)" FontSize="12" FontWeight="SemiBold" Foreground="#9CA3AF" />
                                 <TextBox x:Name="HomeVaultPassword" Classes="dark" PasswordChar="•" Watermark="Enter encrypted vault password" />
                             </StackPanel>
-                            <CheckBox x:Name="HomeRememberPwdCheck" Grid.Column="1" Content="Remember in OS Keychain" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                            <CheckBox x:Name="HomeRememberPwdCheck" Grid.Column="2" Content="Remember in OS Keychain" VerticalAlignment="Bottom" Margin="0,0,0,6" />
                         </Grid>
                     </Border>
 
-                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="*,10,*,10,*,10,*">
                         <Border Grid.Column="0" Classes="card">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Telos Version" FontSize="11.5" Foreground="#9CA3AF" />
@@ -77,21 +77,21 @@
                                 <TextBlock x:Name="HomeTelosAutoText" Text="Auto-update ON" FontSize="11" Foreground="#10B981" />
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="1" Classes="card">
+                        <Border Grid.Column="2" Classes="card">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Android OS" FontSize="11.5" Foreground="#9CA3AF" />
                                 <TextBlock x:Name="HomeAndroidVerText" Text="—" FontSize="16" FontWeight="Bold" />
                                 <TextBlock x:Name="HomeAndroidAutoText" Text="Auto-update ON" FontSize="11" Foreground="#10B981" />
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="2" Classes="card">
+                        <Border Grid.Column="4" Classes="card">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Encrypted Storage" FontSize="11.5" Foreground="#9CA3AF" />
                                 <TextBlock x:Name="HomeStorageText" Text="0 / 64 GB" FontSize="16" FontWeight="Bold" />
                                 <TextBlock x:Name="HomeStorageEncText" Text="LUKS AES-256" FontSize="11" Foreground="#818CF8" />
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="3" Classes="card">
+                        <Border Grid.Column="6" Classes="card">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Mode &amp; Arch" FontSize="11.5" Foreground="#9CA3AF" />
                                 <TextBlock x:Name="HomeModeText" Text="Portable" FontSize="16" FontWeight="Bold" />
@@ -272,16 +272,16 @@
                     <TextBlock Text="VM Hardware &amp; Bridge Settings" FontSize="22" FontWeight="Bold" />
                     <Border Classes="card">
                         <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                            <Grid ColumnDefinitions="*,12,*,12,*">
                                 <StackPanel Grid.Column="0" Spacing="5">
                                     <TextBlock Text="RAM (MB)" FontSize="12" Foreground="#9CA3AF" />
                                     <TextBox x:Name="SettingsRamBox" Classes="dark" Text="4096" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="5">
+                                <StackPanel Grid.Column="2" Spacing="5">
                                     <TextBlock Text="CPU Cores" FontSize="12" Foreground="#9CA3AF" />
                                     <TextBox x:Name="SettingsCpuBox" Classes="dark" Text="4" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Spacing="5">
+                                <StackPanel Grid.Column="4" Spacing="5">
                                     <TextBlock Text="ADB Local Port" FontSize="12" Foreground="#9CA3AF" />
                                     <TextBox x:Name="SettingsAdbPortBox" Classes="dark" Text="5557" />
                                 </StackPanel>

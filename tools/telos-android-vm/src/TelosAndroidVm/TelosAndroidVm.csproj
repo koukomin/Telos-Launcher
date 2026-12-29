@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <None Include="telos.ico" Condition="Exists('telos.ico')" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="telos.ico" Condition="Exists('telos.ico')" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
