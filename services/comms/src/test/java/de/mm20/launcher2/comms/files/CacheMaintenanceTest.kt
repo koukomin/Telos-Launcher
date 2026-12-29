@@ -74,4 +74,12 @@ class CacheMaintenanceTest {
         assertEquals(8L, CacheMaintenance.prune(temp.root, 100, now))
         assertTrue(keep.exists())
     }
+
+    @Test fun expiredStreamStagingIsScopedToOwnedFiles() {
+        sample("stremio-precache/precache-123.part", 9)
+        val active = sample("stremio-precache/precache-456.part", 0)
+        val keep = sample("stremio-precache/download.part", 10)
+        assertEquals(4L, CacheMaintenance.prune(temp.root, 1, now, external = true))
+        assertTrue(active.exists() && keep.exists())
+    }
 }

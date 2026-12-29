@@ -323,13 +323,18 @@ internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType:
                 append(UUID.randomUUID().toString())
                 if (extension != null) append(".").append(extension)
             })
-            val staging = File(dockDir, file.name + ".part")
+            val staging = File(dockDir, "." + file.name + ".part")
             try {
                 context.contentResolver.openInputStream(sourceUri)?.use { input ->
                     staging.outputStream().use { output -> input.copyTo(output) }
                 } ?: return@withContext null
                 val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
                 check(staging.renameTo(file))
+                val label = sourceUri.lastPathSegment?.substringAfterLast('/')?.take(255)
+                if (!label.isNullOrBlank()) {
+                    context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE).edit()
+                        .putString(file.name, label).apply()
+                }
                 uri
             } finally {
                 staging.delete()
@@ -352,17 +357,28 @@ private fun dockUri(context: Context, file: File): Uri? = runCatching {
 
 internal suspend fun restoreDockCopies(context: Context) = withContext(Dispatchers.IO) {
     val root = File(context.filesDir, "floating_launcher_dock")
+    val labels = context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE)
+    val cutoff = System.currentTimeMillis() - 86_400_000L
     root.listFiles().orEmpty().mapNotNull { file ->
+        if (file.name.startsWith(".") && file.name.endsWith(".part") &&
+            dockCopyName.matches(file.name.drop(1).removeSuffix(".part")) &&
+            file.lastModified() in 1 until cutoff && file.isFile &&
+            runCatching { file.canonicalFile == file.absoluteFile }.getOrDefault(false)) {
+            file.delete()
+            return@mapNotNull null
+        }
         val uri = dockUri(context, file) ?: return@mapNotNull null
         val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension)
-        FileDockItem.MediaItem(file.name, uri, type ?: "*/*", file.name)
+        FileDockItem.MediaItem(file.name, uri, type ?: "*/*", labels.getString(file.name, null) ?: file.name)
     }
 }
 
 internal suspend fun removeDockCopy(context: Context, uri: Uri) = withContext(Dispatchers.IO) {
     val name = uri.lastPathSegment ?: return@withContext
     val copy = File(context.filesDir, "floating_launcher_dock/$name")
-    if (dockUri(context, copy) == uri) runCatching { copy.delete() }
+    if (dockUri(context, copy) == uri && runCatching { copy.delete() }.getOrDefault(false)) {
+        context.getSharedPreferences("dock_labels", Context.MODE_PRIVATE).edit().remove(name).apply()
+    }
 }
 
 /**

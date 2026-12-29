@@ -16,7 +16,7 @@ internal object CacheMaintenance {
         "photos" to Regex("""clean_\d+\.(jpg|png)"""),
         "exif-stripped" to Regex(""".+_clean\.(jpg|jpeg|png|webp)"""),
         "share_guard" to Regex("""scrubbed_[a-f0-9-]{36}\.jpg"""),
-        "stremio-precache" to Regex("""[a-f0-9]{24}\.cache"""),
+        "stremio-precache" to Regex("""(?:[a-f0-9]{24}\.cache|precache-[a-zA-Z0-9_-]+\.part)"""),
         "subtitles" to Regex("""shift-?\d+-.+\.(srt|vtt|ass|ssa)"""),
     )
 
