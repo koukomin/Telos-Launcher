@@ -25,13 +25,26 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
 }
 
+private val lowRamJvmArgs = listOf(
+    "-XX:+UseSerialGC",
+    "-Xms32m",
+    "-Xmx192m",
+    "-XX:MinHeapFreeRatio=10",
+    "-XX:MaxHeapFreeRatio=25",
+    "-XX:+CompactStrings",
+    "-XX:+TieredCompilation",
+    "-XX:TieredStopAtLevel=1",
+)
+
 application {
     mainClass.set("com.dimitris.telos.desktop.MainKt")
+    applicationDefaultJvmArgs = lowRamJvmArgs
 }
 
 compose.desktop {
     application {
         mainClass = "com.dimitris.telos.desktop.MainKt"
+        jvmArgs.addAll(lowRamJvmArgs)
         nativeDistributions {
             packageName = "telos-desktop"
             packageVersion = version.toString().substringBefore("-").ifBlank { "1.0.0" }

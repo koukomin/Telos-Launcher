@@ -284,14 +284,12 @@ object SystemControls {
                 defDir.mkdirs()
                 File(defDir, "index.theme").writeText("[Icon Theme]\nInherits=$cursorTheme\n")
             }
-            // 4. Update labwc environment + window theme & reconfigure
+            // 4. Update labwc environment (preserving XKB keyboard vars) + window theme & reconfigure
             val labwcDir = File(home, ".config/labwc")
             labwcDir.mkdirs()
-            val envFile = File(labwcDir, "environment")
-            val envLines = mutableListOf<String>()
-            if (cursorTheme.isNotBlank()) envLines.add("XCURSOR_THEME=$cursorTheme")
-            envLines.add("XCURSOR_SIZE=$cursorSize")
-            envFile.writeText(envLines.joinToString("\n") + "\n")
+            val envUpdates = mutableMapOf("XCURSOR_SIZE" to cursorSize.toString())
+            if (cursorTheme.isNotBlank()) envUpdates["XCURSOR_THEME"] = cursorTheme
+            updateLabwcEnvironment(envUpdates)
 
             if (windowTheme.isNotBlank()) {
                 val rc = File(labwcDir, "rc.xml")
@@ -400,6 +398,134 @@ object SystemControls {
     fun suspendSystem() = runDetached("systemctl", "suspend")
     fun rebootSystem() = runDetached("systemctl", "reboot")
     fun powerOffSystem() = runDetached("systemctl", "poweroff")
+
+    // Merge key=value updates into ~/.config/labwc/environment without clobbering unrelated vars
+    fun updateLabwcEnvironment(updates: Map<String, String>) {
+        try {
+            val labwcDir = File(System.getProperty("user.home"), ".config/labwc")
+            labwcDir.mkdirs()
+            val envFile = File(labwcDir, "environment")
+            val map = LinkedHashMap<String, String>()
+            if (envFile.exists()) {
+                envFile.readLines().forEach { line ->
+                    val trimmed = line.trim()
+                    if (trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=")) {
+                        val k = trimmed.substringBefore("=").trim()
+                        val v = trimmed.substringAfter("=").trim()
+                        if (k.isNotEmpty()) map[k] = v
+                    }
+                }
+            }
+            updates.forEach { (k, v) ->
+                if (v.isNotBlank()) map[k] = v else map.remove(k)
+            }
+            envFile.writeText(map.entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n")
+        } catch (_: Exception) {
+            // Best-effort
+        }
+    }
+
+    // Keyboard layouts, Alt+Shift toggle, Euro symbol (Ctrl+Alt+E), and repeat delay/rate
+    fun applyKeyboardSettings(
+        layouts: List<String>,
+        switchOption: String,
+        euroOption: String,
+        repeatDelayMs: Int,
+        repeatRate: Int,
+    ): String {
+        val validLayoutCodes = KEYBOARD_LAYOUT_OPTIONS.map { it.code }.toSet()
+        val safeLayouts = layouts.map { it.trim().lowercase() }.filter { it in validLayoutCodes }.distinct().ifEmpty { listOf("us") }
+        val layoutStr = safeLayouts.joinToString(",")
+        val opts = listOf(switchOption.trim(), euroOption.trim())
+            .filter { it.matches(Regex("^[a-z0-9_:]+$")) }
+            .distinct()
+            .joinToString(",")
+        val delayClamped = repeatDelayMs.coerceIn(150, 1000)
+        val rateClamped = repeatRate.coerceIn(10, 60)
+
+        return try {
+            updateLabwcEnvironment(
+                mapOf(
+                    "XKB_DEFAULT_LAYOUT" to layoutStr,
+                    "XKB_DEFAULT_OPTIONS" to opts,
+                )
+            )
+            val rc = File(System.getProperty("user.home"), ".config/labwc/rc.xml")
+            if (rc.exists()) {
+                var xml = rc.readText()
+                xml = if (Regex("<repeatRate>\\d+</repeatRate>").containsMatchIn(xml)) {
+                    xml.replace(Regex("<repeatRate>\\d+</repeatRate>"), "<repeatRate>$rateClamped</repeatRate>")
+                } else {
+                    xml.replace("<keyboard>", "<keyboard>\n    <repeatRate>$rateClamped</repeatRate>")
+                }
+                xml = if (Regex("<repeatDelay>\\d+</repeatDelay>").containsMatchIn(xml)) {
+                    xml.replace(Regex("<repeatDelay>\\d+</repeatDelay>"), "<repeatDelay>$delayClamped</repeatDelay>")
+                } else {
+                    xml.replace("<keyboard>", "<keyboard>\n    <repeatDelay>$delayClamped</repeatDelay>")
+                }
+                rc.writeText(xml)
+            }
+            if (hasCommand("labwc")) runDetached("labwc", "--reconfigure")
+            if (hasCommand("setxkbmap")) {
+                val cmd = mutableListOf("setxkbmap", "-layout", layoutStr)
+                if (opts.isNotBlank()) {
+                    cmd.addAll(listOf("-option", "", "-option", opts))
+                }
+                runDetached(*cmd.toTypedArray())
+            }
+            if (hasCommand("xset")) {
+                runDetached("xset", "r", "rate", delayClamped.toString(), rateClamped.toString())
+            }
+            "Keyboard applied ($layoutStr · ${delayClamped}ms / ${rateClamped} cps)"
+        } catch (e: Exception) {
+            "Keyboard update failed: ${e.message}"
+        }
+    }
+
+    // Do Not Disturb (mako)
+    fun setDnd(enabled: Boolean): String {
+        if (!hasCommand("makoctl")) return if (enabled) "DND enabled (install mako for live silencing)" else "DND disabled"
+        val flag = if (enabled) "-a" else "-r"
+        val ok = runDetached("makoctl", "mode", flag, "do-not-disturb")
+        return if (ok) {
+            if (enabled) "Do Not Disturb enabled" else "Do Not Disturb disabled"
+        } else {
+            "Could not toggle Do Not Disturb"
+        }
+    }
+
+    // Media Controls (MPRIS / playerctl)
+    fun hasPlayerCtl(): Boolean = hasCommand("playerctl")
+    fun mediaControl(action: String): Boolean {
+        if (!hasCommand("playerctl")) return false
+        val safe = action.takeIf { it in setOf("play-pause", "next", "previous") } ?: return false
+        return runDetached("playerctl", safe)
+    }
+
+    // Safe RAM & Telos Cache Trim (only touches ~/.cache/telos-desktop)
+    fun cleanCachesAndTrimRam(): String {
+        var freedBytes = 0L
+        try {
+            val cacheDir = File(System.getProperty("user.home"), ".cache/telos-desktop")
+            if (cacheDir.exists() && cacheDir.isDirectory) {
+                cacheDir.walkBottomUp().forEach { f ->
+                    if (f != cacheDir) {
+                        val len = if (f.isFile) f.length() else 0L
+                        if (f.delete()) freedBytes += len
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Best-effort cache cleanup
+        }
+        val rt = Runtime.getRuntime()
+        val beforeUsed = (rt.totalMemory() - rt.freeMemory()).coerceAtLeast(0L)
+        System.gc()
+        val afterUsed = (rt.totalMemory() - rt.freeMemory()).coerceAtLeast(0L)
+        val gcFreedMb = ((beforeUsed - afterUsed).coerceAtLeast(0L)) / 1_048_576.0
+        val cacheKb = freedBytes / 1024.0
+        return "Trimmed ${"%.1f".format(gcFreedMb)} MB RAM · cleared ${"%.0f".format(cacheKb)} KB cache"
+    }
 
     // Sync virtual desktop count into ~/.config/labwc/rc.xml
     fun updateLabwcDesktopCount(count: Int) {
@@ -639,13 +765,25 @@ fun SystemSettingsDialog(
     val wmThemes = remember { SystemControls.listWindowThemes() }
     val iconThemes = remember { SystemControls.listIconThemes() }
     val cursorThemes = remember { SystemControls.listCursorThemes() }
-    val tabs = listOf("Appearance", "Themes & Icons", "Display", "Audio & Power", "Desktop", "Shortcuts")
+    val uiLang = remember(config.uiLanguage) { resolveUiLanguage(config.uiLanguage) }
+    val hasPlayer = remember { SystemControls.hasPlayerCtl() }
+    val tabs = remember(uiLang) {
+        listOf(
+            I18n.t(uiLang, "tab_appearance"),
+            I18n.t(uiLang, "tab_themes"),
+            I18n.t(uiLang, "tab_display"),
+            I18n.t(uiLang, "tab_keyboard"),
+            I18n.t(uiLang, "tab_audio"),
+            I18n.t(uiLang, "tab_desktop"),
+            I18n.t(uiLang, "tab_shortcuts"),
+        )
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             color = PlasmaBg,
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.width(740.dp).heightIn(max = 600.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))
+            modifier = Modifier.width(820.dp).heightIn(max = 620.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp))
         ) {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
@@ -892,6 +1030,106 @@ fun SystemSettingsDialog(
                         }
                         3 -> item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("Desktop Language (i18n)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                Text("Default: System Default (OS Locale)", fontSize = 11.5.sp, color = PlasmaMuted)
+                                SUPPORTED_UI_LANGUAGES.chunked(4).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        row.forEach { opt ->
+                                            val sel = config.uiLanguage == opt.code
+                                            OutlinedButton(
+                                                onClick = {
+                                                    onUpdateConfig(config.copy(uiLanguage = opt.code))
+                                                    onStatus("Language set to ${opt.label}")
+                                                },
+                                                colors = if (sel) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                            ) { Text(opt.label, fontSize = 11.sp, maxLines = 1) }
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Keyboard Layouts (multi-select)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                KEYBOARD_LAYOUT_OPTIONS.chunked(5).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        row.forEach { opt ->
+                                            val sel = opt.code in config.keyboardLayouts
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val nextList = if (sel && config.keyboardLayouts.size > 1) {
+                                                        config.keyboardLayouts - opt.code
+                                                    } else if (!sel) {
+                                                        config.keyboardLayouts + opt.code
+                                                    } else {
+                                                        config.keyboardLayouts
+                                                    }
+                                                    onUpdateConfig(config.copy(keyboardLayouts = nextList))
+                                                },
+                                                colors = if (sel) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                            ) { Text(opt.code.uppercase(), fontSize = 11.sp) }
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Language Switch Shortcut", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                KEYBOARD_SWITCH_OPTIONS.chunked(2).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        row.forEach { (optId, label) ->
+                                            OutlinedButton(
+                                                onClick = { onUpdateConfig(config.copy(keyboardSwitchOption = optId)) },
+                                                colors = if (config.keyboardSwitchOption == optId) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                            ) { Text(label, fontSize = 11.sp) }
+                                        }
+                                    }
+                                }
+                                Text("Euro (€) Symbol Shortcut", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                EURO_SIGN_OPTIONS.chunked(2).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        row.forEach { (optId, label) ->
+                                            OutlinedButton(
+                                                onClick = { onUpdateConfig(config.copy(euroSignOption = optId)) },
+                                                colors = if (config.euroSignOption == optId) ButtonDefaults.outlinedButtonColors(containerColor = accentSoft.copy(alpha = 0.2f)) else ButtonDefaults.outlinedButtonColors(),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                            ) { Text(label, fontSize = 11.sp) }
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = PlasmaBorder)
+                                Text("Cursor / Key Repeat Delay: ${config.keyboardRepeatDelayMs} ms", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = PlasmaText)
+                                Slider(
+                                    value = config.keyboardRepeatDelayMs.toFloat(),
+                                    onValueChange = { onUpdateConfig(config.copy(keyboardRepeatDelayMs = it.toInt())) },
+                                    valueRange = 150f..1000f,
+                                )
+                                Text("Cursor / Key Repeat Speed: ${config.keyboardRepeatRate} chars/sec", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = PlasmaText)
+                                Slider(
+                                    value = config.keyboardRepeatRate.toFloat(),
+                                    onValueChange = { onUpdateConfig(config.copy(keyboardRepeatRate = it.toInt())) },
+                                    valueRange = 10f..60f,
+                                )
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text("Telos On-Screen Keyboard (OSK)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Dock virtual touch keyboard with wtype support for Wayland apps", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(checked = config.oskEnabled, onCheckedChange = { onUpdateConfig(config.copy(oskEnabled = it)) })
+                                }
+                                Button(onClick = {
+                                    onStatus(
+                                        SystemControls.applyKeyboardSettings(
+                                            config.keyboardLayouts,
+                                            config.keyboardSwitchOption,
+                                            config.euroSignOption,
+                                            config.keyboardRepeatDelayMs,
+                                            config.keyboardRepeatRate,
+                                        )
+                                    )
+                                }) { Text("Apply Keyboard Settings", fontSize = 12.sp) }
+                            }
+                        }
+                        4 -> item {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("Volume: ${volume.toInt()}%", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
                                     TextButton(onClick = {
@@ -918,6 +1156,26 @@ fun SystemSettingsDialog(
                                         valueRange = 5f..100f,
                                     )
                                 }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text("Do Not Disturb (mako)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Silence desktop toast notifications", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(
+                                        checked = config.dndEnabled,
+                                        onCheckedChange = { on ->
+                                            onUpdateConfig(config.copy(dndEnabled = on))
+                                            onStatus(SystemControls.setDnd(on))
+                                        }
+                                    )
+                                }
+                                if (hasPlayer) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = { SystemControls.mediaControl("previous") }) { Text("Prev", fontSize = 12.sp) }
+                                        OutlinedButton(onClick = { SystemControls.mediaControl("play-pause") }) { Text("Play / Pause", fontSize = 12.sp) }
+                                        OutlinedButton(onClick = { SystemControls.mediaControl("next") }) { Text("Next", fontSize = 12.sp) }
+                                    }
+                                }
                                 HorizontalDivider(color = PlasmaBorder)
                                 Text("Power Profile", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -942,7 +1200,7 @@ fun SystemSettingsDialog(
                                 }
                             }
                         }
-                        4 -> item {
+                        5 -> item {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Column {
@@ -957,6 +1215,16 @@ fun SystemSettingsDialog(
                                         Text("Keep last 30 copied text items locally", fontSize = 11.5.sp, color = PlasmaMuted)
                                     }
                                     Switch(checked = config.clipboardHistoryEnabled, onCheckedChange = { onUpdateConfig(config.copy(clipboardHistoryEnabled = it)) })
+                                }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text(I18n.t(uiLang, "low_ram"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
+                                        Text("Lower polling frequency (8s vs 3s) for lighter CPU & RAM usage", fontSize = 11.5.sp, color = PlasmaMuted)
+                                    }
+                                    Switch(checked = config.lowRamMode, onCheckedChange = { onUpdateConfig(config.copy(lowRamMode = it)) })
+                                }
+                                OutlinedButton(onClick = { onStatus(SystemControls.cleanCachesAndTrimRam()) }) {
+                                    Text(I18n.t(uiLang, "ram_trim"), fontSize = 12.sp)
                                 }
                                 HorizontalDivider(color = PlasmaBorder)
                                 Text("Virtual Desktops (${config.virtualDesktopCount})", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlasmaText)
@@ -974,8 +1242,10 @@ fun SystemSettingsDialog(
                                 }
                             }
                         }
-                        5 -> item {
+                        6 -> item {
                             val keys = listOf(
+                                "Alt + Shift" to "Switch keyboard layout (Windows default)",
+                                "Ctrl + Alt + E / AltGr + E" to "Type Euro (€) symbol (Windows default)",
                                 "Win + Left / Right" to "Snap window left / right half",
                                 "Win + Up / Down" to "Maximize / restore window",
                                 "Win + 1 / 2 / 3 / 4" to "Quarter screen Snap Layouts",

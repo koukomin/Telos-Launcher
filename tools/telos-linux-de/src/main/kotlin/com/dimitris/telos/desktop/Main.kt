@@ -105,9 +105,15 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     var showSpectacleDialog by remember { mutableStateOf(false) }
     var showPowerDialog by remember { mutableStateOf(false) }
     var showFilesDialog by remember { mutableStateOf(false) }
+    var showOsk by remember(config.oskEnabled) { mutableStateOf(config.oskEnabled) }
     var systemStats by remember { mutableStateOf(SystemStats()) }
     var installLogs by remember { mutableStateOf<List<String>>(emptyList()) }
     var isInstalling by remember { mutableStateOf(false) }
+
+    val uiLang = remember(config.uiLanguage) { resolveUiLanguage(config.uiLanguage) }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy") }
+    val hasPlayer = remember { SystemControls.hasPlayerCtl() }
 
     val activePreset = remember(config.accentId) {
         TELOS_ACCENT_PRESETS.firstOrNull { it.id == config.accentId } ?: TELOS_ACCENT_PRESETS.first()
@@ -140,25 +146,33 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
     LaunchedEffect(Unit) {
         refreshAppsAndStatus()
-        if (config.wallpaperPath.isNotBlank() || config.wallpaperColorHex.isNotBlank()) {
-            withContext(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
+            SystemControls.applyKeyboardSettings(
+                config.keyboardLayouts,
+                config.keyboardSwitchOption,
+                config.euroSignOption,
+                config.keyboardRepeatDelayMs,
+                config.keyboardRepeatRate,
+            )
+            if (config.dndEnabled) SystemControls.setDnd(true)
+            if (config.wallpaperPath.isNotBlank() || config.wallpaperColorHex.isNotBlank()) {
                 SystemControls.applyWallpaper(config.wallpaperPath, config.wallpaperMode, config.wallpaperColorHex)
             }
-        }
-        if (config.nightLightEnabled) {
-            withContext(Dispatchers.IO) { SystemControls.applyNightLight(true, config.nightLightTempK) }
+            if (config.nightLightEnabled) {
+                SystemControls.applyNightLight(true, config.nightLightTempK)
+            }
         }
         var ticks = 0
         while (true) {
             now = LocalDateTime.now()
-            if (config.showDesktopWidgets || ticks == 0) {
+            if (config.showDesktopWidgets || showMonitorDialog || ticks == 0) {
                 systemStats = withContext(Dispatchers.IO) { SystemMonitorReader.read() }
             }
             if (config.clipboardHistoryEnabled) {
                 withContext(Dispatchers.IO) { ClipboardHistory.pollCurrent() }
             }
             ticks++
-            delay(5_000)
+            delay(if (config.lowRamMode) 8_000L else 3_000L)
         }
     }
 
@@ -318,27 +332,39 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                     ) {
                         Icon(Icons.Rounded.AddCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Run .APK", fontSize = 12.sp)
+                        Text(I18n.t(uiLang, "run_apk"), fontSize = 12.sp)
                     }
 
                     IconButton(onClick = { showFilesDialog = true }) {
-                        Icon(Icons.Rounded.FolderOpen, contentDescription = "Telos Files (Dolphin)", tint = TelosMuted)
+                        Icon(Icons.Rounded.FolderOpen, contentDescription = I18n.t(uiLang, "files"), tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = {
+                        val next = !showOsk
+                        showOsk = next
+                        updateConfig(config.copy(oskEnabled = next))
+                    }) {
+                        Icon(
+                            Icons.Rounded.Keyboard,
+                            contentDescription = I18n.t(uiLang, "keyboard"),
+                            tint = if (showOsk) accentSoft else TelosMuted,
+                        )
                     }
 
                     IconButton(onClick = { showClipboardDialog = true }) {
-                        Icon(Icons.Rounded.ContentPaste, contentDescription = "Clipboard (Klipper)", tint = TelosMuted)
+                        Icon(Icons.Rounded.ContentPaste, contentDescription = I18n.t(uiLang, "clipboard"), tint = TelosMuted)
                     }
 
                     IconButton(onClick = { showMonitorDialog = true }) {
-                        Icon(Icons.Rounded.MonitorHeart, contentDescription = "System Monitor", tint = TelosMuted)
+                        Icon(Icons.Rounded.MonitorHeart, contentDescription = I18n.t(uiLang, "monitor"), tint = TelosMuted)
                     }
 
                     IconButton(onClick = { showSpectacleDialog = true }) {
-                        Icon(Icons.Rounded.ScreenshotMonitor, contentDescription = "Screenshot", tint = TelosMuted)
+                        Icon(Icons.Rounded.ScreenshotMonitor, contentDescription = I18n.t(uiLang, "screenshot"), tint = TelosMuted)
                     }
 
                     IconButton(onClick = { showSettingsDialog = true }) {
-                        Icon(Icons.Rounded.Tune, contentDescription = "System Settings", tint = accentSoft)
+                        Icon(Icons.Rounded.Tune, contentDescription = I18n.t(uiLang, "settings"), tint = accentSoft)
                     }
 
                     IconButton(onClick = { refreshAppsAndStatus() }) {
@@ -346,7 +372,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                     }
 
                     IconButton(onClick = { showPowerDialog = true }) {
-                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = "Session & Power", tint = TelosMuted)
+                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = I18n.t(uiLang, "power"), tint = TelosMuted)
                     }
                 }
             }
@@ -356,13 +382,13 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
             // Telos Clock + Search Bar (matching Kvaesitso/Telos home aesthetic)
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = now.format(DateTimeFormatter.ofPattern("HH:mm")),
+                    text = now.format(timeFormatter),
                     fontSize = 52.sp,
                     fontWeight = FontWeight.Light,
                     color = TelosText,
                 )
                 Text(
-                    text = now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")),
+                    text = now.format(dateFormatter),
                     fontSize = 13.sp,
                     color = TelosMuted,
                 )
@@ -370,7 +396,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("KRunner: search apps, =2+2 math, >cmd shell, or https:// URL…", color = TelosMuted) },
+                    placeholder = { Text(I18n.t(uiLang, "search_placeholder"), color = TelosMuted) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = accentSoft) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -444,15 +470,15 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilterChipItem("All (${allApps.size})", activeFilter == null) { activeFilter = null }
+                FilterChipItem("${I18n.t(uiLang, "all")} (${allApps.size})", activeFilter == null) { activeFilter = null }
                 Spacer(Modifier.width(8.dp))
-                FilterChipItem("Telos Virtual", activeFilter == AppSource.VIRTUAL) { activeFilter = AppSource.VIRTUAL }
+                FilterChipItem(I18n.t(uiLang, "virtual"), activeFilter == AppSource.VIRTUAL) { activeFilter = AppSource.VIRTUAL }
                 Spacer(Modifier.width(8.dp))
-                FilterChipItem("Linux", activeFilter == AppSource.LINUX) { activeFilter = AppSource.LINUX }
+                FilterChipItem(I18n.t(uiLang, "linux"), activeFilter == AppSource.LINUX) { activeFilter = AppSource.LINUX }
                 Spacer(Modifier.width(8.dp))
-                FilterChipItem("Flatpak", activeFilter == AppSource.FLATPAK) { activeFilter = AppSource.FLATPAK }
+                FilterChipItem(I18n.t(uiLang, "flatpak"), activeFilter == AppSource.FLATPAK) { activeFilter = AppSource.FLATPAK }
                 Spacer(Modifier.width(8.dp))
-                FilterChipItem("Android", activeFilter == AppSource.ANDROID) { activeFilter = AppSource.ANDROID }
+                FilterChipItem(I18n.t(uiLang, "android"), activeFilter == AppSource.ANDROID) { activeFilter = AppSource.ANDROID }
             }
 
             if (statusBanner != null) {
@@ -522,13 +548,29 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                                 val next = !config.nightLightEnabled
                                 updateConfig(config.copy(nightLightEnabled = next))
                                 statusBanner = SystemControls.applyNightLight(next, config.nightLightTempK)
-                            }) { Text(if (config.nightLightEnabled) "Night On" else "Night Light", fontSize = 11.5.sp, color = if (config.nightLightEnabled) TelosAmber else TelosText) }
+                            }) { Text(I18n.t(uiLang, if (config.nightLightEnabled) "night_on" else "night_light"), fontSize = 11.5.sp, color = if (config.nightLightEnabled) TelosAmber else TelosText) }
+                            TextButton(onClick = {
+                                val next = !config.dndEnabled
+                                updateConfig(config.copy(dndEnabled = next))
+                                statusBanner = SystemControls.setDnd(next)
+                            }) { Text(I18n.t(uiLang, if (config.dndEnabled) "dnd_on" else "dnd"), fontSize = 11.5.sp, color = if (config.dndEnabled) TelosAmber else TelosText) }
                             TextButton(onClick = {
                                 SystemControls.toggleMute()
                                 statusBanner = "Toggled audio mute"
-                            }) { Text("Mute", fontSize = 11.5.sp, color = TelosText) }
-                            TextButton(onClick = { SystemControls.lockScreen() }) { Text("Lock", fontSize = 11.5.sp, color = TelosText) }
-                            TextButton(onClick = { showSpectacleDialog = true }) { Text("Capture", fontSize = 11.5.sp, color = TelosText) }
+                            }) { Text(I18n.t(uiLang, "mute"), fontSize = 11.5.sp, color = TelosText) }
+                            if (hasPlayer) {
+                                IconButton(onClick = { SystemControls.mediaControl("previous") }, modifier = Modifier.size(30.dp)) {
+                                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = TelosText, modifier = Modifier.size(16.dp))
+                                }
+                                IconButton(onClick = { SystemControls.mediaControl("play-pause") }, modifier = Modifier.size(30.dp)) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Play/Pause", tint = accentSoft, modifier = Modifier.size(16.dp))
+                                }
+                                IconButton(onClick = { SystemControls.mediaControl("next") }, modifier = Modifier.size(30.dp)) {
+                                    Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = TelosText, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                            TextButton(onClick = { SystemControls.lockScreen() }) { Text(I18n.t(uiLang, "lock"), fontSize = 11.5.sp, color = TelosText) }
+                            TextButton(onClick = { showSpectacleDialog = true }) { Text(I18n.t(uiLang, "capture"), fontSize = 11.5.sp, color = TelosText) }
                             if (SystemControls.hasKdeConnect()) {
                                 TextButton(onClick = { SystemControls.openKdeConnect() }) { Text("KDE Connect", fontSize = 11.5.sp, color = accentSoft) }
                             }
@@ -546,7 +588,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(Icons.Rounded.PushPin, contentDescription = null, tint = accentSoft, modifier = Modifier.size(14.dp))
-                    Text("Pinned:", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TelosMuted)
+                    Text("${I18n.t(uiLang, "pinned")}:", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TelosMuted)
                     pinnedApps.take(8).forEach { app ->
                         Surface(
                             color = TelosCard,
@@ -688,6 +730,40 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 onUpdateConfig = { updateConfig(it) },
                 onDismiss = { showFilesDialog = false },
             )
+        }
+        if (showOsk) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                TelosOskPanel(
+                    enabledLayouts = config.keyboardLayouts,
+                    uiLang = uiLang,
+                    accentSoft = accentSoft,
+                    onInsertText = { txt -> searchQuery += txt },
+                    onBackspace = { if (searchQuery.isNotEmpty()) searchQuery = searchQuery.dropLast(1) },
+                    onEnter = {
+                        when {
+                            mathPreview.isNotEmpty() -> {
+                                ClipboardHistory.copyToClipboard(mathPreview)
+                                statusBanner = "Copied result: $mathPreview"
+                            }
+                            isShellQuery && searchQuery.trim().length > 1 -> {
+                                val cmd = searchQuery.trim().removePrefix(">").trim()
+                                val ok = SystemControls.runShellCommand(cmd)
+                                statusBanner = if (ok) "Executed: $cmd" else "Failed: $cmd"
+                            }
+                            isUrlQuery -> {
+                                val url = searchQuery.trim()
+                                SystemControls.openUrl(url)
+                                statusBanner = "Opened $url"
+                            }
+                            filteredApps.isNotEmpty() -> launchApp(filteredApps.first())
+                        }
+                    },
+                    onClose = {
+                        showOsk = false
+                        updateConfig(config.copy(oskEnabled = false))
+                    },
+                )
+            }
         }
     }
 }
