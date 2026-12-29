@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>6</gap>
+    <adaptiveSync>yes</adaptiveSync>
+    <allowTearing>no</allowTearing>
+    <autoEnableOutputs>yes</autoEnableOutputs>
+    <reuseOutputMode>yes</reuseOutputMode>
+    <xwaylandPersistence>yes</xwaylandPersistence>
+  </core>
+
+  <placement>
+    <policy>automatic</policy>
+  </placement>
+
+  <theme>
+    <name>TelosWin11Dark</name>
+    <cornerRadius>10</cornerRadius>
+    <dropShadows>yes</dropShadows>
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <font place="ActiveWindow">
+      <name>Segoe UI, Inter, Noto Sans</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>semibold</weight>
+    </font>
+    <font place="InactiveWindow">
+      <name>Segoe UI, Inter, Noto Sans</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>normal</weight>
+    </font>
+    <font place="MenuItem">
+      <name>Segoe UI, Inter, Noto Sans</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>normal</weight>
+    </font>
+    <font place="OnScreenDisplay">
+      <name>Segoe UI, Inter, Noto Sans</name>
+      <size>10</size>
+      <slant>normal</slant>
+      <weight>medium</weight>
+    </font>
+  </theme>
+
+  <resistance>
+    <screenEdgeStrength>20</screenEdgeStrength>
+    <windowEdgeStrength>20</windowEdgeStrength>
+    <unSnapThreshold>20</unSnapThreshold>
+    <unMaximizeThreshold>120</unMaximizeThreshold>
+  </resistance>
+
+  <snapping>
+    <range>16</range>
+    <topMaximize>yes</topMaximize>
+    <notifyClient>always</notifyClient>
+    <overlay enabled="yes">
+      <delay inner="250" outer="250" />
+    </overlay>
+  </snapping>
+
+  <!-- Windows 11 Snap Layouts regions -->
+  <regions>
+    <region name="win11-left" x="0%" y="0%" width="50%" height="100%" />
+    <region name="win11-right" x="50%" y="0%" width="50%" height="100%" />
+    <region name="win11-top-left" x="0%" y="0%" width="50%" height="50%" />
+    <region name="win11-top-right" x="50%" y="0%" width="50%" height="50%" />
+    <region name="win11-bottom-left" x="0%" y="50%" width="50%" height="50%" />
+    <region name="win11-bottom-right" x="50%" y="50%" width="50%" height="50%" />
+    <region name="win11-two-thirds" x="0%" y="0%" width="67%" height="100%" />
+    <region name="win11-one-third" x="67%" y="0%" width="33%" height="100%" />
+  </regions>
+
+  <desktops number="4" prefix="Desktop " />
+
+  <keyboard>
+    <default />
+
+    <!-- Windows 11 Snap & Window Management -->
+    <keybind key="W-Left">
+      <action name="SnapToRegion" region="win11-left" />
+    </keybind>
+    <keybind key="W-Right">
+      <action name="SnapToRegion" region="win11-right" />
+    </keybind>
+    <keybind key="W-Up">
+      <action name="Maximize" />
+    </keybind>
+    <keybind key="W-Down">
+      <action name="Unmaximize" />
+    </keybind>
+    <keybind key="W-S-Left">
+      <action name="MoveToEdge" direction="left" />
+    </keybind>
+    <keybind key="W-S-Right">
+      <action name="MoveToEdge" direction="right" />
+    </keybind>
+    <keybind key="W-1">
+      <action name="SnapToRegion" region="win11-top-left" />
+    </keybind>
+    <keybind key="W-2">
+      <action name="SnapToRegion" region="win11-top-right" />
+    </keybind>
+    <keybind key="W-3">
+      <action name="SnapToRegion" region="win11-bottom-left" />
+    </keybind>
+    <keybind key="W-4">
+      <action name="SnapToRegion" region="win11-bottom-right" />
+    </keybind>
+    <keybind key="W-z">
+      <action name="ToggleMaximize" />
+    </keybind>
+
+    <!-- Alt+Tab Win11 Switcher -->
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close" />
+    </keybind>
+
+    <!-- Virtual Desktops (Win+Ctrl+Left/Right like Windows 11) -->
+    <keybind key="W-C-Right">
+      <action name="GoToDesktop" to="right" />
+    </keybind>
+    <keybind key="W-C-Left">
+      <action name="GoToDesktop" to="left" />
+    </keybind>
+
+    <!-- Show Desktop / Core Actions -->
+    <keybind key="W-d">
+      <action name="ToggleShowDesktop" />
+    </keybind>
+    <keybind key="W-e">
+      <action name="Execute" command="sh -c 'xdg-open &quot;$HOME&quot;'" />
+    </keybind>
+    <keybind key="W-Return">
+      <action name="Execute" command="sh -c 'for t in foot kitty alacritty gnome-terminal konsole xfce4-terminal xterm; do command -v $t &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec $t; done'" />
+    </keybind>
+    <keybind key="W-r">
+      <action name="Execute" command="/usr/local/bin/telos-desktop --session" />
+    </keybind>
+    <keybind key="W-i">
+      <action name="Execute" command="/usr/local/bin/telos-desktop --session" />
+    </keybind>
+    <keybind key="Print">
+      <action name="Execute" command="sh -c 'mkdir -p &quot;$HOME/Pictures/Screenshots&quot; &amp;&amp; command -v grim &gt;/dev/null 2&gt;&amp;1 &amp;&amp; grim &quot;$HOME/Pictures/Screenshots/Telos-$(date +%Y%m%d-%H%M%S).png&quot;'" />
+    </keybind>
+
+    <!-- Media & Brightness Keys -->
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+'"/>
+    </keybind>
+    <keybind key="XF86AudioLowerVolume">
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'"/>
+    </keybind>
+    <keybind key="XF86AudioMute">
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'"/>
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set +5%'"/>
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set 5%-'"/>
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <context name="TitleBar">
+      <mousebind button="Left" action="Drag">
+        <action name="Move" />
+      </mousebind>
+      <mousebind button="Left" action="DoubleClick">
+        <action name="ToggleMaximize" />
+      </mousebind>
+      <mousebind button="Middle" action="Click">
+        <action name="Lower" />
+      </mousebind>
+      <mousebind button="Right" action="Click">
+        <action name="ShowMenu" menu="client-menu" />
+      </mousebind>
+    </context>
+    <context name="Frame">
+      <mousebind button="W-Left" action="Drag">
+        <action name="Move" />
+      </mousebind>
+      <mousebind button="W-Right" action="Drag">
+        <action name="Resize" />
+      </mousebind>
+    </context>
+    <context name="Root">
+      <mousebind button="Right" action="Click">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+    </context>
+  </mouse>
+
+  <windowRules>
+    <!-- Telos Launcher acts as the fullscreen desktop backdrop -->
+    <windowRule title="Telos Desktop" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="no">
+      <action name="Maximize" />
+    </windowRule>
+
+    <!-- Waydroid Android container windows get crisp Windows 11 rounded frames -->
+    <windowRule identifier="Waydroid*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+    <windowRule identifier="waydroid.*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+
+    <!-- Android Translation Layer (ATL) native app windows -->
+    <windowRule identifier="*android_translation_layer*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+
+    <!-- Dialogs center naturally like Windows 11 -->
+    <windowRule type="dialog">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+  </windowRules>
+
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <middleEmulation>yes</middleEmulation>
+    </device>
+  </libinput>
+</labwc_config>

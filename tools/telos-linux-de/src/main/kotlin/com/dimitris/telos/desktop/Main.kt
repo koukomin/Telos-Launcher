@@ -41,20 +41,20 @@ import java.time.format.DateTimeFormatter
 import javax.swing.JFileChooser
 import javax.swing.filechooser.FileNameExtensionFilter
 
-private val TelosBg = Color(0xFF070B14)
-private val TelosSurface = Color(0xFF0F172A)
-private val TelosCard = Color(0xFF131C2E)
-private val TelosBorder = Color(0xFF1E293B)
-private val TelosIndigo = Color(0xFF6366F1)
-private val TelosIndigoSoft = Color(0xFF818CF8)
-private val TelosEmerald = Color(0xFF10B981)
-private val TelosAmber = Color(0xFFF59E0B)
-private val TelosText = Color(0xFFF3F4F6)
-private val TelosMuted = Color(0xFF94A3B8)
+private val TelosBg = Color(0xFF141A24)
+private val TelosSurface = Color(0xFF202020)
+private val TelosCard = Color(0xFF2B2B2B)
+private val TelosBorder = Color(0xFF3C3C3C)
+private val TelosIndigo = Color(0xFF0067C0)
+private val TelosIndigoSoft = Color(0xFF60CDFF)
+private val TelosEmerald = Color(0xFF6CCB5F)
+private val TelosAmber = Color(0xFFFCE100)
+private val TelosText = Color(0xFFF3F3F3)
+private val TelosMuted = Color(0xFFB4B4B4)
 
 private val TelosColors = darkColorScheme(
     primary = TelosIndigo,
-    secondary = TelosEmerald,
+    secondary = TelosIndigoSoft,
     background = TelosBg,
     surface = TelosSurface,
     onPrimary = Color.White,

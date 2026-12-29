@@ -1,0 +1,94 @@
+# TelosWin11Dark — labwc / Openbox theme modeled on Windows 11 Dark Fluent (Mica)
+
+# Window border & corners
+border.width: 1
+window.active.border.color: #3D3D3D
+window.inactive.border.color: #2A2A2A
+window.active.cornerRadius: 10
+window.inactive.cornerRadius: 10
+
+# Drop shadows (subtle Windows 11 elevation)
+window.active.shadow.size: 36
+window.active.shadow.color: #00000066
+window.inactive.shadow.size: 18
+window.inactive.shadow.color: #00000038
+
+# Titlebar geometry (Windows 11 clean header height)
+padding.width: 12
+padding.height: 8
+window.titlebar.padding.width: 8
+window.titlebar.padding.height: 4
+window.label.text.justify: left
+window.button.width: 36
+window.button.height: 28
+window.button.spacing: 0
+
+# Active window titlebar (Windows 11 Dark Mica #202020)
+window.active.title.bg.color: #202020
+window.active.title.separator.color: #2B2B2B
+window.active.label.text.color: #F3F3F3
+window.active.button.unpressed.image.color: #EAEAEA
+window.active.button.hover.bg.color: #303030
+window.active.button.hover.image.color: #FFFFFF
+window.active.button.close.hover.bg.color: #C42B1C
+window.active.button.close.hover.image.color: #FFFFFF
+window.active.button.pressed.bg.color: #3A3A3A
+window.active.button.close.pressed.bg.color: #B12619
+
+# Inactive window titlebar
+window.inactive.title.bg.color: #191919
+window.inactive.title.separator.color: #242424
+window.inactive.label.text.color: #7D7D7D
+window.inactive.button.unpressed.image.color: #7D7D7D
+window.inactive.button.hover.bg.color: #2A2A2A
+window.inactive.button.hover.image.color: #E0E0E0
+window.inactive.button.close.hover.bg.color: #C42B1C
+window.inactive.button.close.hover.image.color: #FFFFFF
+
+# Menus (Windows 11 Acrylic dark flyout)
+menu.width.min: 220
+menu.width.max: 340
+menu.border.width: 1
+menu.border.color: #3C3C3C
+menu.items.bg.color: #2B2B2B
+menu.items.text.color: #F3F3F3
+menu.items.active.bg.color: #3B3B3B
+menu.items.active.text.color: #FFFFFF
+menu.items.padding.x: 12
+menu.items.padding.y: 7
+menu.separator.width: 1
+menu.separator.padding.width: 8
+menu.separator.padding.height: 4
+menu.separator.color: #404040
+menu.overlap.x: -4
+menu.overlap.y: -4
+
+# OSD (Windows 11 Alt+Tab window switcher & snap preview)
+osd.bg.color: #202020
+osd.border.width: 1
+osd.border.color: #404040
+osd.label.text.color: #F3F3F3
+osd.window-switcher.width: 680
+osd.window-switcher.padding: 12
+osd.window-switcher.item.padding.x: 12
+osd.window-switcher.item.padding.y: 8
+osd.window-switcher.item.active.border.width: 2
+osd.window-switcher.item.active.border.color: #60CDFF
+osd.window-switcher.preview.border.width: 2
+osd.window-switcher.preview.border.color: #60CDFF
+osd.workspace-switcher.boxes.width: 24
+osd.workspace-switcher.boxes.height: 16
+osd.workspace-switcher.boxes.border.width: 1
+osd.workspace-switcher.boxes.border.color: #60CDFF
+
+# Snap preview highlight (Windows 11 translucent acrylic blue outline)
+snapping.overlay.region.bg.enabled: yes
+snapping.overlay.region.bg.color: #60CDFF22
+snapping.overlay.region.border.enabled: yes
+snapping.overlay.region.border.color: #60CDFFCC
+snapping.overlay.region.border.width: 2
+snapping.overlay.edge.bg.enabled: yes
+snapping.overlay.edge.bg.color: #60CDFF22
+snapping.overlay.edge.border.enabled: yes
+snapping.overlay.edge.border.color: #60CDFFCC
+snapping.overlay.edge.border.width: 2
