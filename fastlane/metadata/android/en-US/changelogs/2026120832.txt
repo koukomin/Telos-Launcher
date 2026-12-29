@@ -1,0 +1,1 @@
+- feat(linux-de): add core KDE Plasma features (System Settings, Night Light, Klipper, System Monitor, KRunner, Spectacle, Power Menu)
