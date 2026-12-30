@@ -355,6 +355,10 @@ private fun ZoomablePage(pages: PdfPages, index: Int) {
                                 if (f != 1f) {
                                     // zoom around the point between the fingers (content coordinates)
                                     val c = event.calculateCentroid(useCurrent = true)
+                                    if (!de.mm20.launcher2.ui.media.validViewerGesture(c, f)) {
+                                        event.changes.forEach { it.consume() }
+                                        continue
+                                    }
                                     val tx = ((c.x * f) - (c.x - hScroll.value)).toInt().coerceAtLeast(0)
                                     val ty = ((c.y * f) - (c.y - vScroll.value)).toInt().coerceAtLeast(0)
                                     zoom = new
