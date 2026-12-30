@@ -1,0 +1,1 @@
+- feat(desktop-vm): embed live VNC display with VMware toolbar, fullscreen auto-hide, auto-language & guided Android setup
