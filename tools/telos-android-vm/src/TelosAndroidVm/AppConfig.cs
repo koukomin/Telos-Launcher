@@ -74,6 +74,15 @@ public sealed class VmConfig
     public int DisplayRefreshHz { get; set; } = 60; // 60 | 90 | 120 | 144
     public int AutoBackupIntervalHours { get; set; } = 0; // 0 = disabled, 24 = daily, 168 = weekly
     public string ActiveInstanceName { get; set; } = "default";
+
+    // Portable Auto-Tune (Default ON), Warm-Boot, Incognito, Battery Auto-Pilot & Safety Snapshots
+    public bool PortableAutoTune { get; set; } = true;
+    public string LastHostFingerprint { get; set; } = string.Empty;
+    public bool WarmBootEnabled { get; set; } = true;
+    public bool IncognitoMode { get; set; } = false;
+    public bool LaptopAutoPilot { get; set; } = true;
+    public bool EnableAppAutoProfiles { get; set; } = true;
+    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = true;
 }
 
 public static class ConfigStore
@@ -180,6 +189,7 @@ public static class ConfigStore
             cfg.AutoBackupIntervalHours = 0;
         cfg.ActiveInstanceName = VmInstanceManager.SanitizeName(cfg.ActiveInstanceName);
         cfg.CustomPrivateDnsHost ??= string.Empty;
+        cfg.LastHostFingerprint ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
