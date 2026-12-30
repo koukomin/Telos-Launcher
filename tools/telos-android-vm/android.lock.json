@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 2,
-  "checkedAt": "2026-12-29T00:00:00Z",
+  "schemaVersion": 3,
+  "checkedAt": "2026-12-30T00:00:00Z",
   "channels": {
     "x86_64": {
       "stable": {
@@ -9,15 +9,21 @@
         "format": "iso",
         "url": "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download",
         "sha256": "735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e",
-        "channelLabel": "BlissOS 16.9.7 FOSS x86_64 (Stable)"
+        "rssFoss": "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic",
+        "rssGapps": "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/GApps/Generic",
+        "prebuiltBaseAsset": "android-base-x86_64.qcow2",
+        "channelLabel": "BlissOS 16.9.7 x86_64 (Stable — FOSS / GApps)"
       },
       "beta": {
         "id": "blissos-dev-latest",
         "version": "20-dev",
         "format": "iso",
         "rss": "https://sourceforge.net/projects/blissos-dev/rss?path=/Official",
+        "rssFoss": "https://sourceforge.net/projects/blissos-dev/rss?path=/Official",
+        "rssGapps": "https://sourceforge.net/projects/blissos-dev/rss?path=/Official",
         "url": "",
         "sha256": "",
+        "prebuiltBaseAsset": "android-base-x86_64.qcow2",
         "channelLabel": "BlissOS Dev / Next x86_64 (Beta)"
       }
     },
@@ -30,6 +36,7 @@
         "rss": "",
         "url": "",
         "sha256": "",
+        "prebuiltBaseAsset": "android-base-arm64.qcow2",
         "channelLabel": "LineageOS ARM64 virtio (Native arm64-v8a)"
       },
       "beta": {
@@ -40,8 +47,23 @@
         "rss": "",
         "url": "",
         "sha256": "",
+        "prebuiltBaseAsset": "android-base-arm64.qcow2",
         "channelLabel": "AOSP Cuttlefish ARM64 (Developer)"
       }
+    }
+  },
+  "addons": {
+    "microg": {
+      "repo": "microg/GmsCore",
+      "description": "Open-source Google Play Services alternative (GmsCore + FakeStore + GsfProxy)"
+    },
+    "magisk": {
+      "repo": "topjohnwu/Magisk",
+      "description": "Magisk root manager APK (requires boot/initrd patching for full su)"
+    },
+    "kernelsu": {
+      "repo": "tiann/KernelSU",
+      "description": "KernelSU manager APK (requires KernelSU-enabled Android kernel)"
     }
   }
 }

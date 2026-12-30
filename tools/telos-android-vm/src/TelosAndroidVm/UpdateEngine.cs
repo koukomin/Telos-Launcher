@@ -13,6 +13,7 @@ public sealed class TelosUpdateInfo
     public string LatestVersion { get; set; } = string.Empty;
     public string? ApkUrl { get; set; }
     public string? DesktopAssetUrl { get; set; }
+    public string? PrebuiltBaseUrl { get; set; }
     public string ReleaseUrl { get; set; } = "https://github.com/koukomin/Telos-Launcher/releases";
 }
 
@@ -20,6 +21,7 @@ public sealed class AndroidUpdateInfo
 {
     public bool Available { get; set; }
     public string Channel { get; set; } = "stable";
+    public string Variant { get; set; } = "foss";
     public string GuestArch { get; set; } = PlatformInfo.GuestArch;
     public string Id { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
@@ -72,6 +74,8 @@ public static class UpdateEngine
                     info.ApkUrl = dl;
                 else if (name.StartsWith(ridPrefix, StringComparison.OrdinalIgnoreCase))
                     info.DesktopAssetUrl = dl;
+                else if (name.Equals($"android-base-{PlatformInfo.GuestArch}.qcow2", StringComparison.OrdinalIgnoreCase))
+                    info.PrebuiltBaseUrl = dl;
             }
         }
         return info;
@@ -81,20 +85,23 @@ public static class UpdateEngine
     {
         var lockPath = Path.Combine(ConfigStore.AppBaseDir, "android.lock.json");
         var channel = cfg.AndroidChannel == "beta" ? "beta" : "stable";
+        var variant = string.Equals(cfg.AndroidVariant, "gapps", StringComparison.OrdinalIgnoreCase) ? "gapps" : "foss";
         var arch = PlatformInfo.GuestArch;
 
-        // 1. For x86_64 hosts, check live SourceForge RSS for newer official BlissOS ISO
+        // 1. For x86_64 hosts, check live SourceForge RSS for newer official BlissOS ISO matching FOSS or GApps
         if (arch == "x86_64")
         {
             try
             {
                 var rssUrl = channel == "beta"
                     ? "https://sourceforge.net/projects/blissos-dev/rss?path=/Official"
-                    : "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic";
+                    : variant == "gapps"
+                        ? "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/GApps/Generic"
+                        : "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic";
                 using var client = CreateClient(TimeSpan.FromSeconds(20));
                 var xml = await client.GetStringAsync(rssUrl);
                 var match = Regex.Match(xml, @"<title><!\[CDATA\[[^\]]*(Bliss[^\]]*x86_64[^\]]*\.iso)\]\]></title>", RegexOptions.IgnoreCase);
-                var linkMatch = Regex.Match(xml, @"<link>(https://sourceforge\.net/projects/[^<]*x86_64[^<]*\.iso/download)</link>", RegexOptions.IgnoreCase);
+                var linkMatch = Regex.Match(xml, @"<link>(https://sourceforge.net/projects/[^<]*x86_64[^<]*\.iso/download)</link>", RegexOptions.IgnoreCase);
                 if (match.Success && linkMatch.Success)
                 {
                     var filename = match.Groups[1].Value.Trim();
@@ -105,6 +112,7 @@ public static class UpdateEngine
                     return new AndroidUpdateInfo
                     {
                         Channel = channel,
+                        Variant = variant,
                         GuestArch = arch,
                         Id = id,
                         Version = ver,
