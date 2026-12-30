@@ -1,0 +1,3 @@
+- test(camera): cover HDR companion sampling and smaller sensor-matched JPEGs
+- fix(camera): prepare capture paths off the UI thread and expire abandoned staging files
+- fix(camera): stabilize control typography and improve metering, RAW framing and HDR resolution
