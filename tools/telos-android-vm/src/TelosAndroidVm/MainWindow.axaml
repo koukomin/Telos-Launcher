@@ -115,6 +115,7 @@
                                 <Button x:Name="QuickDownloadAndroidBtn" Classes="primary" Content="Download Android Automatically" Click="QuickDownloadAndroid_Click" />
                                 <Button x:Name="QuickPrereqBtn" Classes="secondary" Content="Auto-Install Tools" Click="QuickPrereqInstall_Click" IsVisible="False" />
                                 <CheckBox x:Name="HomeBootDiskOnlyCheck" Content="Boot Installed Disk Only (skip ISO)" Click="BootDiskOnlyToggle_Changed" VerticalAlignment="Center" />
+                                <CheckBox x:Name="HomePortableAutoTuneCheck" Content="Portable Auto-Tune (Default ON)" IsChecked="True" Click="PortableAutoTune_Changed" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="HomePrereqHintText" Text="" FontSize="11" Foreground="#FBBF24" TextWrapping="Wrap" IsVisible="False" />
                             <TextBlock x:Name="BootModeTipText" Text="First time with ISO: choose 'Installation' or 'Live' right inside the built-in display. After installing to vda, turn on 'Boot Installed Disk Only'." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
@@ -208,6 +209,18 @@
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Classes="tb" Content="✕" Click="DismissHelperBanner_Click" Margin="10,0,0,0" Padding="7,2" />
                                 <TextBlock x:Name="DisplayHelperBannerText" Text="Bliss OS first-time tip: use arrow keys + Enter inside this screen." FontSize="11.5" Foreground="#E0E7FF" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Missing OS Backend / Hypervisor Warning Banner -->
+                        <Border x:Name="DisplayBackendBanner" Background="#E62A1405" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="10"
+                                Padding="14,10" Margin="16,16" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="780" IsVisible="False">
+                            <DockPanel>
+                                <Button x:Name="DisplayInstallBackendBtn" DockPanel.Dock="Right" Classes="emerald" Content="Auto-Install Tools" Click="QuickPrereqInstall_Click" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="DisplayBackendBannerTitle" Text="Missing VM Backend / Hypervisor" FontSize="12.5" FontWeight="Bold" Foreground="#FDE68A" />
+                                    <TextBlock x:Name="DisplayBackendBannerText" Text="" FontSize="11.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
+                                </StackPanel>
                             </DockPanel>
                         </Border>
                     </Grid>
@@ -713,6 +726,40 @@
                             <TextBox x:Name="StudioLogcatBox" Height="115" Background="#070B12" Foreground="#CBD5E1" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="11" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
                         </StackPanel>
                     </Border>
+
+                    <!-- 8. Exclusive Pro Features: Warm-Boot, Incognito, Battery Auto-Pilot, Safety Snapshot, Brain Sync & App Auto-Profiles -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Exclusive Pro Engine (Warm-Boot, Incognito, Battery Auto-Pilot &amp; Brain Sync)" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <CheckBox x:Name="StudioWarmBootCheck" Content="Warm-Boot instant resume (telos-warm state)" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                    <CheckBox x:Name="StudioIncognitoCheck" Content="Incognito disposable session (wipe writes on exit)" Click="ProEnginePolicy_Changed" />
+                                    <CheckBox x:Name="StudioLaptopAutoPilotCheck" Content="Laptop Battery Auto-Pilot (Eco on battery / Boost on AC)" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="6">
+                                    <CheckBox x:Name="StudioAppAutoProfileCheck" Content="Per-App Auto-Profiles (DPI / Hz / DNS / Keymapper)" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                    <CheckBox x:Name="StudioSafetySnapCheck" Content="Auto safety snapshot (telos-pre-update) before updates" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                    <TextBlock x:Name="ProPowerStatusText" Text="Power: —  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnBrainExport" Classes="primary" Content="Export Telos Brain Sync" Click="BrainSyncExport_Click" />
+                                <Button x:Name="BtnBrainImport" Classes="secondary" Content="Import Telos Brain Sync" Click="BrainSyncImport_Click" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,8,90,8,Auto,8,Auto">
+                                <TextBox x:Name="AppProfilePkgBox" Grid.Column="0" Classes="dark" Watermark="Package (e.g. com.mojang.minecraftpe)" />
+                                <ComboBox x:Name="AppProfileHzCombo" Grid.Column="2" SelectedIndex="2" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="60 Hz" Tag="60" />
+                                    <ComboBoxItem Content="90 Hz" Tag="90" />
+                                    <ComboBoxItem Content="120 Hz" Tag="120" />
+                                </ComboBox>
+                                <Button x:Name="BtnAddAppProfile" Grid.Column="4" Classes="emerald" Content="Save Rule" Click="AddAppProfile_Click" />
+                                <Button x:Name="BtnRemoveAppProfile" Grid.Column="6" Classes="secondary" Content="Delete" Click="RemoveAppProfile_Click" />
+                            </Grid>
+                            <ListBox x:Name="AppProfilesList" Height="82" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 
@@ -736,6 +783,21 @@
                         <StackPanel Spacing="6">
                             <TextBlock x:Name="ModeDetailsTitleText" Text="Active Mode Details" FontSize="15" FontWeight="SemiBold" />
                             <TextBlock x:Name="ModeDetailsText" Text="—" FontSize="12.5" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cross-platform Full Uninstall / Delete All Data (Linux / macOS / Portable) -->
+                    <Border Background="#1B0F14" BorderBrush="#7F1D1D" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Uninstall &amp; Delete All Data" FontSize="15" FontWeight="SemiBold" Foreground="#FCA5A5" />
+                            <TextBlock Text="Removes the encrypted vault, VM instances, downloaded images, app icons, OS shortcuts, .apk/telos:// handlers, and settings. On Windows Setup uninstall, the installer also asks before wiping." FontSize="12" Foreground="#FECACA" TextWrapping="Wrap" />
+                            <CheckBox x:Name="WipeIncludeSharedCheck" Content="Also delete TelosShared user files folder" Foreground="#FECACA" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="BtnRequestFullWipe" Classes="danger" Content="Delete All VM Data..." Click="RequestFullWipe_Click" />
+                                <Button x:Name="BtnConfirmFullWipe" Classes="danger" Content="Confirm Permanent Wipe" Click="ConfirmFullWipe_Click" IsVisible="False" />
+                                <Button x:Name="BtnCancelFullWipe" Classes="secondary" Content="Cancel" Click="CancelFullWipe_Click" IsVisible="False" />
+                            </StackPanel>
+                            <TextBlock x:Name="FullWipeStatusText" Text="" FontSize="11.5" Foreground="#FCA5A5" TextWrapping="Wrap" IsVisible="False" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

@@ -70,12 +70,35 @@ public partial class MainWindow : Window
         _vm.StateChanged += running => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(running));
         _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
         _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
+        _vm.AppAutoProfileTriggered += profile => Dispatcher.UIThread.Post(async () =>
+        {
+            if (profile.RefreshHz is 60 or 90 or 120 or 144)
+            {
+                _cfg.DisplayRefreshHz = profile.RefreshHz;
+                SyncComboTag(StudioRefreshCombo, profile.RefreshHz.ToString());
+            }
+            if (profile.EnableKeymapper.HasValue)
+            {
+                _cfg.EnableKeymapper = profile.EnableKeymapper.Value;
+                StudioKeymapperCheck.IsChecked = profile.EnableKeymapper.Value;
+            }
+            if (!string.IsNullOrWhiteSpace(profile.DnsMode))
+            {
+                _cfg.PrivateDnsMode = profile.DnsMode;
+                SyncComboTag(StudioDnsCombo, profile.DnsMode);
+                if (_vm.AdbReady)
+                    await GuestPowerTools.ApplyPrivateDnsAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, profile.DnsMode, _cfg.CustomPrivateDnsHost);
+            }
+            ConfigStore.Save(_cfg);
+        });
         _vm.GuestPostBootReady += () => Dispatcher.UIThread.Post(async () =>
         {
             RefreshHostAppLinksCount();
             if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupInstallApk))
             {
                 _startupLaunchHandled = true;
+                var scan = ApkPreflightScanner.Inspect(_startupInstallApk);
+                AppendLog(scan.ToSummaryLine());
                 await _vm.PushFileToAndroidAsync(_cfg, _startupInstallApk);
             }
             else if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupOpenUri))
@@ -129,9 +152,11 @@ public partial class MainWindow : Window
         ApplyLocalization();
         ApplyConfigToUi();
         ApplyToolbarPosition();
+        ApplyPortableHostAutoTuneIfNeeded();
         SelectNav("Home");
         RefreshStorageStats();
         RefreshSetupChecklist();
+        RefreshAppProfilesList();
         _isInitializing = false;
 
         if (!_cfg.SetupCompleted)
@@ -176,9 +201,9 @@ public partial class MainWindow : Window
         {
             var menu = new NativeMenu();
             var openItem = new NativeMenuItem("Show Telos Android VM");
-            openItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); };
+            openItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); Activate(); };
             var displayItem = new NativeMenuItem("Open Live Display");
-            displayItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; SelectNav("Display"); Activate(); };
+            displayItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); SelectNav("Display"); Activate(); };
             var ecoItem = new NativeMenuItem("Pause / Resume VM (Eco)");
             ecoItem.Click += async (_, _) => { if (_vm.IsRunning) await _vm.PauseOrResumeAsync(); };
             var quitItem = new NativeMenuItem("Stop VM & Quit");
@@ -202,7 +227,7 @@ public partial class MainWindow : Window
                 IsVisible = true
             };
             if (File.Exists(png)) _trayIcon.Icon = new WindowIcon(png);
-            _trayIcon.Clicked += (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); };
+            _trayIcon.Clicked += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); Activate(); };
         }
         catch { }
     }
@@ -549,6 +574,14 @@ public partial class MainWindow : Window
         StudioNotifCheck.IsChecked = _cfg.EnableNotificationForwarding;
         StudioClipCheck.IsChecked = _cfg.EnableClipboardSync;
         StudioKeymapperCheck.IsChecked = _cfg.EnableKeymapper;
+        HomePortableAutoTuneCheck.IsChecked = _cfg.PortableAutoTune;
+        StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled;
+        StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
+        StudioLaptopAutoPilotCheck.IsChecked = _cfg.LaptopAutoPilot;
+        StudioAppAutoProfileCheck.IsChecked = _cfg.EnableAppAutoProfiles;
+        StudioSafetySnapCheck.IsChecked = _cfg.AutoSafetySnapshotBeforeUpdate;
+        var pwr = LaptopAutoPilot.Probe();
+        ProPowerStatusText.Text = $"Power: {pwr.Detail}  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L";
 
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
@@ -583,11 +616,28 @@ public partial class MainWindow : Window
             var report = PrereqManager.Probe();
             var lines = report.Items.Select(i => $"{(i.Found ? "[✓]" : "[!]")} {i.Name}: {i.Detail}");
             PrereqListText.Text = string.Join(Environment.NewLine, lines);
-            PrereqCmdText.Text = $"({report.PackageManagerLabel}) {report.SuggestedInstallCommand}";
+            PrereqCmdText.Text = string.IsNullOrEmpty(report.HypervisorHint)
+                ? $"({report.PackageManagerLabel}) {report.SuggestedInstallCommand}"
+                : $"({report.PackageManagerLabel}) {report.SuggestedInstallCommand}{Environment.NewLine}Hypervisor: {report.HypervisorHint}";
+
+            var showWarn = !report.AllCoreReady || !report.HardwareAccelReady;
             QuickPrereqBtn.IsVisible = !report.AllCoreReady;
-            HomePrereqHintText.IsVisible = !report.AllCoreReady;
-            if (!report.AllCoreReady)
-                HomePrereqHintText.Text = $"Missing tools ({report.PackageManagerLabel}). Click 'Auto-Install Tools' to install QEMU / ADB automatically.";
+            HomePrereqHintText.IsVisible = showWarn;
+            DisplayBackendBanner.IsVisible = showWarn;
+            DisplayInstallBackendBtn.IsVisible = !report.AllCoreReady;
+
+            if (showWarn)
+            {
+                var hintParts = new List<string>();
+                if (!string.IsNullOrEmpty(report.MissingSummary)) hintParts.Add(report.MissingSummary);
+                if (!string.IsNullOrEmpty(report.HypervisorHint)) hintParts.Add(report.HypervisorHint);
+                var msg = string.Join(" — ", hintParts);
+                HomePrereqHintText.Text = msg;
+                DisplayBackendBannerTitle.Text = !report.AllCoreReady
+                    ? $"Missing VM Backend ({report.PackageManagerLabel})"
+                    : $"Hardware Hypervisor ({report.HardwareAccelName}) Disabled";
+                DisplayBackendBannerText.Text = msg;
+            }
         }
         catch { }
     }
@@ -933,12 +983,26 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Window_KeyDown(object? sender, KeyEventArgs e)
+    private async void Window_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.F11 && _activeTab == "Display")
         {
             e.Handled = true;
             ToggleFullscreen();
+            return;
+        }
+        // Panic Lock Hotkey: Ctrl+Alt+Shift+L (hides window, clears password, pauses VM)
+        if (e.Key == Key.L &&
+            e.KeyModifiers.HasFlag(KeyModifiers.Control) &&
+            e.KeyModifiers.HasFlag(KeyModifiers.Alt) &&
+            e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            HomeVaultPassword.Text = string.Empty;
+            if (_vm.IsRunning && !_vm.IsPaused) await _vm.PauseOrResumeAsync();
+            _vm.SetIdleMode(true);
+            Hide();
+            GuestPowerTools.ShowHostToast("Telos Android VM", "Panic Lock engaged — VM paused & password cleared.");
         }
     }
 
@@ -987,6 +1051,8 @@ public partial class MainWindow : Window
         });
         var apk = files.FirstOrDefault()?.TryGetLocalPath();
         if (string.IsNullOrEmpty(apk)) return;
+        if (apk.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+            AppendLog(ApkPreflightScanner.Inspect(apk).ToSummaryLine());
         await _vm.PushFileToAndroidAsync(_cfg, apk);
     }
 
@@ -1215,6 +1281,8 @@ public partial class MainWindow : Window
         {
             var localPath = f.TryGetLocalPath();
             if (string.IsNullOrEmpty(localPath) || !File.Exists(localPath)) continue;
+            if (localPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                AppendLog(ApkPreflightScanner.Inspect(localPath).ToSummaryLine());
             if (_vm.IsRunning && _vm.AdbReady)
             {
                 await _vm.PushFileToAndroidAsync(_cfg, localPath);
@@ -2248,12 +2316,152 @@ public partial class MainWindow : Window
 
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => ActivityLogBox.Text = string.Empty;
 
+    private void ApplyPortableHostAutoTuneIfNeeded()
+    {
+        var isPortable = ConfigStore.IsPortableFlagPresent || string.Equals(_cfg.InstallMode, "portable", StringComparison.OrdinalIgnoreCase);
+        if (!isPortable || !_cfg.PortableAutoTune) return;
+
+        var totalGb = Math.Round(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024.0 * 1024.0 * 1024.0));
+        var fingerprint = $"{Environment.MachineName}|{Environment.ProcessorCount}|{totalGb}GB|{PlatformInfo.HostRid}";
+        if (string.Equals(_cfg.LastHostFingerprint, fingerprint, StringComparison.OrdinalIgnoreCase)) return;
+
+        var res = VmInstanceManager.AnalyzeHost();
+        _cfg.RamMb = res.RecommendedRamMb;
+        _cfg.CpuCores = res.RecommendedCores;
+        _cfg.PerformanceProfile = res.RecommendedProfile;
+        _cfg.LastHostFingerprint = fingerprint;
+        ConfigStore.Save(_cfg);
+        SettingsRamBox.Text = _cfg.RamMb.ToString();
+        SettingsCpuBox.Text = _cfg.CpuCores.ToString();
+        AppendLog($"Portable Auto-Tune adapted to host ({fingerprint}): {_cfg.RamMb} MB RAM, {_cfg.CpuCores} cores, '{_cfg.PerformanceProfile}'.");
+    }
+
+    private void PortableAutoTune_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.PortableAutoTune = HomePortableAutoTuneCheck.IsChecked == true;
+        if (_cfg.PortableAutoTune)
+        {
+            _cfg.LastHostFingerprint = string.Empty;
+            ApplyPortableHostAutoTuneIfNeeded();
+        }
+        ConfigStore.Save(_cfg);
+    }
+
+    private void ProEnginePolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.WarmBootEnabled = StudioWarmBootCheck.IsChecked == true;
+        _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
+        _cfg.LaptopAutoPilot = StudioLaptopAutoPilotCheck.IsChecked == true;
+        _cfg.EnableAppAutoProfiles = StudioAppAutoProfileCheck.IsChecked == true;
+        _cfg.AutoSafetySnapshotBeforeUpdate = StudioSafetySnapCheck.IsChecked == true;
+        ConfigStore.Save(_cfg);
+    }
+
+    private void BrainSyncExport_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = TelosBrainSync.Export(_cfg);
+            AppendLog($"Exported Telos Brain Sync -> {path}");
+        }
+        catch (Exception ex) { AppendLog($"Brain Sync export failed: {ex.Message}"); }
+    }
+
+    private void BrainSyncImport_Click(object? sender, RoutedEventArgs e)
+    {
+        var (ok, msg) = TelosBrainSync.Import(_cfg);
+        AppendLog(msg);
+        if (ok) { ApplyLocalization(); ApplyConfigToUi(); RefreshAppProfilesList(); }
+    }
+
+    private void RefreshAppProfilesList()
+    {
+        AppProfilesList.Items.Clear();
+        var list = AutoProfileStore.Load(_cfg);
+        foreach (var p in list)
+            AppProfilesList.Items.Add(new ListBoxItem { Content = $"{p.PackageName}  ·  {p.RefreshHz} Hz", Tag = p.PackageName });
+        if (list.Count == 0)
+            AppProfilesList.Items.Add(new ListBoxItem { Content = "No per-app auto-profile rules yet.", Tag = "" });
+    }
+
+    private void AddAppProfile_Click(object? sender, RoutedEventArgs e)
+    {
+        var pkg = AppProfilePkgBox.Text?.Trim() ?? string.Empty;
+        if (!AutoProfileStore.IsValidPackage(pkg))
+        {
+            AppendLog("Enter a valid Android package name (e.g. com.mojang.minecraftpe).");
+            return;
+        }
+        var hz = 120;
+        if (AppProfileHzCombo.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out var parsed)) hz = parsed;
+        var list = AutoProfileStore.Load(_cfg);
+        list.RemoveAll(p => string.Equals(p.PackageName, pkg, StringComparison.OrdinalIgnoreCase));
+        list.Add(new AppAutoProfile { PackageName = pkg, Label = pkg, RefreshHz = hz });
+        AutoProfileStore.Save(_cfg, list);
+        AppProfilePkgBox.Text = string.Empty;
+        RefreshAppProfilesList();
+        AppendLog($"Saved Auto-Profile rule: {pkg} -> {hz} Hz.");
+    }
+
+    private void RemoveAppProfile_Click(object? sender, RoutedEventArgs e)
+    {
+        var pkg = (AppProfilesList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(pkg)) return;
+        var list = AutoProfileStore.Load(_cfg);
+        list.RemoveAll(p => string.Equals(p.PackageName, pkg, StringComparison.OrdinalIgnoreCase));
+        AutoProfileStore.Save(_cfg, list);
+        RefreshAppProfilesList();
+        AppendLog($"Removed Auto-Profile rule: {pkg}.");
+    }
+
+    private void RequestFullWipe_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnRequestFullWipe.IsVisible = false;
+        BtnConfirmFullWipe.IsVisible = true;
+        BtnCancelFullWipe.IsVisible = true;
+        FullWipeStatusText.Text = "Confirm: this permanently deletes your vault, images, instances, shortcuts, icons & settings!";
+        FullWipeStatusText.IsVisible = true;
+    }
+
+    private void CancelFullWipe_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnRequestFullWipe.IsVisible = true;
+        BtnConfirmFullWipe.IsVisible = false;
+        BtnCancelFullWipe.IsVisible = false;
+        FullWipeStatusText.IsVisible = false;
+    }
+
+    private async void ConfirmFullWipe_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnConfirmFullWipe.IsEnabled = false;
+        try
+        {
+            if (_vm.IsRunning) await _vm.StopAsync(_cfg);
+            var (_, summary) = FullUninstallHelper.WipeAllData(_cfg, WipeIncludeSharedCheck.IsChecked == true);
+            FullWipeStatusText.Text = summary;
+            AppendLog(summary);
+            RefreshStorageStats();
+            RefreshSetupChecklist();
+            RefreshHostAppLinksCount();
+        }
+        finally
+        {
+            BtnConfirmFullWipe.IsEnabled = true;
+            BtnConfirmFullWipe.IsVisible = false;
+            BtnCancelFullWipe.IsVisible = false;
+            BtnRequestFullWipe.IsVisible = true;
+        }
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
         {
             e.Cancel = true;
             Hide();
+            _vm.SetIdleMode(true);
             if (_cfg.EcoModeEnabled && !_vm.IsPaused)
                 await _vm.PauseOrResumeAsync();
             GuestPowerTools.ShowHostToast("Telos Android VM", _cfg.EcoModeEnabled ? "Running in Tray (Eco Paused)." : "Running in System Tray — app shortcuts open instantly.");

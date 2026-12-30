@@ -115,18 +115,28 @@ end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  DataDir: String;
+  DataDir, AppLinksDir: String;
 begin
   if CurUninstallStep = usUninstall then
   begin
     DataDir := ExpandConstant('{localappdata}\TelosAndroidVm');
-    if DirExists(DataDir) then
+    AppLinksDir := ExpandConstant('{userprograms}\Telos Android Apps');
+    if MsgBox('Do you want to delete ALL Telos Android VM data?' + #13#10 + #13#10 +
+              'This will permanently remove:' + #13#10 +
+              '• Encrypted Android vault (android-data.qcow2) & VM instances' + #13#10 +
+              '• Downloaded Android/Telos images, app icons & settings' + #13#10 +
+              '• Telos Android App shortcuts in Start Menu' + #13#10 +
+              '• .apk & telos:// OS file/protocol handlers' + #13#10 + #13#10 +
+              'Click YES to wipe everything, or NO to keep your data safely.',
+              mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
     begin
-      if MsgBox('Delete your encrypted Android storage vault (android-data.qcow2) and settings?' + #13#10 + #13#10 +
-                'Click NO to preserve your encrypted data safely.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      begin
+      if DirExists(DataDir) then
         DelTree(DataDir, True, True, True);
-      end;
+      if DirExists(AppLinksDir) then
+        DelTree(AppLinksDir, True, True, True);
+      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\.apk');
+      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\TelosAndroidVm.APK');
+      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\telos');
     end;
   end;
 end;

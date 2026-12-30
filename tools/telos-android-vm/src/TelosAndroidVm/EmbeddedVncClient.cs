@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.IO;
 using System.Net.Sockets;
@@ -28,6 +29,12 @@ public sealed class EmbeddedVncClient : IDisposable
     private int _height;
     private byte[] _fbBytes = Array.Empty<byte>();
     private readonly object _fbLock = new();
+    private int _dirtyMinY = int.MaxValue;
+    private int _dirtyMaxY = -1;
+    private int _framePending;
+    private volatile bool _pausedIdle;
+
+    public void SetPausedIdle(bool idle) => _pausedIdle = idle;
 
     public WriteableBitmap? Framebuffer { get; private set; }
     public int FrameWidth => _width;
@@ -244,13 +251,25 @@ public sealed class EmbeddedVncClient : IDisposable
             _height = h;
             _fbBytes = new byte[w * h * 4];
             for (int i = 3; i < _fbBytes.Length; i += 4) _fbBytes[i] = 255;
+            _dirtyMinY = 0;
+            _dirtyMaxY = h - 1;
             Framebuffer = new WriteableBitmap(
                 new PixelSize(w, h),
                 new Vector(96, 96),
                 PixelFormat.Bgra8888,
                 AlphaFormat.Opaque);
         }
-        Dispatcher.UIThread.Post(() => FramebufferUpdated?.Invoke(Framebuffer));
+        PostFramebufferUpdated();
+    }
+
+    private void PostFramebufferUpdated()
+    {
+        if (Interlocked.Exchange(ref _framePending, 1) == 1) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            Interlocked.Exchange(ref _framePending, 0);
+            FramebufferUpdated?.Invoke(Framebuffer);
+        }, DispatcherPriority.Render);
     }
 
     private async Task SendFramebufferUpdateRequestAsync(NetworkStream s, bool incremental, CancellationToken ct)
@@ -309,10 +328,17 @@ public sealed class EmbeddedVncClient : IDisposable
                                 if ((long)rw * rh > 8192L * 4320L)
                                     throw new IOException($"Invalid VNC rectangle size: {rw}x{rh}");
                                 int rawLen = rw * rh * 4;
-                                var rawBuf = new byte[rawLen];
-                                await s.ReadExactlyAsync(rawBuf, ct);
-                                BlitRaw(rx, ry, rw, rh, rawBuf);
-                                dirty = true;
+                                var rawBuf = ArrayPool<byte>.Shared.Rent(rawLen);
+                                try
+                                {
+                                    await s.ReadExactlyAsync(rawBuf.AsMemory(0, rawLen), ct);
+                                    BlitRaw(rx, ry, rw, rh, rawBuf);
+                                    dirty = true;
+                                }
+                                finally
+                                {
+                                    ArrayPool<byte>.Shared.Return(rawBuf);
+                                }
                             }
                             else if (enc == 1) // CopyRect
                             {
@@ -332,9 +358,9 @@ public sealed class EmbeddedVncClient : IDisposable
                         if (dirty)
                         {
                             FlushToBitmap();
-                            Dispatcher.UIThread.Post(() => FramebufferUpdated?.Invoke(Framebuffer));
+                            PostFramebufferUpdated();
                         }
-                        await Task.Delay(16, ct); // Cap ~60 Hz polling
+                        await Task.Delay(_pausedIdle ? 250 : 16, ct); // Adaptive backoff when hidden/paused
                         await SendFramebufferUpdateRequestAsync(s, true, ct);
                         break;
                     }
@@ -385,38 +411,51 @@ public sealed class EmbeddedVncClient : IDisposable
             if (_width <= 0 || _height <= 0) return;
             int srcStride = rw * 4;
             int dstStride = _width * 4;
+            int copyW = Math.Min(rw, _width - rx);
+            if (rx < 0 || copyW <= 0) return;
+            int copyBytes = copyW * 4;
             for (int row = 0; row < rh; row++)
             {
                 int dy = ry + row;
                 if (dy < 0 || dy >= _height) continue;
-                int copyW = Math.Min(rw, _width - rx);
-                if (rx < 0 || copyW <= 0) continue;
                 int srcOff = row * srcStride;
                 int dstOff = dy * dstStride + rx * 4;
-                Buffer.BlockCopy(raw, srcOff, _fbBytes, dstOff, copyW * 4);
+                Buffer.BlockCopy(raw, srcOff, _fbBytes, dstOff, copyBytes);
                 // Ensure opaque alpha byte
-                for (int a = dstOff + 3; a < dstOff + copyW * 4; a += 4)
+                for (int a = dstOff + 3; a < dstOff + copyBytes; a += 4)
                     _fbBytes[a] = 255;
+                if (dy < _dirtyMinY) _dirtyMinY = dy;
+                if (dy > _dirtyMaxY) _dirtyMaxY = dy;
             }
         }
     }
 
     private void CopyRect(int sx, int sy, int dx, int dy, int w, int h)
     {
-        lock (_fbLock)
+        if (w <= 0 || h <= 0) return;
+        int tmpLen = w * h * 4;
+        var tmp = ArrayPool<byte>.Shared.Rent(tmpLen);
+        try
         {
-            if (_width <= 0 || _height <= 0) return;
-            int stride = _width * 4;
-            var tmp = new byte[w * h * 4];
-            for (int row = 0; row < h; row++)
+            lock (_fbLock)
             {
-                int ry = sy + row;
-                if (ry < 0 || ry >= _height) continue;
+                if (_width <= 0 || _height <= 0) return;
+                int stride = _width * 4;
                 int copyW = Math.Min(w, _width - sx);
-                if (sx < 0 || copyW <= 0) continue;
-                Buffer.BlockCopy(_fbBytes, ry * stride + sx * 4, tmp, row * w * 4, copyW * 4);
+                if (sx < 0 || copyW <= 0) return;
+                int copyBytes = copyW * 4;
+                for (int row = 0; row < h; row++)
+                {
+                    int ry = sy + row;
+                    if (ry < 0 || ry >= _height) continue;
+                    Buffer.BlockCopy(_fbBytes, ry * stride + sx * 4, tmp, row * w * 4, copyBytes);
+                }
+                BlitRaw(dx, dy, w, h, tmp);
             }
-            BlitRaw(dx, dy, w, h, tmp);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(tmp);
         }
     }
 
@@ -426,15 +465,23 @@ public sealed class EmbeddedVncClient : IDisposable
         {
             var bmp = Framebuffer;
             if (bmp == null || _width <= 0 || _height <= 0) return;
+            if (_dirtyMaxY < _dirtyMinY) return;
+            int minY = Math.Clamp(_dirtyMinY, 0, _height - 1);
+            int maxY = Math.Clamp(_dirtyMaxY, minY, _height - 1);
+            _dirtyMinY = int.MaxValue;
+            _dirtyMaxY = -1;
+
             using var fb = bmp.Lock();
             int rowBytes = _width * 4;
+            int dirtyRows = maxY - minY + 1;
             if (fb.RowBytes == rowBytes)
             {
-                Marshal.Copy(_fbBytes, 0, fb.Address, _fbBytes.Length);
+                int offset = minY * rowBytes;
+                Marshal.Copy(_fbBytes, offset, fb.Address + offset, dirtyRows * rowBytes);
             }
             else
             {
-                for (int y = 0; y < _height; y++)
+                for (int y = minY; y <= maxY; y++)
                     Marshal.Copy(_fbBytes, y * rowBytes, fb.Address + y * fb.RowBytes, rowBytes);
             }
         }
