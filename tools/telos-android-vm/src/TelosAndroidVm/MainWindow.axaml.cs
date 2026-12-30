@@ -1,7 +1,9 @@
 using System.IO;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
@@ -16,31 +18,70 @@ public partial class MainWindow : Window
     private TelosUpdateInfo? _pendingTelosUpdate;
     private AndroidUpdateInfo? _pendingAndroidUpdate;
     private bool _isInitializing = true;
+    private bool _isFullscreen;
+    private bool _hoveringToolbar;
+    private bool _helperBannerDismissed;
+    private byte _pointerButtons;
+    private DispatcherTimer? _autoHideTimer;
+    private string _activeTab = "Home";
 
     public MainWindow()
     {
         InitializeComponent();
         _cfg = ConfigStore.Load();
+        Localization.Apply(_cfg.Language);
 
+        PopulateLanguageCombos();
         LoadBrandIcons();
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
 
         _vm.Log += msg => Dispatcher.UIThread.Post(() => AppendLog(msg));
         _vm.StateChanged += running => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(running));
+        _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
+        _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
+        _vm.Vnc.FramebufferUpdated += bmp => Dispatcher.UIThread.Post(() =>
+        {
+            if (bmp != null)
+            {
+                VmScreenImage.Source = bmp;
+                VmDisplayEmptyOverlay.IsVisible = false;
+            }
+        });
+        _vm.Vnc.ConnectionChanged += (connected, msg) => Dispatcher.UIThread.Post(() =>
+        {
+            if (connected)
+            {
+                VmDisplayEmptyOverlay.IsVisible = false;
+                DisplayHelperBanner.IsVisible = !_cfg.BootFromInstalledDiskOnly && !_helperBannerDismissed && !_isFullscreen;
+            }
+            else if (_vm.IsRunning)
+            {
+                AppendLog($"Display stream: {msg}");
+            }
+        });
+
+        _autoHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+        _autoHideTimer.Tick += (_, _) =>
+        {
+            _autoHideTimer.Stop();
+            if (_isFullscreen && _cfg.FullscreenToolbarAutoHide && !_hoveringToolbar)
+                SetToolbarVisible(false);
+        };
 
         PlatformBadgeText.Text = PlatformInfo.DisplayBadge;
-        WizardSubtitleText.Text = $"Configured for {PlatformInfo.DisplayBadge} ({PlatformInfo.GuestArch} Android)";
+        WizardSubtitleText.Text = $"{PlatformInfo.DisplayBadge} ({PlatformInfo.GuestArch} Android)";
         HomeArchText.Text = $"{PlatformInfo.GuestArch} · {PlatformInfo.PreferredApkAssetName}";
         AndroidOsCardTitle.Text = PlatformInfo.IsArm64
             ? "Android System OS (ARM64 Native)"
             : "Android System OS (BlissOS x86_64)";
-        HomeRememberPwdCheck.Content = $"Remember ({SecretStore.BackendName})";
-        WizRememberPwdCheck.Content = $"Remember password in {SecretStore.BackendName}";
 
+        ApplyLocalization();
         ApplyConfigToUi();
+        ApplyToolbarPosition();
         SelectNav("Home");
         RefreshStorageStats();
+        RefreshSetupChecklist();
         _isInitializing = false;
 
         if (!_cfg.SetupCompleted)
@@ -55,6 +96,156 @@ public partial class MainWindow : Window
         {
             Opened += async (_, _) => await RunAutoUpdateChecksIfEnabledAsync();
         }
+    }
+
+    private void PopulateLanguageCombos()
+    {
+        SettingsLangCombo.Items.Clear();
+        WizLangCombo.Items.Clear();
+        int selectedIdx = 0;
+        for (int i = 0; i < Localization.SupportedLanguages.Count; i++)
+        {
+            var opt = Localization.SupportedLanguages[i];
+            SettingsLangCombo.Items.Add(new ComboBoxItem { Content = opt.Label, Tag = opt.Code });
+            WizLangCombo.Items.Add(new ComboBoxItem { Content = opt.Label, Tag = opt.Code });
+            if (string.Equals(opt.Code, _cfg.Language, StringComparison.OrdinalIgnoreCase))
+                selectedIdx = i;
+        }
+        SettingsLangCombo.SelectedIndex = selectedIdx;
+        WizLangCombo.SelectedIndex = selectedIdx;
+    }
+
+    private void ApplyLocalization()
+    {
+        Title = Localization.T("app_title");
+        NavHomeBtn.Content = Localization.T("nav_home");
+        NavDisplayBtn.Content = Localization.T("nav_display");
+        NavUpdatesBtn.Content = Localization.T("nav_updates");
+        NavStorageBtn.Content = Localization.T("nav_storage");
+        NavModeBtn.Content = Localization.T("nav_mode");
+        NavSettingsBtn.Content = Localization.T("nav_settings");
+
+        HomeTitleText.Text = Localization.T("app_title");
+        HomeSubtitleText.Text = Localization.T("home_subtitle");
+        BtnHomeShared.Content = Localization.T("btn_open_shared");
+        OpenDisplayBtn.Content = Localization.T("btn_open_display");
+        VaultPwdLabelText.Text = Localization.T("vault_pwd_label");
+        HomeVaultPassword.Watermark = Localization.T("vault_pwd_hint");
+        HomeRememberPwdCheck.Content = $"{Localization.T("remember_in")} ({SecretStore.BackendName})";
+        WizRememberPwdCheck.Content = $"{Localization.T("remember_in")} ({SecretStore.BackendName})";
+
+        CardTelosTitle.Text = Localization.T("card_telos_ver");
+        CardAndroidTitle.Text = Localization.T("card_android_os");
+        CardStorageTitle.Text = Localization.T("card_storage");
+        CardModeTitle.Text = Localization.T("card_mode_arch");
+
+        SetupGuideTitleText.Text = Localization.T("setup_guide_title");
+        SetupGuideSubText.Text = Localization.T("setup_guide_sub");
+        AutoSetupStartBtn.Content = Localization.T("btn_auto_setup_start");
+        StepVaultLabel.Text = Localization.T("step_vault_label");
+        StepImageLabel.Text = Localization.T("step_image_label");
+        StepBootLabel.Text = Localization.T("step_boot_label");
+        StepTelosLabel.Text = Localization.T("step_telos_label");
+        QuickDownloadAndroidBtn.Content = Localization.T("btn_download_android");
+        HomeBootDiskOnlyCheck.Content = Localization.T("btn_boot_disk_only");
+        BootModeTipText.Text = Localization.T("boot_mode_tip");
+
+        DropTitleText.Text = Localization.T("drop_title");
+        DropSubText.Text = Localization.T("drop_sub");
+        ActivityTitleText.Text = Localization.T("activity_title");
+        BtnClearLog.Content = Localization.T("btn_clear");
+
+        DisplayEmptyTitleText.Text = Localization.T("display_empty_title");
+        DisplayEmptySubText.Text = Localization.T("display_empty_sub");
+        DisplayStartBtn.Content = Localization.T("btn_start_vm");
+        DisplayHelperBannerText.Text = Localization.T("display_helper_banner");
+
+        TbBackDashBtn.Content = Localization.T("tb_back_dash");
+        TbRestartBtn.Content = Localization.T("tb_restart");
+        TbCadBtn.Content = Localization.T("tb_cad");
+        TbBackBtn.Content = $"◀ {Localization.T("tb_back")}";
+        TbHomeBtn.Content = $"● {Localization.T("tb_home")}";
+        TbRecentsBtn.Content = $"■ {Localization.T("tb_recents")}";
+        TbRotateBtn.Content = Localization.T("tb_rotate");
+        TbSnapSaveBtn.Content = Localization.T("tb_snap_save");
+        TbSnapLoadBtn.Content = Localization.T("tb_snap_load");
+        TbApkBtn.Content = Localization.T("tb_apk");
+        TbSharedBtn.Content = Localization.T("tb_shared");
+        TbShotBtn.Content = Localization.T("tb_shot");
+        TbScrcpyBtn.Content = Localization.T("tb_scrcpy");
+        TbSettingsBtn.Content = Localization.T("tb_settings");
+        TbFullscreenBtn.Content = _isFullscreen ? Localization.T("tb_exit_fs") : Localization.T("tb_fullscreen");
+
+        UpdatesTitleText.Text = Localization.T("updates_title");
+        UpdatesSubText.Text = Localization.T("updates_sub");
+        BtnCheckAllUpdates.Content = Localization.T("btn_check_all");
+        PolicyTitleText.Text = Localization.T("policy_title");
+        AutoUpdateTelosCheck.Content = Localization.T("policy_telos");
+        AutoUpdateAndroidCheck.Content = Localization.T("policy_android");
+        BtnCheckTelos.Content = Localization.T("btn_check_telos");
+        InstallTelosBtn.Content = Localization.T("btn_update_telos");
+        BtnCheckAndroid.Content = Localization.T("btn_check_android");
+        InstallAndroidBtn.Content = Localization.T("btn_upgrade_android");
+        BtnRollbackAndroid.Content = Localization.T("btn_rollback");
+        ChannelLabelText.Text = Localization.T("channel_label");
+        BtnPickCustomImage.Content = Localization.T("btn_pick_image");
+
+        StorageTitleText.Text = Localization.T("storage_title");
+        StorageSubText.Text = Localization.T("storage_sub");
+        BtnRefreshStorage.Content = Localization.T("btn_refresh");
+        ResizeTitleText.Text = Localization.T("resize_title");
+        TargetGbLabelText.Text = Localization.T("target_gb");
+        GrowDiskBtn.Content = Localization.T("btn_grow");
+        CompactDiskBtn.Content = Localization.T("btn_compact");
+        BtnBackupVault.Content = Localization.T("btn_backup");
+
+        ModeTitleText.Text = Localization.T("mode_title");
+        ShortcutsTitleText.Text = Localization.T("shortcuts_title");
+        ModeDesktopShortcutCheck.Content = Localization.T("chk_desktop_shortcut");
+        ModeAppMenuShortcutCheck.Content = Localization.T("chk_menu_shortcut");
+        BtnInstallShortcuts.Content = Localization.T("btn_install_shortcuts");
+        BtnRemoveShortcuts.Content = Localization.T("btn_remove_shortcuts");
+        BtnRerunWizard.Content = Localization.T("btn_rerun_wizard");
+        ModeDetailsTitleText.Text = Localization.T("mode_details_title");
+
+        SettingsTitleText.Text = Localization.T("settings_title");
+        LblLanguageText.Text = Localization.T("lbl_language");
+        LblFsBarPosText.Text = Localization.T("lbl_fs_bar_pos");
+        if (SettingsFsPosCombo.Items.Count >= 2)
+        {
+            if (SettingsFsPosCombo.Items[0] is ComboBoxItem b0) b0.Content = Localization.T("pos_bottom");
+            if (SettingsFsPosCombo.Items[1] is ComboBoxItem b1) b1.Content = Localization.T("pos_top");
+        }
+        SettingsFsAutoHideCheck.Content = Localization.T("chk_fs_autohide");
+        SettingsAutoDisplayCheck.Content = Localization.T("chk_open_display");
+        SettingsBootDiskOnlyCheck.Content = Localization.T("chk_boot_disk");
+        LblRamText.Text = Localization.T("lbl_ram");
+        LblCpuText.Text = Localization.T("lbl_cpu");
+        LblAdbPortText.Text = Localization.T("lbl_adb_port");
+        LblVncPortText.Text = Localization.T("lbl_vnc_port");
+        LblMonPortText.Text = Localization.T("lbl_mon_port");
+        LblSharedFolderText.Text = Localization.T("lbl_shared_folder");
+        BtnSettingsOpenShared.Content = Localization.T("btn_open");
+        BtnSaveSettings.Content = Localization.T("btn_save_settings");
+
+        WizWelcomeText.Text = Localization.T("wiz_welcome");
+        WizStep1Text.Text = Localization.T("wiz_step1");
+        WizPortableRadio.Content = Localization.T("wiz_portable");
+        WizInstalledRadio.Content = Localization.T("wiz_installed");
+        WizDesktopIconCheck.Content = Localization.T("chk_desktop_shortcut");
+        WizAppMenuIconCheck.Content = Localization.T("chk_menu_shortcut");
+        WizStep2Text.Text = Localization.T("wiz_step2");
+        WizGrowsHintText.Text = Localization.T("wiz_grows_hint");
+        WizEncryptCheck.Content = Localization.T("wiz_encrypt");
+        WizPasswordBox.Watermark = Localization.T("wiz_pwd_hint");
+        WizStep3Text.Text = Localization.T("wiz_step3");
+        WizAutoTelosCheck.Content = Localization.T("wiz_auto_telos");
+        WizAutoAndroidCheck.Content = Localization.T("wiz_auto_android");
+        WizAutoHintText.Text = Localization.T("wiz_auto_hint");
+        WizFinishBtn.Content = Localization.T("wiz_finish");
+
+        UpdateVmStatusUi(_vm.IsRunning);
+        RefreshSetupChecklist();
     }
 
     private void LoadBrandIcons()
@@ -87,11 +278,12 @@ public partial class MainWindow : Window
         HomeModeText.Text = Capitalize(_cfg.InstallMode);
         HomeTelosVerText.Text = _cfg.CurrentTelosVersion == "0.0.0" ? "Latest" : $"v{_cfg.CurrentTelosVersion}";
         HomeAndroidVerText.Text = _cfg.CurrentAndroidVersion;
-        HomeTelosAutoText.Text = _cfg.AutoUpdateTelos ? "Auto-update ON" : "Auto-update OFF";
+        HomeTelosAutoText.Text = _cfg.AutoUpdateTelos ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
         HomeTelosAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateTelos ? "#10B981" : "#9CA3AF");
-        HomeAndroidAutoText.Text = _cfg.AutoUpdateAndroid ? "Auto-update ON" : "Auto-update OFF";
+        HomeAndroidAutoText.Text = _cfg.AutoUpdateAndroid ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
         HomeAndroidAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateAndroid ? "#10B981" : "#9CA3AF");
         HomeStorageEncText.Text = _cfg.VaultEncrypted ? "LUKS AES-256" : "Standard qcow2";
+        HomeBootDiskOnlyCheck.IsChecked = _cfg.BootFromInstalledDiskOnly;
 
         AutoUpdateTelosCheck.IsChecked = _cfg.AutoUpdateTelos;
         AutoUpdateAndroidCheck.IsChecked = _cfg.AutoUpdateAndroid;
@@ -105,31 +297,138 @@ public partial class MainWindow : Window
         SettingsRamBox.Text = _cfg.RamMb.ToString();
         SettingsCpuBox.Text = _cfg.CpuCores.ToString();
         SettingsAdbPortBox.Text = _cfg.AdbPort.ToString();
+        SettingsVncPortBox.Text = _cfg.VncPort.ToString();
+        SettingsMonPortBox.Text = _cfg.MonitorPort.ToString();
         SettingsSharedFolderBox.Text = _cfg.SharedFolderPath;
+        SettingsFsPosCombo.SelectedIndex = string.Equals(_cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        SettingsFsAutoHideCheck.IsChecked = _cfg.FullscreenToolbarAutoHide;
+        SettingsAutoDisplayCheck.IsChecked = _cfg.AutoSwitchToDisplayOnStart;
+        SettingsBootDiskOnlyCheck.IsChecked = _cfg.BootFromInstalledDiskOnly;
 
         ModeDesktopShortcutCheck.IsChecked = _cfg.CreateDesktopShortcut;
         ModeAppMenuShortcutCheck.IsChecked = _cfg.CreateAppMenuShortcut;
         ModeDetailsText.Text =
             $"Platform: {PlatformInfo.DisplayBadge} ({PlatformInfo.HostRid})\n" +
+            $"Language: {_cfg.Language} (active: {Localization.CurrentCode})\n" +
             $"Mode: {Capitalize(_cfg.InstallMode)}\n" +
             $"App Directory: {ConfigStore.AppBaseDir}\n" +
             $"Data & Vault Root: {ConfigStore.ResolveDataRoot(_cfg)}\n" +
             $"Shared Folder Bridge: {_cfg.SharedFolderPath}";
 
         UpdateVmStatusUi(_vm.IsRunning);
+        RefreshSetupChecklist();
+    }
+
+    private void RefreshSetupChecklist()
+    {
+        var vaultOk = File.Exists(StorageEngine.GetDiskPath(_cfg));
+        var imgOk = _vm.HasSystemImage(_cfg) || _cfg.BootFromInstalledDiskOnly;
+        var apkOk = _vm.FindLocalTelosApk(_cfg) != null;
+
+        StepVaultStatus.Text = vaultOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_missing");
+        StepVaultStatus.Foreground = SolidColorBrush.Parse(vaultOk ? "#10B981" : "#F59E0B");
+
+        StepImageStatus.Text = imgOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_missing");
+        StepImageStatus.Foreground = SolidColorBrush.Parse(imgOk ? "#10B981" : "#F59E0B");
+
+        StepBootStatus.Text = _cfg.BootFromInstalledDiskOnly ? "✓ Disk Only" : "ISO + Built-in Screen";
+        StepBootStatus.Foreground = SolidColorBrush.Parse(_cfg.BootFromInstalledDiskOnly ? "#10B981" : "#38BDF8");
+
+        StepTelosStatus.Text = apkOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_auto_on_start");
+        StepTelosStatus.Foreground = SolidColorBrush.Parse(apkOk ? "#10B981" : "#38BDF8");
+
+        QuickDownloadAndroidBtn.IsVisible = !imgOk;
     }
 
     private void UpdateVmStatusUi(bool running)
     {
-        VmStatusDot.Fill = SolidColorBrush.Parse(running ? "#10B981" : "#6B7280");
-        VmStatusLabel.Text = running ? "VM Running" : "VM Stopped";
-        VmAccelLabel.Text = running ? $"Accel: {_vm.ActiveAccel}" : $"Accel: {PlatformInfo.AccelCandidates[0]}";
-        StartStopBtn.Content = running ? "Stop Android VM" : "Start Android VM";
+        var paused = running && _vm.IsPaused;
+        VmStatusDot.Fill = SolidColorBrush.Parse(paused ? "#F59E0B" : (running ? "#10B981" : "#6B7280"));
+        VmStatusLabel.Text = paused
+            ? Localization.T("status_paused")
+            : (running ? Localization.T("status_running") : Localization.T("status_stopped"));
+        VmAccelLabel.Text = running
+            ? $"Accel: {_vm.ActiveAccel}" + (_vm.AdbReady ? " · ADB ✓" : " · Booting")
+            : $"Accel: {PlatformInfo.AccelCandidates[0]}";
+
+        StartStopBtn.Content = running ? Localization.T("btn_stop_vm") : Localization.T("btn_start_vm");
         StartStopBtn.Classes.Clear();
         StartStopBtn.Classes.Add(running ? "danger" : "emerald");
-        OpenWindowBtn.IsEnabled = running;
+
+        TbStartStopBtn.Content = running ? Localization.T("tb_stop") : Localization.T("tb_start");
+        TbStartStopBtn.Classes.Clear();
+        TbStartStopBtn.Classes.Add(running ? "tbDanger" : "tbAccent");
+
+        TbPauseBtn.Content = paused ? Localization.T("tb_resume") : Localization.T("tb_pause");
+        TbPauseBtn.IsEnabled = running;
+        TbRestartBtn.IsEnabled = running;
+        TbCadBtn.IsEnabled = running;
+        TbSnapSaveBtn.IsEnabled = running;
+        TbSnapLoadBtn.IsEnabled = running;
+        TbShotBtn.IsEnabled = running;
+
+        TbBackBtn.IsEnabled = _vm.AdbReady;
+        TbHomeBtn.IsEnabled = _vm.AdbReady;
+        TbRecentsBtn.IsEnabled = _vm.AdbReady;
+        TbRotateBtn.IsEnabled = _vm.AdbReady;
+        TbScrcpyBtn.IsEnabled = _vm.AdbReady;
+
         GrowDiskBtn.IsEnabled = !running;
         CompactDiskBtn.IsEnabled = !running;
+        VmDisplayEmptyOverlay.IsVisible = !running || !_vm.Vnc.IsConnected;
+        DisplayHelperBanner.IsVisible = running && !_cfg.BootFromInstalledDiskOnly && !_helperBannerDismissed && !_isFullscreen;
+    }
+
+    private void ApplyToolbarPosition()
+    {
+        var isTop = string.Equals(_cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase);
+        VmToolbarContainer.VerticalAlignment = isTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        FsEdgeHandle.VerticalAlignment = isTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        FsEdgeHandle.Margin = isTop ? new Thickness(0, 4, 0, 0) : new Thickness(0, 0, 0, 4);
+    }
+
+    private void SetToolbarVisible(bool visible)
+    {
+        VmToolbarContainer.Opacity = visible ? 1.0 : 0.0;
+        VmToolbarContainer.IsHitTestVisible = visible;
+        FsEdgeHandle.IsVisible = _isFullscreen && _cfg.FullscreenToolbarAutoHide && !visible;
+    }
+
+    private void ToggleFullscreen()
+    {
+        _isFullscreen = !_isFullscreen;
+        if (_isFullscreen)
+        {
+            SelectNav("Display");
+            SidebarPanel.IsVisible = false;
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(0);
+            MainContentHost.Margin = new Thickness(0);
+            VmToolbarContainer.Margin = new Thickness(12, 12);
+            DisplayHelperBanner.IsVisible = false;
+            WindowState = WindowState.FullScreen;
+            ApplyToolbarPosition();
+            if (_cfg.FullscreenToolbarAutoHide)
+            {
+                SetToolbarVisible(true);
+                _autoHideTimer?.Stop();
+                _autoHideTimer?.Start();
+            }
+            else
+            {
+                SetToolbarVisible(true);
+            }
+        }
+        else
+        {
+            _autoHideTimer?.Stop();
+            WindowState = WindowState.Normal;
+            SidebarPanel.IsVisible = true;
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(236);
+            MainContentHost.Margin = new Thickness(22, 18);
+            DisplayHelperBanner.IsVisible = _vm.IsRunning && !_cfg.BootFromInstalledDiskOnly && !_helperBannerDismissed;
+            SetToolbarVisible(true);
+        }
+        TbFullscreenBtn.Content = _isFullscreen ? Localization.T("tb_exit_fs") : Localization.T("tb_fullscreen");
     }
 
     private void RefreshStorageStats()
@@ -147,6 +446,7 @@ public partial class MainWindow : Window
         StorageUsageBar.Value = Math.Min(quotaGb, usedGb);
         StoragePathText.Text = $"Path: {stats.Path}";
         StorageTargetGbBox.Text = ((int)Math.Round(quotaGb)).ToString();
+        RefreshSetupChecklist();
     }
 
     private void AppendLog(string message)
@@ -157,17 +457,27 @@ public partial class MainWindow : Window
 
     private void SelectNav(string tag)
     {
+        _activeTab = tag;
         PanelHome.IsVisible = tag == "Home";
+        PanelDisplay.IsVisible = tag == "Display";
         PanelUpdates.IsVisible = tag == "Updates";
         PanelStorage.IsVisible = tag == "Storage";
         PanelMode.IsVisible = tag == "Mode";
         PanelSettings.IsVisible = tag == "Settings";
 
         SetActive(NavHomeBtn, tag == "Home");
+        SetActive(NavDisplayBtn, tag == "Display");
         SetActive(NavUpdatesBtn, tag == "Updates");
         SetActive(NavStorageBtn, tag == "Storage");
         SetActive(NavModeBtn, tag == "Mode");
         SetActive(NavSettingsBtn, tag == "Settings");
+
+        if (tag == "Display")
+        {
+            ApplyToolbarPosition();
+            SetToolbarVisible(true);
+            VmDisplayHost.Focus();
+        }
     }
 
     private static void SetActive(Button btn, bool active)
@@ -180,8 +490,258 @@ public partial class MainWindow : Window
     {
         if (sender is Button b && b.Tag is string tag)
         {
+            if (_isFullscreen && tag != "Display") ToggleFullscreen();
             SelectNav(tag);
             if (tag == "Storage") RefreshStorageStats();
+            if (tag == "Home") RefreshSetupChecklist();
+        }
+    }
+
+    private void OpenDisplay_Click(object? sender, RoutedEventArgs e) => SelectNav("Display");
+
+    private void TbBackDash_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_isFullscreen) ToggleFullscreen();
+        SelectNav("Home");
+    }
+
+    private void TbSettings_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_isFullscreen) ToggleFullscreen();
+        SelectNav("Settings");
+    }
+
+    private void DismissHelperBanner_Click(object? sender, RoutedEventArgs e)
+    {
+        _helperBannerDismissed = true;
+        DisplayHelperBanner.IsVisible = false;
+    }
+
+    // --- Fullscreen Auto-Hide Pointer Logic ---
+    private void DisplayRoot_PointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_isFullscreen || !_cfg.FullscreenToolbarAutoHide) return;
+        var pos = e.GetPosition(PanelDisplay);
+        var isTop = string.Equals(_cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase);
+        var nearEdge = isTop ? pos.Y <= 40 : pos.Y >= PanelDisplay.Bounds.Height - 40;
+        if (nearEdge)
+        {
+            _autoHideTimer?.Stop();
+            SetToolbarVisible(true);
+        }
+        else if (!_hoveringToolbar && VmToolbarContainer.IsHitTestVisible)
+        {
+            _autoHideTimer?.Stop();
+            _autoHideTimer?.Start();
+        }
+    }
+
+    private void Toolbar_PointerEntered(object? sender, PointerEventArgs e)
+    {
+        _hoveringToolbar = true;
+        _autoHideTimer?.Stop();
+        SetToolbarVisible(true);
+    }
+
+    private void Toolbar_PointerExited(object? sender, PointerEventArgs e)
+    {
+        _hoveringToolbar = false;
+        if (_isFullscreen && _cfg.FullscreenToolbarAutoHide)
+        {
+            _autoHideTimer?.Stop();
+            _autoHideTimer?.Start();
+        }
+    }
+
+    // --- Built-in VM Screen Input Forwarding ---
+    private (int x, int y, bool valid) MapToFramebuffer(Point p)
+    {
+        var fw = _vm.Vnc.FrameWidth;
+        var fh = _vm.Vnc.FrameHeight;
+        var cw = VmDisplayHost.Bounds.Width;
+        var ch = VmDisplayHost.Bounds.Height;
+        if (fw <= 0 || fh <= 0 || cw <= 0 || ch <= 0) return (0, 0, false);
+
+        double scale = Math.Min(cw / fw, ch / fh);
+        double dispW = fw * scale;
+        double dispH = fh * scale;
+        double offX = (cw - dispW) / 2.0;
+        double offY = (ch - dispH) / 2.0;
+
+        int fx = (int)Math.Round((p.X - offX) / scale);
+        int fy = (int)Math.Round((p.Y - offY) / scale);
+        return (Math.Clamp(fx, 0, fw - 1), Math.Clamp(fy, 0, fh - 1), true);
+    }
+
+    private async void VmScreen_PointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_vm.Vnc.IsConnected) return;
+        var (x, y, ok) = MapToFramebuffer(e.GetPosition(VmDisplayHost));
+        if (ok) await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+    }
+
+    private async void VmScreen_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        VmDisplayHost.Focus();
+        if (!_vm.Vnc.IsConnected) return;
+        var pt = e.GetCurrentPoint(VmDisplayHost);
+        if (pt.Properties.IsLeftButtonPressed) _pointerButtons |= 1;
+        if (pt.Properties.IsMiddleButtonPressed) _pointerButtons |= 2;
+        if (pt.Properties.IsRightButtonPressed) _pointerButtons |= 4;
+        var (x, y, ok) = MapToFramebuffer(pt.Position);
+        if (ok) await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+    }
+
+    private async void VmScreen_PointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_vm.Vnc.IsConnected) return;
+        var pt = e.GetCurrentPoint(VmDisplayHost);
+        byte mask = 0;
+        if (pt.Properties.IsLeftButtonPressed) mask |= 1;
+        if (pt.Properties.IsMiddleButtonPressed) mask |= 2;
+        if (pt.Properties.IsRightButtonPressed) mask |= 4;
+        _pointerButtons = mask;
+        var (x, y, ok) = MapToFramebuffer(pt.Position);
+        if (ok) await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+    }
+
+    private async void VmScreen_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
+    {
+        if (!_vm.Vnc.IsConnected) return;
+        var (x, y, ok) = MapToFramebuffer(e.GetPosition(VmDisplayHost));
+        if (!ok) return;
+        byte btn = e.Delta.Y > 0 ? (byte)8 : (byte)16;
+        await _vm.Vnc.SendPointerEventAsync(x, y, (byte)(_pointerButtons | btn));
+        await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+    }
+
+    private async void VmScreen_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F11)
+        {
+            e.Handled = true;
+            ToggleFullscreen();
+            return;
+        }
+        if (!_vm.Vnc.IsConnected) return;
+        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
+        if (sym != 0)
+        {
+            e.Handled = true;
+            await _vm.Vnc.SendKeyEventAsync(sym, true);
+        }
+    }
+
+    private async void VmScreen_KeyUp(object? sender, KeyEventArgs e)
+    {
+        if (!_vm.Vnc.IsConnected) return;
+        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
+        if (sym != 0)
+        {
+            e.Handled = true;
+            await _vm.Vnc.SendKeyEventAsync(sym, false);
+        }
+    }
+
+    private void Window_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F11 && _activeTab == "Display")
+        {
+            e.Handled = true;
+            ToggleFullscreen();
+        }
+    }
+
+    // --- VMware-style Toolbar Handlers ---
+    private async void TbPause_Click(object? sender, RoutedEventArgs e)
+    {
+        var paused = await _vm.PauseOrResumeAsync();
+        AppendLog(Localization.T(paused ? "msg_vm_paused" : "msg_vm_resumed"));
+    }
+
+    private async void TbRestart_Click(object? sender, RoutedEventArgs e)
+    {
+        await _vm.ResetAsync();
+        AppendLog(Localization.T("msg_vm_reset"));
+    }
+
+    private async void TbCad_Click(object? sender, RoutedEventArgs e)
+    {
+        await _vm.SendCtrlAltDelAsync();
+        AppendLog(Localization.T("msg_cad_sent"));
+    }
+
+    private async void TbAndroidBack_Click(object? sender, RoutedEventArgs e) => await _vm.SendAndroidKeyAsync(_cfg, 4);
+    private async void TbAndroidHome_Click(object? sender, RoutedEventArgs e) => await _vm.SendAndroidKeyAsync(_cfg, 3);
+    private async void TbAndroidRecents_Click(object? sender, RoutedEventArgs e) => await _vm.SendAndroidKeyAsync(_cfg, 187);
+    private async void TbRotate_Click(object? sender, RoutedEventArgs e) => await _vm.ToggleOrientationAsync(_cfg);
+
+    private async void TbSnapSave_Click(object? sender, RoutedEventArgs e)
+    {
+        var resp = await _vm.SaveSnapshotAsync();
+        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_saved"));
+    }
+
+    private async void TbSnapLoad_Click(object? sender, RoutedEventArgs e)
+    {
+        var resp = await _vm.LoadSnapshotAsync();
+        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_loaded"));
+    }
+
+    private async void TbInstallApk_Click(object? sender, RoutedEventArgs e)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Android APK to Install",
+            AllowMultiple = false
+        });
+        var apk = files.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(apk)) return;
+        await _vm.PushFileToAndroidAsync(_cfg, apk);
+    }
+
+    private void TbScreenshot_Click(object? sender, RoutedEventArgs e)
+    {
+        var saved = _vm.SaveScreenshot(_cfg);
+        AppendLog(saved != null ? $"{Localization.T("msg_shot_saved")} ({Path.GetFileName(saved)})" : "No framebuffer frame available yet.");
+    }
+
+    private void TbFullscreen_Click(object? sender, RoutedEventArgs e) => ToggleFullscreen();
+
+    // --- Wizard & Language ---
+    private void WizLang_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (WizLangCombo.SelectedItem is ComboBoxItem item && item.Tag is string code)
+        {
+            _cfg.Language = code;
+            Localization.Apply(code);
+            ApplyLocalization();
+            SyncComboTag(SettingsLangCombo, code);
+        }
+    }
+
+    private void SettingsLang_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (SettingsLangCombo.SelectedItem is ComboBoxItem item && item.Tag is string code)
+        {
+            _cfg.Language = code;
+            Localization.Apply(code);
+            ApplyLocalization();
+            SyncComboTag(WizLangCombo, code);
+        }
+    }
+
+    private static void SyncComboTag(ComboBox combo, string tag)
+    {
+        for (int i = 0; i < combo.Items.Count; i++)
+        {
+            if (combo.Items[i] is ComboBoxItem ci && string.Equals(ci.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase))
+            {
+                combo.SelectedIndex = i;
+                break;
+            }
         }
     }
 
@@ -199,7 +759,7 @@ public partial class MainWindow : Window
         var pwd = WizPasswordBox.Text ?? string.Empty;
         if (_cfg.VaultEncrypted && string.IsNullOrEmpty(pwd))
         {
-            AppendLog("Please enter a Vault password for AES-256 encryption (or uncheck encryption).");
+            AppendLog(Localization.T("msg_need_pwd"));
             return;
         }
 
@@ -230,18 +790,67 @@ public partial class MainWindow : Window
         WizardOverlay.IsVisible = false;
         ApplyConfigToUi();
         RefreshStorageStats();
-        AppendLog($"Setup complete ({PlatformInfo.HostRid}, {_cfg.InstallMode}, {_cfg.DiskSizeGb} GB vault, auto-updates ON).");
+        AppendLog($"Setup complete ({PlatformInfo.HostRid}, {_cfg.InstallMode}, {_cfg.DiskSizeGb} GB vault, lang={Localization.CurrentCode}).");
         _ = RunAutoUpdateChecksIfEnabledAsync();
     }
+
+    // --- One-Click Auto Setup & VM Start ---
+    private async void QuickDownloadAndroid_Click(object? sender, RoutedEventArgs e)
+    {
+        QuickDownloadAndroidBtn.IsEnabled = false;
+        HomeProgressCard.IsVisible = true;
+        try
+        {
+            var update = await UpdateEngine.CheckAndroidUpdateAsync(_cfg);
+            if (string.IsNullOrEmpty(update.ImageUrl))
+            {
+                AppendLog("No direct download URL resolved for this architecture. Pick a custom .iso/.img in Updates.");
+                return;
+            }
+            var progress = new Progress<(double Percent, string Status)>(p =>
+            {
+                HomeProgressBar.Value = p.Percent;
+                HomeProgressLabel.Text = p.Status;
+                HomeProgressPct.Text = $"{p.Percent:F0}%";
+            });
+            await UpdateEngine.UpgradeAndroidImageAsync(_cfg, update, progress);
+            RefreshSetupChecklist();
+            ApplyConfigToUi();
+            AppendLog($"Android OS ready: {update.Id}");
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"Download error: {ex.Message}");
+        }
+        finally
+        {
+            HomeProgressCard.IsVisible = false;
+            QuickDownloadAndroidBtn.IsEnabled = true;
+        }
+    }
+
+    private void BootDiskOnlyToggle_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.BootFromInstalledDiskOnly = HomeBootDiskOnlyCheck.IsChecked == true;
+        SettingsBootDiskOnlyCheck.IsChecked = _cfg.BootFromInstalledDiskOnly;
+        ConfigStore.Save(_cfg);
+        RefreshSetupChecklist();
+    }
+
+    private void AutoSetupAndStart_Click(object? sender, RoutedEventArgs e) => StartStop_Click(sender, e);
 
     private async void StartStop_Click(object? sender, RoutedEventArgs e)
     {
         StartStopBtn.IsEnabled = false;
+        TbStartStopBtn.IsEnabled = false;
+        DisplayStartBtn.IsEnabled = false;
         try
         {
             if (_vm.IsRunning)
             {
                 AppendLog("Stopping Android VM safely...");
+                if (_isFullscreen) ToggleFullscreen();
                 await _vm.StopAsync(_cfg);
                 RefreshStorageStats();
             }
@@ -263,6 +872,8 @@ public partial class MainWindow : Window
                 await _vm.StartAsync(_cfg, pwd, dlProgress);
                 HomeProgressCard.IsVisible = false;
                 RefreshStorageStats();
+                if (_cfg.AutoSwitchToDisplayOnStart)
+                    SelectNav("Display");
             }
         }
         catch (Exception ex)
@@ -273,6 +884,8 @@ public partial class MainWindow : Window
         finally
         {
             StartStopBtn.IsEnabled = true;
+            TbStartStopBtn.IsEnabled = true;
+            DisplayStartBtn.IsEnabled = true;
             UpdateVmStatusUi(_vm.IsRunning);
         }
     }
@@ -299,7 +912,7 @@ public partial class MainWindow : Window
         {
             var localPath = f.TryGetLocalPath();
             if (string.IsNullOrEmpty(localPath) || !File.Exists(localPath)) continue;
-            if (_vm.IsRunning)
+            if (_vm.IsRunning && _vm.AdbReady)
             {
                 await _vm.PushFileToAndroidAsync(_cfg, localPath);
             }
@@ -353,12 +966,12 @@ public partial class MainWindow : Window
             AndroidUpdateStatusText.Text = $"Checking {PlatformInfo.GuestArch} ({_cfg.AndroidChannel}) channel...";
             var info = await UpdateEngine.CheckAndroidUpdateAsync(_cfg);
             _pendingAndroidUpdate = info;
-            InstallAndroidBtn.IsEnabled = info.Available && !string.IsNullOrEmpty(info.ImageUrl);
+            InstallAndroidBtn.IsEnabled = !string.IsNullOrEmpty(info.ImageUrl);
             AndroidUpdateStatusText.Text = info.Available
                 ? $"New Android build found: {info.Id}"
                 : PlatformInfo.IsArm64
                     ? $"ARM64 channel ready ({info.Id}) — select a LineageOS/Cuttlefish .img anytime."
-                    : $"Up to date: {_cfg.CurrentAndroidId}";
+                    : $"Ready: {_cfg.CurrentAndroidId}";
         }
         catch (Exception ex)
         {
@@ -380,7 +993,7 @@ public partial class MainWindow : Window
                 UpdateProgressPct.Text = $"{p.Percent:F0}%";
             });
             await UpdateEngine.DownloadFileWithProgressAsync(_pendingTelosUpdate.ApkUrl, dest, null, progress);
-            if (_vm.IsRunning) await _vm.PushFileToAndroidAsync(_cfg, dest);
+            if (_vm.IsRunning && _vm.AdbReady) await _vm.PushFileToAndroidAsync(_cfg, dest);
             _cfg.CurrentTelosVersion = _pendingTelosUpdate.LatestVersion;
             ConfigStore.Save(_cfg);
             ApplyConfigToUi();
@@ -399,7 +1012,7 @@ public partial class MainWindow : Window
     private async void UpgradeAndroid_Click(object? sender, RoutedEventArgs e)
     {
         if (_pendingAndroidUpdate == null || string.IsNullOrEmpty(_pendingAndroidUpdate.ImageUrl)) return;
-        if (_vm.IsRunning) { AppendLog("Stop the VM before upgrading Android OS."); return; }
+        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
 
         UpdateProgressCard.IsVisible = true;
         try
@@ -425,7 +1038,7 @@ public partial class MainWindow : Window
 
     private void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog("Stop the VM before rolling back Android OS."); return; }
+        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
         AppendLog(UpdateEngine.RollbackAndroidImage(_cfg)
             ? "Rolled back to previous Android system image."
             : "No previous Android image backup found.");
@@ -531,19 +1144,34 @@ public partial class MainWindow : Window
 
     private void SaveSettings_Click(object? sender, RoutedEventArgs e)
     {
+        if (SettingsLangCombo.SelectedItem is ComboBoxItem li && li.Tag is string langCode)
+            _cfg.Language = langCode;
+        if (SettingsFsPosCombo.SelectedItem is ComboBoxItem pi && pi.Tag is string pos)
+            _cfg.FullscreenToolbarPosition = pos;
+        _cfg.FullscreenToolbarAutoHide = SettingsFsAutoHideCheck.IsChecked == true;
+        _cfg.AutoSwitchToDisplayOnStart = SettingsAutoDisplayCheck.IsChecked == true;
+        _cfg.BootFromInstalledDiskOnly = SettingsBootDiskOnlyCheck.IsChecked == true;
+
         if (int.TryParse(SettingsRamBox.Text, out var ram)) _cfg.RamMb = Math.Clamp(ram, 2048, 32768);
         if (int.TryParse(SettingsCpuBox.Text, out var cpu)) _cfg.CpuCores = Math.Clamp(cpu, 1, Environment.ProcessorCount);
         if (int.TryParse(SettingsAdbPortBox.Text, out var port)) _cfg.AdbPort = Math.Clamp(port, 1024, 65535);
+        if (int.TryParse(SettingsVncPortBox.Text, out var vnc)) _cfg.VncPort = Math.Clamp(vnc, 5900, 5999);
+        if (int.TryParse(SettingsMonPortBox.Text, out var mon)) _cfg.MonitorPort = Math.Clamp(mon, 1024, 65535);
         if (!string.IsNullOrWhiteSpace(SettingsSharedFolderBox.Text)) _cfg.SharedFolderPath = SettingsSharedFolderBox.Text.Trim();
+
+        Localization.Apply(_cfg.Language);
         ConfigStore.Save(_cfg);
+        ApplyLocalization();
         ApplyConfigToUi();
-        AppendLog("Settings saved.");
+        ApplyToolbarPosition();
+        AppendLog(Localization.T("msg_settings_saved"));
     }
 
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => ActivityLogBox.Text = string.Empty;
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
+        _autoHideTimer?.Stop();
         _vm.Dispose();
         base.OnClosing(e);
     }
