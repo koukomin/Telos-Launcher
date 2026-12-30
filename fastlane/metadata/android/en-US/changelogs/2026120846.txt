@@ -1,0 +1,3 @@
+- fix(storage): recover the Files Trash dialog and report partial cleanup failures
+- fix(storage): preserve newly populated folders and never delete public files when Trash is unavailable
+- fix(storage): restore Trash controls and discard stale results after scan failures
