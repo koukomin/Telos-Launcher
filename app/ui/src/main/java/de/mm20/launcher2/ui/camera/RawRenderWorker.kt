@@ -39,6 +39,7 @@ class RawRenderWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 arrayOf(name, "DCIM/TelosCamera/"), null)?.use { it.moveToFirst() }
                 ?: throw java.io.IOException("No media cursor")
             if (exists) return@withContext Result.success(workDataOf("rendered" to true))
+            val sensor = resolver.openInputStream(raw)?.use { ExifInterface(it) }
             val source = ImageDecoder.createSource(resolver, raw)
             val photo = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
@@ -47,6 +48,12 @@ class RawRenderWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 while (info.size.width.toLong() * info.size.height / sample / sample > 5_000_000L) sample *= 2
                 decoder.setTargetSampleSize(sample)
             }
+            val orientation = CameraImageSizing.renderOrientation(
+                sensor?.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1) ?: 1,
+                sensor?.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0) ?: 0,
+                sensor?.getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0) ?: 0,
+                photo.width, photo.height,
+            )
             val file = File.createTempFile("camera-export", ".tmp", applicationContext.cacheDir).also { tmp = it }
             try {
                 withContext(Dispatchers.Default) {
@@ -73,7 +80,10 @@ class RawRenderWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_FOCAL_LENGTH, ExifInterface.TAG_F_NUMBER)) {
                 original?.getAttribute(tag)?.let { exif.setAttribute(tag, it) }
             }
-            exif.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())
+            for (tag in listOf(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, ExifInterface.TAG_EXPOSURE_TIME)) {
+                sensor?.getAttribute(tag)?.let { exif.setAttribute(tag, it) }
+            }
+            exif.setAttribute(ExifInterface.TAG_ORIENTATION, orientation.toString())
             exif.saveAttributes()
             ensureActive()
             (resolver.openFileDescriptor(raw, "r") ?: throw java.io.IOException("Missing DNG")).use {

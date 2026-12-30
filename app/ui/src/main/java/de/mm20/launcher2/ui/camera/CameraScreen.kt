@@ -36,6 +36,9 @@ import androidx.compose.foundation.border
 import de.mm20.launcher2.ui.component.tabularNumbers
 import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +76,31 @@ import kotlinx.serialization.Serializable
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
+    val density = LocalDensity.current.density
+    val cameraDensity = remember(density) { cameraControlDensity(density) }
+    val base = MaterialTheme.typography
+    val compact = remember(base) {
+        base.copy(
+            titleLarge = base.titleLarge.copy(fontSize = 17.sp, lineHeight = 22.sp),
+            titleMedium = base.titleMedium.copy(fontSize = 14.sp, lineHeight = 18.sp),
+            bodyLarge = base.bodyLarge.copy(fontSize = 14.sp, lineHeight = 19.sp),
+            bodyMedium = base.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
+            labelLarge = base.labelLarge.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            labelMedium = base.labelMedium.copy(fontSize = 11.sp, lineHeight = 15.sp),
+            labelSmall = base.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
+        )
+    }
+    CompositionLocalProvider(LocalDensity provides cameraDensity) {
+        MaterialTheme(typography = compact) { CameraContent(onFoodBarcode) }
+    }
+}
+
+// INVARIANT: camera text stays fixed while screen density and touch targets follow the device.
+internal fun cameraControlDensity(density: Float): Density = Density(density, fontScale = 1f)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     val scanner: DocumentScannerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val scanPages by scanner.pages.collectAsState()
     val scanBusy by scanner.busy.collectAsState()
@@ -176,6 +204,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         scaleType = PreviewView.ScaleType.FILL_CENTER
     } }
     val camera = remember(owner) { NativeCamera(context, owner) }
+    fun selectManual(enabled: Boolean) {
+        if (enabled && !manual) {
+            camera.meter.value?.let { (sensitivity, duration) ->
+                camera.isoRange?.let { iso = it.clamp(sensitivity).toFloat() }
+                camera.exposureRange?.let { shutter = it.clamp(duration) / 1_000_000f }
+            }
+        }
+        manual = enabled
+    }
     var webcam by remember { mutableStateOf<CameraWebcam?>(null) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         permission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -685,7 +722,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                     }
                                 }
                                 if (ready && camera.manualAvailable && !scanMode && !panorama) {
-                                    ModeChip(stringResource(I18nR.string.camera_mode_pro), manual) { manual = !manual }
+                                    ModeChip(stringResource(I18nR.string.camera_mode_pro), manual) { selectManual(!manual) }
                                 }
                                 ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) {
                                     manual = false
@@ -880,8 +917,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     .background(glass, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (ready && !toolsOpen && !discreet && mode == NativeCamera.MODE_PHOTO &&
-                        usableHeight >= (if (landscape) 330.dp else 442.dp) &&
-                        androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.35f) {
+                        usableHeight >= (if (landscape) 330.dp else 442.dp)) {
                         CameraMeter(camera)
                     }
                     if (!manual && !codeMode && !toolsOpen && usableHeight >= (if (landscape) 222.dp else 310.dp) &&
@@ -1026,7 +1062,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
             CameraBalanceOptions(camera.awbModes, whiteBalance) { whiteBalance = it }
             if (camera.manualAvailable) {
-                Toggle(I18nR.string.camera_native_auto, !manual) { manual = !it }
+                Toggle(I18nR.string.camera_native_auto, !manual) { selectManual(!it) }
                 if (manual) {
                     camera.isoRange?.let { range -> Text("${stringResource(I18nR.string.camera_native_iso)} · ${iso.toInt()}"); Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()), { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat()) }
                     camera.exposureRange?.let { range ->

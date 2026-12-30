@@ -70,8 +70,9 @@ internal object CameraRawCapture {
                 check(supportsPair(sizes)) { "RAW/JPEG unavailable" }
                 val rawSize = sizes.getOutputSizes(ImageFormat.RAW_SENSOR)?.minByOrNull { it.width.toLong() * it.height } ?: error("No RAW output")
                 val jpegSizes = sizes.getOutputSizes(ImageFormat.JPEG) ?: error("No JPEG output")
-                val jpegSize = jpegSizes.filter { it.width.toLong() * it.height <= 12_000_000 }.maxByOrNull { it.width.toLong() * it.height }
-                    ?: jpegSizes.minBy { it.width.toLong() * it.height }
+                val jpegSize = jpegSizes.maxBy {
+                    CameraImageSizing.pairRank(it.width, it.height, rawSize.width, rawSize.height)
+                }
                 val bracket = exposure?.takeIf { it.hdr }?.let {
                     val range = requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE])
                     requireNotNull(rawBracket(it.durationNs, range.lower, range.upper))

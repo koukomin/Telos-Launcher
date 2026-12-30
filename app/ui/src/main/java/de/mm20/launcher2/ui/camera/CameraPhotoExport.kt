@@ -50,7 +50,7 @@ internal fun encodeCameraPhoto(
     val decode = BitmapFactory.Options().apply {
         inMutable = options.brackets.isNotEmpty()
         inSampleSize = CameraImageSizing.sampleSize(bounds.outWidth, bounds.outHeight,
-            if (inMutable) 3_000_000 else if (options.highResolution) 16_000_000 else 5_000_000)
+            if (inMutable) CameraImageSizing.HDR_PIXELS else if (options.highResolution) 16_000_000 else 5_000_000)
     }
     val bitmap = checkNotNull(BitmapFactory.decodeFile(source.path, decode)) { "Image decode failed" }
 
