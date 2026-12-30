@@ -105,6 +105,8 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     var showSpectacleDialog by remember { mutableStateOf(false) }
     var showPowerDialog by remember { mutableStateOf(false) }
     var showFilesDialog by remember { mutableStateOf(false) }
+    var showSystemDialog by remember { mutableStateOf(false) }
+    var showNetworkDialog by remember { mutableStateOf(false) }
     var showOsk by remember(config.oskEnabled) { mutableStateOf(config.oskEnabled) }
     var systemStats by remember { mutableStateOf(SystemStats()) }
     var installLogs by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -235,6 +237,8 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 "files" -> showFilesDialog = true
                 "calculator" -> showCalcDialog = true
                 "notes" -> showNotesDialog = true
+                "system" -> showSystemDialog = true
+                "network" -> showNetworkDialog = true
                 "android-hub" -> {
                     pendingLaunch = null
                     showRuntimeModal = true
@@ -361,6 +365,14 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
                     IconButton(onClick = { showMonitorDialog = true }) {
                         Icon(Icons.Rounded.MonitorHeart, contentDescription = I18n.t(uiLang, "monitor"), tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = { showSystemDialog = true }) {
+                        Icon(Icons.Rounded.Memory, contentDescription = I18n.t(uiLang, "system"), tint = accentSoft)
+                    }
+
+                    IconButton(onClick = { showNetworkDialog = true }) {
+                        Icon(Icons.Rounded.Wifi, contentDescription = I18n.t(uiLang, "network"), tint = TelosEmerald)
                     }
 
                     IconButton(onClick = { showSpectacleDialog = true }) {
@@ -735,6 +747,20 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 onDismiss = { showFilesDialog = false },
             )
         }
+        if (showSystemDialog) {
+            TelosSystemDialog(
+                accentSoft = accentSoft,
+                onStatus = { statusBanner = it },
+                onDismiss = { showSystemDialog = false },
+            )
+        }
+        if (showNetworkDialog) {
+            TelosNetworkDialog(
+                accentSoft = accentSoft,
+                onStatus = { statusBanner = it },
+                onDismiss = { showNetworkDialog = false },
+            )
+        }
         if (showOsk) {
             Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 TelosOskPanel(
@@ -806,12 +832,12 @@ private fun AppCard(
     onTogglePin: () -> Unit,
     onClick: () -> Unit,
 ) {
-    val (accent, icon) = when (app.source) {
-        AppSource.VIRTUAL -> TelosIndigoSoft to Icons.Rounded.AutoAwesome
-        AppSource.ANDROID -> TelosEmerald to Icons.Rounded.Android
-        AppSource.FLATPAK -> Color(0xFF38BDF8) to Icons.Rounded.Inventory2
-        AppSource.SNAP -> TelosAmber to Icons.Rounded.Extension
-        AppSource.LINUX -> Color(0xFFA78BFA) to Icons.Rounded.Apps
+    val accent = when (app.source) {
+        AppSource.VIRTUAL -> TelosIndigoSoft
+        AppSource.ANDROID -> TelosEmerald
+        AppSource.FLATPAK -> Color(0xFF38BDF8)
+        AppSource.SNAP -> TelosAmber
+        AppSource.LINUX -> Color(0xFFA78BFA)
     }
     Column(
         modifier = Modifier
@@ -828,12 +854,7 @@ private fun AppCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(accent.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-            }
+            AppIconBadge(app = app, size = 44.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(app.source.label, fontSize = 10.sp, color = accent, fontWeight = FontWeight.SemiBold)
                 Icon(

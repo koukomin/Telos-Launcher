@@ -71,6 +71,8 @@ object I18n {
         "osk_title" to "Telos Keyboard",
         "ram_trim" to "Free RAM & Cache",
         "low_ram" to "Low-RAM Optimization Mode",
+        "system" to "Telos System",
+        "network" to "Telos Network",
     )
 
     private val el = mapOf(
@@ -114,6 +116,8 @@ object I18n {
         "osk_title" to "Πληκτρολόγιο Telos",
         "ram_trim" to "Καθαρισμός RAM & Cache",
         "low_ram" to "Λειτουργία Χαμηλής RAM",
+        "system" to "Σύστημα Telos",
+        "network" to "Δίκτυο Telos",
     )
 
     private val de = mapOf(

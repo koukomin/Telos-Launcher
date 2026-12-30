@@ -43,12 +43,27 @@ object DesktopAppScanner {
             source = AppSource.VIRTUAL,
             virtualId = "android-hub",
         ),
+        DesktopApp(
+            id = "virtual:system",
+            name = "Telos System",
+            comment = "Live charts, hardware probe & adaptive Linux kernel tweaks",
+            source = AppSource.VIRTUAL,
+            virtualId = "system",
+        ),
+        DesktopApp(
+            id = "virtual:network",
+            name = "Telos Network",
+            comment = "Live bandwidth graph, Wi-Fi, DNS, ping lab & ports",
+            source = AppSource.VIRTUAL,
+            virtualId = "network",
+        ),
     )
 
     private val execFieldCodesRegex = Regex("%[fFuUdDnNickvm]")
 
     fun scanAll(): List<DesktopApp> {
         AndroidRuntimeManager.clearCommandCache()
+        LinuxIconGenerator.clearCache()
         val iconCache = HashMap<String, String?>()
         val byName = LinkedHashMap<String, DesktopApp>()
         virtualApps.forEach { byName[it.id] = it }
