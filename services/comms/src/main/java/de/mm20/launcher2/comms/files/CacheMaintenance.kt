@@ -7,7 +7,7 @@ import java.nio.file.Files
 internal object CacheMaintenance {
     private const val DAY = 86_400_000L
     private val formats = mapOf(
-        "" to Regex("""(?:user_playlists_cache-[\w-]+\.json|viewer-thumb-[a-zA-Z0-9_-]+\.zip|scrubbed_\d+\.jpg|telos-bracket[a-zA-Z0-9_-]+\.jpg|camera-export[a-zA-Z0-9_-]+\.tmp)"""),
+        "" to Regex("""(?:user_playlists_cache-[\w-]+\.json|viewer-thumb-[a-zA-Z0-9_-]+\.zip|scrubbed_\d+\.jpg|telos-capture-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.jpg|telos-bracket[a-zA-Z0-9_-]+\.jpg|camera-export[a-zA-Z0-9_-]+\.tmp)"""),
         "doc_view" to Regex("""-?\d+_.+"""),
         "lyrics" to Regex("""[a-f0-9]{32}\.(json|tmp)"""),
         "file-thumbs" to Regex("""[a-f0-9]{1,8}\.jpg"""),

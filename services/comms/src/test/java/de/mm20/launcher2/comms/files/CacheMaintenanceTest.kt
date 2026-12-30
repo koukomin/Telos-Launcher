@@ -97,6 +97,16 @@ class CacheMaintenanceTest {
         assertFalse(movie.exists())
     }
 
+    @Test fun cameraStagingOnlyExpiresGeneratedIds() {
+        val active = sample("telos-capture-${java.util.UUID.randomUUID()}.jpg", 0)
+        val old = sample("telos-capture-${java.util.UUID.randomUUID()}.jpg", 9)
+        val keep = sample("telos-capture-family.jpg", 9)
+        assertFalse(CacheMaintenance.manualCandidate(temp.root, active))
+        assertEquals(4L, CacheMaintenance.prune(temp.root, 1, now))
+        assertTrue(active.exists() && keep.exists())
+        assertFalse(old.exists())
+    }
+
     @Test fun expiredStreamStagingIsScopedToOwnedFiles() {
         sample("stremio-precache/precache-123.part", 9)
         val active = sample("stremio-precache/precache-456.part", 0)

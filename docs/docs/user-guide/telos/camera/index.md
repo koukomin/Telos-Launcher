@@ -89,7 +89,7 @@ The compact layout draws on [Footej Camera](https://footej.camera/) with origina
 
 ## Camera controls and exposure
 
-Camera uses compact text at a fixed scale, including the capture settings sheet. Android display density, tap targets and TalkBack labels remain available. Other Telos screens retain their normal text scaling. Entering Pro starts with the latest measured ISO and shutter time when available. Change either setting to take manual control.
+Camera uses compact text at a fixed scale, including the capture settings sheet. Android display density, tap targets and TalkBack labels remain available. Other Telos screens retain their normal text scaling. Entering Pro starts with the latest measured ISO and shutter time when available. Pro immediately turns off automatic exposure. Adjust ISO or shutter time as needed. Interrupted camera staging files are eligible for scheduled cache cleanup.
 
 ## RAW and panorama
 

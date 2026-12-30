@@ -400,7 +400,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
         control.setCaptureRequestOptions(options.build())
     }
-    fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, options: CameraPhotoOptions, reference: File?, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
+    suspend fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, options: CameraPhotoOptions, reference: File?, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
         val metadata = ImageCapture.Metadata().apply { this.location = location }
         val passthrough = options.canKeepOriginalJpeg(format, keepExif)
         fun publish(temporary: File) {
@@ -468,10 +468,19 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
             }
             return
         }
+        val captureToken = binding.snapshot()
         val temporary = try {
-            File.createTempFile("capture", ".jpg", context.cacheDir)
+            withContext(Dispatchers.IO) {
+                File(context.cacheDir, "telos-capture-${UUID.randomUUID()}.jpg")
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             onError(error.message.orEmpty())
+            return
+        }
+        if (!binding.accepts(captureToken)) {
+            onError("Camera not ready")
             return
         }
         try {
@@ -482,7 +491,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                 override fun onError(error: ImageCaptureException) { temporary.delete(); main.execute { onError(error.message.orEmpty()) } }
             })
         } catch (error: Exception) {
-            temporary.delete()
+            photoSaver.execute { temporary.delete() }
             onError(error.message.orEmpty())
         }
     }
