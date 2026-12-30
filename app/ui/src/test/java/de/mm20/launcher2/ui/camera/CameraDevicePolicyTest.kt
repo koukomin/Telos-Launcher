@@ -6,6 +6,8 @@ import org.junit.Test
 class CameraDevicePolicyTest {
     @Test fun burstRetainsHalfSensorResolutionWithinBudget() {
         val max = CameraImageSizing.HDR_PIXELS
+        assertTrue(CameraImageSizing.acceptsBracket(4096, 3072, 2))
+        assertFalse(CameraImageSizing.acceptsBracket(8192, 6144, 2))
         assertEquals(2, CameraImageSizing.sampleSize(4096, 3072, max))
         assertEquals(4, CameraImageSizing.sampleSize(8192, 6144, max))
         assertEquals(4, CameraImageSizing.sampleSize(4208, 3120, max))
@@ -22,6 +24,7 @@ class CameraDevicePolicyTest {
     @Test fun choosesFourByThreeInsteadOfWideCrop() {
         fun rank(w: Int, h: Int) = CameraImageSizing.pairRank(w, h, 4096, 3072)
         assertTrue(rank(4096, 3072) > rank(3840, 2160))
+        assertTrue(rank(3200, 2400) > rank(3840, 2160))
         assertTrue(rank(4000, 3000) > rank(3840, 2160))
         assertTrue(rank(4096, 3072) > rank(8192, 6144))
         assertTrue(rank(4080, 3056) > rank(640, 480))

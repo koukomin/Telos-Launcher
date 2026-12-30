@@ -13,6 +13,10 @@ internal object CameraImageSizing {
         return area + if (error * 100 <= height.toLong() * rawWidth) 12_600_000L else 0L
     }
 
+    fun acceptsBracket(width: Int, height: Int, sample: Int) =
+        width in 1..100_000 && height in 1..100_000 && sampleSize(width, height, HDR_PIXELS) <= sample
+
+    // INVARIANT: keep a quarter turn only if the decoder has not swapped the image axes.
     fun renderOrientation(source: Int, sourceWidth: Int, sourceHeight: Int, width: Int, height: Int): Int {
         if (source !in 5..8 || sourceWidth <= 0 || sourceHeight <= 0) return 1
         return if ((sourceWidth > sourceHeight) == (width > height)) source else 1
