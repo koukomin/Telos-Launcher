@@ -286,3 +286,9 @@ Private file dock copies return when the floating service restarts. Removing a d
 The cleaner leaves imported subtitles, office undo files, PDF results, pending messages, edited clips, dock items, rollback copies, downloads and backups to the screens that own them. Live HTTP, image and media caches enforce their own budgets.
 
 If Android revokes access to an SD card during maintenance, the cleaner skips that volume. External cleanup is limited to generated Stremio buffers.
+
+If access changes during a Trash scan or cleanup, the controls become available again. Scan again before choosing items from the updated results.
+
+A folder listed as empty is removed only if it is still empty. If a public file cannot be moved into Trash, it is left in place.
+
+The scan covers accessible locations only. A partial cleanup displays the failed item count. The Files dialog also restores its controls after a failure.

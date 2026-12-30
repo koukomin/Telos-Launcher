@@ -8,6 +8,8 @@ import android.os.Environment
 import android.os.PowerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CancellationException
 import java.io.File
 
 /** SD Maid SE-style expendable files. Ideas from SD Maid SE (GPL-3); no source copied. */
@@ -127,7 +129,7 @@ class DiskCleaner(private val context: Context) {
                     f.isFile && (f.extension.equals("tmp", true) || f.extension.equals("temp", true)) -> add(f, Kind.Temp)
                     f.isFile && f.extension.equals("log", true) -> add(f, Kind.Log)
                     f.isFile && f.extension.equals("apk", true) && f.lastModified() < System.currentTimeMillis() - 14L * 86400_000 -> add(f, Kind.Apk)
-                    f.isDirectory && f.list().isNullOrEmpty() -> add(f, Kind.EmptyDir)
+                    f.isDirectory && f.list()?.isEmpty() == true -> add(f, Kind.EmptyDir)
                 }
             }
         }
@@ -141,10 +143,12 @@ class DiskCleaner(private val context: Context) {
         var failed = 0
         var bytes = 0L
         for (j in items) {
+            ensureActive()
             val ok = try {
                 when (j.kind) {
                     Kind.Cache, Kind.EmptyDir -> {
-                        val d = if (j.file.isDirectory) j.file.deleteRecursively() else j.file.delete()
+                        val d = if (j.kind == Kind.EmptyDir) CacheMaintenance.deleteEmptyFolder(j.file)
+                            else isDisposableCache(j.file) && j.file.delete()
                         if (d) deleted++ else failed++
                         d
                     }
@@ -155,24 +159,30 @@ class DiskCleaner(private val context: Context) {
                             true
                         } else if (j.file.isDirectory) {
                             var all = true
-                            j.file.walkBottomUp().forEach { f ->
-                                if (f.isFile && trash.supports(f.absolutePath)) {
-                                    runCatching { trash.move(f.absolutePath) }.onSuccess { moved++ }.onFailure { all = false; failed++ }
-                                } else if (f.isFile) {
-                                    if (f.delete()) deleted++ else { all = false; failed++ }
+                            j.file.walkBottomUp().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }
+                                .onFail { _, _ -> all = false; failed++ }.forEach { f ->
+                                    ensureActive()
+                                    if (f.isFile) {
+                                        if (!java.nio.file.Files.isSymbolicLink(f.toPath()) && trash.supports(f.absolutePath)) {
+                                            try {
+                                                trash.move(f.absolutePath)
+                                                moved++
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: Exception) { all = false; failed++ }
+                                        } else { all = false; failed++ }
+                                    }
                                 }
-                            }
-                            j.file.delete()
+                            if (all) CacheMaintenance.deleteEmptyFolder(j.file)
                             all
-                        } else if (j.file.delete()) {
-                            deleted++
-                            true
                         } else {
                             failed++
                             false
                         }
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 failed++
                 false

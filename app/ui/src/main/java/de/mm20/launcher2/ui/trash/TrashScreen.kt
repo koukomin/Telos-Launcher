@@ -135,6 +135,42 @@ fun TrashScreen() {
     }
     LaunchedEffect(Unit) { reloadBin() }
 
+    // INVARIANT: volume or permission changes cannot leave the cleaner busy or old results actionable.
+    fun runCleaner(scanOnly: Boolean) {
+        if (busy) return
+        scope.launch {
+            if (busy) return@launch
+            busy = true
+            scanning = scanOnly
+            status = ""
+            try {
+                if (scanOnly) {
+                    junk = withContext(Dispatchers.IO) { cleaner.scan() }
+                    DiskCleaner.Kind.entries.forEach { selected[it] = true }
+                } else {
+                    val chosen = junk.filter { selected[it.kind] != false }
+                    val result = withContext(Dispatchers.IO) { cleaner.fillTrash(trash, chosen) }
+                    status = context.getString(I18nR.string.trash_clean_done, result.moved, result.deleted, result.bytes / 1024 / 1024)
+                    if (result.failed > 0) {
+                        status += " · " + context.getString(I18nR.string.dl_notification_failed, result.failed.toString())
+                    }
+                    junk = emptyList()
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                junk = emptyList()
+                throw cancelled
+            } catch (failure: Exception) {
+                junk = emptyList()
+                status = failure.localizedMessage?.takeIf { it.isNotBlank() }
+                    ?: context.getString(I18nR.string.au_video_unknown_error)
+            } finally {
+                scanning = false
+                busy = false
+                if (!scanOnly) reloadBin()
+            }
+        }
+    }
+
     val groups = remember(junk) {
         DiskCleaner.Kind.entries.mapNotNull { k ->
             val list = junk.filter { it.kind == k }
@@ -211,28 +247,8 @@ fun TrashScreen() {
                                 junkNotEmpty = junk.isNotEmpty(),
                                 selectedCount = selectedCount,
                                 status = status,
-                                onScan = {
-                                    scope.launch {
-                                        scanning = true
-                                        busy = true
-                                        status = ""
-                                        junk = withContext(Dispatchers.IO) { cleaner.scan() }
-                                        DiskCleaner.Kind.entries.forEach { selected[it] = true }
-                                        scanning = false
-                                        busy = false
-                                    }
-                                },
-                                onFill = {
-                                    scope.launch {
-                                        busy = true
-                                        val chosen = junk.filter { selected[it.kind] != false }
-                                        val r = withContext(Dispatchers.IO) { cleaner.fillTrash(trash, chosen) }
-                                        status = context.getString(I18nR.string.trash_clean_done, r.moved, r.deleted, r.bytes / 1024 / 1024)
-                                        junk = emptyList()
-                                        reloadBin()
-                                        busy = false
-                                    }
-                                },
+                                onScan = { runCleaner(scanOnly = true) },
+                                onFill = { runCleaner(scanOnly = false) },
                             )
                         }
                     } else {
@@ -252,28 +268,8 @@ fun TrashScreen() {
                         junkNotEmpty = junk.isNotEmpty(),
                         selectedCount = selectedCount,
                         status = status,
-                        onScan = {
-                            scope.launch {
-                                scanning = true
-                                busy = true
-                                status = ""
-                                junk = withContext(Dispatchers.IO) { cleaner.scan() }
-                                DiskCleaner.Kind.entries.forEach { selected[it] = true }
-                                scanning = false
-                                busy = false
-                            }
-                        },
-                        onFill = {
-                            scope.launch {
-                                busy = true
-                                val chosen = junk.filter { selected[it.kind] != false }
-                                val r = withContext(Dispatchers.IO) { cleaner.fillTrash(trash, chosen) }
-                                status = context.getString(I18nR.string.trash_clean_done, r.moved, r.deleted, r.bytes / 1024 / 1024)
-                                junk = emptyList()
-                                reloadBin()
-                                busy = false
-                            }
-                        },
+                        onScan = { runCleaner(scanOnly = true) },
+                        onFill = { runCleaner(scanOnly = false) },
                     )
                 }
                 }
