@@ -1,0 +1,2 @@
+- feat(linux-de): add on-the-fly Linux app icons and hardware-adaptive Telos System & Network suites with live charts
+- feat(desktop-vm): add VirGL/Venus GPU, VirtIO-Sound/PipeWire, Tray/Eco, Multi-Instance, Snapshots, Keymapper, DNS/Spoof/ARM & Recording
