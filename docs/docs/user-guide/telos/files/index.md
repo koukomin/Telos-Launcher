@@ -290,3 +290,5 @@ If Android revokes access to an SD card during maintenance, the cleaner skips th
 If access changes during a Trash scan or cleanup, the controls become available again. Scan again before choosing items from the updated results.
 
 A folder listed as empty is removed only if it is still empty. If a public file cannot be moved into Trash, it is left in place.
+
+The scan covers accessible locations only. A partial cleanup displays the failed item count. The Files dialog also restores its controls after a failure.

@@ -151,9 +151,13 @@ fun TrashScreen() {
                     val chosen = junk.filter { selected[it.kind] != false }
                     val result = withContext(Dispatchers.IO) { cleaner.fillTrash(trash, chosen) }
                     status = context.getString(I18nR.string.trash_clean_done, result.moved, result.deleted, result.bytes / 1024 / 1024)
+                    if (result.failed > 0) {
+                        status += " · " + context.getString(I18nR.string.dl_notification_failed, result.failed.toString())
+                    }
                     junk = emptyList()
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                junk = emptyList()
                 throw cancelled
             } catch (failure: Exception) {
                 junk = emptyList()
