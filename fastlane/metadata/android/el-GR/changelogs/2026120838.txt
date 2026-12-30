@@ -1,0 +1,3 @@
+- fix(ci): avoid unavailable macOS ARM runner pool (#265)
+- chore(deps): bump io.github.iamr0s:Dhizuku-API (#266)
+- docs: repair README, Pages links and installation guides
