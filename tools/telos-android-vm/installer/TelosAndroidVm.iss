@@ -39,9 +39,9 @@ Name: "startmenuicon"; Description: "Create a &Start Menu shortcut with the Telo
 Source: "..\dist-stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable.flag"
 
 [Icons]
-Name: "{group}\Telos Android"; Filename: "{app}\TelosAndroidVm.exe"; IconFilename: "{app}\telos.ico"; Tasks: startmenuicon
+Name: "{group}\Telos Android"; Filename: "{app}\TelosAndroidVm.exe"; WorkingDir: "{app}"; IconFilename: "{app}\telos.ico"; Tasks: startmenuicon
 Name: "{group}\Uninstall Telos Android"; Filename: "{uninstallexe}"; Tasks: startmenuicon
-Name: "{autodesktop}\Telos Android"; Filename: "{app}\TelosAndroidVm.exe"; IconFilename: "{app}\telos.ico"; Tasks: desktopicon
+Name: "{userdesktop}\Telos Android"; Filename: "{app}\TelosAndroidVm.exe"; WorkingDir: "{app}"; IconFilename: "{app}\telos.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\TelosAndroidVm.exe"; Description: "Launch Telos Android VM now"; Flags: nowait postinstall skipifsilent

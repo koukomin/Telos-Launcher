@@ -8,6 +8,7 @@ public sealed class VmConfig
 {
     public bool SetupCompleted { get; set; } = false;
     public string InstallMode { get; set; } = "portable"; // "portable" | "installed"
+    public string? DataDirectory { get; set; }
     public int DiskSizeGb { get; set; } = 64;
     public int RamMb { get; set; } = 4096;
     public int CpuCores { get; set; } = 4;
@@ -54,9 +55,9 @@ public static class ConfigStore
     }
 
     public static string ResolveDataRoot(VmConfig? config = null) =>
-        IsPortableFlagPresent || string.Equals(config?.InstallMode, "portable", StringComparison.OrdinalIgnoreCase)
+        config?.DataDirectory ?? (IsPortableFlagPresent || string.Equals(config?.InstallMode, "portable", StringComparison.OrdinalIgnoreCase)
             ? AppBaseDir
-            : DefaultInstalledDataRoot();
+            : DefaultInstalledDataRoot());
 
     public static string ConfigPath()
     {
@@ -91,7 +92,7 @@ public static class ConfigStore
     public static void Save(VmConfig cfg)
     {
         EnsureDefaults(cfg);
-        var root = ResolveDataRoot(cfg);
+        var root = IsPortableFlagPresent || cfg.InstallMode == "portable" ? AppBaseDir : DefaultInstalledDataRoot();
         Directory.CreateDirectory(root);
         var path = Path.Combine(root, "config.json");
         var tmp = path + ".tmp";

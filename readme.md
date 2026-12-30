@@ -99,6 +99,7 @@ Do not install an `.idsig` sidecar or desktop package on your phone. A debug bui
 Telos also has separate experimental desktop projects:
 
 - **Desktop Android VM**: Windows, macOS and Linux on x64 and ARM64, with a QEMU-based guest, optional encrypted storage and an app/file bridge. Check the actual release assets for successful packages. ARM64 currently needs a compatible image selected manually.
+- Stop Android and choose **Move VM data** in the desktop app to relocate its images, updates and managed shared folder. Windows users can enable Windows Hypervisor Platform from the same settings.
 - **Native Linux Desktop Environment**: Kotlin/JVM 21 and Compose Desktop, with native shell features and optional Waydroid/ATL Android runtime integration.
 
 Read the [desktop setup guide](docs/docs/user-guide/desktop-and-linux.md) for host dependencies, actual package formats, image requirements and installation. Successful build artifacts do not guarantee guest boot, hardware acceleration or real-device compatibility.

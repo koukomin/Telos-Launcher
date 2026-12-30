@@ -45,6 +45,10 @@ public sealed class VmController : IDisposable
         var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
 
+        foreach (var tool in new[] { qemu, adb, scrcpy })
+            if (!File.Exists(tool))
+                throw new FileNotFoundException($"Missing {tool}. Restore the bundled vendor tools or install the corresponding QEMU, Android platform-tools or scrcpy package and restart Telos.");
+
         var disk = StorageEngine.GetDiskPath(cfg);
         if (!File.Exists(disk))
             await StorageEngine.CreateVaultAsync(cfg, passphrase, new Progress<string>(m => Log?.Invoke(m)));
@@ -74,7 +78,11 @@ public sealed class VmController : IDisposable
             }
         }
 
-        ActiveAccel = ProbeAccel(qemu);
+        ActiveAccel = await Task.Run(() => ProbeAccel(qemu));
+        if (ActiveAccel.StartsWith("tcg"))
+            Log?.Invoke(PlatformInfo.IsWindows
+                ? "Using software emulation. For faster boot, enable Windows Hypervisor Platform in Mode settings and check firmware virtualization."
+                : PlatformInfo.IsLinux ? "Using software emulation. Check access to /dev/kvm and firmware virtualization." : "Using software emulation. Check that QEMU supports Hypervisor.framework on this Mac.");
         Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) with accel: {ActiveAccel}");
 
         string? secretFile = null;
@@ -92,9 +100,9 @@ public sealed class VmController : IDisposable
             }
             else
             {
-                sb.Append($"-accel {ActiveAccel} -machine q35 -cpu qemu64 ");
+                sb.Append($"-accel {ActiveAccel} -machine q35 -cpu {(ActiveAccel.StartsWith("tcg") ? "max" : "qemu64")} ");
                 sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
-                sb.Append("-display none -vga virtio -usb -device usb-tablet -device virtio-keyboard-pci ");
+                sb.Append("-vga std -usb -device usb-tablet -device virtio-keyboard-pci ");
             }
 
             if (cfg.VaultEncrypted)
@@ -351,7 +359,7 @@ public sealed class VmController : IDisposable
             if (prop.Trim() == "1") return;
             await Task.Delay(2000);
         }
-        throw new TimeoutException("Android boot did not complete in time.");
+        throw new TimeoutException("Android has not reported boot completion through ADB. Check the QEMU window for an ISO boot menu or guest error, and enable network ADB in Android if required.");
     }
 
     private static async Task<string> RunAdbAsync(string adb, string args)

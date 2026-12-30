@@ -251,6 +251,8 @@
                             <CheckBox x:Name="ModeDesktopShortcutCheck" Content="Create Desktop shortcut with Telos icon" IsChecked="True" />
                             <CheckBox x:Name="ModeAppMenuShortcutCheck" Content="Create Start Menu / Applications launcher with Telos icon" IsChecked="True" />
                             <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="RepairHypervisor" Content="Enable Windows Hypervisor Platform…" Click="RepairHypervisor_Click" />
+                                <Button Content="Move VM data…" Click="MoveData_Click" />
                                 <Button Classes="primary" Content="Install / Refresh Shortcuts" Click="InstallShortcuts_Click" />
                                 <Button Classes="secondary" Content="Remove Shortcuts" Click="RemoveShortcuts_Click" />
                                 <Button Classes="secondary" Content="Re-run First-Time Wizard" Click="OpenWizard_Click" />

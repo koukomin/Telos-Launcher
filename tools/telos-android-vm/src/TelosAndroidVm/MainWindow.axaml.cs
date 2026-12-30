@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _cfg = ConfigStore.Load();
 
+        RepairHypervisor.IsVisible = OperatingSystem.IsWindows();
         LoadBrandIcons();
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -510,6 +511,43 @@ public partial class MainWindow : Window
             await StorageEngine.BackupVaultAsync(_cfg, path, new Progress<string>(AppendLog));
         }
         catch (Exception ex) { AppendLog($"Backup error: {ex.Message}"); }
+    }
+
+    private async void RepairHypervisor_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = Path.Combine(Environment.SystemDirectory, "dism.exe"),
+                Arguments = "/Online /Enable-Feature /FeatureName:HypervisorPlatform /All /NoRestart",
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+            if (process == null) return;
+            await process.WaitForExitAsync();
+            AppendLog(process.ExitCode is 0 or 3010 ? "Windows Hypervisor Platform enabled. Restart Windows if required, then start Android." : $"Windows feature installation failed (DISM {process.ExitCode}). Check Windows servicing and firmware virtualization.");
+        }
+        catch (Exception ex) { AppendLog(ex.Message); }
+    }
+
+    private async void MoveData_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm.IsRunning || !StartStopBtn.IsEnabled) { AppendLog("Stop Android before moving its files."); return; }
+        IsEnabled = false;
+        try
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = "Choose destination for Telos VM data" });
+            if (folders.FirstOrDefault()?.TryGetLocalPath() is not string parent) return;
+            var target = Path.Combine(parent, "Telos VM Data");
+            await Task.Run(() => VmDataMove.Run(_cfg, target));
+            PlatformInfo.InstallShortcuts(_cfg.CreateDesktopShortcut, _cfg.CreateAppMenuShortcut);
+            ApplyConfigToUi();
+            AppendLog($"VM data moved to {target}");
+        }
+        catch (Exception ex) { AppendLog(ex.Message); }
+        finally { IsEnabled = true; }
     }
 
     private void InstallShortcuts_Click(object? sender, RoutedEventArgs e)

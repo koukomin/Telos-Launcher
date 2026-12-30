@@ -20,6 +20,7 @@ Telos extends beyond Android phones with two complementary desktop experiences:
 Check [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for the actual desktop assets attached to a version. The formats in the table are intended packaging targets, not a guarantee that every release contains them. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
 
 ### Key Features
+- Stop Android and choose **Move VM data** in the desktop app to relocate its images, updates and managed shared folder. Windows users can enable Windows Hypervisor Platform from the same settings.
 - **Encrypted Growable Storage (`LUKS AES-256 qcow2`)**: defaults to **64 GB** quota (selectable `16 / 32 / 64 / 128 / 256 GB` during setup). Only actual stored data uses disk space. Includes **Grow** and **Safe Compact/Shrink** (verified with `qemu-img check`, keeping a `.bak` backup).
 - **Portable or Installed Mode**: choose self-contained portable mode (`portable.flag`) or full install with **Start Menu / Applications & Desktop shortcuts** using the official Telos icon.
 - **OS Keychain Integration**: optional Vault passphrase storage via **Windows DPAPI**, **macOS Keychain**, or **Linux Secret Service (`libsecret`)**.
