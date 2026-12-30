@@ -80,7 +80,7 @@ vosk = "0.3.75"
 jna = "5.19.1"
 shizuku = "13.1.5"
 hidden-refine = "4.4.0"
-dhizuku = "2.8.0"
+dhizuku = "2.9.0"
 
 sqlcipher = "4.22.0"
 taglib = "1.0.6"
