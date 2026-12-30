@@ -18,8 +18,7 @@ internal fun fuseCameraBracket(base: Bitmap, files: List<File>, sample: Int) {
     for ((index, file) in files.withIndex()) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
-            CameraImageSizing.sampleSize(bounds.outWidth, bounds.outHeight, 3_000_000) > sample) continue
+        if (!CameraImageSizing.acceptsBracket(bounds.outWidth, bounds.outHeight, sample)) continue
         val frame = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: continue
         try {
             if (frame.width != width || frame.height != height || min(width, height) < 48) continue

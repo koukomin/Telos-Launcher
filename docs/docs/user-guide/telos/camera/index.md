@@ -87,7 +87,13 @@ Tap to focus. On cameras that support separate focus and exposure regions, long-
 
 The compact layout draws on [Footej Camera](https://footej.camera/) with original Compose controls and Telos icons.
 
+## Camera controls and exposure
+
+Camera uses compact text at a fixed scale, including the capture settings sheet. Android display density, tap targets and TalkBack labels remain available. Other Telos screens retain their normal text scaling. Entering Pro starts with the latest measured ISO and shutter time when available. Pro immediately turns off automatic exposure. Adjust ISO or shutter time as needed. Interrupted camera staging files are eligible for scheduled cache cleanup.
+
 ## RAW and panorama
+
+Paired JPEGs prefer the sensor aspect ratio within a 12.6 MP budget. The optional N17 render preserves portrait orientation when the device decoder returns unrotated landscape pixels.
 
 Enable RAW and manual exposure to see **RAW HDR** on compatible Bayer sensors with burst support and sufficient memory. Choose a shutter time up to 125 ms with room for both a quarter and twice that exposure. For still subjects the four frames (−2, 0, 0, +1 EV) are aligned in two-pixel steps and combined at the shortest exposure’s scale. The DNG is a composite and may look dark. A separate normal-exposure camera JPEG is retained. Use ordinary photo mode for the shortest shutter delay or moving subjects.
 
@@ -97,7 +103,7 @@ RAW capture requires the selected camera to advertise RAW support and both RAW s
 
 On Android 9 and newer, Telos estimates zoom shortcuts from reported sensor widths and focal lengths when available. Android chooses the active physical sensor. A zoom shortcut does not force an optical switch.
 
-In standard Photo, **Burst ×3 HDR** captures the reference JPEG first, followed by a darker and a brighter exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Strong edge reversals along either axis retain the reference pixel to reduce ghosting. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
+In standard Photo, **Burst ×3 HDR** captures the reference JPEG first, followed by a darker and a brighter exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Strong edge reversals along either axis retain the reference pixel to reduce ghosting. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3.2 MP.
 
 Pro offers manual focus (MF) on lenses that report an adjustable focus distance. Turn MF off to restore autofocus. On cameras exposing multiple independently selectable cameras on the same side, the focal-length buttons select a camera; the zoom slider adjusts its zoom ratio.
 
