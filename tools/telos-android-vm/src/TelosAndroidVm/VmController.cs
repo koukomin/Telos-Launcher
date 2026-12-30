@@ -23,10 +23,13 @@ public sealed class VmController : IDisposable
     public bool AdbReady { get; private set; }
     public string ActiveAccel { get; private set; } = "auto";
 
+    private readonly List<Process> _appWindows = new();
+
     public event Action<string>? Log;
     public event Action<bool>? StateChanged;
     public event Action<bool>? PausedChanged;
     public event Action<bool>? AdbStateChanged;
+    public event Action? GuestPostBootReady;
 
     public string GetSystemImagePath(VmConfig cfg)
     {
@@ -106,37 +109,63 @@ public sealed class VmController : IDisposable
         try
         {
             var sb = new StringBuilder();
+            var isGaming = string.Equals(cfg.PerformanceProfile, "gaming", StringComparison.OrdinalIgnoreCase);
+            var isLowRam = string.Equals(cfg.PerformanceProfile, "low-ram", StringComparison.OrdinalIgnoreCase);
+            var hasHwAccel = !ActiveAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase);
+
             if (PlatformInfo.IsArm64)
             {
-                var cpuModel = ActiveAccel.StartsWith("tcg") ? "cortex-a72" : "host";
+                var cpuModel = hasHwAccel ? "host" : "cortex-a72";
                 sb.Append($"-accel {ActiveAccel} -machine virt -cpu {cpuModel} ");
                 sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
                 var efi = PlatformInfo.FindEfiFirmwareForArm64();
                 if (efi != null) sb.Append($"-bios \"{efi}\" ");
-                sb.Append("-device virtio-gpu-pci -device qemu-xhci -device usb-kbd -device usb-tablet ");
+                sb.Append("-device virtio-gpu-pci -device qemu-xhci,id=telosxhci -device usb-kbd -device usb-tablet ");
             }
             else
             {
-                sb.Append($"-accel {ActiveAccel} -machine q35 -cpu qemu64 ");
+                var cpuModel = hasHwAccel ? "host" : "qemu64";
+                sb.Append($"-accel {ActiveAccel} -machine q35 -cpu {cpuModel} ");
                 sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
-                sb.Append("-vga virtio -usb -device usb-tablet -device virtio-keyboard-pci ");
+                var vgaDev = cfg.EnableGpuAcceleration ? "-vga virtio " : "-vga std ";
+                sb.Append(vgaDev);
+                sb.Append("-device qemu-xhci,id=telosxhci -device usb-tablet -device virtio-keyboard-pci ");
+                if (cfg.EnableAudio)
+                    sb.Append("-device ich9-intel-hda -device hda-duplex ");
+            }
+
+            // Performance devices: fast entropy & dynamic memory ballooning
+            sb.Append("-device virtio-rng-pci ");
+            if (!isLowRam)
+                sb.Append("-device virtio-balloon-pci ");
+
+            // Static USB Passthrough (e.g., UVC webcam for Telos Camera)
+            var usbList = cfg.UsbPassthroughDevices ?? new List<string>();
+            foreach (var rawId in usbList)
+            {
+                if (UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
+                {
+                    var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);
+                    sb.Append($"-device usb-host,id={devId},bus=telosxhci.0,vendorid=0x{vid},productid=0x{pid} ");
+                }
             }
 
             // Built-in loopback display (VNC) + loopback control monitor
             sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay} ");
             sb.Append($"-monitor tcp:127.0.0.1:{cfg.MonitorPort},server,nowait ");
 
+            var diskCacheFlags = isGaming ? ",cache=writeback,aio=threads" : "";
             if (cfg.VaultEncrypted)
             {
                 if (string.IsNullOrEmpty(passphrase))
                     throw new InvalidOperationException("Enter your Vault password to unlock encrypted Android storage.");
                 secretFile = StorageEngine.CreateSecretFile(passphrase);
                 sb.Append($"--object secret,id=sec0,file=\"{secretFile}\" ");
-                sb.Append($"-drive driver=qcow2,file.filename=\"{disk}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap ");
+                sb.Append($"-drive driver=qcow2,file.filename=\"{disk}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
             }
             else
             {
-                sb.Append($"-drive file=\"{disk}\",if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap ");
+                sb.Append($"-drive file=\"{disk}\",if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
             }
 
             if (needIso && File.Exists(sysImage))
@@ -223,8 +252,21 @@ public sealed class VmController : IDisposable
 
             await EnsureAndSideloadTelosApkAsync(adb, cfg);
             await EnsureAndSideloadAddonsAsync(adb, cfg);
+            await ApplyGuestGamingTweaksAsync(cfg);
             StartSharedBridge(adb, cfg);
-            Log?.Invoke("Telos Android VM ready (embedded display + drag-in + TelosShared bridge active).");
+            if (cfg.EnableHostAppShortcuts)
+            {
+                try
+                {
+                    var apps = await ListInstalledGuestAppsAsync(cfg);
+                    await SyncGuestAppIconsAsync(cfg, apps);
+                    HostAppIntegration.InstallShortcuts(apps, cfg.WindowedAppMode, cfg);
+                    Log?.Invoke($"Synced {apps.Count} OS app shortcuts with icons (priority={cfg.IconPriority}, windowed={cfg.WindowedAppMode}).");
+                }
+                catch (Exception ex) { Log?.Invoke($"App shortcut sync note: {ex.Message}"); }
+            }
+            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, accel={ActiveAccel}, display + drag-in + TelosShared active).");
+            GuestPostBootReady?.Invoke();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -374,13 +416,26 @@ public sealed class VmController : IDisposable
         var scrcpy = scrcpyPath ?? PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         try
         {
+            var isGaming = string.Equals(cfg.PerformanceProfile, "gaming", StringComparison.OrdinalIgnoreCase);
             var psi = new ProcessStartInfo
             {
                 FileName = scrcpy,
-                Arguments = $"-s 127.0.0.1:{cfg.AdbPort} --window-title \"Telos Android ({PlatformInfo.GuestArch})\" --stay-awake --push-target /sdcard/Download/TelosShared",
                 CreateNoWindow = false,
                 UseShellExecute = false
             };
+            psi.ArgumentList.Add("-s");
+            psi.ArgumentList.Add($"127.0.0.1:{cfg.AdbPort}");
+            psi.ArgumentList.Add("--window-title");
+            psi.ArgumentList.Add($"Telos Android ({PlatformInfo.GuestArch})");
+            psi.ArgumentList.Add("--stay-awake");
+            psi.ArgumentList.Add("--push-target");
+            psi.ArgumentList.Add("/sdcard/Download/TelosShared");
+            if (isGaming)
+            {
+                psi.ArgumentList.Add("--video-codec=h264");
+                psi.ArgumentList.Add("--max-fps=60");
+                psi.ArgumentList.Add("--video-bit-rate=16M");
+            }
             var dir = Path.GetDirectoryName(scrcpy);
             if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
             _scrcpy = Process.Start(psi);
@@ -388,6 +443,283 @@ public sealed class VmController : IDisposable
         catch (Exception ex)
         {
             Log?.Invoke($"Could not open scrcpy window: {ex.Message}");
+        }
+    }
+
+    // --- Live USB Hot-Plug / Unplug (Camera & Peripherals) ---
+    public async Task<string> AttachUsbDeviceAsync(string rawId)
+    {
+        if (!IsRunning) return "VM not running (saved for next boot).";
+        if (!UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
+            return "Invalid USB VID:PID.";
+        var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);
+        var resp = await Monitor.SendCommandAsync($"device_add usb-host,id={devId},bus=telosxhci.0,vendorid=0x{vid},productid=0x{pid}", 6000);
+        Log?.Invoke($"USB hot-plug attach {vid}:{pid} -> {(resp.Contains("ERROR") ? resp.Trim() : "OK")}");
+        return resp;
+    }
+
+    public async Task<string> DetachUsbDeviceAsync(string rawId)
+    {
+        if (!IsRunning) return "VM not running.";
+        if (!UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
+            return "Invalid USB VID:PID.";
+        var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);
+        var resp = await Monitor.SendCommandAsync($"device_del {devId}", 6000);
+        Log?.Invoke($"USB hot-plug detach {vid}:{pid} -> {(resp.Contains("ERROR") ? resp.Trim() : "OK")}");
+        return resp;
+    }
+
+    // --- Telos Camera / Guest Camera Readiness Probe ---
+    public async Task<string> ProbeGuestCamerasAsync(VmConfig cfg)
+    {
+        if (!AdbReady) return "Start the VM and wait for ADB before probing guest cameras.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+        var devNodes = (await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "ls", "/dev/video*" })).Trim();
+        var camDump = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "dumpsys", "media.camera" });
+
+        int camCount = 0;
+        foreach (var line in camDump.Split(new[] { '\r', '\n' }))
+        {
+            var t = line.Trim();
+            if (t.StartsWith("Number of camera devices:", StringComparison.OrdinalIgnoreCase))
+            {
+                var tail = t.Split(':').LastOrDefault()?.Trim();
+                if (int.TryParse(tail, out var parsed)) camCount = parsed;
+            }
+        }
+        var hasVideoDev = !string.IsNullOrEmpty(devNodes) && !devNodes.Contains("No such file", StringComparison.OrdinalIgnoreCase);
+        if (camCount > 0)
+            return $"OK — Android sees {camCount} camera(s) ({(hasVideoDev ? devNodes.Replace("\n", ", ") : "HAL ready")}). Telos Camera can use it directly.";
+        if (hasVideoDev)
+            return $"Video device detected ({devNodes.Replace("\n", ", ")}), but camera HAL reports 0 devices. Reboot VM or verify UVC driver in Bliss OS.";
+        return "No camera visible inside Android yet. Select a USB webcam above, attach it, then re-check.";
+    }
+
+    // --- Waydroid-style Guest App Enumeration & Windowed/Freeform Launch ---
+    public async Task<List<GuestAndroidApp>> ListInstalledGuestAppsAsync(VmConfig cfg)
+    {
+        var result = new List<GuestAndroidApp>();
+        if (!AdbReady) return result;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+        var output = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "pm", "list", "packages", "-3" });
+        var installedShortcuts = new HashSet<string>(HostAppIntegration.ListInstalledShortcutPackages(), StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void AddPkg(string pkg)
+        {
+            if (!HostAppIntegration.IsValidPackageName(pkg) || !seen.Add(pkg)) return;
+            var friendly = HostAppIntegration.FriendlyNameFromPackage(pkg);
+            var resolvedIcon = HostAppIntegration.ResolveBestIcon(cfg, pkg);
+            result.Add(new GuestAndroidApp
+            {
+                PackageName = pkg,
+                DisplayName = friendly,
+                ShortcutInstalled = installedShortcuts.Contains(pkg) || installedShortcuts.Contains(friendly),
+                IconPath = resolvedIcon.Path,
+                IconSource = resolvedIcon.Source
+            });
+        }
+
+        // Always expose Telos Launcher first if present on guest
+        var telosCheck = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "pm", "path", "com.dimitris.telos" });
+        if (telosCheck.Contains("package:", StringComparison.OrdinalIgnoreCase))
+            AddPkg("com.dimitris.telos");
+
+        foreach (var raw in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith("package:", StringComparison.OrdinalIgnoreCase)) continue;
+            AddPkg(line["package:".Length..].Trim());
+        }
+
+        return result.OrderBy(a => a.PackageName.Equals("com.dimitris.telos", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                     .ThenBy(a => a.DisplayName, StringComparer.OrdinalIgnoreCase)
+                     .ToList();
+    }
+
+    /// <summary>
+    /// Pulls Telos Launcher generated/icon-pack PNGs from the guest if exported, and extracts real
+    /// default raster app icons from each app's base.apk (temp APK deleted immediately).
+    /// </summary>
+    public async Task SyncGuestAppIconsAsync(VmConfig cfg, IList<GuestAndroidApp> apps, bool forceRefresh = false)
+    {
+        if (!AdbReady || apps.Count == 0) return;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+        var telosDir = HostAppIntegration.GetTelosExportedIconDir(cfg);
+        var defaultDir = HostAppIntegration.GetDefaultAppIconDir(cfg);
+        var tmpDir = Path.Combine(Path.GetTempPath(), "telos-vm-apk-icons");
+        Directory.CreateDirectory(tmpDir);
+
+        int telosCount = 0;
+        int defaultCount = 0;
+        foreach (var app in apps)
+        {
+            if (!HostAppIntegration.IsValidPackageName(app.PackageName)) continue;
+
+            // 1. Check Telos Launcher generated / active icon-pack export inside guest
+            var localTelosPng = Path.Combine(telosDir, $"{app.PackageName}.png");
+            if (forceRefresh || !File.Exists(localTelosPng))
+            {
+                var remoteCandidates = new[]
+                {
+                    $"/sdcard/Download/TelosShared/Icons/{app.PackageName}.png",
+                    $"/sdcard/Android/data/com.dimitris.telos/files/icons/{app.PackageName}.png"
+                };
+                foreach (var remote in remoteCandidates)
+                {
+                    var check = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "ls", remote });
+                    if (string.IsNullOrWhiteSpace(check) || check.Contains("No such file", StringComparison.OrdinalIgnoreCase)) continue;
+                    await RunAdbArgsAsync(adb, new[] { "-s", serial, "pull", remote, localTelosPng });
+                    if (File.Exists(localTelosPng) && new FileInfo(localTelosPng).Length > 0)
+                    {
+                        telosCount++;
+                        break;
+                    }
+                }
+            }
+
+            // 2. Fallback: extract real default app icon from base.apk
+            var localDefaultPng = Path.Combine(defaultDir, $"{app.PackageName}.png");
+            if (forceRefresh || !File.Exists(localDefaultPng))
+            {
+                var pmOut = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "pm", "path", app.PackageName });
+                var remoteApk = pmOut
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(l => l.Trim())
+                    .Where(l => l.StartsWith("package:", StringComparison.OrdinalIgnoreCase))
+                    .Select(l => l["package:".Length..].Trim())
+                    .FirstOrDefault(p => p.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) &&
+                        (p.StartsWith("/data/app/", StringComparison.Ordinal) ||
+                         p.StartsWith("/system/", StringComparison.Ordinal) ||
+                         p.StartsWith("/product/", StringComparison.Ordinal) ||
+                         p.StartsWith("/apex/", StringComparison.Ordinal)));
+
+                if (!string.IsNullOrEmpty(remoteApk))
+                {
+                    var tmpApk = Path.Combine(tmpDir, $"{app.PackageName}.apk");
+                    try
+                    {
+                        await RunAdbArgsAsync(adb, new[] { "-s", serial, "pull", remoteApk, tmpApk });
+                        if (HostAppIntegration.ExtractBestIconFromApk(tmpApk, localDefaultPng))
+                            defaultCount++;
+                    }
+                    finally
+                    {
+                        try { if (File.Exists(tmpApk)) File.Delete(tmpApk); } catch { }
+                    }
+                }
+            }
+
+            var resolved = HostAppIntegration.ResolveBestIcon(cfg, app.PackageName);
+            app.IconPath = resolved.Path;
+            app.IconSource = resolved.Source;
+        }
+        Log?.Invoke($"Synced app icons: {telosCount} from Telos/Pack export, {defaultCount} extracted from APKs.");
+    }
+
+    public async Task ApplyGuestGamingTweaksAsync(VmConfig cfg)
+    {
+        if (!AdbReady) return;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+        var isGaming = string.Equals(cfg.PerformanceProfile, "gaming", StringComparison.OrdinalIgnoreCase);
+        var animScale = isGaming ? "0.5" : "1.0";
+
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "window_animation_scale", animScale });
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "transition_animation_scale", animScale });
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "animator_duration_scale", animScale });
+        // Always enable freeform windowing so apps can run windowed instead of forced fullscreen
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "enable_freeform_support", "1" });
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "force_resizable_activities", "1" });
+        Log?.Invoke($"Applied guest performance tweaks (profile={cfg.PerformanceProfile}, anim={animScale}x, freeform=ON).");
+    }
+
+    public async Task LaunchGuestAppAsync(VmConfig cfg, string packageName, bool windowed)
+    {
+        if (!HostAppIntegration.IsValidPackageName(packageName))
+        {
+            Log?.Invoke($"Invalid package name: {packageName}");
+            return;
+        }
+        if (!AdbReady)
+        {
+            Log?.Invoke("VM ADB is not ready yet — wait for Android to finish booting.");
+            return;
+        }
+
+        var isGaming = string.Equals(cfg.PerformanceProfile, "gaming", StringComparison.OrdinalIgnoreCase);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+
+        // Preferred Waydroid-style isolated desktop window via scrcpy virtual display (--new-display + --start-app)
+        if (windowed)
+        {
+            var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
+            if (!string.IsNullOrEmpty(scrcpy) && (File.Exists(scrcpy) || !Path.IsPathRooted(scrcpy)))
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = scrcpy,
+                        CreateNoWindow = false,
+                        UseShellExecute = false
+                    };
+                    psi.ArgumentList.Add("-s");
+                    psi.ArgumentList.Add(serial);
+                    psi.ArgumentList.Add("--new-display=1280x800");
+                    psi.ArgumentList.Add($"--start-app={packageName}");
+                    psi.ArgumentList.Add("--window-title");
+                    psi.ArgumentList.Add($"{HostAppIntegration.FriendlyNameFromPackage(packageName)} (Telos)");
+                    psi.ArgumentList.Add("--stay-awake");
+                    if (isGaming)
+                    {
+                        psi.ArgumentList.Add("--video-codec=h264");
+                        psi.ArgumentList.Add("--max-fps=60");
+                        psi.ArgumentList.Add("--video-bit-rate=16M");
+                    }
+                    var dir = Path.GetDirectoryName(scrcpy);
+                    if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
+                    var proc = Process.Start(psi);
+                    if (proc != null)
+                    {
+                        lock (_appWindows) { _appWindows.RemoveAll(p => p.HasExited); _appWindows.Add(proc); }
+                        Log?.Invoke($"Launched {packageName} in its own windowed desktop display (scrcpy).");
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log?.Invoke($"scrcpy --new-display unavailable ({ex.Message}); falling back to Android freeform window.");
+                }
+            }
+        }
+
+        // Fallback: Android freeform window (--windowingMode 5) or standard launch
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "enable_freeform_support", "1" });
+        await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "force_resizable_activities", "1" });
+
+        var resolved = await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "cmd", "package", "resolve-activity", "--brief", packageName });
+        var component = resolved
+            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .LastOrDefault(l => l.Contains('/'));
+
+        if (!string.IsNullOrEmpty(component))
+        {
+            if (windowed)
+                await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "am", "start", "--windowingMode", "5", "-n", component });
+            else
+                await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "am", "start", "-n", component });
+            Log?.Invoke($"Launched {packageName} ({(windowed ? "freeform window" : "normal")}).");
+        }
+        else
+        {
+            await RunAdbArgsAsync(adb, new[] { "-s", serial, "shell", "monkey", "-p", packageName, "-c", "android.intent.category.LAUNCHER", "1" });
+            Log?.Invoke($"Launched {packageName}.");
         }
     }
 
@@ -619,10 +951,46 @@ public sealed class VmController : IDisposable
         }
     }
 
+    private static async Task<string> RunAdbArgsAsync(string adb, IReadOnlyList<string> args)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = adb,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            foreach (var a in args) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            if (p == null) return string.Empty;
+            var stdoutTask = p.StandardOutput.ReadToEndAsync();
+            var stderrTask = p.StandardError.ReadToEndAsync();
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            try { await p.WaitForExitAsync(cts.Token); }
+            catch { try { p.Kill(true); } catch { } }
+            return await stdoutTask;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
     public void Dispose()
     {
         StopBackgroundTasks();
         Vnc.Dispose();
+        lock (_appWindows)
+        {
+            foreach (var w in _appWindows)
+            {
+                try { if (!w.HasExited) w.Kill(true); } catch { }
+            }
+            _appWindows.Clear();
+        }
         try { if (_scrcpy != null && !_scrcpy.HasExited) _scrcpy.Kill(true); } catch { }
         try { if (_qemu != null && !_qemu.HasExited) _qemu.Kill(true); } catch { }
     }

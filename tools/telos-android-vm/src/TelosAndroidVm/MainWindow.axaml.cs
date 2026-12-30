@@ -24,10 +24,19 @@ public partial class MainWindow : Window
     private byte _pointerButtons;
     private DispatcherTimer? _autoHideTimer;
     private string _activeTab = "Home";
+    private string? _startupPackage;
+    private bool? _startupWindowed;
+    private bool _startupLaunchHandled;
+    private List<GuestAndroidApp> _guestApps = new();
+    private List<HostUsbDevice> _hostUsbDevices = new();
 
-    public MainWindow()
+    public MainWindow() : this(null, null) { }
+
+    public MainWindow(string? startupPackage, bool? startupWindowed)
     {
         InitializeComponent();
+        _startupPackage = startupPackage;
+        _startupWindowed = startupWindowed;
         _cfg = ConfigStore.Load();
         Localization.Apply(_cfg.Language);
 
@@ -40,6 +49,15 @@ public partial class MainWindow : Window
         _vm.StateChanged += running => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(running));
         _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
         _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
+        _vm.GuestPostBootReady += () => Dispatcher.UIThread.Post(async () =>
+        {
+            RefreshHostAppLinksCount();
+            if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupPackage))
+            {
+                _startupLaunchHandled = true;
+                await _vm.LaunchGuestAppAsync(_cfg, _startupPackage, _startupWindowed ?? _cfg.WindowedAppMode);
+            }
+        });
         _vm.Vnc.FramebufferUpdated += bmp => Dispatcher.UIThread.Post(() =>
         {
             if (bmp != null)
@@ -94,7 +112,23 @@ public partial class MainWindow : Window
         }
         else
         {
-            Opened += async (_, _) => await RunAutoUpdateChecksIfEnabledAsync();
+            Opened += async (_, _) =>
+            {
+                _ = RunAutoUpdateChecksIfEnabledAsync();
+                if (!string.IsNullOrEmpty(_startupPackage) && !_startupLaunchHandled)
+                {
+                    AppendLog($"Shortcut launch requested for {_startupPackage}...");
+                    if (_vm.IsRunning && _vm.AdbReady)
+                    {
+                        _startupLaunchHandled = true;
+                        await _vm.LaunchGuestAppAsync(_cfg, _startupPackage, _startupWindowed ?? _cfg.WindowedAppMode);
+                    }
+                    else if (!_vm.IsRunning)
+                    {
+                        StartStop_Click(this, new RoutedEventArgs());
+                    }
+                }
+            };
         }
     }
 
@@ -268,6 +302,42 @@ public partial class MainWindow : Window
         BtnUpdateRoot.Content = Localization.T("btn_update_root");
         RootNoteText.Text = Localization.T("root_note");
 
+        AppsTitleText.Text = Localization.T("apps_title");
+        AppsSubText.Text = Localization.T("apps_sub");
+        AdvEnableHostAppLinksCheck.Content = Localization.T("chk_host_app_links");
+        AdvWindowedModeCheck.Content = Localization.T("chk_windowed_mode");
+        LblIconPriorityText.Text = Localization.T("lbl_icon_priority");
+        if (AdvIconPriorityCombo.Items.Count >= 3)
+        {
+            if (AdvIconPriorityCombo.Items[0] is ComboBoxItem ip0) ip0.Content = Localization.T("icon_prio_telos");
+            if (AdvIconPriorityCombo.Items[1] is ComboBoxItem ip1) ip1.Content = Localization.T("icon_prio_pack");
+            if (AdvIconPriorityCombo.Items[2] is ComboBoxItem ip2) ip2.Content = Localization.T("icon_prio_default");
+        }
+        BtnPickIconPack.Content = Localization.T("btn_pick_iconpack");
+        BtnClearIconPack.Content = Localization.T("btn_clear_iconpack");
+        BtnSyncApps.Content = Localization.T("btn_sync_apps");
+        BtnShowLinks.Content = Localization.T("btn_show_links");
+        BtnHideLinks.Content = Localization.T("btn_hide_links");
+        BtnLaunchWindowed.Content = Localization.T("btn_launch_windowed");
+
+        UsbTitleText.Text = Localization.T("usb_title");
+        UsbPlatformNoteText.Text = UsbPassthroughManager.PlatformNote();
+        BtnScanUsb.Content = Localization.T("btn_scan_usb");
+        BtnToggleUsb.Content = Localization.T("btn_toggle_usb");
+        BtnProbeCam.Content = Localization.T("btn_probe_cam");
+
+        PerfTitleText.Text = Localization.T("perf_title");
+        LblPerfProfileText.Text = Localization.T("lbl_perf_profile");
+        if (AdvPerfProfileCombo.Items.Count >= 3)
+        {
+            if (AdvPerfProfileCombo.Items[0] is ComboBoxItem pp0) pp0.Content = Localization.T("perf_balanced");
+            if (AdvPerfProfileCombo.Items[1] is ComboBoxItem pp1) pp1.Content = Localization.T("perf_gaming");
+            if (AdvPerfProfileCombo.Items[2] is ComboBoxItem pp2) pp2.Content = Localization.T("perf_lowram");
+        }
+        AdvEnableAudioCheck.Content = Localization.T("chk_enable_audio");
+        AdvEnableGpuCheck.Content = Localization.T("chk_enable_gpu");
+        BtnApplyTweaks.Content = Localization.T("btn_apply_tweaks");
+
         UpdateVariantComboLabels(AdvVariantCombo);
         UpdateVariantComboLabels(WizVariantCombo);
 
@@ -360,6 +430,22 @@ public partial class MainWindow : Window
         AdvAutoUpdateRootCheck.IsChecked = _cfg.AutoUpdateRoot;
         SyncComboTag(AdvRootProviderCombo, _cfg.RootProvider);
         RootStatusText.Text = $"Installed: {_cfg.CurrentRootVersion} ({_cfg.RootProvider})";
+
+        AdvEnableHostAppLinksCheck.IsChecked = _cfg.EnableHostAppShortcuts;
+        AdvWindowedModeCheck.IsChecked = _cfg.WindowedAppMode;
+        SyncComboTag(AdvIconPriorityCombo, _cfg.IconPriority);
+        IconPackPathText.Text = string.IsNullOrWhiteSpace(_cfg.HostIconPackPath)
+            ? "Host Icon Pack: None (using Telos exports + APK default icons)"
+            : $"Host Icon Pack: {_cfg.HostIconPackPath}";
+        AdvPerfProfileCombo.SelectedIndex = _cfg.PerformanceProfile switch
+        {
+            "balanced" => 0,
+            "low-ram" => 2,
+            _ => 1
+        };
+        AdvEnableAudioCheck.IsChecked = _cfg.EnableAudio;
+        AdvEnableGpuCheck.IsChecked = _cfg.EnableGpuAcceleration;
+        RefreshHostAppLinksCount();
 
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
@@ -537,7 +623,12 @@ public partial class MainWindow : Window
         SetActive(NavModeBtn, tag == "Mode");
         SetActive(NavSettingsBtn, tag == "Settings");
 
-        if (tag == "Advanced") RefreshPrereqStatus();
+        if (tag == "Advanced")
+        {
+            RefreshPrereqStatus();
+            RefreshHostAppLinksCount();
+            if (_hostUsbDevices.Count == 0) RefreshUsbDevicesList();
+        }
         if (tag == "Display")
         {
             ApplyToolbarPosition();
@@ -1486,6 +1577,233 @@ public partial class MainWindow : Window
         {
             AdvProgressCard.IsVisible = false;
         }
+    }
+
+    // --- Waydroid-style Host App Shortcuts, Icon Priority, USB Passthrough (Camera) & Gaming Boost ---
+    private void RefreshHostAppLinksCount()
+    {
+        var count = HostAppIntegration.CountInstalledShortcuts();
+        HostAppLinksCountText.Text = $"{count} links";
+    }
+
+    private void RenderGuestAppsList()
+    {
+        HostAppsList.Items.Clear();
+        foreach (var app in _guestApps)
+        {
+            var resolved = HostAppIntegration.ResolveBestIcon(_cfg, app.PackageName);
+            app.IconPath = resolved.Path;
+            app.IconSource = resolved.Source;
+            var linkTag = app.ShortcutInstalled ? "[LINK]" : "[—]";
+            HostAppsList.Items.Add(new ListBoxItem
+            {
+                Content = $"{linkTag} {app.DisplayName}  ({app.PackageName})  ·  Icon: {app.IconSource}",
+                Tag = app.PackageName
+            });
+        }
+        RefreshHostAppLinksCount();
+    }
+
+    private void HostAppPolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.EnableHostAppShortcuts = AdvEnableHostAppLinksCheck.IsChecked == true;
+        _cfg.WindowedAppMode = AdvWindowedModeCheck.IsChecked == true;
+        ConfigStore.Save(_cfg);
+    }
+
+    private void IconPriority_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (AdvIconPriorityCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string mode)
+        {
+            _cfg.IconPriority = mode;
+            ConfigStore.Save(_cfg);
+            RenderGuestAppsList();
+        }
+    }
+
+    private async void PickIconPack_Click(object? sender, RoutedEventArgs e)
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Select Icon Pack Folder (PNG / ICO files named by package or app)",
+            AllowMultiple = false
+        });
+        var dir = folders.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(dir)) return;
+        _cfg.HostIconPackPath = dir;
+        ConfigStore.Save(_cfg);
+        IconPackPathText.Text = $"Host Icon Pack: {dir}";
+        RenderGuestAppsList();
+        AppendLog($"Selected host icon pack folder: {dir}");
+    }
+
+    private void ClearIconPack_Click(object? sender, RoutedEventArgs e)
+    {
+        _cfg.HostIconPackPath = null;
+        ConfigStore.Save(_cfg);
+        IconPackPathText.Text = "Host Icon Pack: None (using Telos exports + APK default icons)";
+        RenderGuestAppsList();
+        AppendLog("Cleared custom host icon pack folder.");
+    }
+
+    private async void SyncHostApps_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady)
+        {
+            AppendLog("Start the VM and wait for ADB before scanning Android apps.");
+            return;
+        }
+        BtnSyncApps.IsEnabled = false;
+        try
+        {
+            _guestApps = await _vm.ListInstalledGuestAppsAsync(_cfg);
+            await _vm.SyncGuestAppIconsAsync(_cfg, _guestApps);
+            RenderGuestAppsList();
+            AppendLog($"Found {_guestApps.Count} Android apps and refreshed icons (priority={_cfg.IconPriority}).");
+        }
+        finally
+        {
+            BtnSyncApps.IsEnabled = true;
+        }
+    }
+
+    private async void ShowAllAppLinks_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnShowLinks.IsEnabled = false;
+        try
+        {
+            if (_guestApps.Count == 0 && _vm.AdbReady)
+            {
+                _guestApps = await _vm.ListInstalledGuestAppsAsync(_cfg);
+                await _vm.SyncGuestAppIconsAsync(_cfg, _guestApps);
+            }
+            if (_guestApps.Count == 0)
+            {
+                // Always expose Telos Launcher shortcut even before first scan
+                _guestApps.Add(new GuestAndroidApp { PackageName = "com.dimitris.telos", DisplayName = "Telos Launcher" });
+            }
+            HostAppIntegration.InstallShortcuts(_guestApps, _cfg.WindowedAppMode, _cfg);
+            foreach (var a in _guestApps) a.ShortcutInstalled = true;
+            _cfg.EnableHostAppShortcuts = true;
+            AdvEnableHostAppLinksCheck.IsChecked = true;
+            ConfigStore.Save(_cfg);
+            RenderGuestAppsList();
+            AppendLog($"Created/updated {_guestApps.Count} OS app shortcuts in {HostAppIntegration.GetShortcutDir()}.");
+        }
+        finally
+        {
+            BtnShowLinks.IsEnabled = true;
+        }
+    }
+
+    private void HideAllAppLinks_Click(object? sender, RoutedEventArgs e)
+    {
+        var removed = HostAppIntegration.RemoveAllShortcuts();
+        foreach (var a in _guestApps) a.ShortcutInstalled = false;
+        _cfg.EnableHostAppShortcuts = false;
+        AdvEnableHostAppLinksCheck.IsChecked = false;
+        ConfigStore.Save(_cfg);
+        RenderGuestAppsList();
+        AppendLog($"Hidden/removed {removed} OS app shortcuts.");
+    }
+
+    private async void LaunchSelectedAppWindowed_Click(object? sender, RoutedEventArgs e)
+    {
+        var pkg = (HostAppsList.SelectedItem as ListBoxItem)?.Tag as string ?? "com.dimitris.telos";
+        await _vm.LaunchGuestAppAsync(_cfg, pkg, windowed: true);
+    }
+
+    private void RefreshUsbDevicesList()
+    {
+        _hostUsbDevices = UsbPassthroughManager.EnumerateDevices();
+        UsbDevicesList.Items.Clear();
+        var attached = new HashSet<string>(_cfg.UsbPassthroughDevices ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+        foreach (var dev in _hostUsbDevices)
+        {
+            var badge = attached.Contains(dev.Id) ? "[PASS] " : "";
+            UsbDevicesList.Items.Add(new ListBoxItem
+            {
+                Content = $"{badge}{dev.DisplayLabel}",
+                Tag = dev.Id
+            });
+        }
+        if (_hostUsbDevices.Count == 0)
+            UsbDevicesList.Items.Add(new ListBoxItem { Content = "No USB devices detected on host.", Tag = "" });
+    }
+
+    private void ScanUsb_Click(object? sender, RoutedEventArgs e)
+    {
+        RefreshUsbDevicesList();
+        AppendLog($"Scanned USB devices: {_hostUsbDevices.Count} found.");
+    }
+
+    private async void ToggleUsbDevice_Click(object? sender, RoutedEventArgs e)
+    {
+        var id = (UsbDevicesList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(id) || !UsbPassthroughManager.TryParseId(id, out var vid, out var pid))
+        {
+            AppendLog("Select a USB device (e.g., your webcam) from the list first.");
+            return;
+        }
+        var norm = $"{vid}:{pid}";
+        _cfg.UsbPassthroughDevices ??= new List<string>();
+        var idx = _cfg.UsbPassthroughDevices.FindIndex(x => string.Equals(x, norm, StringComparison.OrdinalIgnoreCase));
+        if (idx >= 0)
+        {
+            _cfg.UsbPassthroughDevices.RemoveAt(idx);
+            ConfigStore.Save(_cfg);
+            if (_vm.IsRunning) await _vm.DetachUsbDeviceAsync(norm);
+            AppendLog($"Removed USB passthrough for {norm}.");
+        }
+        else
+        {
+            _cfg.UsbPassthroughDevices.Add(norm);
+            ConfigStore.Save(_cfg);
+            if (_vm.IsRunning) await _vm.AttachUsbDeviceAsync(norm);
+            AppendLog($"Enabled USB passthrough for {norm} (live hot-plug attempted if VM is running).");
+        }
+        RefreshUsbDevicesList();
+    }
+
+    private async void ProbeGuestCamera_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnProbeCam.IsEnabled = false;
+        try
+        {
+            var status = await _vm.ProbeGuestCamerasAsync(_cfg);
+            CameraStatusText.Text = status;
+            AppendLog($"Camera check: {status}");
+        }
+        finally
+        {
+            BtnProbeCam.IsEnabled = true;
+        }
+    }
+
+    private void PerfProfile_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (AdvPerfProfileCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string profile)
+        {
+            _cfg.PerformanceProfile = profile;
+            ConfigStore.Save(_cfg);
+            AppendLog($"Performance profile set to {profile} (CPU/disk flags apply on next VM boot).");
+        }
+    }
+
+    private void PerfPolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.EnableAudio = AdvEnableAudioCheck.IsChecked == true;
+        _cfg.EnableGpuAcceleration = AdvEnableGpuCheck.IsChecked == true;
+        ConfigStore.Save(_cfg);
+    }
+
+    private async void ApplyGuestTweaks_Click(object? sender, RoutedEventArgs e)
+    {
+        await _vm.ApplyGuestGamingTweaksAsync(_cfg);
     }
 
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => ActivityLogBox.Text = string.Empty;
