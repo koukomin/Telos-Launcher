@@ -131,6 +131,9 @@ public sealed class VmController : IDisposable
             if (!string.IsNullOrEmpty(qemuDir)) psi.WorkingDirectory = qemuDir;
 
             _qemu = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
+            _qemu.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Log?.Invoke(e.Data); };
+            _qemu.BeginErrorReadLine();
+            _qemu.BeginOutputReadLine();
             _qemu.EnableRaisingEvents = true;
             _qemu.Exited += (_, _) =>
             {
@@ -299,13 +302,16 @@ public sealed class VmController : IDisposable
                 using var p = Process.Start(new ProcessStartInfo
                 {
                     FileName = qemu,
-                    Arguments = $"-accel {accel} -machine none -nographic -version",
+                    Arguments = $"-accel {accel} -machine {(PlatformInfo.IsArm64 ? "virt" : "q35")} -nodefaults -display none -S -monitor stdio",
+                    RedirectStandardInput = true,
                     CreateNoWindow = true,
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true
                 });
                 if (p == null) continue;
+                p.StandardInput.WriteLine("quit");
+                p.StandardInput.Close();
                 if (!p.WaitForExit(6000)) { try { p.Kill(true); } catch { } continue; }
                 if (p.ExitCode == 0) return accel;
             }
