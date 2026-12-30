@@ -437,7 +437,7 @@ Every AI coding agent working in this repository MUST comply with the following 
 1. **Search & Navigation (`:services:search`, `:core:base`, `:app:ui`)**:
    - Tiered match ranking (exact > prefix > substring > fuzzy search across apps, files, contacts, calendar, notes, web, actions).
    - 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview.
-   - Android desktop / Dex-style windowing (`:services:desktop-mode`). The JVM Linux desktop module is removed from the tree.
+   - Android desktop / Dex-style windowing (`:services:desktop-mode`). The old JVM desktop module is gone; the native Linux desktop lives in `tools/telos-linux-de/`.
 
 2. **Phone & Communications (`:services:comms`, `:data:contacts`)**:
    - Telos Phone: Dialer, recents, contacts, dual SIM support, call recording (VOICE_CALL, silence retry, Shizuku/root CAPTURE_AUDIO_OUTPUT), call screening (prefix/regex/outgoing, max priority), SIP.
