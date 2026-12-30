@@ -9,6 +9,7 @@ import de.mm20.launcher2.crashreporter.CrashReporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import kotlin.jvm.Volatile
 import java.io.File
 
@@ -108,7 +109,7 @@ class WallpapersService(private val context: Context) {
      * to reload. If [appendToPlaylist] is true, adds it to the list instead of replacing.
      */
     suspend fun setVideoWallpaper(uri: Uri, appendToPlaylist: Boolean = false): Boolean {
-        return withContext(Dispatchers.IO) {
+        return videoWrites.withLock { withContext(Dispatchers.IO) {
             val dir = getVideoDir(context)
             dir.mkdirs()
             val stem = if (appendToPlaylist) "video_${System.currentTimeMillis()}" else "video"
@@ -134,8 +135,19 @@ class WallpapersService(private val context: Context) {
                     }
                     gifWallpaperDimensions(header, tmp.length())
                 }
+                if (!gif) {
+                    val metadata = android.media.MediaMetadataRetriever()
+                    try {
+                        metadata.setDataSource(tmp.absolutePath)
+                        if (metadata.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) != "yes") {
+                            return@withContext false
+                        }
+                    } finally {
+                        metadata.release()
+                    }
+                }
                 val target = File(dir, stem + extensionFor(uri, gif))
-                if (target.exists() && !target.delete()) return@withContext false
+                // INVARIANT: same-directory rename preserves the previous file on failure.
                 if (!tmp.renameTo(target)) return@withContext false
                 if (!appendToPlaylist) {
                     dir.listFiles()?.forEach { file ->
@@ -146,14 +158,15 @@ class WallpapersService(private val context: Context) {
                 WallpaperRestorer.markWanted(context)
                 val mediaType = if (gif) WallpaperMediaType.Gif else WallpaperMediaType.Video
                 val name = uri.lastPathSegment?.substringAfterLast('/') ?: if (gif) "GIF" else "Video"
-                historyStore.addEntry(uri, name, mediaType)
+                try { historyStore.addEntry(uri, name, mediaType) } catch (e: Exception) { CrashReporter.logException(e) }
                 true
             } catch (e: Exception) {
                 CrashReporter.logException(e)
-                tmp.delete()
                 false
+            } finally {
+                tmp.delete()
             }
-        }
+        } }
     }
 
     private fun extensionFor(uri: Uri, gif: Boolean): String {
@@ -205,7 +218,7 @@ class WallpapersService(private val context: Context) {
                 @Suppress("DEPRECATION") getVideoFile(context).exists()
     }
 
-    suspend fun clearVideoPlaylist() {
+    suspend fun clearVideoPlaylist() = videoWrites.withLock {
         withContext(Dispatchers.IO) {
             getVideoDir(context).listFiles()?.forEach { it.delete() }
             @Suppress("DEPRECATION") getVideoFile(context).delete()
@@ -236,7 +249,18 @@ class WallpapersService(private val context: Context) {
         }
     }
 
+    // Only the Android preview engine may see the candidate before confirmation.
+    fun startPreview(uri: Uri): Boolean = preview.compareAndSet(null, uri)
+
+    fun endPreview(uri: Uri): Boolean {
+        val current = preview.get() ?: return false
+        return current == uri && preview.compareAndSet(current, null)
+    }
+
     companion object {
+        private val videoWrites = kotlinx.coroutines.sync.Mutex()
+        internal val preview = java.util.concurrent.atomic.AtomicReference<Uri?>(null)
+
         internal fun getVideoDir(context: Context): File {
             return File(context.filesDir, "wallpapers/video_playlist")
         }

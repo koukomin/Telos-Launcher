@@ -353,9 +353,10 @@ class VideoWallpaperService : WallpaperService() {
             val legacyFile = WallpapersService.getVideoFile(this@VideoWallpaperService)
             val allFiles = if (files.isNullOrEmpty() && legacyFile.exists()) listOf(legacyFile) else files ?: emptyList()
 
-            if (allFiles.isEmpty()) return
-            val first = allFiles.first()
-            if (withContext(Dispatchers.IO) { GifWallpaperRenderer.isGif(first) }) {
+            val candidate = if (isPreview) WallpapersService.preview.get() else null
+            val first = allFiles.firstOrNull()
+            if (first == null && candidate == null) return
+            if (candidate == null && first != null && withContext(Dispatchers.IO) { GifWallpaperRenderer.isGif(first) }) {
                 try {
                     gifRenderer = withContext(Dispatchers.IO) {
                         GifWallpaperRenderer.create(first, surfaceHolder, { transforms }, { xOffset }, { speed })
@@ -376,7 +377,7 @@ class VideoWallpaperService : WallpaperService() {
                 p.setVideoSurfaceHolder(surfaceHolder)
                 p.repeatMode = Player.REPEAT_MODE_ALL
 
-                val mediaItems = allFiles.map { MediaItem.fromUri(android.net.Uri.fromFile(it)) }
+                val mediaItems = candidate?.let { listOf(MediaItem.fromUri(it)) } ?: allFiles.map { MediaItem.fromUri(android.net.Uri.fromFile(it)) }
                 p.setMediaItems(mediaItems)
 
                 p.setPlaybackSpeed(speed)

@@ -276,4 +276,4 @@ Static photos chosen with **Set wallpaper** offer **Home**, **Lock**, or **Both*
 
 ## Video wallpaper
 
-In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.
+In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Cancelling leaves your playlist intact. After confirmation Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.

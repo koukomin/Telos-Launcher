@@ -551,4 +551,4 @@ Stremio pre-cache uses the selected cache volume, with one active pre-cache job 
 
 ## Video wallpaper
 
-In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.
+In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Cancelling leaves your playlist intact. After confirmation Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.
