@@ -55,6 +55,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.layout.onSizeChanged
 import de.mm20.launcher2.ui.media.validViewerGesture
 import de.mm20.launcher2.ui.media.viewerPanLimit
 import androidx.compose.ui.Alignment
@@ -133,7 +134,13 @@ private fun ZoomableImage(
     var scale by remember(uri) { mutableFloatStateOf(1f) }
     var offset by remember(uri) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var dismissY by remember(uri) { mutableFloatStateOf(0f) }
+    var viewport by remember(uri) { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     var aspect by remember(uri) { mutableFloatStateOf(0f) }
+    LaunchedEffect(viewport, aspect) {
+        val limit = viewerPanLimit(androidx.compose.ui.geometry.Size(viewport.width.toFloat(), viewport.height.toFloat()), aspect, scale)
+        offset = androidx.compose.ui.geometry.Offset(offset.x.coerceIn(-limit.x, limit.x), offset.y.coerceIn(-limit.y, limit.y))
+        dismissY = 0f
+    }
     AsyncImage(
         onSuccess = { loaded ->
             val image = loaded.result.drawable
@@ -144,6 +151,7 @@ private fun ZoomableImage(
         contentScale = ContentScale.Fit,
         modifier = Modifier
             .fillMaxSize()
+            .onSizeChanged { viewport = it }
             .pointerInput(uri) {
                 detectTapGestures(
                     onTap = { onTap() },

@@ -13,6 +13,13 @@ class ViewerZoomTest {
         assertTrue(validViewerGesture(Offset(10f, 20f), 1f))
     }
 
+    @Test fun rotationMovesThePanLimitToTheOtherAxis() {
+        val old = viewerPanLimit(Size(1800f, 900f), 2f, 2f)
+        val rotated = viewerPanLimit(Size(900f, 1800f), 2f, 2f)
+        assertEquals(450f, old.y, 0f)
+        assertEquals(0f, rotated.y, 0f)
+    }
+
     @Test fun letterboxStaysCentered() {
         assertEquals(Offset(500f, 0f), viewerPanLimit(Size(1000f, 1500f), 2f, 2f))
         assertEquals(Offset(0f, 500f), viewerPanLimit(Size(1500f, 1000f), .5f, 2f))
