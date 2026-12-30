@@ -1,0 +1,1 @@
+- feat(desktop-vm): embed display, VMware toolbar, auto-i18n, prereq installer, prebuilt base, GApps/microG/Root & auto-updates
