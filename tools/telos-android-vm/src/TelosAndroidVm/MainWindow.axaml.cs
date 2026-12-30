@@ -122,6 +122,7 @@ public partial class MainWindow : Window
         NavDisplayBtn.Content = Localization.T("nav_display");
         NavUpdatesBtn.Content = Localization.T("nav_updates");
         NavStorageBtn.Content = Localization.T("nav_storage");
+        NavAdvancedBtn.Content = Localization.T("nav_advanced");
         NavModeBtn.Content = Localization.T("nav_mode");
         NavSettingsBtn.Content = Localization.T("nav_settings");
 
@@ -241,11 +242,45 @@ public partial class MainWindow : Window
         WizStep3Text.Text = Localization.T("wiz_step3");
         WizAutoTelosCheck.Content = Localization.T("wiz_auto_telos");
         WizAutoAndroidCheck.Content = Localization.T("wiz_auto_android");
+        WizStepVariantText.Text = Localization.T("wiz_step_variant");
         WizAutoHintText.Text = Localization.T("wiz_auto_hint");
         WizFinishBtn.Content = Localization.T("wiz_finish");
 
+        AdvTitleText.Text = Localization.T("adv_title");
+        AdvSubText.Text = Localization.T("adv_sub");
+        PrereqTitleText.Text = Localization.T("prereq_title");
+        BtnScanPrereq.Content = Localization.T("btn_scan_prereq");
+        BtnInstallPrereq.Content = Localization.T("btn_install_prereq");
+        QuickPrereqBtn.Content = Localization.T("btn_install_prereq");
+        PrebuiltTitleText.Text = Localization.T("prebuilt_title");
+        PrebuiltSubText.Text = Localization.T("prebuilt_sub");
+        BtnImportBase.Content = Localization.T("btn_import_base");
+        BtnExportBase.Content = Localization.T("btn_export_base");
+        BtnCheckBase.Content = Localization.T("btn_check_base");
+        VariantTitleText.Text = Localization.T("variant_title");
+        MicroGTitleText.Text = Localization.T("microg_title");
+        AdvEnableMicroGCheck.Content = Localization.T("chk_enable_microg");
+        AdvAutoUpdateMicroGCheck.Content = Localization.T("chk_autoupdate_microg");
+        BtnUpdateMicroG.Content = Localization.T("btn_update_microg");
+        RootTitleText.Text = Localization.T("root_title");
+        AdvEnableRootCheck.Content = Localization.T("chk_enable_root");
+        AdvAutoUpdateRootCheck.Content = Localization.T("chk_autoupdate_root");
+        BtnUpdateRoot.Content = Localization.T("btn_update_root");
+        RootNoteText.Text = Localization.T("root_note");
+
+        UpdateVariantComboLabels(AdvVariantCombo);
+        UpdateVariantComboLabels(WizVariantCombo);
+
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
+    }
+
+    private static void UpdateVariantComboLabels(ComboBox combo)
+    {
+        if (combo.Items.Count < 3) return;
+        if (combo.Items[0] is ComboBoxItem i0) i0.Content = Localization.T("variant_foss");
+        if (combo.Items[1] is ComboBoxItem i1) i1.Content = Localization.T("variant_gapps");
+        if (combo.Items[2] is ComboBoxItem i2) i2.Content = Localization.T("variant_microg");
     }
 
     private void LoadBrandIcons()
@@ -310,13 +345,25 @@ public partial class MainWindow : Window
         ModeDetailsText.Text =
             $"Platform: {PlatformInfo.DisplayBadge} ({PlatformInfo.HostRid})\n" +
             $"Language: {_cfg.Language} (active: {Localization.CurrentCode})\n" +
+            $"Android Edition: {_cfg.AndroidVariant.ToUpperInvariant()} · microG={_cfg.EnableMicroG} · Root={_cfg.EnableRoot} ({_cfg.RootProvider})\n" +
             $"Mode: {Capitalize(_cfg.InstallMode)}\n" +
             $"App Directory: {ConfigStore.AppBaseDir}\n" +
             $"Data & Vault Root: {ConfigStore.ResolveDataRoot(_cfg)}\n" +
             $"Shared Folder Bridge: {_cfg.SharedFolderPath}";
 
+        SyncComboTag(AdvVariantCombo, _cfg.AndroidVariant);
+        SyncComboTag(WizVariantCombo, _cfg.AndroidVariant);
+        AdvEnableMicroGCheck.IsChecked = _cfg.EnableMicroG;
+        AdvAutoUpdateMicroGCheck.IsChecked = _cfg.AutoUpdateMicroG;
+        MicroGStatusText.Text = $"Installed: {_cfg.CurrentMicroGVersion}";
+        AdvEnableRootCheck.IsChecked = _cfg.EnableRoot;
+        AdvAutoUpdateRootCheck.IsChecked = _cfg.AutoUpdateRoot;
+        SyncComboTag(AdvRootProviderCombo, _cfg.RootProvider);
+        RootStatusText.Text = $"Installed: {_cfg.CurrentRootVersion} ({_cfg.RootProvider})";
+
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
+        RefreshPrereqStatus();
     }
 
     private void RefreshSetupChecklist()
@@ -328,7 +375,7 @@ public partial class MainWindow : Window
         StepVaultStatus.Text = vaultOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_missing");
         StepVaultStatus.Foreground = SolidColorBrush.Parse(vaultOk ? "#10B981" : "#F59E0B");
 
-        StepImageStatus.Text = imgOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_missing");
+        StepImageStatus.Text = imgOk ? $"✓ {Localization.T("step_ready")} ({_cfg.AndroidVariant.ToUpperInvariant()})" : Localization.T("step_missing");
         StepImageStatus.Foreground = SolidColorBrush.Parse(imgOk ? "#10B981" : "#F59E0B");
 
         StepBootStatus.Text = _cfg.BootFromInstalledDiskOnly ? "✓ Disk Only" : "ISO + Built-in Screen";
@@ -338,6 +385,22 @@ public partial class MainWindow : Window
         StepTelosStatus.Foreground = SolidColorBrush.Parse(apkOk ? "#10B981" : "#38BDF8");
 
         QuickDownloadAndroidBtn.IsVisible = !imgOk;
+    }
+
+    private void RefreshPrereqStatus()
+    {
+        try
+        {
+            var report = PrereqManager.Probe();
+            var lines = report.Items.Select(i => $"{(i.Found ? "[✓]" : "[!]")} {i.Name}: {i.Detail}");
+            PrereqListText.Text = string.Join(Environment.NewLine, lines);
+            PrereqCmdText.Text = $"({report.PackageManagerLabel}) {report.SuggestedInstallCommand}";
+            QuickPrereqBtn.IsVisible = !report.AllCoreReady;
+            HomePrereqHintText.IsVisible = !report.AllCoreReady;
+            if (!report.AllCoreReady)
+                HomePrereqHintText.Text = $"Missing tools ({report.PackageManagerLabel}). Click 'Auto-Install Tools' to install QEMU / ADB automatically.";
+        }
+        catch { }
     }
 
     private void UpdateVmStatusUi(bool running)
@@ -462,6 +525,7 @@ public partial class MainWindow : Window
         PanelDisplay.IsVisible = tag == "Display";
         PanelUpdates.IsVisible = tag == "Updates";
         PanelStorage.IsVisible = tag == "Storage";
+        PanelAdvanced.IsVisible = tag == "Advanced";
         PanelMode.IsVisible = tag == "Mode";
         PanelSettings.IsVisible = tag == "Settings";
 
@@ -469,9 +533,11 @@ public partial class MainWindow : Window
         SetActive(NavDisplayBtn, tag == "Display");
         SetActive(NavUpdatesBtn, tag == "Updates");
         SetActive(NavStorageBtn, tag == "Storage");
+        SetActive(NavAdvancedBtn, tag == "Advanced");
         SetActive(NavModeBtn, tag == "Mode");
         SetActive(NavSettingsBtn, tag == "Settings");
 
+        if (tag == "Advanced") RefreshPrereqStatus();
         if (tag == "Display")
         {
             ApplyToolbarPosition();
@@ -770,6 +836,19 @@ public partial class MainWindow : Window
 
         _cfg.AutoUpdateTelos = WizAutoTelosCheck.IsChecked == true;
         _cfg.AutoUpdateAndroid = WizAutoAndroidCheck.IsChecked == true;
+        if (WizVariantCombo.SelectedItem is ComboBoxItem vi && vi.Tag is string vTag)
+        {
+            _cfg.AndroidVariant = vTag;
+            if (vTag == "microg")
+            {
+                _cfg.EnableMicroG = true;
+                _cfg.AutoUpdateMicroG = true;
+            }
+            else if (vTag == "gapps")
+            {
+                _cfg.EnableMicroG = false;
+            }
+        }
         _cfg.CreateDesktopShortcut = WizDesktopIconCheck.IsChecked == true;
         _cfg.CreateAppMenuShortcut = WizAppMenuIconCheck.IsChecked == true;
         _cfg.SetupCompleted = true;
@@ -930,12 +1009,16 @@ public partial class MainWindow : Window
     {
         if (_cfg.AutoUpdateTelos) await CheckTelosAsync();
         if (_cfg.AutoUpdateAndroid) await CheckAndroidAsync();
+        if (_cfg.EnableMicroG && _cfg.AutoUpdateMicroG) await CheckAndOptionallyUpdateMicroGAsync(installNow: false);
+        if (_cfg.EnableRoot && _cfg.AutoUpdateRoot) await CheckAndOptionallyUpdateRootAsync(installNow: false);
     }
 
     private async void CheckAllUpdates_Click(object? sender, RoutedEventArgs e)
     {
         await CheckTelosAsync();
         await CheckAndroidAsync();
+        if (_cfg.EnableMicroG) await CheckAndOptionallyUpdateMicroGAsync(installNow: false);
+        if (_cfg.EnableRoot) await CheckAndOptionallyUpdateRootAsync(installNow: false);
     }
 
     private async void CheckTelosUpdate_Click(object? sender, RoutedEventArgs e) => await CheckTelosAsync();
@@ -1165,6 +1248,244 @@ public partial class MainWindow : Window
         ApplyConfigToUi();
         ApplyToolbarPosition();
         AppendLog(Localization.T("msg_settings_saved"));
+    }
+
+    // --- Advanced: Prerequisites, Prebuilt Base Image, Variants, microG & Root ---
+    private void ScanPrereq_Click(object? sender, RoutedEventArgs e) => RefreshPrereqStatus();
+
+    private void QuickPrereqInstall_Click(object? sender, RoutedEventArgs e) => InstallPrereq_Click(sender, e);
+
+    private async void InstallPrereq_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnInstallPrereq.IsEnabled = false;
+        QuickPrereqBtn.IsEnabled = false;
+        try
+        {
+            var ok = await PrereqManager.RunOneClickInstallAsync(new Progress<string>(msg => Dispatcher.UIThread.Post(() => AppendLog(msg))));
+            AppendLog(ok ? "Virtualization tools installed successfully." : "Installer exited with warnings/errors — see Activity log.");
+            RefreshPrereqStatus();
+        }
+        finally
+        {
+            BtnInstallPrereq.IsEnabled = true;
+            QuickPrereqBtn.IsEnabled = true;
+        }
+    }
+
+    private async void CheckPrebuiltBase_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            PrebuiltStatusText.Text = "Checking GitHub Releases for pre-built base image...";
+            var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
+            if (!string.IsNullOrEmpty(info.PrebuiltBaseUrl))
+            {
+                AdvProgressCard.IsVisible = true;
+                var dest = StorageEngine.GetDiskPath(_cfg);
+                var progress = new Progress<(double Percent, string Status)>(p =>
+                {
+                    AdvProgressBar.Value = p.Percent;
+                    AdvProgressLabel.Text = p.Status;
+                    AdvProgressPct.Text = $"{p.Percent:F0}%";
+                });
+                await UpdateEngine.DownloadFileWithProgressAsync(info.PrebuiltBaseUrl, dest, null, progress);
+                _cfg.BootFromInstalledDiskOnly = true;
+                _cfg.VaultEncrypted = false;
+                ConfigStore.Save(_cfg);
+                PrebuiltStatusText.Text = $"✓ Downloaded ready-to-boot image (v{info.LatestVersion}). Installer skipped!";
+                ApplyConfigToUi();
+            }
+            else
+            {
+                PrebuiltStatusText.Text = $"No android-base-{PlatformInfo.GuestArch}.qcow2 published in v{info.LatestVersion} yet — use Import Base .qcow2 or Bliss OS ISO.";
+            }
+        }
+        catch (Exception ex)
+        {
+            PrebuiltStatusText.Text = $"Check failed: {ex.Message}";
+        }
+        finally
+        {
+            AdvProgressCard.IsVisible = false;
+        }
+    }
+
+    private async void ImportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Pre-built Android Base Image (.qcow2)",
+            AllowMultiple = false
+        });
+        var src = files.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(src)) return;
+        try
+        {
+            await _vm.InstallLocalBaseImageAsync(_cfg, src);
+            PrebuiltStatusText.Text = $"✓ Imported {Path.GetFileName(src)} — ready to boot directly!";
+            ApplyConfigToUi();
+            RefreshStorageStats();
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"Import base error: {ex.Message}");
+        }
+    }
+
+    private async void ExportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export Current Disk as Pre-built Base Image",
+            SuggestedFileName = $"android-base-{PlatformInfo.GuestArch}.qcow2"
+        });
+        var dest = file?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(dest)) return;
+        try
+        {
+            await StorageEngine.BackupVaultAsync(_cfg, dest, new Progress<string>(AppendLog));
+            PrebuiltStatusText.Text = $"✓ Exported {Path.GetFileName(dest)}";
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"Export error: {ex.Message}");
+        }
+    }
+
+    private void AdvVariant_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (AdvVariantCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string vTag)
+        {
+            _cfg.AndroidVariant = vTag;
+            if (vTag == "microg")
+            {
+                _cfg.EnableMicroG = true;
+                AdvEnableMicroGCheck.IsChecked = true;
+            }
+            else if (vTag == "gapps")
+            {
+                _cfg.EnableMicroG = false;
+                AdvEnableMicroGCheck.IsChecked = false;
+            }
+            ConfigStore.Save(_cfg);
+            SyncComboTag(WizVariantCombo, vTag);
+            RefreshSetupChecklist();
+            AppendLog($"Android edition set to {vTag.ToUpperInvariant()}.");
+        }
+    }
+
+    private void AddonPolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.EnableMicroG = AdvEnableMicroGCheck.IsChecked == true;
+        _cfg.AutoUpdateMicroG = AdvAutoUpdateMicroGCheck.IsChecked == true;
+        _cfg.EnableRoot = AdvEnableRootCheck.IsChecked == true;
+        _cfg.AutoUpdateRoot = AdvAutoUpdateRootCheck.IsChecked == true;
+        ConfigStore.Save(_cfg);
+        ApplyConfigToUi();
+    }
+
+    private void RootProvider_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (AdvRootProviderCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string prov)
+        {
+            _cfg.RootProvider = prov;
+            ConfigStore.Save(_cfg);
+            RootStatusText.Text = $"Installed: {_cfg.CurrentRootVersion} ({_cfg.RootProvider})";
+        }
+    }
+
+    private async void UpdateMicroG_Click(object? sender, RoutedEventArgs e) => await CheckAndOptionallyUpdateMicroGAsync(installNow: true);
+    private async void UpdateRoot_Click(object? sender, RoutedEventArgs e) => await CheckAndOptionallyUpdateRootAsync(installNow: true);
+
+    private async Task CheckAndOptionallyUpdateMicroGAsync(bool installNow)
+    {
+        try
+        {
+            MicroGStatusText.Text = "Checking microg/GmsCore releases...";
+            var info = await AddonManager.CheckMicroGAsync(_cfg);
+            if (!installNow)
+            {
+                MicroGStatusText.Text = info.UpdateAvailable
+                    ? $"Update available: v{info.LatestVersion} (installed: {_cfg.CurrentMicroGVersion})"
+                    : $"Up to date (v{info.LatestVersion})";
+                return;
+            }
+            if (info.ApkAssets.Count == 0)
+            {
+                MicroGStatusText.Text = $"No APK assets found in v{info.LatestVersion}.";
+                return;
+            }
+            AdvProgressCard.IsVisible = true;
+            var progress = new Progress<(double Percent, string Status)>(p =>
+            {
+                AdvProgressBar.Value = p.Percent;
+                AdvProgressLabel.Text = p.Status;
+                AdvProgressPct.Text = $"{p.Percent:F0}%";
+            });
+            var apks = await AddonManager.DownloadAddonApksAsync(_cfg, info, progress);
+            if (_vm.IsRunning && _vm.AdbReady)
+            {
+                foreach (var apk in apks) await _vm.PushFileToAndroidAsync(_cfg, apk);
+            }
+            MicroGStatusText.Text = $"Ready: v{info.LatestVersion} ({apks.Count} APKs)";
+            AppendLog($"microG updated to v{info.LatestVersion} ({apks.Count} components).");
+        }
+        catch (Exception ex)
+        {
+            MicroGStatusText.Text = $"Check failed: {ex.Message}";
+        }
+        finally
+        {
+            AdvProgressCard.IsVisible = false;
+        }
+    }
+
+    private async Task CheckAndOptionallyUpdateRootAsync(bool installNow)
+    {
+        try
+        {
+            RootStatusText.Text = $"Checking {_cfg.RootProvider} releases...";
+            var info = await AddonManager.CheckRootManagerAsync(_cfg);
+            if (!installNow)
+            {
+                RootStatusText.Text = info.UpdateAvailable
+                    ? $"Update available: v{info.LatestVersion} (installed: {_cfg.CurrentRootVersion})"
+                    : $"Up to date (v{info.LatestVersion} · {_cfg.RootProvider})";
+                return;
+            }
+            if (info.ApkAssets.Count == 0)
+            {
+                RootStatusText.Text = $"No APK found in {_cfg.RootProvider} v{info.LatestVersion}.";
+                return;
+            }
+            AdvProgressCard.IsVisible = true;
+            var progress = new Progress<(double Percent, string Status)>(p =>
+            {
+                AdvProgressBar.Value = p.Percent;
+                AdvProgressLabel.Text = p.Status;
+                AdvProgressPct.Text = $"{p.Percent:F0}%";
+            });
+            var apks = await AddonManager.DownloadAddonApksAsync(_cfg, info, progress);
+            if (_vm.IsRunning && _vm.AdbReady)
+            {
+                foreach (var apk in apks) await _vm.PushFileToAndroidAsync(_cfg, apk);
+            }
+            RootStatusText.Text = $"Ready: v{info.LatestVersion} ({_cfg.RootProvider})";
+            AppendLog($"{_cfg.RootProvider} updated to v{info.LatestVersion}.");
+        }
+        catch (Exception ex)
+        {
+            RootStatusText.Text = $"Check failed: {ex.Message}";
+        }
+        finally
+        {
+            AdvProgressCard.IsVisible = false;
+        }
     }
 
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => ActivityLogBox.Text = string.Empty;

@@ -35,6 +35,17 @@ public sealed class VmConfig
     public bool FullscreenToolbarAutoHide { get; set; } = true;
     public bool AutoSwitchToDisplayOnStart { get; set; } = true;
     public bool BootFromInstalledDiskOnly { get; set; } = false;
+
+    // Android Flavor (FOSS / GApps), Zero-Install Base Image, microG & Root
+    public string AndroidVariant { get; set; } = "foss"; // "foss" | "gapps" | "microg"
+    public bool PreferPrebuiltBaseImage { get; set; } = true;
+    public bool EnableMicroG { get; set; } = false;
+    public bool AutoUpdateMicroG { get; set; } = true;
+    public string CurrentMicroGVersion { get; set; } = "—";
+    public bool EnableRoot { get; set; } = false;
+    public string RootProvider { get; set; } = "magisk"; // "magisk" | "kernelsu"
+    public bool AutoUpdateRoot { get; set; } = true;
+    public string CurrentRootVersion { get; set; } = "—";
 }
 
 public static class ConfigStore
@@ -119,6 +130,10 @@ public static class ConfigStore
         if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
         if (!string.Equals(cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase))
             cfg.FullscreenToolbarPosition = "bottom";
+        if (cfg.AndroidVariant is not ("foss" or "gapps" or "microg"))
+            cfg.AndroidVariant = "foss";
+        if (cfg.RootProvider is not ("magisk" or "kernelsu"))
+            cfg.RootProvider = "magisk";
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
             if (PlatformInfo.IsArm64)

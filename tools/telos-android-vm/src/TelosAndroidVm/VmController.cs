@@ -222,6 +222,7 @@ public sealed class VmController : IDisposable
             Log?.Invoke("Android ADB connected! Preparing Telos Launcher & TelosShared bridge...");
 
             await EnsureAndSideloadTelosApkAsync(adb, cfg);
+            await EnsureAndSideloadAddonsAsync(adb, cfg);
             StartSharedBridge(adb, cfg);
             Log?.Invoke("Telos Android VM ready (embedded display + drag-in + TelosShared bridge active).");
         }
@@ -229,6 +230,70 @@ public sealed class VmController : IDisposable
         catch (Exception ex)
         {
             Log?.Invoke($"ADB auto-setup note: {ex.Message}");
+        }
+    }
+
+    public async Task InstallLocalBaseImageAsync(VmConfig cfg, string sourceQcow2)
+    {
+        if (IsRunning) throw new InvalidOperationException("Stop the VM before importing a base image.");
+        if (!File.Exists(sourceQcow2)) throw new FileNotFoundException("Base image not found.", sourceQcow2);
+        var dest = StorageEngine.GetDiskPath(cfg);
+        Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+        Log?.Invoke($"Importing pre-built base image -> {dest} ...");
+        await Task.Run(() => File.Copy(sourceQcow2, dest, overwrite: true));
+        cfg.BootFromInstalledDiskOnly = true;
+        cfg.VaultEncrypted = false; // Prebuilt raw/qcow2 bases are unencrypted until re-converted
+        ConfigStore.Save(cfg);
+        Log?.Invoke("Pre-built Android base image ready! 'Boot Installed Disk Only' enabled automatically.");
+    }
+
+    private async Task EnsureAndSideloadAddonsAsync(string adb, VmConfig cfg)
+    {
+        if (cfg.EnableMicroG)
+        {
+            try
+            {
+                var apks = AddonManager.ListLocalAddonApks(cfg, "microg");
+                if (apks.Count == 0 && cfg.AutoUpdateMicroG)
+                {
+                    var info = await AddonManager.CheckMicroGAsync(cfg);
+                    if (info.ApkAssets.Count > 0)
+                    {
+                        Log?.Invoke($"Auto-downloading microG v{info.LatestVersion}...");
+                        apks = await AddonManager.DownloadAddonApksAsync(cfg, info, new Progress<(double, string)>(p => Log?.Invoke(p.Item2)));
+                    }
+                }
+                foreach (var apk in apks)
+                {
+                    Log?.Invoke($"Installing microG component: {Path.GetFileName(apk)}");
+                    await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r -g \"{apk}\"");
+                }
+            }
+            catch (Exception ex) { Log?.Invoke($"microG auto-install note: {ex.Message}"); }
+        }
+
+        if (cfg.EnableRoot)
+        {
+            try
+            {
+                var id = string.Equals(cfg.RootProvider, "kernelsu", StringComparison.OrdinalIgnoreCase) ? "kernelsu" : "magisk";
+                var apks = AddonManager.ListLocalAddonApks(cfg, id);
+                if (apks.Count == 0 && cfg.AutoUpdateRoot)
+                {
+                    var info = await AddonManager.CheckRootManagerAsync(cfg);
+                    if (info.ApkAssets.Count > 0)
+                    {
+                        Log?.Invoke($"Auto-downloading {id} v{info.LatestVersion}...");
+                        apks = await AddonManager.DownloadAddonApksAsync(cfg, info, new Progress<(double, string)>(p => Log?.Invoke(p.Item2)));
+                    }
+                }
+                foreach (var apk in apks)
+                {
+                    Log?.Invoke($"Installing Root manager: {Path.GetFileName(apk)}");
+                    await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r \"{apk}\"");
+                }
+            }
+            catch (Exception ex) { Log?.Invoke($"Root manager auto-install note: {ex.Message}"); }
         }
     }
 

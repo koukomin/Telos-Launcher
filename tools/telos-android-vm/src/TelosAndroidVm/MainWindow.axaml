@@ -38,6 +38,7 @@
                     <Button x:Name="NavDisplayBtn" Classes="nav" Content="Live Display" Tag="Display" Click="Nav_Click" />
                     <Button x:Name="NavUpdatesBtn" Classes="nav" Content="Updates" Tag="Updates" Click="Nav_Click" />
                     <Button x:Name="NavStorageBtn" Classes="nav" Content="Storage Vault" Tag="Storage" Click="Nav_Click" />
+                    <Button x:Name="NavAdvancedBtn" Classes="nav" Content="Advanced &amp; Add-ons" Tag="Advanced" Click="Nav_Click" />
                     <Button x:Name="NavModeBtn" Classes="nav" Content="Setup &amp; Mode" Tag="Mode" Click="Nav_Click" />
                     <Button x:Name="NavSettingsBtn" Classes="nav" Content="Settings" Tag="Settings" Click="Nav_Click" />
                 </StackPanel>
@@ -111,8 +112,10 @@
                             </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Button x:Name="QuickDownloadAndroidBtn" Classes="primary" Content="Download Android Automatically" Click="QuickDownloadAndroid_Click" />
+                                <Button x:Name="QuickPrereqBtn" Classes="secondary" Content="Auto-Install Tools" Click="QuickPrereqInstall_Click" IsVisible="False" />
                                 <CheckBox x:Name="HomeBootDiskOnlyCheck" Content="Boot Installed Disk Only (skip ISO)" Click="BootDiskOnlyToggle_Changed" VerticalAlignment="Center" />
                             </StackPanel>
+                            <TextBlock x:Name="HomePrereqHintText" Text="" FontSize="11" Foreground="#FBBF24" TextWrapping="Wrap" IsVisible="False" />
                             <TextBlock x:Name="BootModeTipText" Text="First time with ISO: choose 'Installation' or 'Live' right inside the built-in display. After installing to vda, turn on 'Boot Installed Disk Only'." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -361,6 +364,91 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- ADVANCED, PREREQUISITES, GAPPS, MICROG & ROOT -->
+            <ScrollViewer x:Name="PanelAdvanced" IsVisible="False">
+                <StackPanel Spacing="12">
+                    <StackPanel>
+                        <TextBlock x:Name="AdvTitleText" Text="Advanced, Prerequisites &amp; Add-ons" FontSize="22" FontWeight="Bold" />
+                        <TextBlock x:Name="AdvSubText" Text="Check virtualization tools, switch GApps/FOSS/microG, configure Root &amp; automatic updates, or import a zero-install base image." FontSize="12.5" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <DockPanel>
+                                <TextBlock x:Name="PrereqTitleText" Text="Virtualization Prerequisites (QEMU / KVM / WHPX / HVF)" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnScanPrereq" Classes="secondary" Content="Re-check" Click="ScanPrereq_Click" />
+                                    <Button x:Name="BtnInstallPrereq" Classes="emerald" Content="Auto-Install Tools" Click="InstallPrereq_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock x:Name="PrereqListText" Text="Scanning..." FontSize="12" Foreground="#CBD5E1" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PrereqCmdText" Text="" FontSize="11" Foreground="#94A3B8" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="PrebuiltTitleText" Text="Zero-Install Pre-built Base Image (.qcow2)" FontSize="14.5" FontWeight="SemiBold" />
+                            <TextBlock x:Name="PrebuiltSubText" Text="Skip the Bliss OS installer completely by downloading a pre-built image from Releases or importing a local .qcow2." FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnCheckBase" Classes="primary" Content="Check Release Base Image" Click="CheckPrebuiltBase_Click" />
+                                <Button x:Name="BtnImportBase" Classes="secondary" Content="Import Base .qcow2" Click="ImportPrebuiltBase_Click" />
+                                <Button x:Name="BtnExportBase" Classes="secondary" Content="Export Current Disk as Base" Click="ExportPrebuiltBase_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="PrebuiltStatusText" Text="—" FontSize="11.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="VariantTitleText" Text="Android Edition (FOSS / GApps / microG)" FontSize="14.5" FontWeight="SemiBold" />
+                            <ComboBox x:Name="AdvVariantCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="AdvVariant_Changed">
+                                <ComboBoxItem Content="FOSS — Clean &amp; De-Googled (Recommended)" Tag="foss" />
+                                <ComboBoxItem Content="GApps — Official Google Play Store (Bliss OS GApps)" Tag="gapps" />
+                                <ComboBoxItem Content="microG — Lightweight Open-Source Play Services" Tag="microg" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="MicroGTitleText" Text="microG Services (GmsCore + FakeStore)" FontSize="14" FontWeight="SemiBold" />
+                                <CheckBox x:Name="AdvEnableMicroGCheck" Content="Enable microG automatic install into Android VM" Click="AddonPolicy_Changed" />
+                                <CheckBox x:Name="AdvAutoUpdateMicroGCheck" Content="Auto-update microG from official GitHub Releases" IsChecked="True" Click="AddonPolicy_Changed" />
+                                <TextBlock x:Name="MicroGStatusText" Text="Installed: —" FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                                <Button x:Name="BtnUpdateMicroG" Classes="primary" Content="Check &amp; Update microG" Click="UpdateMicroG_Click" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="RootTitleText" Text="Root Access Manager (Advanced)" FontSize="14" FontWeight="SemiBold" />
+                                <CheckBox x:Name="AdvEnableRootCheck" Content="Auto-install Root manager APK inside Android VM" Click="AddonPolicy_Changed" />
+                                <ComboBox x:Name="AdvRootProviderCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="RootProvider_Changed">
+                                    <ComboBoxItem Content="Magisk (topjohnwu/Magisk)" Tag="magisk" />
+                                    <ComboBoxItem Content="KernelSU (tiann/KernelSU)" Tag="kernelsu" />
+                                </ComboBox>
+                                <CheckBox x:Name="AdvAutoUpdateRootCheck" Content="Auto-update Root manager from official GitHub Releases" IsChecked="True" Click="AddonPolicy_Changed" />
+                                <TextBlock x:Name="RootStatusText" Text="Installed: —" FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                                <Button x:Name="BtnUpdateRoot" Classes="primary" Content="Check &amp; Update Root" Click="UpdateRoot_Click" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="RootNoteText" Text="Note: installs the official Magisk or KernelSU manager APK automatically. Full su requires patching boot/initrd inside the guest OS or enabling Superuser in Bliss OS." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border x:Name="AdvProgressCard" Classes="card" IsVisible="False">
+                        <StackPanel Spacing="6">
+                            <DockPanel>
+                                <TextBlock x:Name="AdvProgressLabel" Text="Working..." FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock x:Name="AdvProgressPct" DockPanel.Dock="Right" Text="0%" FontSize="12" Foreground="#9CA3AF" />
+                            </DockPanel>
+                            <ProgressBar x:Name="AdvProgressBar" Minimum="0" Maximum="100" Value="0" Height="10" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
             <!-- SETUP & MODE -->
             <ScrollViewer x:Name="PanelMode" IsVisible="False">
                 <StackPanel Spacing="14">
@@ -492,6 +580,14 @@
                     <TextBlock x:Name="WizStep3Text" Text="3. Automatic Android &amp; Telos Setup" FontSize="13" FontWeight="SemiBold" />
                     <CheckBox x:Name="WizAutoTelosCheck" Content="Auto-download &amp; update Telos Launcher APK" IsChecked="True" />
                     <CheckBox x:Name="WizAutoAndroidCheck" Content="Auto-download &amp; update Android OS (Bliss OS on x86_64)" IsChecked="True" />
+
+                    <TextBlock x:Name="WizStepVariantText" Text="4. Android Edition (Google Apps)" FontSize="13" FontWeight="SemiBold" />
+                    <ComboBox x:Name="WizVariantCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                        <ComboBoxItem Content="FOSS — Clean &amp; De-Googled (Recommended)" Tag="foss" />
+                        <ComboBoxItem Content="GApps — Official Google Play Store (Bliss OS GApps)" Tag="gapps" />
+                        <ComboBoxItem Content="microG — Lightweight Open-Source Play Services" Tag="microg" />
+                    </ComboBox>
+
                     <TextBlock x:Name="WizAutoHintText" Text="After clicking Finish, use 'Auto-Setup &amp; Start' on the dashboard to download Android and launch Telos right inside the built-in window." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
 
                     <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
