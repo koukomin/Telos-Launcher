@@ -26,19 +26,40 @@ public partial class MainWindow : Window
     private string _activeTab = "Home";
     private string? _startupPackage;
     private bool? _startupWindowed;
+    private string? _startupInstallApk;
+    private string? _startupOpenUri;
     private bool _startupLaunchHandled;
+    private bool _allowCloseExit;
+    private TrayIcon? _trayIcon;
     private List<GuestAndroidApp> _guestApps = new();
     private List<HostUsbDevice> _hostUsbDevices = new();
+    private List<KeymapBinding> _keymaps = new();
+    private List<MacroAction> _macroBuffer = new();
+    private bool _isRecordingMacro;
+    private DateTime _lastMacroEventUtc = DateTime.UtcNow;
 
-    public MainWindow() : this(null, null) { }
+    public MainWindow() : this(null, null, null, null, null) { }
 
-    public MainWindow(string? startupPackage, bool? startupWindowed)
+    public MainWindow(string? startupPackage, bool? startupWindowed, string? installApkPath = null, string? openUri = null, string? instanceName = null)
     {
         InitializeComponent();
         _startupPackage = startupPackage;
         _startupWindowed = startupWindowed;
+        _startupInstallApk = installApkPath;
+        _startupOpenUri = openUri;
         _cfg = ConfigStore.Load();
+        if (!string.IsNullOrWhiteSpace(instanceName))
+        {
+            _cfg.ActiveInstanceName = VmInstanceManager.SanitizeName(instanceName);
+            var idx = Math.Max(1, VmInstanceManager.ListInstances(_cfg).FindIndex(i => string.Equals(i.Name, _cfg.ActiveInstanceName, StringComparison.OrdinalIgnoreCase)) + 1);
+            _cfg.AdbPort = 5557 + idx * 10;
+            _cfg.VncPort = 5907 + idx;
+            _cfg.MonitorPort = 4447 + idx * 10;
+        }
         Localization.Apply(_cfg.Language);
+        _keymaps = InputAutomation.LoadKeymaps(_cfg);
+        _macroBuffer = InputAutomation.LoadMacro(_cfg);
+        SetupSystemTray();
 
         PopulateLanguageCombos();
         LoadBrandIcons();
@@ -52,7 +73,18 @@ public partial class MainWindow : Window
         _vm.GuestPostBootReady += () => Dispatcher.UIThread.Post(async () =>
         {
             RefreshHostAppLinksCount();
-            if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupPackage))
+            if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupInstallApk))
+            {
+                _startupLaunchHandled = true;
+                await _vm.PushFileToAndroidAsync(_cfg, _startupInstallApk);
+            }
+            else if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupOpenUri))
+            {
+                _startupLaunchHandled = true;
+                var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                AppendLog(await GuestPowerTools.OpenUriOnGuestAsync(adb, _cfg.AdbPort, _startupOpenUri));
+            }
+            else if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupPackage))
             {
                 _startupLaunchHandled = true;
                 await _vm.LaunchGuestAppAsync(_cfg, _startupPackage, _startupWindowed ?? _cfg.WindowedAppMode);
@@ -115,13 +147,19 @@ public partial class MainWindow : Window
             Opened += async (_, _) =>
             {
                 _ = RunAutoUpdateChecksIfEnabledAsync();
-                if (!string.IsNullOrEmpty(_startupPackage) && !_startupLaunchHandled)
+                _ = InputAutomation.RunScheduledBackupIfDueAsync(_cfg);
+                bool hasCliTask = !string.IsNullOrEmpty(_startupPackage) || !string.IsNullOrEmpty(_startupInstallApk) || !string.IsNullOrEmpty(_startupOpenUri);
+                if (hasCliTask && !_startupLaunchHandled)
                 {
-                    AppendLog($"Shortcut launch requested for {_startupPackage}...");
                     if (_vm.IsRunning && _vm.AdbReady)
                     {
                         _startupLaunchHandled = true;
-                        await _vm.LaunchGuestAppAsync(_cfg, _startupPackage, _startupWindowed ?? _cfg.WindowedAppMode);
+                        if (!string.IsNullOrEmpty(_startupInstallApk))
+                            await _vm.PushFileToAndroidAsync(_cfg, _startupInstallApk);
+                        else if (!string.IsNullOrEmpty(_startupOpenUri))
+                            AppendLog(await GuestPowerTools.OpenUriOnGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, _startupOpenUri));
+                        else if (!string.IsNullOrEmpty(_startupPackage))
+                            await _vm.LaunchGuestAppAsync(_cfg, _startupPackage, _startupWindowed ?? _cfg.WindowedAppMode);
                     }
                     else if (!_vm.IsRunning)
                     {
@@ -130,6 +168,43 @@ public partial class MainWindow : Window
                 }
             };
         }
+    }
+
+    private void SetupSystemTray()
+    {
+        try
+        {
+            var menu = new NativeMenu();
+            var openItem = new NativeMenuItem("Show Telos Android VM");
+            openItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); };
+            var displayItem = new NativeMenuItem("Open Live Display");
+            displayItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; SelectNav("Display"); Activate(); };
+            var ecoItem = new NativeMenuItem("Pause / Resume VM (Eco)");
+            ecoItem.Click += async (_, _) => { if (_vm.IsRunning) await _vm.PauseOrResumeAsync(); };
+            var quitItem = new NativeMenuItem("Stop VM & Quit");
+            quitItem.Click += async (_, _) =>
+            {
+                _allowCloseExit = true;
+                if (_vm.IsRunning) await _vm.StopAsync(_cfg);
+                Close();
+            };
+            menu.Items.Add(openItem);
+            menu.Items.Add(displayItem);
+            menu.Items.Add(ecoItem);
+            menu.Items.Add(new NativeMenuItemSeparator());
+            menu.Items.Add(quitItem);
+
+            var png = Path.Combine(ConfigStore.AppBaseDir, "telos.png");
+            _trayIcon = new TrayIcon
+            {
+                ToolTipText = $"Telos Android VM ({_cfg.ActiveInstanceName})",
+                Menu = menu,
+                IsVisible = true
+            };
+            if (File.Exists(png)) _trayIcon.Icon = new WindowIcon(png);
+            _trayIcon.Clicked += (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); };
+        }
+        catch { }
     }
 
     private void PopulateLanguageCombos()
@@ -157,6 +232,10 @@ public partial class MainWindow : Window
         NavUpdatesBtn.Content = Localization.T("nav_updates");
         NavStorageBtn.Content = Localization.T("nav_storage");
         NavAdvancedBtn.Content = Localization.T("nav_advanced");
+        NavStudioBtn.Content = Localization.T("nav_studio");
+        StudioTitleText.Text = Localization.T("studio_title");
+        StudioSubText.Text = Localization.T("studio_sub");
+        TbRecordBtn.Content = _vm.IsRecording ? "Stop REC" : Localization.T("tb_record");
         NavModeBtn.Content = Localization.T("nav_mode");
         NavSettingsBtn.Content = Localization.T("nav_settings");
 
@@ -447,6 +526,30 @@ public partial class MainWindow : Window
         AdvEnableGpuCheck.IsChecked = _cfg.EnableGpuAcceleration;
         RefreshHostAppLinksCount();
 
+        StudioDisplayPresetCombo.Items.Clear();
+        foreach (var dp in GuestPowerTools.DisplayPresets)
+            StudioDisplayPresetCombo.Items.Add(new ComboBoxItem { Content = dp.Label, Tag = dp });
+        StudioDisplayPresetCombo.SelectedIndex = 0;
+
+        StudioSpoofCombo.Items.Clear();
+        foreach (var sp in GuestPowerTools.SpoofProfiles)
+            StudioSpoofCombo.Items.Add(new ComboBoxItem { Content = sp.Label, Tag = sp.Id });
+        SyncComboTag(StudioSpoofCombo, _cfg.DeviceSpoofProfile);
+
+        SyncComboTag(StudioGpuCombo, _cfg.GpuBackend);
+        SyncComboTag(StudioAudioCombo, _cfg.AudioBackend);
+        SyncComboTag(StudioDnsCombo, _cfg.PrivateDnsMode);
+        SyncComboTag(StudioRefreshCombo, _cfg.DisplayRefreshHz.ToString());
+        SyncComboTag(StudioBackupCombo, _cfg.AutoBackupIntervalHours.ToString());
+        StudioCustomDnsBox.Text = _cfg.CustomPrivateDnsHost;
+        StudioMicCheck.IsChecked = _cfg.EnableMicPassthrough;
+        StudioFastSharedCheck.IsChecked = _cfg.UseFastSharedFolder;
+        StudioMinToTrayCheck.IsChecked = _cfg.MinimizeToTrayOnClose;
+        StudioEcoModeCheck.IsChecked = _cfg.EcoModeEnabled;
+        StudioNotifCheck.IsChecked = _cfg.EnableNotificationForwarding;
+        StudioClipCheck.IsChecked = _cfg.EnableClipboardSync;
+        StudioKeymapperCheck.IsChecked = _cfg.EnableKeymapper;
+
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
         RefreshPrereqStatus();
@@ -515,6 +618,8 @@ public partial class MainWindow : Window
         TbSnapSaveBtn.IsEnabled = running;
         TbSnapLoadBtn.IsEnabled = running;
         TbShotBtn.IsEnabled = running;
+        TbRecordBtn.IsEnabled = _vm.AdbReady;
+        TbRecordBtn.Content = _vm.IsRecording ? "Stop REC" : Localization.T("tb_record");
 
         TbBackBtn.IsEnabled = _vm.AdbReady;
         TbHomeBtn.IsEnabled = _vm.AdbReady;
@@ -612,6 +717,7 @@ public partial class MainWindow : Window
         PanelUpdates.IsVisible = tag == "Updates";
         PanelStorage.IsVisible = tag == "Storage";
         PanelAdvanced.IsVisible = tag == "Advanced";
+        PanelStudio.IsVisible = tag == "Studio";
         PanelMode.IsVisible = tag == "Mode";
         PanelSettings.IsVisible = tag == "Settings";
 
@@ -620,6 +726,7 @@ public partial class MainWindow : Window
         SetActive(NavUpdatesBtn, tag == "Updates");
         SetActive(NavStorageBtn, tag == "Storage");
         SetActive(NavAdvancedBtn, tag == "Advanced");
+        SetActive(NavStudioBtn, tag == "Studio");
         SetActive(NavModeBtn, tag == "Mode");
         SetActive(NavSettingsBtn, tag == "Settings");
 
@@ -628,6 +735,10 @@ public partial class MainWindow : Window
             RefreshPrereqStatus();
             RefreshHostAppLinksCount();
             if (_hostUsbDevices.Count == 0) RefreshUsbDevicesList();
+        }
+        if (tag == "Studio")
+        {
+            RefreshInstancesList();
         }
         if (tag == "Display")
         {
@@ -746,7 +857,16 @@ public partial class MainWindow : Window
         if (pt.Properties.IsMiddleButtonPressed) _pointerButtons |= 2;
         if (pt.Properties.IsRightButtonPressed) _pointerButtons |= 4;
         var (x, y, ok) = MapToFramebuffer(pt.Position);
-        if (ok) await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+        if (ok)
+        {
+            await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+            if (_isRecordingMacro)
+            {
+                var delay = (int)Math.Clamp((DateTime.UtcNow - _lastMacroEventUtc).TotalMilliseconds, 50, 10_000);
+                _lastMacroEventUtc = DateTime.UtcNow;
+                _macroBuffer.Add(new MacroAction { DelayMs = delay, Kind = "tap", X = x, Y = y });
+            }
+        }
     }
 
     private async void VmScreen_PointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -779,6 +899,19 @@ public partial class MainWindow : Window
             e.Handled = true;
             ToggleFullscreen();
             return;
+        }
+        if (_cfg.EnableKeymapper && _vm.AdbReady)
+        {
+            var binding = _keymaps.FirstOrDefault(k => string.Equals(k.Key, e.Key.ToString(), StringComparison.OrdinalIgnoreCase));
+            if (binding != null && _vm.Vnc.FrameWidth > 0 && _vm.Vnc.FrameHeight > 0)
+            {
+                e.Handled = true;
+                int tx = (int)Math.Round(binding.NormX * _vm.Vnc.FrameWidth);
+                int ty = (int)Math.Round(binding.NormY * _vm.Vnc.FrameHeight);
+                var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_cfg.AdbPort}", "shell", "input", "tap", tx.ToString(), ty.ToString() });
+                return;
+            }
         }
         if (!_vm.Vnc.IsConnected) return;
         var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
@@ -1806,11 +1939,328 @@ public partial class MainWindow : Window
         await _vm.ApplyGuestGamingTweaksAsync(_cfg);
     }
 
+    // --- Pro Tools & All-18 Tweaks Handlers ---
+    private void TbRecord_Click(object? sender, RoutedEventArgs e)
+    {
+        var msg = _vm.ToggleRecording(_cfg);
+        TbRecordBtn.Content = _vm.IsRecording ? "Stop REC" : Localization.T("tb_record");
+        BtnToggleRecord.Content = _vm.IsRecording ? "Stop Recording" : "Record MP4";
+        AppendLog(msg);
+    }
+
+    private void AnalyzeHost_Click(object? sender, RoutedEventArgs e)
+    {
+        var res = VmInstanceManager.AnalyzeHost();
+        AutoTuneSummaryText.Text = res.Summary;
+        AppendLog(res.Summary);
+    }
+
+    private void ApplyAutoTune_Click(object? sender, RoutedEventArgs e)
+    {
+        var res = VmInstanceManager.AnalyzeHost();
+        _cfg.RamMb = res.RecommendedRamMb;
+        _cfg.CpuCores = res.RecommendedCores;
+        _cfg.PerformanceProfile = res.RecommendedProfile;
+        ConfigStore.Save(_cfg);
+        ApplyConfigToUi();
+        AutoTuneSummaryText.Text = $"Applied! {res.Summary}";
+        AppendLog($"Auto-Tune applied: {_cfg.RamMb} MB RAM, {_cfg.CpuCores} cores, '{_cfg.PerformanceProfile}'.");
+    }
+
+    private void StudioPolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.MinimizeToTrayOnClose = StudioMinToTrayCheck.IsChecked == true;
+        _cfg.EcoModeEnabled = StudioEcoModeCheck.IsChecked == true;
+        _cfg.EnableMicPassthrough = StudioMicCheck.IsChecked == true;
+        _cfg.UseFastSharedFolder = StudioFastSharedCheck.IsChecked == true;
+        _cfg.EnableNotificationForwarding = StudioNotifCheck.IsChecked == true;
+        _cfg.EnableClipboardSync = StudioClipCheck.IsChecked == true;
+        _cfg.EnableKeymapper = StudioKeymapperCheck.IsChecked == true;
+        ConfigStore.Save(_cfg);
+    }
+
+    private void StudioGpuAudio_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (StudioGpuCombo.SelectedItem is ComboBoxItem gi && gi.Tag is string gTag) _cfg.GpuBackend = gTag;
+        if (StudioAudioCombo.SelectedItem is ComboBoxItem ai && ai.Tag is string aTag) _cfg.AudioBackend = aTag;
+        ConfigStore.Save(_cfg);
+    }
+
+    private void ProbeGpuCam_Click(object? sender, RoutedEventArgs e)
+    {
+        var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
+        var gpu = GpuAudioEngine.ProbeGraphics(qemu);
+        var cam = GpuAudioEngine.CheckVirtualCameraBridge();
+        GpuCamProbeText.Text = $"{gpu.Summary}\n{cam}";
+        AppendLog($"GPU Probe: {gpu.RecommendedMode} | {gpu.Summary}");
+    }
+
+    private async void ApplyDisplayPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
+        if (StudioDisplayPresetCombo.SelectedItem is ComboBoxItem ci && ci.Tag is DisplayPreset dp)
+        {
+            int hz = 60;
+            if (StudioRefreshCombo.SelectedItem is ComboBoxItem hi && int.TryParse(hi.Tag?.ToString(), out var parsedHz))
+                hz = parsedHz;
+            _cfg.DisplayRefreshHz = hz;
+            ConfigStore.Save(_cfg);
+            var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+            AppendLog(await GuestPowerTools.ApplyDisplayPresetAsync(adb, _cfg.AdbPort, dp.Width, dp.Height, dp.Dpi, hz));
+        }
+    }
+
+    private async void ResetDisplay_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) return;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        AppendLog(await GuestPowerTools.ResetDisplayAsync(adb, _cfg.AdbPort));
+    }
+
+    private async void PushClipboard_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
+        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clip == null) return;
+        var txt = await clip.GetTextAsync() ?? string.Empty;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        AppendLog(await GuestPowerTools.PushClipboardToGuestAsync(adb, _cfg.AdbPort, txt));
+    }
+
+    private async void ProbeArmBridge_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
+        _cfg.EnableArmTranslation = !_cfg.EnableArmTranslation;
+        ConfigStore.Save(_cfg);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var status = await GuestPowerTools.ProbeAndToggleArmTranslationAsync(adb, _cfg.AdbPort, _cfg.EnableArmTranslation);
+        ArmStatusText.Text = status;
+        AppendLog(status);
+    }
+
+    private async void StudioSpoof_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (StudioSpoofCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string id)
+        {
+            _cfg.DeviceSpoofProfile = id;
+            ConfigStore.Save(_cfg);
+            if (_vm.AdbReady)
+                AppendLog(await GuestPowerTools.ApplyDeviceSpoofHintAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, id));
+        }
+    }
+
+    private void StudioDns_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (StudioDnsCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string mode)
+        {
+            _cfg.PrivateDnsMode = mode;
+            ConfigStore.Save(_cfg);
+        }
+    }
+
+    private async void ApplyDnsNow_Click(object? sender, RoutedEventArgs e)
+    {
+        _cfg.CustomPrivateDnsHost = StudioCustomDnsBox.Text?.Trim() ?? string.Empty;
+        ConfigStore.Save(_cfg);
+        if (!_vm.AdbReady) { AppendLog("Saved Private DNS (applies when VM boots)."); return; }
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        AppendLog(await GuestPowerTools.ApplyPrivateDnsAsync(adb, _cfg.AdbPort, _cfg.PrivateDnsMode, _cfg.CustomPrivateDnsHost));
+    }
+
+    private async void AirplaneOn_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) return;
+        AppendLog(await GuestPowerTools.SetAirplaneModeAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, true));
+    }
+
+    private async void AirplaneOff_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) return;
+        AppendLog(await GuestPowerTools.SetAirplaneModeAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, false));
+    }
+
+    private async void SaveNamedSnap_Click(object? sender, RoutedEventArgs e)
+    {
+        var tag = string.IsNullOrWhiteSpace(SnapshotTagBox.Text) ? $"snap-{DateTime.Now:HHmmss}" : SnapshotTagBox.Text.Trim();
+        var resp = await _vm.SaveSnapshotAsync(tag);
+        AppendLog(resp.Contains("ERROR") ? resp : $"Saved snapshot '{tag}'.");
+        await RefreshSnapshotsAsync();
+    }
+
+    private async void RefreshSnaps_Click(object? sender, RoutedEventArgs e) => await RefreshSnapshotsAsync();
+
+    private async Task RefreshSnapshotsAsync()
+    {
+        SnapshotsList.Items.Clear();
+        var snaps = await _vm.ListSnapshotsAsync();
+        foreach (var s in snaps)
+            SnapshotsList.Items.Add(new ListBoxItem { Content = $"{s.Tag}  ·  {s.Size}  ·  {s.Date}", Tag = s.Tag });
+        if (snaps.Count == 0)
+            SnapshotsList.Items.Add(new ListBoxItem { Content = "No snapshots yet (VM must be running).", Tag = "" });
+    }
+
+    private async void RestoreNamedSnap_Click(object? sender, RoutedEventArgs e)
+    {
+        var tag = (SnapshotsList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        AppendLog(await _vm.LoadSnapshotAsync(tag));
+    }
+
+    private async void DeleteNamedSnap_Click(object? sender, RoutedEventArgs e)
+    {
+        var tag = (SnapshotsList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        AppendLog(await _vm.DeleteSnapshotAsync(tag));
+        await RefreshSnapshotsAsync();
+    }
+
+    private void RefreshInstancesList()
+    {
+        InstancesList.Items.Clear();
+        var list = VmInstanceManager.ListInstances(_cfg);
+        foreach (var inst in list)
+            InstancesList.Items.Add(new ListBoxItem { Content = $"{inst.Name}  ·  {inst.SizeBytes / (1024 * 1024):F0} MB  ·  ADB:{inst.AdbPort}", Tag = inst.Name });
+        if (list.Count == 0)
+            InstancesList.Items.Add(new ListBoxItem { Content = "No clones yet — enter a name and click Clone.", Tag = "" });
+    }
+
+    private void RefreshInstances_Click(object? sender, RoutedEventArgs e) => RefreshInstancesList();
+
+    private async void CreateInstance_Click(object? sender, RoutedEventArgs e)
+    {
+        var name = string.IsNullOrWhiteSpace(InstanceNameBox.Text) ? $"clone-{DateTime.Now:HHmm}" : InstanceNameBox.Text.Trim();
+        var (_, msg) = await VmInstanceManager.CreateThinCloneAsync(_cfg, name);
+        AppendLog(msg);
+        RefreshInstancesList();
+    }
+
+    private void LaunchInstance_Click(object? sender, RoutedEventArgs e)
+    {
+        var name = (InstancesList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(name)) return;
+        VmInstanceManager.LaunchInstanceWindow(name);
+        AppendLog($"Launched instance window: {name}");
+    }
+
+    private void DeleteInstance_Click(object? sender, RoutedEventArgs e)
+    {
+        var name = (InstancesList.SelectedItem as ListBoxItem)?.Tag as string;
+        if (string.IsNullOrWhiteSpace(name)) return;
+        AppendLog(VmInstanceManager.DeleteInstance(_cfg, name) ? $"Deleted instance '{name}'." : "Could not delete instance.");
+        RefreshInstancesList();
+    }
+
+    private void ScanGamepads_Click(object? sender, RoutedEventArgs e)
+    {
+        var pads = InputAutomation.DetectGamepads();
+        GamepadMacroStatusText.Text = pads.Count > 0 ? $"Gamepads: {string.Join(" | ", pads)}" : "No gamepads detected on host.";
+        AppendLog(GamepadMacroStatusText.Text);
+    }
+
+    private void MacroRecord_Click(object? sender, RoutedEventArgs e)
+    {
+        _isRecordingMacro = !_isRecordingMacro;
+        if (_isRecordingMacro)
+        {
+            _macroBuffer.Clear();
+            _lastMacroEventUtc = DateTime.UtcNow;
+            BtnMacroRecord.Content = "Stop Rec";
+            GamepadMacroStatusText.Text = "Recording taps in Live Display... click Stop Rec when finished.";
+        }
+        else
+        {
+            InputAutomation.SaveMacro(_cfg, _macroBuffer);
+            BtnMacroRecord.Content = "Record Macro";
+            GamepadMacroStatusText.Text = $"Saved macro with {_macroBuffer.Count} action(s).";
+        }
+    }
+
+    private async void MacroPlay_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_macroBuffer.Count == 0) _macroBuffer = InputAutomation.LoadMacro(_cfg);
+        GamepadMacroStatusText.Text = $"Playing {_macroBuffer.Count} macro action(s)...";
+        await _vm.PlayMacroAsync(_cfg, _macroBuffer);
+    }
+
+    private void MacroStop_Click(object? sender, RoutedEventArgs e)
+    {
+        _vm.StopMacro();
+        GamepadMacroStatusText.Text = "Macro stopped.";
+    }
+
+    private async void SetMockGps_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) return;
+        if (double.TryParse(GpsLatBox.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lat) &&
+            double.TryParse(GpsLonBox.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lon))
+            AppendLog(await GuestPowerTools.SetMockLocationAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, lat, lon));
+    }
+
+    private async void SetMockBattery_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) return;
+        if (int.TryParse(BatteryPctBox.Text, out var pct))
+            AppendLog(await GuestPowerTools.SetMockBatteryAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, pct, false));
+    }
+
+    private void RegisterApkAssoc_Click(object? sender, RoutedEventArgs e)
+    {
+        AppendLog(VmInstanceManager.RegisterApkAndUriAssociation());
+    }
+
+    private void StudioBackup_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (StudioBackupCombo.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out var hrs))
+        {
+            _cfg.AutoBackupIntervalHours = hrs;
+            ConfigStore.Save(_cfg);
+        }
+    }
+
+    private async void RunBackupNow_Click(object? sender, RoutedEventArgs e)
+    {
+        var saved = await InputAutomation.RunScheduledBackupIfDueAsync(_cfg);
+        if (saved == null)
+        {
+            var dest = Path.Combine(_cfg.SharedFolderPath, "Backups", $"telos-manual-{DateTime.Now:yyyyMMdd-HHmm}.qcow2");
+            try
+            {
+                await StorageEngine.BackupVaultAsync(_cfg, dest, new Progress<string>(AppendLog));
+            }
+            catch (Exception ex) { AppendLog($"Backup error: {ex.Message}"); }
+        }
+        else
+        {
+            AppendLog($"Auto-backup saved: {saved}");
+        }
+    }
+
+    private async void ReadLogcat_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { StudioLogcatBox.Text = "Start VM and wait for ADB first."; return; }
+        StudioLogcatBox.Text = await GuestPowerTools.CaptureLogcatTailAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, 80);
+    }
+
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => ActivityLogBox.Text = string.Empty;
 
-    protected override void OnClosing(WindowClosingEventArgs e)
+    protected override async void OnClosing(WindowClosingEventArgs e)
     {
+        if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
+        {
+            e.Cancel = true;
+            Hide();
+            if (_cfg.EcoModeEnabled && !_vm.IsPaused)
+                await _vm.PauseOrResumeAsync();
+            GuestPowerTools.ShowHostToast("Telos Android VM", _cfg.EcoModeEnabled ? "Running in Tray (Eco Paused)." : "Running in System Tray — app shortcuts open instantly.");
+            return;
+        }
         _autoHideTimer?.Stop();
+        if (_trayIcon != null) _trayIcon.IsVisible = false;
         _vm.Dispose();
         base.OnClosing(e);
     }

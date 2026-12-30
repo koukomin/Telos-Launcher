@@ -24,6 +24,14 @@ public sealed class VmController : IDisposable
     public string ActiveAccel { get; private set; } = "auto";
 
     private readonly List<Process> _appWindows = new();
+    private Process? _recorder;
+    private string? _lastRecordingPath;
+    private readonly HashSet<string> _seenNotifs = new(StringComparer.Ordinal);
+    private CancellationTokenSource? _notifCts;
+    private CancellationTokenSource? _macroCts;
+
+    public bool IsRecording => _recorder != null && !_recorder.HasExited;
+    public string ActiveGpuMode { get; private set; } = "virtio-2d";
 
     public event Action<string>? Log;
     public event Action<bool>? StateChanged;
@@ -113,6 +121,10 @@ public sealed class VmController : IDisposable
             var isLowRam = string.Equals(cfg.PerformanceProfile, "low-ram", StringComparison.OrdinalIgnoreCase);
             var hasHwAccel = !ActiveAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase);
 
+            var (vgaArgs, gpuMode) = GpuAudioEngine.BuildGraphicsArgs(cfg, qemu);
+            ActiveGpuMode = gpuMode;
+            var audioArgs = GpuAudioEngine.BuildAudioArgs(cfg, qemu);
+
             if (PlatformInfo.IsArm64)
             {
                 var cpuModel = hasHwAccel ? "host" : "cortex-a72";
@@ -120,24 +132,27 @@ public sealed class VmController : IDisposable
                 sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
                 var efi = PlatformInfo.FindEfiFirmwareForArm64();
                 if (efi != null) sb.Append($"-bios \"{efi}\" ");
-                sb.Append("-device virtio-gpu-pci -device qemu-xhci,id=telosxhci -device usb-kbd -device usb-tablet ");
+                sb.Append(vgaArgs);
+                sb.Append("-device qemu-xhci,id=telosxhci -device usb-kbd -device usb-tablet ");
+                sb.Append(audioArgs);
             }
             else
             {
                 var cpuModel = hasHwAccel ? "host" : "qemu64";
                 sb.Append($"-accel {ActiveAccel} -machine q35 -cpu {cpuModel} ");
                 sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
-                var vgaDev = cfg.EnableGpuAcceleration ? "-vga virtio " : "-vga std ";
-                sb.Append(vgaDev);
+                sb.Append(vgaArgs);
                 sb.Append("-device qemu-xhci,id=telosxhci -device usb-tablet -device virtio-keyboard-pci ");
-                if (cfg.EnableAudio)
-                    sb.Append("-device ich9-intel-hda -device hda-duplex ");
+                sb.Append(audioArgs);
             }
 
             // Performance devices: fast entropy & dynamic memory ballooning
             sb.Append("-device virtio-rng-pci ");
             if (!isLowRam)
                 sb.Append("-device virtio-balloon-pci ");
+
+            // Optional fast 9p shared folder (falls back seamlessly to ADB TelosShared bridge)
+            sb.Append(VmInstanceManager.BuildFastSharedArgs(cfg));
 
             // Static USB Passthrough (e.g., UVC webcam for Telos Camera)
             var usbList = cfg.UsbPassthroughDevices ?? new List<string>();
@@ -154,18 +169,27 @@ public sealed class VmController : IDisposable
             sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay} ");
             sb.Append($"-monitor tcp:127.0.0.1:{cfg.MonitorPort},server,nowait ");
 
+            // Respect instance clone disk when launched with --instance <name>
+            var activeDisk = disk;
+            if (!string.IsNullOrWhiteSpace(cfg.ActiveInstanceName) &&
+                !string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
+            {
+                var instDisk = Path.Combine(VmInstanceManager.GetInstancesDir(cfg), $"{VmInstanceManager.SanitizeName(cfg.ActiveInstanceName)}.qcow2");
+                if (File.Exists(instDisk)) activeDisk = instDisk;
+            }
+
             var diskCacheFlags = isGaming ? ",cache=writeback,aio=threads" : "";
-            if (cfg.VaultEncrypted)
+            if (cfg.VaultEncrypted && activeDisk == disk)
             {
                 if (string.IsNullOrEmpty(passphrase))
                     throw new InvalidOperationException("Enter your Vault password to unlock encrypted Android storage.");
                 secretFile = StorageEngine.CreateSecretFile(passphrase);
                 sb.Append($"--object secret,id=sec0,file=\"{secretFile}\" ");
-                sb.Append($"-drive driver=qcow2,file.filename=\"{disk}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"-drive driver=qcow2,file.filename=\"{activeDisk}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
             }
             else
             {
-                sb.Append($"-drive file=\"{disk}\",if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"-drive file=\"{activeDisk}\",if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
             }
 
             if (needIso && File.Exists(sysImage))
@@ -253,7 +277,14 @@ public sealed class VmController : IDisposable
             await EnsureAndSideloadTelosApkAsync(adb, cfg);
             await EnsureAndSideloadAddonsAsync(adb, cfg);
             await ApplyGuestGamingTweaksAsync(cfg);
+
+            if (cfg.PrivateDnsMode != "off")
+                Log?.Invoke(await GuestPowerTools.ApplyPrivateDnsAsync(adb, cfg.AdbPort, cfg.PrivateDnsMode, cfg.CustomPrivateDnsHost));
+            if (cfg.DeviceSpoofProfile != "default")
+                Log?.Invoke(await GuestPowerTools.ApplyDeviceSpoofHintAsync(adb, cfg.AdbPort, cfg.DeviceSpoofProfile));
+
             StartSharedBridge(adb, cfg);
+            if (cfg.EnableNotificationForwarding) StartNotificationForwarder(adb, cfg);
             if (cfg.EnableHostAppShortcuts)
             {
                 try
@@ -265,7 +296,7 @@ public sealed class VmController : IDisposable
                 }
                 catch (Exception ex) { Log?.Invoke($"App shortcut sync note: {ex.Message}"); }
             }
-            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, accel={ActiveAccel}, display + drag-in + TelosShared active).");
+            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, gpu={ActiveGpuMode}, accel={ActiveAccel}).");
             GuestPostBootReady?.Invoke();
         }
         catch (OperationCanceledException) { }
@@ -380,6 +411,94 @@ public sealed class VmController : IDisposable
     {
         if (!IsRunning) return "VM not running.";
         return await Monitor.LoadSnapshotAsync(tag);
+    }
+
+    public async Task<string> DeleteSnapshotAsync(string tag)
+    {
+        if (!IsRunning) return "VM not running.";
+        return await Monitor.SendCommandAsync($"delvm {SanitizeSnapTag(tag)}", 10_000);
+    }
+
+    public async Task<List<VmSnapshotInfo>> ListSnapshotsAsync()
+    {
+        if (!IsRunning) return new List<VmSnapshotInfo>();
+        var raw = await Monitor.SendCommandAsync("info snapshots", 5000);
+        return VmInstanceManager.ParseSnapshots(raw);
+    }
+
+    private static string SanitizeSnapTag(string tag)
+    {
+        var sb = new StringBuilder();
+        foreach (var ch in tag ?? "")
+            if (char.IsLetterOrDigit(ch) || ch is '-' or '_') sb.Append(ch);
+        return sb.Length == 0 ? "telos-quick" : sb.ToString();
+    }
+
+    // --- Built-in Video Recording (scrcpy --record MP4) ---
+    public string ToggleRecording(VmConfig cfg)
+    {
+        if (IsRecording)
+        {
+            try { _recorder?.Kill(entireProcessTree: true); } catch { }
+            _recorder = null;
+            return $"Recording stopped: {Path.GetFileName(_lastRecordingPath ?? "video.mp4")}";
+        }
+        if (!AdbReady) return "Start the VM and wait for ADB before recording.";
+        var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
+        var dir = Path.Combine(cfg.SharedFolderPath, "Recordings");
+        Directory.CreateDirectory(dir);
+        _lastRecordingPath = Path.Combine(dir, $"telos-rec-{DateTime.Now:yyyyMMdd-HHmmss}.mp4");
+        try
+        {
+            var psi = new ProcessStartInfo { FileName = scrcpy, CreateNoWindow = true, UseShellExecute = false };
+            psi.ArgumentList.Add("-s");
+            psi.ArgumentList.Add($"127.0.0.1:{cfg.AdbPort}");
+            psi.ArgumentList.Add("--no-window");
+            psi.ArgumentList.Add("--record");
+            psi.ArgumentList.Add(_lastRecordingPath);
+            _recorder = Process.Start(psi);
+            return $"Recording to TelosShared/Recordings/{Path.GetFileName(_lastRecordingPath)}...";
+        }
+        catch (Exception ex) { return $"Could not start recording: {ex.Message}"; }
+    }
+
+    public async Task PlayMacroAsync(VmConfig cfg, IReadOnlyList<MacroAction> actions)
+    {
+        if (!AdbReady || actions.Count == 0) return;
+        _macroCts?.Cancel();
+        _macroCts = new CancellationTokenSource();
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await InputAutomation.PlayMacroAsync(adb, cfg.AdbPort, actions, _macroCts.Token);
+    }
+
+    public void StopMacro()
+    {
+        try { _macroCts?.Cancel(); } catch { }
+    }
+
+    public void StartNotificationForwarder(string adb, VmConfig cfg)
+    {
+        try { _notifCts?.Cancel(); } catch { }
+        _notifCts = new CancellationTokenSource();
+        var ct = _notifCts.Token;
+        _ = Task.Run(async () =>
+        {
+            while (!ct.IsCancellationRequested && IsRunning && AdbReady && cfg.EnableNotificationForwarding)
+            {
+                try
+                {
+                    var items = await GuestPowerTools.PollNotificationsAsync(adb, cfg.AdbPort);
+                    foreach (var (key, title, text) in items)
+                    {
+                        if (_seenNotifs.Add(key))
+                            GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                    }
+                    if (_seenNotifs.Count > 200) _seenNotifs.Clear();
+                }
+                catch { }
+                try { await Task.Delay(5000, ct); } catch { break; }
+            }
+        }, ct);
     }
 
     public async Task SendAndroidKeyAsync(VmConfig cfg, int keyCode)
@@ -828,6 +947,10 @@ public sealed class VmController : IDisposable
     private void StopBackgroundTasks()
     {
         try { _bootCts?.Cancel(); } catch { }
+        try { _notifCts?.Cancel(); } catch { }
+        try { _macroCts?.Cancel(); } catch { }
+        try { if (_recorder != null && !_recorder.HasExited) _recorder.Kill(true); } catch { }
+        _recorder = null;
         StopSharedBridge();
     }
 
