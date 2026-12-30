@@ -1,0 +1,1 @@
+- feat(desktop-vm): Waydroid-style OS app links with icon priority, windowed apps, USB camera passthrough & gaming boost
