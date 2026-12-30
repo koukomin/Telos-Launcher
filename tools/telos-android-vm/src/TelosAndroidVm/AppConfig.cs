@@ -56,6 +56,24 @@ public sealed class VmConfig
     public bool EnableGpuAcceleration { get; set; } = true;
     public string PerformanceProfile { get; set; } = "gaming"; // "balanced" | "gaming" | "low-ram"
     public List<string> UsbPassthroughDevices { get; set; } = new(); // ["vid:pid"]
+
+    // Pro Studio & All-18 Tweaks (GPU/Audio/Tray/Eco/Clipboard/Notifications/DNS/Spoof/ARM/Backup/Keymap)
+    public string GpuBackend { get; set; } = "auto"; // "auto" | "virtio-2d" | "virgl" | "venus"
+    public string AudioBackend { get; set; } = "auto"; // "auto" | "pipewire" | "pa" | "alsa" | "dsound" | "coreaudio" | "none"
+    public bool EnableMicPassthrough { get; set; } = false;
+    public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool EcoModeEnabled { get; set; } = false;
+    public bool UseFastSharedFolder { get; set; } = false;
+    public bool EnableClipboardSync { get; set; } = true;
+    public bool EnableNotificationForwarding { get; set; } = true;
+    public bool EnableArmTranslation { get; set; } = true;
+    public string DeviceSpoofProfile { get; set; } = "default"; // "default" | "pixel9" | "rog8" | "tabs9"
+    public string PrivateDnsMode { get; set; } = "off"; // "off" | "adguard" | "cloudflare" | "custom"
+    public string CustomPrivateDnsHost { get; set; } = string.Empty;
+    public bool EnableKeymapper { get; set; } = false;
+    public int DisplayRefreshHz { get; set; } = 60; // 60 | 90 | 120 | 144
+    public int AutoBackupIntervalHours { get; set; } = 0; // 0 = disabled, 24 = daily, 168 = weekly
+    public string ActiveInstanceName { get; set; } = "default";
 }
 
 public static class ConfigStore
@@ -148,6 +166,20 @@ public static class ConfigStore
             cfg.PerformanceProfile = "gaming";
         if (cfg.IconPriority is not ("telos-first" or "pack-first" or "default-only"))
             cfg.IconPriority = "telos-first";
+        if (cfg.GpuBackend is not ("auto" or "virtio-2d" or "virgl" or "venus"))
+            cfg.GpuBackend = "auto";
+        if (cfg.AudioBackend is not ("auto" or "pipewire" or "pa" or "alsa" or "dsound" or "coreaudio" or "none"))
+            cfg.AudioBackend = "auto";
+        if (cfg.DeviceSpoofProfile is not ("default" or "pixel9" or "rog8" or "tabs9"))
+            cfg.DeviceSpoofProfile = "default";
+        if (cfg.PrivateDnsMode is not ("off" or "adguard" or "cloudflare" or "custom"))
+            cfg.PrivateDnsMode = "off";
+        if (cfg.DisplayRefreshHz is not (60 or 90 or 120 or 144))
+            cfg.DisplayRefreshHz = 60;
+        if (cfg.AutoBackupIntervalHours < 0)
+            cfg.AutoBackupIntervalHours = 0;
+        cfg.ActiveInstanceName = VmInstanceManager.SanitizeName(cfg.ActiveInstanceName);
+        cfg.CustomPrivateDnsHost ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {

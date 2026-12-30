@@ -210,6 +210,10 @@ public static class Localization
         ["icon_prio_default"] = "Android App Default → Telos Icon",
         ["btn_pick_iconpack"] = "Select Icon Pack Folder",
         ["btn_clear_iconpack"] = "Clear",
+        ["nav_studio"] = "Pro Tools & Tweaks",
+        ["studio_title"] = "Pro Tools, Performance & Desktop Integration",
+        ["studio_sub"] = "3D GPU/Audio, Auto-Tune, Display/DPI/Hz, Recording, Clipboard, Notifications, DNS/Privacy, ARM, Spoofing, Snapshots, Instances, Keymapper & Sensors.",
+        ["tb_record"] = "Record MP4",
     };
 
     private static readonly Dictionary<string, string> El = new(StringComparer.Ordinal)
@@ -401,6 +405,10 @@ public static class Localization
         ["icon_prio_default"] = "Default Εικονίδιο App → Telos Icon",
         ["btn_pick_iconpack"] = "Επιλογή Φακέλου Icon Pack",
         ["btn_clear_iconpack"] = "Καθαρισμός",
+        ["nav_studio"] = "Pro Εργαλεία & Tweaks",
+        ["studio_title"] = "Pro Εργαλεία, Απόδοση & Ενσωμάτωση OS",
+        ["studio_sub"] = "3D GPU/Ήχος, Auto-Tune, Ανάλυση/DPI/Hz, Εγγραφή, Clipboard, Ειδοποιήσεις, DNS/Privacy, ARM, Spoofing, Snapshots, Instances, Keymapper & Αισθητήρες.",
+        ["tb_record"] = "Εγγραφή MP4",
     };
 
     private static readonly Dictionary<string, Dictionary<string, string>> Extra = new(StringComparer.OrdinalIgnoreCase)

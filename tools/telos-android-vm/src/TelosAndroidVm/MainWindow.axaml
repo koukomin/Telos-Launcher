@@ -39,6 +39,7 @@
                     <Button x:Name="NavUpdatesBtn" Classes="nav" Content="Updates" Tag="Updates" Click="Nav_Click" />
                     <Button x:Name="NavStorageBtn" Classes="nav" Content="Storage Vault" Tag="Storage" Click="Nav_Click" />
                     <Button x:Name="NavAdvancedBtn" Classes="nav" Content="Advanced &amp; Add-ons" Tag="Advanced" Click="Nav_Click" />
+                    <Button x:Name="NavStudioBtn" Classes="nav" Content="Pro Tools &amp; Tweaks" Tag="Studio" Click="Nav_Click" />
                     <Button x:Name="NavModeBtn" Classes="nav" Content="Setup &amp; Mode" Tag="Mode" Click="Nav_Click" />
                     <Button x:Name="NavSettingsBtn" Classes="nav" Content="Settings" Tag="Settings" Click="Nav_Click" />
                 </StackPanel>
@@ -243,6 +244,7 @@
                             <Button x:Name="TbApkBtn" Classes="tb" Content="Install APK" Click="TbInstallApk_Click" />
                             <Button x:Name="TbSharedBtn" Classes="tb" Content="Shared" Click="OpenShared_Click" />
                             <Button x:Name="TbShotBtn" Classes="tb" Content="Screenshot" Click="TbScreenshot_Click" IsEnabled="False" />
+                            <Button x:Name="TbRecordBtn" Classes="tb" Content="Record MP4" Click="TbRecord_Click" IsEnabled="False" />
                             <Button x:Name="TbScrcpyBtn" Classes="tb" Content="scrcpy" Click="FocusWindow_Click" IsEnabled="False" />
                             <Rectangle Width="1" Height="20" Fill="#334155" Margin="2,0" />
                             <Button x:Name="TbSettingsBtn" Classes="tb" Content="Settings" Click="TbSettings_Click" />
@@ -516,6 +518,199 @@
                                 <TextBlock x:Name="AdvProgressPct" DockPanel.Dock="Right" Text="0%" FontSize="12" Foreground="#9CA3AF" />
                             </DockPanel>
                             <ProgressBar x:Name="AdvProgressBar" Minimum="0" Maximum="100" Value="0" Height="10" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- PRO TOOLS & ALL-18 TWEAKS -->
+            <ScrollViewer x:Name="PanelStudio" IsVisible="False">
+                <StackPanel Spacing="12">
+                    <StackPanel>
+                        <TextBlock x:Name="StudioTitleText" Text="Pro Tools, Performance &amp; Desktop Integration" FontSize="22" FontWeight="Bold" />
+                        <TextBlock x:Name="StudioSubText" Text="3D GPU/Audio, Auto-Tune, Display/DPI/Hz, Recording, Clipboard, Notifications, DNS/Privacy, ARM, Spoofing, Snapshots, Instances, Keymapper &amp; Sensors." FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- 1. Smart Host Auto-Tune, Tray & Eco Mode -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <TextBlock Text="Smart Host Auto-Tune, System Tray &amp; Eco Mode" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnAnalyzeHost" Classes="secondary" Content="Analyze Host" Click="AnalyzeHost_Click" />
+                                    <Button x:Name="BtnApplyAutoTune" Classes="emerald" Content="Apply Auto-Tune" Click="ApplyAutoTune_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock x:Name="AutoTuneSummaryText" Text="Click 'Analyze Host' to inspect RAM, CPU threads &amp; SSD/HDD status." FontSize="11.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <CheckBox x:Name="StudioMinToTrayCheck" Content="Minimize to System Tray on close (keep VM warm for instant app launch)" IsChecked="True" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioEcoModeCheck" Content="Eco Mode (pause background VM when hidden)" Click="StudioPolicy_Changed" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. 3D GPU (VirGL / Venus), VirtIO-Sound / PipeWire / Mic & Virtual Cam -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="3D GPU (VirGL / Venus Vulkan), VirtIO-Sound &amp; Camera Bridge" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,12,*,12,Auto">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="GPU Backend" FontSize="11.5" Foreground="#9CA3AF" />
+                                    <ComboBox x:Name="StudioGpuCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="StudioGpuAudio_Changed">
+                                        <ComboBoxItem Content="Auto (Safe VirtIO 2D in embedded VNC)" Tag="auto" />
+                                        <ComboBoxItem Content="VirtIO 2D (Best Compatibility)" Tag="virtio-2d" />
+                                        <ComboBoxItem Content="VirGL OpenGL 3D (Linux Mesa)" Tag="virgl" />
+                                        <ComboBoxItem Content="Venus Vulkan 3D (Linux udmabuf)" Tag="venus" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Audio Backend (VirtIO-Sound)" FontSize="11.5" Foreground="#9CA3AF" />
+                                    <ComboBox x:Name="StudioAudioCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="StudioGpuAudio_Changed">
+                                        <ComboBoxItem Content="Auto (PipeWire / WASAPI / CoreAudio)" Tag="auto" />
+                                        <ComboBoxItem Content="PipeWire (Linux Low-Latency)" Tag="pipewire" />
+                                        <ComboBoxItem Content="PulseAudio (Linux)" Tag="pa" />
+                                        <ComboBoxItem Content="ALSA (Linux)" Tag="alsa" />
+                                        <ComboBoxItem Content="DirectSound (Windows)" Tag="dsound" />
+                                        <ComboBoxItem Content="CoreAudio (macOS)" Tag="coreaudio" />
+                                        <ComboBoxItem Content="Disabled (None)" Tag="none" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <Button x:Name="BtnProbeGpuCam" Grid.Column="4" Classes="secondary" Content="Probe GPU &amp; Cam" Click="ProbeGpuCam_Click" VerticalAlignment="Bottom" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <CheckBox x:Name="StudioMicCheck" Content="Enable Microphone Passthrough" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioFastSharedCheck" Content="Enable Fast 9p Shared Folder (Linux/macOS, ADB fallback)" Click="StudioPolicy_Changed" />
+                            </StackPanel>
+                            <TextBlock x:Name="GpuCamProbeText" Text="—" FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. Display Resolution / DPI / Refresh Rate Presets & Video Recording -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Display Resolution / DPI / Refresh Rate &amp; Screen Recording" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,10,120,10,Auto,8,Auto,8,Auto">
+                                <ComboBox x:Name="StudioDisplayPresetCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0" />
+                                <ComboBox x:Name="StudioRefreshCombo" Grid.Column="2" HorizontalAlignment="Stretch" SelectedIndex="0">
+                                    <ComboBoxItem Content="60 Hz" Tag="60" />
+                                    <ComboBoxItem Content="90 Hz" Tag="90" />
+                                    <ComboBoxItem Content="120 Hz" Tag="120" />
+                                    <ComboBoxItem Content="144 Hz" Tag="144" />
+                                </ComboBox>
+                                <Button x:Name="BtnApplyDisplayPreset" Grid.Column="4" Classes="primary" Content="Apply Display" Click="ApplyDisplayPreset_Click" />
+                                <Button x:Name="BtnResetDisplay" Grid.Column="6" Classes="secondary" Content="Reset" Click="ResetDisplay_Click" />
+                                <Button x:Name="BtnToggleRecord" Grid.Column="8" Classes="emerald" Content="Record MP4" Click="TbRecord_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 4. Clipboard, Notifications, ARM Translation, Device Spoofing & Privacy/DNS -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Clipboard, Notifications &amp; ARM Bridge" FontSize="14" FontWeight="SemiBold" />
+                                <CheckBox x:Name="StudioNotifCheck" Content="Forward Android notifications as OS toasts" IsChecked="True" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioClipCheck" Content="Enable Clipboard push helper" IsChecked="True" Click="StudioPolicy_Changed" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnPushClipboard" Classes="secondary" Content="Send Host Clipboard" Click="PushClipboard_Click" />
+                                    <Button x:Name="BtnProbeArm" Classes="primary" Content="Check / Toggle ARM Bridge" Click="ProbeArmBridge_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="ArmStatusText" Text="ARM translation: not checked." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Device Spoofing, Private DNS &amp; Network" FontSize="14" FontWeight="SemiBold" />
+                                <ComboBox x:Name="StudioSpoofCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="StudioSpoof_Changed" />
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <ComboBox x:Name="StudioDnsCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="StudioDns_Changed">
+                                        <ComboBoxItem Content="Private DNS: Off (DHCP)" Tag="off" />
+                                        <ComboBoxItem Content="AdGuard DNS (AdBlock)" Tag="adguard" />
+                                        <ComboBoxItem Content="Cloudflare (1.1.1.1 DoT)" Tag="cloudflare" />
+                                        <ComboBoxItem Content="Custom DoT Host" Tag="custom" />
+                                    </ComboBox>
+                                    <Button x:Name="BtnApplyDns" Grid.Column="2" Classes="primary" Content="Apply" Click="ApplyDnsNow_Click" />
+                                </Grid>
+                                <TextBox x:Name="StudioCustomDnsBox" Classes="dark" Watermark="dns.example.com (for Custom DoT)" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnAirplaneOn" Classes="secondary" Content="Airplane ON" Click="AirplaneOn_Click" />
+                                    <Button x:Name="BtnAirplaneOff" Classes="secondary" Content="Airplane OFF" Click="AirplaneOff_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 5. Named Snapshots & Multi-Instance Thin Clones -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Named Snapshots Manager" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="SnapshotTagBox" Grid.Column="0" Classes="dark" Watermark="Snapshot name (e.g. clean-playstore)" />
+                                    <Button x:Name="BtnSaveNamedSnap" Grid.Column="2" Classes="emerald" Content="Save" Click="SaveNamedSnap_Click" />
+                                </Grid>
+                                <ListBox x:Name="SnapshotsList" Height="95" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnRefreshSnaps" Classes="secondary" Content="Refresh" Click="RefreshSnaps_Click" />
+                                    <Button x:Name="BtnRestoreSnap" Classes="primary" Content="Restore" Click="RestoreNamedSnap_Click" />
+                                    <Button x:Name="BtnDeleteSnap" Classes="secondary" Content="Delete" Click="DeleteNamedSnap_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Multi-Instance Manager (Thin qcow2 Clones)" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="InstanceNameBox" Grid.Column="0" Classes="dark" Watermark="Clone name (e.g. gaming2)" />
+                                    <Button x:Name="BtnCreateInstance" Grid.Column="2" Classes="emerald" Content="Clone" Click="CreateInstance_Click" />
+                                </Grid>
+                                <ListBox x:Name="InstancesList" Height="95" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnRefreshInstances" Classes="secondary" Content="Refresh" Click="RefreshInstances_Click" />
+                                    <Button x:Name="BtnLaunchInstance" Classes="primary" Content="Launch" Click="LaunchInstance_Click" />
+                                    <Button x:Name="BtnDeleteInstance" Classes="secondary" Content="Delete" Click="DeleteInstance_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 6. Keymapper, Gamepad Detection & Macro Recorder -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Keymapper (WASD → Touch), Gamepad Scan &amp; Macro Recorder" FontSize="14.5" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <CheckBox x:Name="StudioKeymapperCheck" Content="Enable WASD/Space/Q/E Keymapper inside Live Display" Click="StudioPolicy_Changed" VerticalAlignment="Center" />
+                                <Button x:Name="BtnScanGamepads" Classes="secondary" Content="Scan Gamepads" Click="ScanGamepads_Click" />
+                                <Button x:Name="BtnMacroRecord" Classes="secondary" Content="Record Macro" Click="MacroRecord_Click" />
+                                <Button x:Name="BtnMacroPlay" Classes="primary" Content="Play Macro" Click="MacroPlay_Click" />
+                                <Button x:Name="BtnMacroStop" Classes="secondary" Content="Stop" Click="MacroStop_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="GamepadMacroStatusText" Text="Default keymap: W/A/S/D (left pad), Space (jump), Q/E (actions). Saved in keymaps.json." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 7. Sensors (GPS / Battery), File Association, Auto-Backup & Logcat -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Sensors (GPS / Battery), .apk Double-Click, Auto-Backup &amp; Logcat" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,8,*,8,Auto,8,80,8,Auto">
+                                <TextBox x:Name="GpsLatBox" Grid.Column="0" Classes="dark" Text="37.9838" Watermark="Lat" />
+                                <TextBox x:Name="GpsLonBox" Grid.Column="2" Classes="dark" Text="23.7275" Watermark="Lon" />
+                                <Button x:Name="BtnSetGps" Grid.Column="4" Classes="secondary" Content="Set GPS" Click="SetMockGps_Click" />
+                                <TextBox x:Name="BatteryPctBox" Grid.Column="6" Classes="dark" Text="85" Watermark="%" />
+                                <Button x:Name="BtnSetBattery" Grid.Column="8" Classes="secondary" Content="Set Battery" Click="SetMockBattery_Click" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button x:Name="BtnRegisterApk" Classes="primary" Content="Register .apk &amp; telos:// Links" Click="RegisterApkAssoc_Click" />
+                                <ComboBox x:Name="StudioBackupCombo" Width="190" SelectedIndex="0" SelectionChanged="StudioBackup_Changed">
+                                    <ComboBoxItem Content="Auto-Backup: Off" Tag="0" />
+                                    <ComboBoxItem Content="Auto-Backup: Daily (24h)" Tag="24" />
+                                    <ComboBoxItem Content="Auto-Backup: Weekly (7d)" Tag="168" />
+                                </ComboBox>
+                                <Button x:Name="BtnRunBackupNow" Classes="secondary" Content="Run Backup Now" Click="RunBackupNow_Click" />
+                                <Button x:Name="BtnReadLogcat" Classes="secondary" Content="Read Logcat Tail" Click="ReadLogcat_Click" />
+                            </StackPanel>
+                            <TextBox x:Name="StudioLogcatBox" Height="115" Background="#070B12" Foreground="#CBD5E1" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="11" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
