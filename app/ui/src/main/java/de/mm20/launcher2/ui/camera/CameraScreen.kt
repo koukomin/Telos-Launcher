@@ -639,7 +639,10 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     if (toolsOpen || panorama || evOpen) Column(
                         Modifier.weight(1f, fill = false).fillMaxWidth()
                             .background(Color.Black.copy(alpha = .64f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                            .verticalScroll(rememberScrollState()).padding(start = 10.dp, end = if (landscape) 10.dp else 58.dp),
+                            .verticalScroll(rememberScrollState()).padding(
+                                start = if (turn == 180) 58.dp else 10.dp,
+                                end = if (turn == 0) 58.dp else 10.dp,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val ev = camera.camera?.cameraInfo?.exposureState
                         if (evOpen && !manual && ev?.isExposureCompensationSupported == true) {
@@ -881,9 +884,10 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             if (toolsOpen || panorama || evOpen || (mode == NativeCamera.MODE_VIDEO && videoMode != CameraVideoMode.Standard)) {
                 Box(Modifier.fillMaxSize().padding(padding).then(
                     if (landscape) Modifier.padding(horizontal = 100.dp)
+                    else if (turn == 180) Modifier.padding(top = 92.dp, bottom = 54.dp)
                     else Modifier.padding(top = 54.dp, bottom = 92.dp)
                 )) {
-                    ToolPanel(Modifier.align(if (landscape) Alignment.Center else Alignment.BottomCenter)
+                    ToolPanel(Modifier.align(if (landscape) Alignment.Center else if (turn == 180) Alignment.TopCenter else Alignment.BottomCenter)
                         .widthIn(max = 480.dp).fillMaxWidth().heightIn(max = 344.dp))
                 }
             }
