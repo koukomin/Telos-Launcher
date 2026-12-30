@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CameraDevicePolicyTest {
+    @Test fun physicalBottomBecomesTheCorrectLandscapeEdge() {
+        assertEquals(0, cameraEdgeDegrees(false, 0))
+        assertEquals(-90, cameraEdgeDegrees(true, 1))
+        assertEquals(90, cameraEdgeDegrees(true, 3))
+    }
+
     @Test fun burstRetainsHalfSensorResolutionWithinBudget() {
         val max = CameraImageSizing.HDR_PIXELS
         assertTrue(CameraImageSizing.acceptsBracket(4096, 3072, 2))
