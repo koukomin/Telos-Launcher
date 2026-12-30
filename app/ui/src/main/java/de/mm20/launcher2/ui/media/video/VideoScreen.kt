@@ -80,7 +80,7 @@ internal val traktVersion = androidx.compose.runtime.mutableIntStateOf(0)
 /** Raised when watched marks or the list of videos changed, so the rows draw again */
 internal val libraryVersion = androidx.compose.runtime.mutableIntStateOf(0)
 
-internal class VideoActions(val onDelete: (VideoItem) -> Unit, val onShare: (VideoItem) -> Unit)
+internal class VideoActions(val onWallpaper: (android.net.Uri) -> Unit, val onDelete: (VideoItem) -> Unit, val onShare: (VideoItem) -> Unit)
 
 internal val LocalVideoActions = androidx.compose.runtime.staticCompositionLocalOf<VideoActions?> { null }
 
@@ -259,8 +259,10 @@ fun VideoScreen(
             }
         }
     }
-    val videoActions = remember {
+    val setVideoWallpaper = de.mm20.launcher2.ui.media.rememberVideoWallpaperAction()
+    val videoActions = remember(setVideoWallpaper) {
         VideoActions(
+            onWallpaper = setVideoWallpaper,
             onDelete = { confirmDelete = it },
             // big local videos are copied into the cache first: ask before
             onShare = { v ->
@@ -805,6 +807,12 @@ internal fun VideoMenu(video: VideoItem, expanded: Boolean, seen: Boolean, onDis
                 libraryVersion.intValue++
             },
         )
+        if (actions != null && de.mm20.launcher2.ui.media.localWallpaperSource(video.uri.scheme)) {
+            DropdownMenuItem(
+                text = { Text(stringResource(I18nR.string.viewer_set_wallpaper)) },
+                onClick = { onDismiss(); actions.onWallpaper(video.uri) },
+            )
+        }
         de.mm20.launcher2.ui.common.share.ShareMenuItem(onClick = { onDismiss(); actions?.onShare?.invoke(video) })
         if (video.id > 0) {
             DropdownMenuItem(

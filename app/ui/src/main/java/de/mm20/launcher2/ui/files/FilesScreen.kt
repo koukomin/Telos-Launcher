@@ -125,6 +125,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
+    val setVideoWallpaper = de.mm20.launcher2.ui.media.rememberVideoWallpaperAction()
     val filesPrefs = remember { context.getSharedPreferences("telos_files", android.content.Context.MODE_PRIVATE) }
     val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("files")
     var ftpPath by remember { mutableStateOf<String?>(null) }
@@ -322,6 +323,11 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                 val bytes = vm.shareDownloadBytes(picked)
                                 if (bytes >= SHARE_WARN_BYTES) dialog = FilesDialog.ShareLarge(picked, bytes) else vm.shareEntries(picked)
                             },
+                            onWallpaper = vm.selectedEntries().singleOrNull()?.takeIf {
+                                it.kind == FileKind.Video && !it.isLink && !vm.rootMode &&
+                                    it.path.startsWith("/") && !RemotePath.isRemote(it.path) &&
+                                    !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path)
+                            }?.let { entry -> { setVideoWallpaper(Uri.fromFile(java.io.File(entry.path))) } },
                             onRename = { val picked = vm.selectedEntries(); dialog = picked.singleOrNull()?.let { FilesDialog.Rename(it) } ?: FilesDialog.BatchRename(picked) },
                             onCompress = { dialog = FilesDialog.Compress(vm.selectedEntries()) },
                             onProperties = { vm.selectedEntries().singleOrNull()?.let { dialog = FilesDialog.Properties(it) } },

@@ -91,6 +91,7 @@ import java.io.File
 internal fun SelectionBar(
     count: Int, single: FsEntry?, onClose: () -> Unit, onSelectAll: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit,
     onDelete: () -> Unit, onShare: () -> Unit, onRename: () -> Unit, onCompress: () -> Unit, onProperties: () -> Unit, onBookmark: () -> Unit,
+    onWallpaper: (() -> Unit)? = null,
     onPreview: (() -> Unit)? = null, onOpenAsArchive: (() -> Unit)? = null, onInstallWork: (() -> Unit)? = null,
     onEncrypt: (() -> Unit)? = null, onDecrypt: (() -> Unit)? = null,
 ) {
@@ -106,6 +107,10 @@ internal fun SelectionBar(
             Box {
                 IconButton(onClick = { more = true }) { Icon(painterResource(Icons.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more)) }
                 TelosDropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    if (onWallpaper != null) DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.viewer_set_wallpaper)) },
+                        onClick = { more = false; onWallpaper() },
+                    )
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_select_all)) }, onClick = { more = false; onSelectAll() })
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_share)) }, onClick = { more = false; onShare() })
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.au21_arch_compress)) }, onClick = { more = false; onCompress() })

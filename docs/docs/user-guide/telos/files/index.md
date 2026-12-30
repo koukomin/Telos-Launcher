@@ -296,3 +296,8 @@ If access changes during a Trash scan or cleanup, the controls become available 
 A folder listed as empty is removed only if it is still empty. If a public file cannot be moved into Trash, it is left in place.
 
 The scan covers accessible locations only. A partial cleanup displays the failed item count. The Files dialog also restores its controls after a failure.
+
+
+## Video wallpaper
+
+In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.

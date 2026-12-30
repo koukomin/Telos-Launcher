@@ -409,6 +409,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
     var wallpaperUri by remember { mutableStateOf<Uri?>(null) }
     var settingWallpaper by remember { mutableStateOf(false) }
     val wallpaperScope = rememberCoroutineScope()
+    val setVideoWallpaper = de.mm20.launcher2.ui.media.rememberVideoWallpaperAction()
     val wallpapers = org.koin.compose.koinInject<de.mm20.launcher2.wallpapers.WallpapersService>()
     wallpaperUri?.let { selectedUri ->
         AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!settingWallpaper) wallpaperUri = null },
@@ -512,17 +513,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
                             onClick = {
                                 more = false
                                 if (isVideo || mime == "image/gif") {
-                                    wallpaperScope.launch {
-                                        val ok = withContext(Dispatchers.IO) {
-                                            wallpapers.setVideoWallpaper(current, false)
-                                        }
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(if (ok) I18nR.string.wallpaper_set_success else I18nR.string.wallpaper_set_failure),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                        if (ok) context.tryStartActivity(wallpapers.getActivationIntent())
-                                    }
+                                    setVideoWallpaper(current)
                                 } else wallpaperUri = current
                             },
                         )
