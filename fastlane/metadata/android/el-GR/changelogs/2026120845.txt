@@ -1,0 +1,3 @@
+- fix(viewer): prevent invalid release motion reaching parent scroll containers
+- fix(viewer): constrain zoom translation after rotation or image load
+- fix(viewer): keep photos and documents visible when releasing zoom gestures
