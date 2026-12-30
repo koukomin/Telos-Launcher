@@ -1,5 +1,7 @@
 # Telos Files
 
+On narrow screens or with larger text, use the pencil to rename a selection. Open More for Copy, Cut, Delete and toolbar actions.
+
 ![Telos Files](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-06-files.webp)
 
 

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -96,17 +98,34 @@ internal fun SelectionBar(
     onEncrypt: (() -> Unit)? = null, onDecrypt: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
+    val compact = de.mm20.launcher2.ui.component.compactActionBar(6)
+    val selected = stringResource(I18nR.string.au_files_selected_count, count)
+    val rename = stringResource(if (single != null) I18nR.string.hc_rename else I18nR.string.telos_files_batch_rename)
     TopAppBar(
-        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_files_selected_count, count))  } },
+        title = {
+            TelosCyberHeading {
+                Text(
+                    if (compact) count.toString() else selected,
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = selected },
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+        },
         navigationIcon = { IconButton(onClick = onClose) { Icon(painterResource(Icons.close_24px), contentDescription = stringResource(I18nR.string.hc_close)) } },
         actions = {
-            IconButton(onClick = onShare) { Icon(painterResource(Icons.share_24px), contentDescription = stringResource(I18nR.string.hc_share)) }
-            IconButton(onClick = onCopy) { Icon(painterResource(Icons.content_copy_24px), contentDescription = stringResource(I18nR.string.hc_copy)) }
-            IconButton(onClick = onCut) { Icon(painterResource(Icons.content_cut_24px), contentDescription = stringResource(I18nR.string.hc_cut)) }
-            IconButton(onClick = onDelete) { Icon(painterResource(Icons.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete)) }
+            if (compact) {
+                IconButton(onClick = onRename) { Icon(painterResource(Icons.edit_24px), contentDescription = rename) }
+            } else {
+                IconButton(onClick = onShare) { Icon(painterResource(Icons.share_24px), contentDescription = stringResource(I18nR.string.hc_share)) }
+                IconButton(onClick = onCopy) { Icon(painterResource(Icons.content_copy_24px), contentDescription = stringResource(I18nR.string.hc_copy)) }
+                IconButton(onClick = onCut) { Icon(painterResource(Icons.content_cut_24px), contentDescription = stringResource(I18nR.string.hc_cut)) }
+                IconButton(onClick = onDelete) { Icon(painterResource(Icons.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete)) }
+            }
             Box {
                 IconButton(onClick = { more = true }) { Icon(painterResource(Icons.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more)) }
                 TelosDropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    DropdownMenuItem(text = { Text(rename) }, onClick = { more = false; onRename() })
                     if (onWallpaper != null) DropdownMenuItem(
                         text = { Text(stringResource(I18nR.string.viewer_set_wallpaper)) },
                         onClick = { more = false; onWallpaper() },
@@ -118,7 +137,11 @@ internal fun SelectionBar(
                     if (onDecrypt != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_decrypt)) }, onClick = { more = false; onDecrypt() })
                     if (onOpenAsArchive != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.au22_files_open_as_archive)) }, onClick = { more = false; onOpenAsArchive() })
                     if (onInstallWork != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.work_install_action)) }, onClick = { more = false; onInstallWork() })
-                    DropdownMenuItem(text = { Text(stringResource(if (single != null) I18nR.string.hc_rename else I18nR.string.telos_files_batch_rename)) }, onClick = { more = false; onRename() })
+                    if (compact) {
+                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_copy)) }, onClick = { more = false; onCopy() })
+                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_cut)) }, onClick = { more = false; onCut() })
+                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_delete)) }, onClick = { more = false; onDelete() })
+                    }
                     if (single != null) {
                         if (onPreview != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.typo_preview_short2)) }, onClick = { more = false; onPreview() })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_properties)) }, onClick = { more = false; onProperties() })

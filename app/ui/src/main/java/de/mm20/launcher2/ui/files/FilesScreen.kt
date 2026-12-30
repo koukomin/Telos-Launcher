@@ -171,6 +171,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     sharingPath?.let { FilesSharingDialog(it) { sharingPath = null } }
     var showToolbarSettings by remember { mutableStateOf(false) }
     var toolbarConfig by remember { mutableStateOf(FilesToolbarPreferences.read(context)) }
+    val compactToolbar = de.mm20.launcher2.ui.component.compactActionBar(4 + toolbarConfig.actions.size)
     val localTransfers by vm.transferQueue.items.collectAsState()
     LaunchedEffect(localTransfers.count { it.status in setOf(FilesTransferQueue.Status.COMPLETE, FilesTransferQueue.Status.ORIGINAL_RETAINED, FilesTransferQueue.Status.FAILED, FilesTransferQueue.Status.CANCELLED) }) {
         vm.reload(); vm.onFilesChanged()
@@ -362,14 +363,14 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             },
                             actions = {
                                 if (vm.path != null) {
-                                    IconButton(onClick = { vm.path?.let { dialog = FilesDialog.TelosDrop(it) } }) {
+                                    if (!compactToolbar) IconButton(onClick = { vm.path?.let { dialog = FilesDialog.TelosDrop(it) } }) {
                                         Icon(painterResource(BaseR.drawable.share_24px), contentDescription = "Telos Drop")
                                     }
                                     IconButton(onClick = { searching = true }) {
                                         Icon(painterResource(Icons.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
                                     }
                                 }
-                                toolbarConfig.actions.forEach { action ->
+                                if (!compactToolbar) toolbarConfig.actions.forEach { action ->
                                 if (vm.path != null && action == FilesToolbarAction.View) Box {
                                     IconButton(onClick = { viewMenu = true }) {
                                         Icon(
@@ -426,6 +427,10 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                         onDismissRequest = { menuOpen = false },
                                         containerColor = virtualAppPopup(),
                                     ) {
+                                        if (compactToolbar && vm.path != null) DropdownMenuItem(
+                                            text = { Text("Telos Drop") },
+                                            onClick = { menuOpen = false; vm.path?.let { dialog = FilesDialog.TelosDrop(it) } },
+                                        )
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_collections)) }, onClick = { menuOpen = false; showCollections = true })
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_apps)) }, onClick = { menuOpen = false; showApps = true })
                                         vm.path?.takeIf { !vm.rootMode && !RemotePath.isRemote(it) && !ArchivePath.isArchive(it) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { folder ->
@@ -443,7 +448,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                                 filesPrefs.edit().putBoolean("lock_on_open", next).apply()
                                             },
                                         )
-                                        if (vm.path != null && FilesToolbarAction.View !in toolbarConfig.actions) {
+                                        if (vm.path != null && (compactToolbar || FilesToolbarAction.View !in toolbarConfig.actions)) {
                                             listOf(0 to I18nR.string.au22_files_view_list, 1 to I18nR.string.au22_files_view_grid_medium, 2 to I18nR.string.au22_files_view_grid_large).forEach { (mode, label) ->
                                                 DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { menuOpen = false; vm.updateViewMode(mode) })
                                             }

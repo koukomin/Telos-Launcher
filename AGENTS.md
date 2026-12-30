@@ -173,6 +173,9 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 
 ## UI design rules for every agent
 
+Across Telos apps, reserve title space at 320dp and 2x font scale. Keep icons in dp with 48dp targets. Move excess actions to scrollable overflow menus, allow labels to wrap and keep toolbar counts and status lines on one line with accessible full labels. Check Greek in portrait and short landscape.
+
+
 The image-first Telos Viewer uses rounded floating controls over the open photo as an authorized exception to the general Cyber-Tech bar style. On Android 12+ the photo toolbar may blur a small local copy of the displayed still; use an opaque, theme-paired fallback on older Android and for video. Keep labels readable, minimum 48dp touch targets, all actions reachable by scrolling and system insets applied once. Test large text, portrait, short landscape and tablet layouts; do not claim device verification from compilation.
 
 <!-- /coderabbit-ai-generated:v1 -->

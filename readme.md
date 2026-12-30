@@ -119,6 +119,7 @@ Read the [desktop setup guide](docs/docs/user-guide/desktop-and-linux.md) for ho
 | --- | --- |
 | Communication | [Phone](docs/docs/user-guide/telos/phone/index.md), [Messages](docs/docs/user-guide/telos/messages/index.md), [Contacts](docs/docs/user-guide/telos/contacts/index.md), [Ermis](docs/docs/user-guide/telos/ermis/index.md), [Keyboard](docs/docs/user-guide/telos/keyboard/index.md) |
 | Trash | Retry interrupted scans after storage access changes. |
+| Compact Files toolbar | Rename with the pencil and find extra actions under More. |
 | Video wallpaper | Set a local video from Files, Viewer or Videos and confirm in Android. |
 | File selection | Hold to select one file. Drag deliberately to extend the selection. |
 | Files & media | [Files](docs/docs/user-guide/telos/files/index.md), [Viewer & PDF](docs/docs/user-guide/telos/photos/index.md), [Media](docs/docs/user-guide/telos/media/index.md), [Video & Stremio](docs/docs/user-guide/telos/video/index.md), [Camera](docs/docs/user-guide/telos/camera/index.md) |
