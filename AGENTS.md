@@ -24,7 +24,14 @@ Start with the feature entry point and verification command from
 
 Telos — a search-focused, free and open source Android launcher (`package de.mm20.launcher2`). Kotlin/Gradle multi-module Android project. Licensed under GPL-3.0, except `plugins/sdk` and `core/shared` which are Apache-2.0. Telos is a fork maintaining plugin compatibility.
 
-Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build workflows and release targets are retired to ensure 100% focus and rapid, reliable Android APK releases.
+The Android launcher is the primary product. Desktop targets are supported again as separate companion projects:
+
+| Target | Path | Workflow |
+| --- | --- | --- |
+| Android VM (Windows, macOS, Linux) | `tools/telos-android-vm/` | `build-desktop-vm.yml` (`build-windows-vm.yml` only forwards to it) |
+| Native Linux desktop environment | `tools/telos-linux-de/` | `build-linux-de.yml` |
+
+Keep desktop changes scoped to these paths, and never let a desktop build block or delay an Android APK release.
 
 ## Hard Guardrails (Never Violate)
 
@@ -430,7 +437,7 @@ Every AI coding agent working in this repository MUST comply with the following 
 1. **Search & Navigation (`:services:search`, `:core:base`, `:app:ui`)**:
    - Tiered match ranking (exact > prefix > substring > fuzzy search across apps, files, contacts, calendar, notes, web, actions).
    - 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview.
-   - Android desktop / Dex-style windowing (`:services:desktop-mode`). The JVM Linux desktop module is removed from the tree.
+   - Android desktop / Dex-style windowing (`:services:desktop-mode`). The old JVM desktop module is gone; the native Linux desktop lives in `tools/telos-linux-de/`.
 
 2. **Phone & Communications (`:services:comms`, `:data:contacts`)**:
    - Telos Phone: Dialer, recents, contacts, dual SIM support, call recording (VOICE_CALL, silence retry, Shizuku/root CAPTURE_AUDIO_OUTPUT), call screening (prefix/regex/outgoing, max priority), SIP.

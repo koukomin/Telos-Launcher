@@ -9,7 +9,10 @@ Python that ships with the repo lives **here**, not in the repository root.
 | `tools/validation/` | Manifest and route checks, security Gradle init scripts |
 | `tools/performance/` | APK size helpers |
 | `tools/release-*.py` | Version / APK / Shizuku release gates |
-| `tools/windows/` | Paused Windows helper scripts (not the retired JVM Linux desktop). |
+| `tools/windows/` | Paused Windows helper scripts. |
+| `tools/telos-android-vm/` | Android VM desktop app for Windows, macOS and Linux |
+| `tools/telos-linux-de/` | Native Linux desktop environment |
+| `tools/windows-android-vm/` | Windows Android VM sources |
 | `tools/windows-qemu-android/` | TelosAndroidVm: Windows `.exe`, Linux KVM / macOS ARM Python runner, BlissOS opt-in ISO update |
 | `docs/scripts/` | Docs screenshot prep (VitePress site only) |
 | `.github/scripts/` | CI screenshot capture |
