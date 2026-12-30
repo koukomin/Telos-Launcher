@@ -966,7 +966,10 @@ private fun PdfView(
                             if (f != 1f) {
                                 // keep the point between the fingers where it is: x is in content coordinates here
                                 val c = event.calculateCentroid(useCurrent = true)
-                                if (!de.mm20.launcher2.ui.media.validViewerGesture(c, f)) continue
+                                if (!de.mm20.launcher2.ui.media.validViewerGesture(c, f)) {
+                                    event.changes.forEach { it.consume() }
+                                    continue
+                                }
                                 val viewportX = c.x - hScroll.value
                                 val targetX = ((c.x * f) - viewportX).toInt().coerceAtLeast(0)
                                 val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { c.y >= it.offset && c.y < it.offset + it.size }

@@ -178,7 +178,10 @@ private fun ZoomableImage(
                             val zoom = event.calculateZoom()
                             val pan = event.calculatePan()
                             val centroid = event.calculateCentroid(useCurrent = false)
-                            if (!validViewerGesture(centroid, zoom) || !validViewerGesture(pan, 1f)) continue
+                            if (!validViewerGesture(centroid, zoom) || !validViewerGesture(pan, 1f)) {
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                continue
+                            }
                             val newScale = (scale * zoom).coerceIn(1f, 8f)
                             val f = newScale / scale
                             // the layer scales around its centre: keep the point between the fingers where it is
