@@ -1,0 +1,2 @@
+- feat(desktop-vm): add VirGL/Venus GPU, VirtIO-Sound/PipeWire, Tray/Eco, Multi-Instance, Snapshots, Keymapper, DNS/Spoof/ARM & Recording
+- chore(ci): Automated daily library & dependency check - 2026-12-30
