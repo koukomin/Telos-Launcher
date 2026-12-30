@@ -21,6 +21,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+// INVARIANT: holding an edge item still selects only that item, even if the toolbar resizes the list.
+internal fun selectionDragStarted(distance: Float, slop: Float) = distance.isFinite() && distance > slop
+
 /** Include items crossed between pointer events, even when a fast swipe skips visible rows. */
 internal fun selectionRange(keys: List<String>, from: String, to: String): List<String> {
     val a = keys.indexOf(from)
@@ -69,6 +72,8 @@ private fun Modifier.dragSelect(
     return pointerInput(state, keys) {
         coroutineScope {
             var position = Offset.Zero
+            var anchor = Offset.Zero
+            var dragging = false
             var previous: String? = null
             var scrolling: Job? = null
             fun addAtPointer() {
@@ -80,6 +85,8 @@ private fun Modifier.dragSelect(
             detectDragGesturesAfterLongPress(
                 onDragStart = { start ->
                     position = start
+                    anchor = start
+                    dragging = false
                     previous = null
                     addAtPointer()
                     if (previous != null) scrolling = launch {
@@ -91,7 +98,7 @@ private fun Modifier.dragSelect(
                                 coordinate > latestExtent() - edge -> 12.dp.toPx()
                                 else -> 0f
                             }
-                            if (delta != 0f) { latestScroll(delta); addAtPointer() }
+                            if (dragging && delta != 0f && latestScroll(delta) != 0f) addAtPointer()
                             delay(32)
                         }
                     }
@@ -99,7 +106,8 @@ private fun Modifier.dragSelect(
                 onDrag = { change, amount ->
                     if (previous != null) {
                         position += amount
-                        addAtPointer()
+                        if (!dragging) dragging = selectionDragStarted((position - anchor).getDistance(), viewConfiguration.touchSlop)
+                        if (dragging) addAtPointer()
                         change.consume()
                     }
                 },

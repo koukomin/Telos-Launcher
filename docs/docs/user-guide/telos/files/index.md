@@ -265,6 +265,10 @@ Directory browsing, listings, file sizes, downloads and resumed downloads are su
 
 Choose **Apps** in the overflow menu, search by app name or package and choose **Export**. Android asks where to create the file. Single-APK apps export as an APK; split apps export a ZIP containing base.apk and every split APK. A ZIP is not directly installable: installation requires a compatible split-package installer. App data and settings are not included. Interrupted exports are removed where the destination provider permits deletion; an app update during export is treated as a failed export.
 
+## Selecting files
+
+Hold a file to select it for Rename. Range selection and edge scrolling begin only after you drag beyond the touch threshold.
+
 ## Automatic cache maintenance
 
 File dock imports are capped at 128 MiB each and 256 MiB total, leaving 64 MiB free. Remove dock entries manually to make room.
