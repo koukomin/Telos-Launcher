@@ -24,7 +24,14 @@ Start with the feature entry point and verification command from
 
 Telos — a search-focused, free and open source Android launcher (`package de.mm20.launcher2`). Kotlin/Gradle multi-module Android project. Licensed under GPL-3.0, except `plugins/sdk` and `core/shared` which are Apache-2.0. Telos is a fork maintaining plugin compatibility.
 
-Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build workflows and release targets are retired to ensure 100% focus and rapid, reliable Android APK releases.
+The Android launcher is the primary product. Desktop targets are supported again as separate companion projects:
+
+| Target | Path | Workflow |
+| --- | --- | --- |
+| Android VM (Windows, macOS, Linux) | `tools/telos-android-vm/` | `build-desktop-vm.yml` (`build-windows-vm.yml` only forwards to it) |
+| Native Linux desktop environment | `tools/telos-linux-de/` | `build-linux-de.yml` |
+
+Keep desktop changes scoped to these paths, and never let a desktop build block or delay an Android APK release.
 
 ## Hard Guardrails (Never Violate)
 
