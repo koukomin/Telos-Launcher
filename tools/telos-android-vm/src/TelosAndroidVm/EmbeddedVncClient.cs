@@ -1,0 +1,505 @@
+using System.Buffers.Binary;
+using System.IO;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using Avalonia;
+using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Avalonia.Threading;
+
+namespace Telos.AndroidVm;
+
+/// <summary>
+/// Pure managed RFB 3.8 (VNC) client that renders QEMU's live screen directly into an Avalonia WriteableBitmap
+/// without native window reparenting hacks (works on Windows, macOS, and Linux, x64 and ARM64).
+/// Supports Raw (0), CopyRect (1), and DesktopSize (-223) encodings over localhost loopback.
+/// </summary>
+public sealed class EmbeddedVncClient : IDisposable
+{
+    private TcpClient? _tcp;
+    private NetworkStream? _stream;
+    private CancellationTokenSource? _cts;
+    private Task? _loopTask;
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
+
+    private int _width;
+    private int _height;
+    private byte[] _fbBytes = Array.Empty<byte>();
+    private readonly object _fbLock = new();
+
+    public WriteableBitmap? Framebuffer { get; private set; }
+    public int FrameWidth => _width;
+    public int FrameHeight => _height;
+    public bool IsConnected { get; private set; }
+
+    public event Action<WriteableBitmap?>? FramebufferUpdated;
+    public event Action<bool, string>? ConnectionChanged;
+
+    public async Task ConnectAsync(string host, int port, TimeSpan timeout)
+    {
+        Disconnect();
+        var cts = new CancellationTokenSource();
+        _cts = cts;
+
+        var deadline = DateTime.UtcNow + timeout;
+        Exception? lastEx = null;
+        while (DateTime.UtcNow < deadline && !cts.IsCancellationRequested)
+        {
+            try
+            {
+                var client = new TcpClient { NoDelay = true };
+                await client.ConnectAsync(host, port, cts.Token);
+                _tcp = client;
+                _stream = client.GetStream();
+                await PerformHandshakeAsync(_stream, cts.Token);
+                IsConnected = true;
+                ConnectionChanged?.Invoke(true, "Connected");
+                _loopTask = Task.Run(() => ReceiveLoopAsync(_stream, cts.Token), cts.Token);
+                return;
+            }
+            catch (Exception ex)
+            {
+                lastEx = ex;
+                try { _tcp?.Dispose(); } catch { }
+                _tcp = null;
+                _stream = null;
+                await Task.Delay(350, cts.Token);
+            }
+        }
+
+        if (!cts.IsCancellationRequested)
+            ConnectionChanged?.Invoke(false, lastEx?.Message ?? "VNC timeout");
+    }
+
+    public void Disconnect()
+    {
+        IsConnected = false;
+        try { _cts?.Cancel(); } catch { }
+        try { _stream?.Dispose(); } catch { }
+        try { _tcp?.Dispose(); } catch { }
+        _stream = null;
+        _tcp = null;
+        _cts = null;
+    }
+
+    public byte[]? CapturePngFrame()
+    {
+        lock (_fbLock)
+        {
+            if (Framebuffer == null || _width <= 0 || _height <= 0) return null;
+            using var ms = new MemoryStream();
+            Framebuffer.Save(ms);
+            return ms.ToArray();
+        }
+    }
+
+    public async Task SendPointerEventAsync(int x, int y, byte buttonMask)
+    {
+        var s = _stream;
+        if (s == null || !IsConnected || _width <= 0 || _height <= 0) return;
+        var cx = (ushort)Math.Clamp(x, 0, Math.Max(0, _width - 1));
+        var cy = (ushort)Math.Clamp(y, 0, Math.Max(0, _height - 1));
+        var msg = new byte[6];
+        msg[0] = 5; // PointerEvent
+        msg[1] = buttonMask;
+        BinaryPrimitives.WriteUInt16BigEndian(msg.AsSpan(2, 2), cx);
+        BinaryPrimitives.WriteUInt16BigEndian(msg.AsSpan(4, 2), cy);
+        await SendBytesAsync(s, msg);
+    }
+
+    public async Task SendKeyEventAsync(uint keysym, bool down)
+    {
+        var s = _stream;
+        if (s == null || !IsConnected || keysym == 0) return;
+        var msg = new byte[8];
+        msg[0] = 4; // KeyEvent
+        msg[1] = down ? (byte)1 : (byte)0;
+        BinaryPrimitives.WriteUInt32BigEndian(msg.AsSpan(4, 4), keysym);
+        await SendBytesAsync(s, msg);
+    }
+
+    public async Task SendKeyTapAsync(uint keysym)
+    {
+        await SendKeyEventAsync(keysym, true);
+        await Task.Delay(18);
+        await SendKeyEventAsync(keysym, false);
+    }
+
+    public async Task SendTextAsync(string text)
+    {
+        foreach (var ch in text)
+        {
+            uint sym = ch switch
+            {
+                '\n' or '\r' => 0xFF0D,
+                '\t' => 0xFF09,
+                >= ' ' and <= '~' => ch,
+                _ => (uint)ch | 0x01000000u,
+            };
+            await SendKeyTapAsync(sym);
+        }
+    }
+
+    private async Task SendBytesAsync(NetworkStream s, byte[] data)
+    {
+        if (!await _writeLock.WaitAsync(150)) return;
+        try
+        {
+            await s.WriteAsync(data);
+        }
+        catch
+        {
+            IsConnected = false;
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    private async Task PerformHandshakeAsync(NetworkStream s, CancellationToken ct)
+    {
+        // 1. ProtocolVersion
+        var ver = new byte[12];
+        await s.ReadExactlyAsync(ver, ct);
+        await s.WriteAsync(Encoding.ASCII.GetBytes("RFB 003.008\n"), ct);
+
+        // 2. Security types (QEMU localhost VNC uses None = 1)
+        var nTypesBuf = new byte[1];
+        await s.ReadExactlyAsync(nTypesBuf, ct);
+        int nTypes = nTypesBuf[0];
+        if (nTypes == 0)
+        {
+            var reasonLenBuf = new byte[4];
+            await s.ReadExactlyAsync(reasonLenBuf, ct);
+            var reasonLen = (int)BinaryPrimitives.ReadUInt32BigEndian(reasonLenBuf);
+            var reasonBuf = new byte[Math.Min(reasonLen, 1024)];
+            if (reasonBuf.Length > 0) await s.ReadExactlyAsync(reasonBuf, ct);
+            throw new IOException($"VNC refused: {Encoding.ASCII.GetString(reasonBuf)}");
+        }
+        var types = new byte[nTypes];
+        await s.ReadExactlyAsync(types, ct);
+        if (!types.Contains((byte)1))
+            throw new IOException("VNC server did not offer SecurityType=None on localhost.");
+        await s.WriteAsync(new byte[] { 1 }, ct);
+
+        // 3. SecurityResult
+        var secRes = new byte[4];
+        await s.ReadExactlyAsync(secRes, ct);
+        if (BinaryPrimitives.ReadUInt32BigEndian(secRes) != 0)
+            throw new IOException("VNC authentication failed.");
+
+        // 4. ClientInit (shared = 1)
+        await s.WriteAsync(new byte[] { 1 }, ct);
+
+        // 5. ServerInit
+        var init = new byte[24];
+        await s.ReadExactlyAsync(init, ct);
+        int w = BinaryPrimitives.ReadUInt16BigEndian(init.AsSpan(0, 2));
+        int h = BinaryPrimitives.ReadUInt16BigEndian(init.AsSpan(2, 2));
+        int nameLen = (int)BinaryPrimitives.ReadUInt32BigEndian(init.AsSpan(20, 4));
+        if (nameLen > 0)
+        {
+            var nameBuf = new byte[Math.Min(nameLen, 4096)];
+            await s.ReadExactlyAsync(nameBuf, ct);
+        }
+        ResizeFramebuffer(w, h);
+
+        // 6. SetPixelFormat -> 32bpp little-endian BGRA (matches Avalonia Bgra8888 natively)
+        var pf = new byte[20];
+        pf[0] = 0; // SetPixelFormat
+        pf[4] = 32; // bits-per-pixel
+        pf[5] = 24; // depth
+        pf[6] = 0;  // big-endian-flag = false
+        pf[7] = 1;  // true-color-flag = true
+        BinaryPrimitives.WriteUInt16BigEndian(pf.AsSpan(8, 2), 255);  // red-max
+        BinaryPrimitives.WriteUInt16BigEndian(pf.AsSpan(10, 2), 255); // green-max
+        BinaryPrimitives.WriteUInt16BigEndian(pf.AsSpan(12, 2), 255); // blue-max
+        pf[14] = 16; // red-shift
+        pf[15] = 8;  // green-shift
+        pf[16] = 0;  // blue-shift
+        await s.WriteAsync(pf, ct);
+
+        // 7. SetEncodings -> CopyRect (1), Raw (0), DesktopSize (-223)
+        var enc = new byte[4 + 3 * 4];
+        enc[0] = 2; // SetEncodings
+        BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 3);
+        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(4, 4), 1);     // CopyRect
+        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(8, 4), 0);     // Raw
+        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(12, 4), -223); // DesktopSize
+        await s.WriteAsync(enc, ct);
+
+        // 8. Initial full framebuffer request
+        await SendFramebufferUpdateRequestAsync(s, false, ct);
+    }
+
+    private void ResizeFramebuffer(int w, int h)
+    {
+        if (w <= 0 || h <= 0) return;
+        lock (_fbLock)
+        {
+            _width = w;
+            _height = h;
+            _fbBytes = new byte[w * h * 4];
+            for (int i = 3; i < _fbBytes.Length; i += 4) _fbBytes[i] = 255;
+            Framebuffer = new WriteableBitmap(
+                new PixelSize(w, h),
+                new Vector(96, 96),
+                PixelFormat.Bgra8888,
+                AlphaFormat.Opaque);
+        }
+        Dispatcher.UIThread.Post(() => FramebufferUpdated?.Invoke(Framebuffer));
+    }
+
+    private async Task SendFramebufferUpdateRequestAsync(NetworkStream s, bool incremental, CancellationToken ct)
+    {
+        var req = new byte[10];
+        req[0] = 3; // FramebufferUpdateRequest
+        req[1] = incremental ? (byte)1 : (byte)0;
+        BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(6, 2), (ushort)Math.Max(1, _width));
+        BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(8, 2), (ushort)Math.Max(1, _height));
+        if (!await _writeLock.WaitAsync(300, ct)) return;
+        try
+        {
+            await s.WriteAsync(req, ct);
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    private async Task ReceiveLoopAsync(NetworkStream s, CancellationToken ct)
+    {
+        var hdr = new byte[12];
+        var msgType = new byte[1];
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                await s.ReadExactlyAsync(msgType, ct);
+                switch (msgType[0])
+                {
+                    case 0: // FramebufferUpdate
+                    {
+                        var padAndCount = new byte[3];
+                        await s.ReadExactlyAsync(padAndCount, ct);
+                        int rectCount = BinaryPrimitives.ReadUInt16BigEndian(padAndCount.AsSpan(1, 2));
+                        bool dirty = false;
+
+                        for (int r = 0; r < rectCount; r++)
+                        {
+                            await s.ReadExactlyAsync(hdr, ct);
+                            int rx = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(0, 2));
+                            int ry = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(2, 2));
+                            int rw = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(4, 2));
+                            int rh = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(6, 2));
+                            int enc = BinaryPrimitives.ReadInt32BigEndian(hdr.AsSpan(8, 4));
+
+                            if (enc == -223) // DesktopSize
+                            {
+                                ResizeFramebuffer(rw, rh);
+                                continue;
+                            }
+                            if (enc == 0) // Raw
+                            {
+                                if (rw == 0 || rh == 0) continue;
+                                if ((long)rw * rh > 8192L * 4320L)
+                                    throw new IOException($"Invalid VNC rectangle size: {rw}x{rh}");
+                                int rawLen = rw * rh * 4;
+                                var rawBuf = new byte[rawLen];
+                                await s.ReadExactlyAsync(rawBuf, ct);
+                                BlitRaw(rx, ry, rw, rh, rawBuf);
+                                dirty = true;
+                            }
+                            else if (enc == 1) // CopyRect
+                            {
+                                var srcBuf = new byte[4];
+                                await s.ReadExactlyAsync(srcBuf, ct);
+                                int sx = BinaryPrimitives.ReadUInt16BigEndian(srcBuf.AsSpan(0, 2));
+                                int sy = BinaryPrimitives.ReadUInt16BigEndian(srcBuf.AsSpan(2, 2));
+                                CopyRect(sx, sy, rx, ry, rw, rh);
+                                dirty = true;
+                            }
+                            else
+                            {
+                                throw new IOException($"Unsupported VNC encoding: {enc}");
+                            }
+                        }
+
+                        if (dirty)
+                        {
+                            FlushToBitmap();
+                            Dispatcher.UIThread.Post(() => FramebufferUpdated?.Invoke(Framebuffer));
+                        }
+                        await Task.Delay(16, ct); // Cap ~60 Hz polling
+                        await SendFramebufferUpdateRequestAsync(s, true, ct);
+                        break;
+                    }
+                    case 1: // SetColourMapEntries (skip)
+                    {
+                        var h5 = new byte[5];
+                        await s.ReadExactlyAsync(h5, ct);
+                        int count = BinaryPrimitives.ReadUInt16BigEndian(h5.AsSpan(3, 2));
+                        var skip = new byte[count * 6];
+                        if (skip.Length > 0) await s.ReadExactlyAsync(skip, ct);
+                        break;
+                    }
+                    case 2: // Bell
+                        break;
+                    case 3: // ServerCutText (skip)
+                    {
+                        var h7 = new byte[7];
+                        await s.ReadExactlyAsync(h7, ct);
+                        int len = (int)BinaryPrimitives.ReadUInt32BigEndian(h7.AsSpan(3, 4));
+                        if (len > 0)
+                        {
+                            var textBuf = new byte[Math.Min(len, 1024 * 1024)];
+                            await s.ReadExactlyAsync(textBuf, ct);
+                        }
+                        break;
+                    }
+                    default:
+                        break;
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            if (!ct.IsCancellationRequested)
+                ConnectionChanged?.Invoke(false, ex.Message);
+        }
+        finally
+        {
+            IsConnected = false;
+        }
+    }
+
+    private void BlitRaw(int rx, int ry, int rw, int rh, byte[] raw)
+    {
+        lock (_fbLock)
+        {
+            if (_width <= 0 || _height <= 0) return;
+            int srcStride = rw * 4;
+            int dstStride = _width * 4;
+            for (int row = 0; row < rh; row++)
+            {
+                int dy = ry + row;
+                if (dy < 0 || dy >= _height) continue;
+                int copyW = Math.Min(rw, _width - rx);
+                if (rx < 0 || copyW <= 0) continue;
+                int srcOff = row * srcStride;
+                int dstOff = dy * dstStride + rx * 4;
+                Buffer.BlockCopy(raw, srcOff, _fbBytes, dstOff, copyW * 4);
+                // Ensure opaque alpha byte
+                for (int a = dstOff + 3; a < dstOff + copyW * 4; a += 4)
+                    _fbBytes[a] = 255;
+            }
+        }
+    }
+
+    private void CopyRect(int sx, int sy, int dx, int dy, int w, int h)
+    {
+        lock (_fbLock)
+        {
+            if (_width <= 0 || _height <= 0) return;
+            int stride = _width * 4;
+            var tmp = new byte[w * h * 4];
+            for (int row = 0; row < h; row++)
+            {
+                int ry = sy + row;
+                if (ry < 0 || ry >= _height) continue;
+                int copyW = Math.Min(w, _width - sx);
+                if (sx < 0 || copyW <= 0) continue;
+                Buffer.BlockCopy(_fbBytes, ry * stride + sx * 4, tmp, row * w * 4, copyW * 4);
+            }
+            BlitRaw(dx, dy, w, h, tmp);
+        }
+    }
+
+    private void FlushToBitmap()
+    {
+        lock (_fbLock)
+        {
+            var bmp = Framebuffer;
+            if (bmp == null || _width <= 0 || _height <= 0) return;
+            using var fb = bmp.Lock();
+            int rowBytes = _width * 4;
+            if (fb.RowBytes == rowBytes)
+            {
+                Marshal.Copy(_fbBytes, 0, fb.Address, _fbBytes.Length);
+            }
+            else
+            {
+                for (int y = 0; y < _height; y++)
+                    Marshal.Copy(_fbBytes, y * rowBytes, fb.Address + y * fb.RowBytes, rowBytes);
+            }
+        }
+    }
+
+    public static uint MapAvaloniaKeyToKeysym(Key key, KeyModifiers mods)
+    {
+        bool shift = mods.HasFlag(KeyModifiers.Shift);
+        if (key is >= Key.A and <= Key.Z)
+        {
+            int offset = key - Key.A;
+            return (uint)((shift ? 'A' : 'a') + offset);
+        }
+        if (key is >= Key.D0 and <= Key.D9)
+        {
+            int d = key - Key.D0;
+            if (!shift) return (uint)('0' + d);
+            return d switch
+            {
+                0 => ')', 1 => '!', 2 => '@', 3 => '#', 4 => '$',
+                5 => '%', 6 => '^', 7 => '&', 8 => '*', 9 => '(', _ => (uint)('0' + d)
+            };
+        }
+        return key switch
+        {
+            Key.Space => ' ',
+            Key.Enter or Key.Return => 0xFF0D,
+            Key.Back => 0xFF08,
+            Key.Tab => 0xFF09,
+            Key.Escape => 0xFF1B,
+            Key.Delete => 0xFFFF,
+            Key.Insert => 0xFF63,
+            Key.Home => 0xFF50,
+            Key.End => 0xFF57,
+            Key.PageUp => 0xFF55,
+            Key.PageDown => 0xFF56,
+            Key.Left => 0xFF51,
+            Key.Up => 0xFF52,
+            Key.Right => 0xFF53,
+            Key.Down => 0xFF54,
+            Key.LeftShift => 0xFFE1,
+            Key.RightShift => 0xFFE2,
+            Key.LeftCtrl => 0xFFE3,
+            Key.RightCtrl => 0xFFE4,
+            Key.LeftAlt => 0xFFE9,
+            Key.RightAlt => 0xFFEA,
+            Key.LWin => 0xFFEB,
+            Key.RWin => 0xFFEC,
+            Key.F1 => 0xFFBE, Key.F2 => 0xFFBF, Key.F3 => 0xFFC0, Key.F4 => 0xFFC1,
+            Key.F5 => 0xFFC2, Key.F6 => 0xFFC3, Key.F7 => 0xFFC4, Key.F8 => 0xFFC5,
+            Key.F9 => 0xFFC6, Key.F10 => 0xFFC7, Key.F11 => 0xFFC8, Key.F12 => 0xFFC9,
+            Key.OemMinus => shift ? (uint)'_' : '-',
+            Key.OemPlus => shift ? (uint)'+' : '=',
+            Key.OemComma => shift ? (uint)'<' : ',',
+            Key.OemPeriod => shift ? (uint)'>' : '.',
+            Key.OemQuestion => shift ? (uint)'?' : '/',
+            Key.OemSemicolon => shift ? (uint)':' : ';',
+            Key.OemQuotes => shift ? (uint)'"' : '\'',
+            Key.OemOpenBrackets => shift ? (uint)'{' : '[',
+            Key.OemCloseBrackets => shift ? (uint)'}' : ']',
+            Key.OemPipe => shift ? (uint)'|' : '\\',
+            Key.OemTilde => shift ? (uint)'~' : '`',
+            _ => 0,
+        };
+    }
+
+    public void Dispose() => Disconnect();
+}

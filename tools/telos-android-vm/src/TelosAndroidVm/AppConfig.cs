@@ -26,6 +26,15 @@ public sealed class VmConfig
     public string CurrentTelosVersion { get; set; } = "0.0.0";
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateAppMenuShortcut { get; set; } = true;
+
+    // Embedded VMware-style Display, Fullscreen Toolbar & Localization
+    public string Language { get; set; } = "auto"; // "auto" | "en" | "el" | ...
+    public int VncPort { get; set; } = 5907;
+    public int MonitorPort { get; set; } = 4447;
+    public string FullscreenToolbarPosition { get; set; } = "bottom"; // "bottom" (default) | "top"
+    public bool FullscreenToolbarAutoHide { get; set; } = true;
+    public bool AutoSwitchToDisplayOnStart { get; set; } = true;
+    public bool BootFromInstalledDiskOnly { get; set; } = false;
 }
 
 public static class ConfigStore
@@ -105,6 +114,11 @@ public static class ConfigStore
         if (cfg.RamMb < 2048) cfg.RamMb = 4096;
         if (cfg.CpuCores < 1) cfg.CpuCores = Math.Clamp(Environment.ProcessorCount / 2, 2, 6);
         if (cfg.AdbPort < 1024 || cfg.AdbPort > 65535) cfg.AdbPort = 5557;
+        if (cfg.VncPort < 5900 || cfg.VncPort > 5999) cfg.VncPort = 5907;
+        if (cfg.MonitorPort < 1024 || cfg.MonitorPort > 65535) cfg.MonitorPort = 4447;
+        if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
+        if (!string.Equals(cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase))
+            cfg.FullscreenToolbarPosition = "bottom";
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
             if (PlatformInfo.IsArm64)
