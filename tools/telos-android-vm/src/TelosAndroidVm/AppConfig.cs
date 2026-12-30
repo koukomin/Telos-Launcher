@@ -46,6 +46,16 @@ public sealed class VmConfig
     public string RootProvider { get; set; } = "magisk"; // "magisk" | "kernelsu"
     public bool AutoUpdateRoot { get; set; } = true;
     public string CurrentRootVersion { get; set; } = "—";
+
+    // Waydroid-style Host App Shortcuts, Windowed Mode, USB Passthrough (Camera) & Gaming Boost
+    public bool EnableHostAppShortcuts { get; set; } = false;
+    public bool WindowedAppMode { get; set; } = true;
+    public string IconPriority { get; set; } = "telos-first"; // "telos-first" | "pack-first" | "default-only"
+    public string? HostIconPackPath { get; set; }
+    public bool EnableAudio { get; set; } = true;
+    public bool EnableGpuAcceleration { get; set; } = true;
+    public string PerformanceProfile { get; set; } = "gaming"; // "balanced" | "gaming" | "low-ram"
+    public List<string> UsbPassthroughDevices { get; set; } = new(); // ["vid:pid"]
 }
 
 public static class ConfigStore
@@ -134,6 +144,11 @@ public static class ConfigStore
             cfg.AndroidVariant = "foss";
         if (cfg.RootProvider is not ("magisk" or "kernelsu"))
             cfg.RootProvider = "magisk";
+        if (cfg.PerformanceProfile is not ("balanced" or "gaming" or "low-ram"))
+            cfg.PerformanceProfile = "gaming";
+        if (cfg.IconPriority is not ("telos-first" or "pack-first" or "default-only"))
+            cfg.IconPriority = "telos-first";
+        cfg.UsbPassthroughDevices ??= new List<string>();
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
             if (PlatformInfo.IsArm64)

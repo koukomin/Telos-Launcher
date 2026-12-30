@@ -437,6 +437,78 @@
                         </Border>
                     </Grid>
 
+                    <!-- Waydroid-style OS App Shortcuts, Windowed Mode & Icon Priority -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <DockPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="AppsTitleText" Text="OS App Shortcuts &amp; Windowed Mode (Waydroid-style)" FontSize="14.5" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="AppsSubText" Text="Expose installed Android apps directly in your OS Start Menu / Applications folder and launch them in separate windows." FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <TextBlock x:Name="HostAppLinksCountText" DockPanel.Dock="Right" Text="0 links" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            </DockPanel>
+                            <CheckBox x:Name="AdvEnableHostAppLinksCheck" Content="Auto-sync Android app shortcuts to OS menu when VM boots" Click="HostAppPolicy_Changed" />
+                            <CheckBox x:Name="AdvWindowedModeCheck" Content="Open apps in separate windows (scrcpy --new-display / Android freeform)" IsChecked="True" Click="HostAppPolicy_Changed" />
+                            <Grid ColumnDefinitions="*,10,Auto,8,Auto">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock x:Name="LblIconPriorityText" Text="Shortcut Icon Priority" FontSize="11.5" Foreground="#9CA3AF" />
+                                    <ComboBox x:Name="AdvIconPriorityCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="IconPriority_Changed">
+                                        <ComboBoxItem Content="Telos Generated / Active Pack → Icon Pack → App Default" Tag="telos-first" />
+                                        <ComboBoxItem Content="Selected Host Icon Pack → Telos Icon → App Default" Tag="pack-first" />
+                                        <ComboBoxItem Content="Android App Default → Telos Icon" Tag="default-only" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <Button x:Name="BtnPickIconPack" Grid.Column="2" Classes="secondary" Content="Select Icon Pack Folder" Click="PickIconPack_Click" VerticalAlignment="Bottom" />
+                                <Button x:Name="BtnClearIconPack" Grid.Column="4" Classes="secondary" Content="Clear" Click="ClearIconPack_Click" VerticalAlignment="Bottom" />
+                            </Grid>
+                            <TextBlock x:Name="IconPackPathText" Text="Host Icon Pack: None (using Telos exports + APK default icons)" FontSize="11" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnSyncApps" Classes="primary" Content="Scan &amp; Sync Apps" Click="SyncHostApps_Click" />
+                                <Button x:Name="BtnShowLinks" Classes="emerald" Content="Show All App Links" Click="ShowAllAppLinks_Click" />
+                                <Button x:Name="BtnHideLinks" Classes="secondary" Content="Hide All App Links" Click="HideAllAppLinks_Click" />
+                                <Button x:Name="BtnLaunchWindowed" Classes="secondary" Content="Launch Windowed" Click="LaunchSelectedAppWindowed_Click" />
+                            </StackPanel>
+                            <ListBox x:Name="HostAppsList" Height="130" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- USB Passthrough & Telos Camera -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="UsbTitleText" Text="USB Passthrough &amp; Telos Camera" FontSize="14.5" FontWeight="SemiBold" />
+                            <TextBlock x:Name="UsbPlatformNoteText" Text="" FontSize="11.5" Foreground="#FBBF24" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnScanUsb" Classes="secondary" Content="Scan USB" Click="ScanUsb_Click" />
+                                <Button x:Name="BtnToggleUsb" Classes="primary" Content="Toggle Attach / Save" Click="ToggleUsbDevice_Click" />
+                                <Button x:Name="BtnProbeCam" Classes="emerald" Content="Check Telos Camera" Click="ProbeGuestCamera_Click" />
+                            </StackPanel>
+                            <ListBox x:Name="UsbDevicesList" Height="120" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                            <TextBlock x:Name="CameraStatusText" Text="Camera status: not checked yet." FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Gaming & GPU Performance Acceleration -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="PerfTitleText" Text="Gaming &amp; GPU Performance Acceleration" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,12,Auto">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock x:Name="LblPerfProfileText" Text="Performance Profile" FontSize="11.5" Foreground="#9CA3AF" />
+                                    <ComboBox x:Name="AdvPerfProfileCombo" HorizontalAlignment="Stretch" SelectedIndex="1" SelectionChanged="PerfProfile_Changed">
+                                        <ComboBoxItem Content="Balanced" Tag="balanced" />
+                                        <ComboBoxItem Content="Gaming (High FPS, host CPU, writeback I/O)" Tag="gaming" />
+                                        <ComboBoxItem Content="Low RAM" Tag="low-ram" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <Button x:Name="BtnApplyTweaks" Grid.Column="2" Classes="emerald" Content="Apply Guest Tweaks Now" Click="ApplyGuestTweaks_Click" VerticalAlignment="Bottom" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <CheckBox x:Name="AdvEnableAudioCheck" Content="Enable VM audio (ich9-intel-hda)" IsChecked="True" Click="PerfPolicy_Changed" />
+                                <CheckBox x:Name="AdvEnableGpuCheck" Content="Enable VirtIO-GPU acceleration" IsChecked="True" Click="PerfPolicy_Changed" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                     <Border x:Name="AdvProgressCard" Classes="card" IsVisible="False">
                         <StackPanel Spacing="6">
                             <DockPanel>
