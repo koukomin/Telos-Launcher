@@ -55,6 +55,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.layout.onSizeChanged
+import de.mm20.launcher2.ui.media.validViewerGesture
+import de.mm20.launcher2.ui.media.viewerPanLimit
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -128,32 +131,43 @@ private fun ZoomableImage(
     swipeDownEnabled: Boolean = true,
     onSwipeDown: () -> Unit = {},
 ) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    var dismissY by remember { mutableFloatStateOf(0f) }
+    var scale by remember(uri) { mutableFloatStateOf(1f) }
+    var offset by remember(uri) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var dismissY by remember(uri) { mutableFloatStateOf(0f) }
+    var viewport by remember(uri) { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var aspect by remember(uri) { mutableFloatStateOf(0f) }
+    LaunchedEffect(viewport, aspect) {
+        val limit = viewerPanLimit(androidx.compose.ui.geometry.Size(viewport.width.toFloat(), viewport.height.toFloat()), aspect, scale)
+        offset = androidx.compose.ui.geometry.Offset(offset.x.coerceIn(-limit.x, limit.x), offset.y.coerceIn(-limit.y, limit.y))
+        dismissY = 0f
+    }
     AsyncImage(
+        onSuccess = { loaded ->
+            val image = loaded.result.drawable
+            if (image.intrinsicHeight > 0) aspect = image.intrinsicWidth.toFloat() / image.intrinsicHeight
+        },
         model = uri,
         contentDescription = null,
         contentScale = ContentScale.Fit,
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .onSizeChanged { viewport = it }
+            .pointerInput(uri) {
                 detectTapGestures(
                     onTap = { onTap() },
                     onDoubleTap = { tap ->
                         if (scale > 1f) { scale = 1f; offset = androidx.compose.ui.geometry.Offset.Zero } else {
                             // zoom in around the tapped point
                             val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-                            val maxX = size.width * 1.5f / 2f
-                            val maxY = size.height * 1.5f / 2f
+                            val limit = viewerPanLimit(androidx.compose.ui.geometry.Size(size.width.toFloat(), size.height.toFloat()), aspect, 2.5f)
                             val raw = (tap - c) * (1f - 2.5f)
                             scale = 2.5f
-                            offset = androidx.compose.ui.geometry.Offset(raw.x.coerceIn(-maxX, maxX), raw.y.coerceIn(-maxY, maxY))
+                            offset = androidx.compose.ui.geometry.Offset(raw.x.coerceIn(-limit.x, limit.x), raw.y.coerceIn(-limit.y, limit.y))
                         }
                     },
                 )
             }
-            .pointerInput(Unit) {
+            .pointerInput(uri) {
                 // Only a pinch, or a drag while zoomed in, is taken here. A single finger on a photo
                 // that is not zoomed is left to the pager, so that swiping to the next photo works.
                 awaitEachGesture {
@@ -163,7 +177,11 @@ private fun ZoomableImage(
                         if (event.changes.size >= 2 || scale > 1f) {
                             val zoom = event.calculateZoom()
                             val pan = event.calculatePan()
-                            val centroid = event.calculateCentroid(useCurrent = true)
+                            val centroid = event.calculateCentroid(useCurrent = false)
+                            if (!validViewerGesture(centroid, zoom) || !validViewerGesture(pan, 1f)) {
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                continue
+                            }
                             val newScale = (scale * zoom).coerceIn(1f, 8f)
                             val f = newScale / scale
                             // the layer scales around its centre: keep the point between the fingers where it is
@@ -171,10 +189,9 @@ private fun ZoomableImage(
                             scale = newScale
                             offset = if (scale > 1f) {
                                 // the photo cannot be dragged out of the screen
-                                val maxX = size.width * (scale - 1f) / 2f
-                                val maxY = size.height * (scale - 1f) / 2f
+                                val limit = viewerPanLimit(androidx.compose.ui.geometry.Size(size.width.toFloat(), size.height.toFloat()), aspect, scale)
                                 val raw = (centroid - c) * (1f - f) + offset * f + pan
-                                androidx.compose.ui.geometry.Offset(raw.x.coerceIn(-maxX, maxX), raw.y.coerceIn(-maxY, maxY))
+                                androidx.compose.ui.geometry.Offset(raw.x.coerceIn(-limit.x, limit.x), raw.y.coerceIn(-limit.y, limit.y))
                             } else androidx.compose.ui.geometry.Offset.Zero
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
@@ -182,7 +199,7 @@ private fun ZoomableImage(
                 }
             }
             .pointerInput(scale, swipeDownEnabled) {
-                if (!swipeDownEnabled || scale > 1.02f) return@pointerInput
+                if (!swipeDownEnabled || scale > 1.02f) { dismissY = 0f; return@pointerInput }
                 detectDragGestures(
                     onDragEnd = {
                         if (dismissY > size.height * 0.18f) onSwipeDown()

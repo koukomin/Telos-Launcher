@@ -184,7 +184,7 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 | --- | --- | --- |
 | Photos by date | Photos tab | |
 | Albums by folder | Albums tab | |
-| Full screen viewer, swipe, pinch zoom, swipe down to close | Viewer | Zoom 1x to 8x; glass chrome |
+| Full screen viewer, swipe, pinch zoom, swipe down to close | Viewer | Zoom 1x to 8x with bounded panning. Lifting your fingers keeps the image in place. |
 | Videos and motion clips in the same pager | Viewer | Looping playback |
 | Share, Edit, Details, Favorite | Viewer pill bar | Delete and wallpaper in the overflow menu |
 | PDF night pages, drag-to-text highlights, EPUB type size | Document viewer | Marks stay on the device |

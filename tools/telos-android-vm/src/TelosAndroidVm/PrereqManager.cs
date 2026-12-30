@@ -18,6 +18,8 @@ public sealed class PrereqReport
     public string HardwareAccelName { get; set; } = "tcg";
     public string SuggestedInstallCommand { get; set; } = string.Empty;
     public string PackageManagerLabel { get; set; } = string.Empty;
+    public string HypervisorHint { get; set; } = string.Empty;
+    public string MissingSummary { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -52,12 +54,22 @@ public static class PrereqManager
         }
 
         // Hardware acceleration probe
-        var (accelOk, accelName, accelDetail) = ProbeHardwareAccel();
+        var (accelOk, accelName, accelDetail, hvHint) = ProbeHardwareAccel(qemuOk ? qemu : null);
         report.HardwareAccelReady = accelOk;
         report.HardwareAccelName = accelName;
+        report.HypervisorHint = hvHint;
         report.Items.Add(new PrereqItem { Name = $"Hardware Virtualization ({accelName})", Found = accelOk, Detail = accelDetail });
 
         report.AllCoreReady = qemuOk && imgOk && adbOk;
+        var missing = new List<string>();
+        if (!qemuOk) missing.Add("QEMU");
+        if (!imgOk) missing.Add("qemu-img");
+        if (!adbOk) missing.Add("ADB");
+        if (!accelOk) missing.Add($"{accelName} Hypervisor");
+        report.MissingSummary = missing.Count == 0
+            ? string.Empty
+            : $"Missing backend: {string.Join(", ", missing)}";
+
         var (label, cmd) = BuildSuggestedCommand();
         report.PackageManagerLabel = label;
         report.SuggestedInstallCommand = cmd;
@@ -77,31 +89,73 @@ public static class PrereqManager
         return false;
     }
 
-    private static (bool Ok, string Name, string Detail) ProbeHardwareAccel()
+    private static (bool Ok, string Name, string Detail, string Hint) ProbeHardwareAccel(string? qemuPath)
     {
         if (PlatformInfo.IsLinux)
         {
             var kvm = new FileInfo("/dev/kvm");
-            if (!kvm.Exists) return (false, "KVM", "/dev/kvm not found — enable VT-x/AMD-V in BIOS");
+            if (!kvm.Exists)
+                return (false, "KVM", "/dev/kvm not found — enable VT-x/AMD-V/SVM in BIOS", "Enable virtualization (Intel VT-x / AMD SVM) in BIOS/UEFI and load kvm_intel or kvm_amd.");
             try
             {
                 using var fs = File.Open("/dev/kvm", FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
-                return (true, "KVM", "/dev/kvm accessible (near-metal speed)");
+                return (true, "KVM", "/dev/kvm accessible (near-metal speed)", string.Empty);
             }
             catch
             {
-                return (false, "KVM", "/dev/kvm exists but permission denied (add user to kvm group)");
+                return (false, "KVM", "/dev/kvm permission denied — add user to kvm group", "Run: sudo usermod -aG kvm $USER  (then sign out & back in)");
             }
         }
         if (PlatformInfo.IsMacOS)
         {
-            return (true, "HVF", "macOS Hypervisor.framework");
+            var outText = RunQuickProbe("/usr/sbin/sysctl", new[] { "-n", "kern.hv_support" }, 2000);
+            if (outText.Trim() == "1")
+                return (true, "HVF", "macOS Hypervisor.framework active", string.Empty);
+            return (false, "HVF", "Hypervisor.framework unavailable (kern.hv_support != 1)", "Nested virtualization or unsupported CPU; VM will fall back to slow software emulation (TCG).");
         }
         if (PlatformInfo.IsWindows)
         {
-            return (true, "WHPX", "Windows Hypervisor Platform (enable in Windows Features if slow)");
+            if (!string.IsNullOrEmpty(qemuPath))
+            {
+                var (code, output) = RunQuickProbeWithCode(qemuPath, new[] { "-accel", "whpx", "-machine", "none", "-version" }, 3500);
+                if (code == 0 && !output.Contains("not supported", StringComparison.OrdinalIgnoreCase))
+                {
+                    return (true, "WHPX", "Windows Hypervisor Platform active", string.Empty);
+                }
+            }
+            var psOut = RunQuickProbe("powershell.exe", new[] { "-NoProfile", "-NonInteractive", "-Command", "try { (Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform).State } catch { (Get-CimInstance Win32_ComputerSystem).HypervisorPresent }" }, 4000);
+            if (psOut.Contains("Enabled", StringComparison.OrdinalIgnoreCase) || psOut.Trim().Equals("True", StringComparison.OrdinalIgnoreCase))
+                return (true, "WHPX", "Windows Hypervisor Platform enabled", string.Empty);
+            return (false, "WHPX", "Windows Hypervisor Platform is OFF (enable for fast VM)", "Run as Admin: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All -NoRestart  (or enable in Windows Features & reboot).");
         }
-        return (false, "TCG", "Software emulation fallback");
+        return (false, "TCG", "Software emulation fallback", "Hardware hypervisor not detected on this OS.");
+    }
+
+    private static string RunQuickProbe(string exe, string[] args, int timeoutMs)
+        => RunQuickProbeWithCode(exe, args, timeoutMs).Output;
+
+    private static (int ExitCode, string Output) RunQuickProbeWithCode(string exe, string[] args, int timeoutMs)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = exe,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            foreach (var a in args) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            if (p == null) return (-1, string.Empty);
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } return (-1, string.Empty); }
+            var combined = (stdout.Result + "\n" + stderr.Result).Trim();
+            return (p.ExitCode, combined);
+        }
+        catch { return (-1, string.Empty); }
     }
 
     private static (string Label, string Cmd) BuildSuggestedCommand()

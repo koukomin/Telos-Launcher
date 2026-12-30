@@ -29,15 +29,27 @@ public sealed class VmController : IDisposable
     private readonly HashSet<string> _seenNotifs = new(StringComparer.Ordinal);
     private CancellationTokenSource? _notifCts;
     private CancellationTokenSource? _macroCts;
+    private string? _incognitoOverlayPath;
+    private string? _lastForegroundPkg;
+    private bool _lastBatterySaverActive;
+    private volatile bool _windowHiddenOrIdle;
 
     public bool IsRecording => _recorder != null && !_recorder.HasExited;
     public string ActiveGpuMode { get; private set; } = "virtio-2d";
+    public bool IsIncognitoActive => !string.IsNullOrEmpty(_incognitoOverlayPath);
+
+    public void SetIdleMode(bool idle)
+    {
+        _windowHiddenOrIdle = idle;
+        Vnc.SetPausedIdle(idle || IsPaused);
+    }
 
     public event Action<string>? Log;
     public event Action<bool>? StateChanged;
     public event Action<bool>? PausedChanged;
     public event Action<bool>? AdbStateChanged;
     public event Action? GuestPostBootReady;
+    public event Action<AppAutoProfile>? AppAutoProfileTriggered;
 
     public string GetSystemImagePath(VmConfig cfg)
     {
@@ -129,7 +141,7 @@ public sealed class VmController : IDisposable
             {
                 var cpuModel = hasHwAccel ? "host" : "cortex-a72";
                 sb.Append($"-accel {ActiveAccel} -machine virt -cpu {cpuModel} ");
-                sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
+                sb.Append($"-smp cores={cfg.CpuCores},threads=1 -m {cfg.RamMb} ");
                 var efi = PlatformInfo.FindEfiFirmwareForArm64();
                 if (efi != null) sb.Append($"-bios \"{efi}\" ");
                 sb.Append(vgaArgs);
@@ -138,9 +150,13 @@ public sealed class VmController : IDisposable
             }
             else
             {
-                var cpuModel = hasHwAccel ? "host" : "qemu64";
+                var cpuModel = hasHwAccel
+                    ? (string.Equals(ActiveAccel, "kvm", StringComparison.OrdinalIgnoreCase)
+                        ? "host,l3-cache=on,migratable=off"
+                        : "host")
+                    : "qemu64";
                 sb.Append($"-accel {ActiveAccel} -machine q35 -cpu {cpuModel} ");
-                sb.Append($"-smp {cfg.CpuCores} -m {cfg.RamMb} ");
+                sb.Append($"-smp cores={cfg.CpuCores},threads=1 -m {cfg.RamMb} ");
                 sb.Append(vgaArgs);
                 sb.Append("-device qemu-xhci,id=telosxhci -device usb-tablet -device virtio-keyboard-pci ");
                 sb.Append(audioArgs);
@@ -178,7 +194,28 @@ public sealed class VmController : IDisposable
                 if (File.Exists(instDisk)) activeDisk = instDisk;
             }
 
-            var diskCacheFlags = isGaming ? ",cache=writeback,aio=threads" : "";
+            // Optional disposable Incognito overlay (zero trace on VM exit)
+            _incognitoOverlayPath = null;
+            if (cfg.IncognitoMode && !cfg.VaultEncrypted)
+            {
+                var overlay = await IncognitoSession.CreateOverlayAsync(cfg);
+                if (!string.IsNullOrEmpty(overlay))
+                {
+                    _incognitoOverlayPath = overlay;
+                    activeDisk = overlay;
+                    Log?.Invoke("Incognito disposable session ACTIVE — all writes vanish when VM stops.");
+                }
+                else
+                {
+                    Log?.Invoke("Incognito overlay unavailable (check qemu-img); continuing on normal disk.");
+                }
+            }
+            else if (cfg.IncognitoMode && cfg.VaultEncrypted)
+            {
+                Log?.Invoke("Incognito overlay requires unencrypted base image; starting encrypted vault normally.");
+            }
+
+            var diskCacheFlags = isGaming ? ",cache=writeback,aio=threads,l2-cache-size=16M" : ",l2-cache-size=8M";
             if (cfg.VaultEncrypted && activeDisk == disk)
             {
                 if (string.IsNullOrEmpty(passphrase))
@@ -189,7 +226,9 @@ public sealed class VmController : IDisposable
             }
             else
             {
-                sb.Append($"-drive file=\"{activeDisk}\",if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"-object iothread,id=io0 ");
+                sb.Append($"-drive id=telosdisk,file=\"{activeDisk}\",if=none,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"-device virtio-blk-pci,drive=telosdisk,iothread=io0 ");
             }
 
             if (needIso && File.Exists(sysImage))
@@ -225,6 +264,12 @@ public sealed class VmController : IDisposable
             {
                 StopBackgroundTasks();
                 Vnc.Disconnect();
+                if (!string.IsNullOrEmpty(_incognitoOverlayPath))
+                {
+                    IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
+                    _incognitoOverlayPath = null;
+                    Log?.Invoke("Incognito disposable overlay permanently wiped.");
+                }
                 IsPaused = false;
                 AdbReady = false;
                 PausedChanged?.Invoke(false);
@@ -242,6 +287,23 @@ public sealed class VmController : IDisposable
             // Immediately attach the built-in display so the user sees BIOS / Bliss OS menu / installer / Android live!
             await Vnc.ConnectAsync("127.0.0.1", cfg.VncPort, TimeSpan.FromSeconds(18));
             Log?.Invoke("Built-in VM display connected.");
+
+            // Optional Warm-Boot instant resume from saved telos-warm state
+            if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
+            {
+                try
+                {
+                    var snaps = await ListSnapshotsAsync();
+                    if (snaps.Any(s => string.Equals(s.Tag, "telos-warm", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        var res = await Monitor.LoadSnapshotAsync("telos-warm");
+                        Log?.Invoke(res.Contains("Error", StringComparison.OrdinalIgnoreCase)
+                            ? "Warm-Boot skipped; booting cold."
+                            : "Warm-Boot resumed instant state ('telos-warm')!");
+                    }
+                }
+                catch { }
+            }
 
             // Give QEMU a moment to read the LUKS key file before wiping it on exit
             await Task.Delay(1200);
@@ -274,6 +336,7 @@ public sealed class VmController : IDisposable
             AdbStateChanged?.Invoke(true);
             Log?.Invoke("Android ADB connected! Preparing Telos Launcher & TelosShared bridge...");
 
+            await SavePreUpdateSafetySnapshotAsync(cfg);
             await EnsureAndSideloadTelosApkAsync(adb, cfg);
             await EnsureAndSideloadAddonsAsync(adb, cfg);
             await ApplyGuestGamingTweaksAsync(cfg);
@@ -384,6 +447,7 @@ public sealed class VmController : IDisposable
             IsPaused = true;
         }
         PausedChanged?.Invoke(IsPaused);
+        Vnc.SetPausedIdle(IsPaused || _windowHiddenOrIdle);
         return IsPaused;
     }
 
@@ -417,6 +481,17 @@ public sealed class VmController : IDisposable
     {
         if (!IsRunning) return "VM not running.";
         return await Monitor.SendCommandAsync($"delvm {SanitizeSnapTag(tag)}", 10_000);
+    }
+
+    public async Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
+    {
+        if (!cfg.AutoSafetySnapshotBeforeUpdate || !IsRunning) return;
+        try
+        {
+            var res = await Monitor.SaveSnapshotAsync("telos-pre-update");
+            Log?.Invoke($"Safety snapshot 'telos-pre-update' saved: {res.Trim()}");
+        }
+        catch (Exception ex) { Log?.Invoke($"Safety snapshot note: {ex.Message}"); }
     }
 
     public async Task<List<VmSnapshotInfo>> ListSnapshotsAsync()
@@ -483,20 +558,55 @@ public sealed class VmController : IDisposable
         var ct = _notifCts.Token;
         _ = Task.Run(async () =>
         {
-            while (!ct.IsCancellationRequested && IsRunning && AdbReady && cfg.EnableNotificationForwarding)
+            while (!ct.IsCancellationRequested && IsRunning && AdbReady)
             {
                 try
                 {
-                    var items = await GuestPowerTools.PollNotificationsAsync(adb, cfg.AdbPort);
-                    foreach (var (key, title, text) in items)
+                    if (cfg.EnableNotificationForwarding && !_windowHiddenOrIdle)
                     {
-                        if (_seenNotifs.Add(key))
-                            GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                        var items = await GuestPowerTools.PollNotificationsAsync(adb, cfg.AdbPort);
+                        foreach (var (key, title, text) in items)
+                        {
+                            if (_seenNotifs.Add(key))
+                                GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                        }
+                        if (_seenNotifs.Count > 200) _seenNotifs.Clear();
                     }
-                    if (_seenNotifs.Count > 200) _seenNotifs.Clear();
+
+                    // Per-App Auto-Profile Engine (uses pure loopback ADB TCP client to avoid fork storms)
+                    if (cfg.EnableAppAutoProfiles && !IsPaused)
+                    {
+                        var fgPkg = await AdbTcpClient.GetForegroundPackageAsync(cfg.AdbPort, ct);
+                        if (!string.IsNullOrEmpty(fgPkg) && !string.Equals(fgPkg, _lastForegroundPkg, StringComparison.OrdinalIgnoreCase))
+                        {
+                            _lastForegroundPkg = fgPkg;
+                            var profile = AutoProfileStore.Load(cfg)
+                                .FirstOrDefault(p => string.Equals(p.PackageName, fgPkg, StringComparison.OrdinalIgnoreCase));
+                            if (profile != null)
+                            {
+                                AppAutoProfileTriggered?.Invoke(profile);
+                                Log?.Invoke($"Auto-Profile triggered for {fgPkg}.");
+                            }
+                        }
+                    }
+
+                    // Laptop Battery & Thermal Auto-Pilot
+                    if (cfg.LaptopAutoPilot)
+                    {
+                        var power = LaptopAutoPilot.Probe();
+                        if (power.OnBattery != _lastBatterySaverActive)
+                        {
+                            _lastBatterySaverActive = power.OnBattery;
+                            var anim = power.OnBattery ? "0.0" : (cfg.PerformanceProfile == "gaming" ? "0.5" : "1.0");
+                            await AdbTcpClient.SendShellAsync(cfg.AdbPort, $"settings put global animator_duration_scale {anim}", ct: ct);
+                            Log?.Invoke($"Battery Auto-Pilot ({power.Detail}): {(power.OnBattery ? "Eco efficiency engaged" : "AC full performance restored")}.");
+                        }
+                    }
                 }
                 catch { }
-                try { await Task.Delay(5000, ct); } catch { break; }
+                // Adaptive polling backoff when hidden in tray or paused
+                var delayMs = (IsPaused || _windowHiddenOrIdle) ? 20_000 : 5_000;
+                try { await Task.Delay(delayMs, ct); } catch { break; }
             }
         }, ct);
     }
@@ -718,16 +828,45 @@ public sealed class VmController : IDisposable
 
                 if (!string.IsNullOrEmpty(remoteApk))
                 {
-                    var tmpApk = Path.Combine(tmpDir, $"{app.PackageName}.apk");
+                    // Fast path: try streaming single highest-res launcher PNG directly via ADB TCP unzip -p
+                    var fastExtracted = false;
                     try
                     {
-                        await RunAdbArgsAsync(adb, new[] { "-s", serial, "pull", remoteApk, tmpApk });
-                        if (HostAppIntegration.ExtractBestIconFromApk(tmpApk, localDefaultPng))
-                            defaultCount++;
+                        var iconEntry = await AdbTcpClient.SendShellAsync(
+                            cfg.AdbPort,
+                            $"unzip -l \"{remoteApk}\" 'res/mipmap*ic_launcher*.png' 2>/dev/null | awk '/\\.png$/ {{print $4}}' | tail -n 1",
+                            timeoutMs: 2500);
+                        var trimmedEntry = iconEntry?.Trim();
+                        if (!string.IsNullOrEmpty(trimmedEntry) && trimmedEntry.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && !trimmedEntry.Contains('\''))
+                        {
+                            var pngBytes = await AdbTcpClient.SendShellBinaryAsync(
+                                cfg.AdbPort,
+                                $"unzip -p \"{remoteApk}\" '{trimmedEntry}'",
+                                timeoutMs: 4000,
+                                maxBytes: 512 * 1024);
+                            if (pngBytes is { Length: > 24 } && pngBytes[0] == 0x89 && pngBytes[1] == 0x50)
+                            {
+                                await File.WriteAllBytesAsync(localDefaultPng, pngBytes);
+                                defaultCount++;
+                                fastExtracted = true;
+                            }
+                        }
                     }
-                    finally
+                    catch { }
+
+                    if (!fastExtracted)
                     {
-                        try { if (File.Exists(tmpApk)) File.Delete(tmpApk); } catch { }
+                        var tmpApk = Path.Combine(tmpDir, $"{app.PackageName}.apk");
+                        try
+                        {
+                            await RunAdbArgsAsync(adb, new[] { "-s", serial, "pull", remoteApk, tmpApk });
+                            if (HostAppIntegration.ExtractBestIconFromApk(tmpApk, localDefaultPng))
+                                defaultCount++;
+                        }
+                        finally
+                        {
+                            try { if (File.Exists(tmpApk)) File.Delete(tmpApk); } catch { }
+                        }
                     }
                 }
             }
@@ -867,6 +1006,15 @@ public sealed class VmController : IDisposable
         try { if (_scrcpy != null && !_scrcpy.HasExited) _scrcpy.Kill(entireProcessTree: true); } catch { }
         if (_qemu != null && !_qemu.HasExited)
         {
+            if (cfg.WarmBootEnabled && !cfg.IncognitoMode && AdbReady)
+            {
+                try
+                {
+                    await Monitor.SaveSnapshotAsync("telos-warm");
+                    Log?.Invoke("Warm-Boot state ('telos-warm') saved for instant resume next launch.");
+                }
+                catch { }
+            }
             try { await Monitor.PowerDownAsync(); } catch { }
             if (AdbReady)
             {
@@ -879,6 +1027,11 @@ public sealed class VmController : IDisposable
             {
                 try { _qemu.Kill(entireProcessTree: true); } catch { }
             }
+        }
+        if (!string.IsNullOrEmpty(_incognitoOverlayPath))
+        {
+            IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
+            _incognitoOverlayPath = null;
         }
         IsPaused = false;
         AdbReady = false;
@@ -916,22 +1069,26 @@ public sealed class VmController : IDisposable
             {
                 try
                 {
-                    var listing = await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell ls -1 /sdcard/Download/ToWindows");
-                    foreach (var line in listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (!_windowHiddenOrIdle && !IsPaused)
                     {
-                        var name = line.Trim();
-                        if (string.IsNullOrWhiteSpace(name) || name.Contains("No such file") || _pulledFiles.Contains(name)) continue;
-                        var dest = Path.Combine(fromAndroid, Path.GetFileName(name));
-                        await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} pull \"/sdcard/Download/ToWindows/{name}\" \"{dest}\"");
-                        if (File.Exists(dest))
+                        var listing = await AdbTcpClient.SendShellAsync(cfg.AdbPort, "ls -1 /sdcard/Download/ToWindows", timeoutMs: 2500, ct: ct)
+                            ?? await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell ls -1 /sdcard/Download/ToWindows");
+                        foreach (var line in listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                         {
-                            _pulledFiles.Add(name);
-                            Log?.Invoke($"Received from Android -> TelosShared/FromAndroid/{Path.GetFileName(name)}");
+                            var name = line.Trim();
+                            if (string.IsNullOrWhiteSpace(name) || name.Contains("No such file") || _pulledFiles.Contains(name)) continue;
+                            var dest = Path.Combine(fromAndroid, Path.GetFileName(name));
+                            await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} pull \"/sdcard/Download/ToWindows/{name}\" \"{dest}\"");
+                            if (File.Exists(dest))
+                            {
+                                _pulledFiles.Add(name);
+                                Log?.Invoke($"Received from Android -> TelosShared/FromAndroid/{Path.GetFileName(name)}");
+                            }
                         }
                     }
                 }
                 catch { }
-                await Task.Delay(3000, ct);
+                try { await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct); } catch { break; }
             }
         }, ct);
     }
@@ -1116,5 +1273,10 @@ public sealed class VmController : IDisposable
         }
         try { if (_scrcpy != null && !_scrcpy.HasExited) _scrcpy.Kill(true); } catch { }
         try { if (_qemu != null && !_qemu.HasExited) _qemu.Kill(true); } catch { }
+        if (!string.IsNullOrEmpty(_incognitoOverlayPath))
+        {
+            IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
+            _incognitoOverlayPath = null;
+        }
     }
 }

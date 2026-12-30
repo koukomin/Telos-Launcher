@@ -59,6 +59,7 @@ Telos combines a search-focused Android launcher, built-in apps and app-manageme
 | Unified search | Apps, contacts, files, calendar entries, calculations, unit conversions, quick actions and web results |
 | Smart Freeze | Hide and freeze selected apps, then thaw and launch them through an authorized backend |
 | [Camera](docs/docs/user-guide/telos/camera/index.md) | A shutter that stays on the same physical edge, compact fixed-scale text, metered Pro exposure, burst HDR and sensor-matched RAW pairs on supported devices |
+| Viewer | Pinch or double-tap to zoom and pan within the photo bounds. |
 | Built-in apps | Phone, Messages, Contacts, Files, Photos, Media, Notes, Calendar, Store, Network, System and more |
 | Home & customization | Widgets, dock, adaptive app drawer, themes, icon packs, fonts, presets and wallpaper |
 | Privacy controls | App permissions, firewall and network settings, Shizuku and optional root-backed actions |
