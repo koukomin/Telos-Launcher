@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.Constraints
 // INVARIANT: the portrait bottom follows the physical edge, including reverse landscape.
 internal fun cameraEdgeDegrees(landscape: Boolean, rotation: Int): Int = when {
     !landscape -> 0
-    rotation == Surface.ROTATION_270 -> 90
+    rotation == Surface.ROTATION_270 || rotation == Surface.ROTATION_180 -> 90
     else -> -90
 }
 

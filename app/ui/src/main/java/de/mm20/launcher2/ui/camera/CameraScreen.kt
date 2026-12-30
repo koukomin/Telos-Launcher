@@ -894,7 +894,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     if (backStack.size > 1) {
                         IconButton(onClick = { backStack.removeLastOrNull() }, modifier = Modifier.rotate(upright)) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
                     }
-                    if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording) {
+                    if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording, modifier = Modifier.rotate(upright)) {
                         BadgedBox(badge = { Badge { Text(recoveryCount.toString()) } }) {
                             Icon(painterResource(BaseR.drawable.save_24px),
                                 stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video), tint = Color.White)

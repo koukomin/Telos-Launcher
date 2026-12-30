@@ -6,7 +6,9 @@ import org.junit.Test
 class CameraDevicePolicyTest {
     @Test fun physicalBottomBecomesTheCorrectLandscapeEdge() {
         assertEquals(0, cameraEdgeDegrees(false, 0))
+        assertEquals(-90, cameraEdgeDegrees(true, 0))
         assertEquals(-90, cameraEdgeDegrees(true, 1))
+        assertEquals(90, cameraEdgeDegrees(true, 2))
         assertEquals(90, cameraEdgeDegrees(true, 3))
     }
 
