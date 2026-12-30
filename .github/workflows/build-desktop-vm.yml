@@ -69,7 +69,7 @@ jobs:
             cp tools/telos-android-vm/src/TelosAndroidVm/telos.* "$STAGE/"
             CPU="$ARCH"
             if [ "$ARCH" = x64 ]; then CPU=x86_64; fi
-            lipo -verify_arch "$CPU" "$STAGE/TelosAndroidVm"
+            lipo "$STAGE/TelosAndroidVm" -verify_arch "$CPU"
             bash tools/telos-android-vm/scripts/package_macos_dmg.sh "$STAGE" "$DMG" "$VERSION" "$ARCH"
             test -s "$DMG"
             hdiutil verify "$DMG"
@@ -380,7 +380,7 @@ jobs:
         run: |
           CPU="${{ matrix.arch }}"
           if [ "$CPU" = x64 ]; then CPU=x86_64; fi
-          lipo -verify_arch "$CPU" tools/telos-android-vm/dist-stage/TelosAndroidVm
+          lipo tools/telos-android-vm/dist-stage/TelosAndroidVm -verify_arch "$CPU"
           chmod +x tools/telos-android-vm/scripts/package_macos_dmg.sh
           tools/telos-android-vm/scripts/package_macos_dmg.sh \
             tools/telos-android-vm/dist-stage \
