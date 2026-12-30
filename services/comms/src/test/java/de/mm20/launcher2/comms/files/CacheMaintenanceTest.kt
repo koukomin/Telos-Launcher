@@ -97,6 +97,15 @@ class CacheMaintenanceTest {
         assertFalse(movie.exists())
     }
 
+    @Test fun folderPopulatedAfterScanSurvivesCleanup() {
+        val folder = temp.newFolder("downloads")
+        val photo = File(folder, "new.jpg").apply { writeText("photo") }
+        assertFalse(CacheMaintenance.deleteEmptyFolder(folder))
+        assertEquals("photo", photo.readText())
+        assertFalse(CacheMaintenance.deleteEmptyFolder(photo))
+        assertTrue(CacheMaintenance.deleteEmptyFolder(temp.newFolder("empty")))
+    }
+
     @Test fun cameraStagingOnlyExpiresGeneratedIds() {
         val active = sample("telos-capture-${java.util.UUID.randomUUID()}.jpg", 0)
         val old = sample("telos-capture-${java.util.UUID.randomUUID()}.jpg", 9)

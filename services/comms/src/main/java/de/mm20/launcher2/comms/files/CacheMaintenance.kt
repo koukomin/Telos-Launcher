@@ -5,6 +5,10 @@ import java.nio.file.Files
 
 /** INVARIANT: recognize only disposable outputs, never traverse recovery or user directories. */
 internal object CacheMaintenance {
+    // INVARIANT: an empty folder can acquire user files after a scan. Never recurse at deletion.
+    fun deleteEmptyFolder(folder: File): Boolean =
+        !Files.isSymbolicLink(folder.toPath()) && folder.isDirectory && folder.delete()
+
     private const val DAY = 86_400_000L
     private val formats = mapOf(
         "" to Regex("""(?:user_playlists_cache-[\w-]+\.json|viewer-thumb-[a-zA-Z0-9_-]+\.zip|scrubbed_\d+\.jpg|telos-capture-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.jpg|telos-bracket[a-zA-Z0-9_-]+\.jpg|camera-export[a-zA-Z0-9_-]+\.tmp)"""),
