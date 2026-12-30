@@ -541,6 +541,12 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             val cameraWidth = maxWidth
             val cameraHeight = maxHeight
             val landscape = cameraWidth > cameraHeight
+            val turn = cameraEdgeRotation(landscape)
+            val upright by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = -turn.toFloat(),
+                animationSpec = androidx.compose.animation.core.tween(220),
+                label = "Camera controls",
+            )
             @Composable fun Viewfinder(modifier: Modifier) {
                 Box(modifier.background(Color.Black)) {
                     AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
@@ -627,13 +633,16 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     }
                 }
             }
-            @Composable fun Controls(modifier: Modifier) {
+            @Composable fun ToolPanel(modifier: Modifier) {
                 Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                     if (toolsOpen || panorama || evOpen) Column(
                         Modifier.weight(1f, fill = false).fillMaxWidth()
                             .background(Color.Black.copy(alpha = .64f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                            .verticalScroll(rememberScrollState()).padding(start = 10.dp, end = if (landscape) 10.dp else 58.dp),
+                            .verticalScroll(rememberScrollState()).padding(
+                                start = if (turn == 180) 58.dp else 10.dp,
+                                end = if (turn == 0) 58.dp else 10.dp,
+                            ),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val ev = camera.camera?.cameraInfo?.exposureState
                         if (evOpen && !manual && ev?.isExposureCompensationSupported == true) {
@@ -816,8 +825,12 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                         Text(stringResource(videoMode.label), color = Color.White,
                             modifier = Modifier.background(Color.Black.copy(alpha = .65f)).padding(horizontal = 8.dp, vertical = 4.dp))
                     }
+                }
+            }
+            @Composable fun ShutterBar(modifier: Modifier) {
+                Box(modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     Box(Modifier.fillMaxWidth().height(80.dp)) {
-                        Box(Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
+                        Box(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).rotate(upright)) {
                             IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null && !recording && !busy, modifier = Modifier.size(48.dp)) {
                                 Box(Modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
                                     Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
@@ -842,13 +855,13 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                 onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
                                 enabled = ready && !recording && !busy,
                             ) {
-                                CameraToggleGlyph(
+                                Box(Modifier.rotate(upright)) { CameraToggleGlyph(
                                     BaseR.drawable.bolt_24px, stringResource(if (codeMode) I18nR.string.telos_flashlight_app_label else I18nR.string.camera_native_flash),
                                     if (codeMode) scanTorch else flash,
-                                )
+                                ) }
                             }
                             IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(48.dp)) {
-                                CameraSwitchGlyph()
+                                Box(Modifier.rotate(upright)) { CameraSwitchGlyph() }
                             }
                         }
                     }
@@ -868,28 +881,35 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 else -> Modifier.fillMaxHeight().aspectRatio(photoAspect, matchHeightConstraintsFirst = true)
             }
             Viewfinder(frame.align(Alignment.Center))
-            Box(Modifier.fillMaxSize().padding(padding)) {
+            if (toolsOpen || panorama || evOpen || (mode == NativeCamera.MODE_VIDEO && videoMode != CameraVideoMode.Standard)) {
+                Box(Modifier.fillMaxSize().padding(padding).then(
+                    if (landscape) Modifier.padding(horizontal = 100.dp)
+                    else if (turn == 180) Modifier.padding(top = 92.dp, bottom = 54.dp)
+                    else Modifier.padding(top = 54.dp, bottom = 92.dp)
+                )) {
+                    ToolPanel(Modifier.align(if (landscape) Alignment.Center else if (turn == 180) Alignment.TopCenter else Alignment.BottomCenter)
+                        .widthIn(max = 480.dp).fillMaxWidth().heightIn(max = 344.dp))
+                }
+            }
+            BoxWithConstraints(Modifier.fillMaxSize().padding(padding).cameraEdge(turn)) {
                 val glass = Color.Black.copy(alpha = .62f)
-                val usableHeight = (cameraHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()).coerceAtLeast(0.dp)
+                val usableHeight = maxHeight
                 Row(Modifier.align(Alignment.TopStart).padding(6.dp).background(glass, CircleShape)) {
                     if (backStack.size > 1) {
-                        IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
+                        IconButton(onClick = { backStack.removeLastOrNull() }, modifier = Modifier.rotate(upright)) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
                     }
-                    if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording) {
+                    if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording, modifier = Modifier.rotate(upright)) {
                         BadgedBox(badge = { Badge { Text(recoveryCount.toString()) } }) {
                             Icon(painterResource(BaseR.drawable.save_24px),
                                 stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video), tint = Color.White)
                         }
                     }
                 }
-                val panelWidth = if (landscape) minOf(420.dp, cameraWidth * .66f) else minOf(480.dp, cameraWidth)
-                val controlsAnchor = Alignment.BottomCenter
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(92.dp).background(Color.Black.copy(alpha = .28f)))
-                Controls(Modifier.align(controlsAnchor).then(if (landscape) Modifier.padding(horizontal = 58.dp) else Modifier)
-                    .width(panelWidth).heightIn(max = minOf(436.dp, usableHeight)))
+                ShutterBar(Modifier.align(Alignment.BottomCenter).widthIn(max = 480.dp).fillMaxWidth())
                 Column(Modifier.align(Alignment.TopEnd).padding(6.dp)
                     .background(glass, CircleShape), horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconButton(onClick = { settings = true }) {
+                    IconButton(onClick = { settings = true }, modifier = Modifier.rotate(upright)) {
                         Icon(painterResource(if (toolsOpen) BaseR.drawable.settings_24px else BaseR.drawable.menu_24px),
                             stringResource(I18nR.string.camera_native_settings), tint = Color.White, modifier = Modifier.size(19.dp))
                     }
@@ -909,20 +929,20 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                         }, enabled = !busy && !recording) {
                             Icon(painterResource(if (video) BaseR.drawable.ic_glyph_camera else BaseR.drawable.videocam_24px),
                                 stringResource(if (video) I18nR.string.camera_mode_photo else I18nR.string.camera_mode_video),
-                                tint = Color.White, modifier = Modifier.size(19.dp))
+                                tint = Color.White, modifier = Modifier.size(19.dp).rotate(upright))
                         }
                     }
                 }
-                Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = if (landscape) 6.dp else 96.dp)
+                Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 96.dp)
                     .background(glass, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (ready && !toolsOpen && !discreet && mode == NativeCamera.MODE_PHOTO &&
                         usableHeight >= (if (landscape) 330.dp else 442.dp)) {
-                        CameraMeter(camera)
+                        Box(Modifier.rotate(upright)) { CameraMeter(camera) }
                     }
                     if (!manual && !codeMode && !toolsOpen && usableHeight >= (if (landscape) 222.dp else 310.dp) &&
                         camera.camera?.cameraInfo?.exposureState?.isExposureCompensationSupported == true) {
-                        IconButton(onClick = { evOpen = !evOpen }, enabled = ready && !busy) {
+                        IconButton(onClick = { evOpen = !evOpen }, enabled = ready && !busy, modifier = Modifier.rotate(upright)) {
                             val label = stringResource(I18nR.string.camera_native_exposure)
                             Canvas(Modifier.size(20.dp).semantics { contentDescription = label; selectedSemantics = evOpen }) {
                                 val ink = if (evOpen) Color(0xFFFFBD28) else Color.White
@@ -938,7 +958,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     IconButton(onClick = { evOpen = false; toolsOpen = !toolsOpen }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_tools),
                             tint = if (toolsOpen) Color(0xFFFFBD28) else Color.White,
-                            modifier = Modifier.size(22.dp).rotate(90f).semantics { selectedSemantics = toolsOpen })
+                            modifier = Modifier.size(22.dp).rotate(90f + upright).semantics { selectedSemantics = toolsOpen })
                     }
                 }
             }

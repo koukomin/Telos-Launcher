@@ -1,0 +1,4 @@
+- fix(camera): keep tool rows clear of the shutter in inverted portrait
+- fix(camera): refresh the active display and support inverted portrait rotation
+- fix(camera): handle reverse tablet landscape and keep recovery badges upright
+- fix(camera): anchor capture controls to the physical shutter edge in landscape
