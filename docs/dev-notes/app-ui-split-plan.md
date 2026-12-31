@@ -68,3 +68,14 @@ Bouncy Castle block, move usages, drop the direct declarations from
 (5) system bridges. Do not start a step without a green compile of the
 previous one — usage sites are spread across the UI tree and a missed
 import only surfaces at compile time.
+
+## Progress
+
+- Boundary module `:services:files` created (convention plugin, namespace
+  `de.mm20.launcher2.services.files`, depends on `:core:base` + `:data:files`;
+  `:app:ui` now depends on it). No infra group has moved yet.
+- Next step is the Files group move. It must start from a full checkout with
+  `grep -rn` over `app/ui/src` for every infra import (sshj, smbj,
+  commons-net/compress, zip4j, libarchive, bouncycastle, okhttp) and a green
+  CI compile of `:app:ui` after the move; code search over the API returned
+  zero results for known imports, so it cannot prove the call-site list.
