@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +27,11 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -138,12 +142,23 @@ fun LetterKeyboardGrid(
             horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val shiftLabel = stringResource(I18nR.string.kbui_key_shift)
+            val shiftState = when {
+                state.isCapsLock -> stringResource(I18nR.string.kbui_key_caps_lock_on)
+                state.isShifted -> stringResource(I18nR.string.kbui_key_shift_on)
+                else -> ""
+            }
             // Shift Key
             Surface(
                 modifier = Modifier
                     .weight(1.3f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        contentDescription = shiftLabel
+                        stateDescription = shiftState
+                    }
                     .clickable {
                         onVibrate()
                         if (state.isShifted && !state.isCapsLock) {
@@ -184,6 +199,7 @@ fun LetterKeyboardGrid(
                     .weight(1.3f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
                     .clickable {
                         onVibrate()
                         onBackspace()
@@ -207,6 +223,7 @@ fun LetterKeyboardGrid(
                     .weight(1.4f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.actionShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_numbers))
                     .clickable {
                         onVibrate()
                         state.keyboardMode = KeyboardMode.Numbers
@@ -246,13 +263,17 @@ fun LetterKeyboardGrid(
                         modifier = Modifier.size(18.dp),
                     ) }
                 }
-                KeyboardLanguageMenu(languageMenuOpen, { languageMenuOpen = false }, onSelectLanguage, onPickSystemKeyboard)
+                KeyboardLanguageMenu(languageMenuOpen, { languageMenuOpen = false }, onSelectLanguage, onPickSystemKeyboard, current = language)
             }
 
             if (showExtras) {
                 KeyboardKey(
                     text = if (state.alphabetExtras) "ABC" else "…",
                     modifier = Modifier.weight(1f),
+                    contentDescription = stringResource(
+                        if (state.alphabetExtras) I18nR.string.kbui_key_letters
+                        else I18nR.string.kbui_key_extra_letters
+                    ),
                 ) { state.alphabetExtras = !state.alphabetExtras }
             }
 
@@ -277,6 +298,7 @@ fun LetterKeyboardGrid(
                         )
                     }
                     .clip(KeyboardChrome.keyShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_space))
                     .clickable {
                         onVibrate()
                         onSpace()
@@ -324,6 +346,7 @@ private fun KeyboardEnterKey(
     Surface(
         modifier = modifier
             .clip(KeyboardChrome.actionShape)
+            .keySemantics(stringResource(I18nR.string.kbui_key_enter))
             .clickable { onClick() },
         color = MaterialTheme.colorScheme.primary,
     ) {
@@ -371,6 +394,7 @@ fun KeyboardKey(
     onSelectAlternate: (String) -> Unit = {},
     tracksSwipe: Boolean = false,
     onSecondaryAction: (() -> Unit)? = null,
+    contentDescription: String? = null,
     onClick: () -> Unit,
 ) {
     val state = TelosKeyboardState
@@ -394,10 +418,15 @@ fun KeyboardKey(
                 )
             }
             .clip(KeyboardChrome.keyShape)
+            .keySemantics(contentDescription ?: displayText)
             .combinedClickable(
+                onLongClickLabel = if (alternateLetters.isNotEmpty()) {
+                    stringResource(I18nR.string.kbui_key_alternates)
+                } else null,
                 onLongClick = if (alternateLetters.isNotEmpty()) ({ showAlternates = true }) else onSecondaryAction,
                 onClick = {
                     state.activeKeyPreview = keyPreviewFor(state.privateMode, displayText)
+                    state.activeKeyPreviewNonce++
                     onClick()
                 },
             ),
@@ -422,7 +451,15 @@ fun KeyboardKey(
                             text = {
                                 Text(if (state.isShifted || state.isCapsLock) alternate.uppercase(state.currentLanguage.locale) else alternate)
                             },
-                            onClick = { showAlternates = false; onSelectAlternate(alternate) },
+                            onClick = {
+                                showAlternates = false
+                                // Insert what the popup showed (shifted case included).
+                                onSelectAlternate(
+                                    if (state.isShifted || state.isCapsLock) {
+                                        alternate.uppercase(state.currentLanguage.locale)
+                                    } else alternate
+                                )
+                            },
                         )
                     }
                 }
@@ -432,7 +469,7 @@ fun KeyboardKey(
                 Text(
                     text = subLabel,
                     fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 2.dp, end = 4.dp)
@@ -484,10 +521,10 @@ fun SymbolKeyboardGrid(
 
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(KeyboardChrome.verticalSpacing),
     ) {
         rows.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing)) {
                 row.forEach { sym ->
                     KeyboardKey(text = sym, modifier = Modifier.weight(1f)) {
                         onVibrate()
@@ -500,19 +537,20 @@ fun SymbolKeyboardGrid(
         // Bottom Row for Symbols Mode
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
                 modifier = Modifier
                     .weight(1.5f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.actionShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_letters))
                     .clickable {
                         onVibrate()
                         state.keyboardMode = KeyboardMode.Letters
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("ABC", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -523,12 +561,18 @@ fun SymbolKeyboardGrid(
                 modifier = Modifier
                     .weight(1.5f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.actionShape)
+                    .keySemantics(
+                        stringResource(
+                            if (isSymbols) I18nR.string.kbui_key_numbers
+                            else I18nR.string.kbui_key_more_symbols
+                        )
+                    )
                     .clickable {
                         onVibrate()
                         state.keyboardMode = if (isSymbols) KeyboardMode.Numbers else KeyboardMode.Symbols
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -543,32 +587,44 @@ fun SymbolKeyboardGrid(
                 modifier = Modifier
                     .weight(4f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.keyShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_space))
                     .clickable {
                         onVibrate()
                         onSpace()
                     },
                 color = keyboardLetterColor(),
             ) {
-                Box(contentAlignment = Alignment.Center) { Text("Space", fontSize = 13.sp) }
+                Box(contentAlignment = Alignment.Center) {
+                    Text(stringResource(I18nR.string.kbui_key_space), fontSize = 13.sp)
+                }
             }
 
             Surface(
                 modifier = Modifier
                     .weight(1.5f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.actionShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
                     .clickable {
                         onVibrate()
                         onBackspace()
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) { Text("⌫", fontSize = 18.sp) }
             }
         }
     }
 }
+
+@Composable
+/** Merged button semantics with a spoken label for glyph-only keys (⌫, ⇧, ↵, ?123…). */
+private fun Modifier.keySemantics(label: String): Modifier =
+    semantics(mergeDescendants = true) {
+        role = Role.Button
+        contentDescription = label
+    }
 
 @Composable
 fun NumpadGrid(
@@ -619,11 +675,12 @@ fun NumpadGrid(
                     .weight(1f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
                     .clickable {
                         onVibrate()
                         onBackspace()
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("⌫", fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -635,6 +692,7 @@ fun NumpadGrid(
                     .weight(2f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
+                    .keySemantics(stringResource(I18nR.string.kbui_key_enter))
                     .clickable {
                         onVibrate()
                         onEnter()

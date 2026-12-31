@@ -50,6 +50,8 @@ object TelosKeyboardState {
 
     var imeAction by mutableIntStateOf(EditorInfo.IME_ACTION_UNSPECIFIED)
     var activeKeyPreview by mutableStateOf<String?>(null)
+    /** Bumped per key press so the preview timer restarts even for a repeated key. */
+    var activeKeyPreviewNonce by mutableIntStateOf(0)
 
     var oneHandedSide by mutableStateOf(OneHandedSide.Off)
     var emojiSearchQuery by mutableStateOf("")

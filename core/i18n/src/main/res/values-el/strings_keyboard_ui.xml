@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_key_backspace">Διαγραφή</string>
+    <string name="kbui_key_shift">Κεφαλαία</string>
+    <string name="kbui_key_shift_on">Κεφαλαία ενεργά</string>
+    <string name="kbui_key_caps_lock_on">Κλείδωμα κεφαλαίων ενεργό</string>
+    <string name="kbui_key_enter">Enter</string>
+    <string name="kbui_key_space">Διάστημα</string>
+    <string name="kbui_key_numbers">Αριθμοί και σύμβολα</string>
+    <string name="kbui_key_letters">Γράμματα</string>
+    <string name="kbui_key_more_symbols">Περισσότερα σύμβολα</string>
+    <string name="kbui_key_extra_letters">Επιπλέον γράμματα</string>
+    <string name="kbui_key_alternates">Εναλλακτικοί χαρακτήρες</string>
+    <string name="kbui_one_handed">Λειτουργία ενός χεριού</string>
+    <string name="kbui_one_handed_expand">Επέκταση πληκτρολογίου</string>
+    <string name="kbui_one_handed_switch">Αλλαγή πλευράς</string>
+    <string name="kbui_voice_listening">Ακούω…</string>
+    <string name="kbui_voice_stop">Διακοπή φωνητικής πληκτρολόγησης</string>
+    <string name="kbui_voice_error">Η φωνητική πληκτρολόγηση απέτυχε. Δοκίμασε ξανά.</string>
+    <string name="kbui_clipboard_image">Εικόνα πρόχειρου</string>
+    <string name="kbui_clipboard_image_label">Εικόνα</string>
+    <string name="kbui_clipboard_paste">Επικόλληση από το πρόχειρο</string>
+    <string name="kbui_language_switch">Αλλαγή γλώσσας, τρέχουσα %1$s</string>
+    <string name="kbui_selected">Επιλεγμένο</string>
+    <string name="kbui_stt_downloading">Λήψη μοντέλου ομιλίας για %1$s…</string>
+    <string name="kbui_mic_denied">Η άδεια μικροφώνου απορρίφθηκε. Η φωνητική πληκτρολόγηση δεν είναι διαθέσιμη.</string>
+    <string name="kbui_vault_unlocking">Ξεκλείδωμα…</string>
+</resources>

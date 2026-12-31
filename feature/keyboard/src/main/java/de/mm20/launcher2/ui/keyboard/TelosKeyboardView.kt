@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -240,7 +241,7 @@ private fun OneHandedContainer(
             horizontalArrangement = if (oneHandedSide == OneHandedSide.Left) Arrangement.Start else Arrangement.End
         ) {
             if (oneHandedSide == OneHandedSide.Right) {
-                OneHandedControls(onExpand = onExpand, onSwitchSide = onSwitchSide)
+                OneHandedControls(side = oneHandedSide, onExpand = onExpand, onSwitchSide = onSwitchSide)
             }
 
             Box(modifier = Modifier.fillMaxWidth(0.85f)) {
@@ -248,24 +249,37 @@ private fun OneHandedContainer(
             }
 
             if (oneHandedSide == OneHandedSide.Left) {
-                OneHandedControls(onExpand = onExpand, onSwitchSide = onSwitchSide)
+                OneHandedControls(side = oneHandedSide, onExpand = onExpand, onSwitchSide = onSwitchSide)
             }
         }
     }
 }
 
 @Composable
-private fun OneHandedControls(onExpand: () -> Unit, onSwitchSide: () -> Unit) {
+private fun OneHandedControls(side: OneHandedSide, onExpand: () -> Unit, onSwitchSide: () -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Arrows point the way the keyboard will grow / move for the current side.
         IconButton(onClick = onExpand) {
-            Icon(painterResource(BaseR.drawable.arrow_forward_24px), contentDescription = "Expand")
+            Icon(
+                painterResource(
+                    if (side == OneHandedSide.Right) BaseR.drawable.arrow_back_24px
+                    else BaseR.drawable.arrow_forward_24px
+                ),
+                contentDescription = stringResource(I18nR.string.kbui_one_handed_expand),
+            )
         }
         IconButton(onClick = onSwitchSide) {
-            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Switch Side")
+            Icon(
+                painterResource(
+                    if (side == OneHandedSide.Right) BaseR.drawable.arrow_forward_24px
+                    else BaseR.drawable.arrow_back_24px
+                ),
+                contentDescription = stringResource(I18nR.string.kbui_one_handed_switch),
+            )
         }
     }
 }
@@ -275,7 +289,8 @@ private fun KeyPreviewBubble(text: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(60.dp),
+            .height(60.dp)
+            .clearAndSetSemantics {},
         contentAlignment = Alignment.Center
     ) {
         Surface(
@@ -295,7 +310,8 @@ private fun KeyPreviewBubble(text: String) {
         }
     }
 
-    LaunchedEffect(text) {
+    val nonce = TelosKeyboardState.activeKeyPreviewNonce
+    LaunchedEffect(text, nonce) {
         delay(180)
         TelosKeyboardState.activeKeyPreview = null
     }
