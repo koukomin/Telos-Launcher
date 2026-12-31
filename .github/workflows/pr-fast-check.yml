@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
