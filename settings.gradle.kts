@@ -77,6 +77,7 @@ include(":feature:calculator")
 include(":feature:notes")
 include(":feature:weather")
 include(":feature:camera")
+include(":feature:fit")
 include(":baselineprofile")
 
 include(":core:base")

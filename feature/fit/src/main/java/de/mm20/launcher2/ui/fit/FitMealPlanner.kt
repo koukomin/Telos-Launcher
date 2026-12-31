@@ -1,0 +1,212 @@
+package de.mm20.launcher2.ui.fit
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
+
+@Composable
+internal fun FitMealPlanner(
+    repository: FitJournalRepository,
+    initialDay: String,
+    dayFoods: List<LoggedMeal>,
+    onDismiss: () -> Unit,
+    onLogged: (FitUndo) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val templates by remember(repository) { repository.observeTemplates() }.collectAsStateWithLifecycle(emptyList())
+    var selectedDay by rememberSaveable(initialDay) { mutableStateOf(initialDay) }
+    var editor by rememberSaveable { mutableStateOf<String?>(null) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var category by rememberSaveable { mutableStateOf("snack") }
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    var removingTemplate by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val selected = remember(selectedDay) { runCatching { LocalDate.parse(selectedDay) }.getOrDefault(today) }
+    val week = remember(selected) { selected.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
+    val weekEnd = week.plusDays(6)
+    val plans by remember(repository, week, weekEnd) { repository.observePlans(week.toString(), weekEnd.toString()) }
+        .collectAsStateWithLifecycle(emptyList())
+    val planned = remember(plans, selectedDay) { plans.filter { it.day == selectedDay } }
+    val edited = templates.firstOrNull { it.id == editor }
+    val formatted = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()) }
+
+    fun write(block: suspend () -> Unit) {
+        busy = true
+        error = false
+        scope.launch {
+            try { block() }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { error = true }
+            finally { busy = false }
+        }
+    }
+
+    if (editor == "" || edited != null) {
+        FitTemplateEditor(existing = edited, suggestions = dayFoods, repository = repository, onDismiss = { editor = null })
+        return
+    }
+    removing?.let { id ->
+        val title = if (removingTemplate) templates.firstOrNull { it.id == id }?.title else planned.firstOrNull { it.id == id }?.title
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(stringResource(I18nR.string.hc_delete)) },
+            text = { Text(title.orEmpty()) },
+            containerColor = virtualAppPopup(),
+            confirmButton = {
+                TextButton(onClick = {
+                    val template = removingTemplate
+                    removing = null
+                    write { if (template) repository.removeTemplate(id) else repository.removePlan(id) }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = virtualAppPopup(),
+        title = { Text(stringResource(I18nR.string.fit_meal_planner)) },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = { selectedDay = selected.minusWeeks(1).toString() }) { Text(stringResource(I18nR.string.hc_previous)) }
+                        TextButton(onClick = { selectedDay = today.toString() }) { Text(stringResource(I18nR.string.date_today)) }
+                        TextButton(onClick = { selectedDay = selected.plusWeeks(1).toString() }) { Text(stringResource(I18nR.string.hc_next)) }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (0L..6L).forEach { offset ->
+                            val day = week.plusDays(offset)
+                            FilterChip(selected = day == selected, onClick = { selectedDay = day.toString() },
+                                label = { Text(day.format(formatted)) })
+                        }
+                    }
+                }
+                items(planned, key = { "plan:${it.id}" }) { plan ->
+                    Text(plan.title + " · " + mealTypeLabel(plan.category), style = MaterialTheme.typography.titleSmall)
+                    Text(plan.meals.joinToString(", ") { meal ->
+                        "${meal.name} (${FitServing.display(meal.servingGrams)} g)"
+                    }, style = MaterialTheme.typography.bodySmall, maxLines = 3,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (plan.loggedIds.isEmpty()) {
+                            TextButton(enabled = !busy && selected <= today, onClick = {
+                                write { repository.logPlan(plan.id)?.let(onLogged) }
+                            }) { Text(stringResource(I18nR.string.fit_mark_eaten)) }
+                        } else Text(stringResource(I18nR.string.fit_eaten), style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { removingTemplate = false; removing = plan.id }) { Text(stringResource(I18nR.string.hc_delete)) }
+                    }
+                    HorizontalDivider()
+                }
+                item {
+                    if (error) Text(stringResource(I18nR.string.pdft_error_title))
+                    FlowRow {
+                        FilledTonalButton(enabled = templates.isNotEmpty(), onClick = { choosing = !choosing }) {
+                            Text(stringResource(I18nR.string.fit_plan_meal))
+                        }
+                        TextButton(onClick = { editor = "" }) { Text(stringResource(I18nR.string.fit_meal_template)) }
+                    }
+                }
+                if (choosing) item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("breakfast", "lunch", "dinner", "snack").forEach { type ->
+                            FilterChip(selected = category == type, onClick = { category = type },
+                                label = { Text(mealTypeLabel(type)) })
+                        }
+                    }
+                }
+                items(templates, key = { "template:${it.id}" }) { template ->
+                    Text(template.title, style = MaterialTheme.typography.titleSmall)
+                    FlowRow {
+                        if (choosing) TextButton(enabled = !busy, onClick = {
+                            val plan = FitPlannedMeal(day = selectedDay, title = template.title, category = category, meals = template.meals)
+                            write { repository.savePlan(plan); choosing = false }
+                        }) { Text(stringResource(I18nR.string.fit_plan_meal)) }
+                        TextButton(onClick = { editor = template.id }) { Text(stringResource(I18nR.string.edit)) }
+                        TextButton(onClick = { removingTemplate = true; removing = template.id }) { Text(stringResource(I18nR.string.hc_delete)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}
+
+@Composable
+private fun FitTemplateEditor(
+    existing: FitMealTemplate?,
+    suggestions: List<LoggedMeal>,
+    repository: FitJournalRepository,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var title by rememberSaveable(existing?.id) { mutableStateOf(existing?.title.orEmpty()) }
+    var encoded by rememberSaveable(existing?.id) { mutableStateOf(FitDiary.encodeMeals(existing?.meals.orEmpty())) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    val meals = remember(encoded) { FitDiary.decodeMeals(encoded) }
+    if (picking) {
+        CatalogSearchDialog("", remaining = 0, supplements = false, ingredient = true, onDismiss = { picking = false },
+            onSelect = { encoded = FitDiary.encodeMeals(meals + it); picking = false })
+        return
+    }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = virtualAppPopup(),
+        title = { Text(stringResource(I18nR.string.fit_meal_template)) },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    OutlinedTextField(title, { title = it.take(120) }, label = { Text(stringResource(I18nR.string.au10_radio_name)) },
+                        singleLine = true)
+                    if (error) Text(stringResource(I18nR.string.od_save_failed))
+                }
+                items(meals, key = { it.id }) { meal ->
+                    Text("${meal.name} · ${FitServing.display(meal.servingGrams)} g")
+                    TextButton(onClick = { encoded = FitDiary.encodeMeals(meals.filterNot { it.id == meal.id }) }) {
+                        Text(stringResource(I18nR.string.menu_remove))
+                    }
+                }
+                if (meals.size < 100) item {
+                    FilledTonalButton(onClick = { picking = true }) { Text(stringResource(I18nR.string.fit_add_food)) }
+                }
+                items(suggestions.filterNot { item -> meals.any { it.id == item.id } }.take(20), key = { "suggestion:${it.id}" }) { item ->
+                    TextButton(enabled = meals.size < 100, onClick = { encoded = FitDiary.encodeMeals(meals + item) }) { Text("+ ${item.name}") }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !busy && title.isNotBlank() && meals.isNotEmpty(), onClick = {
+                busy = true
+                val template = existing?.copy(title = title.trim(), meals = meals) ?: FitMealTemplate(title = title.trim(), meals = meals)
+                scope.launch {
+                    try { repository.saveTemplate(template); onDismiss() }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { error = true }
+                    finally { busy = false }
+                }
+            }) { Text(stringResource(I18nR.string.save)) }
+        },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
+}
