@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":feature:calculator"))
     implementation(project(":feature:notes"))
     implementation(project(":feature:weather"))
+    implementation(project(":feature:camera"))
     implementation(project(":libs:appops-next"))
     // Speech/OCR infra is declared behind :services:speech.
     implementation(project(":services:speech"))
