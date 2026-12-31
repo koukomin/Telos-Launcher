@@ -1,0 +1,2 @@
+- perf(ui): collect search and scaffold flows lifecycle-aware
+- fix(ui): add pressed feedback and accessibility labels to search items
