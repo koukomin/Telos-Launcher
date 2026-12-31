@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.media.docs
 
+import de.mm20.launcher2.services.files.ArchiveRarEncryptedException
+import de.mm20.launcher2.services.files.ArchiveRarUnavailableException
+import de.mm20.launcher2.services.files.ComicArchive
+
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -103,7 +107,6 @@ import de.mm20.launcher2.ui.media.docs.office.OfficeView
 import de.mm20.launcher2.services.files.pdf.PdfHit
 import de.mm20.launcher2.services.files.pdf.PdfPageText
 import de.mm20.launcher2.services.files.pdf.PdfTextSearch
-import de.mm20.launcher2.ui.files.ArchiveRarUnavailableException
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.geometry.Offset
@@ -921,7 +924,7 @@ private fun load(context: Context, uri: Uri, name: String): DocState = runCatchi
     DocState.Failed(
         if (it is EncryptedDocumentException) context.getString(I18nR.string.au_office_encrypted)
         else if (it is ArchiveRarUnavailableException) context.getString(I18nR.string.viewer_cbr_fdroid)
-        else if (it is de.mm20.launcher2.ui.files.ArchiveRarEncryptedException) context.getString(I18nR.string.viewer_cbr_encrypted)
+        else if (it is ArchiveRarEncryptedException) context.getString(I18nR.string.viewer_cbr_encrypted)
         else if (it is ProtectedPdfException) context.getString(I18nR.string.od_pdf_protected)
         else context.getString(I18nR.string.od_cannot_open, it.message ?: it.javaClass.simpleName),
     )

@@ -37,17 +37,18 @@ dependencies {
     api(libs.sshj)
     api(libs.smbj)
     api(libs.commons.net)
-    api(libs.commons.compress)
+    implementation(libs.commons.compress)
     // optional dependency of commons-compress, needed for .xz, .tar.xz and the LZMA/LZMA2 of 7z archives
-    api(libs.tukaani.xz)
+    implementation(libs.tukaani.xz)
     // password-protected zip files (ZipCrypto and AES): reading, and creating AES-256 zips
-    api(libs.zip4j)
+    implementation(libs.zip4j)
     // RAR and RAR5 (read only, no decryption): libarchive with prebuilt native code, not for F-Droid
-    "defaultApi"(libs.libarchive.android)
+    "defaultImplementation"(libs.libarchive.android)
     api(libs.bouncycastle)
     // Telos PDF tools (adapted from PaperKnife+): PDF editing. Usages moved
     // here in stage 2 (services.files.pdf), so implementation().
     implementation(libs.pdfbox.android)
+    testImplementation(libs.bundles.tests)
 }
 
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated.

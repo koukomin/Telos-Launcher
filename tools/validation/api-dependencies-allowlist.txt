@@ -11,9 +11,6 @@ services/files/build.gradle.kts:libs.okhttp
 services/files/build.gradle.kts:libs.sshj
 services/files/build.gradle.kts:libs.smbj
 services/files/build.gradle.kts:libs.commons.net
-services/files/build.gradle.kts:libs.commons.compress
-services/files/build.gradle.kts:libs.tukaani.xz
-services/files/build.gradle.kts:libs.zip4j
 services/files/build.gradle.kts:libs.bouncycastle
 services/camera/build.gradle.kts:libs.androidx.camera.core
 services/camera/build.gradle.kts:libs.androidx.camera.camera2

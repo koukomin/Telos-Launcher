@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.ArchivePath
+
 import de.mm20.launcher2.services.files.FsEntry
 
 import android.content.Context
@@ -24,7 +26,7 @@ import coil.request.SuccessResult
 import de.mm20.launcher2.ui.files.remote.RemotePath
 import de.mm20.launcher2.ui.files.vault.VaultPath
 import de.mm20.launcher2.ui.media.PreviewCatalog
-import de.mm20.launcher2.ui.media.docs.ComicArchive
+import de.mm20.launcher2.services.files.ComicArchive
 import de.mm20.launcher2.ui.media.docs.GraphicPreviews
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore

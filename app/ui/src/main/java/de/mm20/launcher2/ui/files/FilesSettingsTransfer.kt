@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.ArchivePath
+
 import android.content.SharedPreferences
 import de.mm20.launcher2.ui.files.remote.RemotePath
 import org.json.JSONArray
