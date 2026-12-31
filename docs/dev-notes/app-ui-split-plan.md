@@ -81,4 +81,12 @@ import only surfaces at compile time.
   still needs a full checkout with `grep -rn` over `app/ui/src` and a green
   CI compile of `:app:ui` after each group; code search over the API
   returned zero results for known imports, so it cannot prove the
-  call-site list. Pdfbox moved the same way; Speech/OCR moved behind the new `:services:speech` the same way; next dependency groups are camera/health and system bridges.
+  call-site list. Pdfbox moved the same way; Speech/OCR moved behind the new `:services:speech`, CameraX behind
+  `:services:camera`, Health Connect behind `:services:health`, and
+  Shizuku/HiddenApiBypass behind `:core:compat`, all as transitional
+  `api()` declarations. Stage 1 dependency relocation is complete;
+  `:app:ui` declares none of the inventoried infra libraries directly.
+  Remaining stage 1 work is moving the usages themselves behind these
+  boundaries and dropping each `api()` back to `implementation()`, which
+  needs a full checkout, grep-verified call sites and green CI compile
+  per group.

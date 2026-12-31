@@ -125,8 +125,7 @@ dependencies {
 
     implementation(project(":core:base"))
     implementation(project(":ui-kmp"))
-    implementation(libs.shizuku.api)
-    implementation(libs.hiddenapibypass)
+    // Shizuku/HiddenApiBypass are declared behind :core:compat.
     implementation(project(":core:i18n"))
     implementation(project(":core:compat"))
     implementation(project(":core:ktx"))
