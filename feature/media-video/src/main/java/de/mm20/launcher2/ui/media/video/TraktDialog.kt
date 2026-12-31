@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.media.video.trakt.Trakt
 import de.mm20.launcher2.comms.media.video.trakt.TraktDeviceCode
@@ -126,18 +128,33 @@ fun TraktDialog(onDismiss: () -> Unit) {
                         scope.launch { withContext(Dispatchers.IO) { Trakt.signOut(context) }; reload() }
                     }) { Text(stringResource(I18nR.string.au7_trakt_sign_out)) }
                 } else {
-                    var showAdvanced by remember { mutableStateOf(false) }
-
-                    // Trakt Open-Source Community App Default Credentials (used in many FOSS apps)
-                    val defaultClientId = "e10a6939922e434f31c238b13c72e2cfc23ce0f9ce7ec3d9b4b025fc95a43257"
-                    val defaultSecret = "2ba783354fc1d4411139ed2cb46a947dff2249e06cdbfd14878a5e7b233a7e37"
-
+                    Text(stringResource(I18nR.string.au8_traktweb_redirect_label), style = MaterialTheme.typography.labelMedium)
+                    Text(Trakt.REDIRECT_URI, style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = { copyCode(context, Trakt.REDIRECT_URI) }) {
+                        Text(stringResource(I18nR.string.au8_traktweb_copy_redirect))
+                    }
+                    OutlinedTextField(
+                        value = clientId,
+                        onValueChange = { clientId = it },
+                        label = { Text(stringResource(I18nR.string.hc_client_id)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = secret,
+                        onValueChange = { secret = it },
+                        label = { Text(stringResource(I18nR.string.hc_client_secret)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // OAuth applications are supplied by their owner; never bundle a shared secret.
                     androidx.compose.material3.Button(
                         modifier = Modifier.fillMaxWidth(),
+                        enabled = clientId.isNotBlank() && secret.isNotBlank(),
                         onClick = {
-                            val activeClientId = if (clientId.isNotBlank()) clientId else defaultClientId
-                            val activeSecret = if (secret.isNotBlank()) secret else defaultSecret
-                            
+                            val activeClientId = clientId.trim()
+                            val activeSecret = secret.trim()
                             scope.launch {
                                 val url = withContext(Dispatchers.IO) {
                                     Trakt.saveApp(context, activeClientId, activeSecret)

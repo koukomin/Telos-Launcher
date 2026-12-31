@@ -1,0 +1,2 @@
+- ci: add concurrency and timeout guards to release and sync workflows
+- chore(ci): Automated daily library & dependency check - 2026-12-31

@@ -11,6 +11,8 @@ on:
       - 'app/ui/src/androidTest/java/de/mm20/launcher2/ui/system/FreezeDeskGridTest.kt'
       - 'app/ui/src/main/java/de/mm20/launcher2/ui/system/**'
       - 'app/ui/src/main/java/de/mm20/launcher2/ui/network/**'
+      - 'feature/system/**'
+      - 'feature/network/**'
       - '.github/workflows/validate-appops.yml'
   workflow_dispatch:
 # Keep only the newest checks for this PR; published releases use their own workflow.
@@ -43,7 +45,7 @@ jobs:
       - name: Compile embedded suite and test AppOps transactions, parsers, templates and history
         run: |
           BUILD_STATUS=0
-          bash ./gradlew :libs:appops-next:testDebugUnitTest :services:network:testDebugUnitTest :services:app-management:testDebugUnitTest :app:ui:assembleDefaultDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8' --stacktrace --no-configuration-cache > "$RUNNER_TEMP/system-compile.log" 2>&1 || BUILD_STATUS=$?
+          bash ./gradlew :libs:appops-next:testDebugUnitTest :services:network:testDebugUnitTest :services:app-management:testDebugUnitTest :app:ui:assembleDefaultDebugAndroidTest :feature:system:assembleDefaultDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8' --stacktrace --no-configuration-cache > "$RUNNER_TEMP/system-compile.log" 2>&1 || BUILD_STATUS=$?
           cat "$RUNNER_TEMP/system-compile.log"
           if [ "$BUILD_STATUS" -ne 0 ]; then
             python3 - <<'PY'
@@ -70,7 +72,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.system.FreezeDeskGridTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8' --no-configuration-cache
+          script: bash ./gradlew :feature:system:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.system.FreezeDeskGridTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8' --no-configuration-cache
       - name: Verify Freeze Desk grid regressions ran
         if: always()
         run: |
@@ -80,7 +82,7 @@ jobs:
           expected = {'selectingFrozenTileAndSwitchingToListPreservesActions', 'shortWindowAtDoubleFontScaleCanReachLastAppAndHeader', 'samePackageInPersonalAndCloneProfilesHasSeparateSelectableRows'}
           executed = set()
           failed = False
-          for report in Path('app/ui/build/outputs/androidTest-results').rglob('TEST-*.xml'):
+          for report in Path('feature/system/build/outputs/androidTest-results').rglob('TEST-*.xml'):
               for case in ET.parse(report).getroot().iter('testcase'):
                   if case.get('classname') != 'de.mm20.launcher2.ui.system.FreezeDeskGridTest':
                       continue
@@ -104,4 +106,5 @@ jobs:
             libs/appops-next/build/reports/tests/
             services/network/build/reports/tests/
             app/ui/build/outputs/androidTest-results/
+            feature/system/build/outputs/androidTest-results/
             app/ui/build/reports/androidTests/

@@ -12,6 +12,7 @@ import de.mm20.launcher2.services.camera.CameraVideoOptions
 import de.mm20.launcher2.services.camera.CameraVideoQuality
 import de.mm20.launcher2.services.camera.CameraVideoSupport
 import de.mm20.launcher2.services.camera.NativeCamera
+import de.mm20.launcher2.services.camera.CameraSessionToken
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
@@ -321,7 +322,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             if (!camera.manualAvailable) manual = false
             camera.isoRange?.let { iso = it.clamp(iso.toInt()).toFloat() }
             camera.exposureRange?.let { shutter = it.clamp((shutter * 1_000_000.0).toLong()) / 1_000_000f }
-            if (camera.camera?.cameraInfo?.hasFlashUnit() != true) flash = false
+            if (!camera.hasFlashUnit()) flash = false
             if (!camera.aeLockAvailable) aeLock = false
             if (whiteBalance !in camera.awbModes) whiteBalance = android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO
             if (!camera.faceAvailable) faceTrigger = false
@@ -340,8 +341,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
         })
     }
     LaunchedEffect(codeMode, ready, scanTorch) {
-        if (codeMode && ready && camera.camera?.cameraInfo?.hasFlashUnit() == true) {
-            camera.camera?.cameraControl?.enableTorch(scanTorch)
+        if (codeMode && ready && camera.hasFlashUnit()) {
+            camera.setTorch(scanTorch)
         }
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode, focusDiopters) {
@@ -382,7 +383,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             return
         }
         if (mode == NativeCamera.MODE_VIDEO) {
-            if (recording) { camera.recording?.stop(); return }
+            if (recording) { camera.stopRecording(); return }
             val withAudio = audio && !videoMode.silent
             if (withAudio && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 microphone.launch(Manifest.permission.RECORD_AUDIO); return
@@ -657,7 +658,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                 end = if (turn == 0) 58.dp else 10.dp,
                             ),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val ev = camera.camera?.cameraInfo?.exposureState
+                        val ev = camera.exposureSnapshot()
                         if (evOpen && !manual && ev?.isExposureCompensationSupported == true) {
                             val range = ev.exposureCompensationRange
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -757,7 +758,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                     onIso = { iso = it }, onShutter = { shutter = it },
                                     onFocus = { focusDiopters = it }, onBalance = { whiteBalance = it })
                             }
-                            val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
+                            val zoomRange = camera.zoomRange()
                             if (ready && camera.lenses.size > 1) {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     camera.lenses.forEach { lens ->
@@ -766,8 +767,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                     }
                                 }
                             }
-                            val minZoom = zoomRange?.minZoomRatio ?: 1f
-                            val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
+                            val minZoom = zoomRange?.first ?: 1f
+                            val maxZoom = zoomRange?.second?.coerceAtLeast(minZoom + 0.01f) ?: 4f
                             if (ready && zoomRange != null) {
                                 val id = camera.cameraId
                                 var physical by remember(id) { mutableStateOf(emptyList<Float>()) }
@@ -776,8 +777,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                         physicalZoomStops(context.applicationContext, id)
                                     }
                                 }
-                                val presets = remember(minZoom, zoomRange.maxZoomRatio, physical) {
-                                    zoomStops(minZoom, zoomRange.maxZoomRatio, physical)
+                                val presets = remember(minZoom, zoomRange.second, physical) {
+                                    zoomStops(minZoom, zoomRange.second, physical)
                                 }
                                 if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -799,13 +800,13 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                     }
                                 }
                             }
-                            if (ready && zoomRange != null && zoomRange.maxZoomRatio > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (ready && zoomRange != null && zoomRange.second > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${"%.1f".format(zoom)}×", color = Color.White, style = MaterialTheme.typography.labelMedium.tabularNumbers())
                                 Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
                                     modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
                                     colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
                                         inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
-                                val evState = camera.camera?.cameraInfo?.exposureState
+                                val evState = camera.exposureSnapshot()
                                 if (!manual && evState?.isExposureCompensationSupported == true) {
                                     val ev = exposure * evState.exposureCompensationStep.toFloat()
                                     val evText = if (ev > 0.05f) "EV +${"%.1f".format(ev)}" else "EV ${"%.1f".format(ev)}"
@@ -864,7 +865,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                             }
                         }
                         Row(Modifier.align(Alignment.CenterEnd).background(Color.Black.copy(alpha = .4f), CircleShape), verticalAlignment = Alignment.CenterVertically) {
-                            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(
+                            if (camera.hasFlashUnit()) IconButton(
                                 onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
                                 enabled = ready && !recording && !busy,
                             ) {
@@ -954,7 +955,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                         Box(Modifier.rotate(upright)) { CameraMeter(camera) }
                     }
                     if (!manual && !codeMode && !toolsOpen && usableHeight >= (if (landscape) 222.dp else 310.dp) &&
-                        camera.camera?.cameraInfo?.exposureState?.isExposureCompensationSupported == true) {
+                        camera.exposureSnapshot()?.isExposureCompensationSupported == true) {
                         IconButton(onClick = { evOpen = !evOpen }, enabled = ready && !busy, modifier = Modifier.rotate(upright)) {
                             val label = stringResource(I18nR.string.camera_native_exposure)
                             Canvas(Modifier.size(20.dp).semantics { contentDescription = label; selectedSemantics = evOpen }) {
@@ -995,7 +996,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
             if (usePhotoOptions) {
-                val ev = camera.camera?.cameraInfo?.exposureState
+                val ev = camera.exposureSnapshot()
                 if (ready && mode == NativeCamera.MODE_PHOTO && !manual && !flash && !aeLock &&
                     ev?.isExposureCompensationSupported == true && ev.exposureCompensationIndex > ev.exposureCompensationRange.lower &&
                     ev.exposureCompensationIndex < ev.exposureCompensationRange.upper) {
@@ -1023,7 +1024,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             if (webcamUrl == null) Button(onClick = {
                 webcamStarting = true
                 webcam?.close()
-                val server = CameraWebcam(context) { preview.bitmap }
+                val server = CameraWebcam(context) { NativeCamera.previewBitmap(preview) }
                 webcam = server
                 scope.launch {
                     try {
@@ -1063,7 +1064,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             if (!codeMode && camera.analysisAvailable) Toggle(I18nR.string.camera_native_histogram, histogram) { histogram = it }
             Toggle(I18nR.string.camera_discreet, discreet) { discreet = it }
             if (discreet) Text(stringResource(I18nR.string.camera_native_discreet_hint), style = MaterialTheme.typography.bodySmall)
-            if (!codeMode && camera.camera?.cameraInfo?.hasFlashUnit() == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
+            if (!codeMode && camera.hasFlashUnit()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
             if (mode == NativeCamera.MODE_VIDEO) {
                 if (!videoMode.silent) Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
                 CameraVideoSettings(currentVideoOptions, videoSupport, enabled = !recording && !busy) {
@@ -1086,7 +1087,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("JPEG", "PNG", "WebP").forEach { value -> FilterChip(format == value, { format = value; preferences.edit().putString("format", value).apply() }, { Text(value) }) } }
             Toggle(I18nR.string.camera_exif, keepExif) { keepExif = it; preferences.edit().putBoolean("exif", it).apply() }
             Text(stringResource(I18nR.string.camera_native_formats), style = MaterialTheme.typography.bodySmall)
-            camera.camera?.cameraInfo?.exposureState?.let { state ->
+            camera.exposureSnapshot()?.let { state ->
                 if (!manual && state.isExposureCompensationSupported) {
                     Text(stringResource(I18nR.string.camera_native_exposure))
                     Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)

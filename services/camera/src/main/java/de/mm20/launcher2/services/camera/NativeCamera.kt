@@ -593,6 +593,23 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
             it.exposureCompensationRange.lower, it.exposureCompensationRange.upper)
     }
 
+    /** UI-facing capabilities without exposing CameraX's mutable camera/recording objects. */
+    fun hasFlashUnit(): Boolean = camera?.cameraInfo?.hasFlashUnit() == true
+    fun setTorch(enabled: Boolean) { camera?.cameraControl?.enableTorch(enabled) }
+    fun stopRecording() { recording?.stop() }
+
+    data class ExposureSnapshot(
+        val isExposureCompensationSupported: Boolean,
+        val exposureCompensationIndex: Int,
+        val exposureCompensationRange: android.util.Range<Int>,
+        val exposureCompensationStep: android.util.Rational,
+    )
+
+    fun exposureSnapshot(): ExposureSnapshot? = camera?.cameraInfo?.exposureState?.let {
+        ExposureSnapshot(it.isExposureCompensationSupported, it.exposureCompensationIndex,
+            it.exposureCompensationRange, it.exposureCompensationStep)
+    }
+
     fun sensorRotationDegrees(displayRotation: Int): Int =
         camera?.cameraInfo?.getSensorRotationDegrees(displayRotation) ?: 0
     fun unbind() {
@@ -639,6 +656,10 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             scaleType = PreviewView.ScaleType.FILL_CENTER
         }
+
+        /** Capture the current viewfinder frame without exposing PreviewView to UI modules. */
+        fun previewBitmap(view: android.view.View): android.graphics.Bitmap? =
+            (view as? PreviewView)?.bitmap
 
         // Accepted photo saves own their temporary files even after the preview closes.
         private val photoSaver = Executors.newSingleThreadExecutor()

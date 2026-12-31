@@ -73,7 +73,7 @@ internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -
                     item {
                         savedDocument?.let { uri ->
                             TextButton(onClick = {
-                                val intent = android.content.Intent(context, de.mm20.launcher2.ui.media.docs.DocumentViewerActivity::class.java)
+                                val intent = de.mm20.launcher2.ui.common.TelosActivityIntents.documentViewer(context)
                                     .setDataAndType(uri, "application/pdf")
                                     .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 runCatching { context.startActivity(intent) }

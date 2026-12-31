@@ -11,6 +11,10 @@ on:
       - '.artifacts/**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   actions: write
@@ -19,6 +23,7 @@ jobs:
   bump:
     if: github.repository == 'koukomin/Telos-Launcher' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
