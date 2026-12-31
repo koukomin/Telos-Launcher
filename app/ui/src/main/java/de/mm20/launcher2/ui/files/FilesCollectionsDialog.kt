@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+
 import de.mm20.launcher2.services.files.ArchivePath
 
 import de.mm20.launcher2.services.files.FsEntry
@@ -23,7 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.helper.FileSearchIndex
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemotePath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -42,7 +44,7 @@ internal fun FilesCollectionsDialog(vm: FilesViewModel, onDismiss: () -> Unit, o
     val current = vm.path
     val root = remember(current) {
         if (current != null && !RemotePath.isRemote(current) && !ArchivePath.isArchive(current) &&
-            !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(current)) File(current) else Environment.getExternalStorageDirectory()
+            !de.mm20.launcher2.services.files.vault.VaultPath.isVault(current)) File(current) else Environment.getExternalStorageDirectory()
     }
     LaunchedEffect(selected, root, vm.showHidden, vm.bookmarks) {
         loading = true; failed = false

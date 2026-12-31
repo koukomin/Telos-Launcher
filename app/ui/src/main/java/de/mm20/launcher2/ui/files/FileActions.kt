@@ -5,7 +5,7 @@ import de.mm20.launcher2.services.files.RootFs
 import de.mm20.launcher2.services.files.RootShell
 import de.mm20.launcher2.i18n.R as I18nR
 
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemotePath
 import android.content.Context
 import android.content.Intent
 import android.net.Uri

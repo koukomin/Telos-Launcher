@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.remote.RemotePath
+
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -50,8 +52,8 @@ internal fun FilesSearchDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
             OutlinedTextField(maximum, { maximum = it.take(20) }, label = { Text(stringResource(I18nR.string.telos_files_search_maximum)) }, singleLine = true)
             OutlinedTextField(after, { after = it.take(10) }, label = { Text(stringResource(I18nR.string.telos_files_search_after)) }, singleLine = true)
             OutlinedTextField(before, { before = it.take(10) }, label = { Text(stringResource(I18nR.string.telos_files_search_before)) }, singleLine = true)
-            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(recursive, { recursive = it }); Text(stringResource(if (vm.path?.let { de.mm20.launcher2.ui.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_recursive else I18nR.string.telos_files_search_recursive)) }
-            Text(stringResource(if (vm.path?.let { de.mm20.launcher2.ui.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_scope else I18nR.string.telos_files_search_scope), style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(recursive, { recursive = it }); Text(stringResource(if (vm.path?.let { de.mm20.launcher2.services.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_recursive else I18nR.string.telos_files_search_recursive)) }
+            Text(stringResource(if (vm.path?.let { de.mm20.launcher2.services.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_scope else I18nR.string.telos_files_search_scope), style = MaterialTheme.typography.bodySmall)
             if (!valid) Text(stringResource(I18nR.string.telos_files_search_invalid), color = MaterialTheme.colorScheme.error)
             if (vm.volumes.isNotEmpty() && !vm.rootMode) Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(everywhere, { everywhere = it })

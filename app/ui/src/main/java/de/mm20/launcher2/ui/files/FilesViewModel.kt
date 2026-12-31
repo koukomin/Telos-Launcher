@@ -1,5 +1,10 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+import de.mm20.launcher2.services.files.vault.VaultSessions
+import de.mm20.launcher2.services.files.vault.CryptomatorFs
+import de.mm20.launcher2.services.files.vault.WrongPasswordException
+
 import de.mm20.launcher2.services.files.ArchivePath
 import de.mm20.launcher2.services.files.ArchiveFs
 import de.mm20.launcher2.services.files.ArchiveWriter
@@ -44,11 +49,11 @@ import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.helper.ArchiveFormats
-import de.mm20.launcher2.ui.files.remote.ConnectionStore
-import de.mm20.launcher2.ui.files.remote.RemoteConnection
-import de.mm20.launcher2.ui.files.remote.RemotePath
-import de.mm20.launcher2.ui.files.remote.RemoteRegistry
-import de.mm20.launcher2.ui.files.remote.RemoteSpace
+import de.mm20.launcher2.services.files.remote.ConnectionStore
+import de.mm20.launcher2.services.files.remote.RemoteConnection
+import de.mm20.launcher2.services.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemoteRegistry
+import de.mm20.launcher2.services.files.remote.RemoteSpace
 import java.io.File
 
 /** A storage volume: the phone's own storage, an SD card, a USB drive. */
@@ -152,7 +157,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     private fun fsFor(p: String): Fs = when {
         RemotePath.isRemote(p) -> RemoteRegistry.fs(context, RemotePath.idOf(p))
         ArchivePath.isArchive(p) -> ArchiveFs.of(ArchivePath.archiveOf(p))
-        de.mm20.launcher2.ui.files.vault.VaultPath.isVault(p) -> de.mm20.launcher2.ui.files.vault.CryptomatorFs.of(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(p))
+        de.mm20.launcher2.services.files.vault.VaultPath.isVault(p) -> de.mm20.launcher2.services.files.vault.CryptomatorFs.of(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(p))
         rootMode -> root
         else -> local
     }
@@ -265,7 +270,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun reload() { path?.let { folder ->
-        if (!RemotePath.isRemote(folder) && !ArchivePath.isArchive(folder) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(folder))
+        if (!RemotePath.isRemote(folder) && !ArchivePath.isArchive(folder) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(folder))
             runCatching { de.mm20.launcher2.helper.FileSearchIndex.invalidate(folder) }
         load(folder)
     } }
@@ -340,7 +345,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         val parent = when {
             RemotePath.isRemote(current) -> if (RemotePath.isRoot(current)) null else parentOf(current)
             ArchivePath.isArchive(current) -> if (ArchivePath.isRoot(current)) parentOf(ArchivePath.archiveOf(current)) else ArchivePath.build(ArchivePath.archiveOf(current), parentOf(ArchivePath.innerOf(current)) ?: "/")
-            de.mm20.launcher2.ui.files.vault.VaultPath.isVault(current) -> if (de.mm20.launcher2.ui.files.vault.VaultPath.isRoot(current)) parentOf(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(current)) else de.mm20.launcher2.ui.files.vault.VaultPath.build(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(current), parentOf(de.mm20.launcher2.ui.files.vault.VaultPath.innerOf(current)) ?: "/")
+            de.mm20.launcher2.services.files.vault.VaultPath.isVault(current) -> if (de.mm20.launcher2.services.files.vault.VaultPath.isRoot(current)) parentOf(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(current)) else de.mm20.launcher2.services.files.vault.VaultPath.build(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(current), parentOf(de.mm20.launcher2.services.files.vault.VaultPath.innerOf(current)) ?: "/")
             isVolumeRoot -> null
             else -> parentOf(current)
         }
@@ -413,14 +418,14 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         val revision = ++searchRevision
         val dir = path; searchLimited = false
         val everywhere = searchEverywhere && !rootMode && volumes.isNotEmpty() &&
-            (dir == null || !(RemotePath.isRemote(dir) || ArchivePath.isArchive(dir) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(dir)))
+            (dir == null || !(RemotePath.isRemote(dir) || ArchivePath.isArchive(dir) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(dir)))
         if ((dir == null && !everywhere) || text.isBlank() && searchFilter == de.mm20.launcher2.helper.FileSearchFilter() && searchKind == null) { searchResults = null; return }
         val filter = searchFilter; val kind = searchKind
         val matcher = TelosSearch.compile(text)
         fun matches(entry: FsEntry, hidden: Boolean = entry.hidden): Boolean =
             (text.isBlank() || matcher.matches(entry.name)) && (kind == null || entry.kind == kind) &&
                 (showHidden || !hidden) && filter.matches(de.mm20.launcher2.helper.IndexedFile(entry.path, entry.name, entry.isDir, entry.size, entry.modified, hidden, entry.isLink))
-        if (dir != null && !everywhere && ((RemotePath.isRemote(dir) && !recursiveSearch) || ArchivePath.isArchive(dir) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(dir))) {
+        if (dir != null && !everywhere && ((RemotePath.isRemote(dir) && !recursiveSearch) || ArchivePath.isArchive(dir) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(dir))) {
             searchResults = entries.filter { matches(it) }; return
         }
         searchJob = viewModelScope.launch {
@@ -695,14 +700,14 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         paste(clip)
     }
     internal fun transferDragged(paths: List<String>, sourceRoot: Boolean, move: Boolean, destination: String? = path, sourceShizuku: Boolean = false) {
-        if (task != null || paths.isEmpty() || path == null || ArchivePath.isArchive(path!!) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(path!!)) return
+        if (task != null || paths.isEmpty() || path == null || ArchivePath.isArchive(path!!) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(path!!)) return
         paste(ClipboardState(paths, move, sourceRoot, sourceShizuku), clearCopiedClipboard = false, destination = destination)
     }
     private fun paste(clip: ClipboardState, clearCopiedClipboard: Boolean = true, destination: String? = path) {
         val dir = destination ?: return
         val dstFs = fsFor(dir)
         fun virtualSource(p: String): Boolean = RemotePath.isRemote(p) || ArchivePath.isArchive(p) ||
-            de.mm20.launcher2.ui.files.vault.VaultPath.isVault(p)
+            de.mm20.launcher2.services.files.vault.VaultPath.isVault(p)
         fun sourceFs(p: String): Fs = when {
             virtualSource(p) -> fsFor(p)
             clip.rootMode -> if (clip.shizukuMode) shizukuRoot else suRoot
@@ -775,16 +780,16 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     /** Unlocks a Cryptomator vault (the key derivation is slow on purpose, so it runs off the main thread) and opens it. */
     fun unlockVault(vault: String, password: String, onError: (String) -> Unit, onDone: () -> Unit) {
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { de.mm20.launcher2.ui.files.vault.VaultSessions.unlock(vault, password) } }
-            result.onSuccess { onDone(); open(de.mm20.launcher2.ui.files.vault.VaultPath.build(vault, "/")) }.onFailure {
-                onError(if (it is de.mm20.launcher2.ui.files.vault.WrongPasswordException) s(I18nR.string.au_files_wrong_password) else it.message ?: s(I18nR.string.au_files_vault_failed))
+            val result = withContext(Dispatchers.IO) { runCatching { de.mm20.launcher2.services.files.vault.VaultSessions.unlock(vault, password) } }
+            result.onSuccess { onDone(); open(de.mm20.launcher2.services.files.vault.VaultPath.build(vault, "/")) }.onFailure {
+                onError(if (it is de.mm20.launcher2.services.files.vault.WrongPasswordException) s(I18nR.string.au_files_wrong_password) else it.message ?: s(I18nR.string.au_files_vault_failed))
             }
         }
     }
 
     /** Forgets the key and removes the decrypted files that were opened from the vault. */
     fun lockVault(vault: String) {
-        de.mm20.launcher2.ui.files.vault.VaultSessions.lock(vault)
+        de.mm20.launcher2.services.files.vault.VaultSessions.lock(vault)
         File(context.cacheDir, "remote_open").deleteRecursively()
         open(parentOf(vault))
     }
@@ -829,7 +834,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
 
     /** What of [entries] can be shared: files only, and never anything from a vault (those stay behind the unlock) */
     fun shareable(entries: List<FsEntry>): List<FsEntry> =
-        entries.filter { !it.isDir && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path) }
+        entries.filter { !it.isDir && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(it.path) }
 
     /** Bytes that have to be fetched from a network or cloud storage (or an archive) before [entries] can be shared */
     fun shareDownloadBytes(entries: List<FsEntry>): Long =

@@ -27,16 +27,17 @@ dependencies {
     // Fs/RootShell/ShizukuShell moved here from :app:ui (stage 4).
     implementation(project(":core:compat"))
     implementation(project(":core:ktx"))
+    implementation(project(":core:i18n"))
+    // RemoteModel encrypts saved connection secrets with SecretBox.
+    implementation(project(":services:comms"))
 
     // Telos Files infra (network/cloud storage, archives), extracted from
-    // :app:ui in stage 1 of docs/dev-notes/app-ui-split-plan.md. These are
-    // transitional api() declarations: the usages still live in :app:ui, so
-    // consumers keep the same compile classpath until the code moves here
-    // and each declaration can drop back to implementation().
-    api(libs.okhttp)
-    api(libs.sshj)
-    api(libs.smbj)
-    api(libs.commons.net)
+    // :app:ui in stages 1-4 of docs/dev-notes/app-ui-split-plan.md. The
+    // usages live here now, so these are implementation() details.
+    implementation(libs.okhttp)
+    implementation(libs.sshj)
+    implementation(libs.smbj)
+    implementation(libs.commons.net)
     implementation(libs.commons.compress)
     // optional dependency of commons-compress, needed for .xz, .tar.xz and the LZMA/LZMA2 of 7z archives
     implementation(libs.tukaani.xz)
@@ -44,7 +45,7 @@ dependencies {
     implementation(libs.zip4j)
     // RAR and RAR5 (read only, no decryption): libarchive with prebuilt native code, not for F-Droid
     "defaultImplementation"(libs.libarchive.android)
-    api(libs.bouncycastle)
+    implementation(libs.bouncycastle)
     // Telos PDF tools (adapted from PaperKnife+): PDF editing. Usages moved
     // here in stage 2 (services.files.pdf), so implementation().
     implementation(libs.pdfbox.android)

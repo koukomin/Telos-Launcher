@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+import de.mm20.launcher2.services.files.vault.VaultSessions
+
 import de.mm20.launcher2.services.files.ArchivePath
 
 import de.mm20.launcher2.services.files.FsEntry
@@ -103,8 +106,8 @@ import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import de.mm20.launcher2.ui.files.remote.ConnectionsRoute
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.ConnectionsRoute
+import de.mm20.launcher2.services.files.remote.RemotePath
 import java.io.File
 
 @Serializable
@@ -134,7 +137,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     val filesPrefs = remember { context.getSharedPreferences("telos_files", android.content.Context.MODE_PRIVATE) }
     val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("files")
     var ftpPath by remember { mutableStateOf<String?>(null) }
-    ftpPath?.let { path -> de.mm20.launcher2.ui.files.remote.FilesFtpServerDialog(path) { ftpPath = null } }
+    ftpPath?.let { path -> de.mm20.launcher2.services.files.remote.FilesFtpServerDialog(path) { ftpPath = null } }
     var lockOnOpen by remember { mutableStateOf(filesPrefs.getBoolean("lock_on_open", false)) }
 
     var hasAccess by remember { mutableStateOf(hasAllFilesAccess(context)) }
@@ -218,9 +221,9 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     val onOpenEntry: (FsEntry) -> Unit = { entry ->
         when {
             vm.selection.isNotEmpty() -> vm.toggleSelected(entry)
-            entry.isDir && !RemotePath.isRemote(entry.path) && !ArchivePath.isArchive(entry.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path) &&
-                de.mm20.launcher2.ui.files.vault.VaultPath.isVaultFolder(java.io.File(entry.path)) ->
-                if (de.mm20.launcher2.ui.files.vault.VaultSessions.isUnlocked(entry.path)) vm.open(de.mm20.launcher2.ui.files.vault.VaultPath.build(entry.path, "/")) else dialog = FilesDialog.Unlock(entry)
+            entry.isDir && !RemotePath.isRemote(entry.path) && !ArchivePath.isArchive(entry.path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(entry.path) &&
+                de.mm20.launcher2.services.files.vault.VaultPath.isVaultFolder(java.io.File(entry.path)) ->
+                if (de.mm20.launcher2.services.files.vault.VaultSessions.isUnlocked(entry.path)) vm.open(de.mm20.launcher2.services.files.vault.VaultPath.build(entry.path, "/")) else dialog = FilesDialog.Unlock(entry)
             entry.isDir -> vm.open(entry.path)
             !entry.isDir && entry.name.lowercase().let { it.endsWith(".apks") || it.endsWith(".apkm") || it.endsWith(".xapk") } -> {
                 val root = vm.rootMode
@@ -241,7 +244,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
             }
             ArchivePath.canOpen(entry.name) && !de.mm20.launcher2.ui.media.docs.DocumentTypes.supports(entry.name) && !RemotePath.isRemote(entry.path) && !ArchivePath.isArchive(entry.path) -> dialog = FilesDialog.Archive(entry)
             RemotePath.isRemote(entry.path) && (entry.kind == FileKind.Video || entry.kind == FileKind.Audio) -> FileActions.playRemoteVideo(context, entry, vm.entries)
-            (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path)) -> vm.download(entry) { file ->
+            (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(entry.path)) -> vm.download(entry) { file ->
                 scope.launch { FileActions.open(context, FsEntry(file.path, file.name, false, file.length(), file.lastModified()), emptyList(), false) }
             }
             else -> { val root = vm.rootMode; val adb = vm.shizukuMode; scope.launch { FileActions.open(context, entry, vm.entries, root, adb) }; Unit }
@@ -261,7 +264,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                 if (!opened) android.widget.Toast.makeText(context, I18nR.string.au_files_cannot_open_file, android.widget.Toast.LENGTH_SHORT).show()
             }
         }
-        if (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path)) {
+        if (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(entry.path)) {
             vm.download(entry) { file -> openInstaller(file.path, false, false) }
         } else openInstaller(entry.path, vm.rootMode, vm.shizukuMode)
     }
@@ -332,7 +335,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             onWallpaper = vm.selectedEntries().singleOrNull()?.takeIf {
                                 it.kind == FileKind.Video && !it.isLink && !vm.rootMode &&
                                     it.path.startsWith("/") && !RemotePath.isRemote(it.path) &&
-                                    !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path)
+                                    !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(it.path)
                             }?.let { entry -> { setVideoWallpaper(Uri.fromFile(java.io.File(entry.path))) } },
                             onRename = { val picked = vm.selectedEntries(); dialog = picked.singleOrNull()?.let { FilesDialog.Rename(it) } ?: FilesDialog.BatchRename(picked) },
                             onCompress = { dialog = FilesDialog.Compress(vm.selectedEntries()) },
@@ -341,8 +344,8 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             onInstallWork = vm.selectedEntries().singleOrNull()?.takeIf { !it.isDir && it.name.endsWith(".apk", ignoreCase = true) }
                                 ?.let { entry -> { onInstallWork(entry) } },
                             onBookmark = { vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path); vm.clearSelection() } },
-                            onEncrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to false } },
-                            onDecrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && it.name.endsWith(".telos-aes", true) && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to true } },
+                            onEncrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to false } },
+                            onDecrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && it.name.endsWith(".telos-aes", true) && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to true } },
                             onOpenAsArchive = vm.selectedEntries().singleOrNull()
                                 ?.takeIf { !it.isDir && de.mm20.launcher2.ui.media.docs.DocumentTypes.supports(it.name) && ArchivePath.canOpen(it.name) && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) }
                                 ?.let { archive -> { dialog = FilesDialog.Archive(archive); vm.clearSelection() } },
@@ -356,7 +359,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                         else -> TopAppBar(
                             title = {
                                 TelosCyberAppBarTitle(
-                                    title = vm.path?.let { vm.connectionName(it)?.takeIf { _ -> RemotePath.isRoot(it) } ?: if (ArchivePath.isRoot(it)) nameOf(ArchivePath.archiveOf(it)) else if (de.mm20.launcher2.ui.files.vault.VaultPath.isRoot(it)) nameOf(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(it)) else nameOf(it) } ?: stringResource(I18nR.string.hc_telos_files),
+                                    title = vm.path?.let { vm.connectionName(it)?.takeIf { _ -> RemotePath.isRoot(it) } ?: if (ArchivePath.isRoot(it)) nameOf(ArchivePath.archiveOf(it)) else if (de.mm20.launcher2.services.files.vault.VaultPath.isRoot(it)) nameOf(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(it)) else nameOf(it) } ?: stringResource(I18nR.string.hc_telos_files),
                                     status = stringResource(I18nR.string.hc_telos_files),
                                     statusColor = TelosCyber.NeonCyan,
                                 )
@@ -438,7 +441,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                         )
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_collections)) }, onClick = { menuOpen = false; showCollections = true })
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_apps)) }, onClick = { menuOpen = false; showApps = true })
-                                        vm.path?.takeIf { !vm.rootMode && !RemotePath.isRemote(it) && !ArchivePath.isArchive(it) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { folder ->
+                                        vm.path?.takeIf { !vm.rootMode && !RemotePath.isRemote(it) && !ArchivePath.isArchive(it) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(it) }?.let { folder ->
                                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_sharing_title)) }, onClick = { menuOpen = false; sharingPath = folder })
                                             DropdownMenuItem(text = { Text("FTP") }, onClick = { menuOpen = false; ftpPath = folder })
                                         }
@@ -460,13 +463,13 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                         }
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_trash_title)) }, onClick = { menuOpen = false; showTrash = true })
                                         if (vm.path != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_search_filters)) }, onClick = { menuOpen = false; searching = true; showSearchFilters = true })
-                                        if (vm.path != null && !vm.rootMode && !RemotePath.isRemote(vm.path!!) && !ArchivePath.isArchive(vm.path!!) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(vm.path!!))
+                                        if (vm.path != null && !vm.rootMode && !RemotePath.isRemote(vm.path!!) && !ArchivePath.isArchive(vm.path!!) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(vm.path!!))
                                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_analyze)) }, onClick = { menuOpen = false; analysisPath = vm.path })
                                         de.mm20.launcher2.ui.component.ListDensityMenuItems(compactList) { value -> menuOpen = false; setCompactList(value) }
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_sort_by_2)) }, onClick = { menuOpen = false; dialog = FilesDialog.Sort })
                                         DropdownMenuItem(text = { Text(if (vm.showHidden) stringResource(I18nR.string.hf_files_hide_hidden) else stringResource(I18nR.string.hf_files_show_hidden)) }, onClick = { menuOpen = false; vm.toggleHidden() })
-                                        vm.path?.takeIf { de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { vp ->
-                                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_lock_vault)) }, onClick = { menuOpen = false; vm.lockVault(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(vp)) })
+                                        vm.path?.takeIf { de.mm20.launcher2.services.files.vault.VaultPath.isVault(it) }?.let { vp ->
+                                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_lock_vault)) }, onClick = { menuOpen = false; vm.lockVault(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(vp)) })
                                         }
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_refresh)) }, onClick = { menuOpen = false; vm.reload(); vm.refreshVolumes() })
                                         vm.path?.let { p ->

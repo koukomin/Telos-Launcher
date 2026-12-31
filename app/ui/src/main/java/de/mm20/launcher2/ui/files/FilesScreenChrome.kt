@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+
 import de.mm20.launcher2.services.files.ArchivePath
 
 import de.mm20.launcher2.services.files.FsEntry
@@ -90,7 +92,7 @@ import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemotePath
 import java.io.File
 
 
@@ -189,17 +191,17 @@ internal fun SearchBar(query: String, onQuery: (String) -> Unit, onClose: () -> 
 internal fun Breadcrumbs(vm: FilesViewModel, onGo: (String?) -> Unit) {
     val p = vm.path ?: return
     val inArchive = ArchivePath.isArchive(p)
-    val inVault = de.mm20.launcher2.ui.files.vault.VaultPath.isVault(p)
+    val inVault = de.mm20.launcher2.services.files.vault.VaultPath.isVault(p)
     val remote = RemotePath.isRemote(p)
     val volume = if (!vm.rootMode && !remote && !inArchive && !inVault) vm.volumes.firstOrNull { p == it.path || p.startsWith(it.path + "/") } else null
-    val base = if (remote) "rem://" + RemotePath.idOf(p) else if (inArchive) ArchivePath.build(ArchivePath.archiveOf(p), "/").trimEnd('/') else if (inVault) de.mm20.launcher2.ui.files.vault.VaultPath.build(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(p), "/").trimEnd('/') else volume?.path ?: "/"
+    val base = if (remote) "rem://" + RemotePath.idOf(p) else if (inArchive) ArchivePath.build(ArchivePath.archiveOf(p), "/").trimEnd('/') else if (inVault) de.mm20.launcher2.services.files.vault.VaultPath.build(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(p), "/").trimEnd('/') else volume?.path ?: "/"
     val homeLabel = stringResource(I18nR.string.hf_files_home)
     val storageLabel = stringResource(I18nR.string.hc_storage)
     val crumbs = buildList<Pair<String, String?>> {
         add(homeLabel to null)
-        add((if (remote) vm.connectionName(p) ?: storageLabel else if (inArchive) nameOf(ArchivePath.archiveOf(p)) else if (inVault) nameOf(de.mm20.launcher2.ui.files.vault.VaultPath.vaultOf(p)) else volume?.name?.substringBefore(" (") ?: "/") to base)
+        add((if (remote) vm.connectionName(p) ?: storageLabel else if (inArchive) nameOf(ArchivePath.archiveOf(p)) else if (inVault) nameOf(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(p)) else volume?.name?.substringBefore(" (") ?: "/") to base)
         var acc = base
-        val rest = if (remote) RemotePath.innerOf(p) else if (inArchive) ArchivePath.innerOf(p) else if (inVault) de.mm20.launcher2.ui.files.vault.VaultPath.innerOf(p) else p.removePrefix(base)
+        val rest = if (remote) RemotePath.innerOf(p) else if (inArchive) ArchivePath.innerOf(p) else if (inVault) de.mm20.launcher2.services.files.vault.VaultPath.innerOf(p) else p.removePrefix(base)
         rest.trim('/').split('/').filter { it.isNotEmpty() }.forEach { seg -> acc = joinPath(acc, seg); add(seg to acc) }
     }
     val scroll = rememberScrollState()
@@ -572,7 +574,7 @@ internal fun FileRow(e: FsEntry, selected: Boolean, rootMode: Boolean, onClick: 
             .padding(horizontal = 16.dp, vertical = if (compact) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TypeTile(e.kind, if (e.kind == FileKind.Image && e.extension != "svg" && !RemotePath.isRemote(e.path) && !ArchivePath.isArchive(e.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(e.path)) e.path else null, selected)
+        TypeTile(e.kind, if (e.kind == FileKind.Image && e.extension != "svg" && !RemotePath.isRemote(e.path) && !ArchivePath.isArchive(e.path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(e.path)) e.path else null, selected)
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
             Text(e.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
             val detail = listOfNotNull(

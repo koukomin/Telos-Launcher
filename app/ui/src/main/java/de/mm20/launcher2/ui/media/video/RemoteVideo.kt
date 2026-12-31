@@ -43,11 +43,11 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.TransferListener
 import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.comms.media.video.VideoPrefs
-import de.mm20.launcher2.ui.files.remote.ConnectionStore
-import de.mm20.launcher2.ui.files.remote.RemoteClient
-import de.mm20.launcher2.ui.files.remote.RemoteEntry
-import de.mm20.launcher2.ui.files.remote.RemotePath
-import de.mm20.launcher2.ui.files.remote.RemoteRegistry
+import de.mm20.launcher2.services.files.remote.ConnectionStore
+import de.mm20.launcher2.services.files.remote.RemoteClient
+import de.mm20.launcher2.services.files.remote.RemoteEntry
+import de.mm20.launcher2.services.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemoteRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

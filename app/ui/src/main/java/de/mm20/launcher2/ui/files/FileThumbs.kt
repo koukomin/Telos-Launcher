@@ -23,8 +23,8 @@ import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.request.SuccessResult
-import de.mm20.launcher2.ui.files.remote.RemotePath
-import de.mm20.launcher2.ui.files.vault.VaultPath
+import de.mm20.launcher2.services.files.remote.RemotePath
+import de.mm20.launcher2.services.files.vault.VaultPath
 import de.mm20.launcher2.ui.media.PreviewCatalog
 import de.mm20.launcher2.services.files.ComicArchive
 import de.mm20.launcher2.ui.media.docs.GraphicPreviews

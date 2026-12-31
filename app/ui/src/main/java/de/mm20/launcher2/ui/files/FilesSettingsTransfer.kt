@@ -1,9 +1,11 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+
 import de.mm20.launcher2.services.files.ArchivePath
 
 import android.content.SharedPreferences
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemotePath
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
@@ -31,7 +33,7 @@ internal object FilesSettingsTransfer {
         }
     }
     private fun validPath(path: String) = path.length in 1..8192 && '\u0000' !in path &&
-        (path.startsWith("/") || RemotePath.isRemote(path) || ArchivePath.isArchive(path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(path))
+        (path.startsWith("/") || RemotePath.isRemote(path) || ArchivePath.isArchive(path) || de.mm20.launcher2.services.files.vault.VaultPath.isVault(path))
     private fun integer(json: JSONObject, key: String): Int {
         val value = json.get(key)
         require(value is Int || value is Long)

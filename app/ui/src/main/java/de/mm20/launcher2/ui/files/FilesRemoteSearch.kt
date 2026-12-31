@@ -4,7 +4,7 @@ import de.mm20.launcher2.services.files.Fs
 import de.mm20.launcher2.services.files.FsEntry
 import de.mm20.launcher2.services.files.isPlainName
 
-import de.mm20.launcher2.ui.files.remote.RemotePath
+import de.mm20.launcher2.services.files.remote.RemotePath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

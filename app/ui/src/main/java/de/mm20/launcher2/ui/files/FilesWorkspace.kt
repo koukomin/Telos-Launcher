@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.vault.VaultPath
+
 import de.mm20.launcher2.services.files.nameOf
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -325,7 +327,7 @@ private fun FilesPane(tab: FilesTab, active: Boolean, onActivate: () -> Unit, mo
     fun accepts(event: DragAndDropEvent): Boolean {
         val data = event.toAndroidDragEvent().localState as? FilesInternalDrag ?: return false
         val path = tab.browser.path ?: return false
-        return data.workspace == scope?.workspace && tab.browser.task == null && !ArchivePath.isArchive(path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(path)
+        return data.workspace == scope?.workspace && tab.browser.task == null && !ArchivePath.isArchive(path) && !de.mm20.launcher2.services.files.vault.VaultPath.isVault(path)
     }
     val target = remember(tab, scope) { object : DragAndDropTarget {
         override fun onEntered(event: DragAndDropEvent) { receiving = accepts(event) }
