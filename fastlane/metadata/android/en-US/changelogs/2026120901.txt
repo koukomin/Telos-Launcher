@@ -1,0 +1,2 @@
+- feat(desktop-vm): add cross-platform Avalonia Android VM with embedded display, auto-i18n & guided setup
+- docs: record stage 5 feature extraction progress
