@@ -161,3 +161,45 @@ Still transitional `api()`, with the blocker for each:
   `CryptomatorCrypto` and `ComicArchive`, all sharing the UI-owned
   `Fs`/`FsEntry`/`RemoteModel` types — these move with
   `:feature:files`, starting from the `Fs` interface and models.
+
+## Stage 4 progress — feature boundaries (2026-12-31)
+
+All transitional `api()` declarations from stage 1 are gone; the usages
+moved behind their boundaries and every declaration dropped back to
+`implementation()` (allowlist entries removed):
+
+- **Files**: `Fs`/`FsEntry`/path helpers/`CancelFlag` and the whole
+  `Fs.kt` (Local/Root/Shizuku shell) moved to `:services:files`
+  (`FsEntry.kind` stayed as a UI extension in `FsModel.kt`). The archive
+  engine followed (`ArchiveFs`/`ArchiveWriter`/`ArchiveCrypto`/
+  `ArchiveRar`/`Iso9660`/`ComicArchive`, RAR flavor backends in the
+  module's `default`/`fdroid` source sets, tests moved with it), then the
+  remote clients and vault (`services.files.remote` /
+  `services.files.vault`; `ConnectionStore` keeps using `SecretBox` from
+  `:services:comms`). OkHttp/sshj/smbj/commons-net/compress/tukaani-xz/
+  zip4j/libarchive/bouncycastle are all `implementation()` now. The
+  Files UI screens themselves stay in `:app:ui`; a `:feature:files`
+  extraction of the screens is still possible but no longer blocked on
+  infra types.
+- **Health**: `FitHealthHub`, `FitHealthSharing` and
+  `FitWeeklyWorkouts` moved to `:services:health`. The journal blocker
+  was broken with a `FitShareQueue` outbox interface plus a
+  `FitSharedExercise` domain type, both implemented/mapped by
+  `FitJournalRepository`; `FitHealthShareWorker` stays in `:app:ui`
+  because it constructs the repository. Health Connect is
+  `implementation()`; tests moved with the code.
+- **Camera**: the capture engine moved to `:services:camera`
+  (`NativeCamera`, `CameraSessionToken`, `CameraCodeDecoder`,
+  `CameraVideoExport`, `CameraRawCapture`, video option domain types).
+  The engine API no longer leaks CameraX or Compose types:
+  `createPreview` returns a plain `View`, `bind`/`focus` take `View`,
+  zoom/exposure/rotation are exposed as domain values, and photo
+  encoding is injected as a lambda so `CameraPhotoOptions` and the
+  export pipeline stay in the UI. CameraX is `implementation()`;
+  `CameraScreen` and the other camera UI stay in `:app:ui` pending a
+  possible `:feature:camera` screen extraction.
+
+Remaining `:app:ui` split work is screen-level feature extraction
+(`:feature:files`, `:feature:camera`, `:feature:fit`, media, comms)
+and shrinking the settings shell, per stages 2-3 above. No infra
+library is re-exported through a boundary module any more.
