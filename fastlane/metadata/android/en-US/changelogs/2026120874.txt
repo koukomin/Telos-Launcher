@@ -1,0 +1,2 @@
+- refactor(speech): remove moved OfflineSttModelManager from :app:ui
+- refactor(speech): remove moved OfflineSpeechEngine from :app:ui
