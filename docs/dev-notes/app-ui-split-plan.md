@@ -81,4 +81,4 @@ import only surfaces at compile time.
   still needs a full checkout with `grep -rn` over `app/ui/src` and a green
   CI compile of `:app:ui` after each group; code search over the API
   returned zero results for known imports, so it cannot prove the
-  call-site list. Next dependency group is pdfbox.
+  call-site list. Pdfbox moved the same way; next dependency groups are speech/OCR, camera/health and system bridges.

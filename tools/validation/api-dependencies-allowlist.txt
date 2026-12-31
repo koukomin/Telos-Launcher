@@ -15,3 +15,4 @@ services/files/build.gradle.kts:libs.commons.compress
 services/files/build.gradle.kts:libs.tukaani.xz
 services/files/build.gradle.kts:libs.zip4j
 services/files/build.gradle.kts:libs.bouncycastle
+services/files/build.gradle.kts:libs.pdfbox.android

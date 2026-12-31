@@ -118,8 +118,6 @@ dependencies {
     implementation(libs.coil.core)
     // Telos Files infra (network/cloud storage, archives) is declared
     // behind :services:files; see docs/dev-notes/app-ui-split-plan.md.
-    // Telos PDF tools (adapted from PaperKnife+): PDF editing
-    implementation(libs.pdfbox.android)
     implementation(libs.coil.compose)
     implementation(libs.coil.svg)
     implementation(libs.zxing.core)
