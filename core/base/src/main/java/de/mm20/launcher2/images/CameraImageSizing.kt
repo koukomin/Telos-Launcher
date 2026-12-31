@@ -1,4 +1,4 @@
-package de.mm20.launcher2.services.speech
+package de.mm20.launcher2.images
 
 /** Power-of-two decoder sampling keeps conversion allocations bounded even for oversized OEM JPEGs. */
 object CameraImageSizing {

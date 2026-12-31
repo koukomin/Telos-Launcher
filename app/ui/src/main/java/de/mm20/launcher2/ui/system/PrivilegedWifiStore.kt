@@ -344,10 +344,10 @@ internal object PrivilegedWifiStore {
         return runCatching {
             val iwifi = Class.forName("android.net.wifi.IWifiManager")
             val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val m = HiddenApiBypass.getDeclaredMethod(iwifi, "getConnectionInfo", String::class.java, String::class.java)
+                val m = ShizukuBridge.hiddenMethod(iwifi, "getConnectionInfo", String::class.java, String::class.java)
                 m.invoke(wm, pkg, null)
             } else {
-                val m = HiddenApiBypass.getDeclaredMethod(iwifi, "getConnectionInfo", String::class.java)
+                val m = ShizukuBridge.hiddenMethod(iwifi, "getConnectionInfo", String::class.java)
                 m.invoke(wm, pkg)
             } as? android.net.wifi.WifiInfo ?: return@runCatching null
             val raw = info.ssid?.removeSurrounding("\"")
@@ -364,21 +364,21 @@ internal object PrivilegedWifiStore {
         val iwifi = runCatching { Class.forName("android.net.wifi.IWifiManager") }.getOrNull() ?: wm.javaClass
 
         fun tryInvoke3(methodName: String, p1: String, p2: String?, bundle: Bundle?): Any? = runCatching {
-            val m = HiddenApiBypass.getDeclaredMethod(
+            val m = ShizukuBridge.hiddenMethod(
                 iwifi, methodName, String::class.java, String::class.java, Bundle::class.java,
             )
             m.invoke(wm, p1, p2, bundle)
         }.onFailure { Log.w(TAG, "$methodName($p1, $p2, bundle) failed", it) }.getOrNull()
 
         fun tryInvoke2(methodName: String, p1: String, p2: String?): Any? = runCatching {
-            val m = HiddenApiBypass.getDeclaredMethod(
+            val m = ShizukuBridge.hiddenMethod(
                 iwifi, methodName, String::class.java, String::class.java,
             )
             m.invoke(wm, p1, p2)
         }.getOrNull()
 
         fun tryInvoke1(methodName: String, p1: String): Any? = runCatching {
-            val m = HiddenApiBypass.getDeclaredMethod(iwifi, methodName, String::class.java)
+            val m = ShizukuBridge.hiddenMethod(iwifi, methodName, String::class.java)
             m.invoke(wm, p1)
         }.getOrNull()
 

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.writeCameraJpeg
+
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import org.junit.Assert.*

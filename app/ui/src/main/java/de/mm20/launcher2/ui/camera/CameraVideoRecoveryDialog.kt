@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraVideoRecoveryStore
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.fit
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import de.mm20.launcher2.services.health.FitHealthState
 import de.mm20.launcher2.services.health.FitConnection
 

@@ -10,11 +10,11 @@ import java.util.Locale
 internal object ComicArchive {
     private val images = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "jxl")
 
-    fun isComic(name: String) = DocumentTypes.ext(name) in setOf("cbz", "cbr", "cbt", "cb7")
+    fun isComic(name: String) = name.substringAfterLast('.', "").lowercase() in setOf("cbz", "cbr", "cbt", "cb7")
 
     /** First image of a comic, for Files thumbnails, without unpacking the whole archive. */
     fun firstImageBytes(file: File, name: String, maxBytes: Int): ByteArray? = runCatching {
-        when (DocumentTypes.ext(name)) {
+        when (name.substringAfterLast('.', "").lowercase()) {
             "cbz" -> zipFirst(file, maxBytes)
             "cbr" -> rarFirst(file, maxBytes)
             "cbt" -> tarFirst(file, maxBytes)
@@ -25,7 +25,7 @@ internal object ComicArchive {
 
     fun extract(file: File, name: String, outDir: File): List<File> {
         outDir.mkdirs()
-        val pages = when (DocumentTypes.ext(name)) {
+        val pages = when (name.substringAfterLast('.', "").lowercase()) {
             "cbz" -> zip(file, outDir)
             "cbr" -> rar(file, outDir)
             "cbt" -> tar(file, outDir)

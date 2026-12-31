@@ -79,6 +79,10 @@ object ShizukuBridge {
         return { Shizuku.removeRequestPermissionResultListener(listener) }
     }
 
+    /** Requires Android P or newer. Lookup failures propagate to the caller. */
+    fun hiddenMethod(clazz: Class<*>, name: String, vararg parameters: Class<*>) =
+        HiddenApiBypass.getDeclaredMethod(clazz, name, *parameters)
+
     /** Hidden-API reflective invoke; `null` below Android P or on failure. */
     fun hiddenInvoke(clazz: Class<*>, target: Any?, method: String, vararg args: Any?): Any? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null

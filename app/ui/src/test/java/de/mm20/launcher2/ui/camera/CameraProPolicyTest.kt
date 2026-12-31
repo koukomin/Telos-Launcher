@@ -1,5 +1,10 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.usableProRanges
+import de.mm20.launcher2.services.camera.balancePresets
+import de.mm20.launcher2.services.camera.relativeZoom
+import de.mm20.launcher2.services.camera.zoomStops
+
 import org.junit.Assert.*
 import org.junit.Test
 
