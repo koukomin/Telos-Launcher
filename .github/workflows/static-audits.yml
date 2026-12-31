@@ -49,10 +49,9 @@ jobs:
           python3 tools/validation/check-diff-safety.py --base "$BASE" --head "$HEAD_SHA"
 
       - name: Run Secret Scan
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
 
       - name: Verify Git Tag Integrity
         run: |
