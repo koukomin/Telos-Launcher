@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.settings.tweaks
 
 import android.app.Application
-import android.content.pm.PackageManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.appmanagement.tweaks.DeviceTweak
@@ -19,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import rikka.shizuku.Shizuku
+import de.mm20.launcher2.compat.ShizukuBridge
 
 data class TweaksState(
     val isShizukuAvailable: Boolean = false,
@@ -41,7 +40,7 @@ class TweaksSettingsScreenVM(application: Application) : AndroidViewModel(applic
     suspend fun refreshBackendState() = withContext(Dispatchers.IO) {
         commands.withLock {
             val shizuku = runCatching {
-                Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+                ShizukuBridge.pingBinder() && ShizukuBridge.hasPermission()
             }.getOrDefault(false)
             val root = PrivilegedShell.rootAvailable()
             val snapshot = DeviceTweaks.probe(getApplication<Application>(), shizuku || root)

@@ -65,8 +65,8 @@ object TelosSelfOptimizer {
         val appContext = context.applicationContext
         TelosShellEngine.init(appContext)
         if (!TelosShellEngine.isPrivilegedAvailable(appContext)) {
-            if (rikka.shizuku.Shizuku.pingBinder() && rikka.shizuku.Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                rikka.shizuku.Shizuku.requestPermission(0)
+            if (de.mm20.launcher2.compat.ShizukuBridge.pingBinder() && !de.mm20.launcher2.compat.ShizukuBridge.hasPermission()) {
+                de.mm20.launcher2.compat.ShizukuBridge.requestPermission(0)
             }
             Log.w(TAG, "Cannot force optimize: Privileged shell unavailable")
             return false
