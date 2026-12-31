@@ -10,6 +10,7 @@ Changes to shared build files (version catalog, root/settings build scripts,
 gradle wrapper) affect every module with unit tests.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -50,6 +51,27 @@ def gradle_path(module_dir):
     return ":" + module_dir.replace(os.sep, ":")
 
 
+def unit_test_task(module_dir):
+    # The Compose convention declares default/fdroid flavors. Most Android
+    # service/data/core libraries use the unflavored Android convention.
+    with open(os.path.join(module_dir, "build.gradle.kts"), encoding="utf-8") as file:
+        script = file.read()
+    if 'id("telos.android.library.compose")' in script:
+        variant = "DefaultDebug"
+    elif re.search(r'\bproductFlavors\s*\{', script):
+        if not re.search(r'\bcreate\(\s*"default"\s*\)', script):
+            raise ValueError(f"{module_dir}: no default flavor, select a unit-test variant explicitly")
+        variant = "DefaultDebug"
+    elif any(plugin in script for plugin in (
+        'id("telos.android.library")', 'id("telos.android.application")',
+        'id("com.android.library")', 'id("com.android.application")',
+    )):
+        variant = "Debug"
+    else:
+        raise ValueError(f"{module_dir}: unknown unit-test convention")
+    return f"{gradle_path(module_dir)}:test{variant}UnitTest"
+
+
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
     head = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
@@ -77,7 +99,7 @@ def main():
         ):
             affected.append(module)
     for module in affected:
-        print(f"{gradle_path(module)}:testDefaultDebugUnitTest")
+        print(unit_test_task(module))
     print(
         f"# {len(affected)} affected module(s) with unit tests",
         file=sys.stderr,

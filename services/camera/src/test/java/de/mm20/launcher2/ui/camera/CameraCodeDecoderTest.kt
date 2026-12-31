@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraCodeDecoder
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import org.junit.Assert.*

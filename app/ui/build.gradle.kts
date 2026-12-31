@@ -225,6 +225,7 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.pdfbox.android)
     implementation(project(":data:database"))
     debugImplementation(libs.androidx.compose.uitestmanifest)
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.
