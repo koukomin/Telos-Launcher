@@ -52,6 +52,7 @@ dependencies {
     implementation(project(":services:camera"))
     implementation(project(":services:speech"))
     implementation(project(":services:app-management"))
+    implementation(project(":services:applock"))
 
     testImplementation(libs.bundles.tests)
 }

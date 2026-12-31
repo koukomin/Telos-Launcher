@@ -109,7 +109,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
 }
 
 // INVARIANT: camera text stays fixed while screen density and touch targets follow the device.
-internal fun cameraControlDensity(density: Float): Density = Density(density, fontScale = 1f)
+fun cameraControlDensity(density: Float): Density = Density(density, fontScale = 1f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

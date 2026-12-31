@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":services:health"))
     implementation(project(":services:speech"))
     implementation(project(":services:search"))
+    implementation(project(":services:applock"))
 
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
