@@ -1,0 +1,9 @@
+- docs: record stage 4 feature boundaries in app-ui split plan
+- chore(release): bump to v1.46.259
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): move capture engine to services:camera
