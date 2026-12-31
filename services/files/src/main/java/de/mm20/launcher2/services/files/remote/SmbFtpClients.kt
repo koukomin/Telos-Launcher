@@ -27,6 +27,35 @@ class SmbRemoteClient(private val connection: RemoteConnection) : RemoteClient {
     private var share: DiskShare? = null
     private var boundShare: String? = null
 
+    /**
+     * Connects and authenticates, closing whatever was opened if a later step
+     * fails. The fields are only assigned by the caller on success, so a plain
+     * [close] in a catch block would not reach these locals and would leak
+     * the connection.
+     */
+    private fun connect(host: String): Triple<SMBClient, Connection, Session> {
+        val c = SMBClient()
+        var conn: Connection? = null
+        try {
+            conn = c.connect(host, if (connection.port > 0) connection.port else 445)
+            val user = connection.user.substringAfter('\\')
+            val domain = if (connection.user.contains('\\')) connection.user.substringBefore('\\') else ""
+            val context = if (user.isEmpty()) AuthenticationContext.guest() else AuthenticationContext(user, connection.password.toCharArray(), domain)
+            return Triple(c, conn, conn.authenticate(context))
+        } catch (e: Exception) {
+            runCatching { conn?.close() }; runCatching { c.close() }
+            throw e
+        }
+    }
+
+    /** A share that is not a disk share (e.g. a printer) is closed, not cast-crashed on. */
+    private fun diskShare(session: Session, name: String): DiskShare {
+        val sh = session.connectShare(name)
+        if (sh is DiskShare) return sh
+        runCatching { sh.close() }
+        throw IOException("\"$name\" is not a shared folder")
+    }
+
     @Synchronized
     private fun share(): DiskShare {
         share?.let { if (smb?.isConnected == true) return it }
@@ -35,15 +64,15 @@ class SmbRemoteClient(private val connection: RemoteConnection) : RemoteClient {
         val shareName = connection.path.ifBlank { urlShare }.trim('/', '\\')
         if (shareName.isBlank()) throw IOException("Enter the name of the shared folder, or leave it empty to list shares")
         try {
-            val c = SMBClient()
-            val conn = c.connect(host, if (connection.port > 0) connection.port else 445)
-            val user = connection.user.substringAfter('\\')
-            val domain = if (connection.user.contains('\\')) connection.user.substringBefore('\\') else ""
-            val context = if (user.isEmpty()) AuthenticationContext.guest() else AuthenticationContext(user, connection.password.toCharArray(), domain)
-            val s = conn.authenticate(context)
-            val sh = s.connectShare(shareName) as DiskShare
-            client = c; smb = conn; session = s; share = sh; boundShare = shareName
-            return sh
+            val (c, conn, s) = connect(host)
+            try {
+                val sh = diskShare(s, shareName)
+                client = c; smb = conn; session = s; share = sh; boundShare = shareName
+                return sh
+            } catch (e: Exception) {
+                runCatching { s.close() }; runCatching { conn.close() }; runCatching { c.close() }
+                throw e
+            }
         } catch (e: Exception) {
             close()
             throw IOException(e.message ?: "Could not connect", e)
@@ -54,27 +83,25 @@ class SmbRemoteClient(private val connection: RemoteConnection) : RemoteClient {
 
     private fun listShares(): List<RemoteEntry> {
         val (host, _) = SmbLan.parseHost(connection.host)
-        val c = SMBClient()
-        val conn = c.connect(host, if (connection.port > 0) connection.port else 445)
-        val user = connection.user.substringAfter('\\')
-        val domain = if (connection.user.contains('\\')) connection.user.substringBefore('\\') else ""
-        val context = if (user.isEmpty()) AuthenticationContext.guest() else AuthenticationContext(user, connection.password.toCharArray(), domain)
-        val s = conn.authenticate(context)
-        val names = LinkedHashSet<String>()
-        runCatching {
-            val ipc = s.connectShare("IPC$")
-            ipc.close()
-        }
-        listOf("share", "public", "Users", "homes", "media", "photos", "backup", "data", "files", "Documents", "Music", "Video", "IPC$").forEach { n ->
+        val (c, conn, s) = connect(host)
+        try {
+            val names = LinkedHashSet<String>()
             runCatching {
-                val sh = s.connectShare(n)
-                if (sh is DiskShare) names += n
-                runCatching { sh.close() }
+                val ipc = s.connectShare("IPC$")
+                ipc.close()
             }
+            listOf("share", "public", "Users", "homes", "media", "photos", "backup", "data", "files", "Documents", "Music", "Video", "IPC$").forEach { n ->
+                runCatching {
+                    val sh = s.connectShare(n)
+                    if (sh is DiskShare) names += n
+                    runCatching { sh.close() }
+                }
+            }
+            if (names.isEmpty()) throw IOException("Enter the name of the shared folder")
+            return names.filter { it != "IPC$" }.map { RemoteEntry(it, "/$it", true, -1, 0) }
+        } finally {
+            runCatching { s.close() }; runCatching { conn.close() }; runCatching { c.close() }
         }
-        runCatching { s.close() }; runCatching { conn.close() }; runCatching { c.close() }
-        if (names.isEmpty()) throw IOException("Enter the name of the shared folder")
-        return names.filter { it != "IPC$" }.map { RemoteEntry(it, "/$it", true, -1, 0) }
     }
 
     override fun list(path: String): List<RemoteEntry> {
@@ -104,15 +131,15 @@ class SmbRemoteClient(private val connection: RemoteConnection) : RemoteClient {
         share?.let { if (smb?.isConnected == true && boundShare == name) return it }
         close()
         val (host, _) = SmbLan.parseHost(connection.host)
-        val c = SMBClient()
-        val conn = c.connect(host, if (connection.port > 0) connection.port else 445)
-        val user = connection.user.substringAfter('\\')
-        val domain = if (connection.user.contains('\\')) connection.user.substringBefore('\\') else ""
-        val context = if (user.isEmpty()) AuthenticationContext.guest() else AuthenticationContext(user, connection.password.toCharArray(), domain)
-        val s = conn.authenticate(context)
-        val sh = s.connectShare(name) as DiskShare
-        client = c; smb = conn; session = s; share = sh; boundShare = name
-        return sh
+        val (c, conn, s) = connect(host)
+        try {
+            val sh = diskShare(s, name)
+            client = c; smb = conn; session = s; share = sh; boundShare = name
+            return sh
+        } catch (e: Exception) {
+            runCatching { s.close() }; runCatching { conn.close() }; runCatching { c.close() }
+            throw e
+        }
     }
 
     /** A server-only SMB connection uses its first path segment as the share name. */
