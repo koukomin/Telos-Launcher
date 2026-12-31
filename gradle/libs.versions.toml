@@ -90,6 +90,7 @@ kotpass = "0.13.0"
 shadow = "9.6.1"
 okio = "3.19.0"
 robolectric = "4.18.1"
+roborazzi = "1.84.0"
 androidx-camera = "1.7.0"
 
 # Go network engine of Rethink DNS (MPL-2.0), pinned like Rethink pins it (firestackCommit)
@@ -237,6 +238,8 @@ androidx-annotation = { group = "androidx.annotation", name = "annotation", vers
 okio = { module = "com.squareup.okio:okio-jvm", version.ref = "okio" }
 kotpass = { group = "app.keemobile", name = "kotpass", version.ref = "kotpass" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlinx-coroutines-core", "kotlinx-coroutines-android", "kotlinx-collections-immutable", "kotlinx-serialization-json"]
@@ -257,3 +260,4 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 jetbrains-compose = { id = "org.jetbrains.compose", version = "1.13.0" }
 hidden-refine = { id = "dev.rikka.tools.refine", version.ref = "hidden-refine" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

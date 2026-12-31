@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.kotlin.plugin.compose) apply false
     alias(libs.plugins.jetbrains.compose) apply false
     alias(libs.plugins.hidden.refine) apply false
+    alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.dokka) apply true
 }
 

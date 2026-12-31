@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.kotlin.plugin.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -248,6 +249,9 @@ dependencies {
     implementation("com.anyascii:anyascii:0.3.3")
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.compose.uitestjunit4)
     testImplementation("org.json:json:20261213")
     
     implementation(project(":services:keepasstl"))
