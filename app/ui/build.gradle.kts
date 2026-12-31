@@ -74,7 +74,8 @@ dependencies {
     implementation(project(":services:speech"))
     // CameraX infra is declared behind :services:camera.
     implementation(project(":services:camera"))
-    implementation(libs.androidx.health.connect.client)
+    // Health Connect infra is declared behind :services:health.
+    implementation(project(":services:health"))
 
     implementation(libs.bundles.kotlin)
 

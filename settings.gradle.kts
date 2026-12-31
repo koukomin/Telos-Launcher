@@ -114,6 +114,7 @@ include(":services:music")
 include(":services:files")
 include(":services:speech")
 include(":services:camera")
+include(":services:health")
 
 include(":libs:material-color-utilities")
 include(":libs:nextcloud")
