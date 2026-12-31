@@ -81,6 +81,7 @@ include(":feature:fit")
 include(":feature:files")
 include(":feature:sync")
 include(":feature:keyboard")
+include(":feature:downloads")
 include(":baselineprofile")
 
 include(":core:base")
