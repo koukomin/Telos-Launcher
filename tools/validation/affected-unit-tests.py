@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Print Gradle unit-test tasks for modules touched by a git diff.
+
+Usage: affected-unit-tests.py <base-ref> [head-ref]
+
+A module is "affected" when a changed file lives under a directory that
+contains a build.gradle.kts and that module has unit tests under src/test.
+Changes to shared build files (version catalog, root/settings build scripts,
+gradle wrapper) affect every module with unit tests.
+"""
+import os
+import subprocess
+import sys
+
+SHARED = {
+    "gradle/libs.versions.toml",
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+}
+
+
+def changed_files(base, head):
+    out = subprocess.run(
+        ["git", "diff", "--name-only", f"{base}...{head}"],
+        capture_output=True, text=True, check=True,
+    )
+    return [line.strip() for line in out.stdout.splitlines() if line.strip()]
+
+
+def module_dirs():
+    result = []
+    for root, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if d not in {".git", "build", ".gradle"}]
+        if "build.gradle.kts" in files and root != ".":
+            result.append(os.path.normpath(root))
+    return sorted(result)
+
+
+def has_unit_tests(module_dir):
+    test_root = os.path.join(module_dir, "src", "test")
+    for _, _, files in os.walk(test_root):
+        if any(f.endswith((".kt", ".java")) for f in files):
+            return True
+    return False
+
+
+def gradle_path(module_dir):
+    return ":" + module_dir.replace(os.sep, ":")
+
+
+def main():
+    base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
+    head = sys.argv[2] if len(sys.argv) > 2 else "HEAD"
+    files = changed_files(base, head)
+    modules = module_dirs()
+    shared_change = any(
+        f in SHARED or f.startswith("gradle/wrapper/") for f in files
+    )
+    affected = []
+    for module in modules:
+        if not has_unit_tests(module):
+            continue
+        if shared_change or any(
+            f == module or f.startswith(module + "/") for f in files
+        ):
+            affected.append(module)
+    for module in affected:
+        print(f"{gradle_path(module)}:testDefaultDebugUnitTest")
+    print(
+        f"# {len(affected)} affected module(s) with unit tests",
+        file=sys.stderr,
+    )
+
+
+if __name__ == "__main__":
+    main()
