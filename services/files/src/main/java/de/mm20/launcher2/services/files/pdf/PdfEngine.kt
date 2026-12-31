@@ -150,7 +150,7 @@ object PdfEngine {
         MemoryUsageSetting.setupMixed(24L * 1024 * 1024).setTempDir(context.cacheDir)
 
     fun openDoc(context: Context, file: File, password: String = ""): PDDocument {
-        PdfTools.ensureInit(context)
+        PdfEngine.ensureInit(context)
         return PDDocument.load(file, password, memory(context))
     }
 
@@ -182,7 +182,7 @@ object PdfEngine {
         rawFile: File? = null,
         allowBroken: Boolean = false,
     ): LoadResult = withContext(Dispatchers.IO) {
-        PdfTools.ensureInit(context)
+        PdfEngine.ensureInit(context)
         val raw = rawFile ?: File.createTempFile("in_", ".pdf", workDir(context)).also { f ->
             try {
                 val input = context.contentResolver.openInputStream(uri)
@@ -233,7 +233,7 @@ object PdfEngine {
 
     suspend fun merge(context: Context, sources: List<PdfSource>, outName: String, progress: Progress): List<ResultFile> =
         withContext(Dispatchers.IO) {
-            PdfTools.ensureInit(context)
+            PdfEngine.ensureInit(context)
             val result = newResult(context, outName, "application/pdf")
             progress(0, sources.size)
             val merger = PDFMergerUtility()
@@ -509,7 +509,7 @@ object PdfEngine {
         suffix: String,
         progress: Progress,
     ): List<ResultFile> = withContext(Dispatchers.IO) {
-        PdfTools.ensureInit(context)
+        PdfEngine.ensureInit(context)
         val out = newResult(context, "${baseName(src.name)}_$suffix.pdf", "application/pdf")
         val fallback = PdfFontFallback(context, src.file)
         ParcelFileDescriptor.open(src.file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
@@ -795,7 +795,7 @@ object PdfEngine {
         outName: String,
         progress: Progress,
     ): List<ResultFile> = withContext(Dispatchers.IO) {
-        PdfTools.ensureInit(context)
+        PdfEngine.ensureInit(context)
         val out = newResult(context, outName, "application/pdf")
         PDDocument().use { doc ->
             var added = 0

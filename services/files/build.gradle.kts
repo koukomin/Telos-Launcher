@@ -49,6 +49,7 @@ dependencies {
     // Telos PDF tools (adapted from PaperKnife+): PDF editing. Usages moved
     // here in stage 2 (services.files.pdf), so implementation().
     implementation(libs.pdfbox.android)
+    implementation(libs.androidx.exifinterface)
     testImplementation(libs.bundles.tests)
 }
 
