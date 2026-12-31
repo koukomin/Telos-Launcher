@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_b_tab_home">Αρχική</string>
+    <string name="sysui_b_tab_tweaks">Ρυθμίσεις</string>
+    <string name="sysui_b_tab_security">Ασφάλεια</string>
+    <string name="sysui_b_tab_shizuku">Shizuku</string>
+    <string name="sysui_b_tab_battery">Μπαταρία</string>
+    <string name="sysui_b_tab_watchdog">Εποπτεία</string>
+    <string name="sysui_b_shizuku_off">Το Shizuku είναι απενεργοποιημένο</string>
+    <string name="sysui_b_search_placeholder">Αναζήτηση λειτουργιών συστήματος</string>
+    <string name="sysui_b_processes_show_all">Εμφάνιση όλων (%1$d)</string>
+    <string name="sysui_b_processes_show_less">Λιγότερες (%1$d)</string>
+</resources>
