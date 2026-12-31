@@ -28,7 +28,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.data.store.security.AppInureInspector
 import de.mm20.launcher2.data.store.security.InureInspectionResult
@@ -71,11 +70,7 @@ import de.mm20.launcher2.freeze.CustomHardeningPresetsStore
 import de.mm20.launcher2.freeze.InstallerProvenance
 import de.mm20.launcher2.ui.network.logs.NetworkPackageLogsRoute
 import kotlinx.coroutines.*
-import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
-
-@Serializable
-data class SystemAppDetailsRoute(val packageName: String) : NavKey
 
 private data class ComponentRow(
     val name: ComponentName,

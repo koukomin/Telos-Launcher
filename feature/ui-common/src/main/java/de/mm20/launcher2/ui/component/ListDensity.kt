@@ -24,7 +24,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 /** Per-app spacing preference. Essential text size and touch targets remain unchanged. */
 @Composable
-internal fun rememberCompactList(key: String): Pair<Boolean, (Boolean) -> Unit> {
+fun rememberCompactList(key: String): Pair<Boolean, (Boolean) -> Unit> {
     val context = LocalContext.current.applicationContext
     val prefs = remember(context) { context.getSharedPreferences("telos_list_density", Context.MODE_PRIVATE) }
     var compact by remember(prefs, key) { mutableStateOf(prefs.getBoolean(key, false)) }
@@ -42,7 +42,7 @@ internal fun rememberCompactList(key: String): Pair<Boolean, (Boolean) -> Unit> 
 }
 
 @Composable
-internal fun ListDensityMenuItems(compact: Boolean, onSelected: (Boolean) -> Unit) {
+fun ListDensityMenuItems(compact: Boolean, onSelected: (Boolean) -> Unit) {
     listOf(false, true).forEach { value ->
         val label = stringResource(if (value) I18nR.string.desktop_theme_density_compact else I18nR.string.desktop_theme_density_comfort)
         val listLabel = stringResource(I18nR.string.hf_files_list_view)
@@ -56,7 +56,7 @@ internal fun ListDensityMenuItems(compact: Boolean, onSelected: (Boolean) -> Uni
 }
 
 @Composable
-internal fun ListDensityControl(compact: Boolean, onSelected: (Boolean) -> Unit) {
+fun ListDensityControl(compact: Boolean, onSelected: (Boolean) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val listLabel = stringResource(I18nR.string.hf_files_list_view)
     val mode = stringResource(if (compact) I18nR.string.desktop_theme_density_compact else I18nR.string.desktop_theme_density_comfort)
