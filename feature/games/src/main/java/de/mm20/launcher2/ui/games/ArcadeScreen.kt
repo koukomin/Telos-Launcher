@@ -1,0 +1,158 @@
+package de.mm20.launcher2.ui.games
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.games.arcade.BlocksGame
+import de.mm20.launcher2.ui.games.arcade.BlocksGameState
+import de.mm20.launcher2.ui.games.arcade.BricksGame
+import de.mm20.launcher2.ui.games.arcade.BricksGameState
+import de.mm20.launcher2.ui.games.arcade.DinoGame
+import de.mm20.launcher2.ui.games.arcade.DinoGameState
+import de.mm20.launcher2.ui.games.arcade.FlappyBirdGame
+import de.mm20.launcher2.ui.games.arcade.FlappyGameState
+import de.mm20.launcher2.ui.games.arcade.Game2048Board
+import de.mm20.launcher2.ui.games.arcade.Game2048State
+import de.mm20.launcher2.ui.games.arcade.GameHaptic
+import de.mm20.launcher2.ui.games.arcade.MinerGame
+import de.mm20.launcher2.ui.games.arcade.MinerGameState
+import de.mm20.launcher2.ui.games.arcade.MiniGame
+import de.mm20.launcher2.ui.games.arcade.MiniGameState
+import de.mm20.launcher2.ui.games.arcade.PairsGame
+import de.mm20.launcher2.ui.games.arcade.PairsGameState
+import de.mm20.launcher2.ui.games.arcade.SnakeGame
+import de.mm20.launcher2.ui.games.arcade.SnakeGameState
+import de.mm20.launcher2.ui.layout.UiSpacing
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class ArcadeRoute(val game: MiniGame) : NavKey
+
+@Composable
+fun ArcadeScreen(game: MiniGame) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val haptics = LocalHapticFeedback.current
+    val state = remember(context, game) {
+        MiniGameState(context.getSharedPreferences("telos_arcade_scores", Context.MODE_PRIVATE)).stateOf(game)
+    }
+    DisposableEffect(lifecycle, state) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                if (game.realTime) state.pause()
+                state.points.commit()
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            state.points.commit()
+        }
+    }
+    LaunchedEffect(state, haptics) {
+        state.haptics.events.collect {
+            haptics.performHapticFeedback(
+                when (it) {
+                    GameHaptic.Tick -> HapticFeedbackType.TextHandleMove
+                    GameHaptic.Reward -> HapticFeedbackType.LongPress
+                },
+            )
+        }
+    }
+    PreferenceScreen(title = { Text(stringResource(game.titleRes)) }) {
+        item {
+            Column(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Content)) {
+                Text(
+                    stringResource(I18nR.string.mini_game_score, state.points.value),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(stringResource(I18nR.string.mini_game_best, state.points.best))
+                for (stat in state.stats) {
+                    val count = stat.of?.let { "${stat.value}/$it" } ?: stat.value.toString()
+                    Text("${stringResource(stat.labelRes)}: $count")
+                }
+                if (state.isGameOver) {
+                    Text(stringResource(I18nR.string.mini_game_game_over))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small)) {
+                    if (game.realTime && !state.isGameOver) {
+                        OutlinedButton(
+                            enabled = state.isPlaying || state.isPaused,
+                            onClick = { if (state.isPaused) state.resume() else state.pause() },
+                        ) {
+                            Text(stringResource(if (state.isPaused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause))
+                        }
+                    }
+                    OutlinedButton(onClick = state::restart) {
+                        Text(stringResource(I18nR.string.telos_shizuku_card_restart))
+                    }
+                }
+            }
+        }
+        item {
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Content),
+                contentAlignment = Alignment.Center,
+            ) {
+                val width = minOf(maxWidth, 400.dp * game.aspectRatio)
+                Box(Modifier.size(width, width / game.aspectRatio)) {
+                    when (state) {
+                        is Game2048State -> Game2048Board(state)
+                        is FlappyGameState -> FlappyBirdGame(state)
+                        is SnakeGameState -> SnakeGame(state)
+                        is DinoGameState -> DinoGame(state)
+                        is BlocksGameState -> BlocksGame(state)
+                        is BricksGameState -> BricksGame(state)
+                        is MinerGameState -> MinerGame(state)
+                        is PairsGameState -> PairsGame(state)
+                    }
+                    if (state.isPaused || state.isGameOver) {
+                        val action = if (state.isGameOver) state::restart else state::resume
+                        val label = if (state.isGameOver) I18nR.string.au3_sysa_try_again else I18nR.string.telos_store_resume
+                        Box(
+                            modifier = Modifier.matchParentSize()
+                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.56f))
+                                .clickable(onClick = action),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(label),
+                                color = androidx.compose.ui.graphics.Color.White,
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.padding(UiSpacing.Content),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

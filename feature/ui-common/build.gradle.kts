@@ -68,6 +68,8 @@ dependencies {
     implementation(project(":services:files"))
     implementation(project(":services:downloads"))
     implementation(project(":services:search"))
+    implementation(project(":core:compat"))
+    implementation(project(":services:badges"))
 
     testImplementation(libs.bundles.tests)
 }

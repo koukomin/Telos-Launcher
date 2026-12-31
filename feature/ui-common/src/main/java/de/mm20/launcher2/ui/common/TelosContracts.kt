@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import de.mm20.launcher2.search.SavableSearchable
 
 /**
  * Cross-feature activity contracts. Feature modules must not depend on the
@@ -20,6 +21,11 @@ object TelosActivityIntents {
         intent(context, "de.mm20.launcher2.ui.media.photos.PhotoViewerActivity")
             .putStringArrayListExtra("de.mm20.launcher2.photos.URIS", ArrayList(uris))
             .putExtra("de.mm20.launcher2.photos.INDEX", index)
+
+    fun settings(context: Context, route: String? = null): Intent =
+        intent(context, "de.mm20.launcher2.ui.settings.SettingsActivity").apply {
+            if (route != null) putExtra("de.mm20.launcher2.settings.ROUTE", route)
+        }
 
     fun documentViewer(context: Context): Intent =
         intent(context, "de.mm20.launcher2.ui.media.docs.DocumentViewerActivity")
@@ -49,4 +55,18 @@ object SyncTrash {
 
     suspend fun trashSyncFile(context: Context, path: String): Boolean =
         handler?.invoke(context, path) ?: false
+}
+
+/**
+ * App-launch hook. Launching a searchable (app lock, thawing, shortcuts)
+ * lives in the launcher shell (:app:ui SearchableItemVM); feature modules
+ * ask through here. The shell registers its handler at startup (see
+ * registerAppLaunchHook in :app:ui); unregistered means "cannot launch".
+ */
+object AppLaunch {
+    @Volatile
+    var handler: ((Context, SavableSearchable) -> Boolean)? = null
+
+    fun launch(context: Context, searchable: SavableSearchable): Boolean =
+        handler?.invoke(context, searchable) ?: false
 }

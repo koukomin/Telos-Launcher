@@ -1,0 +1,4 @@
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:desktopmode/:feature:system/:feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:desktopmode/:feature:system/:feature:ui-common (stage 6b)
+- refactor(feature): extract media sub-features, :feature:comms (with contacts), weather settings into :feature:weather; shared media/component pieces to :feature:ui-common; stage 6 docs (stage 6c-6e)
+- refactor(feature): re

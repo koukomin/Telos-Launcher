@@ -1,0 +1,4 @@
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:desktopmode/:feature:system/:feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:desktopmode/:feature:system/:feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:desktopmode/:feature:system/:feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:games/:feature:deskto

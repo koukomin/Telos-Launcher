@@ -49,9 +49,6 @@ import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
-@Serializable
-data object CommsSettingsRoute : NavKey
-
 @Composable
 fun CommsSettingsScreen() {
     val viewModel: CommsSettingsScreenVM = viewModel()

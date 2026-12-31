@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.search.common
 
+import de.mm20.launcher2.ui.common.AppLaunch
+
 import android.content.Context
 import android.os.UserHandle
 import android.util.Log
@@ -532,5 +534,12 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
 
     fun reportUsage(searchable: SavableSearchable) {
         favoritesService.reportLaunch(searchable)
+    }
+}
+
+/** Registers the shell app-launch handler for feature modules (see AppLaunch). */
+fun registerAppLaunchHook() {
+    AppLaunch.handler = { context, searchable ->
+        SearchableItemVM().launchTarget(context, searchable)
     }
 }
