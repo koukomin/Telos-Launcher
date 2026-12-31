@@ -1,0 +1,8 @@
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): move files/media helpers to :feature:ui-common
+- feat(desktop-vm): add Perfection Pack — auto-resize, gamepad bridge, drag-drop media scan/pull, pri
