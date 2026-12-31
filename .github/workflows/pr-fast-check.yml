@@ -6,10 +6,15 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
-  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}
+  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -32,8 +37,21 @@ jobs:
 
       - name: Fast Static & Diff Safety Guardrails
         run: |
-          python3 tools/validation/check-diff-safety.py --base origin/${{ github.base_ref || 'main' }} --head HEAD
+          BASE="origin/${{ github.base_ref || 'main' }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            BASE="${{ github.event.before }}"
+          fi
+          python3 tools/validation/check-diff-safety.py --base "$BASE" --head HEAD
+          echo "UNIT_TEST_BASE=$BASE" >> "$GITHUB_ENV"
           python3 tools/validation/check-koin-graph.py
+
+      - name: Architecture audits (non-blocking for now)
+        # api() leaks and module layering rules. Starts non-blocking until
+        # the allowlists are reviewed; drop continue-on-error to enforce.
+        continue-on-error: true
+        run: |
+          python3 tools/validation/check-api-dependencies.py --strict
+          python3 tools/validation/check-layering.py --strict
 
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -67,3 +85,30 @@ jobs:
         run: >-
           ./gradlew :app:ui:compileDefaultDebugKotlin --stacktrace --no-daemon
           --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process
+
+      - name: Unit tests for affected modules
+        run: |
+          TASKS=$(python3 tools/validation/affected-unit-tests.py "${UNIT_TEST_BASE:-origin/main}" HEAD)
+          if [ -z "$TASKS" ]; then
+            echo "No affected modules with unit tests."
+            exit 0
+          fi
+          echo "Running: $TASKS"
+          ./gradlew $TASKS --stacktrace --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
+
+      - name: Android Lint (focused UI checks, non-blocking for now)
+        # Starts non-blocking until a lint baseline is committed; findings are
+        # uploaded as an artifact so new issues stay visible.
+        continue-on-error: true
+        run: >-
+          ./gradlew :app:ui:lintDefaultDebug
+          -I tools/validation/ui-lint.init.gradle
+          --stacktrace --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ui-lint-report
+          path: app/ui/build/reports/lint-results-defaultDebug.*
+          if-no-files-found: ignore

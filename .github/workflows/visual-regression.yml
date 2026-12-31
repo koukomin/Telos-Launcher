@@ -1,6 +1,12 @@
 name: Visual Regression (Roborazzi)
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/ui/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/visual-regression.yml'
   workflow_dispatch:
 
 permissions:
@@ -29,8 +35,27 @@ jobs:
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
-      - name: Verify Roborazzi Visual Tests
-        run: |
-          echo "Placeholder: Add ./gradlew verifyRoborazziDebug once visual tests are written."
-          echo "Check out https://github.com/takahirom/roborazzi for setup instructions."
-        continue-on-error: true
+      - uses: android-actions/setup-android@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # Baselines are not committed yet (PNG files cannot be uploaded through
+      # the current snapshot-push path), so CI records them and uploads the
+      # result for review. Once baselines land in the repo, replace
+      # recordRoborazziDefaultDebug with verifyRoborazziDefaultDebug to gate.
+      - name: Record Roborazzi screenshots
+        run: >-
+          ./gradlew :app:ui:recordRoborazziDefaultDebug
+          --tests "de.mm20.launcher2.ui.screenshot.*"
+          --stacktrace --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+
+      - name: Upload recorded screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: roborazzi-screenshots
+          path: |
+            app/ui/build/outputs/roborazzi/**
+            app/ui/build/reports/roborazzi/**
+          if-no-files-found: warn
