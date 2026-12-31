@@ -1,7 +1,9 @@
 package de.mm20.launcher2.ui.fit
 
 import android.content.Context
-import androidx.health.connect.client.records.SleepSessionRecord
+import de.mm20.launcher2.services.health.FitSleepStage
+import de.mm20.launcher2.services.health.FitSleepStages
+import de.mm20.launcher2.services.health.SleepStageInterval
 import java.time.Duration
 import java.time.Instant
 import org.junit.Assert.*
@@ -41,18 +43,18 @@ class FitOverviewTest {
     @Test fun sleepStagesAreClippedDeduplicatedAndNeverEstimated() {
         val start = Instant.parse("2026-12-16T00:00:00Z")
         fun stage(from: Long, until: Long, type: Int) =
-            SleepSessionRecord.Stage(start.plusSeconds(from), start.plusSeconds(until), type)
-        val first = stage(-60, 120, SleepSessionRecord.STAGE_TYPE_LIGHT)
-        val deep = stage(120, 600, SleepSessionRecord.STAGE_TYPE_DEEP)
-        val unknown = stage(600, 720, SleepSessionRecord.STAGE_TYPE_UNKNOWN)
-        val rem = stage(720, 900, SleepSessionRecord.STAGE_TYPE_REM)
+            SleepStageInterval(start.plusSeconds(from), start.plusSeconds(until), type)
+        val first = stage(-60, 120, FitSleepStages.TYPE_LIGHT)
+        val deep = stage(120, 600, FitSleepStages.TYPE_DEEP)
+        val unknown = stage(600, 720, FitSleepStages.TYPE_UNKNOWN)
+        val rem = stage(720, 900, FitSleepStages.TYPE_REM)
         val end = start.plusSeconds(840)
         assertEquals(
             mapOf(FitSleepStage.Light to Duration.ofMinutes(2), FitSleepStage.Deep to Duration.ofMinutes(8),
                 FitSleepStage.Rem to Duration.ofMinutes(2)),
             FitSleepStages.summarize(listOf(deep, first, first, unknown, rem), start, end),
         )
-        val overlapping = stage(90, 130, SleepSessionRecord.STAGE_TYPE_AWAKE)
+        val overlapping = stage(90, 130, FitSleepStages.TYPE_AWAKE)
         assertNull(FitSleepStages.summarize(listOf(first, deep, overlapping), start, end))
         assertNull(FitSleepStages.summarize(listOf(unknown), start, end))
     }

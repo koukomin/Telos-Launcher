@@ -17,26 +17,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.HealthConnectFeatures
-import androidx.health.connect.client.aggregate.AggregateMetric
-import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.SleepSessionRecord
-import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.records.WeightRecord
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
-import androidx.health.connect.client.request.ReadRecordsRequest
-import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.permissions.HealthConnectAccess
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import de.mm20.launcher2.services.health.HealthTrendMetric
+import de.mm20.launcher2.services.health.HealthTrendRepository
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.Period
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -62,7 +47,7 @@ internal object FitTrendData {
         return FitNutritionDay(total, reported, meals.size)
     }
 
-    const val historyPermission = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+    val historyPermission: String = HealthTrendRepository.historyPermission
 
     fun dates(today: LocalDate, days: Int): List<LocalDate> =
         (days - 1 downTo 0).map { today.minusDays(it.toLong()) }
@@ -71,67 +56,21 @@ internal object FitTrendData {
     fun adjacent(values: List<Double?>): List<Pair<Int, Int>> =
         (0 until (values.size - 1).coerceAtLeast(0)).filter { values[it] != null && values[it + 1] != null }.map { it to it + 1 }
 
-    suspend fun fetch(context: Context, metric: FitTrendMetric, start: LocalDate, today: LocalDate): FitTrendHistory =
-        withContext(Dispatchers.IO) {
-            val result = try {
-                withTimeoutOrNull(6_000L) { read(context, metric, start, today) }
-            } catch (e: CancellationException) { throw e }
-              catch (_: Exception) { FitTrendHistory(failed = true) }
-            result ?: FitTrendHistory(slow = true)
-        }
-
-    private suspend fun read(context: Context, metric: FitTrendMetric, start: LocalDate, today: LocalDate): FitTrendHistory {
-        val client = HealthConnectAccess.clientOrNull(context) ?: return FitTrendHistory()
-        val type = when (metric) {
-            FitTrendMetric.Steps -> StepsRecord::class
-            FitTrendMetric.Sleep -> SleepSessionRecord::class
-            FitTrendMetric.Weight -> WeightRecord::class
+    suspend fun fetch(context: Context, metric: FitTrendMetric, start: LocalDate, today: LocalDate): FitTrendHistory {
+        val healthMetric = when (metric) {
+            FitTrendMetric.Steps -> HealthTrendMetric.Steps
+            FitTrendMetric.Sleep -> HealthTrendMetric.Sleep
+            FitTrendMetric.Weight -> HealthTrendMetric.Weight
             else -> return FitTrendHistory()
         }
-        val grants = client.permissionController.getGrantedPermissions()
-        if (HealthPermission.getReadPermission(type) !in grants) return FitTrendHistory(needsPermission = true)
-        val canReadHistory = historyPermission in grants &&
-            client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) ==
-            HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
-        // A 28-day start leaves room for the previous noon of the first night and local time offsets.
-        val from = if (canReadHistory) start else maxOf(start, today.minusDays(27))
-        val now = LocalDateTime.now()
-        val zone = ZoneId.systemDefault()
-        suspend fun <T : Any> aggregate(
-            counter: AggregateMetric<T>, fromTime: LocalDateTime, until: LocalDateTime,
-            dayShift: Long = 0, convert: (T) -> Double,
-        ): Map<LocalDate, Double> {
-            if (!until.isAfter(fromTime)) return emptyMap()
-            return client.aggregateGroupByPeriod(
-                AggregateGroupByPeriodRequest(setOf(counter), TimeRangeFilter.between(fromTime, until), Period.ofDays(1)),
-            ).mapNotNull { bucket ->
-                bucket.result[counter]?.let { bucket.startTime.toLocalDate().plusDays(dayShift) to convert(it) }
-            }.toMap()
-        }
-        val values = when (metric) {
-            FitTrendMetric.Steps -> aggregate(StepsRecord.COUNT_TOTAL, from.atStartOfDay(), now) { it.toDouble() }
-            FitTrendMetric.Sleep -> aggregate(
-                SleepSessionRecord.SLEEP_DURATION_TOTAL, from.minusDays(1).atTime(12, 0),
-                minOf(now, today.atTime(12, 0)), dayShift = 1,
-            ) { it.toMinutes() / 60.0 }
-            FitTrendMetric.Weight -> {
-                val points = mutableMapOf<LocalDate, WeightRecord>()
-                var token: String? = null
-                do {
-                    val page = client.readRecords(ReadRecordsRequest(
-                        WeightRecord::class, timeRangeFilter = TimeRangeFilter.between(from.atStartOfDay(), now), pageToken = token,
-                    ))
-                    page.records.forEach { row ->
-                        val date = row.time.atZone(zone).toLocalDate()
-                        if (points[date]?.time?.isAfter(row.time) != true) points[date] = row
-                    }
-                    token = page.pageToken
-                } while (token != null)
-                points.mapValues { (_, row) -> row.weight.inKilograms }
-            }
-            else -> emptyMap()
-        }
-        return FitTrendHistory(values, limited = from != start)
+        val history = HealthTrendRepository.fetch(context, healthMetric, start, today)
+        return FitTrendHistory(
+            values = history.values,
+            limited = history.limited,
+            slow = history.slow,
+            failed = history.failed,
+            needsPermission = history.needsPermission,
+        )
     }
 }
 
