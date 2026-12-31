@@ -1,0 +1,1 @@
+- fix: compile Android convention plugins in release and security builds (#281)
