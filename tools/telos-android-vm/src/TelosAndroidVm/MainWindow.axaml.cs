@@ -62,6 +62,10 @@ public partial class MainWindow : Window
     private double _lastNetRxKb;
     private List<CommandPaletteItem> _allPaletteItems = new();
     private DispatcherTimer? _telemetryTimer;
+    private readonly ClipboardHistoryStore _clipHistory = new();
+    private readonly List<string> _shellHistory = new();
+    private int _shellHistoryIndex = -1;
+    private bool _qcDark, _qcWifi = true, _qcAirplane, _qcDnd;
 
     public MainWindow() : this(null, null, null, null, null) { }
 
@@ -178,6 +182,8 @@ public partial class MainWindow : Window
         {
             if (!_cfg.AutoBidirectionalClipboard || string.IsNullOrWhiteSpace(text) || text == _lastGuestClip) return;
             _lastGuestClip = text;
+            _clipHistory.Add(text);
+            RefreshClipHistoryUi();
             try
             {
                 var clip = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -3346,6 +3352,12 @@ public partial class MainWindow : Window
             new("trim", "Trim All Android App Caches", "Perf", () => TaskTrimAll_Click(this, new RoutedEventArgs())),
             new("tile_side", "Tile Multi-Instance Side-by-Side", "Window", () => TileSideBySide_Click(this, new RoutedEventArgs())),
             new("tile_grid", "Tile Multi-Instance 2×2 Grid", "Window", () => TileGrid2x2_Click(this, new RoutedEventArgs())),
+            new("ff_phone", "Form Factor: Phone 9:20", "Display", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, "phone"); }),
+            new("ff_fold", "Form Factor: Foldable", "Display", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, "fold"); }),
+            new("ff_tablet", "Form Factor: Tablet 4:3", "Display", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, "tablet"); }),
+            new("ff_desktop", "Form Factor: Desktop 16:9", "Display", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, "desktop"); }),
+            new("qc_anim0", "Speed Boost: Disable Animations (0x)", "Perf", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetAnimationScaleAsync(_cfg.AdbPort, 0.0); }),
+            new("apk_backup", "Backup All User APKs", "Apps", () => BackupAllApks_Click(this, new RoutedEventArgs())),
         };
         foreach (var app in _guestApps.Take(25))
         {
@@ -3604,6 +3616,198 @@ public partial class MainWindow : Window
         PhoneBridgeStatusText.Text = $"Cloning {pkg} from {serial}...";
         PhoneBridgeStatusText.Text = await PhoneBridgeHelper.CloneApkFromPhoneToVmAsync(_cfg, serial, pkg);
     }
+
+    // --- Nova Pack Handlers (Quick Controls, Form-Factor, Fleet, Batch APKs, Clipboard History, ADB Shell) ---
+    private async void QcDark_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        _qcDark = !_qcDark;
+        QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetDarkModeAsync(_cfg.AdbPort, _qcDark);
+        BtnQcDark.Content = _qcDark ? "Dark: ON" : "Dark Mode";
+    }
+
+    private async void QcWifi_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        _qcWifi = !_qcWifi;
+        QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetWifiAsync(_cfg.AdbPort, _qcWifi);
+        BtnQcWifi.Content = _qcWifi ? "Wi-Fi: ON" : "Wi-Fi: OFF";
+    }
+
+    private async void QcAirplane_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        _qcAirplane = !_qcAirplane;
+        QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetAirplaneModeAsync(_cfg.AdbPort, _qcAirplane);
+        BtnQcAirplane.Content = _qcAirplane ? "Airplane: ON" : "Airplane";
+    }
+
+    private async void QcDnd_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        _qcDnd = !_qcDnd;
+        QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetDndAsync(_cfg.AdbPort, _qcDnd);
+        BtnQcDnd.Content = _qcDnd ? "DND: ON" : "DND";
+    }
+
+    private async void QcAnim_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        if (sender is Button b && double.TryParse(b.Tag?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scale))
+            QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetAnimationScaleAsync(_cfg.AdbPort, scale);
+    }
+
+    private async void QcFont_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        if (sender is Button b && double.TryParse(b.Tag?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scale))
+            QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetFontScaleAsync(_cfg.AdbPort, scale);
+    }
+
+    private async void FormFactor_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QuickControlsStatusText.Text = "Start VM first."; return; }
+        if (sender is Button b && b.Tag is string id)
+        {
+            var msg = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, id);
+            QuickControlsStatusText.Text = msg;
+            AppendLog(msg);
+        }
+    }
+
+    private void FleetRefresh_Click(object? sender, RoutedEventArgs e)
+    {
+        var rows = VmFleetHelper.ListFleet(_cfg);
+        FleetListBox.Items.Clear();
+        foreach (var r in rows) FleetListBox.Items.Add(r);
+        FleetBatchStatusText.Text = $"Fleet: {rows.Count} VM(s), {rows.Count(r => r.Running)} running.";
+    }
+
+    private void FleetLaunch_Click(object? sender, RoutedEventArgs e)
+    {
+        if (FleetListBox.SelectedItem is not VmFleetRow row) return;
+        VmInstanceManager.LaunchInstanceWindow(row.Name);
+        FleetBatchStatusText.Text = $"Launching window for '{row.Name}'.";
+    }
+
+    private void FleetDelete_Click(object? sender, RoutedEventArgs e)
+    {
+        if (FleetListBox.SelectedItem is not VmFleetRow row) return;
+        if (string.Equals(row.Name, "default", StringComparison.OrdinalIgnoreCase))
+        {
+            FleetBatchStatusText.Text = "Cannot delete default instance from Fleet.";
+            return;
+        }
+        bool ok = VmInstanceManager.DeleteInstance(_cfg, row.Name);
+        FleetRefresh_Click(sender, e);
+        FleetBatchStatusText.Text = ok ? $"Deleted instance '{row.Name}'." : $"Could not delete '{row.Name}'.";
+    }
+
+    private async void BatchInstallApks_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { FleetBatchStatusText.Text = "Start VM first."; return; }
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Select APKs for Batch Install", AllowMultiple = true });
+        var paths = files.Select(f => f.TryGetLocalPath()).Where(p => !string.IsNullOrEmpty(p)).Cast<string>().ToList();
+        if (paths.Count == 0) return;
+        FleetBatchStatusText.Text = await BatchApkHelper.InstallBatchAsync(_cfg.AdbPort, paths, s => Dispatcher.UIThread.Post(() => { FleetBatchStatusText.Text = s; AppendLog(s); }));
+    }
+
+    private async void BackupAllApks_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { FleetBatchStatusText.Text = "Start VM first."; return; }
+        FleetBatchStatusText.Text = await BatchApkHelper.BackupAllUserApksAsync(_cfg, s => Dispatcher.UIThread.Post(() => FleetBatchStatusText.Text = s));
+        AppendLog(FleetBatchStatusText.Text);
+    }
+
+    private void RefreshClipHistoryUi()
+    {
+        ClipHistoryList.Items.Clear();
+        foreach (var item in _clipHistory.Items) ClipHistoryList.Items.Add(item);
+    }
+
+    private async void ClipHistCapture_Click(object? sender, RoutedEventArgs e)
+    {
+        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+        var text = clip != null ? await clip.GetTextAsync() : null;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            _clipHistory.Add(text);
+            RefreshClipHistoryUi();
+            ClipHistStatusText.Text = "Captured current host clipboard.";
+        }
+        else
+        {
+            ClipHistStatusText.Text = "Host clipboard is empty.";
+        }
+    }
+
+    private async void ClipHistPaste_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { ClipHistStatusText.Text = "Start VM first."; return; }
+        if (ClipHistoryList.SelectedItem is not string text) { ClipHistStatusText.Text = "Select an item to paste."; return; }
+        ClipHistStatusText.Text = await ClipboardHistoryStore.SmartPasteToGuestAsync(_cfg.AdbPort, text);
+    }
+
+    private void ClipHistClear_Click(object? sender, RoutedEventArgs e)
+    {
+        _clipHistory.Clear();
+        RefreshClipHistoryUi();
+        ClipHistStatusText.Text = "Clipboard history cleared.";
+    }
+
+    private async void ShellQuick_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button b && b.Tag is string cmd)
+        {
+            ShellInputBox.Text = cmd;
+            await ExecuteShellCommandAsync(cmd);
+        }
+    }
+
+    private async void ShellRun_Click(object? sender, RoutedEventArgs e) => await ExecuteShellCommandAsync(ShellInputBox.Text ?? string.Empty);
+
+    private async void ShellInput_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            await ExecuteShellCommandAsync(ShellInputBox.Text ?? string.Empty);
+        }
+        else if (e.Key == Key.Up && _shellHistory.Count > 0)
+        {
+            e.Handled = true;
+            _shellHistoryIndex = Math.Clamp(_shellHistoryIndex + 1, 0, _shellHistory.Count - 1);
+            ShellInputBox.Text = _shellHistory[_shellHistory.Count - 1 - _shellHistoryIndex];
+        }
+        else if (e.Key == Key.Down && _shellHistory.Count > 0)
+        {
+            e.Handled = true;
+            _shellHistoryIndex = Math.Max(-1, _shellHistoryIndex - 1);
+            ShellInputBox.Text = _shellHistoryIndex >= 0 ? _shellHistory[_shellHistory.Count - 1 - _shellHistoryIndex] : string.Empty;
+        }
+    }
+
+    private async Task ExecuteShellCommandAsync(string cmd)
+    {
+        if (!_vm.AdbReady) { ShellOutputBox.Text = "Start VM and wait for ADB first."; return; }
+        var trimmed = cmd.Trim();
+        if (string.IsNullOrEmpty(trimmed)) return;
+        _shellHistory.Add(trimmed);
+        if (_shellHistory.Count > 40) _shellHistory.RemoveAt(0);
+        _shellHistoryIndex = -1;
+        var outp = await GuestShellHelper.RunCommandAsync(_cfg.AdbPort, trimmed);
+        ShellOutputBox.Text = $"$ {trimmed}{Environment.NewLine}{outp}{Environment.NewLine}{Environment.NewLine}{ShellOutputBox.Text}";
+        if (ShellOutputBox.Text.Length > 12000) ShellOutputBox.Text = ShellOutputBox.Text[..12000];
+        ShellInputBox.Text = string.Empty;
+    }
+
+    private async void ShellCopy_Click(object? sender, RoutedEventArgs e)
+    {
+        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clip != null) await clip.SetTextAsync(ShellOutputBox.Text ?? string.Empty);
+    }
+
+    private void ShellClear_Click(object? sender, RoutedEventArgs e) => ShellOutputBox.Text = string.Empty;
 
     protected override async void OnClosing(WindowClosingEventArgs e)
     {

@@ -1073,6 +1073,102 @@
                             </StackPanel>
                         </Border>
                     </Grid>
+
+                    <!-- 15. Nova Pack: Quick Control Center + Form-Factor Switcher | Multi-VM Fleet + Batch APKs -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Quick Android Control Center &amp; Form-Factor" FontSize="14" FontWeight="SemiBold" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnQcDark" Classes="secondary" Content="Dark Mode" Margin="0,0,6,6" Click="QcDark_Click" />
+                                    <Button x:Name="BtnQcWifi" Classes="secondary" Content="Wi-Fi" Margin="0,0,6,6" Click="QcWifi_Click" />
+                                    <Button x:Name="BtnQcAirplane" Classes="secondary" Content="Airplane" Margin="0,0,6,6" Click="QcAirplane_Click" />
+                                    <Button x:Name="BtnQcDnd" Classes="secondary" Content="DND" Margin="0,0,6,6" Click="QcDnd_Click" />
+                                    <Button Classes="emerald" Content="Anim 0x (Instant)" Margin="0,0,6,6" Click="QcAnim_Click" Tag="0" />
+                                    <Button Classes="secondary" Content="Anim 0.5x" Margin="0,0,6,6" Click="QcAnim_Click" Tag="0.5" />
+                                    <Button Classes="secondary" Content="Anim 1x" Margin="0,0,6,6" Click="QcAnim_Click" Tag="1" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="Font:" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    <Button Classes="secondary" Content="0.85x" Padding="8,3" FontSize="11" Click="QcFont_Click" Tag="0.85" />
+                                    <Button Classes="secondary" Content="1.0x" Padding="8,3" FontSize="11" Click="QcFont_Click" Tag="1.0" />
+                                    <Button Classes="secondary" Content="1.25x" Padding="8,3" FontSize="11" Click="QcFont_Click" Tag="1.25" />
+                                </StackPanel>
+                                <Rectangle Height="1" Fill="#1F2937" Margin="0,2" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Classes="primary" Content="Phone 9:20" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="phone" />
+                                    <Button Classes="primary" Content="Foldable" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="fold" />
+                                    <Button Classes="primary" Content="Tablet 4:3" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="tablet" />
+                                    <Button Classes="primary" Content="Desktop 16:9" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="desktop" />
+                                    <Button Classes="primary" Content="Ultrawide 21:9" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="ultrawide" />
+                                    <Button Classes="secondary" Content="Reset" Margin="0,0,6,6" Padding="8,4" FontSize="11" Click="FormFactor_Click" Tag="reset" />
+                                </WrapPanel>
+                                <TextBlock x:Name="QuickControlsStatusText" Text="Ready." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="primary" Content="Refresh Fleet" Padding="10,4" Click="FleetRefresh_Click" />
+                                    <TextBlock Text="Multi-VM Fleet &amp; Batch APK Backup" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ListBox x:Name="FleetListBox" Height="90" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="emerald" Content="Launch Window" Click="FleetLaunch_Click" />
+                                    <Button Classes="secondary" Content="Delete" Click="FleetDelete_Click" />
+                                </StackPanel>
+                                <Rectangle Height="1" Fill="#1F2937" Margin="0,2" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="emerald" Content="Batch Install APKs" Click="BatchInstallApks_Click" />
+                                    <Button Classes="primary" Content="Backup All User APKs" Click="BackupAllApks_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="FleetBatchStatusText" Text="—" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 16. Nova Pack: Clipboard History + Smart Paste | Interactive ADB Shell / Terminal -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="secondary" Content="Clear" Padding="8,3" Click="ClipHistClear_Click" />
+                                    <TextBlock Text="Clipboard History (last 20) &amp; Smart Paste" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ListBox x:Name="ClipHistoryList" Height="115" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="emerald" Content="Paste Selected → Android" Click="ClipHistPaste_Click" />
+                                    <Button Classes="secondary" Content="Capture Host Clipboard" Click="ClipHistCapture_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="ClipHistStatusText" Text="—" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <DockPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" DockPanel.Dock="Right">
+                                        <Button Classes="secondary" Content="Copy" Padding="8,3" Click="ShellCopy_Click" />
+                                        <Button Classes="secondary" Content="Clear" Padding="8,3" Click="ShellClear_Click" />
+                                    </StackPanel>
+                                    <TextBlock Text="Interactive ADB Shell / Terminal" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Classes="secondary" Content="ip addr" Margin="0,0,5,4" Padding="6,2" FontSize="10.5" Click="ShellQuick_Click" Tag="ip addr" />
+                                    <Button Classes="secondary" Content="df -h" Margin="0,0,5,4" Padding="6,2" FontSize="10.5" Click="ShellQuick_Click" Tag="df -h" />
+                                    <Button Classes="secondary" Content="top -n 1" Margin="0,0,5,4" Padding="6,2" FontSize="10.5" Click="ShellQuick_Click" Tag="top -n 1 -b | head -n 16" />
+                                    <Button Classes="secondary" Content="battery" Margin="0,0,5,4" Padding="6,2" FontSize="10.5" Click="ShellQuick_Click" Tag="dumpsys battery" />
+                                    <Button Classes="secondary" Content="apps -3" Margin="0,0,5,4" Padding="6,2" FontSize="10.5" Click="ShellQuick_Click" Tag="pm list packages -3" />
+                                </WrapPanel>
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="ShellInputBox" Grid.Column="0" Classes="dark" FontFamily="Consolas,Menlo,monospace" Watermark="adb shell command (Enter to run, ↑/↓ history)" KeyDown="ShellInput_KeyDown" />
+                                    <Button Grid.Column="2" Classes="emerald" Content="Run" Click="ShellRun_Click" />
+                                </Grid>
+                                <TextBox x:Name="ShellOutputBox" Height="115" Background="#070B12" Foreground="#34D399" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="10.5" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </ScrollViewer>
 
