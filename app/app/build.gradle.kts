@@ -1,10 +1,9 @@
 import java.util.Properties
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.android.application)
+    id("telos.android.application")
     id("androidx.baselineprofile")
 }
 
@@ -41,10 +40,6 @@ android {
         )
     }
 
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
 
     packaging {
         resources.excludes.add("META-INF/DEPENDENCIES")
@@ -84,17 +79,10 @@ android {
             .forEach { jniLibs.excludes.add("lib/$it/**") }
     }
 
-    compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-        }
-    }
     ndkVersion = "27.0.12077973"
     defaultConfig {
         applicationId = "com.dimitris.telos"
-        minSdk = libs.versions.minSdk.get().toInt()
         missingDimensionStrategy("distribution", "fdroid")
-        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: releaseVersion.getProperty("versionCode").toInt()
         // Stable Android, desktop and GitHub tags share version.properties.
         versionName = System.getenv("VERSION_NAME_OVERRIDE")?.takeIf { it.isNotBlank() } ?: releaseVersion.getProperty("versionName")
@@ -124,10 +112,6 @@ android {
                 signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
             if (keepNames) proguardFile("stable-names.pro")
         }
         debug {
@@ -162,24 +146,7 @@ android {
         }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
-        }
-    }
-
-    lint {
-        abortOnError = false
-    }
     namespace = "de.mm20.launcher2"
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
     buildFeatures {
         buildConfig = true
         aidl = true
