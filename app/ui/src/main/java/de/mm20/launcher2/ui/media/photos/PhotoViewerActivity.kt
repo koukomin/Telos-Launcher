@@ -76,6 +76,7 @@ import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.services.speech.DocumentScanEngine
 
 /** Full screen photo viewer with pinch zoom, EXIF editor and metadata-free sharing. */
 class PhotoViewerActivity : BaseActivity() {
@@ -716,7 +717,7 @@ private fun OcrSheet(uri: Uri, onDismiss: () -> Unit) {
 
     LaunchedEffect(uri) {
         loading = true
-        extractedText = de.mm20.launcher2.ui.camera.DocumentScanEngine.recognizeText(context, uri)
+        extractedText = DocumentScanEngine.recognizeText(context, uri)
         loading = false
     }
 

@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import de.mm20.launcher2.services.speech.ScanPage
+import de.mm20.launcher2.services.speech.validScanQuad
 
 @Composable
 internal fun ScanCornerEditor(bitmap: Bitmap, page: ScanPage, onApply: (List<Float>) -> Unit) {

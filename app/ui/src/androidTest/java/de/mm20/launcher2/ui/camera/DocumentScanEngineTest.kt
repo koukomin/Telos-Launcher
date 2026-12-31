@@ -20,6 +20,8 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 import java.util.UUID
+import de.mm20.launcher2.services.speech.DocumentScanEngine
+import de.mm20.launcher2.services.speech.ScanPage
 
 class DocumentScanEngineTest {
     @Test fun importCropRotateAndExportMultiplePages() = runBlocking {
