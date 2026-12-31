@@ -1330,8 +1330,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void WizInput_Cleared(object? sender, EventArgs e)
+    private void WizInput_Cleared(object? sender, RoutedEventArgs e)
     {
+        if (_isInitializing) return;
         WizErrorBanner.IsVisible = false;
         WizPasswordBox.BorderBrush = SolidColorBrush.Parse("#334155");
     }
@@ -3448,7 +3449,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void LogcatFilter_Changed(object? sender, EventArgs e) => RefreshLiveLogcatUi();
+    private void LogcatFilter_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        RefreshLiveLogcatUi();
+    }
 
     private void RefreshLiveLogcatUi()
     {
