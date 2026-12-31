@@ -544,7 +544,7 @@ class TelosKeyboardService :
 
         val language = TelosKeyboardState.currentLanguage
         val langCode = language.locale.language
-        TelosKeyboardState.voiceActiveLanguage = langCode.uppercase()
+        TelosKeyboardState.voiceActiveLanguage = langCode.uppercase(java.util.Locale.ROOT)
 
         if (offlineSttManager.isModelInstalled(langCode)) {
             TelosKeyboardState.isListeningVoice = true
@@ -582,6 +582,11 @@ class TelosKeyboardService :
         // The system recognizer may use a remote service; private fields never use it.
         if (TelosKeyboardState.privateMode) {
             lifecycleScope.launch { offlineSttManager.downloadModel(langCode) }
+            android.widget.Toast.makeText(
+                this,
+                getString(I18nR.string.kbui_stt_downloading, langCode),
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
             return
         }
 
@@ -590,7 +595,11 @@ class TelosKeyboardService :
             lifecycleScope.launch {
                 offlineSttManager.downloadModel(langCode)
             }
-            android.widget.Toast.makeText(this, "Downloading STT model for $langCode...", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(
+                this,
+                getString(I18nR.string.kbui_stt_downloading, langCode),
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
             return
         }
         TelosKeyboardState.isListeningVoice = true
@@ -604,7 +613,16 @@ class TelosKeyboardService :
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() { TelosKeyboardState.isListeningVoice = false }
-                override fun onError(error: Int) { TelosKeyboardState.isListeningVoice = false }
+                override fun onError(error: Int) {
+                    TelosKeyboardState.isListeningVoice = false
+                    if (!TelosKeyboardState.privateMode) {
+                        android.widget.Toast.makeText(
+                            this@TelosKeyboardService,
+                            I18nR.string.kbui_voice_error,
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
                 override fun onResults(results: Bundle?) {
                     TelosKeyboardState.isListeningVoice = false
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)

@@ -28,14 +28,18 @@ object TelosDictionaryManager {
         val code = lang.locale.language
         val dicUrl = "$BASE_URL/$code/index.dic"
         runCatching {
-            val content = URL(dicUrl).readText(Charsets.UTF_8)
+            val connection = URL(dicUrl).openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+            }
+            val content = connection.getInputStream().bufferedReader(Charsets.UTF_8).use { it.readText() }
             val lines = content.lines()
-            val words = java.util.ArrayList<String>()
+            val words = java.util.LinkedHashSet<String>()
             var i = 0
             while (i < lines.size) {
                 val line = lines[i]
                 val word = line.split('/')[0].trim()
-                if (word.length in 2..28 && !word.startsWith("#") && !words.contains(word)) {
+                if (word.length in 2..28 && !word.startsWith("#")) {
                     words.add(word)
                 }
                 i++
@@ -46,7 +50,13 @@ object TelosDictionaryManager {
                 sb.append(words[j]).append("\n")
                 j++
             }
-            file.writeText(sb.toString(), Charsets.UTF_8)
+            // Atomic publish: a partial download must not look like a valid dictionary.
+            val tmp = File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(sb.toString(), Charsets.UTF_8)
+            if (!tmp.renameTo(file)) {
+                tmp.copyTo(file, overwrite = true)
+                tmp.delete()
+            }
             TelosKeyboardDictionary.loadDownloadedDictionary(lang, file)
         }
     }
