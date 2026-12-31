@@ -1,0 +1,314 @@
+package de.mm20.launcher2.ui.network
+
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.network.speedtest.LibreSpeedServer
+import de.mm20.launcher2.network.speedtest.LibreSpeedTestClient
+import de.mm20.launcher2.network.speedtest.NetworkSpeedTestPhase
+import de.mm20.launcher2.network.speedtest.NetworkSpeedTestResult
+import de.mm20.launcher2.network.speedtest.SpeedTestProgress
+import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.telosTechSurface
+import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import java.text.NumberFormat
+
+@Serializable
+data object NetworkSpeedTestRoute : NavKey
+
+@Composable
+fun NetworkSpeedTestScreen() {
+    val client = remember { LibreSpeedTestClient() }
+    val scope = rememberCoroutineScope()
+    var customUrl by rememberSaveable { mutableStateOf("") }
+    var showOptions by rememberSaveable { mutableStateOf(false) }
+    var servers by remember { mutableStateOf(emptyList<LibreSpeedServer>()) }
+    var selectedServer by remember { mutableStateOf<LibreSpeedServer?>(null) }
+    var showServerPicker by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<NetworkSpeedTestResult?>(null) }
+    var progress by remember { mutableStateOf<SpeedTestProgress?>(null) }
+    var activeServer by remember { mutableStateOf<LibreSpeedServer?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    var loadingServers by remember { mutableStateOf(false) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    var downloadSamples by remember { mutableStateOf(emptyList<Float>()) }
+    var uploadSamples by remember { mutableStateOf(emptyList<Float>()) }
+    val busy = testing || loadingServers
+    val automatic = selectedServer == null && customUrl.isBlank()
+
+    PreferenceScreen(title = {
+        Text(stringResource(I18nR.string.nsp_title), Modifier.padding(horizontal = 16.dp))
+    }) {
+        item {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val mode = when {
+                        customUrl.isNotBlank() -> activeServer?.name ?: stringResource(I18nR.string.nsp_server_url)
+                        activeServer != null -> activeServer!!.name
+                        selectedServer != null -> selectedServer!!.name
+                        else -> stringResource(I18nR.string.wallpaper_content_auto)
+                    }
+                    val phaseLabel = when (progress?.phase) {
+                        NetworkSpeedTestPhase.PING -> I18nR.string.nsp_ping
+                        NetworkSpeedTestPhase.DOWNLOAD -> I18nR.string.nsp_download
+                        NetworkSpeedTestPhase.UPLOAD -> I18nR.string.nsp_upload
+                        null -> if (busy) I18nR.string.nsp_load_servers else null
+                    }
+                    SpeedTestPanel(result, progress, mode, phaseLabel)
+                    if (downloadSamples.size >= 2 || uploadSamples.size >= 2) {
+                        Column(
+                            Modifier.fillMaxWidth().telosTechSurface().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Text("● ${stringResource(I18nR.string.nsp_download)}", color = TelosCyber.NeonCyan, style = MaterialTheme.typography.labelMedium)
+                                Text("● ${stringResource(I18nR.string.nsp_upload)}", color = TelosCyber.NeonMagenta, style = MaterialTheme.typography.labelMedium)
+                            }
+                            SpeedTestSparklineGraph(downloadSamples = downloadSamples, uploadSamples = uploadSamples)
+                        }
+                    }
+                    if (phaseLabel != null && progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (testing) {
+                        OutlinedButton(onClick = { job?.cancel() }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(I18nR.string.nsp_cancel))
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                if (busy) return@Button
+                                val fixedServer = if (customUrl.isNotBlank()) {
+                                    LibreSpeedTestClient.customServer(customUrl)
+                                } else selectedServer
+                                if (!automatic && fixedServer == null) {
+                                    error = I18nR.string.nsp_invalid_url
+                                    return@Button
+                                }
+                                testing = true
+                                result = null
+                                error = null
+                                progress = null
+                                activeServer = null
+                                downloadSamples = emptyList()
+                                uploadSamples = emptyList()
+                                job = scope.launch {
+                                    try {
+                                        val server = fixedServer ?: client.selectAutomaticServer()
+                                        activeServer = server
+                                        result = client.run(server) { p ->
+                                            progress = p
+                                            when (p.phase) {
+                                                NetworkSpeedTestPhase.DOWNLOAD -> p.downloadMbps?.toFloat()?.takeIf { it >= 0f }?.let {
+                                                    downloadSamples = (downloadSamples + it).takeLast(48)
+                                                }
+                                                NetworkSpeedTestPhase.UPLOAD -> p.uploadMbps?.toFloat()?.takeIf { it >= 0f }?.let {
+                                                    uploadSamples = (uploadSamples + it).takeLast(48)
+                                                }
+                                                else -> {}
+                                            }
+                                        }
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        error = I18nR.string.nsp_error
+                                    } finally {
+                                        testing = false
+                                        progress = null
+                                        if (result == null) activeServer = null
+                                    }
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = TelosCyber.NeonCyan, contentColor = Color.Black,
+                            ),
+                        ) {
+                            Icon(painterResource(BaseR.drawable.speed_24px), null)
+                            Text(stringResource(I18nR.string.nsp_run), Modifier.padding(start = 8.dp))
+                        }
+                    }
+                    error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                    if (automatic) {
+                        Text(stringResource(I18nR.string.nsp_auto_disclosure), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(stringResource(I18nR.string.nsp_privacy), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { showOptions = !showOptions }, enabled = !busy) {
+                        Text(stringResource(I18nR.string.preference_category_advanced))
+                    }
+                    if (showOptions) {
+                        Column(Modifier.telosTechSurface().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!automatic) {
+                                TextButton(enabled = !busy, onClick = {
+                                    customUrl = ""
+                                    selectedServer = null
+                                    activeServer = null
+                                    result = null
+                                    error = null
+                                }) { Text(stringResource(I18nR.string.wallpaper_content_auto)) }
+                            }
+                            OutlinedTextField(
+                                value = customUrl,
+                                onValueChange = {
+                                    customUrl = it
+                                    activeServer = null
+                                    result = null
+                                    error = null
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(I18nR.string.nsp_server_url)) },
+                                placeholder = { Text("https://speed.example/backend/") },
+                                singleLine = true,
+                                enabled = !busy,
+                            )
+                            OutlinedButton(enabled = !busy, onClick = {
+                                if (busy) return@OutlinedButton
+                                loadingServers = true
+                                error = null
+                                job = scope.launch {
+                                    try {
+                                        servers = client.loadPublicServers()
+                                        if (servers.isNotEmpty()) showServerPicker = true
+                                        else error = I18nR.string.nsp_error
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        error = I18nR.string.nsp_error
+                                    } finally {
+                                        loadingServers = false
+                                    }
+                                }
+                            }) { Text(stringResource(I18nR.string.nsp_select_server)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showServerPicker) {
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { showServerPicker = false },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.nsp_select_server)) } },
+            text = {
+                LazyColumn {
+                    items(servers, key = { it.pingUrl.toString() }) { server ->
+                        TextButton(
+                            onClick = {
+                                selectedServer = server
+                                customUrl = ""
+                                result = null
+                                activeServer = null
+                                error = null
+                                showServerPicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(server.name, Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showServerPicker = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SpeedTestPanel(
+    result: NetworkSpeedTestResult?,
+    progress: SpeedTestProgress?,
+    server: String,
+    phaseLabel: Int?,
+) {
+    val number = remember { NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 } }
+    val download = result?.downloadMbps ?: progress?.downloadMbps
+    val upload = result?.uploadMbps ?: progress?.uploadMbps
+    val rate = if (progress?.phase == NetworkSpeedTestPhase.UPLOAD) upload else download
+    val accent = if (progress?.phase == NetworkSpeedTestPhase.UPLOAD) TelosCyber.NeonGreen else TelosCyber.NeonCyan
+    val mbps = { value: Double? -> value?.let { "${number.format(it)} Mbps" } ?: "—" }
+    val ms = { value: Long? -> value?.let { "${number.format(it)} ms" } ?: "—" }
+    Column(
+        Modifier.fillMaxWidth().telosTechSurface(borderColor = accent).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            stringResource(I18nR.string.nsp_selected_server, server),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        SpeedTestGauge(rate, mbps(rate), accent)
+        if (phaseLabel != null) {
+            Text(stringResource(phaseLabel), style = MaterialTheme.typography.labelLarge)
+        }
+        if (progress != null) {
+            LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth(), color = accent)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= 300.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val metrics: List<Pair<Int, String>> = listOf(
+                I18nR.string.nsp_download to mbps(download), I18nR.string.nsp_upload to mbps(upload),
+                I18nR.string.nsp_ping to ms(result?.pingMs ?: progress?.pingMs),
+                I18nR.string.nsp_jitter to ms(result?.jitterMs ?: progress?.jitterMs),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                metrics.chunked(if (wide) 2 else 1).forEach { group ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        group.forEach { (label, value) ->
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+                                Text(value, style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

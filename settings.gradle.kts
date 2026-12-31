@@ -83,6 +83,7 @@ include(":feature:sync")
 include(":feature:keyboard")
 include(":feature:downloads")
 include(":feature:store")
+include(":feature:network")
 include(":baselineprofile")
 
 include(":core:base")

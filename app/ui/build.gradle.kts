@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":feature:keyboard"))
     implementation(project(":feature:downloads"))
     implementation(project(":feature:store"))
+    implementation(project(":feature:network"))
     implementation(project(":libs:appops-next"))
     // Speech/OCR infra is declared behind :services:speech.
     implementation(project(":services:speech"))
