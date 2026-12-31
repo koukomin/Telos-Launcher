@@ -1,0 +1,1 @@
+- refactor(build): migrate core modules to telos.android.library convention plugin
