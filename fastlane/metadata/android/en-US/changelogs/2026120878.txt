@@ -1,0 +1,5 @@
+- refactor(speech): remove moved DocumentScanEngine.kt from :app:ui
+- refactor(speech): move Tesseract OCR usages behind :services:speech
+- refactor(files): remove moved PdfTextSearch.kt from :app:ui
+- refactor(files): remove moved PdfPageText.kt from :app:ui
+- refactor(files): remove moved PdfPrint.kt from :app:ui
