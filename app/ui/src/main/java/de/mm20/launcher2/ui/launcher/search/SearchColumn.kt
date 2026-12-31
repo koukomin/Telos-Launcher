@@ -91,6 +91,7 @@ import de.mm20.launcher2.ui.launcher.search.webappshortcut.WebAppShortcutResults
 import de.mm20.launcher2.ui.launcher.search.website.WebsiteResults
 import de.mm20.launcher2.ui.launcher.search.wikipedia.ArticleResults
 import de.mm20.launcher2.ui.launcher.search.settings.SettingsSearchResults
+import kotlinx.collections.immutable.toImmutableList
 import de.mm20.launcher2.ui.launcher.sheets.HiddenItemsSheet
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
 import de.mm20.launcher2.ui.locals.LocalGridSettings
@@ -137,9 +138,14 @@ fun SearchColumn(
     val favoritesEnabled by viewModel.favoritesEnabled.collectAsStateWithLifecycle(false)
     val allAppsEnabled by viewModel.allAppsEnabled.collectAsStateWithLifecycle(false)
 
-    val apps = viewModel.appResults
-    val workApps = viewModel.workAppResults
-    val privateApps = viewModel.privateSpaceAppResults
+    // Immutable snapshots at the UI boundary: the ViewModel mutates
+    // SnapshotStateLists in place, but downstream sections receive a stable
+    // ImmutableList that only changes identity when the contents change.
+    val apps = remember(viewModel.appResults.toList()) { viewModel.appResults.toImmutableList() }
+    val workApps = remember(viewModel.workAppResults.toList()) { viewModel.workAppResults.toImmutableList() }
+    val privateApps = remember(viewModel.privateSpaceAppResults.toList()) {
+        viewModel.privateSpaceAppResults.toImmutableList()
+    }
     val profiles by viewModel.visibleProfiles.collectAsStateWithLifecycle(emptyList())
     val profileStates by viewModel.profileStates.collectAsStateWithLifecycle(emptyList())
 

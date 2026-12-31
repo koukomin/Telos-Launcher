@@ -34,6 +34,8 @@ import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.launcher.search.common.list.ListResults
 import de.mm20.launcher2.ui.layout.BottomReversed
 import de.mm20.launcher2.ui.locals.LocalGridSettings
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 fun LazyListScope.AppResults(
     onProfileSelected: (Int) -> Unit,
@@ -42,7 +44,7 @@ fun LazyListScope.AppResults(
     showProfileLockControls: Boolean = false,
     isProfileLocked: Boolean = false,
     onProfileLockChange: ((Profile, Boolean) -> Unit)? = null,
-    apps: List<Application>,
+    apps: ImmutableList<Application>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     highlightedItem: Application? = null,
@@ -202,7 +204,7 @@ fun LazyListScope.AppResults(
     if (showList) {
         ListResults(
             key = "apps",
-            items = if (isProfileLocked) emptyList() else apps,
+            items = if (isProfileLocked) persistentListOf() else apps,
             before = before?.let { { it() } },
             selectedIndex = selectedIndex,
             itemContent = { app, showDetails, index ->
@@ -220,7 +222,7 @@ fun LazyListScope.AppResults(
     } else {
         GridResults(
             key = "apps",
-            items = if (isProfileLocked) emptyList() else apps,
+            items = if (isProfileLocked) persistentListOf() else apps,
             before = before,
             itemContent = {
                 GridItem(
