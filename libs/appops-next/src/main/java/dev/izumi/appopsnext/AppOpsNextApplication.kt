@@ -28,6 +28,11 @@ import kotlinx.coroutines.SupervisorJob
 class AppOpsNextApplication private constructor(context: android.content.Context) : android.content.ContextWrapper(context.applicationContext) {
     companion object {
         @Volatile private var instance: AppOpsNextApplication? = null
+        /** Observes an existing monitor without initializing the graph or starting any watch. */
+        fun currentMonitorStatus(): dev.izumi.appopsnext.monitor.MonitorStatus? =
+            instance?.takeIf { it.monitorController.isInitialized() }
+                ?.appOpsMonitorController?.status?.value
+
         fun get(context: android.content.Context): AppOpsNextApplication = instance ?: synchronized(this) {
             instance ?: AppOpsNextApplication(context).also { instance = it; it.start() }
         }
@@ -129,7 +134,7 @@ class AppOpsNextApplication private constructor(context: android.content.Context
         MonitorEventLog(File(noBackupFilesDir, "appopsnext-monitor-events-v1.bin"), applicationScope)
     }
 
-    val appOpsMonitorController: AppOpsMonitorController by lazy {
+    private val monitorController = lazy {
         AppOpsMonitorController(
             context = this,
             scope = applicationScope,
@@ -141,6 +146,8 @@ class AppOpsNextApplication private constructor(context: android.content.Context
             eventLog = monitorEventLog,
         )
     }
+
+    val appOpsMonitorController: AppOpsMonitorController by monitorController
 
     private fun start() {
         applicationScope.launch(Dispatchers.Main.immediate) {

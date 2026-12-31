@@ -27,6 +27,10 @@ data class TweaksState(
     val enabled: Map<DeviceTweak, Boolean> = emptyMap(),
     val persistOnBoot: Boolean = false,
     val checked: Boolean = false,
+    /** Tweaks with a privileged command currently in flight. */
+    val pendingTweaks: Set<DeviceTweak> = emptySet(),
+    /** Monotonic counter; the UI shows a snackbar whenever it increases. */
+    val toggleFailures: Int = 0,
 ) {
     val hasPrivilegedBackend get() = isShizukuAvailable || isRootAvailable
 }
@@ -45,14 +49,18 @@ class TweaksSettingsScreenVM(application: Application) : AndroidViewModel(applic
             val root = PrivilegedShell.rootAvailable()
             val snapshot = DeviceTweaks.probe(getApplication<Application>(), shizuku || root)
             val saved = savedSettings.data.first()
-            mutableState.value = TweaksState(
-                isShizukuAvailable = shizuku,
-                isRootAvailable = root,
-                supported = snapshot.supported,
-                enabled = snapshot.supported.associateWith { snapshot.values[it] ?: it.saved(saved) },
-                persistOnBoot = saved.persistOnBoot,
-                checked = true,
-            )
+            mutableState.update { previous ->
+                TweaksState(
+                    isShizukuAvailable = shizuku,
+                    isRootAvailable = root,
+                    supported = snapshot.supported,
+                    enabled = snapshot.supported.associateWith { snapshot.values[it] ?: it.saved(saved) },
+                    persistOnBoot = saved.persistOnBoot,
+                    checked = true,
+                    pendingTweaks = previous.pendingTweaks,
+                    toggleFailures = previous.toggleFailures,
+                )
+            }
         }
     }
 
@@ -64,15 +72,24 @@ class TweaksSettingsScreenVM(application: Application) : AndroidViewModel(applic
     }
 
     fun toggle(tweak: DeviceTweak, enabled: Boolean) {
+        if (tweak in state.value.pendingTweaks) return
+        mutableState.update { it.copy(pendingTweaks = it.pendingTweaks + tweak) }
         viewModelScope.launch {
+            try {
             commands.withLock {
-                if (!state.value.hasPrivilegedBackend || tweak !in state.value.supported) return@withLock
+                if (!state.value.hasPrivilegedBackend || tweak !in state.value.supported) {
+                    mutableState.update { it.copy(toggleFailures = it.toggleFailures + 1) }
+                    return@withLock
+                }
                 val success = withContext(Dispatchers.IO) {
                     // Recheck after a resumed session or a device capability change before mutating settings.
                     val snapshot = DeviceTweaks.probe(getApplication<Application>(), canReadPrivileged = true)
                     tweak in snapshot.supported && DeviceTweaks.set(tweak, enabled)
                 }
-                if (!success) return@withLock
+                if (!success) {
+                    mutableState.update { it.copy(toggleFailures = it.toggleFailures + 1) }
+                    return@withLock
+                }
                 when (tweak) {
                     DeviceTweak.ClockSeconds -> savedSettings.setClockSeconds(enabled)
                     DeviceTweak.PeakRefresh120 -> savedSettings.setPeakRefresh120(enabled)
@@ -82,6 +99,9 @@ class TweaksSettingsScreenVM(application: Application) : AndroidViewModel(applic
                     DeviceTweak.MobileDataAlwaysOn -> savedSettings.setMobileDataAlwaysOn(enabled)
                 }
                 mutableState.update { it.copy(enabled = it.enabled + (tweak to enabled)) }
+            }
+            } finally {
+                mutableState.update { it.copy(pendingTweaks = it.pendingTweaks - tweak) }
             }
         }
     }

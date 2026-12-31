@@ -22,6 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -93,35 +96,37 @@ fun Modifier.telosTechCard(
     iridescent: Boolean = true,
 ): Modifier = composed {
     val effect = if (iridescent) LocalTelosTechBorderEffect.current else TelosTechBorderEffect.Solid
-    val brush = when (effect) {
-        TelosTechBorderEffect.Off -> SolidColor(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-        TelosTechBorderEffect.Solid -> SolidColor(borderColor.copy(alpha = alpha))
-        TelosTechBorderEffect.Pulse -> {
-            val transition = rememberInfiniteTransition(label = "techBorderPulse")
-            val pulse by transition.animateFloat(
-                initialValue = 0.45f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
-                label = "borderPulse",
-            )
-            SolidColor(borderColor.copy(alpha = alpha * pulse))
-        }
+    val scheme = MaterialTheme.colorScheme
+    // Animated phase/pulse are read inside drawBehind (draw phase), so a screen
+    // full of cards does not recompose every frame for the border sweep.
+    val pulseState = if (effect == TelosTechBorderEffect.Pulse) {
+        val transition = rememberInfiniteTransition(label = "techBorderPulse")
+        transition.animateFloat(
+            initialValue = 0.45f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
+            label = "borderPulse",
+        )
+    } else null
+    val phaseState = if (effect == TelosTechBorderEffect.Chase || effect == TelosTechBorderEffect.Sweep) {
+        val transition = rememberInfiniteTransition(label = "techBorderOrbit")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
+            label = "borderPhase",
+        )
+    } else null
+    fun animatedBrush(): Brush = when (effect) {
+        TelosTechBorderEffect.Pulse ->
+            SolidColor(borderColor.copy(alpha = alpha * (pulseState?.value ?: 1f)))
         TelosTechBorderEffect.Chase,
         TelosTechBorderEffect.Sweep -> {
-            val transition = rememberInfiniteTransition(label = "techBorderOrbit")
-            val phase by transition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
-                label = "borderPhase",
-            )
-            val scheme = MaterialTheme.colorScheme
             val dim = borderColor.copy(alpha = alpha * 0.22f)
             val colors = if (effect == TelosTechBorderEffect.Chase) {
                 listOf(dim, borderColor.copy(alpha = alpha), scheme.tertiary.copy(alpha = alpha), dim,
                     borderColor.copy(alpha = alpha))
             } else {
-                // Harmonized expressive gradient anchored in the active Material 3 scheme + requested accent
                 listOf(
                     borderColor.copy(alpha = alpha),
                     scheme.primary.copy(alpha = alpha * 0.85f),
@@ -129,8 +134,10 @@ fun Modifier.telosTechCard(
                     scheme.secondary.copy(alpha = alpha * 0.7f),
                 )
             }
-            Brush.sweepGradient(orbitingBorderColors(colors, phase))
+            Brush.sweepGradient(orbitingBorderColors(colors, phaseState?.value ?: 0f))
         }
+        TelosTechBorderEffect.Off -> SolidColor(scheme.outlineVariant.copy(alpha = 0.35f))
+        TelosTechBorderEffect.Solid -> SolidColor(borderColor.copy(alpha = alpha))
     }
 
     val fill = if (backgroundColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceContainerLow else backgroundColor
@@ -147,7 +154,19 @@ fun Modifier.telosTechCard(
         .clip(shape)
         .background(fill)
         .background(specularOverlay)
-        .border(borderWidth, brush, shape)
+        .drawBehind {
+            val brush = animatedBrush()
+            val stroke = Stroke(width = borderWidth.toPx())
+            when (val outline = shape.createOutline(size, layoutDirection, this)) {
+                is Outline.Rounded -> drawRoundRect(
+                    brush = brush,
+                    cornerRadius = outline.roundRect.topLeftCornerRadius,
+                    style = stroke,
+                )
+                is Outline.Generic -> drawPath(path = outline.path, brush = brush, style = stroke)
+                is Outline.Rectangle -> drawRect(brush = brush, style = stroke)
+            }
+        }
 }
 
 /** Keep text readable against the actual opaque pill fill, including custom themes. */

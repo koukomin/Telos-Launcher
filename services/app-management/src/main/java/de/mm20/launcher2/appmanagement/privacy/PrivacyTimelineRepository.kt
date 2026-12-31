@@ -26,7 +26,11 @@ data class PrivacyTimelineEvent(
     val timestampMs: Long = System.currentTimeMillis(),
     val isScreenOff: Boolean = false,
     val details: String = "",
-)
+    // Null means the producer did not observe a complete start/end interval.
+    val durationMs: Long? = null,
+) {
+    init { require(durationMs == null || durationMs >= 0) }
+}
 
 class PrivacyTimelineRepository(private val context: Context) {
     private val _events = MutableStateFlow<List<PrivacyTimelineEvent>>(java.util.Collections.emptyList())
@@ -53,7 +57,13 @@ class PrivacyTimelineRepository(private val context: Context) {
         }, filter)
     }
 
-    fun recordEvent(packageName: String, eventType: PrivacyEventType, details: String = "") {
+    fun recordEvent(
+        packageName: String,
+        eventType: PrivacyEventType,
+        details: String = "",
+        durationMs: Long? = null,
+    ) {
+        require(durationMs == null || durationMs >= 0)
         if (packageName.length == 0) return
         containedScope(Dispatchers.IO).launch {
             val event = PrivacyTimelineEvent(
@@ -63,6 +73,7 @@ class PrivacyTimelineRepository(private val context: Context) {
                 timestampMs = System.currentTimeMillis(),
                 isScreenOff = !screenInteractive,
                 details = details,
+                durationMs = durationMs,
             )
             withContext(Dispatchers.Default) {
                 val current = java.util.ArrayList(_events.value)
