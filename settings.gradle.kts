@@ -30,6 +30,8 @@ dependencyResolutionManagement {
 // Dependabot maps plugin-classpath transitives to this file. Pin CVE-patched
 // versions here. jackson-annotations uses the matching two-component version.
 val telosPluginCvePins = listOf(
+    // GHSA-r937-wjx7-w2jp: AGP 9.5.3 transitively requests Kotlin 2.2.10.
+    "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21",
     "com.google.guava:guava:33.8.0-jre",
     "org.jsoup:jsoup:1.24.1",
     "org.freemarker:freemarker:2.3.35",
