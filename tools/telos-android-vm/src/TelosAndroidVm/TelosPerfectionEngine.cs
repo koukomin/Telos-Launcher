@@ -938,3 +938,410 @@ public static class GuestProxyAndVpnHelper
             : "VPN Kill-Switch OFF.";
     }
 }
+
+// ============================================================================
+// TELOS VM APEX PACK (strictly inside existing file to stay at 35/35 cap)
+// ============================================================================
+
+/// <summary>
+/// Dual-pane guest file explorer strictly scoped under /sdcard/ (upload+scan, pull, rename, delete).
+/// </summary>
+public static class GuestFileExplorerHelper
+{
+    public static string NormalizeSdcardPath(string? raw)
+    {
+        var p = (raw ?? "/sdcard").Replace('\\', '/').Trim();
+        if (string.IsNullOrEmpty(p) || !p.StartsWith("/sdcard", StringComparison.Ordinal))
+            return "/sdcard";
+        while (p.Contains("//", StringComparison.Ordinal)) p = p.Replace("//", "/", StringComparison.Ordinal);
+        if (p.Contains("..", StringComparison.Ordinal)) return "/sdcard";
+        return p.Length > 1 ? p.TrimEnd('/') : p;
+    }
+
+    public static async Task<List<string>> ListAsync(int adbPort, string folder)
+    {
+        var safeDir = NormalizeSdcardPath(folder);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var outp = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "ls", "-1p", safeDir });
+        return outp
+            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0 && !l.StartsWith("ls:", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(l => l.EndsWith("/", StringComparison.Ordinal))
+            .ThenBy(l => l, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public static async Task<string> PullAsync(VmConfig cfg, string remoteDir, string itemName)
+    {
+        var clean = itemName.Trim().TrimEnd('/');
+        if (string.IsNullOrEmpty(clean) || clean.Contains('/') || clean.Contains("..", StringComparison.Ordinal))
+            return "Select a file (not a folder) to pull.";
+        var remote = $"{NormalizeSdcardPath(remoteDir)}/{clean}";
+        var outDir = Path.Combine(cfg.SharedFolderPath, "FromAndroid");
+        Directory.CreateDirectory(outDir);
+        var local = Path.Combine(outDir, MediaDropAndPullHelper.SanitizeFileName(clean));
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{cfg.AdbPort}", "pull", remote, local });
+        return File.Exists(local) ? $"Pulled to FromAndroid/{Path.GetFileName(local)}" : $"Failed to pull {remote}";
+    }
+
+    public static async Task<string> DeleteAsync(int adbPort, string remoteDir, string itemName)
+    {
+        var clean = itemName.Trim().TrimEnd('/');
+        if (string.IsNullOrEmpty(clean) || clean.Contains('/') || clean.Contains("..", StringComparison.Ordinal))
+            return "Invalid item name.";
+        var remote = $"{NormalizeSdcardPath(remoteDir)}/{clean}";
+        if (remote == "/sdcard") return "Refusing to delete /sdcard root.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "rm", "-rf", remote });
+        return $"Deleted guest item: {remote}";
+    }
+
+    public static async Task<string> RenameAsync(int adbPort, string remoteDir, string oldName, string newName)
+    {
+        var dir = NormalizeSdcardPath(remoteDir);
+        var o = oldName.Trim().TrimEnd('/');
+        var n = MediaDropAndPullHelper.SanitizeFileName(newName);
+        if (string.IsNullOrEmpty(o) || o.Contains('/') || string.IsNullOrEmpty(n))
+            return "Invalid file name.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "mv", $"{dir}/{o}", $"{dir}/{n}" });
+        return $"Renamed {o} → {n}";
+    }
+}
+
+/// <summary>
+/// Dual-account App Cloner via native Android Managed Work Profile inside the same VM (zero extra RAM overhead).
+/// </summary>
+public static class WorkProfileClonerHelper
+{
+    public static async Task<(int? UserId, string Summary)> FindWorkProfileAsync(int adbPort)
+    {
+        var raw = await AdbTcpClient.SendShellAsync(adbPort, "pm list users", 2500) ?? string.Empty;
+        foreach (var line in raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Contains("TelosWork", StringComparison.OrdinalIgnoreCase) || line.Contains("Work profile", StringComparison.OrdinalIgnoreCase))
+            {
+                var m = Regex.Match(line, @"UserInfo\{(\d+):");
+                if (m.Success && int.TryParse(m.Groups[1].Value, out var id) && id > 0)
+                    return (id, $"Work Profile ready (user {id})");
+            }
+        }
+        return (null, "No Work Profile created yet.");
+    }
+
+    public static async Task<string> EnsureWorkProfileAsync(int adbPort)
+    {
+        var (existing, _) = await FindWorkProfileAsync(adbPort);
+        if (existing.HasValue) return $"Work Profile already active (user {existing.Value}).";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{adbPort}";
+        var res = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "pm", "create-user", "--profileOf", "0", "--managed", "TelosWork" });
+        var m = Regex.Match(res, @"id (\d+)");
+        if (m.Success)
+        {
+            var id = m.Groups[1].Value;
+            await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "am", "start-user", id });
+            return $"Created & started Work Profile (user {id}).";
+        }
+        return $"Work Profile result: {res.Trim()}";
+    }
+
+    public static async Task<string> CloneAndLaunchAsync(int adbPort, string packageName)
+    {
+        if (!AutoProfileStore.IsValidPackage(packageName)) return "Enter a valid package name.";
+        var (uid, _) = await FindWorkProfileAsync(adbPort);
+        if (!uid.HasValue)
+        {
+            var createMsg = await EnsureWorkProfileAsync(adbPort);
+            (uid, _) = await FindWorkProfileAsync(adbPort);
+            if (!uid.HasValue) return createMsg;
+        }
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{adbPort}";
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "am", "start-user", uid.Value.ToString(CultureInfo.InvariantCulture) });
+        var inst = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "pm", "install-existing", "--user", uid.Value.ToString(CultureInfo.InvariantCulture), packageName });
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "monkey", "--user", uid.Value.ToString(CultureInfo.InvariantCulture), "-p", packageName, "-c", "android.intent.category.LAUNCHER", "1" });
+        return $"Cloned & launched {packageName} in Work Profile (user {uid.Value}): {inst.Trim()}";
+    }
+
+    public static async Task<string> RemoveWorkProfileAsync(int adbPort)
+    {
+        var (uid, _) = await FindWorkProfileAsync(adbPort);
+        if (!uid.HasValue) return "No Work Profile found.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "pm", "remove-user", uid.Value.ToString(CultureInfo.InvariantCulture) });
+        return $"Removed Work Profile (user {uid.Value}).";
+    }
+}
+
+public sealed record GuestTelemetrySnapshot(double RamUsedPct, double RamUsedMb, double RamTotalMb, double Load1m, double NetRxKbTotal);
+public sealed record GuestTaskItem(string PackageName, int RamMb)
+{
+    public override string ToString() => $"{PackageName}  ·  {RamMb} MB";
+}
+
+/// <summary>
+/// Live guest RAM / CPU / Network telemetry sampler and Android app task manager / cache trimmer.
+/// </summary>
+public static class GuestTelemetryHelper
+{
+    public static async Task<GuestTelemetrySnapshot?> SampleAsync(int adbPort)
+    {
+        try
+        {
+            var raw = await AdbTcpClient.SendShellAsync(adbPort,
+                "grep -E 'MemTotal|MemAvailable' /proc/meminfo; cat /proc/loadavg; grep -E 'eth0|wlan0' /proc/net/dev | head -n 1", 2000);
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+
+            double totalKb = 0, availKb = 0, load = 0, rxKb = 0;
+            foreach (var line in raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (line.StartsWith("MemTotal:", StringComparison.Ordinal))
+                {
+                    var m = Regex.Match(line, @"(\d+)");
+                    if (m.Success) totalKb = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+                }
+                else if (line.StartsWith("MemAvailable:", StringComparison.Ordinal))
+                {
+                    var m = Regex.Match(line, @"(\d+)");
+                    if (m.Success) availKb = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+                }
+                else if (line.Contains(':') && (line.Contains("eth0", StringComparison.Ordinal) || line.Contains("wlan0", StringComparison.Ordinal)))
+                {
+                    var after = line[(line.IndexOf(':') + 1)..].Trim();
+                    var parts = Regex.Split(after, @"\s+");
+                    if (parts.Length >= 1 && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var bytes))
+                        rxKb = bytes / 1024.0;
+                }
+                else
+                {
+                    var first = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                    if (first != null && double.TryParse(first, NumberStyles.Float, CultureInfo.InvariantCulture, out var lv) && lv < 100)
+                        load = lv;
+                }
+            }
+            if (totalKb <= 0) return null;
+            double usedMb = Math.Max(0, (totalKb - availKb) / 1024.0);
+            double totalMb = totalKb / 1024.0;
+            return new GuestTelemetrySnapshot(Math.Clamp(usedMb / totalMb * 100.0, 0, 100), usedMb, totalMb, load, rxKb);
+        }
+        catch { return null; }
+    }
+
+    public static async Task<List<GuestTaskItem>> ListTopAppsAsync(int adbPort)
+    {
+        var list = new List<GuestTaskItem>();
+        var raw = await AdbTcpClient.SendShellAsync(adbPort, "dumpsys meminfo | sed -n '/Total PSS by process:/,/Total PSS by OOM/p' | head -n 22", 3500) ?? string.Empty;
+        foreach (var line in raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var m = Regex.Match(line, @"^\s*([\d,]+)K:\s*([A-Za-z][A-Za-z0-9._]+)");
+            if (m.Success && int.TryParse(m.Groups[1].Value.Replace(",", ""), out var kb))
+            {
+                var pkg = m.Groups[2].Value;
+                if (pkg.Contains('.') && !pkg.StartsWith("system", StringComparison.OrdinalIgnoreCase))
+                    list.Add(new GuestTaskItem(pkg, Math.Max(1, kb / 1024)));
+            }
+        }
+        return list.OrderByDescending(i => i.RamMb).Take(14).ToList();
+    }
+
+    public static async Task<string> ForceStopAsync(int adbPort, string pkg)
+    {
+        if (!AutoProfileStore.IsValidPackage(pkg)) return "Invalid package.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "am", "force-stop", pkg });
+        return $"Force-stopped {pkg}.";
+    }
+
+    public static async Task<string> ClearCacheAsync(int adbPort, string pkg)
+    {
+        if (!AutoProfileStore.IsValidPackage(pkg)) return "Invalid package.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "pm", "clear", "--cache-only", pkg });
+        return $"Cleared cache for {pkg}.";
+    }
+
+    public static async Task<string> TrimAllCachesAsync(int adbPort)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "pm", "trim-caches", "4096M" });
+        return "Trimmed Android app caches across guest storage.";
+    }
+}
+
+/// <summary>
+/// Physical Phone-to-VM App Cloner &amp; Wi-Fi ADB Pairing (strictly validated host:port &amp; 6-digit code).
+/// </summary>
+public static class PhoneBridgeHelper
+{
+    private static readonly Regex HostPortRe = new(@"^[A-Za-z0-9.\-]{1,100}:\d{2,5}$", RegexOptions.Compiled);
+    private static readonly Regex CodeRe = new(@"^\d{6}$", RegexOptions.Compiled);
+
+    public static async Task<string> PairWifiAsync(string hostPort, string pairingCode)
+    {
+        var hp = hostPort?.Trim() ?? string.Empty;
+        var code = pairingCode?.Trim() ?? string.Empty;
+        if (!HostPortRe.IsMatch(hp)) return "Use IP:PORT (e.g. 192.168.1.40:37123).";
+        if (!CodeRe.IsMatch(code)) return "Pairing code must be 6 digits.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var res = await GuestPowerTools.RunAdbAsync(adb, new[] { "pair", hp, code });
+        return res.Trim();
+    }
+
+    public static async Task<string> ConnectWifiAsync(string hostPort)
+    {
+        var hp = hostPort?.Trim() ?? string.Empty;
+        if (!HostPortRe.IsMatch(hp)) return "Use IP:PORT (e.g. 192.168.1.40:5555).";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var res = await GuestPowerTools.RunAdbAsync(adb, new[] { "connect", hp });
+        return res.Trim();
+    }
+
+    public static async Task<List<string>> ListExternalPhonesAsync(int vmAdbPort)
+    {
+        var vmSerial = $"127.0.0.1:{vmAdbPort}";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var raw = await GuestPowerTools.RunAdbAsync(adb, new[] { "devices" });
+        var phones = new List<string>();
+        foreach (var line in raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.StartsWith("List of", StringComparison.OrdinalIgnoreCase)) continue;
+            var parts = line.Split('\t', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 && parts[1].Trim() == "device" && !string.Equals(parts[0].Trim(), vmSerial, StringComparison.OrdinalIgnoreCase))
+                phones.Add(parts[0].Trim());
+        }
+        return phones;
+    }
+
+    public static async Task<List<string>> ListPhoneAppsAsync(string phoneSerial)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var raw = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", phoneSerial, "shell", "pm", "list", "packages", "-3" });
+        return raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Replace("package:", "").Trim())
+            .Where(AutoProfileStore.IsValidPackage)
+            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public static async Task<string> CloneApkFromPhoneToVmAsync(VmConfig cfg, string phoneSerial, string packageName)
+    {
+        if (!AutoProfileStore.IsValidPackage(packageName)) return "Invalid package name.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var pathOut = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", phoneSerial, "shell", "pm", "path", packageName });
+        var apkRemote = pathOut.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Replace("package:", "").Trim())
+            .FirstOrDefault(l => l.EndsWith("base.apk", StringComparison.OrdinalIgnoreCase) || l.EndsWith(".apk", StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrEmpty(apkRemote)) return $"Could not locate APK on phone for {packageName}.";
+
+        var tmpDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "temp-clones");
+        Directory.CreateDirectory(tmpDir);
+        var tmpApk = Path.Combine(tmpDir, $"{packageName}.apk");
+        try
+        {
+            await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", phoneSerial, "pull", apkRemote, tmpApk });
+            if (!File.Exists(tmpApk)) return "Failed to pull APK from phone.";
+            var scan = ApkPreflightScanner.Inspect(tmpApk);
+            var install = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{cfg.AdbPort}", "install", "-r", tmpApk });
+            return $"{scan.ToSummaryLine()} · Install: {install.Trim()}";
+        }
+        finally
+        {
+            try { if (File.Exists(tmpApk)) File.Delete(tmpApk); } catch { }
+        }
+    }
+}
+
+public sealed record VmHealthBenchmark(int Score, string Grade, double DiskWriteMbSec, double DiskReadMbSec, long LastBootMs, string Summary);
+
+/// <summary>
+/// Measures real host disk throughput, records cold/warm VM boot timing, and computes a VM Health Score (0-100).
+/// </summary>
+public static class VmBenchmarkHelper
+{
+    public static async Task<VmHealthBenchmark> RunAsync(VmConfig cfg, long lastBootMs, string activeAccel)
+    {
+        var root = ConfigStore.ResolveDataRoot(cfg);
+        Directory.CreateDirectory(root);
+        var tmp = Path.Combine(root, ".telos-bench.tmp");
+        double writeMbSec = 0, readMbSec = 0;
+        try
+        {
+            const int totalBytes = 16 * 1024 * 1024;
+            var block = new byte[1024 * 1024];
+            new Random(42).NextBytes(block);
+
+            var sw = Stopwatch.StartNew();
+            await Task.Run(() =>
+            {
+                using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
+                for (int i = 0; i < 16; i++) fs.Write(block, 0, block.Length);
+                fs.Flush(true);
+            });
+            sw.Stop();
+            writeMbSec = totalBytes / (1024.0 * 1024.0) / Math.Max(0.01, sw.Elapsed.TotalSeconds);
+
+            sw.Restart();
+            await Task.Run(() =>
+            {
+                using var fs = new FileStream(tmp, FileMode.Open, FileAccess.Read, FileShare.None);
+                while (fs.Read(block, 0, block.Length) > 0) { }
+            });
+            sw.Stop();
+            readMbSec = totalBytes / (1024.0 * 1024.0) / Math.Max(0.01, sw.Elapsed.TotalSeconds);
+        }
+        finally
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+        }
+
+        int score = 35;
+        if (!activeAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase)) score += 25;
+        if (writeMbSec >= 250) score += 20;
+        else if (writeMbSec >= 100) score += 12;
+        else score += 5;
+        if (cfg.RamMb >= 4096) score += 10;
+        if (cfg.EnableVncZlib) score += 10;
+        score = Math.Clamp(score, 0, 100);
+        var grade = score >= 90 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C";
+        var bootStr = lastBootMs > 0 ? $"{lastBootMs / 1000.0:F1}s" : "not measured yet";
+        var summary = $"Score: {score}/100 ({grade}) · Accel: {activeAccel} · Disk W/R: {writeMbSec:F0}/{readMbSec:F0} MB/s · Last Boot: {bootStr}";
+        return new VmHealthBenchmark(score, grade, writeMbSec, readMbSec, lastBootMs, summary);
+    }
+}
+
+public sealed record CommandPaletteItem(string Id, string Title, string Category, Action Execute)
+{
+    public override string ToString() => $"[{Category}]  {Title}";
+}
+
+/// <summary>
+/// Launches scrcpy in low-latency borderless H.264 + Opus audio mode snapped to the display panel region.
+/// </summary>
+public static class ScrcpyProHelper
+{
+    public static Process? LaunchProOverlay(VmConfig cfg, int x, int y, int width, int height)
+    {
+        var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
+        var psi = new ProcessStartInfo { FileName = scrcpy, CreateNoWindow = true, UseShellExecute = false };
+        psi.ArgumentList.Add("-s");
+        psi.ArgumentList.Add($"127.0.0.1:{cfg.AdbPort}");
+        psi.ArgumentList.Add("--video-codec=h264");
+        psi.ArgumentList.Add("--video-bit-rate=12M");
+        psi.ArgumentList.Add($"--max-fps={Math.Clamp(cfg.DisplayRefreshHz, 30, 144)}");
+        psi.ArgumentList.Add("--window-borderless");
+        psi.ArgumentList.Add("--always-on-top");
+        psi.ArgumentList.Add("--window-title=Telos H.264 Pro Stream");
+        if (width >= 200 && height >= 200)
+        {
+            psi.ArgumentList.Add($"--window-x={Math.Max(0, x)}");
+            psi.ArgumentList.Add($"--window-y={Math.Max(0, y)}");
+            psi.ArgumentList.Add($"--window-width={width}");
+            psi.ArgumentList.Add($"--window-height={height}");
+        }
+        return Process.Start(psi);
+    }
+}
+

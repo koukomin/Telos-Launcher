@@ -37,6 +37,8 @@ public sealed class VmController : IDisposable
     public bool IsRecording => _recorder != null && !_recorder.HasExited;
     public string ActiveGpuMode { get; private set; } = "virtio-2d";
     public bool IsIncognitoActive => !string.IsNullOrEmpty(_incognitoOverlayPath);
+    private readonly Stopwatch _bootWatch = new();
+    public long LastBootMs { get; private set; }
 
     public void SetIdleMode(bool idle)
     {
@@ -269,6 +271,7 @@ public sealed class VmController : IDisposable
             var qemuDir = Path.GetDirectoryName(qemu);
             if (!string.IsNullOrEmpty(qemuDir)) psi.WorkingDirectory = qemuDir;
 
+            _bootWatch.Restart();
             _qemu = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
             _qemu.EnableRaisingEvents = true;
             _qemu.Exited += (_, _) =>
@@ -343,9 +346,11 @@ public sealed class VmController : IDisposable
             await WaitBootCompletedAsync(adb, cfg.AdbPort, ct);
             if (ct.IsCancellationRequested || !IsRunning) return;
 
+            _bootWatch.Stop();
+            LastBootMs = _bootWatch.ElapsedMilliseconds;
             AdbReady = true;
             AdbStateChanged?.Invoke(true);
-            Log?.Invoke("Android ADB connected! Preparing Telos Launcher & TelosShared bridge...");
+            Log?.Invoke($"Android ADB connected in {LastBootMs / 1000.0:F1}s! Preparing Telos Launcher & TelosShared bridge...");
 
             await SavePreUpdateSafetySnapshotAsync(cfg);
             await EnsureAndSideloadTelosApkAsync(adb, cfg);
