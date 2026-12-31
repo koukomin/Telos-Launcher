@@ -51,6 +51,8 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
         }
         val player = ExoPlayer.Builder(this, de.mm20.launcher2.comms.media.MediaDecoderPack.renderersFactory(this)).setMediaSourceFactory(sources)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
+            // advertise device-volume commands so Bluetooth/headset volume reaches the music stream
+            .setDeviceVolumeControlEnabled(true)
             .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_NETWORK).build()
         player.addListener(object : Player.Listener {
             private var effectSession = -1

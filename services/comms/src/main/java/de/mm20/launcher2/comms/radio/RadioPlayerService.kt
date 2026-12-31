@@ -80,6 +80,8 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
             .setLoadControl(loadControl)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, httpFactory)))
             .setAudioAttributes(audioAttributes, true)
+            // advertise device-volume commands so Bluetooth/headset volume reaches the music stream
+            .setDeviceVolumeControlEnabled(true)
             .setHandleAudioBecomingNoisy(true)
             // keeps the CPU (and for a stream the Wi-Fi) awake while playing with the screen off
             .setWakeMode(C.WAKE_MODE_NETWORK)

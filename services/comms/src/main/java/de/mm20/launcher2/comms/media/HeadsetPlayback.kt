@@ -2,6 +2,7 @@ package de.mm20.launcher2.comms.media
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.util.AtomicFile
 import android.view.KeyEvent
 import androidx.media3.common.Player
@@ -102,6 +103,22 @@ object HeadsetPlayback {
     ): Boolean {
         if (!controller.isTrusted) return false
         val event = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+        // Some Bluetooth headsets deliver volume as media-button key events instead of
+        // AVRCP absolute volume. Media3 has no default mapping for volume keys, so
+        // without this they were dropped and the headset volume buttons did nothing.
+        // Adjust the music stream directly (the stream every Telos audio player uses);
+        // repeats while the button is held step again, key-up is just consumed.
+        val direction = volumeAdjustDirection(event.keyCode)
+        if (direction != null) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                runCatching {
+                    context.getSystemService(AudioManager::class.java)?.adjustStreamVolume(
+                        AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI,
+                    )
+                }
+            }
+            return true
+        }
         val toggle = event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
             event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK
         if (!toggle && event.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY) return false
@@ -138,5 +155,13 @@ object HeadsetPlayback {
             }
         }
         return true
+    }
+
+    /** AudioManager adjust direction for a headset volume key, or null for other keys. */
+    internal fun volumeAdjustDirection(keyCode: Int): Int? = when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP -> AudioManager.ADJUST_RAISE
+        KeyEvent.KEYCODE_VOLUME_DOWN -> AudioManager.ADJUST_LOWER
+        KeyEvent.KEYCODE_VOLUME_MUTE -> AudioManager.ADJUST_TOGGLE_MUTE
+        else -> null
     }
 }

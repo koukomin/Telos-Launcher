@@ -42,6 +42,8 @@ class MusicPlayerService : MediaSessionService() {
             .build()
         val player = ExoPlayer.Builder(this, MediaDecoderPack.renderersFactory(this))
             .setAudioAttributes(audioAttributes, true)
+            // advertise device-volume commands so Bluetooth/headset volume reaches the music stream
+            .setDeviceVolumeControlEnabled(true)
             .setHandleAudioBecomingNoisy(true)
             // keeps the CPU (and for a stream the Wi-Fi) awake while playing with the screen off
             .setWakeMode(C.WAKE_MODE_NETWORK)
