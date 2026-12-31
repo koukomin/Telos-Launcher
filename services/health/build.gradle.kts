@@ -19,9 +19,10 @@ dependencies {
     implementation(project(":core:permissions"))
     implementation(libs.androidx.activity)
 
-    // Health Connect infra extracted from :app:ui (stages 1-3 of
-    // docs/dev-notes/app-ui-split-plan.md). Still transitional api():
-    // FitHealthHub/FitHealthSharing/FitWeeklyWorkouts usages remain in
-    // :app:ui, blocked on the Fit journal repository types.
-    api(libs.androidx.health.connect.client)
+    // Health Connect infra extracted from :app:ui (stages 1-4 of
+    // docs/dev-notes/app-ui-split-plan.md); usages live here now.
+    implementation(libs.androidx.health.connect.client)
+    implementation(libs.androidx.work)
+    testImplementation(libs.bundles.tests)
+    testImplementation("org.json:json:20261213")
 }

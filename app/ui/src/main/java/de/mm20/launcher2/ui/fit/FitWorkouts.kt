@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthSharing
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.os.Build

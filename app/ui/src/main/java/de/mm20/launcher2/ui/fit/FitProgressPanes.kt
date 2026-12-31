@@ -1,5 +1,14 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitSharedExercise
+
+import de.mm20.launcher2.services.health.FitHealthState
+import de.mm20.launcher2.services.health.FitConnection
+import de.mm20.launcher2.services.health.FitMetric
+import de.mm20.launcher2.services.health.FitWeeklyWorkouts
+import de.mm20.launcher2.services.health.FitWeekHealth
+import de.mm20.launcher2.services.health.FitWeekReadIssue
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -160,7 +169,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                     ?.let { FitNutritionFacts.totals(it)["kcal"]?.toDouble() }
                     ?.let { if (goals.useKj) it * 4.184 else it }
                 2 -> ext[FitTrendMetric.Sleep]?.values?.get(date)
-                else -> FitWeeklyWorkouts.dailyMinutes(date.toString(), localWorkouts, imported, canReadWorkouts, workoutSource)
+                else -> FitWeeklyWorkouts.dailyMinutes(date.toString(), localWorkouts.mapValues { (_, v) -> v.map { FitSharedExercise(it.id, it.name, it.minutes, it.day, it.kind, it.endedAt) } }, imported, canReadWorkouts, workoutSource)
             }
         }
     }

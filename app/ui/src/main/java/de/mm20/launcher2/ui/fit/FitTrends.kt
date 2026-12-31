@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthState
+import de.mm20.launcher2.services.health.FitConnection
+
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import android.content.Context
 import androidx.compose.foundation.Canvas

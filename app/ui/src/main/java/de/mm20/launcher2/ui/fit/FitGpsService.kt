@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthSharing
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager

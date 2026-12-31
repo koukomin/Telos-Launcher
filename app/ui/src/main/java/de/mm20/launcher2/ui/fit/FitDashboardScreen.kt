@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthHub
+import de.mm20.launcher2.services.health.FitHealthSharing
+import de.mm20.launcher2.services.health.FitShareStatus
+
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 

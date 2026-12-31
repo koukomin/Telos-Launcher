@@ -1,5 +1,11 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthHub
+import de.mm20.launcher2.services.health.FitHealthState
+import de.mm20.launcher2.services.health.FitConnection
+import de.mm20.launcher2.services.health.FitMedicalAccess
+import de.mm20.launcher2.services.health.FitHealthSharing
+
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent

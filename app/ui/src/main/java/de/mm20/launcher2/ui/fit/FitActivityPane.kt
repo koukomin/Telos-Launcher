@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitDaySnapshot
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items

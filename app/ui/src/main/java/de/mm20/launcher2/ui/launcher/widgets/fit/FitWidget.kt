@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.fit
 
+import de.mm20.launcher2.services.health.FitHealthSharing
+
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement

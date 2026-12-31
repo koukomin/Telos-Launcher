@@ -1,5 +1,12 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitHealthSharing
+import de.mm20.launcher2.services.health.FitShareEvent
+import de.mm20.launcher2.services.health.FitShareIssue
+import de.mm20.launcher2.services.health.FitShareQueue
+import de.mm20.launcher2.services.health.FitShareStatus
+import de.mm20.launcher2.services.health.FitSharedExercise
+
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.withTransaction
@@ -29,7 +36,7 @@ internal class FitJournalRepository(
     private val db: FitJournalDatabase,
     private val legacy: SharedPreferences,
     private val routes: FitRouteStore? = null,
-) {
+) : FitShareQueue {
     private val dao get() = db.journal()
 
     suspend fun prepare() = withContext(Dispatchers.IO) {
@@ -180,7 +187,7 @@ internal class FitJournalRepository(
             }
         }
 
-    suspend fun sharingEnabled(): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun sharingEnabled(): Boolean = withContext(Dispatchers.IO) {
         dao.find(META, SHARING)?.payload == "true"
     }
 
@@ -196,7 +203,7 @@ internal class FitJournalRepository(
             FitShareIssue.entries.firstOrNull { it.name == issue?.payload }.takeIf { count > 0 }, sending)
     }
 
-    suspend fun saveShareIssue(issue: FitShareIssue?) = withContext(Dispatchers.IO) {
+    override suspend fun saveShareIssue(issue: FitShareIssue?) = withContext(Dispatchers.IO) {
         db.withTransaction {
             if (issue == null) dao.remove(META, SHARE_ISSUE)
             else if (dao.find(META, SHARING)?.payload == "true") {
@@ -204,6 +211,11 @@ internal class FitJournalRepository(
             }
         }
     }
+
+    override fun decodeSharedExercise(entry: String): FitSharedExercise =
+        FitDiary.decodeExercises(entry).single().let {
+            FitSharedExercise(it.id, it.name, it.minutes, it.day, it.kind, it.endedAt)
+        }
 
     suspend fun setSharing(enabled: Boolean) = withContext(Dispatchers.IO) {
         db.withTransaction {
@@ -215,7 +227,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun pendingShares() = withContext(Dispatchers.IO) {
+    override suspend fun pendingShares() = withContext(Dispatchers.IO) {
         db.withTransaction {
             if (dao.find(META, SHARING)?.payload != "true") return@withTransaction emptyList()
             (dao.all(WATER_OUT) + dao.all(EXERCISE_OUT)).map { row ->
@@ -226,11 +238,11 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun isCurrentShare(event: FitShareEvent) = withContext(Dispatchers.IO) {
+    override suspend fun isCurrentShare(event: FitShareEvent) = withContext(Dispatchers.IO) {
         dao.find(event.kind, event.id)?.let { JSONObject(it.payload).optLong("version") == event.version } == true
     }
 
-    suspend fun acknowledgeShare(event: FitShareEvent) = withContext(Dispatchers.IO) {
+    override suspend fun acknowledgeShare(event: FitShareEvent) = withContext(Dispatchers.IO) {
         db.withTransaction {
             if (isCurrentShare(event)) {
                 dao.remove(event.kind, event.id)
@@ -528,8 +540,8 @@ internal class FitJournalRepository(
     }
 
     companion object {
-        const val WATER_OUT = "hc_water"
-        const val EXERCISE_OUT = "hc_exercise"
+        const val WATER_OUT = FitShareEvent.WATER_OUT
+        const val EXERCISE_OUT = FitShareEvent.EXERCISE_OUT
         private const val META = "meta"
         private const val WATER = "water"
         private const val WATER_IMPORT = "water_import"
