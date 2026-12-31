@@ -3,13 +3,12 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.OutputDirectory
 
 plugins {
-    alias(libs.plugins.android.library)
+    id("telos.android.library")
     alias(libs.plugins.kotlin.plugin.compose)
 }
 
 android {
     namespace = "dev.izumi.appopsnext"
-    compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = libs.versions.compileSdkMinor.get().toInt() } }
     // The host keeps API 26; entry into this independently guarded component requires API 35.
     defaultConfig {
         minSdk = 35
@@ -19,7 +18,6 @@ android {
         buildConfigField("String", "SHIZUKU_API_VERSION", "\"13.1.5\"")
     }
     buildFeatures { aidl = true; compose = true; buildConfig = true }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11 }
     kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_11) } }
 
 }
