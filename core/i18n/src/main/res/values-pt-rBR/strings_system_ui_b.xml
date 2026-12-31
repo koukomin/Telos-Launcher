@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_b_tab_home">Início</string>
+    <string name="sysui_b_tab_tweaks">Ajustes</string>
+    <string name="sysui_b_tab_security">Segurança</string>
+    <string name="sysui_b_tab_shizuku">Shizuku</string>
+    <string name="sysui_b_tab_battery">Bateria</string>
+    <string name="sysui_b_tab_watchdog">Monitoramento</string>
+    <string name="sysui_b_shizuku_off">O Shizuku está desativado</string>
+    <string name="sysui_b_search_placeholder">Pesquisar recursos do sistema</string>
+    <string name="sysui_b_processes_show_all">Mostrar todos (%1$d)</string>
+    <string name="sysui_b_processes_show_less">Mostrar menos (%1$d)</string>
+</resources>

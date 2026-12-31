@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">正在檢查…</string>
+    <string name="sysui_a_shizuku_starting">正在啟動 Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">無法啟動 Shizuku。請檢查下方的設定步驟後再試一次。</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">停止 Shizuku？</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">需要特權的功能（凍結、系統調整、電池保護）將停止運作，直到重新啟動 Shizuku。</string>
+    <string name="sysui_a_shizuku_stop_confirm">停止</string>
+    <string name="sysui_a_shell_confirm_title">執行特權指令？</string>
+    <string name="sysui_a_shell_confirm_body">此指令使用 Shizuku/root 特權執行，可能變更系統設定：\n\n%1$s</string>
+    <string name="sysui_a_shell_running">正在執行…</string>
+    <string name="sysui_a_shell_exit_code">結束代碼：%1$d</string>
+    <string name="sysui_a_shell_truncated">輸出已截斷，僅保留前 %1$d 個字元。</string>
+    <string name="sysui_a_shell_timed_out">指令執行逾時。</string>
+    <string name="sysui_a_shell_empty_output">（無輸出）</string>
+    <string name="sysui_a_shell_failed">無法執行指令。請確認 Shizuku 或 root 可用。</string>
+    <string name="sysui_a_battery_checking">正在檢查特權存取…</string>
+    <string name="sysui_a_battery_status_on">電池保護已開啟，且特權存取可用。</string>
+    <string name="sysui_a_battery_status_off">電池保護已關閉。</string>
+    <string name="sysui_a_battery_status_no_privileged">電池保護已開啟，但缺少特權存取，因此不會套用其規則。</string>
+    <string name="sysui_a_battery_not_applied">沒有 Shizuku 或 root 時不會套用。</string>
+    <string name="sysui_a_battery_open_shizuku">開啟 Shizuku 設定</string>
+    <string name="sysui_a_battery_radio_2g_warning">2G 速度很慢，可能造成訊息和數據通話延遲；部分網路已不再支援 2G。</string>
+    <string name="sysui_a_battery_data_warning">在螢幕關閉時關閉行動數據，可能會造成訊息、郵件和數據通話延遲，直到喚醒裝置。</string>
+    <string name="sysui_a_battery_holds_gps_label">GPS 例外：%1$s</string>
+    <string name="sysui_a_battery_holds_call_label">通話例外：%1$s</string>
+    <string name="sysui_a_battery_holds_none">未安裝任何例外應用程式</string>
+    <string name="sysui_a_tweaks_checking">正在檢查特權存取…</string>
+    <string name="sysui_a_tweaks_no_backend">未連線特權後端。請啟動 Shizuku 或授予 root 權限，然後重新檢查。</string>
+    <string name="sysui_a_tweaks_recheck">重新檢查連線</string>
+    <string name="sysui_a_tweaks_toggle_failed">無法套用系統調整。請檢查 Shizuku 或 root 是否仍可用。</string>
+    <string name="sysui_a_tweaks_unsupported">此裝置不支援。</string>
+    <string name="sysui_a_tweaks_pending">正在套用…</string>
+</resources>

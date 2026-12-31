@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_b_tab_home">Главная</string>
+    <string name="sysui_b_tab_tweaks">Настройки</string>
+    <string name="sysui_b_tab_security">Безопасность</string>
+    <string name="sysui_b_tab_shizuku">Shizuku</string>
+    <string name="sysui_b_tab_battery">Аккумулятор</string>
+    <string name="sysui_b_tab_watchdog">Мониторинг</string>
+    <string name="sysui_b_shizuku_off">Shizuku выключен</string>
+    <string name="sysui_b_search_placeholder">Поиск системных функций</string>
+    <string name="sysui_b_processes_show_all">Показать все (%1$d)</string>
+    <string name="sysui_b_processes_show_less">Показать меньше (%1$d)</string>
+</resources>
