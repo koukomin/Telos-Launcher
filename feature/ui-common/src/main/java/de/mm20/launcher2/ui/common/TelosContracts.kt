@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import de.mm20.launcher2.search.SavableSearchable
 
 /**
@@ -69,4 +71,19 @@ object AppLaunch {
 
     fun launch(context: Context, searchable: SavableSearchable): Boolean =
         handler?.invoke(context, searchable) ?: false
+}
+
+/**
+ * Embedded system-dashboard tab hosts. The tweaks and security-hub bodies
+ * still live in the shell (:app:ui) while the dashboard is in
+ * :feature:system, so the shell registers them at startup (see
+ * registerSystemDashboardHosts in :app:ui, called from LauncherApplication);
+ * unregistered means the tab renders empty.
+ */
+object SystemDashboardHosts {
+    @Volatile
+    var tweaks: (@Composable () -> Unit)? = null
+
+    @Volatile
+    var securityHub: (@Composable (Modifier) -> Unit)? = null
 }

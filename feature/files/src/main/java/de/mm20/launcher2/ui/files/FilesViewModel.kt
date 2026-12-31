@@ -59,10 +59,6 @@ import java.io.File
 /** A storage volume: the phone's own storage, an SD card, a USB drive. */
 data class StorageVolume(val name: String, val path: String, val total: Long, val free: Long, val removable: Boolean)
 
-data class ClipboardState(val paths: List<String>, val cut: Boolean, val rootMode: Boolean, val shizukuMode: Boolean = false)
-
-class FilesClipboard { var value by mutableStateOf<ClipboardState?>(null) }
-
 data class TaskState(val title: String, val progress: Float?, val cancel: CancelFlag)
 
 /** An archive that needs a password; [retry] runs again once the password was accepted. [browsing] is true when the user is looking inside it. */

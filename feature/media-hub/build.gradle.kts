@@ -54,6 +54,7 @@ implementation(project(":feature:ui-common"))
     testImplementation(libs.robolectric)
     testImplementation("org.json:json:20261213")
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
+    androidTestImplementation(project(":feature:media-docs"))
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)
 }

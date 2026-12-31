@@ -49,7 +49,7 @@ private val previewExts: Set<String>
  * Whether a file of a cloud or network storage may be downloaded to draw its preview.
  * [size] is the size reported by the storage (negative when unknown), [ext] the lower case extension.
  */
-internal fun shouldPreview(enabled: Boolean, size: Long, limit: Long, metered: Boolean, wifiOnly: Boolean, ext: String): Boolean {
+fun shouldPreview(enabled: Boolean, size: Long, limit: Long, metered: Boolean, wifiOnly: Boolean, ext: String): Boolean {
     if (!enabled) return false
     if (size <= 0L || limit <= 0L || size > limit) return false
     if (wifiOnly && metered) return false

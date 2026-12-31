@@ -493,3 +493,13 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Registers the shell-owned dashboard tab bodies for :feature:system (see SystemDashboardHosts). */
+fun registerSystemDashboardHosts() {
+    de.mm20.launcher2.ui.common.SystemDashboardHosts.tweaks = {
+        de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
+    }
+    de.mm20.launcher2.ui.common.SystemDashboardHosts.securityHub = { modifier ->
+        TelosSecurityHubBody(modifier)
+    }
+}
