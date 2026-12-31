@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.component
 
 /** Preserve old pin sets and temporarily unavailable actions when ordering shortcuts. */
-internal object PinnedActionOrder {
+object PinnedActionOrder {
     fun resolve(pins: Set<String>, order: List<String>, available: List<String>): List<String> =
         (order + available + pins.sorted()).distinct().filter { it in pins }
 

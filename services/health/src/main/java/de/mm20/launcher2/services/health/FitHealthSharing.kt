@@ -5,8 +5,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequest
+import androidx.work.ListenableWorker
+import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
@@ -58,6 +59,7 @@ data class FitSharedExercise(
 
 /** The durable outbox behind Health Connect sharing; implemented by the Fit journal repository. */
 interface FitShareQueue {
+    val workerClass: Class<out ListenableWorker>
     suspend fun sharingEnabled(): Boolean
     suspend fun pendingShares(): List<FitShareEvent>
     suspend fun isCurrentShare(event: FitShareEvent): Boolean
@@ -172,8 +174,8 @@ object FitHealthSharing {
     private const val WORK_NAME = "telos-fit-health-sharing"
     private const val PERIODIC_WORK_NAME = "telos-fit-health-sharing-periodic"
 
-    fun startBackgroundSync(context: Context) {
-        val work = PeriodicWorkRequestBuilder<FitHealthShareWorker>(15, TimeUnit.MINUTES)
+    fun startBackgroundSync(context: Context, workerClass: Class<out ListenableWorker>) {
+        val work = PeriodicWorkRequest.Builder(workerClass, 15, TimeUnit.MINUTES)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context.applicationContext)
@@ -189,8 +191,8 @@ object FitHealthSharing {
 
     // The queue is committed before scheduling. A fresh request replaces an old one so
     // a new edit arriving as a worker finishes cannot lose its retry.
-    private fun schedule(context: Context) {
-        val work = OneTimeWorkRequestBuilder<FitHealthShareWorker>()
+    private fun schedule(context: Context, workerClass: Class<out ListenableWorker>) {
+        val work = OneTimeWorkRequest.Builder(workerClass)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context.applicationContext)
@@ -199,8 +201,8 @@ object FitHealthSharing {
 
     suspend fun schedulePending(context: Context, repository: FitShareQueue) {
         if (repository.sharingEnabled()) {
-            runCatching { startBackgroundSync(context) }
-            if (repository.pendingShares().isNotEmpty()) runCatching { schedule(context) }
+            runCatching { startBackgroundSync(context, repository.workerClass) }
+            if (repository.pendingShares().isNotEmpty()) runCatching { schedule(context, repository.workerClass) }
         }
     }
 
