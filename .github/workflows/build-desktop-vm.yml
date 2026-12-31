@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: telos-desktop-vm-${{ github.ref }}
-  cancel-in-progress: false
+  # Preserve queued release work; cancel only superseded PR validation.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate-desktop:
@@ -38,6 +39,7 @@ jobs:
           dotnet-version: "8.0.x"
       - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r linux-x64 --self-contained true
       - run: python tools/release-shizuku-native-check-test.py
+      - run: bash tools/telos-android-vm/scripts/test_package_linux_appimage.sh
 
   validate-windows:
     name: Validate Windows desktop compilation
@@ -248,6 +250,7 @@ jobs:
     needs: build-x86-apk
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     env:
@@ -532,6 +535,7 @@ jobs:
   publish-release:
     name: Attach available desktop packages to the existing release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: package-desktop
     if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     permissions:

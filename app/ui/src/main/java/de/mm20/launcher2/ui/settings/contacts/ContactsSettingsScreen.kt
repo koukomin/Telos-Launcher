@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.plugin.PluginState
 import de.mm20.launcher2.ui.settings.plugins.SearchPluginSetupPreference
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
@@ -19,10 +18,6 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object ContactsSettingsRoute: NavKey
 
 @Composable
 fun ContactsSettingsScreen() {

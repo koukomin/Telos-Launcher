@@ -4,8 +4,19 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-files = Path("app/ui/build/outputs/androidTest-results").rglob("TEST-*.xml")
-cases = [case for path in files for case in ET.parse(path).getroot().iter("testcase")]
+def result_cases(module):
+    files = (Path(module) / "build/outputs/androidTest-results").rglob("TEST-*.xml")
+    return [case for path in files for case in ET.parse(path).getroot().iter("testcase")]
+
+OWNERS = {
+    "de.mm20.launcher2.ui.sync.SyncUiTest": "feature/sync",
+    "de.mm20.launcher2.ui.notes.NotesSyncStatusTest": "feature/notes",
+    "de.mm20.launcher2.ui.files.ListDensityTest": "feature/files",
+    "de.mm20.launcher2.ui.files.FileErrorPageTest": "feature/files",
+    "de.mm20.launcher2.ui.store.StoreDensityHudTest": "feature/store",
+    "de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest": "feature/system",
+}
+cases = result_cases("app/ui")
 expected = {
     "de.mm20.launcher2.ui.performance.DrawerBaselineStoreTest": 1,
     "de.mm20.launcher2.ui.performance.DrawerFrameMonitorTest": 1,
@@ -27,7 +38,7 @@ expected = {
     "de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest": 1,
 }
 for name, count in expected.items():
-    selected = [case for case in cases if case.get("classname") == name]
+    selected = [case for case in result_cases(OWNERS.get(name, "app/ui")) if case.get("classname") == name]
     if len(selected) != count or any(
         case.find(tag) is not None for case in selected for tag in ("failure", "error", "skipped")
     ):

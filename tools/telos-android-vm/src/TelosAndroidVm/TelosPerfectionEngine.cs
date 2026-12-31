@@ -518,7 +518,7 @@ public static class VirtualSensorsHelper
         for (int i = 0; i < pts.Count && !ct.IsCancellationRequested; i++)
         {
             var (lat, lon) = pts[i];
-            await GuestPowerTools.SetMockGpsAsync(adb, adbPort, lat, lon);
+            await GuestPowerTools.SetMockLocationAsync(adb, adbPort, lat, lon);
             onStep?.Invoke($"GPX {i + 1}/{pts.Count}: {lat:F4}, {lon:F4}");
             if (i + 1 < pts.Count) await Task.Delay(delayMs, ct);
         }

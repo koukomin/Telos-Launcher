@@ -1,0 +1,6 @@
+- fix(vm): generate and require Linux ARM64 AppImage packaging
+- i18n(system): translate system UI messages for ten additional locales
+- feat(system): wire battery Shizuku action and report existing monitor status
+- feat(system): Security Hub confirmations/states/row semantics and Watchdog timeline cards
+- feat(system): visible tab bar, hub search states, readable accents and draw-phase border animation
+- feat(system): confirmations, states and feedback for Shizuku, Battery and Tweaks

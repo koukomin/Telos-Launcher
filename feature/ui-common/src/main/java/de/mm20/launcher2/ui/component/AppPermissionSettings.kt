@@ -14,7 +14,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ktx.startActivitySafe
 
 /** Opens Android's app settings only after an explicit user action. */
-internal fun Context.openPermissionSettings() {
+fun Context.openPermissionSettings() {
     if (!startActivitySafe {
             action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
             data = Uri.fromParts("package", packageName, null)
@@ -24,7 +24,7 @@ internal fun Context.openPermissionSettings() {
 }
 
 @Composable
-internal fun AppPermissionSettingsButton(onClick: () -> Unit) {
+fun AppPermissionSettingsButton(onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(I18nR.string.au_video_open_settings))
     }

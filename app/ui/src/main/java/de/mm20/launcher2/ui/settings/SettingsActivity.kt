@@ -213,7 +213,7 @@ import de.mm20.launcher2.ui.settings.wikipedia.WikipediaSettingsScreen
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
 
-open class SettingsActivity : BaseActivity() {
+open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.SettingsThemeHost {
 
     private var initialRoute by mutableStateOf<NavKey?>(null)
 

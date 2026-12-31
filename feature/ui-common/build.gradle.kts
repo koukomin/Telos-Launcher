@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "de.mm20.launcher2.feature.uicommon"
 
+    buildFeatures { aidl = true }
+
     kotlin {
         compilerOptions {
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
@@ -53,6 +55,10 @@ dependencies {
     implementation(libs.coil.core)
     implementation(libs.coil.compose)
 
+    implementation(libs.androidx.biometric)
+    implementation(project(":core:crashreporter"))
+    implementation(project(":data:widgets"))
+    implementation(project(":ui-kmp"))
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
     implementation(project(":core:ktx"))

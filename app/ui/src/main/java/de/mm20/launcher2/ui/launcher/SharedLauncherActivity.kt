@@ -98,7 +98,7 @@ import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
 
 abstract class SharedLauncherActivity(
     private val mode: LauncherActivityMode
-) : BaseActivity() {
+) : BaseActivity(), de.mm20.launcher2.ui.performance.DrawerFrameMonitorHost {
 
     private val viewModel: LauncherScaffoldVM by viewModels()
 

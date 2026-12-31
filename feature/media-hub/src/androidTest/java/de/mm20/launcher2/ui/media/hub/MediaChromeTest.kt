@@ -39,7 +39,7 @@ class MediaChromeTest {
         compose.setContent {
             val baseDensity = LocalDensity.current
             val stack = androidx.navigation3.runtime.rememberNavBackStack(
-                de.mm20.launcher2.ui.settings.main.MainRoute
+                MediaHubRoute()
             )
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val targetWidth = if (wide) 720.dp else 320.dp

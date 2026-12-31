@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">正在检查…</string>
+    <string name="sysui_a_shizuku_starting">正在启动 Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">无法启动 Shizuku。请检查下方的设置步骤后重试。</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">停止 Shizuku？</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">需要特权的功能（冻结、系统调整、电池保护）将停止工作，直至重新启动 Shizuku。</string>
+    <string name="sysui_a_shizuku_stop_confirm">停止</string>
+    <string name="sysui_a_shell_confirm_title">运行特权命令？</string>
+    <string name="sysui_a_shell_confirm_body">此命令使用 Shizuku/root 特权运行，可能会修改系统设置：\n\n%1$s</string>
+    <string name="sysui_a_shell_running">正在运行…</string>
+    <string name="sysui_a_shell_exit_code">退出代码：%1$d</string>
+    <string name="sysui_a_shell_truncated">输出已截断，仅保留前 %1$d 个字符。</string>
+    <string name="sysui_a_shell_timed_out">命令执行超时。</string>
+    <string name="sysui_a_shell_empty_output">（无输出）</string>
+    <string name="sysui_a_shell_failed">无法运行命令。请确保 Shizuku 或 root 可用。</string>
+    <string name="sysui_a_battery_checking">正在检查特权访问…</string>
+    <string name="sysui_a_battery_status_on">电池保护已开启，且特权访问可用。</string>
+    <string name="sysui_a_battery_status_off">电池保护已关闭。</string>
+    <string name="sysui_a_battery_status_no_privileged">电池保护已开启，但缺少特权访问，因此不会应用其规则。</string>
+    <string name="sysui_a_battery_not_applied">没有 Shizuku 或 root 时不会应用。</string>
+    <string name="sysui_a_battery_open_shizuku">打开 Shizuku 设置</string>
+    <string name="sysui_a_battery_radio_2g_warning">2G 速度很慢，可能导致消息和数据通话延迟；部分网络已不再支持 2G。</string>
+    <string name="sysui_a_battery_data_warning">在屏幕关闭时关闭移动数据，可能会导致消息、邮件和数据通话延迟，直到唤醒设备。</string>
+    <string name="sysui_a_battery_holds_gps_label">GPS 例外：%1$s</string>
+    <string name="sysui_a_battery_holds_call_label">通话例外：%1$s</string>
+    <string name="sysui_a_battery_holds_none">未安装任何例外应用</string>
+    <string name="sysui_a_tweaks_checking">正在检查特权访问…</string>
+    <string name="sysui_a_tweaks_no_backend">未连接特权后端。请启动 Shizuku 或授予 root 权限，然后重新检查。</string>
+    <string name="sysui_a_tweaks_recheck">重新检查连接</string>
+    <string name="sysui_a_tweaks_toggle_failed">无法应用系统调整。请检查 Shizuku 或 root 是否仍然可用。</string>
+    <string name="sysui_a_tweaks_unsupported">此设备不支持。</string>
+    <string name="sysui_a_tweaks_pending">正在应用…</string>
+</resources>

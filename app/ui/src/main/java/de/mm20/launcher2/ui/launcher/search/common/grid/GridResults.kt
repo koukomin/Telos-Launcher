@@ -27,6 +27,9 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
 ) {
     @Suppress("NAME_SHADOWING")
     val columns = columns.coerceAtLeast(1)
+    // Match ListResults: one visual entry per stable searchable identity.
+    @Suppress("NAME_SHADOWING")
+    val items = items.distinctBy { it.key }
     if (before != null) {
         item(
             key = "$key-before",

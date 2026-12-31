@@ -105,7 +105,7 @@ import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import de.mm20.launcher2.services.files.remote.ConnectionsRoute
+import de.mm20.launcher2.ui.files.remote.ConnectionsRoute
 import de.mm20.launcher2.services.files.remote.RemotePath
 import java.io.File
 
@@ -136,7 +136,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     val filesPrefs = remember { context.getSharedPreferences("telos_files", android.content.Context.MODE_PRIVATE) }
     val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("files")
     var ftpPath by remember { mutableStateOf<String?>(null) }
-    ftpPath?.let { path -> de.mm20.launcher2.services.files.remote.FilesFtpServerDialog(path) { ftpPath = null } }
+    ftpPath?.let { path -> de.mm20.launcher2.ui.files.remote.FilesFtpServerDialog(path) { ftpPath = null } }
     var lockOnOpen by remember { mutableStateOf(filesPrefs.getBoolean("lock_on_open", false)) }
 
     var hasAccess by remember { mutableStateOf(hasAllFilesAccess(context)) }

@@ -13,6 +13,8 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
+import de.mm20.launcher2.applock.SettingsDeepLinkContract
+import de.mm20.launcher2.ui.common.TelosActivityIntents
 import android.widget.Toast
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -280,8 +282,7 @@ fun NoticeCard(onAccept: (Boolean) -> Unit) {
                 ) {
                     OutlinedButton(
                         onClick = {
-                            val intent = Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
-                                putExtra(de.mm20.launcher2.ui.settings.SettingsActivity.EXTRA_ROUTE, de.mm20.launcher2.ui.settings.SettingsActivity.ROUTE_STORE)
+                            val intent = TelosActivityIntents.settings(context, SettingsDeepLinkContract.ROUTE_STORE).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
                             context.startActivity(intent)
@@ -292,8 +293,7 @@ fun NoticeCard(onAccept: (Boolean) -> Unit) {
                     }
                     OutlinedButton(
                         onClick = {
-                            val intent = Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
-                                putExtra(de.mm20.launcher2.ui.settings.SettingsActivity.EXTRA_ROUTE, de.mm20.launcher2.ui.settings.SettingsActivity.ROUTE_NETWORK)
+                            val intent = TelosActivityIntents.settings(context, SettingsDeepLinkContract.ROUTE_NETWORK).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
                             context.startActivity(intent)

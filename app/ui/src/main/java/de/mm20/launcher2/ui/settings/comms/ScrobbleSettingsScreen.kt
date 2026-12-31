@@ -27,7 +27,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.scrobble.LastFm
 import de.mm20.launcher2.comms.scrobble.LibreFm
 import de.mm20.launcher2.comms.scrobble.ListenBrainz
@@ -39,10 +38,6 @@ import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object ScrobbleSettingsRoute : NavKey
 
 /**
  * Scrobbling of Telos Music, YouTube Music and Telos Radio: which sources are sent, and the sign in for

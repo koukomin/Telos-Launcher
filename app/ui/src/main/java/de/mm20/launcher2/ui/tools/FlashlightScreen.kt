@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
 import de.mm20.launcher2.ui.component.TelosTechPill
@@ -49,10 +48,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.*
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object FlashlightRoute : NavKey
 
 enum class FlashlightTarget(val label: String) {
     Flash("Camera Flash"),

@@ -46,7 +46,7 @@ import de.mm20.launcher2.ui.downloads.openInTelosDownloads
 /** Opens the player with a web address, a magnet link or a .torrent file. */
 fun openSource(context: Context, source: String, torrentFile: Boolean = false) {
     context.startActivity(
-        Intent(context, PlayerChoice.playerClass(context))
+        PlayerChoice.playerIntent(context)
             .putExtra(VideoPlayerActivity.EXTRA_SOURCE, source.trim())
             .putExtra(VideoPlayerActivity.EXTRA_IS_TORRENT, torrentFile)
     )

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.ArchivePath
+import de.mm20.launcher2.services.files.ArchiveSessions
 import de.mm20.launcher2.services.files.vault.VaultPath
 
 import de.mm20.launcher2.services.files.nameOf

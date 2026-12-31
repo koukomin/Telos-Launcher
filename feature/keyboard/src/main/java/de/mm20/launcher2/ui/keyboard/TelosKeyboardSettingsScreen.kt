@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
@@ -41,11 +40,8 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.component.telosTechSurface
-import kotlinx.serialization.Serializable
 import de.mm20.launcher2.services.speech.OfflineSttModelManager
 import de.mm20.launcher2.services.speech.SttModelStatus
-
-@Serializable data object TelosKeyboardRoute : NavKey
 
 @Composable
 fun TelosKeyboardSettingsScreen() {

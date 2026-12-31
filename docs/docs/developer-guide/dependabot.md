@@ -34,6 +34,12 @@ that catalog entry. The managed automatic Gradle submission uploads the resolved
 graph. `.github/workflows/dependency-graph.yml` verifies host and included-build
 security without duplicating that submission.
 
+AGP 9.5.3 requests Kotlin Gradle plugin 2.2.10 transitively. For GHSA-r937-wjx7-w2jp,
+the root and included `build-logic` classpaths select Kotlin Gradle plugin 2.4.21,
+matching the existing catalog. CI checks the resolved convention-build compile and
+runtime graphs against the stable 2.4.20 minimum; a catalog version alone does not
+establish that the vulnerable transitive dependency is gone.
+
 **Docs (npm).** VitePress pulls vite, esbuild, postcss, nanoid, rollup and Vue.
 Bump `docs/package.json` and set `overrides`, then regenerate
 `docs/package-lock.json`. `npm audit` in `docs/` must be clean or each leftover

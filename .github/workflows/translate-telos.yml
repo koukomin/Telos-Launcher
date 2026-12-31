@@ -21,6 +21,7 @@ concurrency:
 jobs:
   request:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       generate: ${{ steps.activation.outputs.generate }}
       partitions: ${{ steps.partitions.outputs.value }}

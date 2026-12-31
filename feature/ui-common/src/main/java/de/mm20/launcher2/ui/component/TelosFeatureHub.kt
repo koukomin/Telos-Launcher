@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
+import de.mm20.launcher2.ui.layout.UiRadius
 import de.mm20.launcher2.ui.layout.UiSpacing
 
 /**
@@ -74,7 +76,7 @@ fun TelosFeatureCard(
                 .fillMaxWidth()
                 .telosTechCard(
                     borderColor = accent.copy(alpha = if (isToggle && !checkedEnabled) 0.35f else 0.85f),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(UiRadius.Large),
                     backgroundColor = scheme.surfaceContainerLow,
                 )
                 .then(interactionModifier)
@@ -89,7 +91,7 @@ fun TelosFeatureCard(
                     Box(
                         Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(UiRadius.Medium))
                             .background(accent.copy(alpha = 0.22f))
                             .alpha(contentAlpha),
                         contentAlignment = Alignment.Center,
@@ -97,7 +99,11 @@ fun TelosFeatureCard(
                         Icon(
                             painterResource(icon),
                             contentDescription = null,
-                            tint = accent,
+                            tint = readableTechTextColor(
+                                accent.copy(alpha = 0.22f).compositeOver(scheme.surfaceContainerLow),
+                                accent,
+                                scheme.primary,
+                            ),
                             modifier = Modifier.size(26.dp),
                         )
                     }
@@ -203,7 +209,7 @@ fun TelosDeviceHero(
             .fillMaxWidth()
             .telosTechCard(
                 borderColor = TelosCyber.NeonCyan,
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(UiRadius.Large),
                 backgroundColor = scheme.surfaceContainerLow,
             )
             .padding(UiSpacing.Content),

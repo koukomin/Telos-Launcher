@@ -901,7 +901,7 @@
                                 <Button x:Name="BtnResetWmSize" Classes="secondary" Content="Reset Display Size" Click="ResetWmSize_Click" />
                                 <Button x:Name="BtnSoftRestartUi" Classes="secondary" Content="Restart Android UI" Click="SoftRestartUi_Click" />
                                 <Button x:Name="BtnExportCrashZip" Classes="secondary" Content="Export Crash ZIP" Click="ExportCrashBundle_Click" />
-                                <Button x:Name="BtnCompactDisk" Classes="primary" Content="Compact qcow2" Click="CompactDisk_Click" />
+                                <Button x:Name="BtnCompactDisk" Classes="primary" Content="Compact qcow2" Click="CompactDiskOffline_Click" />
                             </StackPanel>
                             <TextBlock x:Name="PerfStatusText" Text="Ready." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                         </StackPanel>
@@ -914,7 +914,7 @@
                                 <TextBlock Text="Named Snapshots &amp; Portable .tvm Bundle" FontSize="14" FontWeight="SemiBold" />
                                 <Grid ColumnDefinitions="*,8,Auto">
                                     <TextBox x:Name="NamedSnapTagBox" Grid.Column="0" Classes="dark" Watermark="Snapshot name (e.g. gaming-ready)" />
-                                    <Button x:Name="BtnSaveNamedSnap" Grid.Column="2" Classes="emerald" Content="Save w/ Thumb" Click="SaveNamedSnap_Click" />
+                                    <Button x:Name="BtnSaveNamedSnapWithThumb" Grid.Column="2" Classes="emerald" Content="Save w/ Thumb" Click="SaveNamedSnapWithThumb_Click" />
                                 </Grid>
                                 <Grid ColumnDefinitions="*,10,120">
                                     <ListBox x:Name="NamedSnapsList" Grid.Column="0" Height="92" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" SelectionChanged="NamedSnapsList_SelectionChanged" />
@@ -924,7 +924,7 @@
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button x:Name="BtnLoadNamedSnap" Classes="primary" Content="Restore" Click="LoadNamedSnap_Click" />
-                                    <Button x:Name="BtnDeleteNamedSnap" Classes="secondary" Content="Delete" Click="DeleteNamedSnap_Click" />
+                                    <Button x:Name="BtnDeleteNamedSnap" Classes="secondary" Content="Delete" Click="DeleteNamedSnapWithThumb_Click" />
                                     <Button x:Name="BtnExportTvm" Classes="secondary" Content="Export .tvm" Click="ExportTvm_Click" />
                                     <Button x:Name="BtnImportTvm" Classes="secondary" Content="Import .tvm" Click="ImportTvm_Click" />
                                 </StackPanel>

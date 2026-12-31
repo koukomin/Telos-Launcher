@@ -3,11 +3,16 @@ on:
   pull_request:
     paths:
       - 'app/ui/src/**/ui/sync/**'
+      - 'feature/sync/**'
       - 'tools/rclone*'
       - '.github/workflows/rclone*.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -33,4 +38,4 @@ jobs:
           unzip -j "$file.zip" "$file/rclone"
           echo "TELOS_TEST_RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
       - name: Run sync tests and compile instrumentation suite
-        run: ./gradlew :app:ui:testDefaultDebugUnitTest --tests 'de.mm20.launcher2.ui.sync.*' :app:ui:compileDefaultDebugAndroidTestKotlin :app:app:bundleRclone -Ptelos.rclone=true --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process
+        run: ./gradlew :feature:sync:testDefaultDebugUnitTest --tests 'de.mm20.launcher2.ui.sync.*' :feature:sync:compileDefaultDebugAndroidTestKotlin :app:ui:compileDefaultDebugAndroidTestKotlin :app:app:bundleRclone -Ptelos.rclone=true --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process

@@ -109,7 +109,7 @@ object FitHealthHub {
         false
     }
 
-    internal suspend fun refresh(
+    suspend fun refresh(
         context: Context,
         onActivity: suspend (FitHealthState) -> Unit,
     ): FitHealthState {

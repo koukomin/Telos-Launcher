@@ -148,7 +148,7 @@ fun TelosShizukuAppsPanel() {
 }
 
 @Composable
-private fun HubIcon(packageName: String) {
+fun HubIcon(packageName: String) {
     val context = LocalContext.current
     var bitmap by remember(packageName) { mutableStateOf(TelosIconCache.getCached(packageName)) }
     LaunchedEffect(packageName) {

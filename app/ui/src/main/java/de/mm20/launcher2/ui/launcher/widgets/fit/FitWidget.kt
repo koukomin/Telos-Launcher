@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import de.mm20.launcher2.ui.fit.FitJournalRepository
-import de.mm20.launcher2.ui.fit.FitHealthSharing
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,7 +125,7 @@ fun FitWidget(widget: FitWidget) {
                 val snack = LoggedMeal(name = context.getString(I18nR.string.fit_quick_snack), calories = 100, protein = 2f, carbs = 12f, fat = 4f, category = "snack")
                 scope.launch {
                     try {
-                        repository.add(snack, rememberFood = false)
+                        repository.addWidgetMeal(snack)
                         storageError = false
                     } catch (e: CancellationException) { throw e }
                       catch (_: Exception) { storageError = true }

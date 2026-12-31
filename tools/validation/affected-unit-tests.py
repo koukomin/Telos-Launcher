@@ -8,6 +8,7 @@ contains a build.gradle.kts and that module has unit tests under src/test
 (or src/commonTest for the JVM/KMP module). Changes to shared build files
 (version catalog, root/settings build scripts, convention plugins in
 build-logic, gradle wrapper) affect every module with unit tests.
+When old app/ui sources are removed after extraction, test their feature owners too.
 
 The unit-test task name depends on the module's flavors: modules using the
 telos.android.library.compose convention (or declaring a "default" product
@@ -59,17 +60,23 @@ def has_unit_tests(module_dir):
     return False
 
 
-def test_task(module_dir):
+def unit_test_task(module_dir):
     with open(os.path.join(ROOT, module_dir, "build.gradle.kts"),
               encoding="utf-8", errors="ignore") as f:
         build = f.read()
     if "telos.android.library.compose" in build or 'create("default")' in build:
-        return "testDefaultDebugUnitTest"
-    if "com.android.library" in build or "telos.android.library" in build \
+        task = "testDefaultDebugUnitTest"
+    elif "productFlavors" in build:
+        raise ValueError(f"Unknown product flavors in {module_dir}")
+    elif "com.android.library" in build or "telos.android.library" in build \
             or "com.android.application" in build \
             or "telos.android.application" in build:
-        return "testDebugUnitTest"
-    return "test"
+        task = "testDebugUnitTest"
+    elif "kotlin.jvm" in build or "org.jetbrains.kotlin.jvm" in build or "java-library" in build:
+        task = "test"
+    else:
+        raise ValueError(f"Unknown unit test task for {module_dir}")
+    return ":" + module_dir.replace(os.sep, ":") + ":" + task
 
 
 def main():
@@ -88,12 +95,22 @@ def main():
         owners = [m for m in modules if f == m or f.startswith(m + "/")]
         if owners:
             touched.add(max(owners, key=len))
+    moved_sources = [
+        f.removeprefix("app/ui/")
+        for f in files
+        if f.startswith("app/ui/src/") and not os.path.exists(os.path.join(ROOT, f))
+    ]
+    touched.update(
+        m for m in modules if m.startswith("feature/") and any(
+            os.path.isfile(os.path.join(ROOT, m, f)) for f in moved_sources
+        )
+    )
     affected = [
         m for m in modules
         if has_unit_tests(m) and (shared_change or m in touched)
     ]
     for module in affected:
-        print(f":{module.replace('/', ':')}:{test_task(module)}")
+        print(unit_test_task(module))
     print(
         f"# {len(affected)} affected module(s) with unit tests",
         file=sys.stderr,

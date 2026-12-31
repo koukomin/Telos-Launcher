@@ -40,7 +40,7 @@ class CompactMediaNavigationTest {
         var searches by mutableStateOf(0)
         compose.setContent {
             val density = LocalDensity.current
-            val stack = androidx.navigation3.runtime.rememberNavBackStack(de.mm20.launcher2.ui.settings.main.MainRoute)
+            val stack = androidx.navigation3.runtime.rememberNavBackStack(MediaHubRoute())
             CompositionLocalProvider(
                 LocalDensity provides Density(density.density, 2f),
                 de.mm20.launcher2.ui.locals.LocalBackStack provides stack,
