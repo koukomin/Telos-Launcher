@@ -1,0 +1,6 @@
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): remove files/media helpers from :app:ui
+- refactor(ui): move files/media helpers to :feature:ui-common
+- feat(desktop-vm): add Perfection Pack — auto-resize, gamepad bridge, drag-drop media scan/pull, privacy shutter, host call auto-mute, named snapshot thumbnails & .tvm, disk compact, watchdog recovery, GPX/sensors, proxy/VPN kill-switch, macro pro & live logcat
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui)
