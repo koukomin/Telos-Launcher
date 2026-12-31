@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.android.library)
+    id("telos.android.library")
     alias(libs.plugins.kotlin.plugin.serialization)
 }
 
@@ -10,11 +10,6 @@ val telosAbis = ((findProperty("telos.abi") as String?)?.takeIf { it.isNotBlank(
     ?: listOf("arm64-v8a"))
 
 android {
-    compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-        }
-    }
 
     ndkVersion = "27.0.12077973"
     defaultConfig {
@@ -38,15 +33,6 @@ android {
         }
     }
 
-    buildTypes {
-        release {
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-
     packaging.resources.pickFirsts += setOf(
         "META-INF/NOTICE.md",
         "META-INF/LICENSE.md",
@@ -55,11 +41,6 @@ android {
         "META-INF/LICENSE.txt",
         "META-INF/NOTICE.txt"
     )
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
 
     kotlin {
         compilerOptions {
