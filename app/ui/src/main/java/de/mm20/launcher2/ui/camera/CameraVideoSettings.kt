@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.camera
 
-import androidx.camera.video.Quality
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -13,8 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 
-internal enum class CameraVideoQuality(val quality: Quality, val label: String) {
-    HD(Quality.HD, "720p"), FHD(Quality.FHD, "1080p"), UHD(Quality.UHD, "4K");
+internal enum class CameraVideoQuality(val label: String) {
+    HD("720p"), FHD("1080p"), UHD("4K");
 
     companion object {
         fun fromPreference(value: String?): CameraVideoQuality =
@@ -50,7 +49,7 @@ internal data class CameraVideoOptions(
 )
 
 internal data class CameraVideoSupport(
-    val qualities: Set<Quality> = emptySet(),
+    val qualities: Set<CameraVideoQuality> = emptySet(),
     val frameRates: Set<Int> = emptySet(),
     val hevc: Boolean = false,
     val stabilization: Boolean = false,
@@ -86,10 +85,10 @@ internal fun CameraVideoSettings(
     Text(stringResource(I18nR.string.screenrec_resolution))
     VideoOptionRow {
         CameraVideoQuality.entries.filter {
-            (it.quality in support.qualities || it == options.quality) && (standard || it != CameraVideoQuality.UHD)
+            (it in support.qualities || it == options.quality) && (standard || it != CameraVideoQuality.UHD)
         }.forEach { quality ->
             FilterChip(options.quality == quality, { onChange(options.copy(quality = quality)) },
-                { Text(quality.label) }, enabled = enabled && quality.quality in support.qualities)
+                { Text(quality.label) }, enabled = enabled && quality in support.qualities)
         }
     }
     if (standard) {

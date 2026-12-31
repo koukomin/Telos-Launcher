@@ -15,7 +15,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.extensions.ExtensionMode
+import de.mm20.launcher2.services.camera.CameraExtensionModes
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -323,7 +323,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
             } else ready = true
         }, onHistogram = { bins = it }, onError = { failure ->
             lensId = null
-            if (mode == ExtensionMode.HDR || mode == ExtensionMode.NIGHT || mode == ExtensionMode.BOKEH) {
+            if (mode == CameraExtensionModes.HDR || mode == CameraExtensionModes.NIGHT || mode == CameraExtensionModes.BOKEH) {
                 mode = NativeCamera.MODE_PHOTO
             }
             error(failure)
@@ -698,9 +698,9 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                     add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video)
                                     add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
                                     add(NativeCamera.MODE_CODE to I18nR.string.camera_scan_code)
-                                    if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
-                                    if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
-                                    if (ExtensionMode.HDR in supported) add(ExtensionMode.HDR to I18nR.string.camera_hdr)
+                                    if (CameraExtensionModes.BOKEH in supported) add(CameraExtensionModes.BOKEH to I18nR.string.camera_mode_portrait)
+                                    if (CameraExtensionModes.NIGHT in supported) add(CameraExtensionModes.NIGHT to I18nR.string.camera_mode_night)
+                                    if (CameraExtensionModes.HDR in supported) add(CameraExtensionModes.HDR to I18nR.string.camera_hdr)
                                 }
                                 @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
                                     Surface(
