@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidxcompose)
     implementation(libs.zxing.core)
+    implementation(libs.androidx.exifinterface)
 
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
