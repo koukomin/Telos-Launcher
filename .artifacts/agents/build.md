@@ -27,12 +27,12 @@ Run `python3 tools/validation/check_github_security_gate.py` to audit all 3 secu
 - Build variants are a combination of a build type (`debug`, `release`, `nightly`) and a product flavor (`default`, `fdroid`), e.g. `assembleDefaultDebug`, `assembleFdroidRelease`.
 - Build a debug APK: `./gradlew assembleDefaultDebug`
 - Install to a connected device/emulator: `./gradlew installDefaultDebug`
-- **Verification Rule:** Note that `./gradlew :module:test` returns `NO-SOURCE` on untested modules (including `:app:ui`). When modifying `:app:ui` or untested modules, run `./gradlew :app:ui:compileDefaultDebugKotlin` or `./gradlew assembleDefaultDebug`. Run `./gradlew assembleFdroidDebug` when touching dependencies, flavors, permissions, or store/updater code.
+- **Verification Rule:** `./gradlew :module:test` returns `NO-SOURCE` on modules without tests (`:app:ui` has tests: `testDefaultDebugUnitTest`). When modifying `:app:ui` or untested modules, run `./gradlew :app:ui:compileDefaultDebugKotlin` or `./gradlew assembleDefaultDebug`. Run `./gradlew assembleFdroidDebug` when touching dependencies, flavors, permissions, or store/updater code.
 - Run all unit tests: `./gradlew test`
 - Run tests for a single module: `./gradlew :core:base:test` (module paths mirror the directory structure, e.g. `:data:locations:test`)
 - Run a single test class: `./gradlew :core:base:test --tests "de.mm20.launcher2.OpeningScheduleTest"`
 - Lint is non-fatal (`lint.abortOnError = false` in `app/app/build.gradle.kts`).
-- Unit tests exist in `core/ktx`, `core/base`, `data/locations`, `services/comms`, `services/store` and `data/store`; most other modules have no test suite.
+- Unit tests exist in several modules, including `app/ui`; check for `src/test` before assuming there are none.
 - CI (`.github/workflows/build-nightly.yml`) builds `assembleDefaultNightly` nightly.
 - Automated Daily Dependency Check: Scheduled GitHub Action (`.github/workflows/daily-dependency-check.yml`) executes daily at 06:00 UTC and updates `.github/daily-dependency-check.json`. That stamp is not the vulnerability list.
 - Automated pre-push AI audit: `python3 tools/ai-cli.py audit` or `python3 tools/validation/ai-audit.py`.
@@ -41,7 +41,7 @@ Run `python3 tools/validation/check_github_security_gate.py` to audit all 3 secu
 
 - [ ] Security Gate: Ran `python3 tools/ai-cli.py audit --strict-security` (or `python3 tools/validation/check_github_security_gate.py`) — verified 0 open alerts.
 - [ ] Dependencies: Ran `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache`.
-- [ ] Versioning: Verified `versionName` in `version.properties` is strictly higher than all existing releases.
+- [ ] Versioning: never bump in a PR; after merge, check that `Auto Release Bump` produced a `versionName` higher than all releases.
 - [ ] Documentation & Translations: Updated `readme.md`, `docs/`, `THIRD_PARTY_NOTICES.md`, and all `values-*` translations.
 
 Sourcery reviews pull requests in this repository. After opening or pushing to a pull request, wait for the `Sourcery review` check to finish, read its summary, and follow the `<agent_instructions>` in it. If no `Sourcery review` check appears within 5 minutes, carry on without it.

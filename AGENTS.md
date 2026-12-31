@@ -1,7 +1,7 @@
 # AGENTS.md
 
 **Single source of truth for every AI coding agent.** Do not add parallel instruction files
-(`CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `*-instructions.md`, …).
+(`CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `*-instructions.md`, …). The files in `.artifacts/agents/` below are parts of this one.
 
 ## Read only what the task needs
 
@@ -9,8 +9,8 @@
 | --- | --- |
 | UI, theme, icons, strings, app locks | `.artifacts/agents/ui.md` |
 | Performance, background work, persistence, playback, updates | `.artifacts/agents/runtime.md` |
-| Gradle, dependencies, security alerts, merge or release | `.artifacts/agents/build.md` |
-| New feature (check for reuse first), architecture, docs | `.artifacts/agents/reference.md` |
+| Gradle, dependencies, flavors, permissions, Store/updater code, security alerts, merge or release | `.artifacts/agents/build.md` |
+| New feature (check for reuse first), architecture, docs, Python tooling | `.artifacts/agents/reference.md` |
 
 Do not read the others. Screens are moving from `:app:ui` to `:feature:*` modules: trust `settings.gradle.kts` over older paths in docs, and compile `:app:ui` too after changing a feature module.
 
@@ -29,16 +29,16 @@ Keep desktop changes scoped to these paths, and never let a desktop build block 
 
 ## Workflow
 
-1. `git fetch origin main`, branch from `origin/main`. Check open PRs that touch the same files.
+1. `git fetch origin`. Stay on the assigned PR branch if there is one; otherwise branch from `origin/main`. Check open PRs that touch the same files. Fetch again and sync before pushing. Open critical/high security alerts come before unrelated features (see `build.md`).
 2. Locate with `python3 tools/ai-cli.py locate <feature>`. Use `grep` and bounded reads; never scan the tree or read large files whole.
 3. Reuse existing code before writing new code. Make the smallest change that solves the task; keep working features intact.
 4. Fix the cause, not the symptom. For a bug, add a test that fails without the fix when the module can be tested.
 5. Verify before pushing:
-   - `./gradlew :<module>:compileDefaultDebugKotlin` for every module you edited (`test` is `NO-SOURCE` for `:app:ui`, so it proves nothing there).
-   - `./gradlew :<module>:test` where tests exist.
+   - Compile every module you edited: `compileDefaultDebugKotlin` (modules with flavors, e.g. Compose ones), `compileDebugKotlin` (flavorless Android libraries), `compileKotlin` (JVM).
+   - Run existing tests, e.g. `./gradlew :app:ui:testDefaultDebugUnitTest`.
    - `python3 tools/validation/check-koin-graph.py`, `check-diff-safety.py`, and `check-ui-contract.py` for UI.
    - No Android SDK: run the Python checks and write `UNVERIFIED: no Android SDK in sandbox` in the PR.
-6. PR title uses a conventional type (`feat:`, `fix:`, `perf:`, `docs:`, `ci:`, `chore:`); other prefixes fail CI.
+6. PR title uses a type accepted by `.github/workflows/semantic-pr-title.yml` (`feat`, `fix`, `perf`, `docs`, `ci`, `chore`, `refactor`, `test`, `build`, `style`, `revert`).
 7. After pushing, read the checks and the review bots (including `Sourcery review`, wait up to 5 minutes) and fix failures from their logs. A red check is not done. Never disable or skip a test to get green.
 8. Never merge or release unless the user asks.
 
@@ -80,7 +80,7 @@ Keep desktop changes scoped to these paths, and never let a desktop build block 
 
 ## Always
 
-- Translate every new string into all supported languages (Greek first after English); see `ui.md`.
+- Translate every new string into all supported languages (Greek first after English); see `.artifacts/agents/ui.md`.
 - Update `readme.md` and `docs/` in the same change when behaviour changes; never document what is not implemented.
 - Record lessons at the lowest level: test plus `// INVARIANT:` comment, then `SUBSYSTEM_INVARIANTS.md`; only repo-wide rules belong here.
 - Licences: contributions are GPL-3.0-or-later (`plugins/sdk` and `core/shared`: Apache-2.0). Discuss big new features in an issue first.
