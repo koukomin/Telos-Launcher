@@ -20,10 +20,13 @@ fun TelosDotMatrixText(
     color: Color = MaterialTheme.colorScheme.primary,
     fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.Bold,
-    letterSpacing: TextUnit = 2.sp
+    letterSpacing: TextUnit = 2.sp,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
         text = text,
+        maxLines = maxLines,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         modifier = modifier,
         color = color,
         fontSize = fontSize,

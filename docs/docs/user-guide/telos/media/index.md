@@ -547,3 +547,8 @@ need to be reopened from Media.
 When Android exposes mounted removable storage, Stremio's HTTP cache settings offer an SD card or USB storage option. New playback sessions use the selected volume. If the selected volume is unavailable, playback can continue without persistent HTTP caching. Existing cache files are not moved automatically. Torrent and pre-cache storage are separate.
 
 Stremio pre-cache uses the selected cache volume, with one active pre-cache job and a maximum 48 MiB buffer per volume. Watched HTTP playback cache is already removed on completion when automatic deletion is enabled.
+
+
+## Video wallpaper
+
+In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Cancelling leaves your playlist intact. After confirmation Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.

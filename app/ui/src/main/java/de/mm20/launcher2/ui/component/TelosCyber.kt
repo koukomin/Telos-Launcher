@@ -96,6 +96,7 @@ fun TelosCyberAppBarTitle(
                 val statusBackground = MaterialTheme.colorScheme.surfaceContainerHigh
                 TelosDotMatrixText(
                     text = status.uppercase(),
+                    maxLines = 1,
                     fontSize = 10.sp,
                     letterSpacing = 0.75.sp,
                     color = readableTechTextColor(
@@ -247,4 +248,15 @@ fun TelosCyberMetricRow(
             fontWeight = FontWeight.SemiBold,
         )
     }
+}
+
+// INVARIANT: reserve title space before placing optional 48dp actions.
+internal fun needsCompactActions(widthDp: Int, scale: Float, buttons: Int) =
+    widthDp < buttons * 48 + 48 + 144 * scale.coerceAtLeast(1f)
+
+@Composable
+internal fun compactActionBar(buttons: Int): Boolean {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    return needsCompactActions((width / density.density).toInt(), density.fontScale, buttons)
 }

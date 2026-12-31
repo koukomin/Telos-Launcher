@@ -1,5 +1,7 @@
 # Telos Files
 
+On narrow screens or with larger text, use the pencil to rename a selection. Open More for Copy, Cut, Delete and toolbar actions.
+
 ![Telos Files](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-06-files.webp)
 
 
@@ -265,6 +267,10 @@ Directory browsing, listings, file sizes, downloads and resumed downloads are su
 
 Choose **Apps** in the overflow menu, search by app name or package and choose **Export**. Android asks where to create the file. Single-APK apps export as an APK; split apps export a ZIP containing base.apk and every split APK. A ZIP is not directly installable: installation requires a compatible split-package installer. App data and settings are not included. Interrupted exports are removed where the destination provider permits deletion; an app update during export is treated as a failed export.
 
+## Selecting files
+
+Hold a file to select it for Rename. Range selection and edge scrolling begin only after you drag beyond the touch threshold.
+
 ## Automatic cache maintenance
 
 File dock imports are capped at 128 MiB each and 256 MiB total, leaving 64 MiB free. Remove dock entries manually to make room.
@@ -292,3 +298,8 @@ If access changes during a Trash scan or cleanup, the controls become available 
 A folder listed as empty is removed only if it is still empty. If a public file cannot be moved into Trash, it is left in place.
 
 The scan covers accessible locations only. A partial cleanup displays the failed item count. The Files dialog also restores its controls after a failure.
+
+
+## Video wallpaper
+
+In Files, hold one local video and open More. In Videos or Viewer, open the video menu. Choose **Set wallpaper** and confirm in Android’s live wallpaper preview. Cancelling leaves your playlist intact. After confirmation Telos copies the video to private wallpaper storage. This replaces the active Telos playlist. Download remote videos locally first.
