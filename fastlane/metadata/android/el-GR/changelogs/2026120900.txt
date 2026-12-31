@@ -1,0 +1,7 @@
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- feat(desktop-vm): add Apex Pack — dual-pane guest explorer, Work Profile app cloner, Ctrl+K command palette, live sparklines & task manager, phone-to-VM cloner/Wi-Fi pairing, boot/disk benchmark, FPS lock & H.264 Pro overlay
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove 
