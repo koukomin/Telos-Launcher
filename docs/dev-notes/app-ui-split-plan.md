@@ -129,3 +129,35 @@ Still transitional `api()`, with the blocker for each:
   wrapping and hidden-API invocation directly; a `core:compat`
   bridge could cover the connection effect and tweaks probe first,
   but the wifi store keeps the `api()` until it moves.
+
+## Stage 3 progress — boundary APIs (2026-12-31)
+
+- **Shizuku/HiddenApiBypass done**: all five `:app:ui` call sites
+  (`PrivilegedConnectionEffect`, `TweaksSettingsScreenVM`,
+  `PrivilegedWifiStore`, `Fs.ShizukuShell`, `TelosSelfOptimizer`) go
+  through `ShizukuBridge` in `:core:compat`; both declarations dropped
+  to `implementation()` and the allowlist entries were removed.
+- **Health partially done**: trend reads (steps/sleep/weight),
+  sleep-stage summarizing and the permission-request contract moved
+  behind domain APIs in `:services:health`
+  (`HealthTrendRepository`, `FitSleepStages`, `HealthPermissions`).
+  Still transitional `api()`: `FitHealthHub`, `FitHealthSharing` and
+  `FitWeeklyWorkouts` use Health Connect types directly and are blocked
+  on UI-owned types (`FitJournalRepository`, `LoggedExercise`,
+  `FitSleepStage` now lives in `:services:health`); they move with a
+  `:feature:fit` extraction or a journal-repository interface.
+- **CameraX partially done**: `CameraVideoQuality` and
+  `CameraVideoSupport` are domain types and extension modes go through
+  `CameraExtensionModes` in `:services:camera`. Still transitional
+  `api()`: `NativeCamera` (the capture engine) and `PreviewView` in
+  `CameraScreen`; the engine cascades into `CameraSessionToken`,
+  `CameraVideoExport`, `CameraCodeDecoder` and the photo/video option
+  types, so it moves with `:feature:camera`, not as a lone file.
+- **Files infra partially done**: the two OkHttp usages outside Files
+  moved behind `:services:network` (`ProtectedHttpFetch` for the
+  webapp reader, `NextcloudNotesClient` for notes sync). Still
+  transitional `api()` in `:services:files`: `ArchiveFs`/
+  `ArchiveWriter`, the remote clients (cloud/OAuth/SMB/FTP/SSH/WebDAV),
+  `CryptomatorCrypto` and `ComicArchive`, all sharing the UI-owned
+  `Fs`/`FsEntry`/`RemoteModel` types — these move with
+  `:feature:files`, starting from the `Fs` interface and models.
