@@ -83,6 +83,16 @@ public sealed class VmConfig
     public bool LaptopAutoPilot { get; set; } = true;
     public bool EnableAppAutoProfiles { get; set; } = true;
     public bool AutoSafetySnapshotBeforeUpdate { get; set; } = true;
+
+    // Ultimate Speed & Next-Gen Features
+    public bool EnableVncZlib { get; set; } = true;
+    public bool EnableZeroCopyMemfd { get; set; } = false;
+    public bool AutoGuestTrimOnStop { get; set; } = true;
+    public bool AutoBidirectionalClipboard { get; set; } = true;
+    public bool EnableBalloonReclaim { get; set; } = true;
+    public bool ShowLivePerfHud { get; set; } = false;
+    public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
+    public bool InputSyncBroadcast { get; set; } = false;
 }
 
 public static class ConfigStore
@@ -191,6 +201,8 @@ public static class ConfigStore
         cfg.CustomPrivateDnsHost ??= string.Empty;
         cfg.LastHostFingerprint ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
+        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "offline"))
+            cfg.NetworkThrottleProfile = "unlimited";
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
             if (PlatformInfo.IsArm64)

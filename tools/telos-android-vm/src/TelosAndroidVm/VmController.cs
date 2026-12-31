@@ -121,9 +121,10 @@ public sealed class VmController : IDisposable
         }
 
         Monitor.Port = cfg.MonitorPort;
+        Vnc.EnableZlibCompression = cfg.EnableVncZlib;
         ActiveAccel = ProbeAccel(qemu);
         var vncDisplay = Math.Clamp(cfg.VncPort - 5900, 0, 99);
-        Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) · accel={ActiveAccel} · VNC=127.0.0.1:{cfg.VncPort}");
+        Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) · accel={ActiveAccel} · VNC=127.0.0.1:{cfg.VncPort} (zlib={cfg.EnableVncZlib})");
 
         string? secretFile = null;
         try
@@ -162,7 +163,10 @@ public sealed class VmController : IDisposable
                 sb.Append(audioArgs);
             }
 
-            // Performance devices: fast entropy & dynamic memory ballooning
+            // Performance devices: optional Linux memfd zero-copy RAM, fast entropy & dynamic memory ballooning
+            var useMemfd = QemuPerfTuningHelper.SupportsLinuxMemfd(cfg);
+            if (useMemfd)
+                sb.Append(QemuPerfTuningHelper.BuildMemoryArgs(cfg, true));
             sb.Append("-device virtio-rng-pci ");
             if (!isLowRam)
                 sb.Append("-device virtio-balloon-pci ");
@@ -226,9 +230,10 @@ public sealed class VmController : IDisposable
             }
             else
             {
+                var blkQueues = QemuPerfTuningHelper.BuildBlkQueueFlag(cfg);
                 sb.Append($"-object iothread,id=io0 ");
                 sb.Append($"-drive id=telosdisk,file=\"{activeDisk}\",if=none,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
-                sb.Append($"-device virtio-blk-pci,drive=telosdisk,iothread=io0 ");
+                sb.Append($"-device virtio-blk-pci,drive=telosdisk,iothread=io0{blkQueues} ");
             }
 
             if (needIso && File.Exists(sysImage))
@@ -449,6 +454,38 @@ public sealed class VmController : IDisposable
         PausedChanged?.Invoke(IsPaused);
         Vnc.SetPausedIdle(IsPaused || _windowHiddenOrIdle);
         return IsPaused;
+    }
+
+    public VmPerfSnapshot GetLivePerfSnapshot(VmConfig cfg)
+    {
+        var pwr = LaptopAutoPilot.Probe();
+        return new VmPerfSnapshot(
+            Vnc.CurrentFps,
+            Vnc.CurrentKbps,
+            Vnc.ActiveEncoding,
+            ActiveAccel,
+            ActiveGpuMode,
+            cfg.RamMb,
+            pwr.OnBattery,
+            IsPaused,
+            IsRunning,
+            AdbReady);
+    }
+
+    public async Task<string> ReclaimBalloonRamAsync(int targetMb)
+    {
+        if (!IsRunning) return "VM not running.";
+        var msg = await QemuPerfTuningHelper.ReclaimBalloonRamAsync(Monitor, targetMb);
+        Log?.Invoke(msg);
+        return msg;
+    }
+
+    public async Task<string> RunGuestTrimNowAsync(VmConfig cfg)
+    {
+        if (!AdbReady) return "Start VM and wait for ADB before trimming.";
+        var msg = await QemuPerfTuningHelper.RunGuestTrimAsync(cfg.AdbPort);
+        Log?.Invoke(msg);
+        return msg;
     }
 
     public async Task ResetAsync()
@@ -1006,6 +1043,10 @@ public sealed class VmController : IDisposable
         try { if (_scrcpy != null && !_scrcpy.HasExited) _scrcpy.Kill(entireProcessTree: true); } catch { }
         if (_qemu != null && !_qemu.HasExited)
         {
+            if (cfg.AutoGuestTrimOnStop && AdbReady && !cfg.IncognitoMode)
+            {
+                try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(cfg.AdbPort)); } catch { }
+            }
             if (cfg.WarmBootEnabled && !cfg.IncognitoMode && AdbReady)
             {
                 try
