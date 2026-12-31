@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ テキスト編集 / カーソルキー</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos クリップボードマネージャー</string>
+    <string name="keyboard_panel_paste_image">タップして画像を貼り付け</string>
+    <string name="keyboard_stt_listening">聞き取り中…</string>
+    <string name="keyboard_stt_ready">状態：準備完了（インストール済み）</string>
+    <string name="keyboard_stt_downloading_pct">ダウンロード中：%1$.0f%%</string>
+    <string name="keyboard_stt_verifying">モデルの整合性を確認中…</string>
+    <string name="keyboard_stt_error">エラー：%1$s</string>
+    <string name="keyboard_stt_size">サイズ：約40 MB</string>
+    <string name="keyboard_stt_download_language">%1$s の音声認識モデルをダウンロード中…</string>
+    <string name="keyboard_stt_models_title">オフライン音声入力とモデル</string>
+    <string name="more_a_media_space_error">⚠️ %1$s で一時的な問題が発生しました</string>
+</resources>

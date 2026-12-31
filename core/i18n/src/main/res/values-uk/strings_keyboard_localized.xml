@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Редагування тексту / клавіші курсора</string>
+    <string name="keyboard_panel_clipboard_title">📋 Менеджер буфера обміну Telos</string>
+    <string name="keyboard_panel_paste_image">Торкніться, щоб вставити зображення</string>
+    <string name="keyboard_stt_listening">Прослуховування…</string>
+    <string name="keyboard_stt_ready">Стан: готово (встановлено)</string>
+    <string name="keyboard_stt_downloading_pct">Завантаження: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Перевірка цілісності моделі…</string>
+    <string name="keyboard_stt_error">Помилка: %1$s</string>
+    <string name="keyboard_stt_size">Розмір: ~40 МБ</string>
+    <string name="keyboard_stt_download_language">Завантаження моделі розпізнавання мовлення для %1$s…</string>
+    <string name="keyboard_stt_models_title">Офлайн-голосове введення та моделі</string>
+    <string name="more_a_media_space_error">⚠️ У %1$s виникла тимчасова проблема</string>
+</resources>

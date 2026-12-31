@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Testu-edizioa / kurtsorearen geziak</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos arbel-kudeatzailea</string>
+    <string name="keyboard_panel_paste_image">Ukitu irudia itsasteko</string>
+    <string name="keyboard_stt_listening">Entzuten…</string>
+    <string name="keyboard_stt_ready">Egoera: prest (instalatuta)</string>
+    <string name="keyboard_stt_downloading_pct">Deskargatzen: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Ereduaren osotasuna egiaztatzen…</string>
+    <string name="keyboard_stt_error">Errorea: %1$s</string>
+    <string name="keyboard_stt_size">Tamaina: ~40 MB</string>
+    <string name="keyboard_stt_download_language">%1$s hizkuntzarako ahots-ezagutzako eredua deskargatzen…</string>
+    <string name="keyboard_stt_models_title">Lineaz kanpoko ahots-idazketa eta ereduak</string>
+    <string name="more_a_media_space_error">⚠️ %1$s aplikazioak aldi baterako arazo bat izan du</string>
+</resources>

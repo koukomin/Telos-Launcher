@@ -33,7 +33,7 @@ fun TextEditingPanel(onAction: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "✂️ Text Editing / Cursor D-Pad",
+            stringResource(I18nR.string.keyboard_panel_edit_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -93,7 +93,7 @@ fun ClipboardPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            "📋 Telos Clipboard Manager",
+            stringResource(I18nR.string.keyboard_panel_clipboard_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -129,7 +129,7 @@ fun ClipboardPanel(
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    "Tap to paste image",
+                                    stringResource(I18nR.string.keyboard_panel_paste_image),
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

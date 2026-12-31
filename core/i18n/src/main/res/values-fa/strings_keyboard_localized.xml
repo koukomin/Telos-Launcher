@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ ویرایش متن / کلیدهای مکان‌نما</string>
+    <string name="keyboard_panel_clipboard_title">📋 مدیر کلیپ‌بورد Telos</string>
+    <string name="keyboard_panel_paste_image">برای جای‌گذاری تصویر ضربه بزنید</string>
+    <string name="keyboard_stt_listening">در حال گوش دادن…</string>
+    <string name="keyboard_stt_ready">وضعیت: آماده (نصب‌شده)</string>
+    <string name="keyboard_stt_downloading_pct">در حال بارگیری: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">در حال بررسی یکپارچگی مدل…</string>
+    <string name="keyboard_stt_error">خطا: %1$s</string>
+    <string name="keyboard_stt_size">اندازه: حدود ۴۰ مگابایت</string>
+    <string name="keyboard_stt_download_language">در حال بارگیری مدل تشخیص گفتار برای %1$s…</string>
+    <string name="keyboard_stt_models_title">تایپ صوتی آفلاین و مدل‌ها</string>
+    <string name="more_a_media_space_error">⚠️ %1$s با مشکلی موقت روبه‌رو شد</string>
+</resources>

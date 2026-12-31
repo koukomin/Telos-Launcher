@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Penyuntingan teks / kekunci kursor</string>
+    <string name="keyboard_panel_clipboard_title">📋 Pengurus papan klip Telos</string>
+    <string name="keyboard_panel_paste_image">Ketik untuk menampal imej</string>
+    <string name="keyboard_stt_listening">Mendengar…</string>
+    <string name="keyboard_stt_ready">Status: sedia (dipasang)</string>
+    <string name="keyboard_stt_downloading_pct">Memuat turun: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Mengesahkan integriti model…</string>
+    <string name="keyboard_stt_error">Ralat: %1$s</string>
+    <string name="keyboard_stt_size">Saiz: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Memuat turun model pengecaman pertuturan untuk %1$s…</string>
+    <string name="keyboard_stt_models_title">Penaipan suara luar talian dan model</string>
+    <string name="more_a_media_space_error">⚠️ %1$s mengalami masalah sementara</string>
+</resources>

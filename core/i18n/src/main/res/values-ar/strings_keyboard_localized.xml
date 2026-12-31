@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ تحرير النص / أزرار المؤشر</string>
+    <string name="keyboard_panel_clipboard_title">📋 مدير حافظة Telos</string>
+    <string name="keyboard_panel_paste_image">اضغط للصق الصورة</string>
+    <string name="keyboard_stt_listening">جارٍ الاستماع…</string>
+    <string name="keyboard_stt_ready">الحالة: جاهز (مثبّت)</string>
+    <string name="keyboard_stt_downloading_pct">جارٍ التنزيل: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">جارٍ التحقق من سلامة النموذج…</string>
+    <string name="keyboard_stt_error">خطأ: %1$s</string>
+    <string name="keyboard_stt_size">الحجم: حوالي 40 م.ب</string>
+    <string name="keyboard_stt_download_language">جارٍ تنزيل نموذج تحويل الكلام إلى نص للغة %1$s…</string>
+    <string name="keyboard_stt_models_title">الإملاء الصوتي دون اتصال والنماذج</string>
+    <string name="more_a_media_space_error">⚠️ واجه %1$s مشكلة مؤقتة</string>
+</resources>

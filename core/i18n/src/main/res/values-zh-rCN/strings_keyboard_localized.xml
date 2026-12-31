@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ 文本编辑 / 光标方向键</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos 剪贴板管理器</string>
+    <string name="keyboard_panel_paste_image">点按以粘贴图片</string>
+    <string name="keyboard_stt_listening">正在聆听…</string>
+    <string name="keyboard_stt_ready">状态：就绪（已安装）</string>
+    <string name="keyboard_stt_downloading_pct">正在下载：%1$.0f%%</string>
+    <string name="keyboard_stt_verifying">正在验证模型完整性…</string>
+    <string name="keyboard_stt_error">错误：%1$s</string>
+    <string name="keyboard_stt_size">大小：约 40 MB</string>
+    <string name="keyboard_stt_download_language">正在下载 %1$s 的语音识别模型…</string>
+    <string name="keyboard_stt_models_title">离线语音输入和模型</string>
+    <string name="more_a_media_space_error">⚠️ %1$s 遇到临时问题</string>
+</resources>

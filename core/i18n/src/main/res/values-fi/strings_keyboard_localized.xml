@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Tekstin muokkaus / kohdistinnäppäimet</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos-leikepöytä</string>
+    <string name="keyboard_panel_paste_image">Liitä kuva napauttamalla</string>
+    <string name="keyboard_stt_listening">Kuunnellaan…</string>
+    <string name="keyboard_stt_ready">Tila: valmis (asennettu)</string>
+    <string name="keyboard_stt_downloading_pct">Ladataan: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Tarkistetaan mallin eheyttä…</string>
+    <string name="keyboard_stt_error">Virhe: %1$s</string>
+    <string name="keyboard_stt_size">Koko: ~40 Mt</string>
+    <string name="keyboard_stt_download_language">Ladataan puheentunnistusmallia kielelle %1$s…</string>
+    <string name="keyboard_stt_models_title">Offline-puhekirjoitus ja mallit</string>
+    <string name="more_a_media_space_error">⚠️ Sovelluksessa %1$s ilmeni tilapäinen ongelma</string>
+</resources>

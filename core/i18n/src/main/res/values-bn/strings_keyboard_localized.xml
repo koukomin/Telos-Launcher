@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ টেক্সট সম্পাদনা / কার্সর বোতাম</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos ক্লিপবোর্ড ম্যানেজার</string>
+    <string name="keyboard_panel_paste_image">ছবি পেস্ট করতে ট্যাপ করুন</string>
+    <string name="keyboard_stt_listening">শুনছে…</string>
+    <string name="keyboard_stt_ready">অবস্থা: প্রস্তুত (ইনস্টল করা)</string>
+    <string name="keyboard_stt_downloading_pct">ডাউনলোড হচ্ছে: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">মডেলের অখণ্ডতা যাচাই হচ্ছে…</string>
+    <string name="keyboard_stt_error">ত্রুটি: %1$s</string>
+    <string name="keyboard_stt_size">আকার: প্রায় 40 এমবি</string>
+    <string name="keyboard_stt_download_language">%1$s এর জন্য কথাকে লেখায় রূপান্তরের মডেল ডাউনলোড হচ্ছে…</string>
+    <string name="keyboard_stt_models_title">অফলাইন ভয়েস টাইপিং ও মডেল</string>
+    <string name="more_a_media_space_error">⚠️ %1$s একটি সাময়িক সমস্যার সম্মুখীন হয়েছে</string>
+</resources>

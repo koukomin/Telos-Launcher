@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Edição de texto / setas do cursor</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gerenciador da área de transferência Telos</string>
+    <string name="keyboard_panel_paste_image">Toque para colar a imagem</string>
+    <string name="keyboard_stt_listening">Ouvindo…</string>
+    <string name="keyboard_stt_ready">Status: pronto (instalado)</string>
+    <string name="keyboard_stt_downloading_pct">Baixando: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verificando a integridade do modelo…</string>
+    <string name="keyboard_stt_error">Erro: %1$s</string>
+    <string name="keyboard_stt_size">Tamanho: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Baixando o modelo de reconhecimento de fala para %1$s…</string>
+    <string name="keyboard_stt_models_title">Digitação por voz offline e modelos</string>
+    <string name="more_a_media_space_error">⚠️ %1$s encontrou um problema temporário</string>
+</resources>

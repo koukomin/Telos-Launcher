@@ -157,7 +157,7 @@ fun TelosKeyboardSettingsScreen() {
             }
 
             TelosCyberSectionLabel(
-                "Offline Voice Typing & Models",
+                stringResource(I18nR.string.keyboard_stt_models_title),
                 accent = TelosCyber.NeonCyan,
             )
 
@@ -232,11 +232,11 @@ fun TelosKeyboardSettingsScreen() {
                                 )
                                 Text(
                                     text = when {
-                                        isInstalled -> "Status: Ready (Installed)"
-                                        currentState?.status == SttModelStatus.Downloading -> "Downloading: %.0f%%".format(currentState.progress * 100f)
-                                        currentState?.status == SttModelStatus.Verifying -> "Verifying model integrity..."
-                                        currentState?.status == SttModelStatus.Error -> "Error: ${currentState.error}"
-                                        else -> "Size: ~40 MB"
+                                        isInstalled -> stringResource(I18nR.string.keyboard_stt_ready)
+                                        currentState?.status == SttModelStatus.Downloading -> stringResource(I18nR.string.keyboard_stt_downloading_pct, currentState.progress * 100f)
+                                        currentState?.status == SttModelStatus.Verifying -> stringResource(I18nR.string.keyboard_stt_verifying)
+                                        currentState?.status == SttModelStatus.Error -> stringResource(I18nR.string.keyboard_stt_error, currentState.error.orEmpty())
+                                        else -> stringResource(I18nR.string.keyboard_stt_size)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (isInstalled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant

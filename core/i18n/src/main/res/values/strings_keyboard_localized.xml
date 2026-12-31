@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Text editing / cursor D-pad</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos clipboard manager</string>
+    <string name="keyboard_panel_paste_image">Tap to paste image</string>
+    <string name="keyboard_stt_listening">Listening…</string>
+    <string name="keyboard_stt_ready">Status: Ready (installed)</string>
+    <string name="keyboard_stt_downloading_pct">Downloading: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verifying model integrity…</string>
+    <string name="keyboard_stt_error">Error: %1$s</string>
+    <string name="keyboard_stt_size">Size: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Downloading STT model for %1$s…</string>
+    <string name="keyboard_stt_models_title">Offline voice typing &amp; models</string>
+</resources>
