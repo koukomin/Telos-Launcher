@@ -1,0 +1,1 @@
+- chore(build): unify dependency versions in the catalog
