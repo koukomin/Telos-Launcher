@@ -43,11 +43,25 @@ def main():
             highest_tag = max(valid_tags)
             curr_parts = list(map(int, v_name.split(".")))
             if curr_parts <= highest_tag:
+                # Need to bump. Parallel bump runs can leave orphan tags
+                # whose versionCode is ahead of this checkout's file, so
+                # derive the next code from the tags as well; otherwise
+                # release-version.py rejects a non-increasing versionCode.
+                tag_codes = []
+                for parts in sorted(valid_tags, reverse=True)[:20]:
+                    tag = "v" + ".".join(map(str, parts))
+                    try:
+                        props = git("show", f"{tag}:version.properties")
+                    except subprocess.CalledProcessError:
+                        continue
+                    for line in props.splitlines():
+                        if line.startswith("versionCode="):
+                            tag_codes.append(int(line.split("=", 1)[1]))
                 # Need to bump
                 new_parts = highest_tag[:]
                 new_parts[2] += 1
                 v_name = f"{new_parts[0]}.{new_parts[1]}.{new_parts[2]}"
-                v_code += 1
+                v_code = max([v_code] + tag_codes) + 1
     except subprocess.CalledProcessError:
         pass
 
