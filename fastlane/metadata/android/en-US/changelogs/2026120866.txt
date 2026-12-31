@@ -1,0 +1,1 @@
+- refactor(speech): move Vosk/Tesseract behind :services:speech
