@@ -7,9 +7,3 @@ core/base/build.gradle.kts:project(":core:shared")
 # Transitional stage-1 extraction (app-ui-split-plan.md): Files infra types
 # are still used from :app:ui, so :services:files re-exports them until the
 # usages move and these drop back to implementation().
-services/camera/build.gradle.kts:libs.androidx.camera.core
-services/camera/build.gradle.kts:libs.androidx.camera.camera2
-services/camera/build.gradle.kts:libs.androidx.camera.lifecycle
-services/camera/build.gradle.kts:libs.androidx.camera.view
-services/camera/build.gradle.kts:libs.androidx.camera.video
-services/camera/build.gradle.kts:libs.androidx.camera.extensions

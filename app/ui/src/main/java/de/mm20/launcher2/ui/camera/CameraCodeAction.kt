@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraCode
+
 import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiNetworkSuggestion

@@ -1,5 +1,13 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraCode
+import de.mm20.launcher2.services.camera.CameraRawCapture
+import de.mm20.launcher2.services.camera.CameraVideoMode
+import de.mm20.launcher2.services.camera.CameraVideoOptions
+import de.mm20.launcher2.services.camera.CameraVideoQuality
+import de.mm20.launcher2.services.camera.CameraVideoSupport
+import de.mm20.launcher2.services.camera.NativeCamera
+
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -16,7 +24,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import de.mm20.launcher2.services.camera.CameraExtensionModes
-import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
@@ -200,9 +207,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     }
     var lastPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     var detectedCode by remember { mutableStateOf<CameraCode?>(null) }
-    val preview = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-        scaleType = PreviewView.ScaleType.FILL_CENTER
-    } }
+    val preview = remember { NativeCamera.createPreview(context) }
     val camera = remember(owner) { NativeCamera(context, owner) }
     fun selectManual(enabled: Boolean) {
         if (enabled && !manual) {
@@ -411,7 +416,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 if (!canFinish(token)) return@launch
                 val id = camera.cameraId
                 if (raw && id != null && camera.rawAvailable) {
-                    val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
+                    val rotation = camera.sensorRotationDegrees(preview.display?.rotation ?: 0)
                     val rawExposure = if (manual && camera.manualAvailable) {
                         CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong(), focusDiopters, whiteBalance, canFuseRaw && rawHdr)
                     } else null
@@ -441,10 +446,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     finally { if (canFinish(token)) rebind++ }
                 } else {
                     val frames = try {
-                        val ev = camera.camera?.cameraInfo?.exposureState
-                        if (burstActive && ev?.isExposureCompensationSupported == true &&
-                            ev.exposureCompensationIndex > ev.exposureCompensationRange.lower &&
-                            ev.exposureCompensationIndex < ev.exposureCompensationRange.upper) camera.bracketFrames() else emptyList()
+                        val ev = camera.exposureCompensation()
+                        if (burstActive && ev != null && ev[0] == 1 && ev[1] > ev[2] && ev[1] < ev[3]) camera.bracketFrames() else emptyList()
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         if (cancelled is TimeoutCancellationException && canFinish(token)) error(cancelled.message.orEmpty())
                         throw cancelled
@@ -452,7 +455,12 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                         if (canFinish(token)) error(failure.message.orEmpty())
                         return@launch
                     }
-                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames.drop(1)),
+                    val captureOptions = photoOptions.copy(brackets = frames.drop(1))
+                    val captureLocation = freshLocation()
+                    camera.capture(format, keepExif, flash, hidden, captureLocation,
+                        passthrough = captureOptions.canKeepOriginalJpeg(format, keepExif),
+                        brackets = captureOptions.brackets,
+                        encode = { source, target -> encodeCameraPhoto(source, target, format, keepExif, captureLocation, captureOptions) },
                         reference = frames.firstOrNull(), onDone = { uri ->
                             if (canFinish(token)) {
                                 if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
@@ -560,15 +568,15 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     }
                     Box(Modifier.fillMaxSize().pointerInput(ready) {
                         detectTransformGestures { _, _, scale, _ ->
-                            val state = camera.camera?.cameraInfo?.zoomState?.value
-                            zoom = (zoom * scale).coerceIn(state?.minZoomRatio ?: 1f, state?.maxZoomRatio ?: 4f)
+                            val range = camera.zoomRange()
+                            zoom = (zoom * scale).coerceIn(range?.first ?: 1f, range?.second ?: 4f)
                             camera.zoom(zoom)
                         }
                     }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen, manual, aeLock) {
                         detectTapGestures(onLongPress = { target ->
                             if (ready && !toolsOpen && !evOpen && !manual && !aeLock && focusDiopters == null) {
                                 val focus = marker ?: Offset(size.width / 2f, size.height / 2f)
-                                if (camera.focus(preview, focus.x, focus.y, target)) {
+                                if (camera.focus(preview, focus.x, focus.y, target.x to target.y)) {
                                     marker = focus
                                     metered = target
                                 }

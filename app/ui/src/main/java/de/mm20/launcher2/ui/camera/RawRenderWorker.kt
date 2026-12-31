@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraRawCapture
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
