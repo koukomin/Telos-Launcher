@@ -1,0 +1,2 @@
+- refactor(feature): remove old :app:ui copies moved to :feature:ui-common (stage 6a)
+- refactor(feature): move preferences/view/colorpicker/dragndrop/emoji/markdown, ktx, BaseActivity, UriDeleteDialog, WebAppProfiles, DesktopLanPairClient to :feature:ui-common (stage 6a)
