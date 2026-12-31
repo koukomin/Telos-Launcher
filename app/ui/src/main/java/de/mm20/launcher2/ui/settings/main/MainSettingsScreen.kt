@@ -177,7 +177,7 @@ fun MainSettingsScreen() {
                 leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
-                        TextButton(onClick = { queryState.edit { delete(0, length) } }) {
+                        TextButton(onClick = { queryState.edit { replace(0, length, "") } }) {
                             Text(stringResource(I18nR.string.ts_clear))
                         }
                     }
