@@ -1,0 +1,5 @@
+- ci: add Roborazzi screenshot test infrastructure
+- ci: add affected-module unit test selector
+- chore(ci): bump amannn/action-semantic-pull-request (#280)
+- docs: align the desktop-mode note with the restored Linux desktop
+- docs: restore desktop and Android VM targets in the platform rule
