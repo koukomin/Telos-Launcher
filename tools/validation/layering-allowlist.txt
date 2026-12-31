@@ -1,0 +1,2 @@
+# Known layering exceptions, one `from-module -> to-module` per line.
+# Empty for now: core/data/services/libs follow the rules in check-layering.py.
