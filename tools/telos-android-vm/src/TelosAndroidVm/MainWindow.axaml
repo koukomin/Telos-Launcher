@@ -223,6 +223,16 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+
+                        <!-- Live FPS / Kbps / Encoding / Bottleneck Doctor HUD -->
+                        <Border x:Name="DisplayPerfHud" Background="#CC090D16" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="10"
+                                Padding="10,7" Margin="12,12" VerticalAlignment="Top" HorizontalAlignment="Left" IsVisible="False">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="DisplayPerfHudTitle" Text="HUD · — FPS" FontSize="11.5" FontWeight="Bold" Foreground="#A5B4FC" FontFamily="Consolas,Menlo,monospace" />
+                                <TextBlock x:Name="DisplayPerfHudDetail" Text="Waiting for stream..." FontSize="10.5" Foreground="#E2E8F0" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" MaxWidth="310" />
+                                <Button x:Name="DisplayPerfHudFixBtn" Classes="emerald" Content="Apply Fix" Padding="8,2" FontSize="10.5" Click="HudFix_Click" IsVisible="False" HorizontalAlignment="Left" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
                     </Grid>
                 </Border>
 
@@ -260,6 +270,8 @@
                             <Button x:Name="TbRecordBtn" Classes="tb" Content="Record MP4" Click="TbRecord_Click" IsEnabled="False" />
                             <Button x:Name="TbScrcpyBtn" Classes="tb" Content="scrcpy" Click="FocusWindow_Click" IsEnabled="False" />
                             <Rectangle Width="1" Height="20" Fill="#334155" Margin="2,0" />
+                            <Button x:Name="TbHudBtn" Classes="tb" Content="HUD" Click="TbHud_Click" />
+                            <Button x:Name="TbMiniPhoneBtn" Classes="tb" Content="Mini-Phone" Click="TbMiniPhone_Click" />
                             <Button x:Name="TbSettingsBtn" Classes="tb" Content="Settings" Click="TbSettings_Click" />
                             <Button x:Name="TbFullscreenBtn" Classes="tbAccent" Content="Fullscreen" Click="TbFullscreen_Click" />
                         </StackPanel>
@@ -760,6 +772,67 @@
                             <ListBox x:Name="AppProfilesList" Height="82" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
                         </StackPanel>
                     </Border>
+
+                    <!-- 9. Ultimate Speed, QR Instant Handoff, FOSS App Store, Auto-Tiling & Per-App Net Control -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Ultimate Speed Engine (Zlib VNC, memfd, fstrim, Balloon &amp; Clipboard Sync)" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <CheckBox x:Name="StudioZlibCheck" Content="VNC Zlib Compression (lower CPU &amp; bandwidth)" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioMemfdCheck" Content="Linux Zero-Copy memfd RAM (VirGL/Venus/9p)" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioTrimOnStopCheck" Content="Auto Guest fstrim on VM Stop" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="6">
+                                    <CheckBox x:Name="StudioBiClipCheck" Content="Auto Bidirectional Clipboard (VNC CutText + Sync)" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioBalloonCheck" Content="Balloon RAM Reclaim when hidden in Tray" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioInputSyncCheck" Content="Multi-Instance Input Sync (mirror taps via localhost)" Click="NextGenPolicy_Changed" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnTrimNow" Classes="secondary" Content="Run Guest fstrim" Click="RunTrimNow_Click" />
+                                <Button x:Name="BtnReclaimRam" Classes="secondary" Content="Reclaim RAM (Balloon)" Click="ReclaimRamNow_Click" />
+                                <Button x:Name="BtnTileSide" Classes="primary" Content="Tile Side-by-Side" Click="TileSideBySide_Click" />
+                                <Button x:Name="BtnTileGrid" Classes="primary" Content="Tile 2×2 Grid" Click="TileGrid2x2_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="QR Instant Handoff (Phone ↔ VM)" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="Scan with your phone camera on the same Wi-Fi to beam APKs, files, or links straight into Telos VM." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnToggleQrServer" Classes="emerald" Content="Start QR Pairing" Click="ToggleQrHandoff_Click" />
+                                    <Button x:Name="BtnCopyQrUrl" Classes="secondary" Content="Copy URL" Click="CopyQrUrl_Click" IsEnabled="False" />
+                                </StackPanel>
+                                <Border Background="#FFFFFF" CornerRadius="8" Padding="6" HorizontalAlignment="Left" x:Name="QrCodeFrame" IsVisible="False">
+                                    <Image x:Name="QrCodeImage" Width="156" Height="156" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock x:Name="QrPairingStatusText" Text="Server stopped." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Curated FOSS App Store &amp; Per-App Net Control" FontSize="14" FontWeight="SemiBold" />
+                                <ListBox x:Name="CatalogAppsList" Height="96" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <Button x:Name="BtnInstallCatalogApp" Classes="emerald" Content="Download &amp; Pre-Flight Install" Click="InstallCatalogApp_Click" HorizontalAlignment="Left" />
+                                <Grid ColumnDefinitions="*,8,105,8,Auto">
+                                    <TextBox x:Name="NetRulePkgBox" Grid.Column="0" Classes="dark" Watermark="Package to restrict" />
+                                    <ComboBox x:Name="NetThrottleCombo" Grid.Column="2" SelectedIndex="0" SelectionChanged="NetThrottle_Changed" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Unlimited" Tag="unlimited" />
+                                        <ComboBoxItem Content="4G" Tag="4g" />
+                                        <ComboBoxItem Content="3G" Tag="3g" />
+                                        <ComboBoxItem Content="Offline" Tag="offline" />
+                                    </ComboBox>
+                                    <Button x:Name="BtnToggleNetBlock" Grid.Column="4" Classes="secondary" Content="Restrict" Click="ToggleNetBlock_Click" />
+                                </Grid>
+                                <TextBlock x:Name="NetRuleStatusText" Text="Network: Unlimited" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </ScrollViewer>
 

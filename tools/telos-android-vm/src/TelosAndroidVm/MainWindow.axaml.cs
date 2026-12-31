@@ -37,6 +37,14 @@ public partial class MainWindow : Window
     private List<MacroAction> _macroBuffer = new();
     private bool _isRecordingMacro;
     private DateTime _lastMacroEventUtc = DateTime.UtcNow;
+    private readonly TelosQrHandoffServer _qrServer = new();
+    private readonly InputSyncBroadcaster _inputSync = new();
+    private DispatcherTimer? _hudTimer;
+    private bool _isMiniPhoneMode;
+    private double _savedWinWidth = 1160;
+    private double _savedWinHeight = 740;
+    private string _hudFixTag = string.Empty;
+    private string _lastGuestClip = string.Empty;
 
     public MainWindow() : this(null, null, null, null, null) { }
 
@@ -149,6 +157,71 @@ public partial class MainWindow : Window
             ? "Android System OS (ARM64 Native)"
             : "Android System OS (BlissOS x86_64)";
 
+        _vm.Vnc.ServerClipboardReceived += text => Dispatcher.UIThread.Post(async () =>
+        {
+            if (!_cfg.AutoBidirectionalClipboard || string.IsNullOrWhiteSpace(text) || text == _lastGuestClip) return;
+            _lastGuestClip = text;
+            try
+            {
+                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                if (clip != null) await clip.SetTextAsync(text);
+            }
+            catch { }
+        });
+
+        _qrServer.PayloadReceived += (kind, value) => Dispatcher.UIThread.Post(async () =>
+        {
+            if (kind == "text")
+            {
+                QrPairingStatusText.Text = $"Received text/link: {(value.Length > 60 ? value[..60] + "…" : value)}";
+                try
+                {
+                    var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                    if (clip != null) await clip.SetTextAsync(value);
+                }
+                catch { }
+                if (_vm.AdbReady)
+                {
+                    if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                        AppendLog(await GuestPowerTools.OpenUriOnGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, value));
+                    else
+                        AppendLog(await GuestPowerTools.PushClipboardToGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, value));
+                }
+            }
+            else if (kind == "file")
+            {
+                QrPairingStatusText.Text = $"Received file: {Path.GetFileName(value)}";
+                AppendLog($"QR Handoff received: {value}");
+                if (value.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                    AppendLog(ApkPreflightScanner.Inspect(value).ToSummaryLine());
+                if (_vm.IsRunning && _vm.AdbReady)
+                    await _vm.PushFileToAndroidAsync(_cfg, value);
+            }
+        });
+
+        _inputSync.SyncCommandReceived += cmd => Dispatcher.UIThread.Post(async () =>
+        {
+            if (!_cfg.InputSyncBroadcast || !_vm.AdbReady) return;
+            if (cmd.StartsWith("tap:", StringComparison.Ordinal))
+            {
+                var parts = cmd.Split(':');
+                if (parts.Length == 3 &&
+                    double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var nx) &&
+                    double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ny) &&
+                    _vm.Vnc.FrameWidth > 0 && _vm.Vnc.FrameHeight > 0)
+                {
+                    int tx = (int)Math.Round(nx * _vm.Vnc.FrameWidth);
+                    int ty = (int)Math.Round(ny * _vm.Vnc.FrameHeight);
+                    await AdbTcpClient.SendShellAsync(_cfg.AdbPort, $"input tap {tx} {ty}", 1500);
+                }
+            }
+        });
+
+        _hudTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _hudTimer.Tick += (_, _) => UpdatePerfHud();
+        if (_cfg.ShowLivePerfHud) _hudTimer.Start();
+
+        PopulateCatalogAppsList();
         ApplyLocalization();
         ApplyConfigToUi();
         ApplyToolbarPosition();
@@ -201,9 +274,9 @@ public partial class MainWindow : Window
         {
             var menu = new NativeMenu();
             var openItem = new NativeMenuItem("Show Telos Android VM");
-            openItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); Activate(); };
+            openItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); if (_cfg.EnableBalloonReclaim && _vm.IsRunning) _ = _vm.ReclaimBalloonRamAsync(_cfg.RamMb); Activate(); };
             var displayItem = new NativeMenuItem("Open Live Display");
-            displayItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); SelectNav("Display"); Activate(); };
+            displayItem.Click += (_, _) => { Show(); WindowState = WindowState.Normal; _vm.SetIdleMode(false); if (_cfg.EnableBalloonReclaim && _vm.IsRunning) _ = _vm.ReclaimBalloonRamAsync(_cfg.RamMb); SelectNav("Display"); Activate(); };
             var ecoItem = new NativeMenuItem("Pause / Resume VM (Eco)");
             ecoItem.Click += async (_, _) => { if (_vm.IsRunning) await _vm.PauseOrResumeAsync(); };
             var quitItem = new NativeMenuItem("Stop VM & Quit");
@@ -580,8 +653,21 @@ public partial class MainWindow : Window
         StudioLaptopAutoPilotCheck.IsChecked = _cfg.LaptopAutoPilot;
         StudioAppAutoProfileCheck.IsChecked = _cfg.EnableAppAutoProfiles;
         StudioSafetySnapCheck.IsChecked = _cfg.AutoSafetySnapshotBeforeUpdate;
+        StudioZlibCheck.IsChecked = _cfg.EnableVncZlib;
+        StudioMemfdCheck.IsChecked = _cfg.EnableZeroCopyMemfd;
+        StudioTrimOnStopCheck.IsChecked = _cfg.AutoGuestTrimOnStop;
+        StudioBiClipCheck.IsChecked = _cfg.AutoBidirectionalClipboard;
+        StudioBalloonCheck.IsChecked = _cfg.EnableBalloonReclaim;
+        StudioInputSyncCheck.IsChecked = _cfg.InputSyncBroadcast;
+        DisplayPerfHud.IsVisible = _cfg.ShowLivePerfHud;
+        SyncComboTag(NetThrottleCombo, _cfg.NetworkThrottleProfile);
         var pwr = LaptopAutoPilot.Probe();
         ProPowerStatusText.Text = $"Power: {pwr.Detail}  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L";
+
+        if (_cfg.InputSyncBroadcast)
+            _inputSync.Start(Math.Max(0, (_cfg.AdbPort - 5557) / 10));
+        else
+            _inputSync.Stop();
 
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
@@ -910,6 +996,12 @@ public partial class MainWindow : Window
         if (ok)
         {
             await _vm.Vnc.SendPointerEventAsync(x, y, _pointerButtons);
+            if (_cfg.InputSyncBroadcast && _vm.Vnc.FrameWidth > 0 && _vm.Vnc.FrameHeight > 0)
+            {
+                double nx = Math.Clamp((double)x / _vm.Vnc.FrameWidth, 0, 1);
+                double ny = Math.Clamp((double)y / _vm.Vnc.FrameHeight, 0, 1);
+                _inputSync.Broadcast($"tap:{nx.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}:{ny.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}");
+            }
             if (_isRecordingMacro)
             {
                 var delay = (int)Math.Clamp((DateTime.UtcNow - _lastMacroEventUtc).TotalMilliseconds, 50, 10_000);
@@ -2455,6 +2547,242 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PopulateCatalogAppsList()
+    {
+        CatalogAppsList.Items.Clear();
+        foreach (var app in CuratedAppCatalog.Apps)
+            CatalogAppsList.Items.Add(new ListBoxItem { Content = $"{app.Name} — {app.Description}", Tag = app.Id });
+        if (CatalogAppsList.Items.Count > 0) CatalogAppsList.SelectedIndex = 0;
+    }
+
+    private void UpdatePerfHud()
+    {
+        if (!_cfg.ShowLivePerfHud || !_vm.IsRunning)
+        {
+            DisplayPerfHud.IsVisible = _cfg.ShowLivePerfHud && _activeTab == "Display";
+            if (_cfg.ShowLivePerfHud)
+            {
+                DisplayPerfHudTitle.Text = "HUD · VM Stopped";
+                DisplayPerfHudDetail.Text = "Start VM to monitor live FPS & bandwidth.";
+                DisplayPerfHudFixBtn.IsVisible = false;
+            }
+            return;
+        }
+        var snap = _vm.GetLivePerfSnapshot(_cfg);
+        var advice = BottleneckDoctor.Analyze(snap);
+        DisplayPerfHud.IsVisible = _activeTab == "Display";
+        DisplayPerfHudTitle.Text = $"HUD · {snap.Fps:F0} FPS · {snap.Kbps:F0} kbps ({snap.Encoding})";
+        DisplayPerfHudDetail.Text = $"{advice.Headline}: {advice.Detail}";
+        _hudFixTag = advice.FixTag;
+        DisplayPerfHudFixBtn.IsVisible = !string.IsNullOrEmpty(advice.FixTag);
+        DisplayPerfHudFixBtn.Content = advice.FixLabel;
+    }
+
+    private void TbHud_Click(object? sender, RoutedEventArgs e)
+    {
+        _cfg.ShowLivePerfHud = !_cfg.ShowLivePerfHud;
+        ConfigStore.Save(_cfg);
+        if (_cfg.ShowLivePerfHud) _hudTimer?.Start();
+        else _hudTimer?.Stop();
+        UpdatePerfHud();
+    }
+
+    private async void HudFix_Click(object? sender, RoutedEventArgs e)
+    {
+        switch (_hudFixTag)
+        {
+            case "h264":
+                _vm.LaunchScrcpyWindow(_cfg);
+                AppendLog("Switched to low-latency scrcpy H.264 stream.");
+                break;
+            case "autotune":
+                ApplyAutoTune_Click(sender, e);
+                break;
+            case "resume":
+                await _vm.PauseOrResumeAsync();
+                break;
+            case "prereq":
+                SelectNav("Advanced");
+                RefreshPrereqStatus();
+                break;
+        }
+    }
+
+    private void TbMiniPhone_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_isFullscreen) ToggleFullscreen();
+        _isMiniPhoneMode = !_isMiniPhoneMode;
+        if (_isMiniPhoneMode)
+        {
+            _savedWinWidth = Width;
+            _savedWinHeight = Height;
+            SelectNav("Display");
+            SidebarPanel.IsVisible = false;
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(0);
+            MainContentHost.Margin = new Thickness(0);
+            MinWidth = 340;
+            MinHeight = 560;
+            Width = 400;
+            Height = 760;
+            Topmost = true;
+            TbMiniPhoneBtn.Content = "Expand";
+        }
+        else
+        {
+            Topmost = false;
+            SidebarPanel.IsVisible = true;
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(236);
+            MainContentHost.Margin = new Thickness(22, 18);
+            MinWidth = 920;
+            MinHeight = 620;
+            Width = Math.Max(920, _savedWinWidth);
+            Height = Math.Max(620, _savedWinHeight);
+            TbMiniPhoneBtn.Content = "Mini-Phone";
+        }
+    }
+
+    private void NextGenPolicy_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        _cfg.EnableVncZlib = StudioZlibCheck.IsChecked == true;
+        _cfg.EnableZeroCopyMemfd = StudioMemfdCheck.IsChecked == true;
+        _cfg.AutoGuestTrimOnStop = StudioTrimOnStopCheck.IsChecked == true;
+        _cfg.AutoBidirectionalClipboard = StudioBiClipCheck.IsChecked == true;
+        _cfg.EnableBalloonReclaim = StudioBalloonCheck.IsChecked == true;
+        _cfg.InputSyncBroadcast = StudioInputSyncCheck.IsChecked == true;
+        if (_cfg.InputSyncBroadcast)
+            _inputSync.Start(Math.Max(0, (_cfg.AdbPort - 5557) / 10));
+        else
+            _inputSync.Stop();
+        ConfigStore.Save(_cfg);
+    }
+
+    private async void RunTrimNow_Click(object? sender, RoutedEventArgs e) => await _vm.RunGuestTrimNowAsync(_cfg);
+
+    private async void ReclaimRamNow_Click(object? sender, RoutedEventArgs e)
+    {
+        int target = Math.Max(1024, _cfg.RamMb / 2);
+        await _vm.ReclaimBalloonRamAsync(target);
+    }
+
+    private void TileSideBySide_Click(object? sender, RoutedEventArgs e) => AppendLog(MultiWindowTiler.TileWindows(grid2x2: false));
+    private void TileGrid2x2_Click(object? sender, RoutedEventArgs e) => AppendLog(MultiWindowTiler.TileWindows(grid2x2: true));
+
+    private void ToggleQrHandoff_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_qrServer.IsRunning)
+        {
+            _qrServer.Stop();
+            BtnToggleQrServer.Content = "Start QR Pairing";
+            BtnCopyQrUrl.IsEnabled = false;
+            QrCodeFrame.IsVisible = false;
+            QrPairingStatusText.Text = "Server stopped.";
+            return;
+        }
+        try
+        {
+            var (url, qrBmp) = _qrServer.Start(_cfg);
+            QrCodeImage.Source = qrBmp;
+            QrCodeFrame.IsVisible = qrBmp != null;
+            BtnToggleQrServer.Content = "Stop QR Pairing";
+            BtnCopyQrUrl.IsEnabled = true;
+            QrPairingStatusText.Text = $"Scan QR or open: {url}";
+            AppendLog($"QR Instant Handoff active: {url}");
+        }
+        catch (Exception ex)
+        {
+            QrPairingStatusText.Text = $"Could not start QR server: {ex.Message}";
+        }
+    }
+
+    private async void CopyQrUrl_Click(object? sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_qrServer.PairingUrl)) return;
+        try
+        {
+            var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clip != null) await clip.SetTextAsync(_qrServer.PairingUrl);
+            AppendLog("Copied QR Handoff URL to clipboard.");
+        }
+        catch { }
+    }
+
+    private async void InstallCatalogApp_Click(object? sender, RoutedEventArgs e)
+    {
+        var id = (CatalogAppsList.SelectedItem as ListBoxItem)?.Tag as string;
+        var entry = CuratedAppCatalog.Apps.FirstOrDefault(a => a.Id == id);
+        if (entry == null) return;
+        BtnInstallCatalogApp.IsEnabled = false;
+        try
+        {
+            var apkPath = await CuratedAppCatalog.DownloadApkAsync(entry, _cfg, new Progress<string>(AppendLog));
+            AppendLog(ApkPreflightScanner.Inspect(apkPath).ToSummaryLine());
+            if (_vm.IsRunning && _vm.AdbReady)
+                await _vm.PushFileToAndroidAsync(_cfg, apkPath);
+            else
+            {
+                var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
+                Directory.CreateDirectory(destDir);
+                File.Copy(apkPath, Path.Combine(destDir, Path.GetFileName(apkPath)), overwrite: true);
+                AppendLog($"Queued {entry.Name} for automatic install on next VM boot.");
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"Catalog install error ({entry.Name}): {ex.Message}");
+        }
+        finally
+        {
+            BtnInstallCatalogApp.IsEnabled = true;
+        }
+    }
+
+    private async void NetThrottle_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (NetThrottleCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string prof)
+        {
+            _cfg.NetworkThrottleProfile = prof;
+            ConfigStore.Save(_cfg);
+            if (_vm.AdbReady)
+            {
+                var msg = await PerAppNetworkControl.ApplyThrottleProfileAsync(_cfg.AdbPort, prof);
+                NetRuleStatusText.Text = msg;
+                AppendLog(msg);
+            }
+            else
+            {
+                NetRuleStatusText.Text = $"Network preset saved: {prof}";
+            }
+        }
+    }
+
+    private async void ToggleNetBlock_Click(object? sender, RoutedEventArgs e)
+    {
+        var pkg = NetRulePkgBox.Text?.Trim() ?? string.Empty;
+        if (!AutoProfileStore.IsValidPackage(pkg))
+        {
+            NetRuleStatusText.Text = "Enter a valid Android package name.";
+            return;
+        }
+        var rules = PerAppNetworkControl.Load(_cfg);
+        var existing = rules.FirstOrDefault(r => string.Equals(r.PackageName, pkg, StringComparison.OrdinalIgnoreCase));
+        var newRule = new AppNetRule { PackageName = pkg, Blocked = existing == null || !existing.Blocked };
+        rules.RemoveAll(r => string.Equals(r.PackageName, pkg, StringComparison.OrdinalIgnoreCase));
+        rules.Add(newRule);
+        PerAppNetworkControl.Save(_cfg, rules);
+        if (_vm.AdbReady)
+        {
+            var msg = await PerAppNetworkControl.ApplyRuleToGuestAsync(_cfg.AdbPort, newRule);
+            NetRuleStatusText.Text = msg;
+            AppendLog(msg);
+        }
+        else
+        {
+            NetRuleStatusText.Text = $"Saved rule for {pkg}: {(newRule.Blocked ? "restricted" : "allowed")}.";
+        }
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
@@ -2462,12 +2790,17 @@ public partial class MainWindow : Window
             e.Cancel = true;
             Hide();
             _vm.SetIdleMode(true);
+            if (_cfg.EnableBalloonReclaim)
+                _ = _vm.ReclaimBalloonRamAsync(Math.Max(1024, _cfg.RamMb / 2));
             if (_cfg.EcoModeEnabled && !_vm.IsPaused)
                 await _vm.PauseOrResumeAsync();
             GuestPowerTools.ShowHostToast("Telos Android VM", _cfg.EcoModeEnabled ? "Running in Tray (Eco Paused)." : "Running in System Tray — app shortcuts open instantly.");
             return;
         }
         _autoHideTimer?.Stop();
+        _hudTimer?.Stop();
+        _qrServer.Dispose();
+        _inputSync.Dispose();
         if (_trayIcon != null) _trayIcon.IsVisible = false;
         _vm.Dispose();
         base.OnClosing(e);
