@@ -42,8 +42,7 @@ import de.mm20.launcher2.ui.layout.UiSpacing
 import org.koin.compose.koinInject
 
 /**
- * @param onOpenShizuku optional navigation to the Shizuku tab/screen. When null (current
- * dashboard wiring), a clear banner explains what is missing instead of a dead CTA.
+ * @param onOpenShizuku optional navigation to the Shizuku tab/screen. When null, a clear banner explains what is missing instead of a dead CTA.
  */
 @Composable
 fun SystemBatteryTab(onOpenShizuku: (() -> Unit)? = null) {

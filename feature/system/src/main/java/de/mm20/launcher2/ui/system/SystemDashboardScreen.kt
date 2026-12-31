@@ -356,7 +356,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             } else if (currentTab == 3) {
                 SystemShizukuTab()
             } else if (currentTab == 4) {
-                SystemBatteryTab()
+                SystemBatteryTab(onOpenShizuku = { tabHistory.select(3) })
             } else if (currentTab == 5) {
                 SystemWatchdogTab()
             } else {

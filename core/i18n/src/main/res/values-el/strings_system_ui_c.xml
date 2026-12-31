@@ -38,7 +38,7 @@
 
     <string name="sysui_c_watchdog_summary">Κάμερα: %1$d · Μικρόφωνο: %2$d · Τοποθεσία: %3$d · Σβηστή οθόνη: %4$d</string>
     <string name="sysui_c_watchdog_monitoring_title">Άγνωστη κατάσταση παρακολούθησης</string>
-    <string name="sysui_c_watchdog_monitoring_body">Τα γεγονότα κρατιούνται μόνο για αυτή τη συνεδρία και εδώ δεν υπάρχει ζωντανό σήμα παρακολούθησης. Μια άδεια λίστα δεν εγγυάται ότι καμία εφαρμογή δεν είχε πρόσβαση σε κάμερα, μικρόφωνο ή τοποθεσία.</string>
+    <string name="sysui_c_watchdog_monitoring_body">Αυτό το χρονολόγιο διατηρεί μόνο γεγονότα της συνεδρίας και δεν συνδέεται ακόμη με τη ροή AppOps. Μια άδεια λίστα δεν εγγυάται απουσία πρόσβασης.</string>
     <string name="sysui_c_watchdog_filter_label">Φιλτράρισμα γεγονότων</string>
     <string name="sysui_c_watchdog_filter_count">%1$s (%2$d)</string>
     <string name="sysui_c_watchdog_no_events_filter">Κανένα γεγονός δεν ταιριάζει με αυτό το φίλτρο.</string>
@@ -58,4 +58,11 @@
     <string name="sysui_c_watchdog_frozen">Πάγωσε: %1$s</string>
     <string name="sysui_c_watchdog_freeze_failed">Δεν ήταν δυνατό το πάγωμα του %1$s</string>
     <string name="sysui_c_watchdog_event_description">%1$s, %2$s, %3$s</string>
+    <string name="sysui_c_watchdog_monitor_unsupported">Η παρακολούθηση AppOps απαιτεί Android 15 ή νεότερο</string>
+    <string name="sysui_c_watchdog_monitor_inactive">Η παρακολούθηση AppOps δεν είναι ενεργή</string>
+    <string name="sysui_c_watchdog_monitor_partial">Η παρακολούθηση AppOps λειτουργεί μερικώς</string>
+    <string name="sysui_c_watchdog_monitor_running">Η παρακολούθηση AppOps είναι ενεργή</string>
+    <string name="sysui_c_watchdog_monitor_coverage">Παρακολουθούνται %1$d εφαρμογές · %2$d λειτουργίες</string>
+    <string name="sysui_c_watchdog_duration_ms">Διάρκεια %1$d ms</string>
+    <string name="sysui_c_watchdog_monitor_unconfirmed">Η παρακολούθηση AppOps ξεκίνησε, αλλά δεν έχει επιβεβαιωθεί</string>
 </resources>

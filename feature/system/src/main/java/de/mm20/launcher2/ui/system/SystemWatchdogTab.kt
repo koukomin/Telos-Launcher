@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.system
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import android.content.Intent
+import android.os.Build
 import android.net.Uri
 import android.provider.Settings
 import android.text.format.DateUtils
@@ -68,6 +69,13 @@ import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import dev.izumi.appopsnext.AppOpsNextApplication
+import dev.izumi.appopsnext.monitor.MonitorStatus
+import dev.izumi.appopsnext.appops.parser.WatchRegistration
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -91,6 +99,18 @@ fun SystemWatchdogTab() {
     val freezeManager: FreezeManager = koinInject()
 
     val events by repository.events.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Read the already-running, opt-in AppOps monitor only. Never initialize or enable it here.
+    val monitorStatus by produceState<MonitorStatus?>(null, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (Build.VERSION.SDK_INT >= 35) {
+                while (true) {
+                    value = AppOpsNextApplication.currentMonitorStatus()
+                    delay(1_000)
+                }
+            }
+        }
+    }
     var selectedFilter by rememberSaveable { mutableStateOf("all") }
     var actionEvent by remember { mutableStateOf<PrivacyTimelineEvent?>(null) }
     var freezeEvent by remember { mutableStateOf<PrivacyTimelineEvent?>(null) }
@@ -172,9 +192,9 @@ fun SystemWatchdogTab() {
                 }
             }
             item(key = "monitoring-status") {
-                // The repository exposes no live monitoring/permission signal and keeps
-                // events in memory for this session only, so say so instead of letting
-                // an empty list read as "nothing happened".
+                // The AppOps status is real, but its event stream is not connected to this
+                // session-only timeline. Do not equate an active watch with timeline coverage.
+                val monitor = monitorStatus
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -188,12 +208,25 @@ fun SystemWatchdogTab() {
                         verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
                     ) {
                         Text(
-                            text = stringResource(I18nR.string.sysui_c_watchdog_monitoring_title),
+                            text = stringResource(
+                                when {
+                                    Build.VERSION.SDK_INT < 35 -> I18nR.string.sysui_c_watchdog_monitor_unsupported
+                                    monitor == null -> I18nR.string.sysui_c_watchdog_monitor_inactive
+                                    monitor.partial || monitor.callbackFailure != null || monitor.registry == WatchRegistration.MISSING -> I18nR.string.sysui_c_watchdog_monitor_partial
+                                    monitor.registry == WatchRegistration.UNKNOWN -> I18nR.string.sysui_c_watchdog_monitor_unconfirmed
+                                    else -> I18nR.string.sysui_c_watchdog_monitor_running
+                                },
+                            ),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                         Text(
                             text = stringResource(I18nR.string.sysui_c_watchdog_monitoring_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        if (monitor != null) Text(
+                            text = stringResource(I18nR.string.sysui_c_watchdog_monitor_coverage, monitor.watchedPackages, monitor.watchedOperations),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )
@@ -329,7 +362,7 @@ fun SystemWatchdogTab() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = watchdogTimeText(ev.timestampMs),
+                            text = watchdogTimeText(ev.timestampMs) + (ev.durationMs?.let { " · " + stringResource(I18nR.string.sysui_c_watchdog_duration_ms, it) } ?: ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -485,7 +518,7 @@ private fun WatchdogEventCard(group: WatchdogEventGroup, onClick: () -> Unit) {
                     )
                 }
                 Text(
-                    text = timeText,
+                    text = timeText + (ev.durationMs?.let { " · " + stringResource(I18nR.string.sysui_c_watchdog_duration_ms, it) } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

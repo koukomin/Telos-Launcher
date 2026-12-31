@@ -38,7 +38,7 @@
 
     <string name="sysui_c_watchdog_summary">Camera: %1$d · Mic: %2$d · Location: %3$d · Screen off: %4$d</string>
     <string name="sysui_c_watchdog_monitoring_title">Monitoring status unknown</string>
-    <string name="sysui_c_watchdog_monitoring_body">Events are kept only for this session and there is no live monitoring signal here. An empty list does not guarantee that no app accessed the camera, microphone or location.</string>
+    <string name="sysui_c_watchdog_monitoring_body">This session-only timeline is not yet connected to the AppOps event stream. An empty list does not guarantee that no access occurred.</string>
     <string name="sysui_c_watchdog_filter_label">Filter events</string>
     <string name="sysui_c_watchdog_filter_count">%1$s (%2$d)</string>
     <string name="sysui_c_watchdog_no_events_filter">No events match this filter.</string>
@@ -58,4 +58,11 @@
     <string name="sysui_c_watchdog_frozen">Frozen: %1$s</string>
     <string name="sysui_c_watchdog_freeze_failed">Could not freeze %1$s</string>
     <string name="sysui_c_watchdog_event_description">%1$s, %2$s, %3$s</string>
+    <string name="sysui_c_watchdog_monitor_unsupported">AppOps monitoring requires Android 15 or newer</string>
+    <string name="sysui_c_watchdog_monitor_inactive">AppOps monitoring is not running</string>
+    <string name="sysui_c_watchdog_monitor_partial">AppOps monitoring is partially active</string>
+    <string name="sysui_c_watchdog_monitor_running">AppOps monitoring is running</string>
+    <string name="sysui_c_watchdog_monitor_coverage">Watching %1$d apps · %2$d operations</string>
+    <string name="sysui_c_watchdog_duration_ms">Duration %1$d ms</string>
+    <string name="sysui_c_watchdog_monitor_unconfirmed">AppOps monitoring started; registration is unconfirmed</string>
 </resources>
