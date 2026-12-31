@@ -4,14 +4,10 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import de.mm20.launcher2.comms.remote.SecretBox
+import de.mm20.launcher2.network.api.NextcloudNotesClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.Credentials
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -116,7 +112,6 @@ data class SyncResult(
 class NotesSync(private val context: Context, private val store: NotesStore) {
 
     val settings = NotesSyncSettings(context)
-    private val http = OkHttpClient()
     private val syncMutex = kotlinx.coroutines.sync.Mutex()
 
     /** Reads a document, null if it is larger than [MAX_DOC_BYTES] (a huge file must not take the app down with an OutOfMemoryError). */
@@ -264,21 +259,13 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
 
     // ---- Nextcloud Notes -------------------------------------------------------------------
 
-    private fun ncBase() = settings.ncUrl.trimEnd('/') + "/index.php/apps/notes/api/v1/notes"
-
-    private fun ncRequest(url: String): Request.Builder =
-        Request.Builder().url(url).header("Authorization", Credentials.basic(settings.ncUser, settings.ncPassword))
-
     private fun syncNextcloud(): SyncResult {
-        val json = "application/json".toMediaType()
-        val remote: JSONArray = http.newCall(ncRequest(ncBase()).build()).execute().use {
-            if (!it.isSuccessful) error("Nextcloud ${it.code}")
-            JSONArray(it.body!!.string())
-        }
+        val client = NextcloudNotesClient(settings.ncUrl, settings.ncUser, settings.ncPassword)
+        val remote = JSONArray(client.listNotes())
         var incomplete = false
         // notes deleted for good here are deleted on the server first
         for (id in store.pendingNcDeletes()) {
-            val ok = http.newCall(ncRequest("${ncBase()}/$id").delete().build()).execute().use { it.isSuccessful || it.code == 404 }
+            val ok = client.deleteNote(id)
             if (ok) store.clearNcDelete(id) else incomplete = true
         }
         val pendingNc = store.pendingNcDeletes()
@@ -290,20 +277,21 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
             val body = JSONObject().apply {
                 put("title", n.title); put("content", n.body); put("favorite", n.pinned)
                 put("category", n.labels.firstOrNull().orEmpty()); put("modified", n.modifiedAt / 1000)
-            }.toString().toRequestBody(json)
+            }.toString()
             if (r == null) {
                 if (tag != null) { // deleted on the server
                     store.update(n.id) { it.copy(trashed = true, ncId = null) }; continue
                 }
                 if (n.trashed) continue
-                http.newCall(ncRequest(ncBase()).post(body).build()).execute().use { resp ->
-                    if (resp.isSuccessful) {
-                        val created = JSONObject(resp.body!!.string())
+                val createdJson = client.createNote(body)
+                if (createdJson != null) {
+                    run {
+                        val created = JSONObject(createdJson)
                         val id = created.getLong("id").toString()
                         // the server sets the modification time: take it over, or the next sync reads the note back
                         store.update(n.id, expected = n.modifiedAt) { it.copy(ncId = id, modifiedAt = maxOf(it.modifiedAt, created.optLong("modified") * 1000)) }; up++
-                    } else incomplete = true
-                }
+                    }
+                } else incomplete = true
             } else {
                 val rm = r.getLong("modified") * 1000
                 if (n.trashed) {
@@ -318,13 +306,14 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
                     }
                     down++
                 } else if (n.modifiedAt > rm + 1000) {
-                    http.newCall(ncRequest("${ncBase()}/$tag").put(body).build()).execute().use { resp ->
-                        if (resp.isSuccessful) {
-                            val newMod = runCatching { JSONObject(resp.body!!.string()).optLong("modified") * 1000 }.getOrDefault(0)
+                    val updatedJson = client.updateNote(requireNotNull(tag), body)
+                    if (updatedJson != null) {
+                        run {
+                            val newMod = runCatching { JSONObject(updatedJson).optLong("modified") * 1000 }.getOrDefault(0)
                             store.update(n.id, expected = n.modifiedAt) { it.copy(modifiedAt = maxOf(it.modifiedAt, newMod)) }
                             up++
-                        } else incomplete = true
-                    }
+                        }
+                    } else incomplete = true
                 }
             }
         }
