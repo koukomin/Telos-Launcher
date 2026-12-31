@@ -160,6 +160,7 @@ dependencies {
     implementation(project(":data:appshortcuts"))
     implementation(project(":data:calculator"))
     implementation(project(":data:files"))
+    implementation(project(":services:files"))
     implementation(project(":data:widgets"))
     implementation(project(":data:searchable"))
     implementation(project(":data:themes"))

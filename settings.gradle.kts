@@ -111,6 +111,7 @@ include(":services:badges")
 include(":services:icons")
 include(":services:backup")
 include(":services:music")
+include(":services:files")
 
 include(":libs:material-color-utilities")
 include(":libs:nextcloud")
