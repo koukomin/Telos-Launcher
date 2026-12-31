@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraSessionToken
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
