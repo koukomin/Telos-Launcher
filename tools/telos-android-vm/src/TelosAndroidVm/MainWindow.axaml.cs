@@ -323,8 +323,11 @@ public partial class MainWindow : Window
 
         if (!_cfg.SetupCompleted)
         {
-            WizPortableRadio.IsChecked = ConfigStore.IsPortableFlagPresent || _cfg.InstallMode == "portable";
-            WizInstalledRadio.IsChecked = !WizPortableRadio.IsChecked;
+            var (isReadOnly, _) = ConfigStore.CheckPortableWritability();
+            var preferPortable = !isReadOnly && (ConfigStore.IsPortableFlagPresent || _cfg.InstallMode == "portable");
+            WizPortableRadio.IsChecked = preferPortable;
+            WizInstalledRadio.IsChecked = !preferPortable;
+            UpdateWizardReadOnlyBanner();
             WizAutoTelosCheck.IsChecked = _cfg.AutoUpdateTelos;
             WizAutoAndroidCheck.IsChecked = _cfg.AutoUpdateAndroid;
             WizardOverlay.IsVisible = true;
@@ -686,6 +689,17 @@ public partial class MainWindow : Window
             $"App Directory: {ConfigStore.AppBaseDir}\n" +
             $"Data & Vault Root: {ConfigStore.ResolveDataRoot(_cfg)}\n" +
             $"Shared Folder Bridge: {_cfg.SharedFolderPath}";
+
+        var (modeRo, modeRoReason) = ConfigStore.CheckPortableWritability();
+        bool activePortable = string.Equals(_cfg.InstallMode, "portable", StringComparison.OrdinalIgnoreCase);
+        ModeReadOnlyBanner.IsVisible = modeRo && activePortable;
+        ModeReadOnlyText.Text = modeRoReason;
+
+        var runningVer = UpdateEngine.GetRunningAppVersion();
+        if (_pendingTelosUpdate == null)
+            DesktopUpdateStatusText.Text = runningVer == "0.0.0"
+                ? "Desktop VM: click 'Check Telos' to check for installer updates."
+                : $"Desktop VM: v{runningVer} installed.";
 
         SyncComboTag(AdvVariantCombo, _cfg.AndroidVariant);
         SyncComboTag(WizVariantCombo, _cfg.AndroidVariant);
@@ -1302,66 +1316,147 @@ public partial class MainWindow : Window
         }
     }
 
-    private void WizardFinish_Click(object? sender, RoutedEventArgs e)
+    private void WizInput_Cleared(object? sender, EventArgs e)
     {
-        var isPortable = WizPortableRadio.IsChecked == true;
-        _cfg.InstallMode = isPortable ? "portable" : "installed";
+        WizErrorBanner.IsVisible = false;
+        WizPasswordBox.BorderBrush = SolidColorBrush.Parse("#334155");
+    }
 
-        if (WizDiskSizeCombo.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var sizeGb))
-            _cfg.DiskSizeGb = Math.Clamp(sizeGb, 16, 512);
-        else
-            _cfg.DiskSizeGb = 64;
-
-        _cfg.VaultEncrypted = WizEncryptCheck.IsChecked == true;
-        var pwd = WizPasswordBox.Text ?? string.Empty;
-        if (_cfg.VaultEncrypted && string.IsNullOrEmpty(pwd))
+    private void ShowWizardError(string message, bool focusPassword = false)
+    {
+        WizErrorText.Text = message;
+        WizErrorBanner.IsVisible = true;
+        if (focusPassword)
         {
-            AppendLog(Localization.T("msg_need_pwd"));
-            return;
+            WizPasswordBox.BorderBrush = SolidColorBrush.Parse("#EF4444");
+            WizPasswordBox.Focus();
         }
+        AppendLog(message);
+    }
 
-        _cfg.StoredSecretRef = WizRememberPwdCheck.IsChecked == true && !string.IsNullOrEmpty(pwd)
-            ? SecretStore.Save(pwd)
-            : null;
-        if (!string.IsNullOrEmpty(pwd)) HomeVaultPassword.Text = pwd;
+    private void UpdateWizardReadOnlyBanner()
+    {
+        var (ro, reason) = ConfigStore.CheckPortableWritability();
+        WizReadOnlyBanner.IsVisible = ro && WizPortableRadio.IsChecked == true;
+        WizReadOnlyText.Text = reason;
+    }
 
-        _cfg.AutoUpdateTelos = WizAutoTelosCheck.IsChecked == true;
-        _cfg.AutoUpdateAndroid = WizAutoAndroidCheck.IsChecked == true;
-        if (WizVariantCombo.SelectedItem is ComboBoxItem vi && vi.Tag is string vTag)
-        {
-            _cfg.AndroidVariant = vTag;
-            if (vTag == "microg")
-            {
-                _cfg.EnableMicroG = true;
-                _cfg.AutoUpdateMicroG = true;
-            }
-            else if (vTag == "gapps")
-            {
-                _cfg.EnableMicroG = false;
-            }
-        }
-        _cfg.CreateDesktopShortcut = WizDesktopIconCheck.IsChecked == true;
-        _cfg.CreateAppMenuShortcut = WizAppMenuIconCheck.IsChecked == true;
-        _cfg.SetupCompleted = true;
+    private void WizModeRadio_Changed(object? sender, RoutedEventArgs e) => UpdateWizardReadOnlyBanner();
 
-        var flagPath = Path.Combine(ConfigStore.AppBaseDir, "portable.flag");
+    private void WizSwitchInstalled_Click(object? sender, RoutedEventArgs e)
+    {
+        WizInstalledRadio.IsChecked = true;
+        WizPortableRadio.IsChecked = false;
+        UpdateWizardReadOnlyBanner();
+    }
+
+    private void ModeSwitchInstalled_Click(object? sender, RoutedEventArgs e)
+    {
+        _cfg.InstallMode = "installed";
         try
         {
-            if (isPortable && !File.Exists(flagPath)) File.WriteAllText(flagPath, "portable");
-            else if (!isPortable && File.Exists(flagPath)) File.Delete(flagPath);
+            var flagPath = Path.Combine(ConfigStore.AppBaseDir, "portable.flag");
+            if (File.Exists(flagPath)) File.Delete(flagPath);
         }
         catch { }
-
         ConfigStore.Save(_cfg);
-
-        if (_cfg.CreateDesktopShortcut || _cfg.CreateAppMenuShortcut)
-            PlatformInfo.InstallShortcuts(_cfg.CreateDesktopShortcut, _cfg.CreateAppMenuShortcut);
-
-        WizardOverlay.IsVisible = false;
         ApplyConfigToUi();
         RefreshStorageStats();
-        AppendLog($"Setup complete ({PlatformInfo.HostRid}, {_cfg.InstallMode}, {_cfg.DiskSizeGb} GB vault, lang={Localization.CurrentCode}).");
-        _ = RunAutoUpdateChecksIfEnabledAsync();
+        AppendLog($"Switched to Installed mode. Data root is now {ConfigStore.ResolveDataRoot(_cfg)}.");
+    }
+
+    private void WizardFinish_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            WizErrorBanner.IsVisible = false;
+            WizPasswordBox.BorderBrush = SolidColorBrush.Parse("#334155");
+
+            var isPortable = WizPortableRadio.IsChecked == true;
+            _cfg.InstallMode = isPortable ? "portable" : "installed";
+
+            if (WizDiskSizeCombo.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var sizeGb))
+                _cfg.DiskSizeGb = Math.Clamp(sizeGb, 16, 512);
+            else
+                _cfg.DiskSizeGb = 64;
+
+            _cfg.VaultEncrypted = WizEncryptCheck.IsChecked == true;
+            var pwd = WizPasswordBox.Text ?? string.Empty;
+            if (_cfg.VaultEncrypted && string.IsNullOrWhiteSpace(pwd))
+            {
+                ShowWizardError(Localization.T("msg_need_pwd"), focusPassword: true);
+                return;
+            }
+
+            try
+            {
+                _cfg.StoredSecretRef = WizRememberPwdCheck.IsChecked == true && !string.IsNullOrEmpty(pwd)
+                    ? SecretStore.Save(pwd)
+                    : null;
+            }
+            catch (Exception secEx)
+            {
+                _cfg.StoredSecretRef = null;
+                AppendLog($"Keychain note: {secEx.Message}");
+            }
+            if (!string.IsNullOrEmpty(pwd)) HomeVaultPassword.Text = pwd;
+
+            _cfg.AutoUpdateTelos = WizAutoTelosCheck.IsChecked == true;
+            _cfg.AutoUpdateAndroid = WizAutoAndroidCheck.IsChecked == true;
+            if (WizVariantCombo.SelectedItem is ComboBoxItem vi && vi.Tag is string vTag)
+            {
+                _cfg.AndroidVariant = vTag;
+                if (vTag == "microg")
+                {
+                    _cfg.EnableMicroG = true;
+                    _cfg.AutoUpdateMicroG = true;
+                }
+                else if (vTag == "gapps")
+                {
+                    _cfg.EnableMicroG = false;
+                }
+            }
+            _cfg.CreateDesktopShortcut = WizDesktopIconCheck.IsChecked == true;
+            _cfg.CreateAppMenuShortcut = WizAppMenuIconCheck.IsChecked == true;
+            _cfg.SetupCompleted = true;
+
+            var flagPath = Path.Combine(ConfigStore.AppBaseDir, "portable.flag");
+            try
+            {
+                if (isPortable && !File.Exists(flagPath)) File.WriteAllText(flagPath, "portable");
+                else if (!isPortable && File.Exists(flagPath)) File.Delete(flagPath);
+            }
+            catch { }
+
+            try
+            {
+                ConfigStore.Save(_cfg);
+            }
+            catch (Exception saveEx) when (isPortable && (saveEx is UnauthorizedAccessException or IOException))
+            {
+                // Read-only install folder (e.g. Program Files): gracefully fall back to OS user data directory
+                _cfg.InstallMode = "installed";
+                ConfigStore.Save(_cfg);
+                AppendLog($"Portable folder is read-only; switched data storage to {ConfigStore.ResolveDataRoot(_cfg)}.");
+            }
+
+            if (_cfg.CreateDesktopShortcut || _cfg.CreateAppMenuShortcut)
+            {
+                try { PlatformInfo.InstallShortcuts(_cfg.CreateDesktopShortcut, _cfg.CreateAppMenuShortcut); }
+                catch (Exception scEx) { AppendLog($"Shortcut warning: {scEx.Message}"); }
+            }
+
+            WizardOverlay.IsVisible = false;
+            ApplyConfigToUi();
+            RefreshStorageStats();
+            SelectNav("Home");
+            AppendLog($"Setup complete ({PlatformInfo.HostRid}, {_cfg.InstallMode}, {_cfg.DiskSizeGb} GB vault, lang={Localization.CurrentCode}).");
+            _ = RunAutoUpdateChecksIfEnabledAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowWizardError($"Setup error: {ex.Message}");
+        }
     }
 
     // --- One-Click Auto Setup & VM Start ---
@@ -1525,16 +1620,100 @@ public partial class MainWindow : Window
         try
         {
             TelosUpdateStatusText.Text = "Checking GitHub Releases...";
+            DesktopUpdateStatusText.Text = "Checking Desktop VM installer asset...";
             var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
             _pendingTelosUpdate = info;
             InstallTelosBtn.IsEnabled = !string.IsNullOrEmpty(info.ApkUrl);
+            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(info.DesktopAssetUrl);
             TelosUpdateStatusText.Text = info.Available
                 ? $"Update available: v{info.LatestVersion} ({PlatformInfo.PreferredApkAssetName})"
                 : $"Up to date (latest: v{info.LatestVersion})";
+
+            var runningVer = UpdateEngine.GetRunningAppVersion();
+            if (!string.IsNullOrEmpty(info.DesktopAssetName))
+            {
+                var sizeMb = info.DesktopAssetSize > 0 ? $" ({info.DesktopAssetSize / (1024.0 * 1024.0):F1} MB)" : string.Empty;
+                var hashTag = !string.IsNullOrWhiteSpace(info.DesktopAssetSha256) ? " · SHA-256 verified" : string.Empty;
+                DesktopUpdateStatusText.Text = info.DesktopUpdateAvailable
+                    ? $"Desktop VM update: v{runningVer} → v{info.LatestVersion} · {info.DesktopAssetName}{sizeMb}{hashTag}"
+                    : $"Desktop VM v{runningVer} matches release v{info.LatestVersion} ({info.DesktopAssetName}{sizeMb}).";
+            }
+            else
+            {
+                DesktopUpdateStatusText.Text = $"Desktop VM v{runningVer} · No {PlatformInfo.HostRid} asset found on v{info.LatestVersion}.";
+            }
         }
         catch (Exception ex)
         {
             TelosUpdateStatusText.Text = $"Check failed: {ex.Message}";
+            DesktopUpdateStatusText.Text = "Could not check Desktop VM update.";
+        }
+    }
+
+    private async void InstallDesktopUpdate_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_pendingTelosUpdate == null || string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetUrl)) return;
+        InstallDesktopUpdateBtn.IsEnabled = false;
+        UpdateProgressCard.IsVisible = true;
+        try
+        {
+            var progress = new Progress<(double Percent, string Status)>(p =>
+            {
+                UpdateProgressBar.Value = p.Percent;
+                UpdateProgressLabel.Text = p.Status;
+                UpdateProgressPct.Text = $"{p.Percent:F0}%";
+            });
+            var msg = await UpdateEngine.DownloadAndLaunchDesktopUpdateAsync(_pendingTelosUpdate, progress);
+            DesktopUpdateStatusText.Text = msg;
+            AppendLog(msg);
+        }
+        catch (Exception ex)
+        {
+            DesktopUpdateStatusText.Text = $"Desktop update failed: {ex.Message}";
+            AppendLog($"Desktop update error: {ex.Message}");
+        }
+        finally
+        {
+            UpdateProgressCard.IsVisible = false;
+            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(_pendingTelosUpdate?.DesktopAssetUrl);
+        }
+    }
+
+    private void OpenReleasePage_Click(object? sender, RoutedEventArgs e)
+    {
+        UpdateEngine.OpenUrlInBrowser(_pendingTelosUpdate?.ReleaseUrl ?? "https://github.com/koukomin/Telos-Launcher/releases");
+    }
+
+    private async void RunDiagnostics_Click(object? sender, RoutedEventArgs e)
+    {
+        BtnRunDiagnostics.IsEnabled = false;
+        DiagnosticsSummaryText.Text = "Running full system diagnostics self-test...";
+        DiagnosticsOutputBox.Text = "Probing storage, QEMU, hypervisor, ADB, ports, DNS, and GitHub HTTPS...";
+        try
+        {
+            var report = await DiagnosticsRunner.RunFullSelfTestAsync(_cfg);
+            DiagnosticsSummaryText.Text = report.SummaryLine;
+            DiagnosticsOutputBox.Text = report.FormatReport();
+            AppendLog(report.SummaryLine);
+        }
+        catch (Exception ex)
+        {
+            DiagnosticsSummaryText.Text = $"Diagnostics failed: {ex.Message}";
+            DiagnosticsOutputBox.Text = ex.ToString();
+        }
+        finally
+        {
+            BtnRunDiagnostics.IsEnabled = true;
+        }
+    }
+
+    private async void CopyDiagnostics_Click(object? sender, RoutedEventArgs e)
+    {
+        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clip != null && !string.IsNullOrEmpty(DiagnosticsOutputBox.Text))
+        {
+            await clip.SetTextAsync(DiagnosticsOutputBox.Text);
+            AppendLog("Diagnostics report copied to clipboard.");
         }
     }
 
@@ -3358,6 +3537,8 @@ public partial class MainWindow : Window
             new("ff_desktop", "Form Factor: Desktop 16:9", "Display", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await FormFactorHelper.ApplyPresetAsync(_cfg.AdbPort, "desktop"); }),
             new("qc_anim0", "Speed Boost: Disable Animations (0x)", "Perf", async () => { if (_vm.AdbReady) QuickControlsStatusText.Text = await AndroidQuickControlsHelper.SetAnimationScaleAsync(_cfg.AdbPort, 0.0); }),
             new("apk_backup", "Backup All User APKs", "Apps", () => BackupAllApks_Click(this, new RoutedEventArgs())),
+            new("diag_selftest", "Run 1-Click Diagnostics Self-Test", "Recovery", () => { SelectNav("Advanced"); RunDiagnostics_Click(this, new RoutedEventArgs()); }),
+            new("vm_self_update", "Check for Desktop VM & Telos Updates", "Updates", () => { SelectNav("Updates"); CheckTelosUpdate_Click(this, new RoutedEventArgs()); }),
         };
         foreach (var app in _guestApps.Take(25))
         {

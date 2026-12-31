@@ -321,16 +321,21 @@
                     </Border>
 
                     <Border Classes="card">
-                        <DockPanel>
-                            <StackPanel Spacing="3">
-                                <TextBlock Text="Telos Launcher &amp; Desktop VM" FontSize="15" FontWeight="SemiBold" />
-                                <TextBlock x:Name="TelosUpdateStatusText" Text="Installed: —" FontSize="12.5" Foreground="#9CA3AF" />
-                            </StackPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Button x:Name="BtnCheckTelos" Classes="secondary" Content="Check Telos" Click="CheckTelosUpdate_Click" />
-                                <Button x:Name="InstallTelosBtn" Classes="emerald" Content="Update Telos APK" Click="InstallTelosUpdate_Click" IsEnabled="False" />
-                            </StackPanel>
-                        </DockPanel>
+                        <StackPanel Spacing="10">
+                            <DockPanel>
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Telos Launcher &amp; Desktop VM" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="TelosUpdateStatusText" Text="Installed: —" FontSize="12.5" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="DesktopUpdateStatusText" Text="Desktop VM: Checking version..." FontSize="11.5" Foreground="#38BDF8" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button x:Name="BtnCheckTelos" Classes="secondary" Content="Check Telos" Click="CheckTelosUpdate_Click" />
+                                    <Button x:Name="InstallTelosBtn" Classes="emerald" Content="Update Telos APK" Click="InstallTelosUpdate_Click" IsEnabled="False" />
+                                    <Button x:Name="InstallDesktopUpdateBtn" Classes="primary" Content="Update Desktop VM" Click="InstallDesktopUpdate_Click" IsEnabled="False" />
+                                    <Button x:Name="OpenReleasePageBtn" Classes="secondary" Content="Releases" Click="OpenReleasePage_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
                     </Border>
 
                     <Border Classes="card">
@@ -432,6 +437,23 @@
                             </DockPanel>
                             <TextBlock x:Name="PrereqListText" Text="Scanning..." FontSize="12" Foreground="#CBD5E1" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
                             <TextBlock x:Name="PrereqCmdText" Text="" FontSize="11" Foreground="#94A3B8" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 1-Click Full Diagnostics Self-Test -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <DockPanel>
+                                <StackPanel>
+                                    <TextBlock Text="1-Click Diagnostics Self-Test" FontSize="14.5" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="DiagnosticsSummaryText" Text="Verifies QEMU, hypervisor, ADB, ports, disk space, folder writability &amp; GitHub reachability." FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Button x:Name="BtnRunDiagnostics" Classes="primary" Content="Run Full Self-Test" Click="RunDiagnostics_Click" />
+                                    <Button x:Name="BtnCopyDiagnostics" Classes="secondary" Content="Copy Report" Click="CopyDiagnostics_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBox x:Name="DiagnosticsOutputBox" Height="150" Background="#070B12" Foreground="#CBD5E1" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="11" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Watermark="Click 'Run Full Self-Test' to run all health checks." />
                         </StackPanel>
                     </Border>
 
@@ -1194,6 +1216,12 @@
                             <TextBlock x:Name="ModeDetailsText" Text="—" FontSize="12.5" Foreground="#9CA3AF" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+                    <Border x:Name="ModeReadOnlyBanner" Background="#3A2207" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="10" Padding="14,10" IsVisible="False">
+                        <DockPanel>
+                            <Button x:Name="ModeSwitchInstalledBtn" DockPanel.Dock="Right" Classes="emerald" Content="Switch to Installed" Click="ModeSwitchInstalled_Click" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ModeReadOnlyText" Text="Portable folder appears read-only." FontSize="12" Foreground="#FDE68A" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
 
                     <!-- Cross-platform Full Uninstall / Delete All Data (Linux / macOS / Portable) -->
                     <Border Background="#1B0F14" BorderBrush="#7F1D1D" BorderThickness="1" CornerRadius="12" Padding="16">
@@ -1278,58 +1306,70 @@
 
         <!-- FIRST-RUN SETUP WIZARD OVERLAY -->
         <Grid x:Name="WizardOverlay" Grid.ColumnSpan="2" Background="#E6060911" IsVisible="False">
-            <Border MaxWidth="590" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="16" Padding="26" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <StackPanel Spacing="11">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Width="40" Height="40" CornerRadius="10" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1">
-                            <Image x:Name="WizardIconImage" Width="26" Height="26" Stretch="Uniform" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="WizWelcomeText" Text="Welcome to Telos Android VM" FontSize="18" FontWeight="Bold" />
-                            <TextBlock x:Name="WizardSubtitleText" Text="Cross-platform encrypted Android setup." FontSize="12" Foreground="#9CA3AF" />
+            <Border MaxWidth="590" MaxHeight="680" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="16" Padding="22" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="10" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="10" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1">
+                                <Image x:Name="WizardIconImage" Width="26" Height="26" Stretch="Uniform" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="WizWelcomeText" Text="Welcome to Telos Android VM" FontSize="18" FontWeight="Bold" />
+                                <TextBlock x:Name="WizardSubtitleText" Text="Cross-platform encrypted Android setup." FontSize="12" Foreground="#9CA3AF" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
 
-                    <TextBlock x:Name="WizStep1Text" Text="1. Language &amp; Install Mode" FontSize="13" FontWeight="SemiBold" />
-                    <ComboBox x:Name="WizLangCombo" Width="240" SelectionChanged="WizLang_Changed" />
-                    <StackPanel Orientation="Horizontal" Spacing="20">
-                        <RadioButton x:Name="WizPortableRadio" Content="Portable (Self-contained folder)" IsChecked="True" />
-                        <RadioButton x:Name="WizInstalledRadio" Content="Installed (OS Data Dir + Shortcuts)" />
-                    </StackPanel>
-                    <CheckBox x:Name="WizDesktopIconCheck" Content="Create Desktop shortcut with Telos icon" IsChecked="True" />
-                    <CheckBox x:Name="WizAppMenuIconCheck" Content="Create Start Menu / Applications icon" IsChecked="True" />
+                        <TextBlock x:Name="WizStep1Text" Text="1. Language &amp; Install Mode" FontSize="13" FontWeight="SemiBold" />
+                        <ComboBox x:Name="WizLangCombo" Width="240" SelectionChanged="WizLang_Changed" />
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <RadioButton x:Name="WizPortableRadio" Content="Portable (Self-contained folder)" IsChecked="True" Click="WizModeRadio_Changed" />
+                            <RadioButton x:Name="WizInstalledRadio" Content="Installed (OS Data Dir + Shortcuts)" Click="WizModeRadio_Changed" />
+                        </StackPanel>
+                        <Border x:Name="WizReadOnlyBanner" Background="#3A2207" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="10,7" IsVisible="False">
+                            <DockPanel>
+                                <Button x:Name="BtnWizSwitchInstalled" DockPanel.Dock="Right" Classes="emerald" Content="Use Installed" Padding="10,4" FontSize="11" Click="WizSwitchInstalled_Click" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="WizReadOnlyText" Text="" FontSize="11.5" Foreground="#FDE68A" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <CheckBox x:Name="WizDesktopIconCheck" Content="Create Desktop shortcut with Telos icon" IsChecked="True" />
+                        <CheckBox x:Name="WizAppMenuIconCheck" Content="Create Start Menu / Applications icon" IsChecked="True" />
 
-                    <TextBlock x:Name="WizStep2Text" Text="2. Encrypted Growable Disk (Default: 64 GB)" FontSize="13" FontWeight="SemiBold" />
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <ComboBox x:Name="WizDiskSizeCombo" Width="190" SelectedIndex="2">
-                            <ComboBoxItem Content="16 GB" Tag="16" />
-                            <ComboBoxItem Content="32 GB" Tag="32" />
-                            <ComboBoxItem Content="64 GB (Recommended)" Tag="64" />
-                            <ComboBoxItem Content="128 GB" Tag="128" />
-                            <ComboBoxItem Content="256 GB" Tag="256" />
+                        <TextBlock x:Name="WizStep2Text" Text="2. Encrypted Growable Disk (Default: 64 GB)" FontSize="13" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <ComboBox x:Name="WizDiskSizeCombo" Width="190" SelectedIndex="2">
+                                <ComboBoxItem Content="16 GB" Tag="16" />
+                                <ComboBoxItem Content="32 GB" Tag="32" />
+                                <ComboBoxItem Content="64 GB (Recommended)" Tag="64" />
+                                <ComboBoxItem Content="128 GB" Tag="128" />
+                                <ComboBoxItem Content="256 GB" Tag="256" />
+                            </ComboBox>
+                            <TextBlock x:Name="WizGrowsHintText" Text="Grows only as you use space." FontSize="11.5" Foreground="#9CA3AF" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <CheckBox x:Name="WizEncryptCheck" Content="Encrypt storage with AES-256 LUKS (Recommended)" IsChecked="True" Click="WizInput_Cleared" />
+                        <TextBox x:Name="WizPasswordBox" Classes="dark" PasswordChar="•" Watermark="Create Vault password" TextChanged="WizInput_Cleared" />
+                        <CheckBox x:Name="WizRememberPwdCheck" Content="Remember password securely in OS Keychain" />
+
+                        <TextBlock x:Name="WizStep3Text" Text="3. Automatic Android &amp; Telos Setup" FontSize="13" FontWeight="SemiBold" />
+                        <CheckBox x:Name="WizAutoTelosCheck" Content="Auto-download &amp; update Telos Launcher APK" IsChecked="True" />
+                        <CheckBox x:Name="WizAutoAndroidCheck" Content="Auto-download &amp; update Android OS (Bliss OS on x86_64)" IsChecked="True" />
+
+                        <TextBlock x:Name="WizStepVariantText" Text="4. Android Edition (Google Apps)" FontSize="13" FontWeight="SemiBold" />
+                        <ComboBox x:Name="WizVariantCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                            <ComboBoxItem Content="FOSS — Clean &amp; De-Googled (Recommended)" Tag="foss" />
+                            <ComboBoxItem Content="GApps — Official Google Play Store (Bliss OS GApps)" Tag="gapps" />
+                            <ComboBoxItem Content="microG — Lightweight Open-Source Play Services" Tag="microg" />
                         </ComboBox>
-                        <TextBlock x:Name="WizGrowsHintText" Text="Grows only as you use space." FontSize="11.5" Foreground="#9CA3AF" VerticalAlignment="Center" />
+
+                        <TextBlock x:Name="WizAutoHintText" Text="After clicking Finish, use 'Auto-Setup &amp; Start' on the dashboard to download Android and launch Telos right inside the built-in window." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+
+                        <Border x:Name="WizErrorBanner" Background="#3B1219" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="8" Padding="10,7" IsVisible="False">
+                            <TextBlock x:Name="WizErrorText" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#FECACA" TextWrapping="Wrap" />
+                        </Border>
+
+                        <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
                     </StackPanel>
-
-                    <CheckBox x:Name="WizEncryptCheck" Content="Encrypt storage with AES-256 LUKS (Recommended)" IsChecked="True" />
-                    <TextBox x:Name="WizPasswordBox" Classes="dark" PasswordChar="•" Watermark="Create Vault password" />
-                    <CheckBox x:Name="WizRememberPwdCheck" Content="Remember password securely in OS Keychain" />
-
-                    <TextBlock x:Name="WizStep3Text" Text="3. Automatic Android &amp; Telos Setup" FontSize="13" FontWeight="SemiBold" />
-                    <CheckBox x:Name="WizAutoTelosCheck" Content="Auto-download &amp; update Telos Launcher APK" IsChecked="True" />
-                    <CheckBox x:Name="WizAutoAndroidCheck" Content="Auto-download &amp; update Android OS (Bliss OS on x86_64)" IsChecked="True" />
-
-                    <TextBlock x:Name="WizStepVariantText" Text="4. Android Edition (Google Apps)" FontSize="13" FontWeight="SemiBold" />
-                    <ComboBox x:Name="WizVariantCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
-                        <ComboBoxItem Content="FOSS — Clean &amp; De-Googled (Recommended)" Tag="foss" />
-                        <ComboBoxItem Content="GApps — Official Google Play Store (Bliss OS GApps)" Tag="gapps" />
-                        <ComboBoxItem Content="microG — Lightweight Open-Source Play Services" Tag="microg" />
-                    </ComboBox>
-
-                    <TextBlock x:Name="WizAutoHintText" Text="After clicking Finish, use 'Auto-Setup &amp; Start' on the dashboard to download Android and launch Telos right inside the built-in window." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
-
-                    <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
-                </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
 

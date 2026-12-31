@@ -175,6 +175,58 @@ public static class ConfigStore
         File.Move(tmp, path, overwrite: true);
     }
 
+    public static bool IsDirectoryWritable(string dir)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(dir)) return false;
+            Directory.CreateDirectory(dir);
+            var probe = Path.Combine(dir, $".telos-write-probe-{Guid.NewGuid():N}");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool IsKnownProtectedLocation(string dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) return false;
+        var norm = dir.Replace('/', Path.DirectorySeparatorChar).TrimEnd(Path.DirectorySeparatorChar);
+        if (PlatformInfo.IsWindows)
+        {
+            var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            return (!string.IsNullOrEmpty(pf) && norm.StartsWith(pf, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrEmpty(pf86) && norm.StartsWith(pf86, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrEmpty(win) && norm.StartsWith(win, StringComparison.OrdinalIgnoreCase));
+        }
+        if (PlatformInfo.IsMacOS)
+        {
+            return norm.StartsWith("/Applications", StringComparison.OrdinalIgnoreCase)
+                || norm.StartsWith("/System", StringComparison.OrdinalIgnoreCase)
+                || norm.Contains(".app/Contents", StringComparison.OrdinalIgnoreCase);
+        }
+        return norm.StartsWith("/usr/", StringComparison.Ordinal)
+            || norm.StartsWith("/opt/", StringComparison.Ordinal)
+            || norm.StartsWith("/bin", StringComparison.Ordinal)
+            || norm.StartsWith("/tmp/.mount_", StringComparison.Ordinal); // AppImage read-only FUSE mount
+    }
+
+    public static (bool IsReadOnly, string Reason) CheckPortableWritability()
+    {
+        var dir = AppBaseDir;
+        if (IsKnownProtectedLocation(dir))
+            return (true, $"App folder ({dir}) is a protected system/bundle directory. Switch to Installed mode so data persists safely.");
+        if (!IsDirectoryWritable(dir))
+            return (true, $"App folder ({dir}) is read-only. Switch to Installed mode to avoid losing settings or crashing on save.");
+        return (false, string.Empty);
+    }
+
     private static void EnsureDefaults(VmConfig cfg)
     {
         if (cfg.DiskSizeGb < 8) cfg.DiskSizeGb = 64;

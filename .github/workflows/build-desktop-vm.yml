@@ -39,6 +39,24 @@ jobs:
       - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r linux-x64 --self-contained true
       - run: python tools/release-shizuku-native-check-test.py
 
+  validate-windows:
+    name: Validate Windows desktop compilation
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --quiet pillow
+          python tools/telos-android-vm/scripts/make_icons.py assets/icons/Telos.png tools/telos-android-vm/src/TelosAndroidVm
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r win-x64 --self-contained true
+
   validate-macos-package:
     name: Validate Intel-hosted macOS DMG packaging
     if: github.event_name == 'pull_request'
@@ -371,23 +389,83 @@ jobs:
 
           choco install innosetup --no-progress -y
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          $setupExe = "tools/telos-android-vm/release-out/telos-android-vm-win-${{ matrix.arch }}-${{ steps.ver.outputs.version }}-setup.exe"
+
+          # Optional Windows Authenticode signing (activates automatically when secrets are set)
+          $certB64 = "${{ secrets.WIN_CERT_PFX_BASE64 }}"
+          $certPwd = "${{ secrets.WIN_CERT_PASSWORD }}"
+          $signtool = $null
+          $pfxPath = "$env:RUNNER_TEMP\telos-sign.pfx"
+          if ($certB64 -and $certPwd) {
+            [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($certB64))
+            $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -like "*\x64\*" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+            if ($signtool) {
+              & $signtool sign /f $pfxPath /p $certPwd /fd sha256 /tr "http://timestamp.digicert.com" /td sha256 "tools/telos-android-vm/dist-stage/TelosAndroidVm.exe"
+              if ($LASTEXITCODE -ne 0) { throw "signtool failed on TelosAndroidVm.exe ($LASTEXITCODE)" }
+            }
+          } else {
+            Write-Host "::notice::WIN_CERT_PFX_BASE64 / WIN_CERT_PASSWORD not configured; building unsigned Windows package."
+          }
+
           & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" "/DArch=${{ matrix.arch }}" tools/telos-android-vm/installer/TelosAndroidVm.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)" }
+
+          if ($signtool -and (Test-Path $setupExe)) {
+            & $signtool sign /f $pfxPath /p $certPwd /fd sha256 /tr "http://timestamp.digicert.com" /td sha256 $setupExe
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed on Setup EXE ($LASTEXITCODE)" }
+            Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+          }
 
       - name: Package macOS (${{ matrix.arch }}) DMG
         if: startsWith(matrix.rid, 'osx-')
         shell: bash
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
+          set -euo pipefail
           CPU="${{ matrix.arch }}"
           if [ "$CPU" = x64 ]; then CPU=x86_64; fi
           lipo tools/telos-android-vm/dist-stage/TelosAndroidVm -verify_arch "$CPU"
+          DMG="tools/telos-android-vm/release-out/telos-android-vm-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.dmg"
+
+          # Optional macOS Developer ID codesign + notarization (activates automatically when secrets are set)
+          if [ -n "$APPLE_CERT_P12_BASE64" ] && [ -n "$APPLE_CERT_PASSWORD" ] && [ -n "$APPLE_SIGN_IDENTITY" ]; then
+            KEYCHAIN="$RUNNER_TEMP/telos-sign.keychain-db"
+            P12="$RUNNER_TEMP/telos-cert.p12"
+            printf '%s' "$APPLE_CERT_P12_BASE64" | base64 -d > "$P12"
+            security create-keychain -p "telos-ci" "$KEYCHAIN"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN"
+            security unlock-keychain -p "telos-ci" "$KEYCHAIN"
+            security import "$P12" -k "$KEYCHAIN" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "telos-ci" "$KEYCHAIN"
+            security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+            codesign --force --options runtime --timestamp --sign "$APPLE_SIGN_IDENTITY" tools/telos-android-vm/dist-stage/TelosAndroidVm
+            rm -f "$P12"
+          else
+            echo "::notice::APPLE_CERT_P12_BASE64 / APPLE_SIGN_IDENTITY not configured; building unsigned macOS DMG."
+          fi
+
           chmod +x tools/telos-android-vm/scripts/package_macos_dmg.sh
           tools/telos-android-vm/scripts/package_macos_dmg.sh \
             tools/telos-android-vm/dist-stage \
-            "tools/telos-android-vm/release-out/telos-android-vm-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.dmg" \
+            "$DMG" \
             "${{ steps.ver.outputs.version }}" \
             "${{ matrix.arch }}"
-          hdiutil verify "tools/telos-android-vm/release-out/telos-android-vm-${{ matrix.rid }}-${{ steps.ver.outputs.version }}.dmg"
+
+          if [ -n "$APPLE_SIGN_IDENTITY" ] && [ -n "$APPLE_CERT_P12_BASE64" ]; then
+            codesign --force --timestamp --sign "$APPLE_SIGN_IDENTITY" "$DMG"
+            if [ -n "$APPLE_ID" ] && [ -n "$APPLE_TEAM_ID" ] && [ -n "$APPLE_APP_PASSWORD" ]; then
+              xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+              xcrun stapler staple "$DMG"
+            fi
+          fi
+          hdiutil verify "$DMG"
 
       - name: Install pinned AppImage packaging tool
         if: startsWith(matrix.rid, 'linux-')
@@ -466,12 +544,13 @@ jobs:
           path: all-release-assets
           merge-multiple: true
 
-      - name: Upload assets to existing published release
+      - name: Generate SHA256SUMS.txt and upload assets to existing published release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          (cd all-release-assets && sha256sum * > SHA256SUMS.txt)
           ls -lh all-release-assets
           gh release upload "$TAG" all-release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
