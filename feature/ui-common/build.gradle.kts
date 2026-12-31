@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "de.mm20.launcher2.feature.uicommon"
 
+    buildFeatures { aidl = true }
+
     kotlin {
         compilerOptions {
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
