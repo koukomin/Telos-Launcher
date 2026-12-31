@@ -1,0 +1,1 @@
+- feat(settings): deep-search synonyms and clear action in settings
