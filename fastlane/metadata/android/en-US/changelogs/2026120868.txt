@@ -1,0 +1,2 @@
+- refactor(compat): move Shizuku/HiddenApiBypass behind :core:compat
+- refactor(health): move Health Connect behind :services:health
