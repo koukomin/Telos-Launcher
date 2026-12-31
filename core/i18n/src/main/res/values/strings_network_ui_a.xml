@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_a_stop_title">Stop network protection?</string>
+    <string name="netui_a_stop_body">The VPN tunnel will disconnect and traffic will no longer be filtered or routed through Telos.</string>
+    <string name="netui_a_stats_loading">Loading traffic statistics…</string>
+    <string name="netui_a_stats_empty">No traffic recorded in this period yet.</string>
+    <string name="netui_a_stats_search">Search apps</string>
+    <string name="netui_a_stats_search_clear">Clear search</string>
+    <string name="netui_a_stats_search_empty">No apps match your search.</string>
+    <string name="netui_a_stats_share_desc">%1$s: %2$d%% of total traffic</string>
+    <string name="netui_a_extvpn_active_desc">%1$s active, interface %2$s</string>
+    <string name="netui_a_extvpn_rates_desc">Download %1$s, upload %2$s</string>
+    <string name="netui_a_extvpn_dns_state">DNS sync mode: %1$s. Tap to change.</string>
+    <string name="netui_a_traffic_graph_desc">Live traffic graph. Download %1$s, upload %2$s.</string>
+    <string name="netui_a_traffic_graph_empty">Live traffic graph. No samples yet.</string>
+    <string name="netui_a_gauge_desc">Current speed: %1$s</string>
+    <string name="netui_a_gauge_idle">Speed gauge. No measurement yet.</string>
+    <string name="netui_a_sparkline_desc">Speed graph. Peak download %1$s Mbps, peak upload %2$s Mbps.</string>
+    <string name="netui_a_server_search">Search servers</string>
+    <string name="netui_a_server_search_empty">No servers match your search.</string>
+    <string name="netui_a_expanded">Expanded</string>
+    <string name="netui_a_collapsed">Collapsed</string>
+    <string name="netui_a_mbps">%1$s Mbps</string>
+    <string name="netui_a_ms">%1$s ms</string>
+</resources>

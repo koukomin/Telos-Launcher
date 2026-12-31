@@ -16,6 +16,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.network.impl.TelosNetworkSpeedometer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.i18n.R as I18nR
 
 private const val TRAFFIC_WINDOW_MS = 49_000L
 
@@ -33,14 +37,25 @@ fun LiveTrafficGraph(modifier: Modifier = Modifier) {
     val downloadColor = MaterialTheme.colorScheme.primary
     val uploadColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    Spacer(modifier.fillMaxWidth().drawWithCache {
+    val graphDescription = if (sample.sampledAtMs == 0L) {
+        stringResource(I18nR.string.netui_a_traffic_graph_empty)
+    } else {
+        stringResource(
+            I18nR.string.netui_a_traffic_graph_desc,
+            sample.formattedDownload,
+            sample.formattedUpload,
+        )
+    }
+    Spacer(modifier.fillMaxWidth()
+        .semantics { contentDescription = graphDescription }
+        .drawWithCache {
         val width = size.width
         val height = size.height
         val latest = history.lastOrNull()?.sampledAtMs ?: 0L
         val maxVal = maxOf(1L, history.maxOfOrNull { it.downloadSpeedBytesPerSec } ?: 0L,
             history.maxOfOrNull { it.uploadSpeedBytesPerSec } ?: 0L).toFloat()
         val gridStroke = 1.dp.toPx()
-        val traceStroke = Stroke(width = 4f)
+        val traceStroke = Stroke(width = 2.dp.toPx())
         fun pathFor(rate: (TelosNetworkSpeedometer.SpeedState) -> Long): Path? {
             if (history.size < 2) return null
             return Path().apply {

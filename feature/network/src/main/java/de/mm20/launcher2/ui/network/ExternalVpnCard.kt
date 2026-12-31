@@ -42,6 +42,12 @@ import de.mm20.launcher2.network.vpn.ExternalVpnState
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.component.telosTechSurface
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import de.mm20.launcher2.ui.layout.UiSpacing
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -92,7 +98,8 @@ fun ExternalVpnStatusCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
+                        .semantics { liveRegion = LiveRegionMode.Assertive },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -106,11 +113,14 @@ fun ExternalVpnStatusCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { openExternalVpnOrSettings() }, modifier = Modifier.heightIn(min = 40.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+                verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
+            ) {
+                OutlinedButton(onClick = { openExternalVpnOrSettings() }, modifier = Modifier.heightIn(min = UiSpacing.TouchTarget)) {
                     Text(stringResource(I18nR.string.net_extvpn_open_settings))
                 }
-                TextButton(onClick = onDismissDropAlert, modifier = Modifier.heightIn(min = 40.dp)) {
+                TextButton(onClick = onDismissDropAlert, modifier = Modifier.heightIn(min = UiSpacing.TouchTarget)) {
                     Text(stringResource(I18nR.string.net_hub_dismiss))
                 }
             }
@@ -133,7 +143,12 @@ fun ExternalVpnStatusCard(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val activeDescription = stringResource(I18nR.string.netui_a_extvpn_active_desc, vpnLabel, iface)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = activeDescription },
+        ) {
             Box(
                 modifier = Modifier
                     .size(10.dp)
@@ -157,25 +172,27 @@ fun ExternalVpnStatusCard(
                     text = iface,
                     style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(horizontal = UiSpacing.Small, vertical = 3.dp),
                 )
             }
         }
 
-        Row(
+        val ratesDescription = stringResource(I18nR.string.netui_a_extvpn_rates_desc, rxRate, txRate)
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+            verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
         ) {
             Text(
                 text = "↓ $rxRate   ↑ $txRate",
                 style = MaterialTheme.typography.labelLarge.tabularNumbers(),
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { contentDescription = ratesDescription },
             )
             OutlinedButton(
                 onClick = { openExternalVpnOrSettings() },
-                modifier = Modifier.heightIn(min = 36.dp),
+                modifier = Modifier.heightIn(min = UiSpacing.TouchTarget),
             ) {
                 Icon(painterResource(BaseR.drawable.open_in_new_24px), contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
@@ -197,9 +214,15 @@ fun ExternalVpnStatusCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        val dnsModeLabel = when (state.dnsSyncMode) {
+            ExternalVpnDnsSync.Keep -> stringResource(I18nR.string.net_extvpn_dns_keep)
+            ExternalVpnDnsSync.Auto -> stringResource(I18nR.string.net_extvpn_dns_auto)
+            ExternalVpnDnsSync.NextDns -> "NextDNS"
+        }
+        val dnsStateDescription = stringResource(I18nR.string.netui_a_extvpn_dns_state, dnsModeLabel)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
         ) {
             FilterChip(
                 selected = state.dropAlertEnabled,
@@ -230,14 +253,10 @@ fun ExternalVpnStatusCard(
                     onSelectDnsSync(next)
                 },
                 label = {
-                    val modeLabel = when (state.dnsSyncMode) {
-                        ExternalVpnDnsSync.Keep -> stringResource(I18nR.string.net_extvpn_dns_keep)
-                        ExternalVpnDnsSync.Auto -> stringResource(I18nR.string.net_extvpn_dns_auto)
-                        ExternalVpnDnsSync.NextDns -> "NextDNS"
-                    }
-                    Text("${stringResource(I18nR.string.net_hub_dns)}: $modeLabel")
+                    Text("${stringResource(I18nR.string.net_hub_dns)}: $dnsModeLabel")
                 },
                 shape = CircleShape,
+                modifier = Modifier.semantics { stateDescription = dnsStateDescription },
             )
         }
     }
