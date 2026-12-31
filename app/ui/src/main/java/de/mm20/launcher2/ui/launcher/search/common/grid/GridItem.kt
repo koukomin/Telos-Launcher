@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +56,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -213,7 +215,10 @@ fun GridItem(
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                     showPopup = true
                 },
-                indication = null,
+                onClickLabel = item.label,
+                onLongClickLabel = item.label,
+                role = Role.Button,
+                indication = ripple(bounded = false),
                 interactionSource = remember { MutableInteractionSource() },
             )
             .then(
@@ -304,8 +309,8 @@ fun GridItem(
         }
 
         val iconShape = LocalIconShape.current
-        val semanticsModifier = remember(showLabels, item.label) {
-            if (showLabels) Modifier else Modifier.semantics {
+        val semanticsModifier = remember(item.label) {
+            Modifier.semantics(mergeDescendants = true) {
                 contentDescription = item.label
             }
         }

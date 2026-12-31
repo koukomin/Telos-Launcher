@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -89,6 +90,8 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                role = Role.Button,
                                 onClick = { viewModel.launch(context, bounds) },
                             ),
                         item = item,
@@ -100,6 +103,9 @@ fun ListItem(
                             .fillMaxWidth()
                             .heightIn(max = 9999.dp) // we have infinite space, but there is an inner scroll that needs a constraint
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     if (!viewModel.launch(context, bounds)) {
@@ -120,6 +126,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     keyboard?.hide()
@@ -143,6 +152,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     if (!viewModel.launch(context, bounds)) {
@@ -162,6 +174,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = { onShowDetails(true) },
                                 onLongClick = { onShowDetails(true) }
@@ -177,6 +192,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = { onShowDetails(true) },
                                 onLongClick = { onShowDetails(true) }),
@@ -192,6 +210,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     if (!viewModel.launch(context, bounds)) {
@@ -210,6 +231,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     if (!viewModel.launch(context, bounds)) {
@@ -228,6 +252,9 @@ fun ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
+                                onClickLabel = item.label,
+                                onLongClickLabel = item.label,
+                                role = Role.Button,
                                 enabled = !showDetails,
                                 onClick = {
                                     if (!viewModel.launch(context, bounds)) {
