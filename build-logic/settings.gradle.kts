@@ -26,6 +26,8 @@ rootProject.name = "build-logic"
 // can fall below the minima enforced by
 // tools/validation/security-dependencies.init.gradle in CI.
 val telosPluginCvePins = listOf(
+    // GHSA-r937-wjx7-w2jp: AGP 9.5.3 transitively requests Kotlin 2.2.10.
+    "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21",
     "com.google.guava:guava:33.8.0-jre",
     "org.jsoup:jsoup:1.24.1",
     "org.freemarker:freemarker:2.3.35",

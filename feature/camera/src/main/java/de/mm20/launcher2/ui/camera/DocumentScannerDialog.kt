@@ -31,7 +31,7 @@ import de.mm20.launcher2.services.speech.DocumentScanEngine
 import de.mm20.launcher2.services.speech.CameraOcrModels
 
 @Composable
-internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     // Dialog owns a separate window; retain the host's user font density there.
     val hostDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -73,7 +73,7 @@ internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -
                     item {
                         savedDocument?.let { uri ->
                             TextButton(onClick = {
-                                val intent = android.content.Intent(context, de.mm20.launcher2.ui.media.docs.DocumentViewerActivity::class.java)
+                                val intent = de.mm20.launcher2.ui.common.TelosActivityIntents.documentViewer(context)
                                     .setDataAndType(uri, "application/pdf")
                                     .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 runCatching { context.startActivity(intent) }

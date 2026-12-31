@@ -99,6 +99,9 @@ dependencies {
     implementation(project(":services:speech"))
     // CameraX infra is declared behind :services:camera.
     implementation(project(":services:camera"))
+    // The shell’s flashlight optical Morse decoder also uses CameraX directly.
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.lifecycle)
     // Health Connect infra is declared behind :services:health.
     implementation(project(":services:health"))
 
@@ -222,6 +225,7 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.pdfbox.android)
     implementation(project(":data:database"))
     debugImplementation(libs.androidx.compose.uitestmanifest)
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.

@@ -201,6 +201,7 @@ dependencies {
     implementation(project(":data:unitconverter"))
     implementation(project(":services:keepasstl"))
     implementation(project(":app:ui"))
+    implementation(project(":feature:system"))
     implementation(project(":feature:notes"))
     implementation(project(":feature:ui-common"))
     implementation(project(":feature:desktopmode"))

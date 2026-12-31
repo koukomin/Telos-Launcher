@@ -22,7 +22,7 @@ import de.mm20.launcher2.services.speech.CameraOcrModels
 import de.mm20.launcher2.services.speech.ScanPage
 import de.mm20.launcher2.services.speech.validScanQuad
 
-internal class DocumentScannerViewModel(application: Application, state: SavedStateHandle) : AndroidViewModel(application) {
+class DocumentScannerViewModel(application: Application, state: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application.applicationContext
     private val session = state.get<String>("scan-session")?.takeIf { runCatching { UUID.fromString(it) }.isSuccess }
         ?: UUID.randomUUID().toString().also { state["scan-session"] = it }

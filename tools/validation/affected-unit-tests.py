@@ -5,6 +5,7 @@ Usage: affected-unit-tests.py <base-ref> [head-ref]
 
 A module is "affected" when a changed file lives under a directory that
 contains a build.gradle.kts and that module has unit tests under src/test.
+When an old app/ui source is removed after extraction, test its feature owner too.
 Changes to shared build files (version catalog, root/settings build scripts,
 gradle wrapper) affect every module with unit tests.
 """
@@ -57,16 +58,35 @@ def main():
     shared_change = any(
         f in SHARED or f.startswith("gradle/wrapper/") for f in files
     )
+    # The source moved in an earlier commit, so this deletion alone would
+    # otherwise schedule only :app:ui tests and miss the extracted tests.
+    moved_sources = [
+        f.removeprefix("app/ui/")
+        for f in files
+        if f.startswith("app/ui/src/") and not os.path.exists(f)
+    ]
     affected = []
     for module in modules:
         if not has_unit_tests(module):
             continue
-        if shared_change or any(
+        moved_owner = module.startswith("feature/") and any(
+            os.path.isfile(os.path.join(module, f)) for f in moved_sources
+        )
+        if shared_change or moved_owner or any(
             f == module or f.startswith(module + "/") for f in files
         ):
             affected.append(module)
     for module in affected:
-        print(f"{gradle_path(module)}:testDefaultDebugUnitTest")
+        # Only Compose-convention modules carry the default/fdroid flavors;
+        # flavorless libraries expose the plain debug unit-test task.
+        build_text = open(os.path.join(module, "build.gradle.kts"), encoding="utf-8").read()
+        task = (
+            "testDefaultDebugUnitTest"
+            if "telos.android.library.compose" in build_text
+            or "productFlavors" in build_text
+            else "testDebugUnitTest"
+        )
+        print(f"{gradle_path(module)}:{task}")
     print(
         f"# {len(affected)} affected module(s) with unit tests",
         file=sys.stderr,

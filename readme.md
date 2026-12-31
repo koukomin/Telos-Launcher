@@ -155,7 +155,7 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 
 ## Build
 
-Android uses JDK 21, the checked-in Gradle wrapper (currently 9.9.4), the SDK versions in `gradle/libs.versions.toml` and NDK 27.0.12077973. Source namespace: `de.mm20.launcher2`. Stable application ID: `com.dimitris.telos.release`; debug: `com.dimitris.telos.debug`.
+Android uses JDK 21, the checked-in Gradle wrapper (currently 9.9.4), the SDK versions in `gradle/libs.versions.toml` and NDK 27.0.12077973. The root and included convention build pin the Kotlin Gradle plugin to the patched 2.4.21 version. Source namespace: `de.mm20.launcher2`. Stable application ID: `com.dimitris.telos.release`; debug: `com.dimitris.telos.debug`.
 
 ```sh
 git clone https://github.com/koukomin/Telos-Launcher.git

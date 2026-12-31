@@ -11,6 +11,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     kotlin {
         compilerOptions {
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
@@ -39,6 +43,7 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activitycompose)
     implementation(libs.bundles.androidx.lifecycle)
     implementation(libs.koin.android)
@@ -57,6 +62,8 @@ dependencies {
     implementation(project(":services:plugins"))
 
     testImplementation(libs.bundles.tests)
+    testImplementation(libs.robolectric)
+    testImplementation("org.json:json:20261213")
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)

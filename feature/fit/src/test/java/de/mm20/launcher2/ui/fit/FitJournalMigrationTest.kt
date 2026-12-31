@@ -3,6 +3,8 @@ package de.mm20.launcher2.ui.fit
 import android.content.Context
 import androidx.room.Room
 import de.mm20.launcher2.database.fit.FitJournalDatabase
+import de.mm20.launcher2.services.health.FitShareIssue
+import de.mm20.launcher2.services.health.FitShareStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*

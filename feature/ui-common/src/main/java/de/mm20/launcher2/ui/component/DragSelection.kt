@@ -22,10 +22,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 // INVARIANT: holding an edge item still selects only that item, even if the toolbar resizes the list.
-internal fun selectionDragStarted(distance: Float, slop: Float) = distance.isFinite() && distance > slop
+fun selectionDragStarted(distance: Float, slop: Float) = distance.isFinite() && distance > slop
 
 /** Include items crossed between pointer events, even when a fast swipe skips visible rows. */
-internal fun selectionRange(keys: List<String>, from: String, to: String): List<String> {
+fun selectionRange(keys: List<String>, from: String, to: String): List<String> {
     val a = keys.indexOf(from)
     val b = keys.indexOf(to)
     return if (a < 0 || b < 0) emptyList() else keys.subList(minOf(a, b), maxOf(a, b) + 1)

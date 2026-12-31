@@ -126,7 +126,7 @@ fun stremioCacheNeedsEviction(size: Long, maximum: Long, incoming: Long, free: L
 }
 
 /** Split long reads into removable spans so the LRU budget applies during playback. */
-class FragmentedCacheDataSource(
+internal class FragmentedCacheDataSource(
     private val delegate: DataSource,
     private val video: StremioStreamCache.VideoScope?,
 ) : DataSource by delegate {

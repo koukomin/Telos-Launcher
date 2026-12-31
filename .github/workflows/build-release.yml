@@ -2,7 +2,7 @@ name: Release Telos Android
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
     branches: [main]
     paths:
       - '.github/workflows/build-release.yml'
@@ -32,6 +32,7 @@ jobs:
   version:
     if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.action != 'closed')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       tag: ${{ steps.v.outputs.tag }}
       publish: ${{ steps.v.outputs.publish }}
@@ -50,6 +51,7 @@ jobs:
   security-gate:
     if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.action != 'closed')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
       security-events: read
@@ -228,6 +230,7 @@ jobs:
     needs: [version, build, security-gate]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       TAG: ${{ needs.version.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
@@ -278,6 +281,7 @@ jobs:
     needs: [version, release]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: write

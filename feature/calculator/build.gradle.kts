@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
     implementation(project(":data:unitconverter"))
+    implementation(project(":services:applock"))
 
     testImplementation(libs.bundles.tests)
 }

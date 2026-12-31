@@ -25,6 +25,8 @@ android {
 
 dependencies {
     implementation(project(":feature:ui-common"))
+    implementation(project(":feature:store"))
+    implementation(project(":feature:fit"))
     implementation(libs.bundles.kotlin)
 
     implementation(libs.androidx.compose.runtime)
@@ -44,10 +46,13 @@ dependencies {
     implementation(libs.zxing.core)
 
     implementation(project(":core:base"))
+    implementation(project(":core:preferences"))
+    implementation(libs.coil.compose)
     implementation(project(":core:i18n"))
     implementation(project(":services:camera"))
     implementation(project(":services:speech"))
     implementation(project(":services:app-management"))
+    implementation(project(":services:applock"))
 
     testImplementation(libs.bundles.tests)
 }

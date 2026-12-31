@@ -78,7 +78,7 @@ class HctColorPickerState(
         onColorChanged(Color.hct(hue, chroma, value))
     }
 
-    internal fun setColor(color: Color) {
+    fun setColor(color: Color) {
         val hct = Hct.fromInt(color.toArgb())
         this.hue = hct.hue.toFloat()
         this.chroma = hct.chroma.toFloat()

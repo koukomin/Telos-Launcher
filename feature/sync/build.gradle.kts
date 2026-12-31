@@ -7,6 +7,10 @@ plugins {
 android {
     namespace = "de.mm20.launcher2.feature.sync"
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     kotlin {
         compilerOptions {
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")

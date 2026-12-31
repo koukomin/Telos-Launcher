@@ -141,7 +141,7 @@ internal fun precipitationAmount(millimeters: Double, imperial: Boolean): String
 }
 
 @Composable
-internal fun PrecipitationChart(forecasts: List<Forecast>) {
+fun PrecipitationChart(forecasts: List<Forecast>) {
     val samples = remember(forecasts) {
         val start = forecasts.firstOrNull()?.timestamp ?: 0L
         forecasts.takeWhile { it.timestamp - start < MILLIS_PER_DAY }

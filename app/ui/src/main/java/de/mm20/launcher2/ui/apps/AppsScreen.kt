@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.freeze.AppControlHistory
 import de.mm20.launcher2.freeze.FreezeManager
@@ -76,11 +75,7 @@ import de.mm20.launcher2.ui.system.SystemAppsTab
 import de.mm20.launcher2.ui.system.SystemDashboardRoute
 import dev.izumi.appopsnext.EmbeddedAppOpsScreen
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
-
-@Serializable
-data object AppsRoute : NavKey
 
 private data class AppsDestination(
     val index: Int,

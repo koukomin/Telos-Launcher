@@ -7,7 +7,7 @@ import java.util.zip.ZipFile
 import java.util.Locale
 
 /** Pages of a comic archive (CBZ zip, CBR rar, CBT tar, CB7 7z), as files in [outDir]. */
-internal object ComicArchive {
+object ComicArchive {
     private val images = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "jxl")
 
     fun isComic(name: String) = name.substringAfterLast('.', "").lowercase() in setOf("cbz", "cbr", "cbt", "cb7")

@@ -11,7 +11,7 @@ import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.RSAPublicKeySpec
 
 /** SSH key pairs made on the phone: the private key stays in Telos, the public line goes into the server's authorized_keys */
-internal object SshKeys {
+object SshKeys {
     private const val BEGIN = "-----BEGIN PRIVATE KEY-----"
     private const val END = "-----END PRIVATE KEY-----"
 

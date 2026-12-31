@@ -599,7 +599,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                         if (sourceUrl == null) false else {
                             context.startActivity(
                                 withSubtitles(
-                                    Intent(context, PlayerChoice.playerClass(context))
+                                    PlayerChoice.playerIntent(context)
                                         .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sourceUrl))
                                         .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))
                                 )
@@ -610,7 +610,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                     StreamItem.Kind.Torrent -> {
                         val magnet = StremioProtocol.magnet(stream, state.title)
                         if (sharedTorrent != null) {
-                            context.startActivity(withSubtitles(Intent(context, PlayerChoice.playerClass(context))
+                            context.startActivity(withSubtitles(PlayerChoice.playerIntent(context)
                                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sharedTorrent))
                                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))))
                             true
@@ -619,7 +619,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                             // video; the torrent route and Wi-Fi rules of Telos Video apply
                             context.startActivity(
                                 withSubtitles(
-                                    Intent(context, PlayerChoice.playerClass(context))
+                                    PlayerChoice.playerIntent(context)
                                         .putExtra(VideoPlayerActivity.EXTRA_SOURCE, magnet)
                                         .apply { stream.fileIdx?.let { putExtra(VideoPlayerActivity.EXTRA_FILE_IDX, it) } }
                                 )
@@ -644,7 +644,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                         val audioUrl = StremioStreamTargets.playerUrl(playback?.audioUrl)
                         if (videoUrl == null || (playback?.audioUrl != null && audioUrl == null)) false else {
                             context.startActivity(
-                                withSubtitles(Intent(context, PlayerChoice.playerClass(context))
+                                withSubtitles(PlayerChoice.playerIntent(context)
                                     .putExtra("stremio_companion_audio", audioUrl)
                                     .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(videoUrl))
                                     .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title)))

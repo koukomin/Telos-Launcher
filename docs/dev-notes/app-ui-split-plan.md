@@ -327,3 +327,19 @@ launcher/settings/media test sources were initially rate-limited
 internal-visibility call sites in still-unread launcher/settings
 files are covered by making moved top-level `internal` declarations
 public rather than by exhaustive grep.
+
+### Stage 6 integration cleanup
+
+The 339 duplicate app/UI paths are removed only after verifying their unique
+feature-module counterpart and preserving their package declarations. The app UI
+manifest remains in place. The media instrumentation suite must run the same
+regressions in their owning feature APKs, and unit-test selection follows moved
+sources even when the diff only removes the old copy. The shared UI boundary
+now owns the previously missing settings/widget providers, surface tokens,
+page transitions, tooltip and frame-monitor support; activity host interfaces
+keep the settings and launcher-specific behavior without a feature-to-shell
+dependency. Video intents preserve explicit components and preference/extra keys;
+the document text decoder is shared without a reverse dependency.
+
+Android compilation and tests remain subject to GitHub CI (no SDK in the
+editing environment). Do not merge until the real builds and tests pass.

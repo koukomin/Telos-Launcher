@@ -10,10 +10,10 @@ import kotlinx.serialization.Serializable
 private const val EXTRA_CAMERA_GALLERY_REQUEST = "de.mm20.launcher2.camera.GALLERY_REQUEST"
 
 @Serializable
-internal data class CameraGalleryRoute(val requestId: Long) : NavKey
+data class CameraGalleryRoute(val requestId: Long) : NavKey
 
 // INVARIANT: Each camera request opens Photos while the Viewer keeps its stable task identity.
-internal fun cameraGalleryIntent(context: Context, disabledApps: Set<String>): Intent {
+fun cameraGalleryIntent(context: Context, disabledApps: Set<String>): Intent {
     if (disabledApps.any { it == "telos_viewer_app" || it == "telos_viewer_app://viewer" }) {
         return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -23,7 +23,7 @@ internal fun cameraGalleryIntent(context: Context, disabledApps: Set<String>): I
         .putExtra(EXTRA_CAMERA_GALLERY_REQUEST, SystemClock.elapsedRealtimeNanos())
 }
 
-internal fun cameraGalleryRoute(intent: Intent): CameraGalleryRoute? =
+fun cameraGalleryRoute(intent: Intent): CameraGalleryRoute? =
     if (intent.hasExtra(EXTRA_CAMERA_GALLERY_REQUEST)) {
         CameraGalleryRoute(intent.getLongExtra(EXTRA_CAMERA_GALLERY_REQUEST, 0L))
     } else null

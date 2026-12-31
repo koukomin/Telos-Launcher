@@ -218,7 +218,7 @@ object CameraRawCapture {
         }
     }
 
-    internal fun save(context: Context, name: String, mime: String, publish: Boolean = true, write: (java.io.OutputStream) -> Unit): Uri {
+    fun save(context: Context, name: String, mime: String, publish: Boolean = true, write: (java.io.OutputStream) -> Unit): Uri {
         if (Build.VERSION.SDK_INT < 29) {
             val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DCIM), "TelosCamera/$name").apply { parentFile?.mkdirs() }
             try { file.outputStream().use(write) } catch (error: Exception) { file.delete(); throw error }

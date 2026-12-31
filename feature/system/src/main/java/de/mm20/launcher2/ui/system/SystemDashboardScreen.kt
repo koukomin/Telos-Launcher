@@ -263,9 +263,9 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             ) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
             if (currentTab == 1) {
-                de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
+                de.mm20.launcher2.ui.common.SystemDashboardHosts.tweaks?.invoke()
             } else if (currentTab == 2) {
-                de.mm20.launcher2.ui.settings.security.TelosSecurityHubBody(Modifier.fillMaxSize())
+                de.mm20.launcher2.ui.common.SystemDashboardHosts.securityHub?.invoke(Modifier.fillMaxSize())
             } else if (currentTab == 3) {
                 SystemShizukuTab()
             } else if (currentTab == 4) {

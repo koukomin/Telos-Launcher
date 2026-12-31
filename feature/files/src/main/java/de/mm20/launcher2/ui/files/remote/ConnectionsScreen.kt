@@ -5,6 +5,7 @@ import de.mm20.launcher2.services.files.remote.RemoteConnection
 import de.mm20.launcher2.services.files.remote.ConnectionStore
 import de.mm20.launcher2.services.files.remote.ClientFactory
 import de.mm20.launcher2.services.files.remote.SmbLan
+import de.mm20.launcher2.services.files.remote.SshKeys
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.virtualAppPopup

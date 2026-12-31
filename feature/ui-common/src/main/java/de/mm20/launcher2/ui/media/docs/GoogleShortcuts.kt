@@ -71,7 +71,7 @@ object GoogleShortcuts {
                 }
                 if (out.size() > MAX_BYTES) null else out.toByteArray()
             }
-            bytes?.let { resolve(DocumentReaders.decodeText(it), ext) }
+            bytes?.let { resolve(decodeDocumentText(it), ext) }
         }.getOrNull()
         val started = target != null && runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, target).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
