@@ -10,7 +10,7 @@ import java.io.RandomAccessFile
  * Flattened previews for formats Telos cannot fully render: PSD thumbnail, AI-as-PDF, SVG (caller uses Coil),
  * CDR embedded raster. Layers, vectors and editing are not reproduced.
  */
-internal object GraphicPreviews {
+object GraphicPreviews {
     fun isAiPdf(file: File): Boolean {
         val head = ByteArray(2048)
         val n = file.inputStream().use { it.read(head) }

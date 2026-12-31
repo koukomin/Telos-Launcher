@@ -122,7 +122,7 @@ object RemoteVideo {
 
 /** Reads `rem://` addresses through the client of the storage; any other address goes to [fallback]. */
 @OptIn(UnstableApi::class)
-internal class RemoteRoutingDataSource(private val context: Context, private val fallback: DataSource) : DataSource {
+class RemoteRoutingDataSource(private val context: Context, private val fallback: DataSource) : DataSource {
     private val remote = RemoteVideoDataSource(context)
     private var active: DataSource? = null
     private val networkGate = de.mm20.launcher2.comms.network.TransferNetworkGate.get(context, "torrent")
@@ -181,7 +181,7 @@ internal class RemoteRoutingDataSource(private val context: Context, private val
  * cannot seek.
  */
 @OptIn(UnstableApi::class)
-internal class RemoteVideoDataSource(private val context: Context) : BaseDataSource(true) {
+class RemoteVideoDataSource(private val context: Context) : BaseDataSource(true) {
     private var stream: InputStream? = null
     private var uri: Uri? = null
     private var remaining = C.LENGTH_UNSET.toLong()
@@ -264,7 +264,7 @@ internal class RemoteVideoDataSource(private val context: Context) : BaseDataSou
 
 /** Choose network folders whose videos appear in the library. */
 @Composable
-internal fun NetworkSourcesDialog(onDismiss: () -> Unit) {
+fun NetworkSourcesDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf(VideoPrefs.networkSources(context)) }

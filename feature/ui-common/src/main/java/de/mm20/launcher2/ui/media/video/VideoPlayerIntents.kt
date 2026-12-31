@@ -5,13 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import de.mm20.launcher2.comms.media.windowAround
 
-internal fun videoFileIntent(context: Context, uri: Uri): Intent =
+fun videoFileIntent(context: Context, uri: Uri): Intent =
     Intent(context, PlayerChoice.playerClass(context))
         .setData(uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
 // INVARIANT: Keep the selected item and its title aligned when limiting a playlist for Binder.
-internal fun <T> videoPlaylistIntent(
+fun <T> videoPlaylistIntent(
     context: Context,
     items: List<T>,
     selectedIndex: Int,

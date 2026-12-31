@@ -101,6 +101,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         de.mm20.launcher2.ktx.ShizukuProcesses.init(this)
+        de.mm20.launcher2.ui.sync.registerSyncTrashHook()
         de.mm20.launcher2.memory.TelosMemoryTrimmer.init(this)
 
         // The video player's own process needs none of the launcher

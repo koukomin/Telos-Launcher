@@ -19,10 +19,10 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 // INVARIANT: local media only. Network links and private virtual filesystem paths must not be copied.
-internal fun localWallpaperSource(scheme: String?) = scheme == "file" || scheme == "content"
+fun localWallpaperSource(scheme: String?) = scheme == "file" || scheme == "content"
 
 @Composable
-internal fun rememberVideoWallpaperAction(): (Uri) -> Unit {
+fun rememberVideoWallpaperAction(): (Uri) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val service = koinInject<WallpapersService>()

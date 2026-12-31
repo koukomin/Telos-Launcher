@@ -3,7 +3,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.graphics.Color
 import de.mm20.launcher2.services.files.FsEntry
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.media.docs.DocumentTypes
 import java.text.DateFormat
 import java.util.Date
