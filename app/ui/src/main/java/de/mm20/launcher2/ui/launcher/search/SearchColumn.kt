@@ -25,9 +25,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -48,6 +50,9 @@ import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.SettingsLockMethod
@@ -63,6 +68,7 @@ import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.Website
 import de.mm20.launcher2.ui.component.LauncherCard
+import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.launcher.search.appmanagement.FossUpdateResults
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
 import de.mm20.launcher2.ui.launcher.search.common.grid.GridMovableItems
@@ -92,6 +98,7 @@ import de.mm20.launcher2.ui.settings.protection.authenticateSettings
 import de.mm20.launcher2.ui.settings.protection.canAuthenticateSettings
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import org.koin.compose.koinInject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -159,6 +166,17 @@ fun SearchColumn(
 
     val query by viewModel.searchQuery
     val isSearchEmpty by viewModel.isSearchEmpty
+    // A query is "settled" once it stops changing; until then an empty result
+    // list means "still searching", not "no results".
+    var settledQuery by remember { mutableStateOf(query) }
+    LaunchedEffect(query) {
+        if (query.isEmpty()) {
+            settledQuery = query
+        } else {
+            delay(400)
+            settledQuery = query
+        }
+    }
     val missingCalendarPermission by viewModel.missingCalendarPermission.collectAsState(false)
     val missingShortcutsPermission by viewModel.missingAppShortcutPermission.collectAsState(false)
     val missingContactsPermission by viewModel.missingContactsPermission.collectAsState(false)
@@ -583,6 +601,37 @@ fun SearchColumn(
                         },
                         key = "music"
                     )
+
+                    val hasAnyResults = listOf(
+                        apps, workApps, privateApps, webAppShortcuts, appShortcuts,
+                        settingsSearch, unitConverter, calculator, viewModel.noteResults,
+                        viewModel.radioResults, viewModel.tvResults, events, reminders,
+                        contacts, locations, wikipedia, website, files, documents,
+                        images, video, music, viewModel.searchActionResults,
+                    ).any { it.isNotEmpty() }
+                    val permissionPromptVisible = missingCalendarPermission ||
+                        missingShortcutsPermission || missingContactsPermission ||
+                        missingLocationPermission || missingFilesPermission
+                    if (!hasAnyResults && !permissionPromptVisible) {
+                        item(key = "search-empty-or-loading") {
+                            if (settledQuery != query) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(32.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CircularProgressIndicator()
+                                }
+                            } else {
+                                SearchEmptyState(
+                                    query = query,
+                                    modifier = Modifier.semantics {
+                                        liveRegion = LiveRegionMode.Polite
+                                    },
+                                    onClear = { viewModel.search("") },
+                                )
+                            }
+                        }
+                    }
                 }
 
             }
