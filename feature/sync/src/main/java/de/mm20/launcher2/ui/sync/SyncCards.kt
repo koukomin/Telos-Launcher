@@ -26,7 +26,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 fun EngineCard(icon: Int, title: String, summary: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val isSelected = selected
     Column(
-        modifier.heightIn(min = 120.dp).telosTechSurface().clickable(onClickLabel = title, role = Role.RadioButton, onClick = onClick).semantics { selected = isSelected }.padding(14.dp),
+        modifier.heightIn(min = 120.dp).telosTechSurface().clickable(onClickLabel = title, role = Role.RadioButton, onClick = onClick).semantics { this.selected = isSelected }.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SyncIcon(icon, title)
