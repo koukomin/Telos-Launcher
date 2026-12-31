@@ -1,5 +1,6 @@
 plugins {
     id("telos.android.library.compose")
+    alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.kotlin.plugin.compose)
 }
 
@@ -50,6 +51,8 @@ dependencies {
     implementation(project(":services:comms"))
     implementation(project(":services:applock"))
     implementation(project(":core:permissions"))
+    implementation(project(":libs:material-color-utilities"))
+    implementation(project(":data:weather"))
 
     testImplementation(libs.bundles.tests)
 }
