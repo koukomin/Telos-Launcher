@@ -1,0 +1,3 @@
+- refactor(feature): extract :feature:downloads from :app:ui (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui copies moved to :feature:ui-common (stage 6b)
