@@ -1,0 +1,1 @@
+- fix(ci): prevent Security & Quality Gate HTTP 403 with default GITHUB_TOKEN and include build-logic in CodeQL
