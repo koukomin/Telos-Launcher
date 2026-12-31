@@ -1345,3 +1345,232 @@ public static class ScrcpyProHelper
     }
 }
 
+// ============================================================================
+// TELOS VM NOVA PACK (strictly inside existing file to stay at 35/35 cap)
+// ============================================================================
+
+/// <summary>
+/// Interactive guest ADB shell runner with command history.
+/// </summary>
+public static class GuestShellHelper
+{
+    public static async Task<string> RunCommandAsync(int adbPort, string command)
+    {
+        var cmd = command?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(cmd)) return string.Empty;
+        var res = await AdbTcpClient.SendShellAsync(adbPort, cmd, 5000);
+        return string.IsNullOrWhiteSpace(res) ? "(no output)" : res.TrimEnd();
+    }
+}
+
+public sealed record VmFleetRow(string Name, bool Running, double SizeMb, int AdbPort, int VncPort, int MonitorPort)
+{
+    public override string ToString() =>
+        $"{(Running ? "● ON " : "○ OFF")}  {Name}  ·  {SizeMb:F0} MB  ·  ADB:{AdbPort} VNC:{VncPort}";
+}
+
+/// <summary>
+/// Multi-VM Fleet Dashboard helper: probes live loopback ADB ports across all saved VM instances.
+/// </summary>
+public static class VmFleetHelper
+{
+    public static List<VmFleetRow> ListFleet(VmConfig cfg)
+    {
+        var rows = new List<VmFleetRow>();
+        var mainDisk = StorageEngine.GetDiskPath(cfg);
+        long mainBytes = File.Exists(mainDisk) ? new FileInfo(mainDisk).Length : 0;
+        rows.Add(new VmFleetRow("default", ProbeTcp("127.0.0.1", cfg.AdbPort), mainBytes / (1024.0 * 1024.0), cfg.AdbPort, cfg.VncPort, cfg.MonitorPort));
+
+        foreach (var inst in VmInstanceManager.ListInstances(cfg))
+        {
+            if (string.Equals(inst.Name, "default", StringComparison.OrdinalIgnoreCase)) continue;
+            rows.Add(new VmFleetRow(inst.Name, ProbeTcp("127.0.0.1", inst.AdbPort), inst.SizeBytes / (1024.0 * 1024.0), inst.AdbPort, inst.VncPort, inst.MonitorPort));
+        }
+        return rows;
+    }
+
+    private static bool ProbeTcp(string host, int port)
+    {
+        try
+        {
+            using var tcp = new TcpClient();
+            var task = tcp.ConnectAsync(host, port);
+            return task.Wait(140) && tcp.Connected;
+        }
+        catch { return false; }
+    }
+}
+
+/// <summary>
+/// Bounded rolling clipboard history (last 20 items) with safe smart-paste into Android.
+/// </summary>
+public sealed class ClipboardHistoryStore
+{
+    private readonly List<string> _items = new();
+    private const int MaxItems = 20;
+
+    public IReadOnlyList<string> Items => _items;
+
+    public void Add(string? text)
+    {
+        var t = (text ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(t)) return;
+        _items.RemoveAll(x => string.Equals(x, t, StringComparison.Ordinal));
+        _items.Insert(0, t.Length > 500 ? t[..500] : t);
+        if (_items.Count > MaxItems) _items.RemoveRange(MaxItems, _items.Count - MaxItems);
+    }
+
+    public void Clear() => _items.Clear();
+
+    public static async Task<string> SmartPasteToGuestAsync(int adbPort, string text)
+    {
+        if (string.IsNullOrEmpty(text)) return "Nothing to paste.";
+        // Allow printable ASCII only for input text safety and escape spaces/quotes
+        var safe = new StringBuilder();
+        foreach (var ch in text)
+        {
+            if (ch == ' ') safe.Append("%s");
+            else if (ch >= 33 && ch <= 126 && ch is not ('\'' or '"' or '\\' or '`' or '$' or ';' or '&' or '|' or '<' or '>' or '(' or ')'))
+                safe.Append(ch);
+        }
+        if (safe.Length == 0) return "Text contains no ASCII characters supported by ADB input text.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "input", "text", safe.ToString() });
+        return $"Typed {Math.Min(text.Length, 500)} character(s) into focused Android field.";
+    }
+}
+
+/// <summary>
+/// One-click Android Quick Control Center toggles (Dark Mode, Wi-Fi, Airplane, DND, Font Scale, Animation Speed).
+/// </summary>
+public static class AndroidQuickControlsHelper
+{
+    public static async Task<string> SetDarkModeAsync(int adbPort, bool enable)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "cmd", "uimode", "night", enable ? "yes" : "no" });
+        return enable ? "Android Dark Mode ON." : "Android Dark Mode OFF.";
+    }
+
+    public static async Task<string> SetWifiAsync(int adbPort, bool enable)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "svc", "wifi", enable ? "enable" : "disable" });
+        return enable ? "Guest Wi-Fi enabled." : "Guest Wi-Fi disabled.";
+    }
+
+    public static async Task<string> SetAirplaneModeAsync(int adbPort, bool enable)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{adbPort}";
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "airplane_mode_on", enable ? "1" : "0" });
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "am", "broadcast", "-a", "android.intent.action.AIRPLANE_MODE", "--ez", "state", enable ? "true" : "false" });
+        return enable ? "Airplane Mode ON." : "Airplane Mode OFF.";
+    }
+
+    public static async Task<string> SetDndAsync(int adbPort, bool enable)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "cmd", "notification", "set_dnd", enable ? "priority" : "off" });
+        return enable ? "Do Not Disturb ON." : "Do Not Disturb OFF.";
+    }
+
+    public static async Task<string> SetFontScaleAsync(int adbPort, double scale)
+    {
+        var val = Math.Clamp(scale, 0.75, 1.5).ToString("F2", CultureInfo.InvariantCulture);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "settings", "put", "system", "font_scale", val });
+        return $"Android font scale set to {val}x.";
+    }
+
+    public static async Task<string> SetAnimationScaleAsync(int adbPort, double scale)
+    {
+        var val = Math.Clamp(scale, 0.0, 1.5).ToString("F1", CultureInfo.InvariantCulture);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{adbPort}";
+        foreach (var k in new[] { "window_animation_scale", "transition_animation_scale", "animator_duration_scale" })
+            await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", k, val });
+        return scale == 0.0 ? "Animations OFF (instant UI speed)." : $"Animation scale set to {val}x.";
+    }
+}
+
+/// <summary>
+/// Batch APK installer (multi-select with pre-flight scan) &amp; 1-click backup of all user-installed APKs.
+/// </summary>
+public static class BatchApkHelper
+{
+    public static async Task<string> InstallBatchAsync(int adbPort, IReadOnlyList<string> apkPaths, Action<string>? onProgress)
+    {
+        if (apkPaths.Count == 0) return "No APKs selected.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{adbPort}";
+        int ok = 0, fail = 0;
+        for (int i = 0; i < apkPaths.Count; i++)
+        {
+            var apk = apkPaths[i];
+            if (!File.Exists(apk) || !apk.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)) continue;
+            var scan = ApkPreflightScanner.Inspect(apk);
+            onProgress?.Invoke($"[{i + 1}/{apkPaths.Count}] {Path.GetFileName(apk)} · {scan.ToSummaryLine()}");
+            var res = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "install", "-r", apk });
+            if (res.Contains("Success", StringComparison.OrdinalIgnoreCase)) ok++; else fail++;
+        }
+        return $"Batch install complete: {ok} succeeded, {fail} failed.";
+    }
+
+    public static async Task<string> BackupAllUserApksAsync(VmConfig cfg, Action<string>? onProgress)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var serial = $"127.0.0.1:{cfg.AdbPort}";
+        var raw = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "pm", "list", "packages", "-3" });
+        var pkgs = raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Replace("package:", "").Trim())
+            .Where(AutoProfileStore.IsValidPackage)
+            .ToList();
+        if (pkgs.Count == 0) return "No user-installed APKs found to back up.";
+
+        var outDir = Path.Combine(cfg.SharedFolderPath, "ApkBackups", DateTime.Now.ToString("yyyyMMdd-HHmm"));
+        Directory.CreateDirectory(outDir);
+        int saved = 0;
+        long totalBytes = 0;
+        for (int i = 0; i < pkgs.Count; i++)
+        {
+            var pkg = pkgs[i];
+            onProgress?.Invoke($"Backing up {i + 1}/{pkgs.Count}: {pkg}");
+            var pathOut = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "pm", "path", pkg });
+            var remote = pathOut.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(l => l.Replace("package:", "").Trim())
+                .FirstOrDefault(l => l.EndsWith("base.apk", StringComparison.OrdinalIgnoreCase) || l.EndsWith(".apk", StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrEmpty(remote)) continue;
+            var local = Path.Combine(outDir, $"{pkg}.apk");
+            await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "pull", remote, local });
+            if (File.Exists(local)) { saved++; totalBytes += new FileInfo(local).Length; }
+        }
+        return $"Backed up {saved}/{pkgs.Count} APK(s) ({totalBytes / (1024.0 * 1024.0):F1} MB) → ApkBackups/{Path.GetFileName(outDir)}";
+    }
+}
+
+public sealed record FormFactorPreset(string Id, string Label, int Width, int Height, int Dpi);
+
+/// <summary>
+/// One-click device form-factor &amp; aspect-ratio presets (Phone, Foldable, Tablet, Desktop, Ultrawide).
+/// </summary>
+public static class FormFactorHelper
+{
+    public static readonly IReadOnlyList<FormFactorPreset> Presets = new[]
+    {
+        new FormFactorPreset("phone", "Phone 9:20", 1080, 2400, 420),
+        new FormFactorPreset("fold", "Foldable", 1812, 2176, 400),
+        new FormFactorPreset("tablet", "Tablet 4:3", 1920, 1440, 280),
+        new FormFactorPreset("desktop", "Desktop 16:9", 1920, 1080, 240),
+        new FormFactorPreset("ultrawide", "Ultrawide 21:9", 2560, 1080, 240),
+    };
+
+    public static async Task<string> ApplyPresetAsync(int adbPort, string presetId)
+    {
+        var preset = Presets.FirstOrDefault(p => string.Equals(p.Id, presetId, StringComparison.OrdinalIgnoreCase));
+        if (preset == null) return await DynamicDisplayResizer.ResetAsync(adbPort);
+        return await DynamicDisplayResizer.ApplyAsync(adbPort, preset.Width, preset.Height, preset.Dpi);
+    }
+}
+
+
