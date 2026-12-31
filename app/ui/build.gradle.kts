@@ -72,13 +72,8 @@ dependencies {
     implementation(project(":libs:appops-next"))
     // Speech/OCR infra is declared behind :services:speech.
     implementation(project(":services:speech"))
-    // CameraX
-    implementation(libs.androidx.camera.core)
-    implementation(libs.androidx.camera.camera2)
-    implementation(libs.androidx.camera.lifecycle)
-    implementation(libs.androidx.camera.view)
-    implementation(libs.androidx.camera.video)
-    implementation(libs.androidx.camera.extensions)
+    // CameraX infra is declared behind :services:camera.
+    implementation(project(":services:camera"))
     implementation(libs.androidx.health.connect.client)
 
     implementation(libs.bundles.kotlin)

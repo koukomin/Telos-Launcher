@@ -19,3 +19,9 @@ services/files/build.gradle.kts:libs.pdfbox.android
 services/speech/build.gradle.kts:libs.vosk.android
 services/speech/build.gradle.kts:"net.java.dev.jna:jna:${libs.versions.jna.get()}@aar"
 services/speech/build.gradle.kts:libs.tesseract4android
+services/camera/build.gradle.kts:libs.androidx.camera.core
+services/camera/build.gradle.kts:libs.androidx.camera.camera2
+services/camera/build.gradle.kts:libs.androidx.camera.lifecycle
+services/camera/build.gradle.kts:libs.androidx.camera.view
+services/camera/build.gradle.kts:libs.androidx.camera.video
+services/camera/build.gradle.kts:libs.androidx.camera.extensions
