@@ -17,7 +17,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 
 @Composable
-internal fun ContactQrImage(payload: String, modifier: Modifier = Modifier) {
+fun ContactQrImage(payload: String, modifier: Modifier = Modifier) {
     val bitmap = remember(payload) { encodeQr(payload, 512) }
     if (bitmap != null) {
         Image(
@@ -34,7 +34,7 @@ internal fun ContactQrImage(payload: String, modifier: Modifier = Modifier) {
     }
 }
 
-internal fun encodeQr(payload: String, size: Int): Bitmap? {
+fun encodeQr(payload: String, size: Int): Bitmap? {
     if (payload.isBlank()) return null
     return try {
         val matrix = QRCodeWriter().encode(
@@ -60,7 +60,7 @@ internal fun encodeQr(payload: String, size: Int): Bitmap? {
 }
 
 /** Escapes the characters that have a meaning inside a vCard text value */
-internal fun vcardText(value: String): String = value
+fun vcardText(value: String): String = value
     .replace("\\", "\\\\")
     .replace(";", "\\;")
     .replace(",", "\\,")
@@ -68,7 +68,7 @@ internal fun vcardText(value: String): String = value
     .replace("\r", "\\n")
     .replace("\n", "\\n")
 
-internal fun contactVcard(name: String, phones: List<String>, emails: List<String>): String {
+fun contactVcard(name: String, phones: List<String>, emails: List<String>): String {
     return buildString {
         appendLine("BEGIN:VCARD")
         appendLine("VERSION:3.0")

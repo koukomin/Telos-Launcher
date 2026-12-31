@@ -24,7 +24,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 /** Optional shortcuts for screens whose existing actions live in an overflow menu. */
 @Composable
-internal fun TelosPinnedActions(
+fun TelosPinnedActions(
     key: String,
     actions: List<TelosHudAction>,
     editing: Boolean,

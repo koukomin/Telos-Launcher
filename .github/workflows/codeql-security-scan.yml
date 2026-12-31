@@ -78,10 +78,28 @@ jobs:
       - uses: android-actions/setup-android@v4
         if: matrix.build-mode == 'manual'
 
+      # Native modules (e.g. services:comms CMake) need the NDK present during
+      # configuration, mirroring pr-fast-check.yml; without it the manual
+      # CodeQL build fails before compiling any Java/Kotlin.
+      - name: Install NDK
+        if: matrix.build-mode == 'manual'
+        run: |
+          NDK="ndk;27.0.12077973"
+          for attempt in 1 2 3; do
+            yes | sdkmanager --install "$NDK" && exit 0
+            echo "NDK install attempt $attempt failed, retrying"
+            sleep 8
+          done
+          echo "::error::Failed to install $NDK after 3 attempts"
+          exit 1
+
+      # assembleDefaultDebug is the task Android CI proves green; it compiles
+      # all Java/Kotlin sources for CodeQL extraction. --stacktrace keeps any
+      # future failure diagnosable from the run log.
       - name: Build Debug Sources
         if: matrix.build-mode == 'manual'
         run: |
-          bash gradlew :app:app:compileDefaultDebugSources --no-daemon --no-build-cache --no-configuration-cache \
+          bash gradlew :app:app:assembleDefaultDebug --stacktrace --no-daemon --no-build-cache --no-configuration-cache \
             --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process \
             '-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.incremental=false
