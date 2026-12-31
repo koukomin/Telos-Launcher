@@ -93,6 +93,15 @@ public sealed class VmConfig
     public bool ShowLivePerfHud { get; set; } = false;
     public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
     public bool InputSyncBroadcast { get; set; } = false;
+
+    // Perfection Pack
+    public bool DynamicAutoResize { get; set; } = false;
+    public string VncScaleQuality { get; set; } = "high"; // "high" | "balanced" | "fast"
+    public bool PrivacyShutterActive { get; set; } = false;
+    public bool AutoMuteOnHostCall { get; set; } = false;
+    public bool GamepadBridgeEnabled { get; set; } = false;
+    public bool VpnKillSwitchEnabled { get; set; } = false;
+    public string GuestHttpProxy { get; set; } = string.Empty;
 }
 
 public static class ConfigStore
@@ -203,6 +212,9 @@ public static class ConfigStore
         cfg.UsbPassthroughDevices ??= new List<string>();
         if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "offline"))
             cfg.NetworkThrottleProfile = "unlimited";
+        if (cfg.VncScaleQuality is not ("high" or "balanced" or "fast"))
+            cfg.VncScaleQuality = "high";
+        cfg.GuestHttpProxy ??= string.Empty;
         if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
         {
             if (PlatformInfo.IsArm64)

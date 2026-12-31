@@ -46,6 +46,7 @@ public sealed class EmbeddedVncClient : IDisposable
     public double CurrentFps { get; private set; }
     public double CurrentKbps { get; private set; }
     public string ActiveEncoding { get; private set; } = "Raw";
+    public DateTime LastFrameUtc { get; private set; } = DateTime.UtcNow;
 
     public void SetPausedIdle(bool idle) => _pausedIdle = idle;
 
@@ -247,16 +248,18 @@ public sealed class EmbeddedVncClient : IDisposable
         pf[16] = 0;  // blue-shift
         await s.WriteAsync(pf, ct);
 
-        // 7. SetEncodings -> Zlib (6) [optional], CopyRect (1), Raw (0), DesktopSize (-223)
+        // 7. SetEncodings -> Zlib (6) [optional], CopyRect (1), Raw (0), DesktopSize (-223), LastRect (-224), CompressionLevel (-250)
         if (EnableZlibCompression)
         {
-            var enc = new byte[4 + 4 * 4];
+            var enc = new byte[4 + 6 * 4];
             enc[0] = 2; // SetEncodings
-            BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 4);
+            BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 6);
             BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(4, 4), 6);     // Zlib (RFC 6143)
             BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(8, 4), 1);     // CopyRect
             BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(12, 4), 0);    // Raw
             BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(16, 4), -223); // DesktopSize
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(20, 4), -224); // LastRect
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(24, 4), -250); // CompressionLevel 6
             await s.WriteAsync(enc, ct);
         }
         else
@@ -431,6 +434,10 @@ public sealed class EmbeddedVncClient : IDisposable
                                 CopyRect(sx, sy, rx, ry, rw, rh);
                                 dirty = true;
                             }
+                            else if (enc == -224) // LastRect pseudo-encoding
+                            {
+                                break;
+                            }
                             else
                             {
                                 throw new IOException($"Unsupported VNC encoding: {enc}");
@@ -439,6 +446,7 @@ public sealed class EmbeddedVncClient : IDisposable
 
                         if (dirty)
                         {
+                            LastFrameUtc = DateTime.UtcNow;
                             FlushToBitmap();
                             PostFramebufferUpdated();
                             _framesInWindow++;

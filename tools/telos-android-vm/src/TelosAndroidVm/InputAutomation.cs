@@ -15,9 +15,12 @@ public sealed class KeymapBinding
 public sealed class MacroAction
 {
     public int DelayMs { get; set; } = 250;
-    public string Kind { get; set; } = "tap"; // "tap" | "key"
+    public string Kind { get; set; } = "tap"; // "tap" | "swipe" | "wait" | "key"
     public int X { get; set; }
     public int Y { get; set; }
+    public int EndX { get; set; }
+    public int EndY { get; set; }
+    public int DurationMs { get; set; } = 250;
     public int KeyCode { get; set; }
 }
 
@@ -84,17 +87,53 @@ public static class InputAutomation
         File.WriteAllText(p, JsonSerializer.Serialize(actions, JsonOpts), Encoding.UTF8);
     }
 
-    public static async Task PlayMacroAsync(string adb, int port, IReadOnlyList<MacroAction> actions, CancellationToken ct)
+    public static void ExportMacro(List<MacroAction> actions, string outPath)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+        File.WriteAllText(outPath, JsonSerializer.Serialize(actions, JsonOpts), Encoding.UTF8);
+    }
+
+    public static List<MacroAction> ImportMacro(string inPath)
+    {
+        return JsonSerializer.Deserialize<List<MacroAction>>(File.ReadAllText(inPath), JsonOpts) ?? new List<MacroAction>();
+    }
+
+    public static async Task PlayMacroAsync(string adb, int port, IReadOnlyList<MacroAction> actions, CancellationToken ct, int loopCount = 1, int jitterMs = 0)
     {
         var serial = $"127.0.0.1:{port}";
-        foreach (var act in actions)
+        int loops = Math.Clamp(loopCount, 1, 100);
+        var rng = jitterMs > 0 ? new Random() : null;
+        for (int loop = 0; loop < loops && !ct.IsCancellationRequested; loop++)
         {
-            if (ct.IsCancellationRequested) break;
-            if (act.DelayMs > 0) await Task.Delay(Math.Clamp(act.DelayMs, 20, 15_000), ct);
-            if (act.Kind == "key" && act.KeyCode > 0)
-                await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "keyevent", act.KeyCode.ToString() });
-            else
-                await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "tap", Math.Max(0, act.X).ToString(), Math.Max(0, act.Y).ToString() });
+            foreach (var act in actions)
+            {
+                if (ct.IsCancellationRequested) break;
+                int extra = rng != null ? rng.Next(0, Math.Clamp(jitterMs, 1, 2000)) : 0;
+                int delay = Math.Clamp(act.DelayMs + extra, 0, 15_000);
+                if (delay > 0) await Task.Delay(delay, ct);
+
+                if (string.Equals(act.Kind, "wait", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (string.Equals(act.Kind, "key", StringComparison.OrdinalIgnoreCase) && act.KeyCode > 0)
+                {
+                    await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "keyevent", act.KeyCode.ToString() });
+                }
+                else if (string.Equals(act.Kind, "swipe", StringComparison.OrdinalIgnoreCase))
+                {
+                    int dur = Math.Clamp(act.DurationMs, 60, 4000);
+                    await GuestPowerTools.RunAdbAsync(adb, new[]
+                    {
+                        "-s", serial, "shell", "input", "swipe",
+                        Math.Max(0, act.X).ToString(), Math.Max(0, act.Y).ToString(),
+                        Math.Max(0, act.EndX).ToString(), Math.Max(0, act.EndY).ToString(),
+                        dur.ToString()
+                    });
+                }
+                else
+                {
+                    await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "tap", Math.Max(0, act.X).ToString(), Math.Max(0, act.Y).ToString() });
+                }
+            }
         }
     }
 
