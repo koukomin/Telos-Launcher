@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,13 +66,44 @@ private data class SettingGroup(
     val items: List<SettingItem>
 )
 
+/**
+ * Search synonyms (EN/EL) for settings that live one level below the main
+ * screen, so e.g. "font", "freeze" or "wallpaper" find the right category
+ * even when the category title does not contain the word.
+ */
+private fun settingKeywords(titleRes: Int): String = when (titleRes) {
+    I18nR.string.preference_screen_appearance ->
+        "theme wallpaper font size scale color dark light θέμα ταπετσαρία γραμματοσειρά μέγεθος χρώμα σκούρο"
+    I18nR.string.preference_screen_homescreen ->
+        "dock grid columns rows widgets clock αρχική οθόνη πλέγμα στήλες γραμμές ρολόι"
+    I18nR.string.preference_screen_icons ->
+        "icon pack shape badge εικονίδια πακέτο σχήμα"
+    I18nR.string.preference_screen_search ->
+        "search engine sources web contacts files αναζήτηση πηγές επαφές αρχεία"
+    I18nR.string.preference_screen_gestures ->
+        "swipe double tap pinch shutter χειρονομίες σάρωση"
+    I18nR.string.preference_screen_app_lock ->
+        "lock pin fingerprint biometric κλείδωμα δακτυλικό αποτύπωμα"
+    I18nR.string.preference_screen_performance ->
+        "animation battery freeze haptics vibration απόδοση μπαταρία πάγωμα δόνηση κίνηση"
+    I18nR.string.preference_screen_backup ->
+        "backup restore export import αντίγραφο επαναφορά εξαγωγή εισαγωγή"
+    I18nR.string.preference_screen_locale ->
+        "language locale γλώσσα"
+    I18nR.string.preference_screen_work_profile ->
+        "work profile private space επαγγελματικό προφίλ ιδιωτικός χώρος"
+    I18nR.string.preference_screen_integrations ->
+        "shizuku root accessibility ενσωματώσεις προσβασιμότητα"
+    else -> ""
+}
+
 @Composable
 fun MainSettingsScreen() {
     val backStack = LocalBackStack.current
     val queryState = androidx.compose.foundation.text.input.rememberTextFieldState()
     val query = queryState.text.toString()
 
-    val groups = listOf(
+    val groups = remember { listOf(
         SettingGroup(
             titleRes = I18nR.string.preference_screen_appearance,
             items = listOf(
@@ -117,13 +150,16 @@ fun MainSettingsScreen() {
                 SettingItem(BaseR.drawable.info_24px, I18nR.string.preference_screen_about, I18nR.string.preference_screen_about_summary, AboutSettingsRoute)
             )
         )
-    )
+    ) }
 
+    val normalizedQuery = query.trim()
     val matchingGroups = groups.map { group ->
         group to group.items.filter { item ->
-            query.isBlank() ||
-                stringResource(item.titleRes).contains(query, ignoreCase = true) ||
-                stringResource(item.summaryRes).contains(query, ignoreCase = true)
+            normalizedQuery.isBlank() ||
+                stringResource(item.titleRes).contains(normalizedQuery, ignoreCase = true) ||
+                stringResource(item.summaryRes).contains(normalizedQuery, ignoreCase = true) ||
+                stringResource(group.titleRes).contains(normalizedQuery, ignoreCase = true) ||
+                settingKeywords(item.titleRes).contains(normalizedQuery, ignoreCase = true)
         }
     }
     val hasAnyMatches = matchingGroups.any { it.second.isNotEmpty() }
@@ -139,6 +175,13 @@ fun MainSettingsScreen() {
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
                 leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) },
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        TextButton(onClick = { queryState.edit { delete(0, length) } }) {
+                            Text(stringResource(I18nR.string.ts_clear))
+                        }
+                    }
+                } else null,
                 lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             )
         }
