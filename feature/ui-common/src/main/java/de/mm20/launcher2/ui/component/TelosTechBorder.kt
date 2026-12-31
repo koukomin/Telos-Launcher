@@ -71,7 +71,7 @@ private val NeonStops = listOf(
 )
 
 /** Rotate color stops, never the shape: every frame keeps the full outline in bounds. */
-internal fun orbitingBorderColors(palette: List<Color>, phase: Float): List<Color> {
+fun orbitingBorderColors(palette: List<Color>, phase: Float): List<Color> {
     require(palette.size >= 2)
     return List(33) { index ->
         val position = (((index / 32f - phase) % 1f) + 1f) % 1f * palette.size
@@ -151,7 +151,7 @@ fun Modifier.telosTechCard(
 }
 
 /** Keep text readable against the actual opaque pill fill, including custom themes. */
-internal fun readableTechTextColor(
+fun readableTechTextColor(
     background: Color,
     preferred: Color,
     themeForeground: Color = Color.Unspecified,

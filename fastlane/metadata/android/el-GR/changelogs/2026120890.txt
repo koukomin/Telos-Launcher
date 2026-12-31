@@ -1,0 +1,5 @@
+- refactor(ui): extract shared UI foundation to :feature:ui-common
+- merge: resolve services:files build conflict with stage 4
+- fix(build): restore dependencies for relocated PDF and OCR engines
+- fix(ui): compile search spacing and clear settings search text
+- fix(build): compile Android convention plugins with the public catalog API

@@ -209,7 +209,7 @@ fun TelosAppScaffold(
 }
 
 @Composable
-internal fun TelosAdaptiveTopBarRow(
+fun TelosAdaptiveTopBarRow(
     title: String?,
     subtitle: String? = null,
     titleContent: (@Composable () -> Unit)? = null,

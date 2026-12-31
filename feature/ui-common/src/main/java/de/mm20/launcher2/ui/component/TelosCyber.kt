@@ -251,11 +251,11 @@ fun TelosCyberMetricRow(
 }
 
 // INVARIANT: reserve title space before placing optional 48dp actions.
-internal fun needsCompactActions(widthDp: Int, scale: Float, buttons: Int) =
+fun needsCompactActions(widthDp: Int, scale: Float, buttons: Int) =
     widthDp < buttons * 48 + 48 + 144 * scale.coerceAtLeast(1f)
 
 @Composable
-internal fun compactActionBar(buttons: Int): Boolean {
+fun compactActionBar(buttons: Int): Boolean {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
     return needsCompactActions((width / density.density).toInt(), density.fontScale, buttons)

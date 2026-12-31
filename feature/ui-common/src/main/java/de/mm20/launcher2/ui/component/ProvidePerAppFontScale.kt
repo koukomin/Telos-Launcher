@@ -40,7 +40,7 @@ fun ProvidePerAppFontScale(appKey: String?, content: @Composable () -> Unit) {
  * Keep pointer input and slider geometry on the inherited system/launcher density while dragging.
  */
 @Composable
-internal fun PerAppFontControls(content: @Composable () -> Unit) {
+fun PerAppFontControls(content: @Composable () -> Unit) {
     val base = LocalPerAppBaseDensity.current ?: LocalDensity.current
     CompositionLocalProvider(
         LocalPerAppBaseDensity provides base,
@@ -50,7 +50,7 @@ internal fun PerAppFontControls(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun PerAppFontPreview(
+fun PerAppFontPreview(
     scale: Float,
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
 ) {

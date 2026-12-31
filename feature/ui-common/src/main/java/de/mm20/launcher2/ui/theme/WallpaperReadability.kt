@@ -71,12 +71,12 @@ private fun readWallpaperSamples(context: Context, aspect: Float): WallpaperSamp
       catch (_: java.io.IOException) { null }
 }
 
-internal val LocalWallpaperSamples = staticCompositionLocalOf<WallpaperSamples?> { null }
-internal val LocalWallpaperTextMode = staticCompositionLocalOf { SystemBarColors.Auto }
-internal val LocalOnWallpaper = staticCompositionLocalOf { false }
+val LocalWallpaperSamples = staticCompositionLocalOf<WallpaperSamples?> { null }
+val LocalWallpaperTextMode = staticCompositionLocalOf { SystemBarColors.Auto }
+val LocalOnWallpaper = staticCompositionLocalOf { false }
 
 @Composable
-internal fun wallpaperSamplesAsState(colors: WallpaperColors, enabled: Boolean): State<WallpaperSamples?> {
+fun wallpaperSamplesAsState(colors: WallpaperColors, enabled: Boolean): State<WallpaperSamples?> {
     val context = LocalContext.current.applicationContext
     val config = LocalConfiguration.current
     val view = androidx.compose.ui.platform.LocalView.current
@@ -125,7 +125,7 @@ private class WallpaperSampleCache {
     var samples: WallpaperSamples? = null
 }
 
-internal data class WallpaperContentStyle(
+data class WallpaperContentStyle(
     val darkText: Boolean,
     val modifier: Modifier,
     val scrimAlpha: Float,
@@ -135,7 +135,7 @@ internal data class WallpaperContentStyle(
 
 /** Geometry changes only select cached cells; decoding and luminance analysis run on IO. */
 @Composable
-internal fun rememberWallpaperContentStyle(
+fun rememberWallpaperContentStyle(
     forcedDark: Boolean? = null,
     backing: Boolean = true,
 ): WallpaperContentStyle {

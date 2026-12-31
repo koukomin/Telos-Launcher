@@ -72,6 +72,8 @@ gradle.beforeProject {
 
 include(":app:app")
 include(":app:ui")
+include(":feature:ui-common")
+include(":feature:calculator")
 include(":baselineprofile")
 
 include(":core:base")

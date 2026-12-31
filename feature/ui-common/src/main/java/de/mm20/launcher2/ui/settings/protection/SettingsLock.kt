@@ -35,7 +35,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.protection.ProtectionSettings
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn

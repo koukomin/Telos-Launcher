@@ -30,9 +30,9 @@ import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
-internal data class FrostedBackdrop(val image: ImageBitmap?, val wholeWallpaper: ImageBitmap?)
-internal val LocalFrostedBackdrop = staticCompositionLocalOf<State<FrostedBackdrop>?> { null }
-internal val LocalGlassSurface = staticCompositionLocalOf { false }
+data class FrostedBackdrop(val image: ImageBitmap?, val wholeWallpaper: ImageBitmap?)
+val LocalFrostedBackdrop = staticCompositionLocalOf<State<FrostedBackdrop>?> { null }
+val LocalGlassSurface = staticCompositionLocalOf { false }
 
 /** One provider per Activity, inherited by inline Telos apps. Video readback samples only the wallpaper service surface. */
 @Composable
@@ -124,5 +124,5 @@ fun Modifier.frostedGlass(color: Color, shape: Shape = RectangleShape, enabled: 
 }
 
 /** Root-only fallback; inner transparent chrome keeps its existing behavior. */
-internal fun frostedTint(requested: Color, hasBackdrop: Boolean, fallback: Color?): Color =
+fun frostedTint(requested: Color, hasBackdrop: Boolean, fallback: Color?): Color =
     if (!hasBackdrop && fallback != null) fallback.copy(alpha = 1f) else requested

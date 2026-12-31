@@ -1,0 +1,54 @@
+plugins {
+    id("telos.android.library.compose")
+    alias(libs.plugins.kotlin.plugin.compose)
+}
+
+android {
+    namespace = "de.mm20.launcher2.feature.uicommon"
+
+    kotlin {
+        compilerOptions {
+            optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
+            optIn.add("androidx.compose.foundation.ExperimentalFoundationApi")
+            optIn.add("androidx.compose.ui.text.ExperimentalTextApi")
+            optIn.add("androidx.compose.ui.unit.ExperimentalUnitApi")
+            optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
+            optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+            optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
+            optIn.add("androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi")
+            optIn.add("androidx.compose.animation.ExperimentalAnimationApi")
+            optIn.add("androidx.compose.animation.ExperimentalSharedTransitionApi")
+        }
+    }
+}
+
+dependencies {
+    implementation(libs.bundles.kotlin)
+
+    implementation(libs.androidx.compose.runtime)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundationlayout)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.animationgraphics)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.core)
+    implementation(libs.androidx.activitycompose)
+    implementation(libs.bundles.androidx.lifecycle)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidxcompose)
+
+    implementation(project(":core:base"))
+    implementation(project(":core:i18n"))
+    implementation(project(":core:ktx"))
+    implementation(project(":core:preferences"))
+    implementation(project(":data:themes"))
+    implementation(project(":services:icons"))
+    implementation(project(":services:wallpapers"))
+    implementation(project(":services:comms"))
+    implementation(project(":services:applock"))
+    implementation(project(":core:permissions"))
+
+    testImplementation(libs.bundles.tests)
+}
