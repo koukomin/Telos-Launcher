@@ -1,18 +1,10 @@
 plugins {
-    id("com.android.library")
+    id("telos.android.library")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
     namespace = "de.mm20.launcher2.keepasstl"
-    compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-        }
-    }
-    defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
