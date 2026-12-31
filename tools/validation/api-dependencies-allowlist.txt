@@ -1,0 +1,6 @@
+# Justified api() declarations: the dependency's types appear in the
+# module's public API, so consumers need it on their compile classpath.
+data/database/build.gradle.kts:libs.androidx.roomruntime
+data/database/build.gradle.kts:libs.androidx.room
+core/preferences/build.gradle.kts:libs.androidx.datastore
+core/base/build.gradle.kts:project(":core:shared")
