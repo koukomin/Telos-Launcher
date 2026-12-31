@@ -121,6 +121,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.ceil
 import kotlin.math.min
+import de.mm20.launcher2.services.files.pdf.PdfFontFallback
+import de.mm20.launcher2.services.files.pdf.PdfSource
 
 fun formatBytes(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 
