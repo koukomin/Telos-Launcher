@@ -18,6 +18,7 @@ on:
       - '**/gradle.lockfile'
       - '**/verification-metadata.xml'
       - 'gradle/wrapper/**'
+      - 'build-logic/**'
       - '.github/actions/**'
       - '.github/workflows/**'
   schedule:

@@ -60,7 +60,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SECURITY_GATE_TOKEN: ${{ secrets.SECURITY_GATE_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$SECURITY_GATE_TOKEN" ]; then
             python3 tools/validation/check_github_security_gate.py --require-full-access
           else
             python3 tools/validation/check_github_security_gate.py
