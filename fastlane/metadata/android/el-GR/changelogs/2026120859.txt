@@ -1,0 +1,1 @@
+- docs(ui): clarify SearchBar vs TelosSearchBar roles
