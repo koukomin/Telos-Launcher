@@ -112,6 +112,7 @@ include(":services:icons")
 include(":services:backup")
 include(":services:music")
 include(":services:files")
+include(":services:speech")
 
 include(":libs:material-color-utilities")
 include(":libs:nextcloud")

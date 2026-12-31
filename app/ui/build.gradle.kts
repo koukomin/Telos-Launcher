@@ -69,10 +69,9 @@ composeCompiler {
 
 
 dependencies {
-    implementation(libs.vosk.android)
-    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
     implementation(project(":libs:appops-next"))
-    implementation(libs.tesseract4android)
+    // Speech/OCR infra is declared behind :services:speech.
+    implementation(project(":services:speech"))
     // CameraX
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
