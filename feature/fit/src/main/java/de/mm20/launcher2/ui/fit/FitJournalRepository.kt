@@ -444,6 +444,11 @@ class FitJournalRepository internal constructor(
         }
     }
 
+    /** Log a widget meal without exposing the feature-internal undo record. */
+    suspend fun addWidgetMeal(meal: LoggedMeal) {
+        add(meal, rememberFood = false)
+    }
+
     internal suspend fun add(meal: LoggedMeal, rememberFood: Boolean): FitUndo = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
