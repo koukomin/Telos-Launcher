@@ -1,22 +1,21 @@
-import org.gradle.accessors.dm.LibrariesForLibs
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
     id("com.android.application")
 }
 
-val libs = the<LibrariesForLibs>()
+val androidVersions = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 android {
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        version = release(androidVersions.findVersion("compileSdk").get().requiredVersion.toInt()) {
+            minorApiLevel = androidVersions.findVersion("compileSdkMinor").get().requiredVersion.toInt()
         }
     }
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
+        minSdk = androidVersions.findVersion("minSdk").get().requiredVersion.toInt()
+        targetSdk = androidVersions.findVersion("targetSdk").get().requiredVersion.toInt()
     }
 
     buildTypes {
@@ -33,11 +32,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
-        }
-    }
+    // AGP built-in Kotlin inherits the Java target from compileOptions.
 
     dependenciesInfo {
         includeInApk = false

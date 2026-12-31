@@ -1,20 +1,20 @@
-import org.gradle.accessors.dm.LibrariesForLibs
+import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
     id("com.android.library")
 }
 
-val libs = the<LibrariesForLibs>()
+val androidVersions = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 android {
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        version = release(androidVersions.findVersion("compileSdk").get().requiredVersion.toInt()) {
+            minorApiLevel = androidVersions.findVersion("compileSdkMinor").get().requiredVersion.toInt()
         }
     }
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
+        minSdk = androidVersions.findVersion("minSdk").get().requiredVersion.toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
     }
