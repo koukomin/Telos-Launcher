@@ -3247,7 +3247,7 @@ public partial class MainWindow : Window
         AppendLog(msg);
     }
 
-    private async void CompactDisk_Click(object? sender, RoutedEventArgs e)
+    private async void CompactDiskOffline_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm.IsRunning) { PerfStatusText.Text = "Stop the VM before compacting qcow2 disk."; return; }
         PerfStatusText.Text = "Compacting qcow2 disk (safe atomic swap)...";
@@ -3264,7 +3264,7 @@ public partial class MainWindow : Window
             NamedSnapsList.Items.Add(entry);
     }
 
-    private async void SaveNamedSnap_Click(object? sender, RoutedEventArgs e)
+    private async void SaveNamedSnapWithThumb_Click(object? sender, RoutedEventArgs e)
     {
         if (!_vm.IsRunning) { NamedSnapStatusText.Text = "Start the VM to save a named snapshot."; return; }
         var tag = string.IsNullOrWhiteSpace(NamedSnapTagBox.Text) ? $"snap-{DateTime.Now:yyyyMMdd-HHmm}" : NamedSnapTagBox.Text.Trim();
@@ -3292,7 +3292,7 @@ public partial class MainWindow : Window
         AppendLog(msg);
     }
 
-    private async void DeleteNamedSnap_Click(object? sender, RoutedEventArgs e)
+    private async void DeleteNamedSnapWithThumb_Click(object? sender, RoutedEventArgs e)
     {
         if (NamedSnapsList.SelectedItem is not NamedSnapshotEntry entry) return;
         NamedSnapshotManager.DeleteMeta(_cfg, entry.Tag);
