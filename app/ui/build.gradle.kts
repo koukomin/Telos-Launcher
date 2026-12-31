@@ -116,19 +116,8 @@ dependencies {
     implementation(libs.koin.androidxcompose)
 
     implementation(libs.coil.core)
-    // Telos Files: network and cloud storages, archives
-    implementation(libs.okhttp)
-    implementation(libs.sshj)
-    implementation(libs.smbj)
-    implementation(libs.commons.net)
-    implementation(libs.commons.compress)
-    // optional dependency of commons-compress, needed for .xz, .tar.xz and the LZMA/LZMA2 of 7z archives
-    implementation(libs.tukaani.xz)
-    // password-protected zip files (ZipCrypto and AES): reading, and creating AES-256 zips
-    implementation(libs.zip4j)
-    // RAR and RAR5 (read only, no decryption): libarchive with prebuilt native code, not for F-Droid
-    "defaultImplementation"(libs.libarchive.android)
-    implementation(libs.bouncycastle)
+    // Telos Files infra (network/cloud storage, archives) is declared
+    // behind :services:files; see docs/dev-notes/app-ui-split-plan.md.
     // Telos PDF tools (adapted from PaperKnife+): PDF editing
     implementation(libs.pdfbox.android)
     implementation(libs.coil.compose)

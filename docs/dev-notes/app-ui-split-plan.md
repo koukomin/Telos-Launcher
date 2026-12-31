@@ -74,8 +74,11 @@ import only surfaces at compile time.
 - Boundary module `:services:files` created (convention plugin, namespace
   `de.mm20.launcher2.services.files`, depends on `:core:base` + `:data:files`;
   `:app:ui` now depends on it). No infra group has moved yet.
-- Next step is the Files group move. It must start from a full checkout with
-  `grep -rn` over `app/ui/src` for every infra import (sshj, smbj,
-  commons-net/compress, zip4j, libarchive, bouncycastle, okhttp) and a green
-  CI compile of `:app:ui` after the move; code search over the API returned
-  zero results for known imports, so it cannot prove the call-site list.
+- Files group dependencies moved behind `:services:files` as transitional
+  `api()` declarations (with the `default`/`fdroid` flavor split for
+  libarchive and the Bouncy Castle block); `:app:ui` no longer declares
+  them directly and call sites are unchanged. Moving the usages themselves
+  still needs a full checkout with `grep -rn` over `app/ui/src` and a green
+  CI compile of `:app:ui` after each group; code search over the API
+  returned zero results for known imports, so it cannot prove the
+  call-site list. Next dependency group is pdfbox.
