@@ -75,6 +75,7 @@ include(":app:ui")
 include(":feature:ui-common")
 include(":feature:calculator")
 include(":feature:notes")
+include(":feature:weather")
 include(":baselineprofile")
 
 include(":core:base")
