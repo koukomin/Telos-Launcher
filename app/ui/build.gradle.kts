@@ -1,18 +1,11 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.android.library)
+    id("telos.android.library.compose")
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.roborazzi)
 }
 
 android {
-    compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-        }
-    }
 
     packaging {
         // The standalone library test APK includes both existing JavaMail jars. Preserve
@@ -26,42 +19,22 @@ android {
     }
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
         missingDimensionStrategy("distribution", "fdroid")
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
         signingConfig = signingConfigs.getByName("debug")
     }
 
-    // Same flavors as :app:app. The "default" flavor adds the RAR reader (prebuilt native library, see RarBackend),
-    // the "fdroid" flavor does not ship prebuilt binaries and gets a stub with the same API.
-    flavorDimensions += "variant"
-    productFlavors {
-        create("default") { dimension = "variant" }
-        create("fdroid") { dimension = "variant" }
-    }
+    // Flavors (default/fdroid) come from telos.android.library.compose.
 
     buildTypes {
-        release {
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
         create("nightly") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
 
     kotlin {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
             optIn.add("androidx.compose.foundation.ExperimentalFoundationApi")
             optIn.add("androidx.compose.ui.text.ExperimentalTextApi")
@@ -76,7 +49,6 @@ android {
     }
 
     buildFeatures {
-        compose = true
         viewBinding = true
         buildConfig = true
         aidl = true
