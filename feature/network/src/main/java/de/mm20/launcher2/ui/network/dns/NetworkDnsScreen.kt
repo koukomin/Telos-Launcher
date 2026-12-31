@@ -9,6 +9,9 @@ import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -17,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -27,16 +32,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.mergeDescendants
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,27 +86,48 @@ fun NetworkDnsScreen() {
     var form by remember { mutableStateOf<DnsServer?>(null) }
     var formIsNew by remember { mutableStateOf(true) }
     var nextDns by remember { mutableStateOf(false) }
+    // Applying a DNS server changes name resolution, so it always goes through confirmation.
+    var pendingSelection by remember { mutableStateOf<DnsServer?>(null) }
 
     val select: (DnsServer) -> Unit = { s ->
+        if (s.id != selected.id) pendingSelection = s
+    }
+    val confirmSelect: (DnsServer) -> Unit = { s ->
         vm.select(s.id) { msg ->
             Toast.makeText(context, context.getString(I18nR.string.net_dns_select_failed, msg), Toast.LENGTH_LONG).show()
         }
     }
 
+    // Resolve tag labels once per composition instead of per server inside the filter.
+    val tagLabels = DnsTag.values().associateWith { tagText(it) }
     val activeFilter = filter
-    val visible = servers.filter { it.kind == DnsKind.System || !it.builtIn || activeFilter == null || it.tags.contains(activeFilter) }
-        .filter { dnsQuery.isBlank() || de.mm20.launcher2.comms.search.TelosSearch.matches(dnsQuery, it.name, it.provider, it.url, it.description, it.relay, *it.tags.map { t -> t.name }.toTypedArray(), *it.tags.map { t -> tagText(t) }.toTypedArray()) }
-    val systemServer = visible.filter { it.kind == DnsKind.System }
-    val custom = visible.filter { !it.builtIn }
-    val groups = DnsTag.values().map { tag ->
-        tag to visible.filter { it.builtIn && it.kind != DnsKind.System && it.tags.firstOrNull() == tag }
-    }.filter { it.second.isNotEmpty() }
+    val visible = remember(servers, dnsQuery, activeFilter, tagLabels) {
+        servers.filter { it.kind == DnsKind.System || !it.builtIn || activeFilter == null || it.tags.contains(activeFilter) }
+            .filter { dnsQuery.isBlank() || de.mm20.launcher2.comms.search.TelosSearch.matches(dnsQuery, it.name, it.provider, it.url, it.description, it.relay, *it.tags.map { t -> t.name }.toTypedArray(), *it.tags.mapNotNull { t -> tagLabels[t] }.toTypedArray()) }
+    }
+    val systemServer = remember(visible) { visible.filter { it.kind == DnsKind.System } }
+    val custom = remember(visible) { visible.filter { !it.builtIn } }
+    val groups = remember(visible) {
+        DnsTag.values().map { tag ->
+            tag to visible.filter { it.builtIn && it.kind != DnsKind.System && it.tags.firstOrNull() == tag }
+        }.filter { it.second.isNotEmpty() }
+    }
 
     PreferenceScreen(title = stringResource(I18nR.string.net_dns_title)) {
         item {
             PreferenceCategory {
                 Preference(
-                    title = { Text(engineStateText(engineState)) },
+                    title = {
+                        Text(
+                            engineStateText(engineState),
+                            color = if (engineState is NetState.Error) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    },
                     summary = { Text(stringResource(I18nR.string.net_dns_vpn_only)) },
                     icon = { Icon(painterResource(IconsNetworkDnsScreen.info_24px), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 )
@@ -104,6 +138,27 @@ fun NetworkDnsScreen() {
         }
         if (dnsQuery.isNotBlank() && visible.isEmpty()) {
             item { de.mm20.launcher2.ui.component.SearchEmptyState(dnsQuery.trim(), onClear = { dnsQuery = "" }) }
+        } else if (dnsQuery.isNotBlank()) {
+            item {
+                Text(
+                    pluralStringResource(I18nR.plurals.netui_b_dns_results_count, visible.size, visible.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        if (servers.isEmpty()) {
+            item {
+                Text(
+                    stringResource(I18nR.string.netui_b_dns_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
         }
         item {
             Row(
@@ -140,24 +195,77 @@ fun NetworkDnsScreen() {
         if (systemServer.isNotEmpty()) {
             item {
                 PreferenceCategory(title = stringResource(I18nR.string.net_dns_group_system)) {
-                    systemServer.forEach { s -> DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) }
+                    systemServer.forEach { s -> key(s.id) { DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) } }
                 }
             }
         }
         if (custom.isNotEmpty()) {
             item {
                 PreferenceCategory(title = stringResource(I18nR.string.net_dns_group_custom)) {
-                    custom.forEach { s -> DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) }
+                    custom.forEach { s -> key(s.id) { DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) } }
                 }
             }
         }
         groups.forEach { (tag, list) ->
             item(key = "group-$tag") {
                 PreferenceCategory(title = tagGroupText(tag)) {
-                    list.forEach { s -> DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) }
+                    list.forEach { s -> key(s.id) { DnsRow(s, selected.id == s.id, { details = s }, { select(s) }) } }
                 }
             }
         }
+    }
+
+    pendingSelection?.let { s ->
+        val displayName = if (s.kind == DnsKind.System) {
+            stringResource(I18nR.string.net_dns_system)
+        } else {
+            s.name
+        }
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { pendingSelection = null },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.netui_b_dns_confirm_title)) } },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(I18nR.string.netui_b_dns_confirm_message, displayName, kindLabel(s.kind)))
+                    if (s.url.isNotEmpty()) {
+                        Text(
+                            stringResource(I18nR.string.netui_b_dns_confirm_address, s.url),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (s.kind == DnsKind.Plain || s.kind == DnsKind.DnsProxy) {
+                        Text(
+                            stringResource(I18nR.string.net_dns_not_encrypted_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    if (s.kind == DnsKind.Odoh && s.relay.isNullOrBlank()) {
+                        Text(
+                            stringResource(I18nR.string.net_dns_odoh_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingSelection = null
+                        details = null
+                        confirmSelect(s)
+                    },
+                ) { Text(stringResource(I18nR.string.netui_b_dns_confirm_use)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingSelection = null }) {
+                    Text(stringResource(I18nR.string.netui_b_cancel))
+                }
+            },
+        )
     }
 
     details?.let { s ->
@@ -216,10 +324,26 @@ private fun DnsRow(server: DnsServer, isSelected: Boolean, onClick: () -> Unit, 
         server.tags.firstOrNull()?.let { append(" · "); append(tagText(it)) }
         if (server.provider.isNotEmpty() && server.name != server.provider) { append(" · "); append(server.provider) }
     }
+    val displayName = if (server.kind == DnsKind.System) {
+        stringResource(I18nR.string.net_dns_system)
+    } else {
+        server.name
+    }
+    val radioDescription = if (isSelected) {
+        stringResource(I18nR.string.netui_b_dns_selected_server, displayName)
+    } else {
+        stringResource(I18nR.string.netui_b_dns_use_server, displayName)
+    }
     Preference(
-        title = { Text(if (server.kind == DnsKind.System) stringResource(I18nR.string.net_dns_system) else server.name) },
+        title = { Text(displayName) },
         summary = { Text(summary) },
-        icon = { RadioButton(selected = isSelected, onClick = onSelect) },
+        icon = {
+            RadioButton(
+                selected = isSelected,
+                onClick = onSelect,
+                modifier = Modifier.semantics { contentDescription = radioDescription },
+            )
+        },
         onClick = onClick,
     )
 }
@@ -237,9 +361,10 @@ private fun DnsDetailsSheet(
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var testing by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<Result<Long>?>(null) }
-    var confirmRemove by remember { mutableStateOf(false) }
+    // Keyed by server so a previous server's test result never shows for another one.
+    var testing by remember(server.id) { mutableStateOf(false) }
+    var result by remember(server.id) { mutableStateOf<Result<Long>?>(null) }
+    var confirmRemove by remember(server.id) { mutableStateOf(false) }
 
     TelosBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -250,7 +375,12 @@ private fun DnsDetailsSheet(
                 if (server.kind == DnsKind.System) stringResource(I18nR.string.net_dns_system) else server.name,
                 style = MaterialTheme.typography.titleLarge,
             )
-            server.tags.forEach { Text(tagText(it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (server.tags.isNotEmpty()) {
+                Text(
+                    server.tags.map { tagText(it) }.joinToString(" · "),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Detail(stringResource(I18nR.string.net_dns_detail_protocol), kindLabel(server.kind))
             if (server.provider.isNotEmpty()) Detail(stringResource(I18nR.string.net_dns_detail_provider), server.provider)
             if (server.url.isNotEmpty()) Detail(stringResource(I18nR.string.net_dns_detail_address), server.url)
@@ -265,7 +395,14 @@ private fun DnsDetailsSheet(
             Text(stringResource(I18nR.string.net_dns_vpn_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             when {
-                testing -> Text(stringResource(I18nR.string.net_dns_test_running))
+                testing -> Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Text(stringResource(I18nR.string.net_dns_test_running))
+                }
                 result != null -> {
                     val r = result!!
                     Text(
@@ -274,27 +411,41 @@ private fun DnsDetailsSheet(
                             { stringResource(I18nR.string.net_dns_test_fail, it.message ?: it.toString()) },
                         ),
                         color = if (r.isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onUse, enabled = !isSelected) { Text(stringResource(I18nR.string.net_dns_action_use)) }
+            // FlowRow so actions wrap instead of overflowing at large font scales.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onUse,
+                    enabled = !isSelected,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(I18nR.string.net_dns_action_use)) }
                 OutlinedButton(
                     onClick = {
                         testing = true
+                        result = null
                         scope.launch { result = test(server); testing = false }
                     },
                     enabled = !testing,
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(I18nR.string.net_dns_action_test)) }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (server.kind != DnsKind.System) {
-                    OutlinedButton(onClick = onCopy) { Text(stringResource(I18nR.string.net_dns_action_copy)) }
+                    OutlinedButton(onClick = onCopy, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(I18nR.string.net_dns_action_copy))
+                    }
                 }
                 if (!server.builtIn) {
-                    OutlinedButton(onClick = onEdit) { Text(stringResource(I18nR.string.net_dns_action_edit)) }
-                    TextButton(onClick = { confirmRemove = true }) { Text(stringResource(I18nR.string.net_dns_action_remove)) }
+                    OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(I18nR.string.net_dns_action_edit))
+                    }
+                    TextButton(
+                        onClick = { confirmRemove = true },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(stringResource(I18nR.string.net_dns_action_remove)) }
                 }
             }
             Text("", Modifier.padding(bottom = 16.dp))
@@ -306,8 +457,23 @@ private fun DnsDetailsSheet(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmRemove = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_remove_title))  } },
-            text = { Text(stringResource(I18nR.string.net_dns_remove_message, server.name)) },
-            confirmButton = { TextButton(onClick = { confirmRemove = false; onRemove() }) { Text(stringResource(I18nR.string.net_dns_action_remove)) } },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(I18nR.string.net_dns_remove_message, server.name))
+                    if (isSelected) {
+                        Text(
+                            stringResource(I18nR.string.netui_b_dns_remove_selected_note),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { confirmRemove = false; onRemove() },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(I18nR.string.net_dns_action_remove)) }
+            },
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(I18nR.string.net_dns_cancel)) } },
         )
     }
@@ -315,7 +481,7 @@ private fun DnsDetailsSheet(
 
 @Composable
 private fun Detail(label: String, value: String) {
-    Column {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
         Text(value, style = MaterialTheme.typography.bodyMedium)
     }

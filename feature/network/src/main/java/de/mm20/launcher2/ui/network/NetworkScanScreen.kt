@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -21,6 +25,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +36,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,7 +56,7 @@ import de.mm20.launcher2.network.scanner.PingResult
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.locals.LocalBackStack
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -50,7 +66,6 @@ data object NetworkScanRoute : NavKey
 
 @Composable
 fun NetworkScanScreen() {
-    val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
     val scanner = remember { NetworkScannerClient() }
 
@@ -62,12 +77,44 @@ fun NetworkScanScreen() {
     var totalToScan by remember { mutableStateOf(254) }
     var foundHosts by remember { mutableStateOf(emptyList<DiscoveredHost>()) }
     var scanJob by remember { mutableStateOf<Job?>(null) }
+    // Guards against stale callbacks from a stopped/restarted scan overwriting newer state.
+    var scanGeneration by remember { mutableIntStateOf(0) }
+    var scanCompleted by remember { mutableStateOf(false) }
+    var scanStopped by remember { mutableStateOf(false) }
+    var scanFailed by remember { mutableStateOf(false) }
+    var wifiFeedback by remember { mutableStateOf<String?>(null) }
+    var wifiFailed by remember { mutableStateOf(false) }
+    val wifiAppliedTemplate = stringResource(I18nR.string.netui_b_scan_wifi_applied, "%s")
 
     // Ping State
     var pingTarget by rememberSaveable { mutableStateOf("") }
     var isPinging by remember { mutableStateOf(false) }
     var pingResult by remember { mutableStateOf<PingResult?>(null) }
     var pingError by remember { mutableStateOf<String?>(null) }
+    var pingFailedGeneric by remember { mutableStateOf(false) }
+
+    fun startPing() {
+        val target = pingTarget.trim()
+        if (target.isEmpty() || isPinging) return
+        pingTarget = target
+        isPinging = true
+        pingError = null
+        pingFailedGeneric = false
+        pingResult = null
+        scope.launch {
+            try {
+                val res = scanner.ping(target, count = 4, bypassVpn = bypassVpnForLan)
+                pingResult = res
+                if (res.packetsReceived == 0) pingError = target
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                pingFailedGeneric = true
+            } finally {
+                isPinging = false
+            }
+        }
+    }
 
     PreferenceScreen(title = {
         Text(stringResource(I18nR.string.net_scan_title), Modifier.padding(horizontal = 16.dp))
@@ -115,6 +162,11 @@ fun NetworkScanScreen() {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .toggleable(
+                                value = bypassVpnForLan,
+                                enabled = !isScanningSubnet && !isPinging,
+                                role = Role.Switch,
+                            ) { bypassVpnForLan = it }
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,9 +183,11 @@ fun NetworkScanScreen() {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        // The row owns the toggle semantics/touch target; the switch is visual only.
                         Switch(
                             checked = bypassVpnForLan,
-                            onCheckedChange = { bypassVpnForLan = it },
+                            onCheckedChange = null,
+                            enabled = !isScanningSubnet && !isPinging,
                         )
                     }
                 }
@@ -147,6 +201,7 @@ fun NetworkScanScreen() {
                             stringResource(I18nR.string.net_scan_subnet),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics { heading() },
                         )
 
                         Row(
@@ -154,27 +209,54 @@ fun NetworkScanScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Button(
+                                modifier = Modifier.heightIn(min = 48.dp),
                                 onClick = {
                                     if (isScanningSubnet) {
+                                        scanGeneration++
                                         scanJob?.cancel()
+                                        scanJob = null
                                         isScanningSubnet = false
+                                        scanStopped = true
+                                        scanCompleted = false
                                     } else {
+                                        val generation = ++scanGeneration
                                         isScanningSubnet = true
                                         scannedCount = 0
+                                        totalToScan = 254
                                         foundHosts = emptyList()
+                                        scanCompleted = false
+                                        scanStopped = false
+                                        scanFailed = false
                                         scanJob = scope.launch {
-                                            val results = scanner.scanSubnet(
-                                                onProgress = { sc, tot, _ ->
-                                                    scannedCount = sc
-                                                    totalToScan = tot
-                                                },
-                                                onHostFound = { host ->
-                                                    foundHosts = (foundHosts + host).distinctBy { it.ip }
-                                                },
-                                                bypassVpn = bypassVpnForLan,
-                                            )
-                                            foundHosts = results
-                                            isScanningSubnet = false
+                                            try {
+                                                val results = scanner.scanSubnet(
+                                                    onProgress = { sc, tot, _ ->
+                                                        if (generation == scanGeneration) {
+                                                            scannedCount = sc
+                                                            totalToScan = tot
+                                                        }
+                                                    },
+                                                    onHostFound = { host ->
+                                                        if (generation == scanGeneration) {
+                                                            foundHosts = (foundHosts + host).distinctBy { it.ip }
+                                                        }
+                                                    },
+                                                    bypassVpn = bypassVpnForLan,
+                                                )
+                                                if (generation == scanGeneration) {
+                                                    foundHosts = results.distinctBy { it.ip }
+                                                    scanCompleted = true
+                                                }
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                if (generation == scanGeneration) scanFailed = true
+                                            } finally {
+                                                if (generation == scanGeneration) {
+                                                    isScanningSubnet = false
+                                                    scanJob = null
+                                                }
+                                            }
                                         }
                                     }
                                 },
@@ -201,6 +283,34 @@ fun NetworkScanScreen() {
                     }
                 }
 
+                // Scan outcome: announced once (polite), unlike per-address progress updates.
+                when {
+                    scanFailed -> Text(
+                        stringResource(I18nR.string.netui_b_scan_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    scanStopped -> Text(
+                        stringResource(I18nR.string.netui_b_scan_stopped),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    scanCompleted && foundHosts.isEmpty() -> Text(
+                        stringResource(I18nR.string.netui_b_scan_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    scanCompleted -> Text(
+                        pluralStringResource(I18nR.plurals.netui_b_scan_completed, foundHosts.size, foundHosts.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+
                 // Discovered Hosts List + Live Latency Chart
                 if (foundHosts.isNotEmpty()) {
                     Column(
@@ -222,23 +332,18 @@ fun NetworkScanScreen() {
                                 stringResource(I18nR.string.net_scan_found_devices, foundHosts.size),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
+                                modifier = Modifier.semantics { heading() },
                             )
                             Text(
-                                text = "avg ${avgLatency}ms",
+                                text = stringResource(I18nR.string.netui_b_scan_avg_latency, avgLatency),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = TelosCyber.NeonCyan,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
                         NetworkScanLatencyChart(hosts = foundHosts)
                     }
-                    foundHosts.forEach { host ->
-                        val latencyColor = when {
-                            host.latencyMs < 15 -> TelosCyber.NeonGreen
-                            host.latencyMs < 50 -> TelosCyber.NeonCyan
-                            host.latencyMs < 120 -> TelosCyber.NeonOrange
-                            else -> TelosCyber.NeonMagenta
-                        }
+                    foundHosts.forEach { host -> key(host.ip) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -268,9 +373,10 @@ fun NetworkScanScreen() {
                                         )
                                     }
                                     Text(
-                                        "${host.latencyMs}ms",
+                                        stringResource(I18nR.string.netui_b_scan_latency_ms, host.latencyMs),
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = latencyColor,
+                                        // Token color for text contrast; the chart keeps the neon coding.
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
@@ -283,9 +389,10 @@ fun NetworkScanScreen() {
                                 )
                             }
                             host.macAddress?.let { mac ->
-                                val vendorStr = host.vendor?.let { " ($it)" }.orEmpty()
                                 Text(
-                                    "MAC: $mac$vendorStr",
+                                    host.vendor?.let { vendor ->
+                                        stringResource(I18nR.string.netui_b_scan_mac_vendor, mac, vendor)
+                                    } ?: stringResource(I18nR.string.netui_b_scan_mac, mac),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.tertiary,
                                 )
@@ -298,7 +405,7 @@ fun NetworkScanScreen() {
                                 )
                             }
                         }
-                    }
+                    } }
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -310,13 +417,14 @@ fun NetworkScanScreen() {
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "Quintz Wi-Fi Band Steering & BSSID Pinning",
+                            text = stringResource(I18nR.string.netui_b_scan_wifi_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.semantics { heading() },
                         )
                         Text(
-                            text = "Prefer 5GHz / 6GHz radios or pin connection to specific Access Point BSSID",
+                            text = stringResource(I18nR.string.netui_b_scan_wifi_summary),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -324,20 +432,63 @@ fun NetworkScanScreen() {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            val prefer5 = stringResource(I18nR.string.netui_b_scan_prefer_5ghz)
+                            val prefer6 = stringResource(I18nR.string.netui_b_scan_prefer_6ghz)
                             OutlinedButton(
                                 onClick = {
-                                    scope.launch { de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer5GHz) }
+                                    wifiFeedback = null
+                                    wifiFailed = false
+                                    scope.launch {
+                                        try {
+                                            de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer5GHz)
+                                            wifiFeedback = wifiAppliedTemplate.replace("%s", prefer5)
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            wifiFailed = true
+                                        }
+                                    }
                                 },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Prefer 5GHz") }
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) { Text(prefer5) }
                             OutlinedButton(
                                 onClick = {
-                                    scope.launch { de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer6GHz) }
+                                    wifiFeedback = null
+                                    wifiFailed = false
+                                    scope.launch {
+                                        try {
+                                            de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer6GHz)
+                                            wifiFeedback = wifiAppliedTemplate.replace("%s", prefer6)
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            wifiFailed = true
+                                        }
+                                    }
                                 },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Prefer 6GHz") }
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) { Text(prefer6) }
                         }
                     }
+                }
+
+                wifiFeedback?.let { feedback ->
+                    Text(
+                        feedback,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+                if (wifiFailed) {
+                    Text(
+                        stringResource(I18nR.string.netui_b_scan_wifi_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
 
                 // Ping Section
@@ -350,36 +501,40 @@ fun NetworkScanScreen() {
                             stringResource(I18nR.string.net_ping_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics { heading() },
                         )
 
                         OutlinedTextField(
                             value = pingTarget,
-                            onValueChange = { pingTarget = it },
+                            onValueChange = {
+                                pingTarget = it
+                                pingError = null
+                                pingFailedGeneric = false
+                            },
                             label = { Text(stringResource(I18nR.string.net_ping_target_hint)) },
                             singleLine = true,
+                            enabled = !isPinging,
+                            isError = pingError != null || pingFailedGeneric,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                imeAction = ImeAction.Go,
+                            ),
+                            keyboardActions = KeyboardActions(onGo = { startPing() }),
                             modifier = Modifier.fillMaxWidth(),
                         )
 
                         Button(
-                            onClick = {
-                                if (pingTarget.isNotBlank() && !isPinging) {
-                                    isPinging = true
-                                    pingError = null
-                                    pingResult = null
-                                    scope.launch {
-                                        val res = scanner.ping(pingTarget, count = 4, bypassVpn = bypassVpnForLan)
-                                        pingResult = res
-                                        if (res.packetsReceived == 0) {
-                                            pingError = pingTarget
-                                        }
-                                        isPinging = false
-                                    }
-                                }
-                            },
+                            onClick = { startPing() },
                             enabled = pingTarget.isNotBlank() && !isPinging,
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             if (isPinging) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(
+                                    Modifier.size(16.dp).clearAndSetSemantics {},
+                                    strokeWidth = 2.dp,
+                                )
+                                Spacer(Modifier.size(8.dp))
+                                Text(stringResource(I18nR.string.netui_b_ping_running))
                             } else {
                                 Text(stringResource(I18nR.string.net_ping_start))
                             }
@@ -401,6 +556,7 @@ fun NetworkScanScreen() {
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 )
                             }
                         }
@@ -410,6 +566,15 @@ fun NetworkScanScreen() {
                                 stringResource(I18nR.string.net_ping_failed, err),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                        if (pingFailedGeneric) {
+                            Text(
+                                stringResource(I18nR.string.netui_b_ping_failed_generic),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
                     }
@@ -424,10 +589,22 @@ private fun NetworkScanLatencyChart(hosts: List<DiscoveredHost>) {
     val visible = remember(hosts) { hosts.sortedBy { it.latencyMs }.take(24) }
     val maxLatency = (visible.maxOfOrNull { it.latencyMs } ?: 1L).coerceAtLeast(10L).toFloat()
     val trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+    val chartDescription = if (visible.isEmpty()) {
+        ""
+    } else {
+        stringResource(
+            I18nR.string.netui_b_scan_chart_description,
+            visible.size,
+            visible.map { it.latencyMs }.average().toLong(),
+            visible.minOf { it.latencyMs },
+            visible.maxOf { it.latencyMs },
+        )
+    }
     androidx.compose.foundation.Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp),
+            .height(68.dp)
+            .semantics { contentDescription = chartDescription },
     ) {
         val count = visible.size.coerceAtLeast(1)
         val gap = 4.dp.toPx()

@@ -10,9 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,7 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.network.api.DnsKind
@@ -50,15 +60,20 @@ fun DnsServerForm(
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var kind by remember { mutableStateOf(if (initial.kind == DnsKind.System) DnsKind.Doh else initial.kind) }
-    var name by remember { mutableStateOf(initial.name) }
-    var url by remember { mutableStateOf(initial.url) }
-    var relay by remember { mutableStateOf(initial.relay.orEmpty()) }
-    var bootstrap by remember { mutableStateOf(initial.bootstrapIps.joinToString(", ")) }
-    var error by remember { mutableStateOf(false) }
-    var insecure by remember { mutableStateOf(false) }
+    // Keyed by the edited server so state never leaks from one draft into another.
+    var kind by remember(initial.id, isNew) {
+        mutableStateOf(if (initial.kind == DnsKind.System) DnsKind.Doh else initial.kind)
+    }
+    var name by remember(initial.id, isNew) { mutableStateOf(initial.name) }
+    var url by remember(initial.id, isNew) { mutableStateOf(initial.url) }
+    var relay by remember(initial.id, isNew) { mutableStateOf(initial.relay.orEmpty()) }
+    var bootstrap by remember(initial.id, isNew) { mutableStateOf(initial.bootstrapIps.joinToString(", ")) }
+    var error by remember(initial.id, isNew) { mutableStateOf(false) }
+    var nameError by remember(initial.id, isNew) { mutableStateOf(false) }
+    var insecure by remember(initial.id, isNew) { mutableStateOf(false) }
     var testing by remember { mutableStateOf(false) }
-    var testResult by remember { mutableStateOf<Result<Long>?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var testResult by remember(initial.id, isNew) { mutableStateOf<Result<Long>?>(null) }
 
     fun build() = initial.copy(
         kind = kind,
@@ -67,6 +82,24 @@ fun DnsServerForm(
         relay = relay.trim().ifEmpty { null },
         bootstrapIps = bootstrap.split(',', ' ').map { it.trim() }.filter { it.isNotEmpty() },
     )
+
+    fun save() {
+        if (saving || testing) return
+        val server = build()
+        nameError = server.name.isEmpty()
+        val v = validate(server)
+        insecure = v.exceptionOrNull() is InsecureDnsUrlException
+        if (v.isFailure) error = true
+        if (nameError || v.isFailure) return
+        saving = true
+        onSave(server) { r ->
+            saving = false
+            if (r.isFailure) {
+                insecure = r.exceptionOrNull() is InsecureDnsUrlException
+                error = true
+            }
+        }
+    }
 
     val urlLabel = stringResource(
         when (kind) {
@@ -87,43 +120,86 @@ fun DnsServerForm(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FORM_KINDS.forEach { k ->
-                        FilterChip(selected = kind == k, onClick = { kind = k; error = false; insecure = false }, label = { Text(kindLabel(k)) })
+                        FilterChip(
+                            selected = kind == k,
+                            onClick = { kind = k; error = false; insecure = false; testResult = null },
+                            label = { Text(kindLabel(k)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
                     }
                 }
                 OutlinedTextField(
-                    value = name, onValueChange = { name = it }, singleLine = true,
-                    label = { Text(stringResource(I18nR.string.net_dns_field_name)) }, modifier = Modifier.fillMaxWidth(),
+                    value = name,
+                    onValueChange = { name = it; nameError = false },
+                    singleLine = true,
+                    label = { Text(stringResource(I18nR.string.net_dns_field_name)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = nameError,
+                    supportingText = if (nameError) {
+                        { Text(stringResource(I18nR.string.netui_b_dns_name_required)) }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 )
                 OutlinedTextField(
-                    value = url, onValueChange = { url = it; error = false; insecure = false },
+                    value = url,
+                    onValueChange = { url = it; error = false; insecure = false; testResult = null },
                     label = { Text(urlLabel) }, modifier = Modifier.fillMaxWidth(),
-                    isError = error, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    isError = error,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
                     supportingText = if (error) ({ Text(stringResource(if (insecure) I18nR.string.au2_netsec_http_not_allowed else I18nR.string.net_dns_invalid)) }) else null,
                 )
                 if (kind == DnsKind.DnsCrypt) {
                     Text(stringResource(I18nR.string.net_dns_field_relay), style = MaterialTheme.typography.labelMedium)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = relay.isEmpty(), onClick = { relay = "" }, label = { Text(stringResource(I18nR.string.net_dns_relay_none)) })
+                        FilterChip(
+                            selected = relay.isEmpty(),
+                            onClick = { relay = ""; testResult = null },
+                            label = { Text(stringResource(I18nR.string.net_dns_relay_none)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
                         DnsCatalog.dnscryptRelays.forEach { r ->
-                            FilterChip(selected = relay == r.stamp, onClick = { relay = r.stamp }, label = { Text(r.name) })
+                            FilterChip(
+                                selected = relay == r.stamp,
+                                onClick = { relay = r.stamp; testResult = null },
+                                label = { Text(r.name) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            )
                         }
                     }
                 }
                 if (kind == DnsKind.DnsCrypt || kind == DnsKind.Odoh) {
                     OutlinedTextField(
-                        value = relay, onValueChange = { relay = it; error = false },
+                        value = relay,
+                        onValueChange = { relay = it; error = false; testResult = null },
                         label = { Text(stringResource(if (kind == DnsKind.Odoh) I18nR.string.net_dns_field_odoh_relay else I18nR.string.net_dns_field_relay_stamp)) },
                         modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                     )
                 }
                 if (kind == DnsKind.Doh || kind == DnsKind.Dot) {
                     OutlinedTextField(
-                        value = bootstrap, onValueChange = { bootstrap = it },
-                        label = { Text(stringResource(I18nR.string.net_dns_field_bootstrap)) }, modifier = Modifier.fillMaxWidth(),
+                        value = bootstrap,
+                        onValueChange = { bootstrap = it; testResult = null },
+                        label = { Text(stringResource(I18nR.string.net_dns_field_bootstrap)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { save() }),
                     )
                 }
                 when {
-                    testing -> Text(stringResource(I18nR.string.net_dns_test_running))
+                    testing -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    ) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(stringResource(I18nR.string.net_dns_test_running))
+                    }
                     testResult != null -> {
                         val r = testResult!!
                         Text(
@@ -132,6 +208,7 @@ fun DnsServerForm(
                                 { stringResource(I18nR.string.net_dns_test_fail, it.message ?: it.toString()) },
                             ),
                             color = if (r.isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                 }
@@ -139,33 +216,38 @@ fun DnsServerForm(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val s = build()
-                val v = validate(s)
-                insecure = v.exceptionOrNull() is InsecureDnsUrlException
-                if (v.isFailure || s.name.isEmpty()) error = true
-                else onSave(s) { r ->
-                    if (r.isFailure) { insecure = r.exceptionOrNull() is InsecureDnsUrlException; error = true }
-                }
-            }) { Text(stringResource(I18nR.string.net_dns_save)) }
+            TextButton(
+                onClick = { save() },
+                enabled = !saving && !testing,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(if (saving) I18nR.string.netui_b_dns_saving else I18nR.string.net_dns_save))
+            }
         },
         dismissButton = {
             Row {
                 TextButton(
-                    enabled = !testing,
+                    enabled = !testing && !saving,
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         val s = build()
+                        nameError = s.name.isEmpty()
                         val v = validate(s)
-                        if (v.isFailure) {
+                        if (v.isFailure || nameError) {
                             insecure = v.exceptionOrNull() is InsecureDnsUrlException
-                            error = true
+                            if (v.isFailure) error = true
                             return@TextButton
                         }
                         testing = true
+                        testResult = null
                         scope.launch { testResult = test(s); testing = false }
                     },
                 ) { Text(stringResource(I18nR.string.net_dns_action_test)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.net_dns_cancel)) }
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !saving,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(I18nR.string.net_dns_cancel)) }
             }
         },
     )
@@ -179,6 +261,20 @@ fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
     var dot by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     val nameTemplate = stringResource(I18nR.string.net_dns_nextdns_name, "%s")
+    val trimmedId = id.trim()
+    val trimmedDevice = device.trim()
+
+    fun add() {
+        if (!NextDns.isValidId(trimmedId)) {
+            error = true
+        } else {
+            val name = nameTemplate.replace("%s", trimmedId)
+            onAdd(
+                if (dot) NextDns.dot(trimmedId, trimmedDevice, name)
+                else NextDns.doh(trimmedId, trimmedDevice, name)
+            )
+        }
+    }
 
     AlertDialog(
         containerColor = virtualAppPopup(),
@@ -191,19 +287,32 @@ fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
                     value = id, onValueChange = { id = it; error = false }, singleLine = true,
                     label = { Text(stringResource(I18nR.string.net_dns_nextdns_id)) }, modifier = Modifier.fillMaxWidth(),
                     isError = error,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     supportingText = if (error) ({ Text(stringResource(I18nR.string.net_dns_nextdns_bad_id)) }) else null,
                 )
                 OutlinedTextField(
                     value = device, onValueChange = { device = it }, singleLine = true,
                     label = { Text(stringResource(I18nR.string.net_dns_nextdns_device)) }, modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { add() }),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !dot, onClick = { dot = false }, label = { Text("DoH") })
-                    FilterChip(selected = dot, onClick = { dot = true }, label = { Text("DoT") })
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !dot,
+                        onClick = { dot = false },
+                        label = { Text("DoH") },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                    FilterChip(
+                        selected = dot,
+                        onClick = { dot = true },
+                        label = { Text("DoT") },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
                 }
-                if (NextDns.isValidId(id)) {
+                if (NextDns.isValidId(trimmedId)) {
                     Text(
-                        if (dot) NextDns.dotUrl(id, device) else NextDns.dohUrl(id, device),
+                        if (dot) NextDns.dotUrl(trimmedId, trimmedDevice) else NextDns.dohUrl(trimmedId, trimmedDevice),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -211,14 +320,14 @@ fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (!NextDns.isValidId(id)) error = true
-                else {
-                    val name = nameTemplate.replace("%s", id.trim())
-                    onAdd(if (dot) NextDns.dot(id, device, name) else NextDns.doh(id, device, name))
-                }
-            }) { Text(stringResource(I18nR.string.net_dns_nextdns_add)) }
+            TextButton(onClick = { add() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(I18nR.string.net_dns_nextdns_add))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.net_dns_cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(I18nR.string.net_dns_cancel))
+            }
+        },
     )
 }
