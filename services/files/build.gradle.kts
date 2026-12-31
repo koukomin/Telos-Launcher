@@ -45,6 +45,8 @@ dependencies {
     // Telos PDF tools (adapted from PaperKnife+): PDF editing. Usages moved
     // here in stage 2 (services.files.pdf), so implementation().
     implementation(libs.pdfbox.android)
+    implementation(libs.androidx.exifinterface)
+    implementation(project(":services:comms"))
 }
 
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated.
