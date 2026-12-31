@@ -1,0 +1,3 @@
+- build: migrate data modules to convention plugin
+- build: migrate remaining core modules to convention plugin
+- docs: stage 1 inventory for app:ui split
