@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.FsEntry
+import de.mm20.launcher2.services.files.parentOf
+import de.mm20.launcher2.services.files.nameOf
+
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

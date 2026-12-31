@@ -26,8 +26,8 @@ import de.mm20.launcher2.backup.SNAPSHOT_REMOTE_SCHEME
 import de.mm20.launcher2.backup.SnapshotRemoteFolders
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import de.mm20.launcher2.ui.files.FsEntry
-import de.mm20.launcher2.ui.files.joinPath
+import de.mm20.launcher2.services.files.FsEntry
+import de.mm20.launcher2.services.files.joinPath
 import de.mm20.launcher2.ui.files.remote.ClientFactory
 import de.mm20.launcher2.ui.files.remote.ConnectionStore
 import de.mm20.launcher2.ui.files.remote.RemoteClient

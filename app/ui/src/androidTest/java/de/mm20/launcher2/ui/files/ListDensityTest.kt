@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.FsEntry
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf

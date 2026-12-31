@@ -24,6 +24,9 @@ dependencies {
     implementation(libs.bundles.kotlin)
     implementation(project(":core:base"))
     implementation(project(":data:files"))
+    // Fs/RootShell/ShizukuShell moved here from :app:ui (stage 4).
+    implementation(project(":core:compat"))
+    implementation(project(":core:ktx"))
 
     // Telos Files infra (network/cloud storage, archives), extracted from
     // :app:ui in stage 1 of docs/dev-notes/app-ui-split-plan.md. These are

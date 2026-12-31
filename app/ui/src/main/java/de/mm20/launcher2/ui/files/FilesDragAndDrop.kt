@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.FsEntry
+
 import android.content.ClipData
 import android.graphics.Paint
 import androidx.compose.foundation.ExperimentalFoundationApi

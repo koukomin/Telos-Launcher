@@ -2,9 +2,9 @@ package de.mm20.launcher2.ui.files.remote
 
 import android.content.Context
 import de.mm20.launcher2.comms.remote.SecretBox
-import de.mm20.launcher2.ui.files.Fs
-import de.mm20.launcher2.ui.files.FsEntry
-import de.mm20.launcher2.ui.files.joinPath
+import de.mm20.launcher2.services.files.Fs
+import de.mm20.launcher2.services.files.FsEntry
+import de.mm20.launcher2.services.files.joinPath
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.Closeable

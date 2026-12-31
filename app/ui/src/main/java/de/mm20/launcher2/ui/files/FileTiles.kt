@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.FsEntry
+
 import android.graphics.Bitmap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween

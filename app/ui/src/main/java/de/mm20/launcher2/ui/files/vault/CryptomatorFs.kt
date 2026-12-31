@@ -1,8 +1,8 @@
 package de.mm20.launcher2.ui.files.vault
 
 import android.net.Uri
-import de.mm20.launcher2.ui.files.Fs
-import de.mm20.launcher2.ui.files.FsEntry
+import de.mm20.launcher2.services.files.Fs
+import de.mm20.launcher2.services.files.FsEntry
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

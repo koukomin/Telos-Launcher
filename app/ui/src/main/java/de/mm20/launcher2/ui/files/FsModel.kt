@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.files
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.graphics.Color
+import de.mm20.launcher2.services.files.FsEntry
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.media.docs.DocumentTypes
 import java.text.DateFormat
@@ -50,24 +51,8 @@ enum class FileKind(val labelRes: Int, val color: Color, val icon: Int) {
     }
 }
 
-/** One file or folder in a listing. */
-@Immutable
-data class FsEntry(
-    val path: String,
-    val name: String,
-    val isDir: Boolean,
-    val size: Long,
-    val modified: Long,
-    /** Like "rwxr-xr-x", empty when unknown */
-    val permissions: String = "",
-    val owner: String = "",
-    val isLink: Boolean = false,
-    val linkTarget: String? = null,
-) {
-    val kind: FileKind get() = FileKind.of(name, isDir)
-    val extension: String get() = if (isDir) "" else name.substringAfterLast('.', "").lowercase(Locale.ROOT)
-    val hidden: Boolean get() = name.startsWith(".")
-}
+/** UI classification of a listing entry; the entry itself lives in :services:files. */
+val FsEntry.kind: FileKind get() = FileKind.of(name, isDir)
 
 enum class SortKey(val labelRes: Int) {
     Name(I18nR.string.au_files_sort_name), Modified(I18nR.string.au_files_sort_date), Size(I18nR.string.au_files_sort_size), Type(I18nR.string.au_files_sort_type)
@@ -94,13 +79,3 @@ fun formatSize(bytes: Long): String =
 fun formatDate(ms: Long): String =
     if (ms <= 0) "" else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
 
-fun parentOf(path: String): String? {
-    if (path == "/" || path.isEmpty()) return null
-    val trimmed = path.trimEnd('/')
-    val parent = trimmed.substringBeforeLast('/', "")
-    return parent.ifEmpty { "/" }
-}
-
-fun nameOf(path: String): String = path.trimEnd('/').substringAfterLast('/').ifEmpty { "/" }
-
-fun joinPath(dir: String, name: String): String = if (dir.endsWith("/")) dir + name else "$dir/$name"

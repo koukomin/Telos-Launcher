@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.services.files.FsEntry
+import de.mm20.launcher2.services.files.joinPath
+import de.mm20.launcher2.services.files.nameOf
+
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
