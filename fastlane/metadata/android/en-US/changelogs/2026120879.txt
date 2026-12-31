@@ -1,0 +1,9 @@
+- refactor(compat): route Shizuku/HiddenApiBypass through ShizukuBridge
+- docs: record stage 2 usage moves in app-ui split plan
+- chore(release): bump to v1.46.234
+- refactor(speech): remove moved CameraOcrModels.kt from :app:ui
+- refactor(speech): remove moved DocumentScanEngine.kt from :app:ui
+- refactor(speech): move Tesseract OCR usages behind :services:speech
+- refactor(files): remove moved PdfTextSearch.kt from :app:ui
+- refactor(files): remove moved PdfPageText.kt from :app:ui
+- refactor(

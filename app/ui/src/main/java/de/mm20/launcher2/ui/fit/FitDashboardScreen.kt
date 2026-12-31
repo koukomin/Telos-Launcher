@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.health.connect.client.PermissionController
+import de.mm20.launcher2.services.health.HealthPermissions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
@@ -104,7 +104,7 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     val lastPeriodDateMillis by viewModel.lastPeriodDateMillis.collectAsStateWithLifecycle()
     val cycleLengthDays by viewModel.cycleLengthDays.collectAsStateWithLifecycle()
     val permissionLauncher = rememberLauncherForActivityResult(
-        PermissionController.createRequestPermissionResultContract()
+        HealthPermissions.requestContract()
     ) { viewModel.loadHealthConnectData(context) }
     fun requestPermissions(permissions: Set<String>) {
         if (permissions.isNotEmpty()) {

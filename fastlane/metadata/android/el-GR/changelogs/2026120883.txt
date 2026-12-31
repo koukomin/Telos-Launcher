@@ -1,0 +1,1 @@
+- refactor(notes): NextcloudNotesClient behind services:network

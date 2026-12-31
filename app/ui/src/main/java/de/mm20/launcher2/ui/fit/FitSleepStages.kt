@@ -7,39 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.health.connect.client.records.SleepSessionRecord
+import de.mm20.launcher2.services.health.FitSleepStage
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import java.time.Duration
-import java.time.Instant
-
-internal enum class FitSleepStage { Awake, Light, Deep, Rem }
-
-internal object FitSleepStages {
-    // Count only intervals inside Fit's overnight window. Duplicate stages are ignored;
-    // conflicting intervals do not produce a breakdown. The Health Connect total is independent.
-    fun summarize(stages: List<SleepSessionRecord.Stage>, start: Instant, end: Instant): Map<FitSleepStage, Duration>? {
-        val clipped = stages.mapNotNull { stage ->
-            val from = maxOf(start, stage.startTime)
-            val until = minOf(end, stage.endTime)
-            if (from < until) Triple(from, until, stage.stage) else null
-        }.distinct().sortedBy { it.first }
-        if (clipped.zipWithNext().any { (first, second) -> first.second > second.first }) return null
-        val amounts = buildMap {
-            for ((from, until, type) in clipped) {
-                val key = when (type) {
-                    SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> FitSleepStage.Awake
-                    SleepSessionRecord.STAGE_TYPE_LIGHT -> FitSleepStage.Light
-                    SleepSessionRecord.STAGE_TYPE_DEEP -> FitSleepStage.Deep
-                    SleepSessionRecord.STAGE_TYPE_REM -> FitSleepStage.Rem
-                    else -> continue
-                }
-                put(key, (get(key) ?: Duration.ZERO).plus(Duration.between(from, until)))
-            }
-        }
-        return amounts.takeIf { it.isNotEmpty() }
-    }
-}
 
 @Composable
 internal fun FitSleepStageDialog(stages: Map<FitSleepStage, Duration>, onDismiss: () -> Unit) {

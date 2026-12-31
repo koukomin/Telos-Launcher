@@ -22,5 +22,3 @@ services/camera/build.gradle.kts:libs.androidx.camera.view
 services/camera/build.gradle.kts:libs.androidx.camera.video
 services/camera/build.gradle.kts:libs.androidx.camera.extensions
 services/health/build.gradle.kts:libs.androidx.health.connect.client
-core/compat/build.gradle.kts:libs.shizuku.api
-core/compat/build.gradle.kts:libs.hiddenapibypass

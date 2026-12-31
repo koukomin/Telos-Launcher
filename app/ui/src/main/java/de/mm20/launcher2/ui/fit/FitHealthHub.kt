@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.services.health.FitSleepStage
+import de.mm20.launcher2.services.health.FitSleepStages
+import de.mm20.launcher2.services.health.SleepStageInterval
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -259,7 +263,11 @@ object FitHealthHub {
                 dataOriginFilter = setOf(DataOrigin(provider)), pageSize = 32,
             ))
             if (page.pageToken == null) next = next.copy(day = next.day.copy(
-                sleepStages = FitSleepStages.summarize(page.records.flatMap { it.stages }, start, end),
+                sleepStages = FitSleepStages.summarize(
+                        page.records.flatMap { record ->
+                            record.stages.map { SleepStageInterval(it.startTime, it.endTime, it.stage) }
+                        }, start, end,
+                    ),
             ))
         } catch (e: CancellationException) {
             throw e

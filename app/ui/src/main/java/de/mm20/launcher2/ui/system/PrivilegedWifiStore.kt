@@ -16,10 +16,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import org.lsposed.hiddenapibypass.HiddenApiBypass
-import rikka.shizuku.Shizuku
-import rikka.shizuku.ShizukuBinderWrapper
-import rikka.shizuku.SystemServiceHelper
+import de.mm20.launcher2.compat.ShizukuBridge
 import java.io.File
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
@@ -49,20 +46,18 @@ internal object PrivilegedWifiStore {
     private const val KEY_AUTO_PERSIST = "auto_persist"
     private const val APP_ONLY_FILE = "telos_wifi_app_only.json"
 
-    private fun hiddenInvoke(clazz: Class<*>, target: Any?, method: String, vararg args: Any?): Any? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
-        return runCatching { HiddenApiBypass.invoke(clazz, target, method, *args) }.getOrNull()
-    }
+    private fun hiddenInvoke(clazz: Class<*>, target: Any?, method: String, vararg args: Any?): Any? =
+        ShizukuBridge.hiddenInvoke(clazz, target, method, *args)
 
     fun shizukuInstalled(context: Context): Boolean =
         runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0); true }.getOrDefault(false) ||
             // Telos embeds the Shizuku server; binder presence counts as installed.
             shizukuRunning()
 
-    fun shizukuRunning(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+    fun shizukuRunning(): Boolean = runCatching { ShizukuBridge.pingBinder() }.getOrDefault(false)
 
     fun shizukuAuthorized(): Boolean =
-        shizukuRunning() && runCatching { Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
+        shizukuRunning() && runCatching { ShizukuBridge.hasPermission() }.getOrDefault(false)
 
     suspend fun detect(context: Context): WifiPrivilegeState = withContext(Dispatchers.IO) {
         val root = PrivilegedShell.rootAvailable()
@@ -81,20 +76,10 @@ internal object PrivilegedWifiStore {
         if (!shizukuRunning()) return@withContext false
         if (shizukuAuthorized()) return@withContext true
         suspendCancellableCoroutine { cont ->
-            val code = 0x57494649
-            val listener = object : Shizuku.OnRequestPermissionResultListener {
-                override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
-                    if (requestCode != code) return
-                    Shizuku.removeRequestPermissionResultListener(this)
-                    if (cont.isActive) cont.resume(grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED)
-                }
+            val unregister = ShizukuBridge.requestPermission(0x57494649) { granted ->
+                if (cont.isActive) cont.resume(granted)
             }
-            Shizuku.addRequestPermissionResultListener(listener)
-            cont.invokeOnCancellation { Shizuku.removeRequestPermissionResultListener(listener) }
-            runCatching { Shizuku.requestPermission(code) }.onFailure {
-                Shizuku.removeRequestPermissionResultListener(listener)
-                if (cont.isActive) cont.resume(false)
-            }
+            cont.invokeOnCancellation { unregister() }
         }
     }
 
@@ -317,18 +302,18 @@ internal object PrivilegedWifiStore {
     }
 
     private fun wifiManager(): Any? {
-        if (!shizukuAuthorized() && !runCatching { Shizuku.pingBinder() }.getOrDefault(false)) return null
+        if (!shizukuAuthorized() && !runCatching { ShizukuBridge.pingBinder() }.getOrDefault(false)) return null
         if (!shizukuAuthorized()) return null
         return runCatching {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return@runCatching null
-            HiddenApiBypass.addHiddenApiExemptions("Landroid/net/wifi/", "Landroid/os/")
-            val binder = ShizukuBinderWrapper(SystemServiceHelper.getSystemService(Context.WIFI_SERVICE))
+            ShizukuBridge.addHiddenApiExemptions("Landroid/net/wifi/", "Landroid/os/")
+            val binder = ShizukuBridge.wrappedSystemService(Context.WIFI_SERVICE)
             val stub = Class.forName("android.net.wifi.IWifiManager\$Stub")
             hiddenInvoke(stub, null, "asInterface", binder)
         }.onFailure { Log.w(TAG, "IWifiManager unavailable", it) }.getOrNull()
     }
 
-    private fun privilegedUser(): String = when (runCatching { Shizuku.getUid() }.getOrDefault(-1)) {
+    private fun privilegedUser(): String = when (runCatching { ShizukuBridge.getUid() }.getOrDefault(-1)) {
         Process.ROOT_UID -> "root"
         Process.SYSTEM_UID -> "android"
         Process.SHELL_UID -> "shell"
@@ -336,11 +321,11 @@ internal object PrivilegedWifiStore {
     }
 
     private fun callingPackage(): String =
-        if (runCatching { Shizuku.getUid() }.getOrDefault(-1) == Process.SYSTEM_UID) "android" else "com.android.shell"
+        if (runCatching { ShizukuBridge.getUid() }.getOrDefault(-1) == Process.SYSTEM_UID) "android" else "com.android.shell"
 
     private fun extrasBundle(): Bundle? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-        val uid = runCatching { Shizuku.getUid() }.getOrDefault(Process.SHELL_UID)
+        val uid = runCatching { ShizukuBridge.getUid() }.getOrDefault(Process.SHELL_UID)
         val pkg = callingPackage()
         val source = AttributionSource.Builder(uid)
             .setPackageName(pkg)

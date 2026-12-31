@@ -360,30 +360,20 @@ internal object ShizukuShell {
 
     /** Only checks access; permission requests must run on the main thread and await the callback. */
     fun ready(): Boolean = runCatching {
-        if (!rikka.shizuku.Shizuku.pingBinder() || rikka.shizuku.Shizuku.isPreV11()) return false
-        if (rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED) return true
+        if (!de.mm20.launcher2.compat.ShizukuBridge.pingBinder() || de.mm20.launcher2.compat.ShizukuBridge.isPreV11()) return false
+        if (de.mm20.launcher2.compat.ShizukuBridge.hasPermission()) return true
         false
     }.getOrDefault(false)
 
     suspend fun requestAccess(): Boolean {
         if (ready()) return true
-        if (!runCatching { rikka.shizuku.Shizuku.pingBinder() && !rikka.shizuku.Shizuku.isPreV11() }.getOrDefault(false)) return false
+        if (!runCatching { de.mm20.launcher2.compat.ShizukuBridge.pingBinder() && !de.mm20.launcher2.compat.ShizukuBridge.isPreV11() }.getOrDefault(false)) return false
         return kotlinx.coroutines.withTimeoutOrNull(60_000) {
             kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { continuation ->
-                val listener = object : rikka.shizuku.Shizuku.OnRequestPermissionResultListener {
-                    override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
-                        if (requestCode != REQUEST) return
-                        rikka.shizuku.Shizuku.removeRequestPermissionResultListener(this)
-                        if (continuation.isActive) continuation.resumeWith(Result.success(grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED))
-                    }
+                val unregister = de.mm20.launcher2.compat.ShizukuBridge.requestPermission(REQUEST) { granted ->
+                    if (continuation.isActive) continuation.resumeWith(Result.success(granted))
                 }
-                rikka.shizuku.Shizuku.addRequestPermissionResultListener(listener)
-                continuation.invokeOnCancellation { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(listener) }
-                try { rikka.shizuku.Shizuku.requestPermission(REQUEST) }
-                catch (_: Exception) {
-                    rikka.shizuku.Shizuku.removeRequestPermissionResultListener(listener)
-                    if (continuation.isActive) continuation.resumeWith(Result.success(false))
-                }
+                continuation.invokeOnCancellation { unregister() }
             }
         } ?: false
     }

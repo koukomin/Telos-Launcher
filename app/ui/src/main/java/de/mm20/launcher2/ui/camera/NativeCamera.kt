@@ -177,9 +177,11 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             val useHevc = standard && videoOptions.hevc && hevcQualities.isNotEmpty()
                             val qualities = if (useHevc) hevcQualities else avcQualities
                             val fps = ranges.filter { it.upper == 30 || it.upper == 60 }
-                            onVideoSupport(CameraVideoSupport(qualities.toSet(), fps.map { it.upper }.toSet(), hevcQualities.isNotEmpty(),
+                            onVideoSupport(CameraVideoSupport(qualities.mapNotNull { quality ->
+                                CameraVideoQuality.entries.firstOrNull { it.toCameraXQuality() == quality }
+                            }.toSet(), fps.map { it.upper }.toSet(), hevcQualities.isNotEmpty(),
                                 stabilization, portrait))
-                            val requestedQuality = videoOptions.quality.quality
+                            val requestedQuality = videoOptions.quality.toCameraXQuality()
                             val recorder = Recorder.Builder().apply {
                                 setQualitySelector(QualitySelector.from(requestedQuality, FallbackStrategy.lowerQualityOrHigherThan(requestedQuality)))
                                 if (useHevc) setVideoMimeType(hevc)
@@ -626,4 +628,11 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         const val MODE_VIDEO = -1
         const val MODE_CODE = -2
     }
+}
+
+/** Maps the domain video quality to the CameraX [Quality] the recorder needs. */
+private fun CameraVideoQuality.toCameraXQuality(): Quality = when (this) {
+    CameraVideoQuality.HD -> Quality.HD
+    CameraVideoQuality.FHD -> Quality.FHD
+    CameraVideoQuality.UHD -> Quality.UHD
 }

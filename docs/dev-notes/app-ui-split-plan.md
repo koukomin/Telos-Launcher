@@ -90,3 +90,74 @@ import only surfaces at compile time.
   boundaries and dropping each `api()` back to `implementation()`, which
   needs a full checkout, grep-verified call sites and green CI compile
   per group.
+
+## Stage 2 progress — usage moves (2026-12-31)
+
+Call sites were mapped by downloading `app/ui/src` (1,438 of 1,449
+`.kt`/`.java` files; 11 files stayed unreadable after GitHub rate
+limiting — none of them in the moved groups' packages) and grepping
+infra imports locally, since API code search returns zero results.
+
+Moved behind their boundaries, one commit per group, with the
+transitional `api()` dropped to `implementation()` and the allowlist
+entries removed:
+
+- **Vosk/JNA** — `OfflineSpeechEngine` + `OfflineSttModelManager` to
+  `:services:speech`.
+- **pdfbox** — `PdfEngine`, `PdfFontFallback`, `PdfPrint`,
+  `PdfPageText`, `PdfTextSearch` and the `PdfSource`/`ResultFile`/
+  `ImageItem` models to `:services:files` (`services.files.pdf`);
+  `PdfTools.ensureInit` now delegates to `PdfEngine.ensureInit`.
+- **Tesseract** — `DocumentScanEngine` + `CameraOcrModels` to
+  `:services:speech` (plus an `exifinterface` implementation dep).
+
+Still transitional `api()`, with the blocker for each:
+
+- **Files infra** (okhttp/sshj/smbj/commons-net/compress/tukaani-xz/
+  zip4j/libarchive/bouncycastle): `ArchiveFs` implements the UI-owned
+  `Fs` interface and the remote clients share `Fs`/`FsEntry`/
+  `RemoteModel` types with the Files UI, so these move with the
+  `:feature:files` extraction, not before it. OkHttp also appears in
+  notes sync and the webapp reader.
+- **CameraX**: used directly by the camera screens
+  (`CameraScreen`, `NativeCamera`, `CameraVideoSettings`); needs the
+  `:feature:camera` extraction or a camera-session API, not a move.
+- **Health Connect**: record/aggregate types are used throughout the
+  Fit screens; needs a health repository API in `:services:health`
+  returning domain types before the declaration can drop.
+- **Shizuku/HiddenApiBypass**: `PrivilegedWifiStore` uses binder
+  wrapping and hidden-API invocation directly; a `core:compat`
+  bridge could cover the connection effect and tweaks probe first,
+  but the wifi store keeps the `api()` until it moves.
+
+## Stage 3 progress — boundary APIs (2026-12-31)
+
+- **Shizuku/HiddenApiBypass done**: all five `:app:ui` call sites
+  (`PrivilegedConnectionEffect`, `TweaksSettingsScreenVM`,
+  `PrivilegedWifiStore`, `Fs.ShizukuShell`, `TelosSelfOptimizer`) go
+  through `ShizukuBridge` in `:core:compat`; both declarations dropped
+  to `implementation()` and the allowlist entries were removed.
+- **Health partially done**: trend reads (steps/sleep/weight),
+  sleep-stage summarizing and the permission-request contract moved
+  behind domain APIs in `:services:health`
+  (`HealthTrendRepository`, `FitSleepStages`, `HealthPermissions`).
+  Still transitional `api()`: `FitHealthHub`, `FitHealthSharing` and
+  `FitWeeklyWorkouts` use Health Connect types directly and are blocked
+  on UI-owned types (`FitJournalRepository`, `LoggedExercise`,
+  `FitSleepStage` now lives in `:services:health`); they move with a
+  `:feature:fit` extraction or a journal-repository interface.
+- **CameraX partially done**: `CameraVideoQuality` and
+  `CameraVideoSupport` are domain types and extension modes go through
+  `CameraExtensionModes` in `:services:camera`. Still transitional
+  `api()`: `NativeCamera` (the capture engine) and `PreviewView` in
+  `CameraScreen`; the engine cascades into `CameraSessionToken`,
+  `CameraVideoExport`, `CameraCodeDecoder` and the photo/video option
+  types, so it moves with `:feature:camera`, not as a lone file.
+- **Files infra partially done**: the two OkHttp usages outside Files
+  moved behind `:services:network` (`ProtectedHttpFetch` for the
+  webapp reader, `NextcloudNotesClient` for notes sync). Still
+  transitional `api()` in `:services:files`: `ArchiveFs`/
+  `ArchiveWriter`, the remote clients (cloud/OAuth/SMB/FTP/SSH/WebDAV),
+  `CryptomatorCrypto` and `ComicArchive`, all sharing the UI-owned
+  `Fs`/`FsEntry`/`RemoteModel` types — these move with
+  `:feature:files`, starting from the `Fs` interface and models.
