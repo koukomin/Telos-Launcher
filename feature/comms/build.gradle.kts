@@ -25,6 +25,7 @@ android {
 
 dependencies {
 implementation(project(":feature:ui-common"))
+    implementation(project(":feature:store"))
     implementation(libs.bundles.kotlin)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.foundation)
