@@ -3,6 +3,8 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Process
 import android.net.Uri
 import android.widget.Toast
 import org.json.JSONObject
@@ -60,6 +62,34 @@ object GoogleShortcuts {
 
     /** Reads the shortcut at [uri] (at most 64 KB) and opens it. Returns whether an app was started. */
     fun open(context: Context, uri: Uri, ext: String): Boolean {
+        if (!isExternalShortcutUri(context, uri)) return showFailure(context)
+        return openSelectedShortcut(context, uri, ext)
+    }
+
+    internal fun isExternalShortcutUri(context: Context, uri: Uri): Boolean {
+        // This entry point receives URIs from an exported activity. Never resolve a
+        // file URI or a URI belonging to our own (possibly non-exported) providers.
+        val authority = uri.authority
+        if (uri.scheme != "content" || authority.isNullOrBlank() ||
+            authority.contains('@') || authority == "${context.packageName}.fileprovider"
+        ) return false
+        val provider = context.packageManager.resolveContentProvider(authority, 0)
+            ?: return false
+        if (provider.applicationInfo.uid == Process.myUid() ||
+            provider.packageName == context.packageName
+        ) return false
+        if (!provider.exported && context.checkUriPermission(
+                uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return false
+        return true
+    }
+
+    /**
+     * Only for a file selected by the user inside Telos (Files or Viewer), not
+     * an Intent extra accepted by an exported Activity.
+     */
+    fun openSelectedShortcut(context: Context, uri: Uri, ext: String): Boolean {
         val target = runCatching {
             val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
                 val out = java.io.ByteArrayOutputStream()
@@ -76,7 +106,11 @@ object GoogleShortcuts {
         val started = target != null && runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, target).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.isSuccess
-        if (!started) Toast.makeText(context, context.getString(I18nR.string.au22_files_gshortcut_failed), Toast.LENGTH_LONG).show()
-        return started
+        return if (started) true else showFailure(context)
+    }
+
+    private fun showFailure(context: Context): Boolean {
+        Toast.makeText(context, context.getString(I18nR.string.au22_files_gshortcut_failed), Toast.LENGTH_LONG).show()
+        return false
     }
 }
