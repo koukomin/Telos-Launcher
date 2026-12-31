@@ -259,3 +259,71 @@ No Gradle compile was run for stage 5 (no Android SDK in the working
 environment); CI must confirm the new modules, same-package splits
 across modules, internal-to-public visibility changes, feature
 dependency lists, manifest class resolution and androidTest deps.
+
+## Stage 6 progress — remaining feature extraction (2026-12-31)
+
+Extracted in bulk commits (package names unchanged; `:app:ui` depends on
+each feature; deletions of the old copies follow as separate commits):
+
+- **6a `:feature:ui-common` growth** — `component/preferences/*`,
+  `component/view/*`, `component/colorpicker`, `component/dragndrop`,
+  `component/emojipicker`, `component/markdown`,
+  `RestrictedSettingsBanner`, `PerAppFontScaleSetting`, all of `ui/ktx`,
+  `BaseActivity`, `UriDeleteDialog`, `WebAppProfiles`,
+  `DesktopLanPairClient` (+ test), `AppLockSettingsRoute` (route object
+  split from its settings screen, same pattern as weather).
+- **6b feature modules** — `:feature:sync`, `:feature:keyboard`,
+  `:feature:downloads`, `:feature:store`, `:feature:network`,
+  `:feature:games`, `:feature:desktopmode`, `:feature:system`
+  (including the `settings/freeze` screens and the
+  `TelosShizukuAppsPanel` split out of the security hub).
+  Shared pieces moved to `:feature:ui-common` first: `MediaFrame`
+  (`MediaCommon`), `BlockListsSection`, `TelosPackageListRow`,
+  `StatusTagChip`, `ShapedLauncherIcon`, `SearchablePicker`,
+  `TelosFeatureHub`, `PrivilegedConnectionEffect`,
+  `MissingPermissionBanner`, `ProvideLocals`/`ProvideCurrentTime`,
+  `ui/modifier/*`, `BatteryIcon`. New contracts in
+  `TelosContracts.kt`: `TelosActivityIntents.settings(...)` and the
+  `AppLaunch` hook (shell registers `registerAppLaunchHook`, games use
+  it instead of the shell `SearchableItemVM`); store opens the photo
+  viewer through `TelosActivityIntents.photoViewer`.
+- **6c media sub-features** — `:feature:media-akou`, `-music`,
+  `-photos`, `-trim`, `-tv`, `-youtube`, `-docs` (including the
+  `dev.ronova.docforge` Java sources), `-hub`, and `-video`
+  (video + stremio combined: they import each other, so they are one
+  module until the stream-cache types move down). Media root pieces
+  (`MediaLibraryHeader`, `MediaTabButton`, `MediaPip`, `ViewerZoom`,
+  `AudioSpectrumVisualizer`), `MediaAnimations`, `FileSelectionBar`,
+  `PlaybackSleepTimerDialog`, `LauncherCard`, `MediaDuration` and
+  `MicroGCheckHelper` moved to `:feature:ui-common`;
+  `dragSelectList`/`dragSelectGrid` became public there.
+- **6d `:feature:comms`** — comms + contacts together, including the
+  direct-call/recents widget layouts and widget-info XML (manifest
+  entries stay in `:app:ui`, resources merge from the feature);
+  `CommsSettingsRoute` route object lives in `:feature:ui-common`.
+- **6e settings domain start** — weather integration settings screen +
+  VM moved into `:feature:weather` (own `BuildConfig.DEBUG`);
+  `LocaleSettingsRoute` route object lives in `:feature:ui-common`.
+  The settings shell itself remains in `:app:ui` and shrinks domain by
+  domain from here.
+
+Remaining in `:app:ui` after stage 6 (main sources, approximate):
+settings shell (~180), launcher shell (187), component root pieces,
+and the smaller packages (apps, applock, calendar, clock, common,
+ermis, floating, help, islandoverlay, keepass, overlays, performance,
+screenrec, screenshot, tiles, tools, trash, utils, voice, webapp,
+webappspanel, agents, aether, assistant, backup, appmanagement, kmp).
+
+No Gradle compile was run for stage 6 (no Android SDK in the working
+environment): UNVERIFIED. CI must confirm the new modules and their
+dependency lists, same-package splits across modules,
+internal-to-public visibility changes, the `AppLaunch` hook
+registration, widget resource merging, manifest class resolution for
+activities/services/receivers that moved, and androidTest deps
+(notably `:feature:system` Shizuku tests). Call-site mapping was done
+from a recursive listing plus local grep over downloaded sources;
+launcher/settings/media test sources were initially rate-limited
+(HTTP 429) and the missing media files were fetched afterwards, so
+internal-visibility call sites in still-unread launcher/settings
+files are covered by making moved top-level `internal` declarations
+public rather than by exhaustive grep.

@@ -7,6 +7,10 @@ plugins {
 android {
     namespace = "de.mm20.launcher2.feature.weather"
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     kotlin {
         compilerOptions {
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
@@ -46,6 +50,11 @@ dependencies {
     implementation(project(":core:i18n"))
     implementation(project(":core:preferences"))
     implementation(project(":data:weather"))
+    implementation(project(":core:crashreporter"))
+    implementation(project(":core:ktx"))
+    implementation(project(":core:permissions"))
+    implementation(project(":plugins:sdk"))
+    implementation(project(":services:plugins"))
 
     testImplementation(libs.bundles.tests)
     androidTestImplementation(libs.androidx.compose.uitestjunit4)

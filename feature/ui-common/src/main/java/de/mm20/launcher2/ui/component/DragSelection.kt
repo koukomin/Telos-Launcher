@@ -32,7 +32,7 @@ internal fun selectionRange(keys: List<String>, from: String, to: String): List<
 }
 
 @Composable
-internal fun Modifier.dragSelectList(state: LazyListState, keys: List<String>, onSelect: (List<String>) -> Unit): Modifier =
+fun Modifier.dragSelectList(state: LazyListState, keys: List<String>, onSelect: (List<String>) -> Unit): Modifier =
     dragSelect(keys, state, { p ->
         val layout = state.layoutInfo
         // Lazy item offsets use the content origin, which excludes leading content padding.
@@ -43,7 +43,7 @@ internal fun Modifier.dragSelectList(state: LazyListState, keys: List<String>, o
         { state.scrollBy(it) }, onSelect)
 
 @Composable
-internal fun Modifier.dragSelectGrid(
+fun Modifier.dragSelectGrid(
     state: LazyGridState, keys: List<String>, contentPadding: PaddingValues = PaddingValues(),
     onSelect: (List<String>) -> Unit,
 ): Modifier {

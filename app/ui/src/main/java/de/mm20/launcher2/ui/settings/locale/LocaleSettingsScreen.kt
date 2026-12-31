@@ -31,9 +31,6 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
-@Serializable
-data object LocaleSettingsRoute : NavKey
-
 /**
  * Languages that ship feminine and masculine string variants (the values-xx-feminine and
  * values-xx-masculine folders of core/i18n). "iw" is the old code of Hebrew.
