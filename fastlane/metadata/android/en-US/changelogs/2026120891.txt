@@ -1,0 +1,10 @@
+- refactor(ui): remove calculator from :app:ui
+- refactor(ui): remove calculator from :app:ui
+- refactor(ui): remove calculator from :app:ui
+- refactor(ui): extract calculator to :feature:calculator
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove vir
