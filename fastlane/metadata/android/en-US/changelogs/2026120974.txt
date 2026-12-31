@@ -1,0 +1,6 @@
+- refactor(feature): remove old :app:ui TelosPackageListRow copy moved to :feature:ui-common (stage 6b)
+- refactor(feature): move TelosPackageListRow and StatusTagChip to :feature:ui-common (stage 6b)
+- refactor(feature): remove old :app:ui store copies moved to :feature:store (stage 6b)
+- refactor(feature): remove old :app:ui store copies moved to :feature:store (stage 6b)
+- refactor(feature): remove old :app:ui store copies moved to :feature:store (stage 6b)
+- chore(release): bump to v1.46.480
