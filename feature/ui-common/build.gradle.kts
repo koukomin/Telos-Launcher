@@ -42,6 +42,8 @@ dependencies {
     implementation(libs.koin.androidxcompose)
     implementation(libs.zxing.core)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.androidx.media3.common)
+    implementation(libs.androidx.media3.exoplayer)
 
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
@@ -55,6 +57,8 @@ dependencies {
     implementation(project(":core:permissions"))
     implementation(project(":libs:material-color-utilities"))
     implementation(project(":data:weather"))
+    implementation(project(":services:files"))
+    implementation(project(":services:downloads"))
 
     testImplementation(libs.bundles.tests)
 }
