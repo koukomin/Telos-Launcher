@@ -15,8 +15,13 @@ on:
       - 'core/permissions/**'
       - 'core/preferences/**'
       - 'app/app/src/**'
+      - 'app/app/build.gradle.kts'
+      - 'build-logic/**'
       - 'services/app-management/**'
       - 'services/comms/**'
+      - 'services/files/**'
+      - 'services/downloads/**'
+      - 'services/store/**'
       - 'services/freeze/**'
       - 'services/wallpapers/**'
       - 'build.gradle.kts'
@@ -75,6 +80,8 @@ jobs:
               "settings.gradle.kts",
               "gradle/libs.versions.toml",
               ".github/workflows/ui-emulator-suite.yml",
+              "app/ui/build.gradle.kts",
+              "app/app/build.gradle.kts",
           )
           core_prefixes = (
               "app/ui/",
@@ -90,18 +97,29 @@ jobs:
               "services/app-management/",
               "services/freeze/",
           )
-          media_prefixes = (
+          shared_prefixes = (
+              "gradle/wrapper/",
+              "build-logic/",
+              "feature/ui-common/",
+              "feature/comms/",
               "services/comms/",
+              "services/files/",
+              "services/downloads/",
+              "services/store/",
+              "core/",
+          )
+          media_prefixes = (
               "services/wallpapers/",
           )
 
           for path in changed:
-              if path in shared or path.startswith(("gradle/wrapper/", ".github/workflows/")):
+              # Unit-test source changes are covered by Fast PR Validation, not device tests.
+              if "/src/test/" in path:
+                  continue
+              if path in shared or path.startswith(shared_prefixes):
                   core_ui = media = True
               elif path.startswith("feature/media-"):
                   media = True
-              elif path.startswith("feature/ui-common/"):
-                  core_ui = media = True
               elif path.startswith("feature/"):
                   core_ui = True
               elif path.startswith("app/ui/"):

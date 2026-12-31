@@ -15,6 +15,7 @@ concurrency:
 jobs:
   dependabot-auto-merge:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Only run for PRs opened by Dependabot
     if: ${{ github.actor == 'dependabot[bot]' }}
     steps:
