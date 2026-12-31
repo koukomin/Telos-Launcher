@@ -48,7 +48,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +92,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
@@ -134,8 +134,8 @@ internal fun LauncherScaffold(
     val wallpaperManager = remember(activity) { WallpaperManager.getInstance(activity) }
 
     val performanceSettings = koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>()
-    val storedBounceDampingRatio by performanceSettings.bouncePhysics.collectAsState(Spring.DampingRatioNoBouncy)
-    val reduceAnimations by performanceSettings.reduceAnimations.collectAsState(false)
+    val storedBounceDampingRatio by performanceSettings.bouncePhysics.collectAsStateWithLifecycle(Spring.DampingRatioNoBouncy)
+    val reduceAnimations by performanceSettings.reduceAnimations.collectAsStateWithLifecycle(false)
     // "Reduce animations" also switches the bounce off
     val bounceDampingRatio = if (reduceAnimations) Spring.DampingRatioNoBouncy else storedBounceDampingRatio
 
@@ -157,15 +157,15 @@ internal fun LauncherScaffold(
     val searchActions = searchVM.searchActionResults
     val highlightedResult by searchVM.bestMatch
     val filters by searchVM.filters
-    val filterBar by searchVM.filterBar.collectAsState(false)
-    val filterBarItems by searchVM.filterBarItems.collectAsState(emptyList())
-    val launchOnEnter by searchVM.launchOnEnter.collectAsState(false)
+    val filterBar by searchVM.filterBar.collectAsStateWithLifecycle(false)
+    val filterBarItems by searchVM.filterBarItems.collectAsStateWithLifecycle(emptyList())
+    val launchOnEnter by searchVM.launchOnEnter.collectAsStateWithLifecycle(false)
 
     val glassSettings = koinInject<de.mm20.launcher2.preferences.ui.UiSettings>()
-    val glassWidgets by remember { glassSettings.widgetsGlassBackground }.collectAsState(true)
-    val drawerSearchAtStart by remember { glassSettings.drawerSearchAtStart }.collectAsState(false)
+    val glassWidgets by remember { glassSettings.widgetsGlassBackground }.collectAsStateWithLifecycle(true)
+    val drawerSearchAtStart by remember { glassSettings.drawerSearchAtStart }.collectAsStateWithLifecycle(false)
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
-    val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
+    val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsStateWithLifecycle(true)
 
     val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
     var showAutoBackupSetup by rememberSaveable {
@@ -754,8 +754,8 @@ private fun SecondaryPage(
 
     val component = state.currentComponent
     val drawerSettings: de.mm20.launcher2.preferences.ui.UiSettings = org.koin.compose.koinInject()
-    val customDrawer by drawerSettings.drawerBackgroundEnabled.collectAsState(true)
-    val glassWidgets by drawerSettings.widgetsGlassBackground.collectAsState(true)
+    val customDrawer by drawerSettings.drawerBackgroundEnabled.collectAsStateWithLifecycle(true)
+    val glassWidgets by drawerSettings.widgetsGlassBackground.collectAsStateWithLifecycle(true)
 
     if (component != null) {
 
