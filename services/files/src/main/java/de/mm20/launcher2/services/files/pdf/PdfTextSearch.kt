@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.docs.office
+package de.mm20.launcher2.services.files.pdf
 
 import android.content.Context
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader

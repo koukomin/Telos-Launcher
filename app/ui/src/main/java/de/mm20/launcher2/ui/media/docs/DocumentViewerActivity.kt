@@ -100,9 +100,9 @@ import de.mm20.launcher2.ui.media.docs.office.OfficeDocs
 import de.mm20.launcher2.ui.media.docs.office.OfficeLayoutPreview
 import de.mm20.launcher2.ui.media.docs.office.OfficePreview
 import de.mm20.launcher2.ui.media.docs.office.OfficeView
-import de.mm20.launcher2.ui.media.docs.office.PdfHit
-import de.mm20.launcher2.ui.media.docs.office.PdfPageText
-import de.mm20.launcher2.ui.media.docs.office.PdfTextSearch
+import de.mm20.launcher2.services.files.pdf.PdfHit
+import de.mm20.launcher2.services.files.pdf.PdfPageText
+import de.mm20.launcher2.services.files.pdf.PdfTextSearch
 import de.mm20.launcher2.ui.files.ArchiveRarUnavailableException
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
@@ -118,7 +118,7 @@ import de.mm20.launcher2.ui.media.docs.office.SaveOutcome
 import de.mm20.launcher2.ui.media.docs.office.WriteResult
 import de.mm20.launcher2.ui.media.docs.pdf.PdfTool
 import de.mm20.launcher2.ui.media.docs.pdf.PdfTools
-import de.mm20.launcher2.ui.media.docs.pdf.printViewerPdf
+import de.mm20.launcher2.services.files.pdf.printViewerPdf
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
@@ -132,6 +132,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.filter
 import java.io.File
+import de.mm20.launcher2.services.files.pdf.PdfEngine
+import de.mm20.launcher2.services.files.pdf.PdfFontFallback
+import de.mm20.launcher2.services.files.pdf.PdfGlyph
+import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.services.files.pdf.Bookmark
 
 private const val TEXT_EDIT_LIMIT = 2 * 1024 * 1024
 
@@ -260,7 +265,7 @@ private class ProtectedPdfException(cause: SecurityException) : Exception(cause)
 
 /** A PDF opened with the system's renderer. Only one page can be open at a time. */
 private class PdfDoc(context: Context, val file: File) {
-    private val fallback = de.mm20.launcher2.ui.media.docs.pdf.PdfFontFallback(context.applicationContext, file)
+    private val fallback = PdfFontFallback(context.applicationContext, file)
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = try {
         PdfRenderer(fd)
@@ -724,10 +729,10 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
         )
     }
     if (showBookmarks && pdf != null) {
-        val outline by produceState<Result<List<de.mm20.launcher2.ui.media.docs.pdf.Bookmark>>?>(null, pdf) {
-            val source = de.mm20.launcher2.ui.media.docs.pdf.PdfSource(0L, curName, pdf.file, pdf.count, 0L)
+        val outline by produceState<Result<List<Bookmark>>?>(null, pdf) {
+            val source = PdfSource(0L, curName, pdf.file, pdf.count, 0L)
             value = try {
-                Result.success(de.mm20.launcher2.ui.media.docs.pdf.PdfEngine.readBookmarks(context, source, limit = 10_000, maxDepth = 32))
+                Result.success(PdfEngine.readBookmarks(context, source, limit = 10_000, maxDepth = 32))
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -1030,7 +1035,7 @@ private fun PdfPage(
         )
     }
     val shown = bitmap
-    val glyphs by produceState(emptyList<de.mm20.launcher2.ui.media.docs.office.PdfGlyph>(), doc.file, index) {
+    val glyphs by produceState(emptyList<PdfGlyph>(), doc.file, index) {
         value = withContext(Dispatchers.Default) { PdfPageText.glyphs(doc.file, index).glyphs }
     }
     var dragStart by remember { mutableStateOf<Offset?>(null) }

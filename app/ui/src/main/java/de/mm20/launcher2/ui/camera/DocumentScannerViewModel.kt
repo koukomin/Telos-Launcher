@@ -17,6 +17,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import de.mm20.launcher2.services.speech.DocumentScanEngine
+import de.mm20.launcher2.services.speech.CameraOcrModels
+import de.mm20.launcher2.services.speech.ScanPage
+import de.mm20.launcher2.services.speech.validScanQuad
 
 internal class DocumentScannerViewModel(application: Application, state: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application.applicationContext

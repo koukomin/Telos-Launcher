@@ -92,6 +92,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.max
 import kotlin.math.min
+import de.mm20.launcher2.services.files.pdf.PdfEngine
+import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.services.files.pdf.NumberPosition
+import de.mm20.launcher2.services.files.pdf.Placement
 
 private fun digitsOnly(s: String): String = s.filter { it.isDigit() }.take(6)
 

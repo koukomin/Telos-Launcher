@@ -58,6 +58,8 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.services.speech.OfflineSpeechEngine
+import de.mm20.launcher2.services.speech.SpeechRecognitionResult
 
 /**
  * INVARIANT: Auto-detect private/incognito mode for password fields, IME_FLAG_NO_PERSONALIZED_LEARNING,

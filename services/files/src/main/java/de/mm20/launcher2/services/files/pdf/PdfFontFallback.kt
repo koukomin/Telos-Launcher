@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.docs.pdf
+package de.mm20.launcher2.services.files.pdf
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -20,7 +20,7 @@ import kotlin.math.sqrt
  * instead of using the original IDs in an unrelated font.
  * Owned and used under the same lock as the platform reader.
  */
-internal class PdfFontFallback(private val context: Context, private val file: File) {
+class PdfFontFallback(private val context: Context, private val file: File) {
     private var opened = false
     private var document: PDDocument? = null
     private var painter: PDFRenderer? = null

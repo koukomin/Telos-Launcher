@@ -27,6 +27,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.services.speech.DocumentScanEngine
+import de.mm20.launcher2.services.speech.CameraOcrModels
 
 @Composable
 internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {

@@ -96,6 +96,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.services.files.pdf.PdfEngine
+import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.services.files.pdf.ResultFile
+import de.mm20.launcher2.services.files.pdf.ImageItem
+import de.mm20.launcher2.services.files.pdf.LoadResult
 
 /**
  * PDF toolkit. Start it with [PdfTools.createIntent]: the intent data is the (optional) Uri of a PDF,

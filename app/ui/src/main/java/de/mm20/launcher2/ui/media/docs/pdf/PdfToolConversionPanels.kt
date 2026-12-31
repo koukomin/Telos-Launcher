@@ -77,6 +77,13 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.max
+import de.mm20.launcher2.services.files.pdf.PdfEngine
+import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.services.files.pdf.PageSizeMode
+import de.mm20.launcher2.services.files.pdf.ImageFormat
+import de.mm20.launcher2.services.files.pdf.PdfMeta
+import de.mm20.launcher2.services.files.pdf.ImageInfo
+import de.mm20.launcher2.services.files.pdf.CompareResult
 
 // ---------------------------------------------------------------- metadata
 

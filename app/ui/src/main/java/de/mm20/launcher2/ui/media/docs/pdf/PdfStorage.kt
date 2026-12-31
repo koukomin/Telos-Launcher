@@ -29,6 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import de.mm20.launcher2.services.files.pdf.ResultFile
 
 /** A result that has been written to a place the user can reach. */
 class SavedFile(val name: String, val uri: Uri, val mime: String, val size: Long)

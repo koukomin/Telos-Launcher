@@ -42,6 +42,8 @@ import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.component.telosTechSurface
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.services.speech.OfflineSttModelManager
+import de.mm20.launcher2.services.speech.SttModelStatus
 
 @Serializable data object TelosKeyboardRoute : NavKey
 

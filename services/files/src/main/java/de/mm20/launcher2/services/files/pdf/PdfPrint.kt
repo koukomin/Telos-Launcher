@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.docs.pdf
+package de.mm20.launcher2.services.files.pdf
 
 import android.content.Context
 import android.os.CancellationSignal
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-internal fun printViewerPdf(context: Context, file: File, name: String, count: Int) {
+fun printViewerPdf(context: Context, file: File, name: String, count: Int) {
     val manager = context.getSystemService(PrintManager::class.java) ?: error("Print service unavailable")
     manager.print(name, object : PrintDocumentAdapter() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

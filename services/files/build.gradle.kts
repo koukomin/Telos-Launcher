@@ -42,8 +42,9 @@ dependencies {
     // RAR and RAR5 (read only, no decryption): libarchive with prebuilt native code, not for F-Droid
     "defaultApi"(libs.libarchive.android)
     api(libs.bouncycastle)
-    // Telos PDF tools (adapted from PaperKnife+): PDF editing
-    api(libs.pdfbox.android)
+    // Telos PDF tools (adapted from PaperKnife+): PDF editing. Usages moved
+    // here in stage 2 (services.files.pdf), so implementation().
+    implementation(libs.pdfbox.android)
 }
 
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated.

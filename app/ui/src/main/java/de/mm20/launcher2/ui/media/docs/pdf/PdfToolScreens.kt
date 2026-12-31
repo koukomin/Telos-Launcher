@@ -67,6 +67,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.services.files.pdf.PdfEngine
+import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.services.files.pdf.CompressLevel
+import de.mm20.launcher2.services.files.pdf.Bookmark
+import de.mm20.launcher2.services.files.pdf.PageGroup
 
 /** Chooses the screen of a tool. */
 @Composable

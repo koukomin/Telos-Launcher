@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.docs.office
+package de.mm20.launcher2.services.files.pdf
 
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -7,7 +7,7 @@ import java.io.File
 import java.io.StringWriter
 
 /** One glyph on a PDF page, in fractions of the page (origin top-left, like Compose). */
-internal data class PdfGlyph(
+data class PdfGlyph(
     val text: String,
     val left: Float,
     val top: Float,
@@ -15,12 +15,12 @@ internal data class PdfGlyph(
     val bottom: Float,
 )
 
-internal data class PdfPageGlyphs(
+data class PdfPageGlyphs(
     val glyphs: List<PdfGlyph>,
 )
 
 /** Extracts glyph boxes with PDFBox so a drag can snap to real text. */
-internal object PdfPageText {
+object PdfPageText {
     fun glyphs(file: File, pageIndex: Int): PdfPageGlyphs = runCatching {
         PDDocument.load(file).use { doc ->
             val page = doc.getPage(pageIndex)

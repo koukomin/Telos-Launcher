@@ -14,6 +14,8 @@
  */
 
 package de.mm20.launcher2.ui.media.docs.pdf
+
+import de.mm20.launcher2.services.files.pdf.PdfEngine
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -23,7 +25,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import java.io.File
 
 /** What a tool needs as input. */
@@ -79,26 +80,6 @@ enum class PdfTool(
     }
 }
 
-/** A PDF that has been copied to the cache (and decrypted, if it was protected). */
-data class PdfSource(
-    val id: Long,
-    val name: String,
-    val file: File,
-    val pageCount: Int,
-    val sizeBytes: Long,
-    /** The file was password protected when it was added. */
-    val wasEncrypted: Boolean = false,
-    /** The file could not be parsed. Only the repair tool accepts such files. */
-    val broken: Boolean = false,
-)
-
-/** A result file living in the cache until the user saves it. */
-data class ResultFile(val file: File, val name: String, val mime: String) {
-    val size: Long get() = file.length()
-}
-
-class ImageItem(val id: Long, val uri: Uri, val name: String)
-
 /**
  * Entry points of the PDF tools.
  *
@@ -130,13 +111,6 @@ object PdfTools {
         context.startActivity(intent)
     }
 
-    private var initialized = false
-
     /** Initialises PdfBox-Android (fonts, glyph lists) once. */
-    @Synchronized
-    fun ensureInit(context: Context) {
-        if (initialized) return
-        PDFBoxResourceLoader.init(context.applicationContext)
-        initialized = true
-    }
+    fun ensureInit(context: Context) = PdfEngine.ensureInit(context)
 }

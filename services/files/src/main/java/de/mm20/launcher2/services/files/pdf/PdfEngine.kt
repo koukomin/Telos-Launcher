@@ -13,7 +13,7 @@
  * PDF processing uses PdfBox-Android (https://github.com/TomRoush/PdfBox-Android, Apache-2.0).
  */
 
-package de.mm20.launcher2.ui.media.docs.pdf
+package de.mm20.launcher2.services.files.pdf
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -22,6 +22,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.multipdf.PDFMergerUtility
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -122,6 +123,17 @@ class CompareResult(val pagesA: Int, val pagesB: Int, val differing: List<Int>)
 
 /** All PDF operations. Everything runs on [Dispatchers.IO], is cancellable between pages and writes into the cache. */
 object PdfEngine {
+
+    private var initialized = false
+
+    /** Initialises PdfBox-Android (fonts, glyph lists) once. */
+    @Synchronized
+    fun ensureInit(context: Context) {
+        if (initialized) return
+        PDFBoxResourceLoader.init(context.applicationContext)
+        initialized = true
+    }
+
     private val whitespace = Regex("\\s+")
     private val ids = AtomicLong(1)
     fun nextId(): Long = ids.getAndIncrement()

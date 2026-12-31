@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.keyboard
+package de.mm20.launcher2.services.speech
 
 import android.content.Context
 import android.util.Log

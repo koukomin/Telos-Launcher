@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.camera
+package de.mm20.launcher2.services.speech
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -22,7 +22,7 @@ import java.util.UUID
 import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
 
-internal data class ScanPage(
+data class ScanPage(
     val id: String = UUID.randomUUID().toString(),
     val file: File,
     val turns: Int = 0,
@@ -34,7 +34,7 @@ internal data class ScanPage(
 )
 
 /** Files, bitmaps, OCR and PDF writing run off Main; only one bounded bitmap is retained per page. */
-internal object DocumentScanEngine {
+object DocumentScanEngine {
     const val MAX_PAGES = 30
     private const val MAX_INPUT_BYTES = 32 * 1024 * 1024
 
@@ -186,7 +186,7 @@ internal object DocumentScanEngine {
     }
 }
 
-internal fun validScanQuad(points: List<Float>): Boolean {
+fun validScanQuad(points: List<Float>): Boolean {
     if (points.size != 8 || points.any { it !in 0f..1f }) return false
     return (0..3).all { i ->
         val a = i * 2
