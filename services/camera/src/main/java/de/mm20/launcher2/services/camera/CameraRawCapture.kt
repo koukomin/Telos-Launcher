@@ -1,5 +1,6 @@
 package de.mm20.launcher2.services.camera
 
+import de.mm20.launcher2.images.CameraImageSizing
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context

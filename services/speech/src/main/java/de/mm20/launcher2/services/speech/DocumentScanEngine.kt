@@ -1,5 +1,6 @@
 package de.mm20.launcher2.services.speech
 
+import de.mm20.launcher2.images.CameraImageSizing
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

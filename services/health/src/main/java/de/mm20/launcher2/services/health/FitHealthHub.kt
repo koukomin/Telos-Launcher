@@ -134,7 +134,7 @@ object FitHealthHub {
                 writePermissions = FitHealthSharing.permissions.intersect(granted),
                 historyAvailable = client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) ==
                     HealthConnectFeatures.FEATURE_STATUS_AVAILABLE,
-                historyGranted = FitTrendData.historyPermission in granted,
+                historyGranted = HealthTrendRepository.historyPermission in granted,
                 day = readings.day,
                 readFailed = readings.failed,
                 metricSources = readings.sources,

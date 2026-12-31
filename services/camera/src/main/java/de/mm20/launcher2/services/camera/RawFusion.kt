@@ -1,16 +1,16 @@
-package de.mm20.launcher2.ui.camera
+package de.mm20.launcher2.services.camera
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 
 // INVARIANT: preserve the short exposure's linear scale and Bayer phase in the output DNG.
-internal fun rawBracket(ns: Long, min: Long, max: Long): List<Long>? {
+fun rawBracket(ns: Long, min: Long, max: Long): List<Long>? {
     if (ns !in 1..125_000_000L || ns / 4 < min || ns * 2 > max) return null
     return listOf(ns / 4, ns, ns, ns * 2)
 }
 
-internal class RawFusion(
+class RawFusion(
     private val width: Int, private val height: Int, private val black: IntArray, private val white: Int,
 ) {
     private val count = width * height
@@ -73,7 +73,7 @@ internal class RawFusion(
 }
 
 // Lift dark midtones on the short-exposure render with a smooth shoulder at white.
-internal fun renderRawPixel(rgb: Int, left: Int, right: Int): Int {
+fun renderRawPixel(rgb: Int, left: Int, right: Int): Int {
     fun luma(c: Int) = ((c ushr 16 and 255) + 2 * (c ushr 8 and 255) + (c and 255)) shr 2
     val level = luma(rgb)
     val detail = ((2 * level - luma(left) - luma(right)) / 12).coerceIn(-3, 3)
