@@ -154,6 +154,7 @@ fun LauncherTheme(
         LocalBadgeColor provides badgeColor,
         de.mm20.launcher2.ui.component.LocalTelosTechBorderEffect provides borderEffect,
         de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor provides frameMonitor,
+        de.mm20.launcher2.ui.component.LocalReducedDrawerEffects provides { frameMonitor?.reduced == true },
         LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * fontScale),
     ) {
         MaterialExpressiveTheme(

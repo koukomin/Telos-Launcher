@@ -18,9 +18,9 @@ import org.json.JSONArray
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
-internal data class PinnedActionState(val ids: Set<String>, val order: List<String>)
+data class PinnedActionState(val ids: Set<String>, val order: List<String>)
 
-internal class PinnedActionController(private val prefs: SharedPreferences, private val key: String?) {
+class PinnedActionController(private val prefs: SharedPreferences, private val key: String?) {
     var state by mutableStateOf(read())
         private set
 
@@ -61,7 +61,7 @@ internal class PinnedActionController(private val prefs: SharedPreferences, priv
 }
 
 @Composable
-internal fun rememberPinnedActionController(key: String?): PinnedActionController {
+fun rememberPinnedActionController(key: String?): PinnedActionController {
     val context = LocalContext.current.applicationContext
     val prefs = remember(context) { context.getSharedPreferences("telos_hud_pins", Context.MODE_PRIVATE) }
     val controller = remember(prefs, key) { PinnedActionController(prefs, key) }
@@ -76,7 +76,7 @@ internal fun rememberPinnedActionController(key: String?): PinnedActionControlle
 }
 
 @Composable
-internal fun PinnedActionMoveButtons(controller: PinnedActionController, action: TelosHudAction, available: List<String>) {
+fun PinnedActionMoveButtons(controller: PinnedActionController, action: TelosHudAction, available: List<String>) {
     val visible = controller.ordered(available).filter { it in available }
     val index = visible.indexOf(action.id)
     val up = stringResource(I18nR.string.pdft_move_up)

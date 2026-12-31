@@ -94,7 +94,7 @@ fun FrostedGlassProvider(content: @Composable () -> Unit) {
 fun Modifier.frostedGlass(color: Color, shape: Shape = RectangleShape, enabled: Boolean = true,
     wholeWallpaper: Boolean = false, fallbackColor: Color? = null): Modifier = composed {
     val frame = LocalFrostedBackdrop.current
-    val reduceDecorativeEffects = de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor.current?.reduced == true
+    val reduceDecorativeEffects = LocalReducedDrawerEffects.current()
     val view = LocalView.current
     var position by remember { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -126,3 +126,5 @@ fun Modifier.frostedGlass(color: Color, shape: Shape = RectangleShape, enabled: 
 /** Root-only fallback; inner transparent chrome keeps its existing behavior. */
 fun frostedTint(requested: Color, hasBackdrop: Boolean, fallback: Color?): Color =
     if (!hasBackdrop && fallback != null) fallback.copy(alpha = 1f) else requested
+
+val LocalReducedDrawerEffects = androidx.compose.runtime.staticCompositionLocalOf<() -> Boolean> { { false } }

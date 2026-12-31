@@ -3,7 +3,7 @@ package de.mm20.launcher2.ui.theme
 import kotlin.math.pow
 
 /** WCAG relative luminance. Pure arithmetic so the policy can be tested without Android. */
-internal fun relativeLuminance(argb: Int): Double {
+fun relativeLuminance(argb: Int): Double {
     fun channel(shift: Int): Double {
         val c = ((argb ushr shift) and 255) / 255.0
         return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
@@ -11,10 +11,10 @@ internal fun relativeLuminance(argb: Int): Double {
     return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
 }
 
-internal data class ContrastChoice(val darkText: Boolean, val scrimAlpha: Float)
+data class ContrastChoice(val darkText: Boolean, val scrimAlpha: Float)
 
 /** Use the worst sampled pixel, not the average: a white patch can hide white text. */
-internal fun chooseContrast(
+fun chooseContrast(
     minimum: Double? = null,
     maximum: Double? = null,
     forcedDark: Boolean? = null,

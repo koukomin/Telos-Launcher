@@ -34,6 +34,8 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationgraphics)
     implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.biometric)
+    implementation(project(":ui-kmp"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.activitycompose)
     implementation(libs.bundles.androidx.lifecycle)
