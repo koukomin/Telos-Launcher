@@ -98,9 +98,9 @@ composeCompiler {
 
 dependencies {
     implementation(libs.vosk.android)
-    implementation("net.java.dev.jna:jna:5.19.1@aar")
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
     implementation(project(":libs:appops-next"))
-    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    implementation(libs.tesseract4android)
     // CameraX
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)

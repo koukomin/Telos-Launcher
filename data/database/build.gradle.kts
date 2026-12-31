@@ -53,7 +53,7 @@ android {
 dependencies {
 
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation(libs.androidx.test.runner)
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.androidx.core)

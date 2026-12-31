@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Search: loading and no-results states, pressed feedback and accessibility labels on grid/list items, lifecycle-aware flow collection.
+- CI: affected-module unit test selector and Roborazzi screenshot test infrastructure.
+
 ## 1.45.79
 
 - Store: Shizuku/root silent updates, frozen apps stay frozen (`--skip-enable`), Network blocks then restores per-app rules during updates.
