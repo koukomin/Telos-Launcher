@@ -120,6 +120,12 @@ public sealed class VmController : IDisposable
             }
         }
 
+        var precheck = DiskCompactAndPrecheck.RunBootPrecheck(cfg);
+        if (!precheck.Ok)
+            Log?.Invoke($"⚠ Boot pre-check warning: {precheck.Summary}");
+        else
+            Log?.Invoke(precheck.Summary);
+
         Monitor.Port = cfg.MonitorPort;
         Vnc.EnableZlibCompression = cfg.EnableVncZlib;
         ActiveAccel = ProbeAccel(qemu);
@@ -520,6 +526,19 @@ public sealed class VmController : IDisposable
         return await Monitor.SendCommandAsync($"delvm {SanitizeSnapTag(tag)}", 10_000);
     }
 
+    public async Task<string> SaveNamedSnapshotWithThumbAsync(VmConfig cfg, string tag, string note = "")
+    {
+        if (!IsRunning) return "VM not running.";
+        var safe = NamedSnapshotManager.SanitizeTag(tag);
+        var res = await Monitor.SaveSnapshotAsync(safe);
+        var png = Vnc.CapturePngFrame();
+        NamedSnapshotManager.SaveMetaAndThumb(cfg, safe, png, note);
+        return string.IsNullOrWhiteSpace(res) ? $"Saved snapshot '{safe}' with thumbnail." : res.Trim();
+    }
+
+    public bool IsVncStale(TimeSpan threshold) =>
+        IsRunning && !IsPaused && Vnc.IsConnected && (DateTime.UtcNow - Vnc.LastFrameUtc) > threshold;
+
     public async Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
     {
         if (!cfg.AutoSafetySnapshotBeforeUpdate || !IsRunning) return;
@@ -574,13 +593,13 @@ public sealed class VmController : IDisposable
         catch (Exception ex) { return $"Could not start recording: {ex.Message}"; }
     }
 
-    public async Task PlayMacroAsync(VmConfig cfg, IReadOnlyList<MacroAction> actions)
+    public async Task PlayMacroAsync(VmConfig cfg, IReadOnlyList<MacroAction> actions, int loopCount = 1, int jitterMs = 0)
     {
         if (!AdbReady || actions.Count == 0) return;
         _macroCts?.Cancel();
         _macroCts = new CancellationTokenSource();
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        await InputAutomation.PlayMacroAsync(adb, cfg.AdbPort, actions, _macroCts.Token);
+        await InputAutomation.PlayMacroAsync(adb, cfg.AdbPort, actions, _macroCts.Token, loopCount, jitterMs);
     }
 
     public void StopMacro()
