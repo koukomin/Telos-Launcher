@@ -1,0 +1,5 @@
+- build: migrate services modules to convention plugin
+- docs(pwa): Verify PWA web app shortcuts manifests
+- build: migrate data modules to convention plugin
+- build: migrate remaining core modules to convention plugin
+- docs: stage 1 inventory for app:ui split
