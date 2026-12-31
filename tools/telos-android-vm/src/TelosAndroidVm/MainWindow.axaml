@@ -184,6 +184,7 @@
 
             <!-- LIVE BUILT-IN VM DISPLAY (VMware-style Viewport + Auto-Hide Fullscreen Toolbar) -->
             <Grid x:Name="PanelDisplay" IsVisible="False" Background="#03050A"
+                  DragDrop.AllowDrop="True"
                   PointerMoved="DisplayRoot_PointerMoved">
                 <!-- Interactive Screen Canvas -->
                 <Border x:Name="VmDisplayHost" Background="#03050A" Focusable="True" ClipToBounds="True"
@@ -195,6 +196,8 @@
                         KeyUp="VmScreen_KeyUp">
                     <Grid>
                         <Image x:Name="VmScreenImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Canvas x:Name="KeymapOverlayCanvas" IsVisible="False" Background="#22090D16"
+                                PointerPressed="KeymapOverlay_PointerPressed" />
 
                         <!-- Stopped / Placeholder Overlay -->
                         <StackPanel x:Name="VmDisplayEmptyOverlay" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="520">
@@ -222,6 +225,29 @@
                                     <TextBlock x:Name="DisplayBackendBannerText" Text="" FontSize="11.5" Foreground="#FEF3C7" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
+                        </Border>
+
+                        <!-- Live FPS / Kbps / Encoding / Bottleneck Doctor HUD -->
+                        <Border x:Name="DisplayPerfHud" Background="#CC090D16" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="10"
+                                Padding="10,7" Margin="12,12" VerticalAlignment="Top" HorizontalAlignment="Left" IsVisible="False">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="DisplayPerfHudTitle" Text="HUD · — FPS" FontSize="11.5" FontWeight="Bold" Foreground="#A5B4FC" FontFamily="Consolas,Menlo,monospace" />
+                                <TextBlock x:Name="DisplayPerfHudDetail" Text="Waiting for stream..." FontSize="10.5" Foreground="#E2E8F0" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" MaxWidth="310" />
+                                <Button x:Name="DisplayPerfHudFixBtn" Classes="emerald" Content="Apply Fix" Padding="8,2" FontSize="10.5" Click="HudFix_Click" IsVisible="False" HorizontalAlignment="Left" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Watchdog Frozen UI / Recovery Banner -->
+                        <Border x:Name="WatchdogAlertBanner" Background="#E62F0D12" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="10"
+                                Padding="11,8" Margin="12,12" VerticalAlignment="Top" HorizontalAlignment="Right" MaxWidth="340" IsVisible="False">
+                            <StackPanel Spacing="5">
+                                <TextBlock x:Name="WatchdogAlertText" Text="VM display appears frozen (>30s without new frames)." FontSize="11" Foreground="#FEE2E2" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="emerald" Content="Restart Android UI" Padding="8,3" FontSize="10.5" Click="SoftRestartUi_Click" />
+                                    <Button Classes="secondary" Content="Export Crash ZIP" Padding="8,3" FontSize="10.5" Click="ExportCrashBundle_Click" />
+                                    <Button Classes="tb" Content="✕" Padding="6,2" FontSize="10.5" Click="DismissWatchdog_Click" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </Grid>
                 </Border>
@@ -260,6 +286,14 @@
                             <Button x:Name="TbRecordBtn" Classes="tb" Content="Record MP4" Click="TbRecord_Click" IsEnabled="False" />
                             <Button x:Name="TbScrcpyBtn" Classes="tb" Content="scrcpy" Click="FocusWindow_Click" IsEnabled="False" />
                             <Rectangle Width="1" Height="20" Fill="#334155" Margin="2,0" />
+                            <Button x:Name="TbHudBtn" Classes="tb" Content="HUD" Click="TbHud_Click" />
+                            <Button x:Name="TbMiniPhoneBtn" Classes="tb" Content="Mini-Phone" Click="TbMiniPhone_Click" />
+                            <Button x:Name="TbPrivacyShutterBtn" Classes="tb" Content="Cam/Mic: ON" Click="TbPrivacyShutter_Click" />
+                            <Button x:Name="TbKeymapEditBtn" Classes="tb" Content="Edit Keys" Click="TbKeymapEdit_Click" />
+                            <Button x:Name="TbPullFileBtn" Classes="tb" Content="Pull File" Click="TbPullFile_Click" />
+                            <Button x:Name="TbFpsLockBtn" Classes="tb" Content="FPS Lock" Click="TbFpsLock_Click" />
+                            <Button x:Name="TbScrcpyProBtn" Classes="tb" Content="H.264 Pro" Click="TbScrcpyPro_Click" />
+                            <Button x:Name="TbPaletteBtn" Classes="tb" Content="Ctrl+K" Click="OpenCommandPalette_Click" />
                             <Button x:Name="TbSettingsBtn" Classes="tb" Content="Settings" Click="TbSettings_Click" />
                             <Button x:Name="TbFullscreenBtn" Classes="tbAccent" Content="Fullscreen" Click="TbFullscreen_Click" />
                         </StackPanel>
@@ -760,6 +794,285 @@
                             <ListBox x:Name="AppProfilesList" Height="82" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
                         </StackPanel>
                     </Border>
+
+                    <!-- 9. Ultimate Speed, QR Instant Handoff, FOSS App Store, Auto-Tiling & Per-App Net Control -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Ultimate Speed Engine (Zlib VNC, memfd, fstrim, Balloon &amp; Clipboard Sync)" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <CheckBox x:Name="StudioZlibCheck" Content="VNC Zlib Compression (lower CPU &amp; bandwidth)" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioMemfdCheck" Content="Linux Zero-Copy memfd RAM (VirGL/Venus/9p)" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioTrimOnStopCheck" Content="Auto Guest fstrim on VM Stop" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="6">
+                                    <CheckBox x:Name="StudioBiClipCheck" Content="Auto Bidirectional Clipboard (VNC CutText + Sync)" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioBalloonCheck" Content="Balloon RAM Reclaim when hidden in Tray" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioInputSyncCheck" Content="Multi-Instance Input Sync (mirror taps via localhost)" Click="NextGenPolicy_Changed" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="BtnTrimNow" Classes="secondary" Content="Run Guest fstrim" Click="RunTrimNow_Click" />
+                                <Button x:Name="BtnReclaimRam" Classes="secondary" Content="Reclaim RAM (Balloon)" Click="ReclaimRamNow_Click" />
+                                <Button x:Name="BtnTileSide" Classes="primary" Content="Tile Side-by-Side" Click="TileSideBySide_Click" />
+                                <Button x:Name="BtnTileGrid" Classes="primary" Content="Tile 2×2 Grid" Click="TileGrid2x2_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="QR Instant Handoff (Phone ↔ VM)" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="Scan with your phone camera on the same Wi-Fi to beam APKs, files, or links straight into Telos VM." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnToggleQrServer" Classes="emerald" Content="Start QR Pairing" Click="ToggleQrHandoff_Click" />
+                                    <Button x:Name="BtnCopyQrUrl" Classes="secondary" Content="Copy URL" Click="CopyQrUrl_Click" IsEnabled="False" />
+                                </StackPanel>
+                                <Border Background="#FFFFFF" CornerRadius="8" Padding="6" HorizontalAlignment="Left" x:Name="QrCodeFrame" IsVisible="False">
+                                    <Image x:Name="QrCodeImage" Width="156" Height="156" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock x:Name="QrPairingStatusText" Text="Server stopped." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Curated FOSS App Store &amp; Per-App Net Control" FontSize="14" FontWeight="SemiBold" />
+                                <ListBox x:Name="CatalogAppsList" Height="96" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <Button x:Name="BtnInstallCatalogApp" Classes="emerald" Content="Download &amp; Pre-Flight Install" Click="InstallCatalogApp_Click" HorizontalAlignment="Left" />
+                                <Grid ColumnDefinitions="*,8,105,8,Auto">
+                                    <TextBox x:Name="NetRulePkgBox" Grid.Column="0" Classes="dark" Watermark="Package to restrict" />
+                                    <ComboBox x:Name="NetThrottleCombo" Grid.Column="2" SelectedIndex="0" SelectionChanged="NetThrottle_Changed" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Unlimited" Tag="unlimited" />
+                                        <ComboBoxItem Content="4G" Tag="4g" />
+                                        <ComboBoxItem Content="3G" Tag="3g" />
+                                        <ComboBoxItem Content="Offline" Tag="offline" />
+                                    </ComboBox>
+                                    <Button x:Name="BtnToggleNetBlock" Grid.Column="4" Classes="secondary" Content="Restrict" Click="ToggleNetBlock_Click" />
+                                </Grid>
+                                <TextBlock x:Name="NetRuleStatusText" Text="Network: Unlimited" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 10. Telos VM Perfection Pack -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Perfection Pack (Auto-Resize, Gamepad Bridge, Audio Focus, Watchdog &amp; Disk Compact)" FontSize="14.5" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,14,*">
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <CheckBox x:Name="PerfAutoResizeCheck" Content="Dynamic Auto-Resize (sync wm size &amp; DPI to window)" Click="PerfectionPolicy_Changed" />
+                                    <CheckBox x:Name="PerfAutoMuteCallCheck" Content="Auto-Mute VM during host Zoom/Teams/Discord calls" Click="PerfectionPolicy_Changed" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="6">
+                                    <CheckBox x:Name="PerfGamepadBridgeCheck" Content="Real Gamepad Passthrough (XInput / /dev/input/js0)" Click="PerfectionPolicy_Changed" />
+                                    <CheckBox x:Name="PerfVpnKillSwitchCheck" Content="Guest VPN Kill-Switch (block non-VPN traffic)" Click="PerfectionPolicy_Changed" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="PerfScaleQualityCombo" Width="180" SelectedIndex="0" SelectionChanged="PerfScaleQuality_Changed">
+                                    <ComboBoxItem Content="Scaling: HiDPI Sharp" Tag="high" />
+                                    <ComboBoxItem Content="Scaling: Balanced" Tag="balanced" />
+                                    <ComboBoxItem Content="Scaling: Fast Nearest" Tag="fast" />
+                                </ComboBox>
+                                <Button x:Name="BtnResetWmSize" Classes="secondary" Content="Reset Display Size" Click="ResetWmSize_Click" />
+                                <Button x:Name="BtnSoftRestartUi" Classes="secondary" Content="Restart Android UI" Click="SoftRestartUi_Click" />
+                                <Button x:Name="BtnExportCrashZip" Classes="secondary" Content="Export Crash ZIP" Click="ExportCrashBundle_Click" />
+                                <Button x:Name="BtnCompactDisk" Classes="primary" Content="Compact qcow2" Click="CompactDisk_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="PerfStatusText" Text="Ready." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 11. Named Snapshots with Thumbnails + Sensors / GPX / Proxy / Macros -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Named Snapshots &amp; Portable .tvm Bundle" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="NamedSnapTagBox" Grid.Column="0" Classes="dark" Watermark="Snapshot name (e.g. gaming-ready)" />
+                                    <Button x:Name="BtnSaveNamedSnap" Grid.Column="2" Classes="emerald" Content="Save w/ Thumb" Click="SaveNamedSnap_Click" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,10,120">
+                                    <ListBox x:Name="NamedSnapsList" Grid.Column="0" Height="92" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" SelectionChanged="NamedSnapsList_SelectionChanged" />
+                                    <Border Grid.Column="2" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" Padding="4" Height="92">
+                                        <Image x:Name="NamedSnapThumbImage" Stretch="Uniform" />
+                                    </Border>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnLoadNamedSnap" Classes="primary" Content="Restore" Click="LoadNamedSnap_Click" />
+                                    <Button x:Name="BtnDeleteNamedSnap" Classes="secondary" Content="Delete" Click="DeleteNamedSnap_Click" />
+                                    <Button x:Name="BtnExportTvm" Classes="secondary" Content="Export .tvm" Click="ExportTvm_Click" />
+                                    <Button x:Name="BtnImportTvm" Classes="secondary" Content="Import .tvm" Click="ImportTvm_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="NamedSnapStatusText" Text="—" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Virtual Sensors, GPX Route, Proxy &amp; Macro Pro" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,Auto,8,Auto,8,Auto">
+                                    <Slider x:Name="SensorBatterySlider" Grid.Column="0" Minimum="1" Maximum="100" Value="85" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="SensorChargingCheck" Grid.Column="2" Content="Charging" IsChecked="True" />
+                                    <Button x:Name="BtnApplyBatterySensor" Grid.Column="4" Classes="secondary" Content="Apply Bat" Click="ApplyBatterySensor_Click" />
+                                    <Button x:Name="BtnToggleRotLock" Grid.Column="6" Classes="secondary" Content="Rot Lock" Click="ToggleRotLock_Click" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ComboBox x:Name="GpxSpeedCombo" Width="95" SelectedIndex="0">
+                                        <ComboBoxItem Content="1x Speed" Tag="1" />
+                                        <ComboBoxItem Content="2x Speed" Tag="2" />
+                                        <ComboBoxItem Content="5x Speed" Tag="5" />
+                                        <ComboBoxItem Content="10x Speed" Tag="10" />
+                                    </ComboBox>
+                                    <Button x:Name="BtnPlayGpxRoute" Classes="emerald" Content="Play GPX Route" Click="PlayGpxRoute_Click" />
+                                    <Button x:Name="BtnStopGpxRoute" Classes="secondary" Content="Stop GPX" Click="StopGpxRoute_Click" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,8,Auto,8,Auto">
+                                    <TextBox x:Name="ProxyHostPortBox" Grid.Column="0" Classes="dark" Watermark="Proxy host:port (e.g. 10.0.2.2:8080)" />
+                                    <Button x:Name="BtnApplyProxy" Grid.Column="2" Classes="secondary" Content="Set Proxy" Click="ApplyGuestProxy_Click" />
+                                    <Button x:Name="BtnPushCaCert" Grid.Column="4" Classes="secondary" Content="Push CA" Click="PushCaCert_Click" />
+                                </Grid>
+                                <Grid ColumnDefinitions="70,8,80,8,Auto,8,Auto,8,Auto">
+                                    <TextBox x:Name="MacroLoopsBox" Grid.Column="0" Classes="dark" Text="1" Watermark="Loops" />
+                                    <TextBox x:Name="MacroJitterBox" Grid.Column="2" Classes="dark" Text="0" Watermark="Jitter ms" />
+                                    <Button x:Name="BtnPlayMacroPro" Grid.Column="4" Classes="emerald" Content="Play Pro" Click="MacroPlayPro_Click" />
+                                    <Button x:Name="BtnExportMacro" Grid.Column="6" Classes="secondary" Content="Export" Click="ExportMacro_Click" />
+                                    <Button x:Name="BtnImportMacro" Grid.Column="8" Classes="secondary" Content="Import" Click="ImportMacro_Click" />
+                                </Grid>
+                                <TextBlock x:Name="PerfSensorsStatusText" Text="Ready." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 12. Live Filtered Logcat & Crash Highlighter -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right">
+                                    <TextBlock x:Name="LogcatCrashBadgeText" Text="Crashes: 0" FontSize="11.5" FontWeight="SemiBold" Foreground="#FCA5A5" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnToggleLiveLogcat" Classes="emerald" Content="Start Live Stream" Click="ToggleLiveLogcat_Click" />
+                                    <Button x:Name="BtnCopyStacktrace" Classes="secondary" Content="Copy Stacktrace" Click="CopyStacktrace_Click" />
+                                    <Button x:Name="BtnClearLogcat" Classes="secondary" Content="Clear" Click="ClearLiveLogcat_Click" />
+                                </StackPanel>
+                                <TextBlock Text="Live Filtered Logcat Streamer" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Grid ColumnDefinitions="115,8,*">
+                                <ComboBox x:Name="LogcatLevelCombo" Grid.Column="0" SelectedIndex="0" SelectionChanged="LogcatFilter_Changed" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="Level: ALL" Tag="ALL" />
+                                    <ComboBoxItem Content="Error (E)" Tag="E" />
+                                    <ComboBoxItem Content="Warn (W)" Tag="W" />
+                                    <ComboBoxItem Content="Info (I)" Tag="I" />
+                                    <ComboBoxItem Content="Debug (D)" Tag="D" />
+                                </ComboBox>
+                                <TextBox x:Name="LogcatSearchBox" Grid.Column="2" Classes="dark" Watermark="Filter by package, tag, or text..." TextChanged="LogcatFilter_Changed" />
+                            </Grid>
+                            <TextBox x:Name="LiveLogcatOutputBox" Height="135" Background="#070B12" Foreground="#CBD5E1" BorderBrush="#1F2937" FontFamily="Consolas,Menlo,monospace" FontSize="10.5" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 13. Apex Pack: Dual-Pane Guest File Explorer & Live Sparklines / App Task Manager -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Dual-Pane Guest File Explorer (/sdcard)" FontSize="14" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="secondary" Content="/sdcard" Padding="7,3" FontSize="11" Click="ExplorerPreset_Click" Tag="/sdcard" />
+                                    <Button Classes="secondary" Content="Download" Padding="7,3" FontSize="11" Click="ExplorerPreset_Click" Tag="/sdcard/Download" />
+                                    <Button Classes="secondary" Content="Camera" Padding="7,3" FontSize="11" Click="ExplorerPreset_Click" Tag="/sdcard/DCIM/Camera" />
+                                    <Button Classes="secondary" Content="Telos" Padding="7,3" FontSize="11" Click="ExplorerPreset_Click" Tag="/sdcard/DCIM/Telos" />
+                                    <Button Classes="secondary" Content="Up" Padding="7,3" FontSize="11" Click="ExplorerUp_Click" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="ExplorerPathBox" Grid.Column="0" Classes="dark" Text="/sdcard/Download" />
+                                    <Button x:Name="BtnExplorerRefresh" Grid.Column="2" Classes="primary" Content="List" Click="ExplorerRefresh_Click" />
+                                </Grid>
+                                <ListBox x:Name="ExplorerListBox" Height="120" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" DoubleTapped="ExplorerItem_DoubleTapped" />
+                                <Grid ColumnDefinitions="*,8,Auto,8,Auto,8,Auto">
+                                    <TextBox x:Name="ExplorerRenameBox" Grid.Column="0" Classes="dark" Watermark="New name for rename" />
+                                    <Button Classes="emerald" Grid.Column="2" Content="Upload" Click="ExplorerUpload_Click" />
+                                    <Button Classes="secondary" Grid.Column="4" Content="Pull" Click="ExplorerPull_Click" />
+                                    <Button Classes="secondary" Grid.Column="6" Content="Delete" Click="ExplorerDelete_Click" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="secondary" Content="Rename Selected" Click="ExplorerRename_Click" />
+                                    <TextBlock x:Name="ExplorerStatusText" Text="—" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <DockPanel>
+                                    <Button x:Name="BtnRefreshTelemetry" DockPanel.Dock="Right" Classes="primary" Content="Refresh" Click="RefreshTelemetry_Click" Padding="10,4" />
+                                    <TextBlock Text="Live Resource Sparklines &amp; Task Manager" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock x:Name="TelemetrySummaryText" Text="RAM: —  ·  CPU Load: —  ·  Net RX: —" FontSize="11" Foreground="#A5B4FC" FontFamily="Consolas,Menlo,monospace" />
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <Border Grid.Column="0" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" Padding="6" Height="50">
+                                        <Canvas ClipToBounds="True">
+                                            <Polyline x:Name="RamSparkline" Stroke="#10B981" StrokeThickness="2" Points="0,34 100,34" />
+                                        </Canvas>
+                                    </Border>
+                                    <Border Grid.Column="2" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" Padding="6" Height="50">
+                                        <Canvas ClipToBounds="True">
+                                            <Polyline x:Name="NetSparkline" Stroke="#38BDF8" StrokeThickness="2" Points="0,34 100,34" />
+                                        </Canvas>
+                                    </Border>
+                                </Grid>
+                                <ListBox x:Name="TaskManagerList" Height="100" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="secondary" Content="Force-Stop" Click="TaskForceStop_Click" />
+                                    <Button Classes="secondary" Content="Clear Cache" Click="TaskClearCache_Click" />
+                                    <Button Classes="emerald" Content="Trim All Caches" Click="TaskTrimAll_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="TaskManagerStatusText" Text="—" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 14. Work Profile App Cloner, Phone-to-VM Cloner & VM Health Benchmark -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Border Grid.Column="0" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="App Cloner (Work Profile) &amp; Boot Benchmark" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,Auto">
+                                    <TextBox x:Name="ClonePkgBox" Grid.Column="0" Classes="dark" Watermark="Package (e.g. com.whatsapp)" />
+                                    <Button Classes="emerald" Grid.Column="2" Content="Clone &amp; Open" Click="CloneAppWorkProfile_Click" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="secondary" Content="Create Work Profile" Click="CreateWorkProfile_Click" />
+                                    <Button Classes="secondary" Content="Remove Profile" Click="RemoveWorkProfile_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="WorkProfileStatusText" Text="No extra QEMU RAM required — uses Android managed Work Profile." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <Rectangle Height="1" Fill="#1F2937" Margin="0,4" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BtnRunVmBenchmark" Classes="primary" Content="Run Speed &amp; Health Benchmark" Click="RunVmBenchmark_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="VmBenchmarkText" Text="Score: —  ·  Run benchmark to measure disk R/W &amp; boot speed." FontSize="11.5" Foreground="#E2E8F0" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Phone-to-VM App Cloner &amp; Wi-Fi ADB Pairing" FontSize="14" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,8,90,8,Auto,8,Auto">
+                                    <TextBox x:Name="PhoneWifiHostBox" Grid.Column="0" Classes="dark" Watermark="Phone IP:PORT" />
+                                    <TextBox x:Name="PhonePairCodeBox" Grid.Column="2" Classes="dark" Watermark="6-digit" />
+                                    <Button Classes="secondary" Grid.Column="4" Content="Pair" Click="PhonePairWifi_Click" />
+                                    <Button Classes="secondary" Grid.Column="6" Content="Connect" Click="PhoneConnectWifi_Click" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="primary" Content="Scan Phones" Click="PhoneScan_Click" />
+                                    <ComboBox x:Name="ConnectedPhoneCombo" Width="190" SelectionChanged="PhoneSelected_Changed" />
+                                    <Button Classes="emerald" Content="Clone APK → VM" Click="PhoneCloneApk_Click" />
+                                </StackPanel>
+                                <ListBox x:Name="PhoneAppsList" Height="90" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
+                                <TextBlock x:Name="PhoneBridgeStatusText" Text="Connect a phone via USB or Wi-Fi Wireless Debugging to clone apps." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </ScrollViewer>
 
@@ -920,6 +1233,23 @@
                     <TextBlock x:Name="WizAutoHintText" Text="After clicking Finish, use 'Auto-Setup &amp; Start' on the dashboard to download Android and launch Telos right inside the built-in window." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
 
                     <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- CTRL+K COMMAND PALETTE OVERLAY -->
+        <Grid x:Name="CommandPaletteOverlay" Grid.ColumnSpan="2" Background="#B8050810" IsVisible="False"
+              PointerPressed="CommandPaletteBackdrop_Pressed">
+            <Border Width="540" Background="#0F172A" BorderBrush="#4F46E5" BorderThickness="1.5" CornerRadius="14" Padding="14"
+                    VerticalAlignment="Top" Margin="0,90,0,0" HorizontalAlignment="Center">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="tb" Content="Esc" Click="CloseCommandPalette_Click" Margin="8,0,0,0" />
+                        <TextBox x:Name="PaletteSearchBox" Classes="dark" Watermark="Type a command, snapshot, tweak, or app name..."
+                                 TextChanged="PaletteSearch_Changed" KeyDown="PaletteSearch_KeyDown" />
+                    </DockPanel>
+                    <ListBox x:Name="PaletteResultsList" Height="280" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8"
+                             DoubleTapped="PaletteResults_DoubleTapped" KeyDown="PaletteResults_KeyDown" />
                 </StackPanel>
             </Border>
         </Grid>

@@ -202,6 +202,7 @@ dependencies {
     implementation(project(":services:keepasstl"))
     implementation(project(":app:ui"))
     implementation(project(":feature:notes"))
+    implementation(project(":feature:ui-common"))
     implementation(project(":data:weather"))
     implementation(project(":data:websites"))
     implementation(project(":data:webappshortcuts"))

@@ -90,3 +90,8 @@ internal suspend fun trashSyncFile(context: Context, path: String): Boolean = wi
         true
     }
 }
+
+/** Registers the sync trash handler for feature modules (see SyncTrash contract). */
+fun registerSyncTrashHook() {
+    de.mm20.launcher2.ui.common.SyncTrash.handler = { context, path -> trashSyncFile(context, path) }
+}

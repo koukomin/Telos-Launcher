@@ -1,6 +1,8 @@
 using System.Buffers;
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -33,6 +35,18 @@ public sealed class EmbeddedVncClient : IDisposable
     private int _dirtyMaxY = -1;
     private int _framePending;
     private volatile bool _pausedIdle;
+    private readonly VncZlibChunkStream _zlibInput = new();
+    private ZLibStream? _zlibStream;
+
+    private readonly Stopwatch _statsWatch = Stopwatch.StartNew();
+    private int _framesInWindow;
+    private long _bytesInWindow;
+
+    public bool EnableZlibCompression { get; set; } = true;
+    public double CurrentFps { get; private set; }
+    public double CurrentKbps { get; private set; }
+    public string ActiveEncoding { get; private set; } = "Raw";
+    public DateTime LastFrameUtc { get; private set; } = DateTime.UtcNow;
 
     public void SetPausedIdle(bool idle) => _pausedIdle = idle;
 
@@ -43,6 +57,7 @@ public sealed class EmbeddedVncClient : IDisposable
 
     public event Action<WriteableBitmap?>? FramebufferUpdated;
     public event Action<bool, string>? ConnectionChanged;
+    public event Action<string>? ServerClipboardReceived;
 
     public async Task ConnectAsync(string host, int port, TimeSpan timeout)
     {
@@ -84,11 +99,15 @@ public sealed class EmbeddedVncClient : IDisposable
     {
         IsConnected = false;
         try { _cts?.Cancel(); } catch { }
+        try { _zlibStream?.Dispose(); } catch { }
+        _zlibStream = null;
         try { _stream?.Dispose(); } catch { }
         try { _tcp?.Dispose(); } catch { }
         _stream = null;
         _tcp = null;
         _cts = null;
+        CurrentFps = 0;
+        CurrentKbps = 0;
     }
 
     public byte[]? CapturePngFrame()
@@ -229,14 +248,37 @@ public sealed class EmbeddedVncClient : IDisposable
         pf[16] = 0;  // blue-shift
         await s.WriteAsync(pf, ct);
 
-        // 7. SetEncodings -> CopyRect (1), Raw (0), DesktopSize (-223)
-        var enc = new byte[4 + 3 * 4];
-        enc[0] = 2; // SetEncodings
-        BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 3);
-        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(4, 4), 1);     // CopyRect
-        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(8, 4), 0);     // Raw
-        BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(12, 4), -223); // DesktopSize
-        await s.WriteAsync(enc, ct);
+        // 7. SetEncodings -> Zlib (6) [optional], CopyRect (1), Raw (0), DesktopSize (-223), LastRect (-224), CompressionLevel (-250)
+        if (EnableZlibCompression)
+        {
+            var enc = new byte[4 + 6 * 4];
+            enc[0] = 2; // SetEncodings
+            BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 6);
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(4, 4), 6);     // Zlib (RFC 6143)
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(8, 4), 1);     // CopyRect
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(12, 4), 0);    // Raw
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(16, 4), -223); // DesktopSize
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(20, 4), -224); // LastRect
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(24, 4), -250); // CompressionLevel 6
+            await s.WriteAsync(enc, ct);
+        }
+        else
+        {
+            var enc = new byte[4 + 3 * 4];
+            enc[0] = 2; // SetEncodings
+            BinaryPrimitives.WriteUInt16BigEndian(enc.AsSpan(2, 2), 3);
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(4, 4), 1);     // CopyRect
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(8, 4), 0);     // Raw
+            BinaryPrimitives.WriteInt32BigEndian(enc.AsSpan(12, 4), -223); // DesktopSize
+            await s.WriteAsync(enc, ct);
+        }
+
+        // Reset Zlib persistent decoder for the new session
+        try { _zlibStream?.Dispose(); } catch { }
+        _zlibStream = null;
+        _statsWatch.Restart();
+        _framesInWindow = 0;
+        _bytesInWindow = 0;
 
         // 8. Initial full framebuffer request
         await SendFramebufferUpdateRequestAsync(s, false, ct);
@@ -332,6 +374,8 @@ public sealed class EmbeddedVncClient : IDisposable
                                 try
                                 {
                                     await s.ReadExactlyAsync(rawBuf.AsMemory(0, rawLen), ct);
+                                    _bytesInWindow += rawLen;
+                                    ActiveEncoding = "Raw";
                                     BlitRaw(rx, ry, rw, rh, rawBuf);
                                     dirty = true;
                                 }
@@ -340,14 +384,59 @@ public sealed class EmbeddedVncClient : IDisposable
                                     ArrayPool<byte>.Shared.Return(rawBuf);
                                 }
                             }
+                            else if (enc == 6) // Zlib (RFC 6143)
+                            {
+                                if (rw == 0 || rh == 0) continue;
+                                if ((long)rw * rh > 8192L * 4320L)
+                                    throw new IOException($"Invalid VNC Zlib rectangle size: {rw}x{rh}");
+                                var lenHdr = new byte[4];
+                                await s.ReadExactlyAsync(lenHdr, ct);
+                                int zLen = (int)BinaryPrimitives.ReadUInt32BigEndian(lenHdr);
+                                if (zLen <= 0 || zLen > 64 * 1024 * 1024)
+                                    throw new IOException($"Invalid Zlib payload length: {zLen}");
+
+                                int rawLen = rw * rh * 4;
+                                var zBuf = ArrayPool<byte>.Shared.Rent(zLen);
+                                var rawBuf = ArrayPool<byte>.Shared.Rent(rawLen);
+                                try
+                                {
+                                    await s.ReadExactlyAsync(zBuf.AsMemory(0, zLen), ct);
+                                    _bytesInWindow += zLen + 4;
+                                    _zlibInput.SetChunk(zBuf, zLen);
+                                    _zlibStream ??= new ZLibStream(_zlibInput, CompressionMode.Decompress, leaveOpen: true);
+                                    int filled = 0;
+                                    while (filled < rawLen)
+                                    {
+                                        int got = _zlibStream.Read(rawBuf, filled, rawLen - filled);
+                                        if (got <= 0) break;
+                                        filled += got;
+                                    }
+                                    if (filled == rawLen)
+                                    {
+                                        ActiveEncoding = "Zlib";
+                                        BlitRaw(rx, ry, rw, rh, rawBuf);
+                                        dirty = true;
+                                    }
+                                }
+                                finally
+                                {
+                                    ArrayPool<byte>.Shared.Return(rawBuf);
+                                    ArrayPool<byte>.Shared.Return(zBuf);
+                                }
+                            }
                             else if (enc == 1) // CopyRect
                             {
                                 var srcBuf = new byte[4];
                                 await s.ReadExactlyAsync(srcBuf, ct);
+                                _bytesInWindow += 4;
                                 int sx = BinaryPrimitives.ReadUInt16BigEndian(srcBuf.AsSpan(0, 2));
                                 int sy = BinaryPrimitives.ReadUInt16BigEndian(srcBuf.AsSpan(2, 2));
                                 CopyRect(sx, sy, rx, ry, rw, rh);
                                 dirty = true;
+                            }
+                            else if (enc == -224) // LastRect pseudo-encoding
+                            {
+                                break;
                             }
                             else
                             {
@@ -357,8 +446,19 @@ public sealed class EmbeddedVncClient : IDisposable
 
                         if (dirty)
                         {
+                            LastFrameUtc = DateTime.UtcNow;
                             FlushToBitmap();
                             PostFramebufferUpdated();
+                            _framesInWindow++;
+                            var elapsedSec = _statsWatch.Elapsed.TotalSeconds;
+                            if (elapsedSec >= 1.0)
+                            {
+                                CurrentFps = _framesInWindow / elapsedSec;
+                                CurrentKbps = (_bytesInWindow * 8.0) / 1000.0 / elapsedSec;
+                                _framesInWindow = 0;
+                                _bytesInWindow = 0;
+                                _statsWatch.Restart();
+                            }
                         }
                         await Task.Delay(_pausedIdle ? 250 : 16, ct); // Adaptive backoff when hidden/paused
                         await SendFramebufferUpdateRequestAsync(s, true, ct);
@@ -375,15 +475,31 @@ public sealed class EmbeddedVncClient : IDisposable
                     }
                     case 2: // Bell
                         break;
-                    case 3: // ServerCutText (skip)
+                    case 3: // ServerCutText (forward to host clipboard hook)
                     {
                         var h7 = new byte[7];
                         await s.ReadExactlyAsync(h7, ct);
                         int len = (int)BinaryPrimitives.ReadUInt32BigEndian(h7.AsSpan(3, 4));
                         if (len > 0)
                         {
-                            var textBuf = new byte[Math.Min(len, 1024 * 1024)];
-                            await s.ReadExactlyAsync(textBuf, ct);
+                            int capped = Math.Min(len, 256 * 1024);
+                            var textBuf = ArrayPool<byte>.Shared.Rent(capped);
+                            try
+                            {
+                                await s.ReadExactlyAsync(textBuf.AsMemory(0, capped), ct);
+                                var text = Encoding.Latin1.GetString(textBuf, 0, capped);
+                                if (!string.IsNullOrWhiteSpace(text))
+                                    ServerClipboardReceived?.Invoke(text);
+                            }
+                            finally
+                            {
+                                ArrayPool<byte>.Shared.Return(textBuf);
+                            }
+                            if (len > capped)
+                            {
+                                var drain = new byte[Math.Min(len - capped, 1024 * 1024)];
+                                await s.ReadExactlyAsync(drain, ct);
+                            }
                         }
                         break;
                     }
@@ -549,4 +665,41 @@ public sealed class EmbeddedVncClient : IDisposable
     }
 
     public void Dispose() => Disconnect();
+
+    /// <summary>
+    /// Feeds discrete RFC 6143 Zlib rectangle payloads into a single persistent ZLibStream.
+    /// </summary>
+    private sealed class VncZlibChunkStream : Stream
+    {
+        private byte[] _buffer = Array.Empty<byte>();
+        private int _offset;
+        private int _length;
+
+        public void SetChunk(byte[] buf, int length)
+        {
+            _buffer = buf;
+            _offset = 0;
+            _length = length;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            int avail = _length - _offset;
+            if (avail <= 0) return 0;
+            int toCopy = Math.Min(avail, count);
+            Buffer.BlockCopy(_buffer, _offset, buffer, offset, toCopy);
+            _offset += toCopy;
+            return toCopy;
+        }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => _length;
+        public override long Position { get => _offset; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 }
