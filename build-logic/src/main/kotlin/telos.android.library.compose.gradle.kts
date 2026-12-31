@@ -17,6 +17,14 @@ android {
         compose = true
     }
 
+    // Extracted feature instrumentation APKs package the shared JavaMail and
+    // Bouncy Castle dependency graph. Preserve all corresponding license and
+    // notice text instead of dropping a duplicate resource or picking one copy.
+    packaging {
+        resources.merges.add("META-INF/LICENSE.md")
+        resources.merges.add("META-INF/NOTICE.md")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
