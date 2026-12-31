@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.keyboard
 
+import de.mm20.launcher2.services.speech.OfflineSttModelManager
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context

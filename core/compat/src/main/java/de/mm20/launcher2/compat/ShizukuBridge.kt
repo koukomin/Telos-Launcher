@@ -80,6 +80,9 @@ object ShizukuBridge {
     }
 
     /** Hidden-API reflective invoke; `null` below Android P or on failure. */
+    fun hiddenMethod(clazz: Class<*>, name: String, vararg parameters: Class<*>) =
+        HiddenApiBypass.getDeclaredMethod(clazz, name, *parameters)
+
     fun hiddenInvoke(clazz: Class<*>, target: Any?, method: String, vararg args: Any?): Any? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         return runCatching { HiddenApiBypass.invoke(clazz, target, method, *args) }.getOrNull()
