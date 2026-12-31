@@ -1,0 +1,4 @@
+- fix(wallpapers): preview without mutating playlists and serialize confirmed writes
+- fix(ui): reserve space for Files selection and keep shared status labels on one line
+- feat(files): offer local videos as live wallpaper from Files, Viewer and Videos
+- fix(files): require actual dragging before extending selection or scrolling at edges
