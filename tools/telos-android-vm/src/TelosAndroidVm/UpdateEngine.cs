@@ -10,9 +10,14 @@ namespace Telos.AndroidVm;
 public sealed class TelosUpdateInfo
 {
     public bool Available { get; set; }
+    public bool DesktopUpdateAvailable { get; set; }
     public string LatestVersion { get; set; } = string.Empty;
     public string? ApkUrl { get; set; }
     public string? DesktopAssetUrl { get; set; }
+    public string? DesktopAssetName { get; set; }
+    public string? DesktopAssetSha256 { get; set; }
+    public long DesktopAssetSize { get; set; }
+    public string? ChecksumsUrl { get; set; }
     public string? PrebuiltBaseUrl { get; set; }
     public string ReleaseUrl { get; set; } = "https://github.com/koukomin/Telos-Launcher/releases";
 }
@@ -34,6 +39,18 @@ public static class UpdateEngine
 {
     private const string TelosReleasesLatestApi = "https://api.github.com/repos/koukomin/Telos-Launcher/releases/latest";
 
+    public static string GetRunningAppVersion()
+    {
+        try
+        {
+            var ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            if (ver != null && (ver.Major > 0 || ver.Minor > 0 || ver.Build > 0))
+                return $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
+        }
+        catch { }
+        return "0.0.0";
+    }
+
     private static HttpClient CreateClient(TimeSpan timeout)
     {
         var client = new HttpClient { Timeout = timeout };
@@ -52,11 +69,15 @@ public static class UpdateEngine
         var latestVer = tag.TrimStart('v', 'V');
         var preferredApk = PlatformInfo.PreferredApkAssetName;
         var ridPrefix = $"telos-android-vm-{PlatformInfo.HostRid}-";
+        var altWinPrefix = PlatformInfo.IsWindows ? $"telos-android-vm-win-{PlatformInfo.ArchKey}-" : string.Empty;
+        var preferredExt = PlatformInfo.IsWindows ? "-setup.exe" : PlatformInfo.IsMacOS ? ".dmg" : ".AppImage";
+        var runningVer = GetRunningAppVersion();
 
         var info = new TelosUpdateInfo
         {
             LatestVersion = latestVer,
             Available = CompareVersions(latestVer, cfg.CurrentTelosVersion) > 0,
+            DesktopUpdateAvailable = runningVer != "0.0.0" && CompareVersions(latestVer, runningVer) > 0,
             ReleaseUrl = root.TryGetProperty("html_url", out var urlEl)
                 ? (urlEl.GetString() ?? "https://github.com/koukomin/Telos-Launcher/releases")
                 : "https://github.com/koukomin/Telos-Launcher/releases"
@@ -68,17 +89,138 @@ public static class UpdateEngine
             {
                 var name = asset.GetProperty("name").GetString() ?? string.Empty;
                 var dl = asset.GetProperty("browser_download_url").GetString();
+                var size = asset.TryGetProperty("size", out var szEl) && szEl.TryGetInt64(out var szVal) ? szVal : 0L;
+                string? digestSha = null;
+                if (asset.TryGetProperty("digest", out var dgEl) && dgEl.ValueKind == JsonValueKind.String)
+                {
+                    var dg = dgEl.GetString() ?? string.Empty;
+                    if (dg.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                        digestSha = dg["sha256:".Length..].Trim();
+                }
+
                 if (name.Equals(preferredApk, StringComparison.OrdinalIgnoreCase))
                     info.ApkUrl = dl;
                 else if (info.ApkUrl == null && name.Equals("telos-arm64-v8a.apk", StringComparison.OrdinalIgnoreCase) && PlatformInfo.IsArm64)
                     info.ApkUrl = dl;
-                else if (name.StartsWith(ridPrefix, StringComparison.OrdinalIgnoreCase))
-                    info.DesktopAssetUrl = dl;
+                else if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase))
+                    info.ChecksumsUrl = dl;
                 else if (name.Equals($"android-base-{PlatformInfo.GuestArch}.qcow2", StringComparison.OrdinalIgnoreCase))
                     info.PrebuiltBaseUrl = dl;
+                else if (name.StartsWith(ridPrefix, StringComparison.OrdinalIgnoreCase) ||
+                         (!string.IsNullOrEmpty(altWinPrefix) && name.StartsWith(altWinPrefix, StringComparison.OrdinalIgnoreCase)))
+                {
+                    bool isPreferred = name.EndsWith(preferredExt, StringComparison.OrdinalIgnoreCase);
+                    if (info.DesktopAssetUrl == null || isPreferred)
+                    {
+                        info.DesktopAssetUrl = dl;
+                        info.DesktopAssetName = name;
+                        info.DesktopAssetSha256 = digestSha;
+                        info.DesktopAssetSize = size;
+                    }
+                }
             }
         }
+
+        // If asset digest wasn't returned by the API, attempt to resolve SHA-256 from SHA256SUMS.txt
+        if (!string.IsNullOrEmpty(info.DesktopAssetName) &&
+            string.IsNullOrWhiteSpace(info.DesktopAssetSha256) &&
+            !string.IsNullOrEmpty(info.ChecksumsUrl))
+        {
+            try
+            {
+                var sums = await client.GetStringAsync(info.ChecksumsUrl);
+                foreach (var line in sums.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length >= 2 && parts[^1].TrimStart('*').EndsWith(info.DesktopAssetName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (parts[0].Length == 64) info.DesktopAssetSha256 = parts[0].ToLowerInvariant();
+                        break;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        if (!info.DesktopUpdateAvailable && !string.IsNullOrEmpty(info.DesktopAssetUrl))
+            info.DesktopUpdateAvailable = runningVer == "0.0.0" && info.Available;
+
         return info;
+    }
+
+    public static async Task<string> DownloadAndLaunchDesktopUpdateAsync(
+        TelosUpdateInfo info,
+        IProgress<(double Percent, string Status)> progress,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(info.DesktopAssetUrl) || string.IsNullOrWhiteSpace(info.DesktopAssetName))
+            throw new InvalidOperationException("No matching desktop installer asset found in the latest release.");
+
+        var updateDir = Path.Combine(Path.GetTempPath(), "TelosAndroidVmUpdater");
+        Directory.CreateDirectory(updateDir);
+        var safeFileName = Path.GetFileName(info.DesktopAssetName);
+        var destPath = Path.Combine(updateDir, safeFileName);
+
+        await DownloadFileWithProgressAsync(info.DesktopAssetUrl, destPath, info.DesktopAssetSha256, progress, ct);
+
+        if (PlatformInfo.IsWindows)
+        {
+            if (safeFileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            {
+                progress.Report((100, "Launching Windows installer..."));
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = destPath,
+                    UseShellExecute = true
+                });
+                return $"Installer launched: {safeFileName}";
+            }
+            PlatformInfo.OpenFolder(updateDir);
+            return $"Downloaded portable ZIP to {destPath}. Close this app and extract to update.";
+        }
+
+        if (PlatformInfo.IsMacOS)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "open",
+                Arguments = $"\"{destPath}\"",
+                UseShellExecute = false
+            });
+            return $"Opened macOS DMG: {safeFileName}. Drag Telos Android to Applications.";
+        }
+
+        // Linux: mark AppImage executable and reveal folder / open
+        if (safeFileName.EndsWith(".AppImage", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "chmod",
+                    Arguments = $"+x \"{destPath}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                })?.WaitForExit(5000);
+            }
+            catch { }
+        }
+        PlatformInfo.OpenFolder(updateDir);
+        return $"Downloaded {safeFileName} to {updateDir}. Ready to replace your existing binary.";
+    }
+
+    public static void OpenUrlInBrowser(string url)
+    {
+        try
+        {
+            if (PlatformInfo.IsWindows)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true });
+            else if (PlatformInfo.IsMacOS)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = "open", Arguments = $"\"{url}\"", UseShellExecute = false });
+            else
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = "xdg-open", Arguments = $"\"{url}\"", UseShellExecute = false });
+        }
+        catch { }
     }
 
     public static async Task<AndroidUpdateInfo> CheckAndroidUpdateAsync(VmConfig cfg)

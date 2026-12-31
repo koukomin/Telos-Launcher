@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -1572,5 +1573,186 @@ public static class FormFactorHelper
         return await DynamicDisplayResizer.ApplyAsync(adbPort, preset.Width, preset.Height, preset.Dpi);
     }
 }
+
+public sealed record DiagnosticsCheckItem(string Category, string Name, string Status, string Detail);
+
+public sealed class DiagnosticsReport
+{
+    public List<DiagnosticsCheckItem> Items { get; set; } = new();
+    public int PassCount => Items.Count(i => i.Status == "PASS");
+    public int WarnCount => Items.Count(i => i.Status == "WARN");
+    public int FailCount => Items.Count(i => i.Status == "FAIL");
+    public string SummaryLine => $"Self-Test: {PassCount} PASS · {WarnCount} WARN · {FailCount} FAIL";
+
+    public string FormatReport()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Telos Android VM Diagnostics — {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine($"Host: {PlatformInfo.HostRid} | App v{UpdateEngine.GetRunningAppVersion()} | {SummaryLine}");
+        sb.AppendLine(new string('-', 62));
+        foreach (var item in Items)
+            sb.AppendLine($"[{item.Status,-4}] {item.Category,-10} | {item.Name,-24} | {item.Detail}");
+        return sb.ToString();
+    }
+}
+
+/// <summary>
+/// One-click system diagnostics self-test covering QEMU, hypervisor, ADB, disk space,
+/// folder writability, local port conflicts, GitHub API reachability, and VM images.
+/// </summary>
+public static class DiagnosticsRunner
+{
+    public static async Task<DiagnosticsReport> RunFullSelfTestAsync(VmConfig cfg)
+    {
+        var report = new DiagnosticsReport();
+
+        // 1. OS & App writability
+        var (ro, roReason) = ConfigStore.CheckPortableWritability();
+        bool isPortable = string.Equals(cfg.InstallMode, "portable", StringComparison.OrdinalIgnoreCase);
+        if (ro && isPortable)
+            report.Items.Add(new DiagnosticsCheckItem("Storage", "Portable Folder", "FAIL", roReason));
+        else if (ro)
+            report.Items.Add(new DiagnosticsCheckItem("Storage", "App Folder", "WARN", "Read-only app folder (safe because Installed mode is active)"));
+        else
+            report.Items.Add(new DiagnosticsCheckItem("Storage", "App Folder", "PASS", $"Writable ({ConfigStore.AppBaseDir})"));
+
+        var dataRoot = ConfigStore.ResolveDataRoot(cfg);
+        bool dataWritable = ConfigStore.IsDirectoryWritable(dataRoot);
+        report.Items.Add(new DiagnosticsCheckItem("Storage", "Data Directory", dataWritable ? "PASS" : "FAIL",
+            dataWritable ? $"Writable ({dataRoot})" : $"NOT writable ({dataRoot})"));
+
+        // 2. Free disk space
+        try
+        {
+            var rootPath = Path.GetPathRoot(Path.GetFullPath(dataRoot));
+            if (!string.IsNullOrEmpty(rootPath))
+            {
+                var drive = new DriveInfo(rootPath);
+                var freeGb = drive.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0);
+                var status = freeGb >= 20 ? "PASS" : freeGb >= 8 ? "WARN" : "FAIL";
+                report.Items.Add(new DiagnosticsCheckItem("Storage", "Free Disk Space", status, $"{freeGb:F1} GB free on {drive.Name}"));
+            }
+        }
+        catch (Exception ex)
+        {
+            report.Items.Add(new DiagnosticsCheckItem("Storage", "Free Disk Space", "WARN", ex.Message));
+        }
+
+        // 3. Prerequisites (QEMU, qemu-img, ADB, scrcpy, Hypervisor)
+        var prereq = await Task.Run(PrereqManager.Probe);
+        foreach (var item in prereq.Items)
+        {
+            bool optional = item.Name.Contains("optional", StringComparison.OrdinalIgnoreCase);
+            var st = item.Found ? "PASS" : optional ? "WARN" : "FAIL";
+            report.Items.Add(new DiagnosticsCheckItem("Backend", item.Name, st, item.Detail));
+        }
+
+        // 4. Binary version checks
+        var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
+        if (File.Exists(qemu) || !Path.IsPathRooted(qemu))
+        {
+            var qVer = await RunVersionLineAsync(qemu, "--version");
+            report.Items.Add(new DiagnosticsCheckItem("Version", "QEMU Version",
+                string.IsNullOrWhiteSpace(qVer) ? "WARN" : "PASS",
+                string.IsNullOrWhiteSpace(qVer) ? "Could not query --version" : qVer));
+        }
+
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var aVer = await RunVersionLineAsync(adb, "version");
+        report.Items.Add(new DiagnosticsCheckItem("Version", "ADB Version",
+            string.IsNullOrWhiteSpace(aVer) ? "WARN" : "PASS",
+            string.IsNullOrWhiteSpace(aVer) ? "Could not query adb version" : aVer));
+
+        // 5. Local TCP port checks (warn if already occupied by another process)
+        foreach (var (label, port) in new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort), ("Monitor Port", cfg.MonitorPort) })
+        {
+            bool free = IsLocalPortFree(port);
+            report.Items.Add(new DiagnosticsCheckItem("Network", label, free ? "PASS" : "WARN",
+                free ? $"127.0.0.1:{port} available" : $"127.0.0.1:{port} currently in use (VM may be running)"));
+        }
+
+        // 6. DNS + GitHub Releases HTTPS reachability
+        try
+        {
+            var ips = await System.Net.Dns.GetHostAddressesAsync("api.github.com");
+            report.Items.Add(new DiagnosticsCheckItem("Network", "DNS (api.github.com)", ips.Length > 0 ? "PASS" : "FAIL",
+                ips.Length > 0 ? $"Resolved ({ips[0]})" : "No addresses returned"));
+        }
+        catch (Exception ex)
+        {
+            report.Items.Add(new DiagnosticsCheckItem("Network", "DNS (api.github.com)", "FAIL", ex.Message));
+        }
+
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("TelosAndroidVm-Diagnostics/2.0");
+            using var resp = await http.GetAsync("https://api.github.com/rate_limit");
+            report.Items.Add(new DiagnosticsCheckItem("Network", "GitHub HTTPS", resp.IsSuccessStatusCode ? "PASS" : "WARN",
+                $"HTTP {(int)resp.StatusCode} {resp.ReasonPhrase}"));
+        }
+        catch (Exception ex)
+        {
+            report.Items.Add(new DiagnosticsCheckItem("Network", "GitHub HTTPS", "FAIL", ex.Message));
+        }
+
+        // 7. VM Disk & Android image presence
+        var vaultPath = Path.Combine(dataRoot, "instances", cfg.ActiveInstanceName, "android-vault.qcow2");
+        if (!File.Exists(vaultPath)) vaultPath = Path.Combine(dataRoot, "vault", "android-vault.qcow2");
+        bool vaultOk = File.Exists(vaultPath);
+        report.Items.Add(new DiagnosticsCheckItem("VM", "Encrypted Vault Disk", vaultOk ? "PASS" : "WARN",
+            vaultOk ? $"{vaultPath} ({new FileInfo(vaultPath).Length / (1024.0 * 1024.0):F1} MB)" : "Not created yet (run Auto-Setup on Home)"));
+
+        var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
+        var sysImg = Path.Combine(dataRoot, "images", $"android-system-{PlatformInfo.GuestArch}{ext}");
+        bool imgOk = File.Exists(sysImg) || (!string.IsNullOrWhiteSpace(cfg.CustomAndroidImagePath) && File.Exists(cfg.CustomAndroidImagePath));
+        report.Items.Add(new DiagnosticsCheckItem("VM", "Android System Image", imgOk ? "PASS" : "WARN",
+            imgOk ? (File.Exists(sysImg) ? sysImg : cfg.CustomAndroidImagePath!) : "Not downloaded yet (auto-downloads on setup)"));
+
+        return report;
+    }
+
+    private static bool IsLocalPortFree(int port)
+    {
+        try
+        {
+            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, port);
+            listener.Start();
+            listener.Stop();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static async Task<string> RunVersionLineAsync(string exe, string arg)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = exe,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            psi.ArgumentList.Add(arg);
+            using var p = Process.Start(psi);
+            if (p == null) return string.Empty;
+            var stdout = await p.StandardOutput.ReadToEndAsync();
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+            await p.WaitForExitAsync(cts.Token);
+            return stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim() ?? string.Empty;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+}
+
 
 

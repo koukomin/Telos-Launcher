@@ -44,7 +44,7 @@ Name: "{group}\Uninstall Telos Android"; Filename: "{uninstallexe}"; Tasks: star
 Name: "{autodesktop}\Telos Android"; Filename: "{app}\TelosAndroidVm.exe"; IconFilename: "{app}\telos.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\TelosAndroidVm.exe"; Description: "Launch Telos Android VM now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\TelosAndroidVm.exe"; WorkingDir: "{app}"; Description: "Launch Telos Android VM now"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
 var
