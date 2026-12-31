@@ -9,12 +9,17 @@ on:
       - 'data/webappshortcuts/**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   build-pwa-manifests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -35,4 +40,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .github/pwa/
           git commit -m "docs(pwa): Verify PWA web app shortcuts manifests" || echo "No changes"
+          git pull --rebase origin main
           git push origin main || echo "No push"
