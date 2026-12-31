@@ -25,6 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -79,8 +84,8 @@ fun CyberTerminalSheet(
                     )
                 }
                 Row {
-                    TextButton(onClick = { StoreTerminalLogs.clear() }) {
-                        Text("CLEAR", color = Color.Gray, fontFamily = FontFamily.Monospace)
+                    TextButton(onClick = { StoreTerminalLogs.clear() }, enabled = logs.isNotEmpty()) {
+                        Text(stringResource(I18nR.string.au23_rp_clear), color = if (logs.isEmpty()) Color(0xFF78909C) else Color(0xFFB0BEC5), fontFamily = FontFamily.Monospace)
                     }
                 }
             }
@@ -97,19 +102,20 @@ fun CyberTerminalSheet(
                 if (logs.isEmpty()) {
                     Text(
                         text = "> System ready. Awaiting Store events...",
-                        color = Color.Gray,
+                        color = Color(0xFFB0BEC5),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                     )
                 } else {
                     LazyColumn(
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         state = listState,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         items(logs) { line ->
                             Text(
                                 text = line,
-                                color = if (line.contains("ERROR")) Color.Red else TerminalGreen,
+                                color = if (line.contains("ERROR")) Color(0xFFFF5252) else TerminalGreen,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp,
                             )

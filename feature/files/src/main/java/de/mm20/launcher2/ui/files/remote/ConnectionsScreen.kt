@@ -146,6 +146,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
     val connectingText = stringResource(I18nR.string.au_files_connecting)
     val cloudName = stringResource(I18nR.string.au_files_cloud_default_name)
     var busy by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val type = c.type
 
     AlertDialog(
@@ -231,7 +232,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
         confirmButton = { TextButton(enabled = c.name.isNotBlank() && !busy && (type != RemoteType.System || c.host.isNotBlank()), onClick = { onSave(c) }) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = {
             Row {
-                if (!isNew) TextButton(onClick = onDelete) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) }
+                if (!isNew) TextButton(enabled = !busy, onClick = { confirmDelete = true }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) }
                 TextButton(enabled = !busy, onClick = {
                     busy = true; statusOk = true; status = connectingText
                     scope.launch {
@@ -249,6 +250,14 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
                 TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) }
             }
         },
+    )
+    if (confirmDelete) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { confirmDelete = false },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_delete)) } },
+        text = { Text(c.name) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }
 

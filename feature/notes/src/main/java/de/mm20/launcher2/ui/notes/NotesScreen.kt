@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -102,6 +103,8 @@ fun NotesScreen() {
     var showSync by rememberSaveable { mutableStateOf(false) }
     var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var confirmEmptyTrash by remember { mutableStateOf(false) }
+    var pendingPermanentDelete by remember { mutableStateOf<Note?>(null) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
     val gridState = rememberLazyStaggeredGridState()
@@ -131,6 +134,25 @@ fun NotesScreen() {
             if (result == SnackbarResult.ActionPerformed) showSync = true
             vm.message.value = null
         }
+    }
+
+    if (confirmEmptyTrash) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { confirmEmptyTrash = false },
+        title = { Text(stringResource(I18nR.string.notes_empty_trash)) },
+        text = { Text(stringResource(I18nR.string.telos_trash_permanent_warning)) },
+        confirmButton = { TextButton(onClick = { confirmEmptyTrash = false; vm.emptyTrash() }) { Text(stringResource(I18nR.string.notes_empty_trash), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmEmptyTrash = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
+    pendingPermanentDelete?.let { note ->
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { pendingPermanentDelete = null },
+            title = { Text(stringResource(I18nR.string.notes_delete)) },
+            text = { Text(listOf(note.title, note.body).firstOrNull { it.isNotBlank() }?.take(120).orEmpty() + "\n" + stringResource(I18nR.string.telos_trash_permanent_warning)) },
+            confirmButton = { TextButton(onClick = { pendingPermanentDelete = null; vm.delete(note) }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { pendingPermanentDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
     }
 
     BackHandler(enabled = editing != null || searching || filter != NotesFilter.Notes) {
@@ -235,7 +257,7 @@ fun NotesScreen() {
                                 closeEditor()
                                 vm.filter.value = NotesFilter.Trash
                             })
-                            if (filter == NotesFilter.Trash) DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_empty_trash)) }, onClick = { menu = false; vm.emptyTrash() })
+                            if (filter == NotesFilter.Trash) DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_empty_trash)) }, onClick = { menu = false; confirmEmptyTrash = true })
                         }
                     }
                 }
@@ -294,8 +316,8 @@ fun NotesScreen() {
                         var cardMenu by remember { mutableStateOf(false) }
                         NoteCard(n, onClick = { if (filter == NotesFilter.Trash) vm.restore(n) else openEditor(n) },
                             onLong = {
-                                // in the trash a long press still deletes for good; otherwise a menu offers archive and share
-                                if (filter == NotesFilter.Trash) vm.delete(n) else cardMenu = true
+                                // in the trash a long press asks before deleting for good; otherwise a menu offers archive and share
+                                if (filter == NotesFilter.Trash) pendingPermanentDelete = n else cardMenu = true
                             },
                             trash = filter == NotesFilter.Trash)
                         DropdownMenu(cardMenu, { cardMenu = false }, containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()) {
@@ -440,7 +462,7 @@ private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Uni
         if (colors) LazyRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(NotesStore.Colors.indices.toList()) { i ->
                 Box(Modifier.size(32.dp).clip(CircleShape).background(noteColor(i, MaterialTheme.colorScheme.surfaceContainerHighest))
-                    .clickable { onChange(note.copy(color = i)) })
+                    .clickable(onClickLabel = stringResource(I18nR.string.notes_color), role = Role.RadioButton) { onChange(note.copy(color = i)) })
             }
         }
         BasicTextField(
@@ -448,14 +470,14 @@ private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Uni
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             textStyle = MaterialTheme.typography.headlineSmall.copy(color = fg, fontWeight = FontWeight.SemiBold),
             cursorBrush = SolidColor(fg),
-            decorationBox = { inner -> Box { if (note.title.isEmpty()) Text(stringResource(I18nR.string.notes_title_hint), style = MaterialTheme.typography.headlineSmall, color = fg.copy(alpha = 0.4f)); inner() } },
+            decorationBox = { inner -> Box { if (note.title.isEmpty()) Text(stringResource(I18nR.string.notes_title_hint), style = MaterialTheme.typography.headlineSmall, color = fg.copy(alpha = 0.65f)); inner() } },
         )
         if (note.labels.isNotEmpty()) Text(note.labels.joinToString("  ") { "#$it" }, Modifier.padding(horizontal = 20.dp), color = fg.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
         BasicTextField(
             note.body, { onChange(note.copy(body = it)) },
             Modifier.fillMaxWidth().weight(1f).padding(horizontal = 20.dp, vertical = 8.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = fg), cursorBrush = SolidColor(fg),
-            decorationBox = { inner -> Box { if (note.body.isEmpty()) Text(stringResource(I18nR.string.notes_body_hint), style = MaterialTheme.typography.bodyLarge, color = fg.copy(alpha = 0.4f)); inner() } },
+            decorationBox = { inner -> Box { if (note.body.isEmpty()) Text(stringResource(I18nR.string.notes_body_hint), style = MaterialTheme.typography.bodyLarge, color = fg.copy(alpha = 0.65f)); inner() } },
         )
     }
     if (labelDialog) {

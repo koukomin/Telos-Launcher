@@ -505,6 +505,7 @@ private fun WeatherCities(
     onDismiss: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<WeatherSavedLocation?>(null) }
+    var removing by remember { mutableStateOf<WeatherSavedLocation?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().clickable(onClick = onDismiss)) {
             Surface(Modifier.fillMaxHeight().fillMaxWidth(.8f), color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -535,7 +536,7 @@ private fun WeatherCities(
                                         DropdownMenuItem({ Text(stringResource(I18nR.string.hc_rename)) },
                                             { menu = false; editing = city })
                                         DropdownMenuItem({ Text(stringResource(I18nR.string.hc_remove)) },
-                                            { menu = false; onRemove(city.name) })
+                                            { menu = false; removing = city })
                                     }
                                 }
                             }
@@ -543,6 +544,19 @@ private fun WeatherCities(
                     }
                 }
             }
+        }
+        removing?.let { city ->
+            AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { removing = null },
+                title = { Text(stringResource(I18nR.string.hc_remove)) },
+                text = { Text(city.name) },
+                confirmButton = {
+                    TextButton(onClick = { onRemove(city.name); removing = null }) {
+                        Text(stringResource(I18nR.string.hc_remove), color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { removing = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+                })
         }
         editing?.let { city ->
             var name by remember(city) { mutableStateOf(city.name) }

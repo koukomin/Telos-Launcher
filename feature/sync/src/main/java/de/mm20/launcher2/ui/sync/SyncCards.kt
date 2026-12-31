@@ -10,6 +10,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -20,8 +24,9 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 
 @Composable
 fun EngineCard(icon: Int, title: String, summary: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val isSelected = selected
     Column(
-        modifier.heightIn(min = 120.dp).telosTechSurface().clickable(onClick = onClick).padding(14.dp),
+        modifier.heightIn(min = 120.dp).telosTechSurface().clickable(onClickLabel = title, role = Role.RadioButton, onClick = onClick).semantics { selected = isSelected }.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SyncIcon(icon, title)
@@ -90,7 +95,7 @@ fun SyncJobCard(
                 SyncEndpoint(if (job.local.startsWith('/')) BaseR.drawable.folder_24px else BaseR.drawable.cloud_20px, job.local)
                 Text(
                     when (job.direction) { Direction.UPLOAD -> "↓"; Direction.DOWNLOAD -> "↑"; Direction.BOTH -> "↕" },
-                    Modifier.padding(start = 7.dp), color = colors.primary,
+                    Modifier.padding(start = 7.dp).clearAndSetSemantics {}, color = colors.primary,
                 )
                 SyncEndpoint(if (job.remote.startsWith('/')) BaseR.drawable.folder_24px else BaseR.drawable.cloud_20px, job.remote)
             }

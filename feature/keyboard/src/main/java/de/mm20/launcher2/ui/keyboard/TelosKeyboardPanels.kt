@@ -18,7 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import coil.compose.AsyncImage
+import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 @Composable
@@ -41,10 +43,10 @@ fun TextEditingPanel(onAction: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Button(onClick = { onAction("select_all") }, modifier = Modifier.weight(1f)) { Text("Select All", fontSize = 11.sp) }
-            Button(onClick = { onAction("copy") }, modifier = Modifier.weight(1f)) { Text("Copy", fontSize = 11.sp) }
-            Button(onClick = { onAction("cut") }, modifier = Modifier.weight(1f)) { Text("Cut", fontSize = 11.sp) }
-            Button(onClick = { onAction("paste") }, modifier = Modifier.weight(1f)) { Text("Paste", fontSize = 11.sp) }
+            Button(onClick = { onAction("select_all") }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.hc_select_all), fontSize = 11.sp) }
+            Button(onClick = { onAction("copy") }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.hc_copy), fontSize = 11.sp) }
+            Button(onClick = { onAction("cut") }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.hc_cut), fontSize = 11.sp) }
+            Button(onClick = { onAction("paste") }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.hc_paste), fontSize = 11.sp) }
         }
 
         // 4-Way D-Pad
@@ -53,18 +55,18 @@ fun TextEditingPanel(onAction: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             IconButton(onClick = { onAction("up") }) {
-                Icon(painterResource(BaseR.drawable.keyboard_arrow_up_24px), contentDescription = "Up")
+                Icon(painterResource(BaseR.drawable.keyboard_arrow_up_24px), contentDescription = stringResource(I18nR.string.pdft_move_up))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onAction("left") }) {
-                    Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Left")
+                    Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_previous))
                 }
                 IconButton(onClick = { onAction("right") }) {
-                    Icon(painterResource(BaseR.drawable.arrow_forward_24px), contentDescription = "Right")
+                    Icon(painterResource(BaseR.drawable.arrow_forward_24px), contentDescription = stringResource(I18nR.string.hc_next))
                 }
             }
             IconButton(onClick = { onAction("down") }) {
-                Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), contentDescription = "Down")
+                Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), contentDescription = stringResource(I18nR.string.pdft_move_down))
             }
         }
     }
@@ -120,7 +122,7 @@ fun ClipboardPanel(
                             if (item.imageUri != null) {
                                 AsyncImage(
                                     model = item.imageUri,
-                                    contentDescription = "Copied Image",
+                                    contentDescription = stringResource(I18nR.string.desktop_opsec_clipboard_title),
                                     modifier = Modifier
                                         .size(90.dp)
                                         .clip(RoundedCornerShape(8.dp))
@@ -146,7 +148,7 @@ fun ClipboardPanel(
             }
         } else {
             Text(
-                "No recent items on clipboard",
+                stringResource(I18nR.string.od_no_results),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

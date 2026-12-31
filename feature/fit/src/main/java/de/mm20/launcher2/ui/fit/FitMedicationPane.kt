@@ -155,6 +155,7 @@ private fun MedicationEditor(
     val context = LocalContext.current
     var reminder by rememberSaveable(item?.id) { mutableStateOf(item?.reminderMinute) }
     var notificationsAllowed by remember { mutableStateOf(FitMedicationReminder.canNotify(context)) }
+    var confirmRemove by remember { mutableStateOf(false) }
     LifecycleResumeEffect(context) {
         notificationsAllowed = FitMedicationReminder.canNotify(context)
         onPauseOrDispose {}
@@ -199,7 +200,7 @@ private fun MedicationEditor(
                         TextButton(onClick = { reminder = null }) { Text(stringResource(I18nR.string.au3_commsfreeze_off)) }
                     }
                 }
-                if (onRemove != null) item { TextButton(onClick = onRemove) { Text(stringResource(I18nR.string.hc_delete)) } }
+                if (onRemove != null) item { TextButton(onClick = { confirmRemove = true }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } }
             }
         },
         confirmButton = {
@@ -209,6 +210,14 @@ private fun MedicationEditor(
             }) { Text(stringResource(I18nR.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
+    if (confirmRemove && onRemove != null) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { confirmRemove = false },
+        title = { Text(stringResource(I18nR.string.hc_delete)) },
+        text = { Text(name) },
+        confirmButton = { TextButton(onClick = { confirmRemove = false; onRemove() }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }
 

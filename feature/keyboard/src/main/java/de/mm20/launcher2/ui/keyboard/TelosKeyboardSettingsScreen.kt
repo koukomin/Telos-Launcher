@@ -164,6 +164,7 @@ fun TelosKeyboardSettingsScreen() {
             val sttManager = org.koin.compose.koinInject<OfflineSttModelManager>()
             val modelStates by sttManager.modelStates.collectAsStateWithLifecycle(emptyMap())
             var searchQuery by remember { mutableStateOf("") }
+            var pendingDeleteModel by remember { mutableStateOf<Pair<String, String>?>(null) }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
 
             Column(
@@ -202,6 +203,11 @@ fun TelosKeyboardSettingsScreen() {
                     }
                 }
 
+                if (filteredLangs.isEmpty()) Text(
+                    stringResource(I18nR.string.od_no_results),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -239,9 +245,9 @@ fun TelosKeyboardSettingsScreen() {
 
                             if (isInstalled) {
                                 androidx.compose.material3.OutlinedButton(
-                                    onClick = { sttManager.deleteModel(langCode) }
+                                    onClick = { pendingDeleteModel = langCode to info.name }
                                 ) {
-                                    Text("Delete", color = TelosCyber.NeonMagenta)
+                                    Text(stringResource(I18nR.string.hc_delete), color = TelosCyber.NeonMagenta)
                                 }
                             } else {
                                 Button(
@@ -252,12 +258,23 @@ fun TelosKeyboardSettingsScreen() {
                                         }
                                     }
                                 ) {
-                                    Text(if (currentState?.status == SttModelStatus.Downloading) "Downloading..." else "Download")
+                                    Text(stringResource(if (currentState?.status == SttModelStatus.Downloading) I18nR.string.dl_state_downloading else I18nR.string.dl_t_download_button))
                                 }
                             }
                         }
                     }
                 }
+            }
+
+            pendingDeleteModel?.let { (langCode, modelName) ->
+                androidx.compose.material3.AlertDialog(
+                    containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+                    onDismissRequest = { pendingDeleteModel = null },
+                    title = { Text(stringResource(I18nR.string.hc_delete)) },
+                    text = { Text(modelName) },
+                    confirmButton = { androidx.compose.material3.TextButton(onClick = { pendingDeleteModel = null; sttManager.deleteModel(langCode) }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } },
+                    dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingDeleteModel = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+                )
             }
 
             TelosCyberSectionLabel(
