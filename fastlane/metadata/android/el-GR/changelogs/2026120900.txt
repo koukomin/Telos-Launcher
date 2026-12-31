@@ -1,0 +1,8 @@
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui): remove fit screens from :app:ui
+- feat(desktop-vm): add VNC Zlib compression, live HUD & Bottleneck Doctor, Mini-Phone PiP, QR handoff, FOSS catalog, memfd/multi-queue/trim/balloon, auto-tiling & per-app net control
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui): remove fit screens from :app:ui
+- refactor(ui): remove fit s
