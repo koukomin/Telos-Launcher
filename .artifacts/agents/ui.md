@@ -22,7 +22,7 @@ Also: `telosTechCard`, `TelosTechPill`, `TelosDotMatrixText`, `TelosRadialGauge`
 - Decide from measured width **and height** after insets (`BoxWithConstraints`, `AdaptiveLayoutPolicy`), never orientation or device class.
 - Never override `fontScale` or shrink essential text. Wrap, grow, reflow or scroll. 48dp targets, icons in dp, title space at 320dp and 2x.
 - App top bars: one row, `titleMedium`, `maxLines = 1`, actions in a horizontal scroll strip, 2-4dp vertical padding; hide status labels when compact. Files: tabs and actions on separate rows.
-- `>= 600.dp`: `NavigationRail`, two panes (`sideBySide`), lists max 840dp, `GridCells.Adaptive`. Sheets use `heightIn`, not fixed height.
+- `>= 600.dp`: `NavigationRail`. Two panes only when `AdaptiveLayoutPolicy.sideBySide` allows it (width, height and font scale). Lists max 840dp, `GridCells.Adaptive`. Sheets use `heightIn`, not fixed height.
 - Apply insets once. Bottom bars reach the screen edge with `navigationBarsPadding()` on the icon row.
 - Every swipe action also has a labelled control usable by TalkBack and keyboard. Keep RTL working.
 - Contrast: text 4.5:1, icons 3:1, including selected, disabled and overlay states. Light or neon pills take dark text.

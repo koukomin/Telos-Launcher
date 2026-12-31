@@ -41,7 +41,7 @@ Run `python3 tools/validation/check_github_security_gate.py` to audit all 3 secu
 
 - [ ] Security Gate: Ran `python3 tools/ai-cli.py audit --strict-security` (or `python3 tools/validation/check_github_security_gate.py`) — verified 0 open alerts.
 - [ ] Dependencies: Ran `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache`.
-- [ ] Versioning: never bump in a PR; after merge, check that `Auto Release Bump` produced a `versionName` higher than all releases.
+- [ ] Versioning: never bump in a PR. After merging a change that qualifies for `Auto Release Bump` (it skips docs, Markdown, `.artifacts/`, fastlane and version-only changes, and versions already ahead of the tags), check that the new `versionName` is higher than the releases before it.
 - [ ] Documentation & Translations: Updated `readme.md`, `docs/`, `THIRD_PARTY_NOTICES.md`, and all `values-*` translations.
 
 Sourcery reviews pull requests in this repository. After opening or pushing to a pull request, wait for the `Sourcery review` check to finish, read its summary, and follow the `<agent_instructions>` in it. If no `Sourcery review` check appears within 5 minutes, carry on without it.
