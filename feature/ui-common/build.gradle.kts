@@ -46,6 +46,9 @@ dependencies {
     implementation(project(":data:themes"))
     implementation(project(":services:icons"))
     implementation(project(":services:wallpapers"))
+    implementation(project(":services:comms"))
+    implementation(project(":services:applock"))
+    implementation(project(":core:permissions"))
 
     testImplementation(libs.bundles.tests)
 }
