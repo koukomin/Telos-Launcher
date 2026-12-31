@@ -1,0 +1,1 @@
+- build: add telos.android.application convention plugin
