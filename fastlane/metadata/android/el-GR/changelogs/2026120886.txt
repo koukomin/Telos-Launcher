@@ -1,0 +1,5 @@
+- refactor(files): remove moved remote/vault file from app:ui
+- refactor(files): remove moved remote/vault file from app:ui
+- refactor(files): remove moved remote/vault file from app:ui
+- refactor(files): remove moved remote/vault file from app:ui
+- refactor(files): move remote and vault clients to services:files
