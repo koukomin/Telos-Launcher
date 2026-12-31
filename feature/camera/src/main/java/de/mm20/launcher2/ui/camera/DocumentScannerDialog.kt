@@ -31,7 +31,7 @@ import de.mm20.launcher2.services.speech.DocumentScanEngine
 import de.mm20.launcher2.services.speech.CameraOcrModels
 
 @Composable
-internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     // Dialog owns a separate window; retain the host's user font density there.
     val hostDensity = androidx.compose.ui.platform.LocalDensity.current

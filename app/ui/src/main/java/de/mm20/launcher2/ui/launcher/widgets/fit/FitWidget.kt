@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import de.mm20.launcher2.ui.fit.FitJournalRepository
-import de.mm20.launcher2.ui.fit.FitHealthSharing
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

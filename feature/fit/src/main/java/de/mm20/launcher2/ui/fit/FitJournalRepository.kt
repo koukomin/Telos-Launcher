@@ -32,7 +32,7 @@ internal data class FitUndo(
     val planId: String? = null,
 )
 
-internal class FitJournalRepository(
+class FitJournalRepository internal constructor(
     private val db: FitJournalDatabase,
     private val legacy: SharedPreferences,
     private val routes: FitRouteStore? = null,
@@ -110,7 +110,7 @@ internal class FitJournalRepository(
         routes?.delete(id)
     }
 
-    fun observeGpsRange(start: String, end: String) = flow {
+    internal fun observeGpsRange(start: String, end: String) = flow {
         prepare()
         emitAll(dao.observeKindRange(GPS, start, end).map { rows ->
             rows.mapNotNull { row ->
@@ -119,13 +119,13 @@ internal class FitJournalRepository(
         })
     }.flowOn(Dispatchers.IO)
 
-    fun observeGpsRoute(id: String) = dao.observeEntry(GPS, id).map { row ->
+    internal fun observeGpsRoute(id: String) = dao.observeEntry(GPS, id).map { row ->
         row?.let { runCatching { FitGpsTrack.decode(it.payload) }.getOrNull() }?.let { track ->
             track.copy(points = if (track.hasRoute) routes?.read(id).orEmpty() else emptyList())
         }
     }.flowOn(Dispatchers.IO)
 
-    suspend fun saveGps(item: LoggedExercise, track: FitGpsTrack) = withContext(Dispatchers.IO) {
+    internal suspend fun saveGps(item: LoggedExercise, track: FitGpsTrack) = withContext(Dispatchers.IO) {
         require(track.id == item.id && item.kind == track.kind && track.kind in FitGpsMath.kinds)
         require(track.points.size <= FitGpsMath.MaxPoints && track.laps.size <= 200)
         prepare()
@@ -310,17 +310,17 @@ internal class FitJournalRepository(
         emitAll(dao.observeMealRange(start, end).map { rows -> rows.map(::decodeMeal).groupBy { it.day } })
     }.flowOn(Dispatchers.IO)
 
-    fun observeTemplates() = flow {
+    internal fun observeTemplates() = flow {
         prepare()
         emitAll(dao.observeRecent(TEMPLATE, Int.MAX_VALUE).map { rows -> rows.map { FitPlanningCodec.decodeTemplate(it.payload) } })
     }.flowOn(Dispatchers.IO)
 
-    fun observePlans(start: String, end: String) = flow {
+    internal fun observePlans(start: String, end: String) = flow {
         prepare()
         emitAll(dao.observeKindRange(PLAN, start, end).map { rows -> rows.map { FitPlanningCodec.decodePlan(it.payload) } })
     }.flowOn(Dispatchers.IO)
 
-    suspend fun saveTemplate(template: FitMealTemplate) = withContext(Dispatchers.IO) {
+    internal suspend fun saveTemplate(template: FitMealTemplate) = withContext(Dispatchers.IO) {
         prepare()
         val row = templateRow(template)
         FitPlanningCodec.decodeTemplate(row.payload)
@@ -332,7 +332,7 @@ internal class FitJournalRepository(
         dao.remove(TEMPLATE, id)
     }
 
-    suspend fun savePlan(plan: FitPlannedMeal) = withContext(Dispatchers.IO) {
+    internal suspend fun savePlan(plan: FitPlannedMeal) = withContext(Dispatchers.IO) {
         prepare()
         val row = planRow(plan)
         FitPlanningCodec.decodePlan(row.payload)
@@ -346,7 +346,7 @@ internal class FitJournalRepository(
 
     // INVARIANT: A plan never affects totals until explicitly logged. The linked diary rows
     // and the consumed marker are written together so repeated taps cannot log it twice.
-    suspend fun logPlan(id: String, today: String = FitDiary.today()): FitUndo? = withContext(Dispatchers.IO) {
+    internal suspend fun logPlan(id: String, today: String = FitDiary.today()): FitUndo? = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             val plan = dao.find(PLAN, id)?.let { FitPlanningCodec.decodePlan(it.payload) } ?: return@withTransaction null
@@ -360,17 +360,17 @@ internal class FitJournalRepository(
         }
     }
 
-    fun observeRoutines() = flow {
+    internal fun observeRoutines() = flow {
         prepare()
         emitAll(dao.observeRecent(ROUTINE, Int.MAX_VALUE).map { rows -> rows.map { FitPlanningCodec.decodeRoutine(it.payload) } })
     }.flowOn(Dispatchers.IO)
 
-    fun observeTraining() = flow {
+    internal fun observeTraining() = flow {
         prepare()
         emitAll(dao.observeRecent(TRAINING, 80).map { rows -> rows.map { FitPlanningCodec.decodeTraining(it.payload) }.sortedByDescending { it.day } })
     }.flowOn(Dispatchers.IO)
 
-    suspend fun saveRoutine(routine: FitRoutine) = withContext(Dispatchers.IO) {
+    internal suspend fun saveRoutine(routine: FitRoutine) = withContext(Dispatchers.IO) {
         require(FitPlanningCodec.validRoutine(routine))
         prepare()
         dao.put(routineRow(routine))
@@ -381,7 +381,7 @@ internal class FitJournalRepository(
         dao.remove(ROUTINE, id)
     }
 
-    suspend fun saveTraining(workout: FitTraining, minutes: Int, endedAt: Long) = withContext(Dispatchers.IO) {
+    internal suspend fun saveTraining(workout: FitTraining, minutes: Int, endedAt: Long) = withContext(Dispatchers.IO) {
         require(FitPlanningCodec.validTraining(workout) && minutes in 1..1440)
         prepare()
         db.withTransaction {
@@ -391,7 +391,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun backupSnapshot(): FitBackup = withContext(Dispatchers.IO) {
+    internal suspend fun backupSnapshot(): FitBackup = withContext(Dispatchers.IO) {
         prepare()
         prepareWater()
         db.withTransaction {
@@ -411,7 +411,7 @@ internal class FitJournalRepository(
     }
 
     // INVARIANT: A Fit backup only inserts. Existing records and barcode overrides win.
-    suspend fun restoreBackup(backup: FitBackup, apply: Boolean): FitRestoreCount = withContext(Dispatchers.IO) {
+    internal suspend fun restoreBackup(backup: FitBackup, apply: Boolean): FitRestoreCount = withContext(Dispatchers.IO) {
         prepare()
         prepareWater()
         db.withTransaction {
@@ -444,7 +444,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun add(meal: LoggedMeal, rememberFood: Boolean): FitUndo = withContext(Dispatchers.IO) {
+    internal suspend fun add(meal: LoggedMeal, rememberFood: Boolean): FitUndo = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             dao.put(mealRow(meal))
@@ -453,7 +453,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun edit(meal: LoggedMeal): FitUndo? = withContext(Dispatchers.IO) {
+    internal suspend fun edit(meal: LoggedMeal): FitUndo? = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             val before = dao.find(MEAL, meal.id)?.let(::decodeMeal) ?: return@withTransaction null
@@ -462,7 +462,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun remove(id: String): FitUndo? = withContext(Dispatchers.IO) {
+    internal suspend fun remove(id: String): FitUndo? = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             val before = dao.find(MEAL, id)?.let(::decodeMeal) ?: return@withTransaction null
@@ -471,7 +471,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun undo(action: FitUndo) = withContext(Dispatchers.IO) {
+    internal suspend fun undo(action: FitUndo) = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             if (action.added.isNotEmpty()) {
@@ -516,7 +516,7 @@ internal class FitJournalRepository(
         dao.put(recipeRow(recipe))
     }
 
-    suspend fun addLegacyRecipe(recipe: SavedRecipe, day: String): FitUndo = withContext(Dispatchers.IO) {
+    internal suspend fun addLegacyRecipe(recipe: SavedRecipe, day: String): FitUndo = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             val copies = recipe.items.map { it.copy(id = UUID.randomUUID().toString(), day = day) }
@@ -525,7 +525,7 @@ internal class FitJournalRepository(
         }
     }
 
-    suspend fun copyDay(from: String, to: String): FitUndo? = withContext(Dispatchers.IO) {
+    internal suspend fun copyDay(from: String, to: String): FitUndo? = withContext(Dispatchers.IO) {
         prepare()
         db.withTransaction {
             val copies = dao.day(from).map { decodeMeal(it).copy(id = UUID.randomUUID().toString(), day = to) }

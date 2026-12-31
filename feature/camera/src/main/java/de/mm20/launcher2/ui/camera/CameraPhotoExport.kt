@@ -20,7 +20,7 @@ import de.mm20.launcher2.ui.media.photos.photoFilterMatrix
 import java.io.File
 import kotlin.math.roundToInt
 
-internal data class CameraPhotoOptions(
+data class CameraPhotoOptions(
     val aspect: Float? = null,
     val watermark: String? = null,
     val filter: Int = 0,
@@ -32,11 +32,11 @@ internal data class CameraPhotoOptions(
 )
 
 // INVARIANT: stripping metadata or requesting any pixel change must run the export pipeline.
-internal fun CameraPhotoOptions.canKeepOriginalJpeg(format: String, keepExif: Boolean): Boolean =
+fun CameraPhotoOptions.canKeepOriginalJpeg(format: String, keepExif: Boolean): Boolean =
     format == "JPEG" && keepExif && aspect == null && watermark == null && filter == 0 &&
         effect == CameraPhotoEffect.None && lut == null && brackets.isEmpty()
 
-internal fun encodeCameraPhoto(
+fun encodeCameraPhoto(
     source: File,
     target: File,
     format: String,

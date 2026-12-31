@@ -13,7 +13,7 @@ import android.graphics.Shader
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-internal enum class CameraPhotoEffect { None, StarBurst, TiltShift }
+enum class CameraPhotoEffect { None, StarBurst, TiltShift }
 
 internal data class CameraHighlight(val x: Int, val y: Int, val contrast: Int)
 
@@ -50,7 +50,7 @@ private fun Bitmap.effectSample(longSide: Int): Bitmap {
     return sample
 }
 
-internal fun applyCameraPhotoEffect(bitmap: Bitmap, effect: CameraPhotoEffect, focusY: Float) {
+fun applyCameraPhotoEffect(bitmap: Bitmap, effect: CameraPhotoEffect, focusY: Float) {
     when (effect) {
         CameraPhotoEffect.None -> Unit
         CameraPhotoEffect.StarBurst -> {

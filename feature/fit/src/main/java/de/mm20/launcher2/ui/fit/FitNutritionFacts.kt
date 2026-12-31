@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 
 internal enum class FoodSource { OpenFoodFacts, Usda, Personal }
 
-internal object FitNutritionFacts {
+object FitNutritionFacts {
     // INVARIANT: Stored fact keys carry a stable display unit; values are amounts for the logged portion.
     // Missing values are absent, so a reported zero remains distinguishable from an unknown amount.
     val grams = listOf("protein", "carbs", "fat", "fiber", "sugars", "salt", "sat", "mono", "poly", "trans")

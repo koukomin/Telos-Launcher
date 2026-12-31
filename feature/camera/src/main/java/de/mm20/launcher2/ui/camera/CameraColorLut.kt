@@ -4,7 +4,7 @@ import java.io.InputStream
 import kotlin.math.roundToInt
 
 /** Display-referred RGB .cube table, red coordinate varying fastest. */
-internal class CameraColorLut private constructor(val size: Int, private val values: FloatArray) {
+class CameraColorLut private constructor(val size: Int, private val values: FloatArray) {
     fun gridColor(r: Int, g: Int, b: Int): Int {
         val start = 3 * (r + size * (g + size * b))
         var pixel = 0xff000000.toInt()
