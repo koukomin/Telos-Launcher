@@ -1,0 +1,10 @@
+- refactor(ui): remove pinned action controller from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- fix: compile health worker scheduling and shared UI
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): remove files screens from :app:ui
+- refactor(ui): extract files screens to :feature:files
+- refactor(ui): add cross-feature activity and sync-trash contracts
+- refactor(ui): remove files/media helpers from :app:ui
+- ref
