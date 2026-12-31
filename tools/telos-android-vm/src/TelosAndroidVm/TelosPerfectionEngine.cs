@@ -1754,5 +1754,537 @@ public static class DiagnosticsRunner
     }
 }
 
+// =====================================================================
+// SUPER PACK: Browser Remote View (LAN/QR), Disposable Sandbox,
+// Shareable .tpreset Profiles, Smart RAM Guard & Snapshot Rotation,
+// App Continuity Media Suite, and Built-in QA & Testing Lab.
+// =====================================================================
+
+/// <summary>
+/// Serves a token-authenticated LAN/Wi-Fi web remote for viewing and controlling the running Android VM
+/// from any phone, tablet, or smart TV browser with zero client installation.
+/// </summary>
+public sealed class BrowserRemoteViewServer : IDisposable
+{
+    private TcpListener? _listener;
+    private CancellationTokenSource? _cts;
+    private string _sessionToken = string.Empty;
+    private int _port;
+    private int _adbPort = 5557;
+
+    public bool IsRunning => _listener != null;
+    public string ActiveUrl { get; private set; } = string.Empty;
+
+    public (string Url, Avalonia.Media.Imaging.WriteableBitmap? QrBitmap) Start(int adbPort, int preferredPort = 8092)
+    {
+        Stop();
+        _adbPort = adbPort;
+        _sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
+
+        Exception? lastErr = null;
+        for (int p = preferredPort; p < preferredPort + 8; p++)
+        {
+            try
+            {
+                var l = new TcpListener(IPAddress.Any, p);
+                l.Start();
+                _listener = l;
+                _port = p;
+                break;
+            }
+            catch (Exception ex) { lastErr = ex; }
+        }
+        if (_listener == null)
+            throw new InvalidOperationException($"Could not bind Browser Remote View port: {lastErr?.Message}");
+
+        var ip = GetBestLanIp();
+        ActiveUrl = $"http://{ip}:{_port}/?token={_sessionToken}";
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+        _ = Task.Run(() => AcceptLoopAsync(_listener, token), token);
+        return (ActiveUrl, TelosQrEncoder.RenderBitmap(ActiveUrl, scale: 5));
+    }
+
+    public void Stop()
+    {
+        try { _cts?.Cancel(); } catch { }
+        try { _listener?.Stop(); } catch { }
+        _listener = null;
+        _cts?.Dispose();
+        _cts = null;
+        ActiveUrl = string.Empty;
+    }
+
+    public void Dispose() => Stop();
+
+    private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            TcpClient? client = null;
+            try
+            {
+                client = await listener.AcceptTcpClientAsync(ct);
+                _ = Task.Run(() => HandleClientAsync(client, ct), ct);
+            }
+            catch (OperationCanceledException) { break; }
+            catch { client?.Dispose(); }
+        }
+    }
+
+    private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
+    {
+        using (client)
+        {
+            client.ReceiveTimeout = 5000;
+            client.SendTimeout = 8000;
+            await using var stream = client.GetStream();
+            var buf = new byte[4096];
+            int n = await stream.ReadAsync(buf, ct);
+            if (n <= 0) return;
+
+            var req = Encoding.UTF8.GetString(buf, 0, n);
+            var firstLine = req.Split("\r\n", 2)[0];
+            var parts = firstLine.Split(' ');
+            if (parts.Length < 2) return;
+
+            var rawTarget = parts[1];
+            var qIdx = rawTarget.IndexOf('?');
+            var path = qIdx >= 0 ? rawTarget[..qIdx] : rawTarget;
+            var query = qIdx >= 0 ? ParseQuery(rawTarget[(qIdx + 1)..]) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            // Constant-time session token validation on every route
+            var provided = query.TryGetValue("token", out var tok) ? tok : string.Empty;
+            if (!TokensMatch(provided, _sessionToken))
+            {
+                await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Forbidden: invalid or missing session token. Scan the QR code inside Telos Android VM."));
+                return;
+            }
+
+            if (path == "/frame.png")
+            {
+                var png = await CaptureGuestPngAsync(_adbPort, ct);
+                if (png.Length > 0)
+                    await WriteResponseAsync(stream, "200 OK", "image/png", png, "Cache-Control: no-store\r\n");
+                else
+                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain", Encoding.UTF8.GetBytes("No frame"));
+                return;
+            }
+
+            if (path == "/tap")
+            {
+                int x = ParseClamped(query, "x", 0, 4096, 540);
+                int y = ParseClamped(query, "y", 0, 4096, 1200);
+                var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_adbPort}", "shell", "input", "tap", x.ToString(), y.ToString() });
+                await WriteResponseAsync(stream, "200 OK", "application/json", Encoding.UTF8.GetBytes("{\"ok\":true}"));
+                return;
+            }
+
+            if (path == "/key")
+            {
+                int code = ParseClamped(query, "code", 1, 300, 4);
+                var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_adbPort}", "shell", "input", "keyevent", code.ToString() });
+                await WriteResponseAsync(stream, "200 OK", "application/json", Encoding.UTF8.GetBytes("{\"ok\":true}"));
+                return;
+            }
+
+            if (path == "/text")
+            {
+                string text;
+                try { text = query.TryGetValue("v", out var rawV) ? Uri.UnescapeDataString(rawV) : string.Empty; }
+                catch (UriFormatException) { text = string.Empty; }
+                var safe = new string(text.Where(c => c >= 32 && c < 127 && c is not ('\'' or '"' or ';' or '&' or '|' or '`' or '$' or '(' or ')' or '<' or '>' or '\\')).Take(160).ToArray()).Replace(" ", "%s");
+                if (!string.IsNullOrEmpty(safe))
+                {
+                    var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                    await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_adbPort}", "shell", "input", "text", safe });
+                }
+                await WriteResponseAsync(stream, "200 OK", "application/json", Encoding.UTF8.GetBytes("{\"ok\":true}"));
+                return;
+            }
+
+            var html = BuildRemoteHtml(_sessionToken);
+            await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(html));
+        }
+    }
+
+    private static bool TokensMatch(string provided, string expected)
+    {
+        if (string.IsNullOrEmpty(provided) || string.IsNullOrEmpty(expected)) return false;
+        var a = Encoding.UTF8.GetBytes(provided);
+        var b = Encoding.UTF8.GetBytes(expected);
+        return a.Length == b.Length && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(a, b);
+    }
+
+    private static int ParseClamped(Dictionary<string, string> q, string key, int min, int max, int fallback) =>
+        q.TryGetValue(key, out var s) && int.TryParse(s, out var v) ? Math.Clamp(v, min, max) : fallback;
+
+    private static Dictionary<string, string> ParseQuery(string qs)
+    {
+        var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in qs.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var idx = pair.IndexOf('=');
+            if (idx > 0) dict[pair[..idx]] = pair[(idx + 1)..];
+        }
+        return dict;
+    }
+
+    private static async Task<byte[]> CaptureGuestPngAsync(int adbPort, CancellationToken ct)
+    {
+        try
+        {
+            var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+            var psi = new ProcessStartInfo
+            {
+                FileName = adb,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            foreach (var a in new[] { "-s", $"127.0.0.1:{adbPort}", "exec-out", "screencap", "-p" })
+                psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            if (p == null) return Array.Empty<byte>();
+            using var ms = new MemoryStream();
+            await p.StandardOutput.BaseStream.CopyToAsync(ms, ct);
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(4));
+            await p.WaitForExitAsync(cts.Token);
+            return ms.ToArray();
+        }
+        catch { return Array.Empty<byte>(); }
+    }
+
+    private static async Task WriteResponseAsync(NetworkStream s, string status, string contentType, byte[] body, string extraHeaders = "")
+    {
+        var head = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n{extraHeaders}\r\n";
+        var hb = Encoding.ASCII.GetBytes(head);
+        await s.WriteAsync(hb);
+        await s.WriteAsync(body);
+    }
+
+    private static string GetBestLanIp()
+    {
+        try
+        {
+            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                if (ni.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
+                foreach (var addr in ni.GetIPProperties().UnicastAddresses)
+                    if (addr.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(addr.Address))
+                        return addr.Address.ToString();
+            }
+        }
+        catch { }
+        return "127.0.0.1";
+    }
+
+    private static string BuildRemoteHtml(string token) =>
+        "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<title>Telos VM Remote</title><style>body{margin:0;background:#090d16;color:#f3f4f6;font-family:system-ui,sans-serif;text-align:center}" +
+        "#bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#0f172a;border-bottom:1px solid #1f2937}" +
+        "button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-size:13px}" +
+        "input{background:#020617;color:#f3f4f6;border:1px solid #334155;border-radius:8px;padding:7px;width:160px}" +
+        "#scr{max-width:100vw;max-height:80vh;margin:8px auto;display:block;border-radius:10px;border:1px solid #1e293b}</style></head><body>" +
+        "<div id='bar'><button onclick='k(4)'>◀ Back</button><button onclick='k(3)'>● Home</button><button onclick='k(187)'>■ Recents</button>" +
+        "<button onclick='k(85)'>⏯ Media</button><button onclick='k(25)'>🔉</button><button onclick='k(24)'>🔊</button>" +
+        "<input id='tx' placeholder='Send text...'><button onclick='st()'>Send</button></div>" +
+        "<img id='scr' alt='Telos Android VM'/>" +
+        "<script>const T='" + token + "';const img=document.getElementById('scr');let busy=false;" +
+        "function tick(){if(busy)return;busy=true;const n=new Image();n.onload=()=>{img.src=n.src;busy=false;setTimeout(tick,650)};" +
+        "n.onerror=()=>{busy=false;setTimeout(tick,1500)};n.src='/frame.png?token='+T+'&_='+Date.now()}tick();" +
+        "function k(c){fetch('/key?token='+T+'&code='+c)}" +
+        "function st(){const v=document.getElementById('tx');if(!v.value)return;fetch('/text?token='+T+'&v='+encodeURIComponent(v.value));v.value=''}" +
+        "img.addEventListener('click',e=>{if(!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
+        "const x=Math.round((e.clientX-r.left)*img.naturalWidth/r.width),y=Math.round((e.clientY-r.top)*img.naturalHeight/r.height);" +
+        "fetch('/tap?token='+T+'&x='+x+'&y='+y)});</script></body></html>";
+}
+
+/// <summary>
+/// Manages 1-click ephemeral throwaway Android sandbox sessions that auto-wipe cleanly on destroy.
+/// </summary>
+public static class DisposableSandboxManager
+{
+    public static string SandboxBaseRoot => Path.Combine(Path.GetTempPath(), "TelosSandbox");
+
+    public static (string InstanceName, string SandboxDir) CreateEphemeralConfig(VmConfig baseCfg)
+    {
+        var id = "sbx-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
+        var dir = Path.Combine(SandboxBaseRoot, id);
+        Directory.CreateDirectory(dir);
+        var cfg = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(baseCfg)) ?? new VmConfig();
+        cfg.ActiveInstanceName = id;
+        cfg.IncognitoMode = true;
+        cfg.VpnKillSwitchEnabled = true;
+        cfg.PrivacyShutterActive = true;
+        cfg.PrivateDnsMode = "adguard";
+        cfg.SharedFolderPath = Path.Combine(dir, "shared");
+        Directory.CreateDirectory(cfg.SharedFolderPath);
+        File.WriteAllText(Path.Combine(dir, "sandbox.json"), JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
+        return (id, dir);
+    }
+
+    public static string DestroyAllSandboxes()
+    {
+        try
+        {
+            var baseFull = Path.GetFullPath(SandboxBaseRoot);
+            if (!Directory.Exists(baseFull)) return "No active disposable sandboxes to wipe.";
+            int count = 0;
+            foreach (var dir in Directory.GetDirectories(baseFull))
+            {
+                var full = Path.GetFullPath(dir);
+                if (!full.StartsWith(baseFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+                Directory.Delete(full, recursive: true);
+                count++;
+            }
+            return $"Wiped {count} disposable sandbox folder(s) cleanly.";
+        }
+        catch (Exception ex)
+        {
+            return $"Sandbox wipe warning: {ex.Message}";
+        }
+    }
+}
+
+public sealed class TelosPresetProfile
+{
+    public string Name { get; set; } = "Custom";
+    public string PerformanceProfile { get; set; } = "balanced";
+    public int RamMb { get; set; } = 4096;
+    public int CpuCores { get; set; } = 4;
+    public int DisplayRefreshHz { get; set; } = 60;
+    public string VncScaleQuality { get; set; } = "balanced";
+    public string NetworkThrottleProfile { get; set; } = "unlimited";
+    public string PrivateDnsMode { get; set; } = "off";
+    public bool EcoModeEnabled { get; set; } = false;
+    public bool PrivacyShutterActive { get; set; } = false;
+    public bool VpnKillSwitchEnabled { get; set; } = false;
+    public bool EnableBalloonReclaim { get; set; } = true;
+    public double AnimationScale { get; set; } = 0.0;
+    public string FormFactorId { get; set; } = "desktop";
+}
+
+/// <summary>
+/// Shareable .tpreset profile bundles (Gaming 120Hz, Ultra-Light Laptop, Privacy Hardened, Tablet Productivity).
+/// </summary>
+public static class PresetProfileManager
+{
+    public static readonly IReadOnlyList<TelosPresetProfile> BuiltIns = new[]
+    {
+        new TelosPresetProfile
+        {
+            Name = "Gaming 120Hz", PerformanceProfile = "gaming", RamMb = 6144, CpuCores = 6,
+            DisplayRefreshHz = 120, VncScaleQuality = "fast", NetworkThrottleProfile = "unlimited",
+            AnimationScale = 0.0, FormFactorId = "desktop", EnableBalloonReclaim = false
+        },
+        new TelosPresetProfile
+        {
+            Name = "Ultra-Light Laptop", PerformanceProfile = "low-ram", RamMb = 3072, CpuCores = 2,
+            DisplayRefreshHz = 60, VncScaleQuality = "balanced", EcoModeEnabled = true,
+            AnimationScale = 0.0, FormFactorId = "desktop", EnableBalloonReclaim = true
+        },
+        new TelosPresetProfile
+        {
+            Name = "Privacy Hardened", PerformanceProfile = "balanced", RamMb = 4096, CpuCores = 4,
+            DisplayRefreshHz = 60, VncScaleQuality = "high", PrivateDnsMode = "adguard",
+            PrivacyShutterActive = true, VpnKillSwitchEnabled = true, AnimationScale = 0.5, FormFactorId = "phone"
+        },
+        new TelosPresetProfile
+        {
+            Name = "Tablet Productivity", PerformanceProfile = "balanced", RamMb = 4096, CpuCores = 4,
+            DisplayRefreshHz = 60, VncScaleQuality = "high", AnimationScale = 0.5, FormFactorId = "tablet"
+        }
+    };
+
+    public static async Task<string> ApplyPresetAsync(VmConfig cfg, TelosPresetProfile p, bool adbReady)
+    {
+        cfg.PerformanceProfile = p.PerformanceProfile is "gaming" or "balanced" or "low-ram" ? p.PerformanceProfile : "balanced";
+        cfg.RamMb = Math.Clamp(p.RamMb, 2048, 32768);
+        cfg.CpuCores = Math.Clamp(p.CpuCores, 1, Math.Max(2, Environment.ProcessorCount));
+        cfg.DisplayRefreshHz = p.DisplayRefreshHz is 60 or 90 or 120 or 144 ? p.DisplayRefreshHz : 60;
+        cfg.VncScaleQuality = p.VncScaleQuality is "high" or "balanced" or "fast" ? p.VncScaleQuality : "balanced";
+        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "offline" ? p.NetworkThrottleProfile : "unlimited";
+        cfg.PrivateDnsMode = p.PrivateDnsMode is "off" or "adguard" or "cloudflare" or "custom" ? p.PrivateDnsMode : "off";
+        cfg.EcoModeEnabled = p.EcoModeEnabled;
+        cfg.PrivacyShutterActive = p.PrivacyShutterActive;
+        cfg.VpnKillSwitchEnabled = p.VpnKillSwitchEnabled;
+        cfg.EnableBalloonReclaim = p.EnableBalloonReclaim;
+        ConfigStore.Save(cfg);
+
+        if (adbReady)
+        {
+            await AndroidQuickControlsHelper.SetAnimationScaleAsync(cfg.AdbPort, p.AnimationScale);
+            await FormFactorHelper.ApplyPresetAsync(cfg.AdbPort, p.FormFactorId);
+        }
+        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}).";
+    }
+
+    public static void ExportPreset(TelosPresetProfile p, string filePath) =>
+        File.WriteAllText(filePath, JsonSerializer.Serialize(p, new JsonSerializerOptions { WriteIndented = true }));
+
+    public static TelosPresetProfile ImportPreset(string filePath)
+    {
+        var json = File.ReadAllText(filePath);
+        if (json.Length > 64 * 1024) throw new InvalidDataException("Preset file too large.");
+        return JsonSerializer.Deserialize<TelosPresetProfile>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("Invalid .tpreset JSON.");
+    }
+}
+
+/// <summary>
+/// Smart RAM Guard (auto-reclaims VM RAM when host free memory runs low) &amp; Snapshot Rotation (keep newest N).
+/// </summary>
+public static class RamGuardAndRotationHelper
+{
+    public static double GetHostAvailableRamMb()
+    {
+        try
+        {
+            if (PlatformInfo.IsLinux && File.Exists("/proc/meminfo"))
+            {
+                foreach (var line in File.ReadLines("/proc/meminfo"))
+                {
+                    if (line.StartsWith("MemAvailable:", StringComparison.Ordinal))
+                    {
+                        var kb = line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).FirstOrDefault();
+                        if (long.TryParse(kb, out var val)) return val / 1024.0;
+                    }
+                }
+            }
+            var gcInfo = GC.GetGCMemoryInfo();
+            if (gcInfo.TotalAvailableMemoryBytes > 0)
+                return Math.Max(0, (gcInfo.TotalAvailableMemoryBytes - gcInfo.MemoryLoadBytes) / (1024.0 * 1024.0));
+        }
+        catch { }
+        return 4096;
+    }
+
+    public static int RotateOldSnapshots(VmConfig cfg, int keepNewest = 5)
+    {
+        keepNewest = Math.Clamp(keepNewest, 1, 50);
+        var dir = NamedSnapshotManager.GetDir(cfg);
+        if (!Directory.Exists(dir)) return 0;
+        var baseFull = Path.GetFullPath(dir);
+        var files = new DirectoryInfo(baseFull).GetFiles("*.json")
+            .OrderByDescending(f => f.LastWriteTimeUtc)
+            .ToList();
+        int deleted = 0;
+        foreach (var oldMeta in files.Skip(keepNewest))
+        {
+            var stem = Path.GetFileNameWithoutExtension(oldMeta.Name);
+            foreach (var ext in new[] { ".json", ".png", ".qcow2" })
+            {
+                var candidate = Path.GetFullPath(Path.Combine(baseFull, stem + ext));
+                if (candidate.StartsWith(baseFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && File.Exists(candidate))
+                {
+                    try { File.Delete(candidate); } catch { }
+                }
+            }
+            deleted++;
+        }
+        return deleted;
+    }
+}
+
+/// <summary>
+/// PC-to-Android Media Continuity Controls (Play/Pause, Prev/Next, Vol, Mute, Now Playing reader) &amp; File Drop Queue.
+/// </summary>
+public static class ContinuityMediaHelper
+{
+    public static async Task<string> SendMediaKeyAsync(int adbPort, int keyEventCode, string label)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "input", "keyevent", keyEventCode.ToString() });
+        return $"Sent media key: {label}";
+    }
+
+    public static async Task<string> GetNowPlayingAsync(int adbPort)
+    {
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var raw = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "dumpsys", "media_session" });
+        var desc = Regex.Match(raw, @"metadata:[^\n]*description=([^\r\n]+)").Groups[1].Value.Trim();
+        var state = Regex.Match(raw, @"state=PlaybackState\s*\{state=(\d)").Groups[1].Value;
+        var stLabel = state == "3" ? "Playing" : state == "2" ? "Paused" : "Idle";
+        return string.IsNullOrEmpty(desc) ? $"Media status: {stLabel}" : $"{stLabel}: {desc}";
+    }
+}
+
+/// <summary>
+/// Built-in QA &amp; Testing Lab: Monkey crash hunter, validated deep-link launcher, and screenshot before/after diff.
+/// </summary>
+public static class QaTestingLab
+{
+    public static async Task<string> RunMonkeyCrashHunterAsync(int adbPort, string packageName, int events = 150)
+    {
+        if (!AutoProfileStore.IsValidPackage(packageName))
+            return "Invalid Android package name (use e.g. com.example.app).";
+        events = Math.Clamp(events, 10, 2000);
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var output = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "monkey", "-p", packageName, "-v", events.ToString() });
+        var crashes = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Where(l => l.Contains("CRASH", StringComparison.OrdinalIgnoreCase) || l.Contains("ANR", StringComparison.OrdinalIgnoreCase) || l.Contains("Exception", StringComparison.OrdinalIgnoreCase))
+            .Take(8)
+            .ToList();
+        return crashes.Count == 0
+            ? $"PASS: {packageName} survived {events} monkey events with 0 crashes/ANRs."
+            : $"FAIL ({crashes.Count} issue lines):\n" + string.Join("\n", crashes);
+    }
+
+    public static async Task<string> TestDeepLinkAsync(int adbPort, string uri)
+    {
+        var trimmed = uri.Trim();
+        if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var parsed) ||
+            parsed.Scheme is not ("https" or "http" or "telos" or "mailto" or "geo"))
+            return "Blocked URI: only https://, http://, telos://, mailto:, and geo: schemes are allowed.";
+        if (trimmed.Any(c => char.IsWhiteSpace(c) || c is ';' or '&' or '|' or '`' or '$' or '(' or ')' or '<' or '>' or '\'' or '"' or '\\'))
+            return "Blocked URI: contains disallowed shell characters.";
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var res = await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", trimmed });
+        return string.IsNullOrWhiteSpace(res) ? $"Launched deep link: {trimmed}" : res.Trim();
+    }
+
+    public static async Task<string> CaptureAndCompareScreenshotAsync(VmConfig cfg, bool saveAsBaseline)
+    {
+        var qaDir = Path.Combine(cfg.SharedFolderPath, "QaLab");
+        Directory.CreateDirectory(qaDir);
+        var basePath = Path.Combine(qaDir, "baseline.png");
+        var afterPath = Path.Combine(qaDir, "after.png");
+        var target = saveAsBaseline ? basePath : afterPath;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var psi = new ProcessStartInfo
+        {
+            FileName = adb, CreateNoWindow = true, UseShellExecute = false,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        foreach (var a in new[] { "-s", $"127.0.0.1:{cfg.AdbPort}", "exec-out", "screencap", "-p" })
+            psi.ArgumentList.Add(a);
+        using (var p = Process.Start(psi))
+        {
+            if (p == null) return "Could not start ADB screencap.";
+            await using var fs = File.Create(target);
+            await p.StandardOutput.BaseStream.CopyToAsync(fs);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            await p.WaitForExitAsync(cts.Token);
+        }
+        if (saveAsBaseline) return $"Saved baseline screenshot ({new FileInfo(basePath).Length / 1024.0:F1} KB) → QaLab/baseline.png";
+        if (!File.Exists(basePath)) return "Saved after.png — capture a baseline first to compare.";
+
+        var b1 = await File.ReadAllBytesAsync(basePath);
+        var b2 = await File.ReadAllBytesAsync(afterPath);
+        int len = Math.Min(b1.Length, b2.Length);
+        int diff = Math.Abs(b1.Length - b2.Length);
+        for (int i = 0; i < len; i++) if (b1[i] != b2[i]) diff++;
+        double pct = Math.Max(b1.Length, b2.Length) > 0 ? (diff * 100.0) / Math.Max(b1.Length, b2.Length) : 0;
+        return $"Visual diff: {pct:F2}% byte variance (baseline {b1.Length / 1024} KB vs after {b2.Length / 1024} KB). Saved in QaLab/.";
+    }
+}
+
+
 
 
