@@ -80,6 +80,7 @@ include(":feature:camera")
 include(":feature:fit")
 include(":feature:files")
 include(":feature:sync")
+include(":feature:keyboard")
 include(":baselineprofile")
 
 include(":core:base")

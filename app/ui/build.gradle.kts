@@ -77,6 +77,7 @@ dependencies {
     implementation(project(":feature:fit"))
     implementation(project(":feature:files"))
     implementation(project(":feature:sync"))
+    implementation(project(":feature:keyboard"))
     implementation(project(":libs:appops-next"))
     // Speech/OCR infra is declared behind :services:speech.
     implementation(project(":services:speech"))

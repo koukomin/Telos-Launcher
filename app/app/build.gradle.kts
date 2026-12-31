@@ -203,6 +203,7 @@ dependencies {
     implementation(project(":app:ui"))
     implementation(project(":feature:notes"))
     implementation(project(":feature:ui-common"))
+    implementation(project(":feature:keyboard"))
     implementation(project(":feature:sync"))
     implementation(project(":data:weather"))
     implementation(project(":data:websites"))
