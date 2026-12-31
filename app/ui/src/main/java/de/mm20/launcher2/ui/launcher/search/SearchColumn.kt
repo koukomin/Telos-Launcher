@@ -38,7 +38,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
@@ -71,8 +70,6 @@ import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.launcher.search.appmanagement.FossUpdateResults
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
-import de.mm20.launcher2.ui.launcher.search.common.grid.GridMovableItems
-import de.mm20.launcher2.ui.launcher.search.common.grid.LocalGridMovableItems
 import de.mm20.launcher2.ui.launcher.search.calculator.CalculatorResults
 import de.mm20.launcher2.ui.launcher.search.notes.NoteResults
 import de.mm20.launcher2.ui.launcher.search.radio.RadioResults
@@ -242,8 +239,6 @@ fun SearchColumn(
     val showFilters by viewModel.showFilters
 
     BackHandler(enabled = showFilters) { viewModel.showFilters.value = false }
-    val gridMovableItems = remember { GridMovableItems() }
-    CompositionLocalProvider(LocalGridMovableItems provides gridMovableItems) {
     DrawerAdaptiveContent(
         showFilters = showFilters,
         reverse = reverse,
@@ -647,7 +642,6 @@ fun SearchColumn(
             }
         },
     )
-    }
 
 
     val sheetManager = LocalBottomSheetManager.current
