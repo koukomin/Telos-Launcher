@@ -1,0 +1,6 @@
+- refactor(feature): remove old :app:ui store copies moved to :feature:store (stage 6b)
+- refactor(feature): remove old :app:ui store copies moved to :feature:store (stage 6b)
+- refactor(feature): extract :feature:store from :app:ui (stage 6b)
+- refactor(feature): remove old :app:ui downloads copies moved to :feature:downloads (stage 6b)
+- refactor(feature): remove old :app:ui downloads copies moved to :feature:downloads (stage 6b)
+- refactor(feature): remove old :app:ui downloads copies moved t
