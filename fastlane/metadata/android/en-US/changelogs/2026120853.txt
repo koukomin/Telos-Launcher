@@ -1,0 +1,3 @@
+- chore(build): audit api dependency leaks with allowlist
+- fix(ui): respect system haptic setting in Telos haptic tokens
+- feat(settings): deep-search synonyms and clear action in settings
