@@ -5,7 +5,7 @@ import kotlin.math.floor
 import kotlin.math.ceil
 
 /** Immutable small grid of luminance extrema; no full wallpaper bitmap survives decoding. */
-internal class WallpaperSamples(
+class WallpaperSamples(
     private val width: Int,
     private val height: Int,
     private val minima: DoubleArray,

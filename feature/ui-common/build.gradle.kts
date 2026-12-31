@@ -53,6 +53,10 @@ dependencies {
     implementation(libs.coil.core)
     implementation(libs.coil.compose)
 
+    implementation(libs.androidx.biometric)
+    implementation(project(":core:crashreporter"))
+    implementation(project(":data:widgets"))
+    implementation(project(":ui-kmp"))
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
     implementation(project(":core:ktx"))

@@ -35,6 +35,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flatMapLatest
 import org.koin.compose.koinInject
 
+/** Settings hosts opt into the glass-backed virtual-app theme. */
+interface SettingsThemeHost
+
 @Composable
 fun LauncherTheme(
     wallpaperGlass: Boolean = true,
@@ -173,7 +176,7 @@ fun LauncherTheme(
                         val context = androidx.compose.ui.platform.LocalContext.current
                         if (wallpaperGlass) {
                             de.mm20.launcher2.ui.component.FrostedGlassProvider {
-                                if (context is de.mm20.launcher2.ui.settings.SettingsActivity) {
+                                if (context is SettingsThemeHost) {
                                     de.mm20.launcher2.ui.component.VirtualAppTheme(
                                         content = content
                                     )

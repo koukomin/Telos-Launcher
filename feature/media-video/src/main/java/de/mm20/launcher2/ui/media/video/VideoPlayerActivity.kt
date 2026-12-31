@@ -171,9 +171,9 @@ open class VideoPlayerActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val EXTRA_URIS = "de.mm20.launcher2.video.URIS"
-        const val EXTRA_TITLES = "de.mm20.launcher2.video.TITLES"
-        const val EXTRA_INDEX = "de.mm20.launcher2.video.INDEX"
+        const val EXTRA_URIS = PlayerChoice.EXTRA_URIS
+        const val EXTRA_TITLES = PlayerChoice.EXTRA_TITLES
+        const val EXTRA_INDEX = PlayerChoice.EXTRA_INDEX
         /** A web address, magnet link or .torrent address typed by the user */
         const val EXTRA_SOURCE = "de.mm20.launcher2.video.SOURCE"
         const val EXTRA_IS_TORRENT = "de.mm20.launcher2.video.IS_TORRENT"
