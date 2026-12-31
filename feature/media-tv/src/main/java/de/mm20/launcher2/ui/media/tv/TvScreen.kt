@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,7 +61,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,7 +107,7 @@ fun TvScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val performanceSettings = koinInject<PerformanceSettings>()
-    val reduceAnimations by performanceSettings.reduceAnimations.collectAsState(false)
+    val reduceAnimations by performanceSettings.reduceAnimations.collectAsStateWithLifecycle(false)
 
     val disclaimer by vm.disclaimerShown.collectAsStateWithLifecycle()
     val load by vm.load.collectAsStateWithLifecycle()
@@ -749,7 +750,7 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { vm.setCountries(if (isSel) selected - c.code else selected + c.code) }
+                            .toggleable(value = isSel, role = Role.Checkbox) { vm.setCountries(if (it) selected + c.code else selected - c.code) }
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
