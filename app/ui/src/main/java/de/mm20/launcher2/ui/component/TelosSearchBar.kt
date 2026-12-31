@@ -56,7 +56,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Modern pill shaped search field used by all Telos apps.
+ * Modern pill shaped search field used by all Telos apps. Intentionally
+ * separate from [SearchBar], the launcher home bar with style/level
+ * transitions and wallpaper-aware colors.
  *
  * @param leading replaces the search icon
  * @param trailing extra actions (filter, sort, mic ...) shown after the clear button

@@ -51,6 +51,12 @@ import de.mm20.launcher2.ui.layout.BottomReversed
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import org.koin.compose.koinInject
 
+/**
+ * Launcher home search bar: style/level transitions, wallpaper-aware colors,
+ * menu/actions slots and private-keyboard support. This is intentionally
+ * separate from [TelosSearchBar], the in-app pill field used inside Telos
+ * apps; unifying them would drop launcher-specific behavior.
+ */
 @Composable
 fun SearchBar(
     modifier: Modifier = Modifier,
