@@ -1,0 +1,6 @@
+- refactor(feature): remove old :app:ui keyboard copies moved to :feature:keyboard (stage 6b)
+- refactor(feature): remove old :app:ui keyboard copies moved to :feature:keyboard (stage 6b)
+- refactor(feature): remove old :app:ui keyboard copies moved to :feature:keyboard (stage 6b)
+- refactor(feature): extract :feature:keyboard from :app:ui (stage 6b)
+- refactor(feature): remove old :app:ui sync copies moved to :feature:sync (stage 6b)
+- refactor(feature): remove old :app:ui sync copies moved to 
