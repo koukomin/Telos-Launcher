@@ -38,6 +38,8 @@ public partial class MainWindow : Window
     private bool _isRecordingMacro;
     private DateTime _lastMacroEventUtc = DateTime.UtcNow;
     private readonly TelosQrHandoffServer _qrServer = new();
+    private readonly BrowserRemoteViewServer _remoteViewServer = new();
+    private DateTime _lastRamGuardUtc = DateTime.MinValue;
     private readonly InputSyncBroadcaster _inputSync = new();
     private DispatcherTimer? _hudTimer;
     private bool _isMiniPhoneMode;
@@ -290,6 +292,18 @@ public partial class MainWindow : Window
         _telemetryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _telemetryTimer.Tick += async (_, _) =>
         {
+            var freeMb = RamGuardAndRotationHelper.GetHostAvailableRamMb();
+            RamGuardStatusText.Text = $"Host free RAM: {freeMb:F0} MB" + (freeMb < 1400 ? " · LOW (Auto-Guard active)" : " · OK");
+            if (_vm.IsRunning && _cfg.EnableBalloonReclaim && freeMb < 1400 && (DateTime.UtcNow - _lastRamGuardUtc).TotalSeconds > 60)
+            {
+                _lastRamGuardUtc = DateTime.UtcNow;
+                await _vm.ReclaimBalloonRamAsync(Math.Max(1024, _cfg.RamMb / 2));
+                if (_vm.AdbReady)
+                {
+                    var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                    await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_cfg.AdbPort}", "shell", "pm", "trim-caches", "4G" });
+                }
+            }
             if (_vm.AdbReady && PanelStudio.IsVisible)
                 await SampleTelemetryOnlyAsync();
         };
@@ -3990,6 +4004,183 @@ public partial class MainWindow : Window
 
     private void ShellClear_Click(object? sender, RoutedEventArgs e) => ShellOutputBox.Text = string.Empty;
 
+    // --- Super Pack Handlers ---
+    private void ToggleRemoteView_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_remoteViewServer.IsRunning)
+        {
+            _remoteViewServer.Stop();
+            BtnToggleRemoteView.Content = "Start Remote View";
+            RemoteViewUrlText.Text = "Stopped.";
+            RemoteViewQrImage.Source = null;
+            return;
+        }
+        try
+        {
+            var (url, qrBmp) = _remoteViewServer.Start(_cfg.AdbPort);
+            BtnToggleRemoteView.Content = "Stop Remote View";
+            RemoteViewUrlText.Text = url;
+            RemoteViewQrImage.Source = qrBmp;
+            AppendLog($"Browser Remote View live (token protected): {url}");
+        }
+        catch (Exception ex)
+        {
+            RemoteViewUrlText.Text = $"Error: {ex.Message}";
+        }
+    }
+
+    private async void CopyRemoteViewUrl_Click(object? sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_remoteViewServer.ActiveUrl)) return;
+        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clip != null) await clip.SetTextAsync(_remoteViewServer.ActiveUrl);
+        AppendLog("Browser Remote View URL copied to clipboard.");
+    }
+
+    private void CreateSandbox_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var (id, dir) = DisposableSandboxManager.CreateEphemeralConfig(_cfg);
+            SandboxStatusText.Text = $"Created disposable sandbox '{id}' (Incognito + AdGuard DNS + Kill-Switch) → {dir}";
+            AppendLog(SandboxStatusText.Text);
+        }
+        catch (Exception ex)
+        {
+            SandboxStatusText.Text = $"Sandbox error: {ex.Message}";
+        }
+    }
+
+    private void WipeSandboxes_Click(object? sender, RoutedEventArgs e)
+    {
+        SandboxStatusText.Text = DisposableSandboxManager.DestroyAllSandboxes();
+        AppendLog(SandboxStatusText.Text);
+    }
+
+    private async void ApplyBuiltInPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string presetName }) return;
+        var preset = PresetProfileManager.BuiltIns.FirstOrDefault(p => p.Name == presetName);
+        if (preset == null) return;
+        var msg = await PresetProfileManager.ApplyPresetAsync(_cfg, preset, _vm.AdbReady);
+        PresetStatusText.Text = msg;
+        ApplyConfigToUi();
+        AppendLog(msg);
+    }
+
+    private async void ExportPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export .tpreset Profile",
+            SuggestedFileName = $"telos-{_cfg.PerformanceProfile}.tpreset",
+            DefaultExtension = "tpreset"
+        });
+        if (file == null) return;
+        var p = new TelosPresetProfile
+        {
+            Name = $"Telos {_cfg.PerformanceProfile}",
+            PerformanceProfile = _cfg.PerformanceProfile,
+            RamMb = _cfg.RamMb,
+            CpuCores = _cfg.CpuCores,
+            DisplayRefreshHz = _cfg.DisplayRefreshHz,
+            VncScaleQuality = _cfg.VncScaleQuality,
+            NetworkThrottleProfile = _cfg.NetworkThrottleProfile,
+            PrivateDnsMode = _cfg.PrivateDnsMode,
+            EcoModeEnabled = _cfg.EcoModeEnabled,
+            PrivacyShutterActive = _cfg.PrivacyShutterActive,
+            VpnKillSwitchEnabled = _cfg.VpnKillSwitchEnabled,
+            EnableBalloonReclaim = _cfg.EnableBalloonReclaim,
+        };
+        PresetProfileManager.ExportPreset(p, file.Path.LocalPath);
+        PresetStatusText.Text = $"Exported preset → {file.Name}";
+    }
+
+    private async void ImportPreset_Click(object? sender, RoutedEventArgs e)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import .tpreset Profile",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("Telos Preset") { Patterns = new[] { "*.tpreset", "*.json" } } }
+        });
+        if (files.Count == 0) return;
+        try
+        {
+            var preset = PresetProfileManager.ImportPreset(files[0].Path.LocalPath);
+            var msg = await PresetProfileManager.ApplyPresetAsync(_cfg, preset, _vm.AdbReady);
+            PresetStatusText.Text = msg;
+            ApplyConfigToUi();
+            AppendLog(msg);
+        }
+        catch (Exception ex)
+        {
+            PresetStatusText.Text = $"Import failed: {ex.Message}";
+        }
+    }
+
+    private async void RamGuardReclaim_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.IsRunning) { RamGuardStatusText.Text = "VM is stopped."; return; }
+        await _vm.ReclaimBalloonRamAsync(Math.Max(1024, _cfg.RamMb / 2));
+        if (_vm.AdbReady)
+        {
+            var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+            await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{_cfg.AdbPort}", "shell", "pm", "trim-caches", "4G" });
+        }
+        var freeMb = RamGuardAndRotationHelper.GetHostAvailableRamMb();
+        RamGuardStatusText.Text = $"Reclaimed VM RAM & trimmed caches · Host free RAM: {freeMb:F0} MB";
+    }
+
+    private void RotateSnapshots_Click(object? sender, RoutedEventArgs e)
+    {
+        int keep = int.TryParse(SnapKeepCountBox.Text, out var k) ? k : 5;
+        int removed = RamGuardAndRotationHelper.RotateOldSnapshots(_cfg, keep);
+        RefreshNamedSnapshotsList();
+        RamGuardStatusText.Text = $"Snapshot rotation complete: removed {removed} old snapshot(s), kept newest {Math.Clamp(keep, 1, 50)}.";
+    }
+
+    private async void MediaKey_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady || sender is not Button { Tag: string codeStr } || !int.TryParse(codeStr, out var code))
+        {
+            MediaStatusText.Text = "Start VM and wait for ADB first.";
+            return;
+        }
+        MediaStatusText.Text = await ContinuityMediaHelper.SendMediaKeyAsync(_cfg.AdbPort, code, (sender as Button)?.Content?.ToString() ?? codeStr);
+    }
+
+    private async void ReadNowPlaying_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { MediaStatusText.Text = "Start VM and wait for ADB first."; return; }
+        MediaStatusText.Text = await ContinuityMediaHelper.GetNowPlayingAsync(_cfg.AdbPort);
+    }
+
+    private async void QaMonkeyRun_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QaLabStatusText.Text = "Start VM and wait for ADB first."; return; }
+        QaLabStatusText.Text = "Running Monkey crash hunt (150 events)...";
+        QaLabStatusText.Text = await QaTestingLab.RunMonkeyCrashHunterAsync(_cfg.AdbPort, (QaPkgBox.Text ?? string.Empty).Trim(), 150);
+    }
+
+    private async void QaDeepLink_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QaLabStatusText.Text = "Start VM and wait for ADB first."; return; }
+        QaLabStatusText.Text = await QaTestingLab.TestDeepLinkAsync(_cfg.AdbPort, QaDeepLinkBox.Text ?? string.Empty);
+    }
+
+    private async void QaSaveBaseline_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QaLabStatusText.Text = "Start VM and wait for ADB first."; return; }
+        QaLabStatusText.Text = await QaTestingLab.CaptureAndCompareScreenshotAsync(_cfg, saveAsBaseline: true);
+    }
+
+    private async void QaCompareAfter_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_vm.AdbReady) { QaLabStatusText.Text = "Start VM and wait for ADB first."; return; }
+        QaLabStatusText.Text = await QaTestingLab.CaptureAndCompareScreenshotAsync(_cfg, saveAsBaseline: false);
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
@@ -4015,6 +4206,7 @@ public partial class MainWindow : Window
         _audioFocus.Dispose();
         _logcatStreamer.Dispose();
         _qrServer.Dispose();
+        _remoteViewServer.Dispose();
         _inputSync.Dispose();
         if (_trayIcon != null) _trayIcon.IsVisible = false;
         _vm.Dispose();
