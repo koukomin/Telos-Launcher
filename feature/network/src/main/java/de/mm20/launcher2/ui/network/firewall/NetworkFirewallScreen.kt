@@ -36,7 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,25 +96,25 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
     val engine: de.mm20.launcher2.network.NetworkEngine = koinInject()
     val networkSettings: de.mm20.launcher2.network.api.NetworkSettings = koinInject()
     val history: AppControlHistory = koinInject()
-    val netConfig by networkSettings.values.collectAsState()
-    val engineState by engine.state.collectAsState()
-    val ipRules by fw.ipRules.collectAsState()
-    val domainRules by fw.domainRules.collectAsState()
+    val netConfig by networkSettings.values.collectAsStateWithLifecycle()
+    val engineState by engine.state.collectAsStateWithLifecycle()
+    val ipRules by fw.ipRules.collectAsStateWithLifecycle()
+    val domainRules by fw.domainRules.collectAsStateWithLifecycle()
     val wg: de.mm20.launcher2.network.api.WireguardController = koinInject()
-    val assignments by wg.assignments.collectAsState()
+    val assignments by wg.assignments.collectAsStateWithLifecycle()
     val logs: de.mm20.launcher2.network.api.LogController = koinInject()
-    val totals by logs.appSummaries.collectAsState()
+    val totals by logs.appSummaries.collectAsStateWithLifecycle()
     val summaryByAppId = remember(totals) { totals.associateBy { it.appId } }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
 
-    val apps by directory.apps.collectAsState()
-    val rules by fw.appRules.collectAsState()
-    val temp by fw.tempAllowed.collectAsState()
-    val allowedNew by fw.allowedNewApps.collectAsState()
-    val universal by fw.universalRules.collectAsState()
-    val detection by fw.backgroundDetection.collectAsState()
+    val apps by directory.apps.collectAsStateWithLifecycle()
+    val rules by fw.appRules.collectAsStateWithLifecycle()
+    val temp by fw.tempAllowed.collectAsStateWithLifecycle()
+    val allowedNew by fw.allowedNewApps.collectAsStateWithLifecycle()
+    val universal by fw.universalRules.collectAsStateWithLifecycle()
+    val detection by fw.backgroundDetection.collectAsStateWithLifecycle()
 
     var refreshing by remember { mutableStateOf(true) }
     var query by rememberSaveable { mutableStateOf("") }

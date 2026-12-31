@@ -13,12 +13,13 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.*
 import java.text.DateFormat
 import java.util.Date
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val setup by SyncStore.state.collectAsState()
+    val setup by SyncStore.state.collectAsStateWithLifecycle()
     var ownTab by remember { mutableIntStateOf(1) }
     val tab = selectedTab ?: ownTab
     var filter by remember { mutableIntStateOf(0) }

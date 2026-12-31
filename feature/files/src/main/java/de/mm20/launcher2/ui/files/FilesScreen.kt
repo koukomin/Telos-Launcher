@@ -94,7 +94,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import org.koin.compose.koinInject
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
@@ -179,7 +179,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     var showToolbarSettings by remember { mutableStateOf(false) }
     var toolbarConfig by remember { mutableStateOf(FilesToolbarPreferences.read(context)) }
     val compactToolbar = de.mm20.launcher2.ui.component.compactActionBar(4 + toolbarConfig.actions.size)
-    val localTransfers by vm.transferQueue.items.collectAsState()
+    val localTransfers by vm.transferQueue.items.collectAsStateWithLifecycle()
     LaunchedEffect(localTransfers.count { it.status in setOf(FilesTransferQueue.Status.COMPLETE, FilesTransferQueue.Status.ORIGINAL_RETAINED, FilesTransferQueue.Status.FAILED, FilesTransferQueue.Status.CANCELLED) }) {
         vm.reload(); vm.onFilesChanged()
     }
@@ -198,7 +198,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     LaunchedEffect(handlesBack) { if (handlesBack) keyboardFocus.requestFocus() }
     val performanceSettings: PerformanceSettings = koinInject()
     val reduceFlow = remember(performanceSettings) { performanceSettings.reduceAnimations }
-    val reduceAnimations by reduceFlow.collectAsState(false)
+    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(false)
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     val gridMode = vm.viewMode != 0

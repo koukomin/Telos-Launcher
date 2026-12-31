@@ -4,15 +4,33 @@ sidebar_position: 3
 
 # Modules
 
-The project contains of multiple Gradle modules. The structure is kinda scuffed because I didn't
-know shit when I
-started this project so future refactorings are to be expected. This is the current structure:
+The project consists of multiple Gradle modules. `settings.gradle.kts` is the authoritative
+list; this page describes what each group is for. Screens are being extracted from the
+`:app:ui` shell into `:feature:*` modules (see `docs/dev-notes/app-ui-split-plan.md`), so
+trust `settings.gradle.kts` over older paths elsewhere in the docs.
 
 - `:app`:
     - `:app`: The app module. Contains almost nothing except the `Application` class (
       `de.mm20.launcher2.LauncherApplication`)
-    - `:ui`: Contains almost the entire user interface (except for account sign-in UIs). The only
-      module that uses Jetpack Compose.
+    - `:ui`: The launcher shell: home/search/dock, the navigation graph, the settings host and
+      the screens that have not moved to a `:feature:*` module yet. Depends on the feature
+      modules; feature modules must not depend back on `:app`.
+- `:feature`: Screen-level feature modules extracted from `:app:ui` (Jetpack Compose,
+  `default`/`fdroid` flavors via the `telos.android.library.compose` convention plugin).
+  Kotlin package names were kept unchanged during the extraction, so imports and manifest
+  class names stay compatible.
+    - `:ui-common`: Shared UI foundation: theme, composition locals, layout/spacing, gauges,
+      search/share chrome and the cross-feature contracts (`TelosActivityIntents`, `AppLaunch`,
+      `SyncTrash`) that let features reach shell activities without depending on `:app:ui`.
+    - `:calculator`, `:notes`, `:weather`, `:camera`, `:fit`, `:files`: The first extracted
+      screens (stage 5 of the split plan).
+    - `:sync`, `:keyboard`, `:downloads`, `:store`, `:network`, `:games`, `:desktopmode`,
+      `:system`: Extracted in stage 6, together with the media sub-features and comms.
+    - `:media-akou`, `:media-music`, `:media-photos`, `:media-trim`, `:media-tv`,
+      `:media-youtube`, `:media-docs`, `:media-hub`, `:media-video`: Media screens, one module
+      per subpackage (`:media-video` also contains Stremio; they import each other).
+    - `:comms`: Phone, Messages and contacts screens, including the direct-call/recents
+      widget layouts (manifest entries stay in `:app:ui`, resources merge from the feature).
 - `:services`: Higher level APIs for the app's business logic. Each module represents a specific
   functionality of the launcher
     - `:accounts`: Common APIs to manage different account types (Nextcloud, Owncloud)
@@ -29,6 +47,10 @@ started this project so future refactorings are to be expected. This is the curr
     - `:search`: Search service
     - `:tags`: Edit, copy and delete tags
     - `:widgets`: High-level APIs to manage widgets
+    - `:files`, `:speech`, `:camera`, `:health`, `:feed`, `:freeze`, `:wallpapers`,
+      `:context-profiles`, `:desktop-mode`, `:applock`, `:app-management`, `:store`,
+      `:network`, `:downloads`, `:keepasstl`: Newer service modules; see each module's
+      `Module.kt` for its API surface.
 - `:data`: Lower level APIs. Usually, these modules implement interfaces from the `:core:base`
   module, so that `:services` don't need to depend on `:data` modules directly.
     - `:applications`: Implements APIs for app grid and app search
@@ -49,6 +71,9 @@ started this project so future refactorings are to be expected. This is the curr
     - `:websites`: Implements website search
     - `:widgets`: CRUD operations to store and retrieve widgets in/from the database
     - `:wikipedia`: Implements Wikipedia search
+    - `:themes`, `:webappshortcuts`, `:search-actions`, `:searchable`, `:store`, `:comms`,
+      `:i18n`: Theme storage, web-app shortcut search, search actions, the searchable-item
+      contracts, and store/comms/i18n data layers.
 - `:core`
     - `:base`: Interface definitions for the most commonly used data types. Commonly used data
       classes, helper functions and utilities.
@@ -61,6 +86,10 @@ started this project so future refactorings are to be expected. This is the curr
     - `:permissions`: Request and observe permission status for this app
     - `:preferences`: Store user preferences; uses AndroidX Datastore
     - `:profiles`: Manage user profiles on the device
+    - `:shared`: Shared contracts (Apache-2.0, like `plugins/sdk`); re-exported by `:core:base`.
+- `:plugins:sdk`: The published plugin SDK (`de.mm20.launcher2:plugin-sdk`, Apache-2.0).
+  Its coordinates and the `de.mm20.launcher2` namespace must not be renamed.
+- `:baselineprofile`: Baseline Profile generation for startup performance.
 - `:ui-kmp`: Compose Multiplatform (`commonMain`, JVM, Android) shared screens and palette. Hosted from `:app:ui`. **Not** a direct dependency of `:app:app`.
 - `:libs`: Somewhat standalone modules and 3rd party libraries that do not depend on `:core:base`
     - `:address-formatter`: Fork of https://github.com/woheller69/AndroidAddressFormatter (because
@@ -71,6 +100,8 @@ started this project so future refactorings are to be expected. This is the curr
     - `:nextcloud`: Nextcloud APIs and Nextcloud sign-in; used by `:accounts` and `:files`
     - `:owncloud`: Owncloud APIs and Owncloud sign-in; used by `:accounts` and `:files`
     - `:webdav`: common APIs for WebDAV search, used by `:nextcloud` and `:owncloud`
+    - `:appops-next`, `:shizuku-next`: App Ops and Shizuku/root helper libraries.
+    - `:kotpass`: KeePass database library (vendored).
 
 Most of the modules have a `Module.kt` file in their root which contains Koin definitions to make
 the APIs accessible to other modules.

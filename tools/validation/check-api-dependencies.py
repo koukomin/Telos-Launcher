@@ -16,7 +16,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ALLOWLIST = pathlib.Path(__file__).with_name("api-dependencies-allowlist.txt")
-API_RE = re.compile(r"^\s*api\((.+)\)\s*$")
+API_RE = re.compile(r"^\s*api\((.+)\)\s*(?://.*)?$")
+SKIP_PARTS = {"build-logic", "build", ".gradle", "node_modules", ".git"}
 
 
 def main() -> int:
@@ -30,7 +31,7 @@ def main() -> int:
         }
     found = []
     for build_file in sorted(ROOT.rglob("build.gradle.kts")):
-        if "build-logic" in build_file.parts:
+        if SKIP_PARTS & set(build_file.relative_to(ROOT).parts):
             continue
         rel = build_file.relative_to(ROOT).as_posix()
         for line in build_file.read_text(encoding="utf-8", errors="ignore").splitlines():
@@ -41,7 +42,11 @@ def main() -> int:
     for entry in found:
         mark = "ok " if entry in allowed else "NEW"
         print(f"[{mark}] {entry}")
-    print(f"{len(found)} api() declarations, {len(unlisted)} not in allowlist")
+    stale = sorted(allowed - set(found))
+    for entry in stale:
+        print(f"[stale] {entry} (in allowlist but no longer declared)")
+    print(f"{len(found)} api() declarations, {len(unlisted)} not in allowlist, "
+          f"{len(stale)} stale allowlist entries")
     if strict and unlisted:
         print("Add a justification to the allowlist or switch to implementation().")
         return 1

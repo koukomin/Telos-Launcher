@@ -40,6 +40,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.ui.layout.UiRadius
+import de.mm20.launcher2.ui.layout.UiSpacing
 
 internal data class FilesTab(val id: Long, val browser: FilesViewModel, val store: ViewModelStore)
 
@@ -147,7 +153,7 @@ fun FilesScreen() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val filesPrefs = remember { context.getSharedPreferences("telos_files", android.content.Context.MODE_PRIVATE) }
     var lockOnOpen by remember { mutableStateOf(filesPrefs.getBoolean("lock_on_open", false)) }
-    val filesUnlocked by de.mm20.launcher2.comms.privacy.PrivacySession.filesUnlocked.collectAsState()
+    val filesUnlocked by de.mm20.launcher2.comms.privacy.PrivacySession.filesUnlocked.collectAsStateWithLifecycle()
     val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
     de.mm20.launcher2.ui.component.AuthGate(
         enabled = lockOnOpen,
@@ -235,14 +241,15 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
                 val accent = TelosCyber.accentFor(index)
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(UiRadius.Medium))
                         .background(if (selected) accent.copy(alpha = 0.22f) else scheme.surfaceContainerHigh)
                         .then(
-                            if (selected) Modifier.border(1.dp, accent, RoundedCornerShape(16.dp))
+                            if (selected) Modifier.border(1.dp, accent, RoundedCornerShape(UiRadius.Medium))
                             else Modifier
                         )
-                        .clickable { workspace.select(tab.id) }
-                        .padding(start = 12.dp, end = if (workspace.tabs.size > 1) 4.dp else 12.dp, top = 6.dp, bottom = 6.dp),
+                        .semantics { this.selected = selected }
+                        .clickable(role = Role.Tab) { workspace.select(tab.id) }
+                        .padding(start = UiSpacing.Medium, end = if (workspace.tabs.size > 1) UiSpacing.XSmall else UiSpacing.Medium, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -263,7 +270,7 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
                                 .padding(start = 4.dp)
                                 .size(20.dp)
                                 .clip(CircleShape)
-                                .clickable { workspace.close(tab.id) }
+                                .clickable(role = Role.Button) { workspace.close(tab.id) }
                                 .padding(2.dp),
                         )
                     }
