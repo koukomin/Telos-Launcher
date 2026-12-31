@@ -201,6 +201,7 @@ dependencies {
     implementation(project(":data:unitconverter"))
     implementation(project(":services:keepasstl"))
     implementation(project(":app:ui"))
+    implementation(project(":feature:notes"))
     implementation(project(":data:weather"))
     implementation(project(":data:websites"))
     implementation(project(":data:webappshortcuts"))
