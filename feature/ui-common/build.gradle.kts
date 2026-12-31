@@ -44,6 +44,14 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.webkit)
+    implementation(libs.androidx.emojipicker)
+    implementation(libs.androidx.constraintlayout.compose)
+    implementation(libs.markdown)
+    implementation(libs.coil.core)
+    implementation(libs.coil.compose)
 
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
@@ -59,6 +67,7 @@ dependencies {
     implementation(project(":data:weather"))
     implementation(project(":services:files"))
     implementation(project(":services:downloads"))
+    implementation(project(":services:search"))
 
     testImplementation(libs.bundles.tests)
 }
