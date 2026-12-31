@@ -203,3 +203,59 @@ Remaining `:app:ui` split work is screen-level feature extraction
 (`:feature:files`, `:feature:camera`, `:feature:fit`, media, comms)
 and shrinking the settings shell, per stages 2-3 above. No infra
 library is re-exported through a boundary module any more.
+
+## Stage 5 progress — screen-level feature extraction (2026-12-31)
+
+Extracted feature modules (Kotlin package names kept unchanged, so
+navigation routes, manifest class names and imports stay compatible;
+`:app:ui` depends on each feature):
+
+- `:feature:ui-common` — shared foundation first: composition locals,
+  layout/spacing, theme (incl. `LauncherTheme`), virtual-app chrome,
+  search/share chrome, weather chrome, photo helpers, files/media
+  helpers (`FsModel`, `PreviewCatalog`, `DocumentTypes`,
+  `GraphicPreviews`, trash dialogs, `RemoteVideo`), gauges, and the
+  cross-feature contracts (`TelosActivityIntents` component-name
+  intents for shell activities, `SyncTrash` hook registered by the
+  shell at startup).
+- `:feature:calculator` (6 main files + tests; QS tile manifest entry
+  stays in `:app:ui`).
+- `:feature:notes` (10 main files + tests; `notesModule` moved,
+  `:app:app` depends on the feature directly).
+- `:feature:weather` (12 main files + tests; settings weather screen
+  stays in the shell, its route object lives in `:feature:ui-common`).
+- `:feature:camera` (23 main files + unit tests; androidTests that
+  reference shell routes stayed in `:app:ui`).
+- `:feature:fit` (43 main files + tests; fit screens still use Health
+  Connect record types directly, so the feature declares
+  `androidx.health.connect.client` itself).
+- `:feature:files` (34 main files incl. `remote/`, + tests; opens
+  photo/document/trim/installer activities through
+  `TelosActivityIntents`, sync trash through `SyncTrash`).
+
+`:app:ui` still holds ~959 main-source files. Largest remaining
+packages: settings (202), launcher shell (187), media (121),
+component (83), comms (59), network (35), sync (23), keyboard (23),
+desktopmode (22), system (20), downloads (19), store (12), games (11).
+
+Remaining blockers / next steps, most isolated first:
+
+1. Move the rest of `component/preferences/*`, `component/dialogs/*`
+   and small shared pieces (`BaseActivity`, `MediaFrame`,
+   `UriDeleteDialog`, `WebAppProfiles`, `DesktopLanPairClient`) into
+   `:feature:ui-common`; that unblocks `:feature:sync`,
+   `:feature:downloads`, `:feature:store`, `:feature:keyboard`.
+2. Media (121 files: akou/docs/hub/music/photos/stremio/trim/tv/
+   video/youtube) needs sub-feature extraction per subpackage, not a
+   single move; docs/photos/video activities are already addressed
+   through `TelosActivityIntents` from files.
+3. Comms (59 files) is coupled to contacts/messages/calls activities,
+   services and widgets; extract after media subpackages it uses.
+4. Settings shell (202 files) shrinks last: move domain settings
+   screens into the feature modules that own them once those exist
+   (weather settings screen is the first candidate).
+
+No Gradle compile was run for stage 5 (no Android SDK in the working
+environment); CI must confirm the new modules, same-package splits
+across modules, internal-to-public visibility changes, feature
+dependency lists, manifest class resolution and androidTest deps.
