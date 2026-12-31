@@ -1,0 +1,36 @@
+package de.mm20.launcher2.ui.component
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.base.R as BaseR
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun MissingPermissionBanner(
+    modifier: Modifier = Modifier,
+    text: String,
+    onClick: () -> Unit,
+    secondaryAction: @Composable () -> Unit = {}
+) {
+    Banner(
+        modifier = modifier,
+        text = text,
+        icon = BaseR.drawable.lock_24px,
+        primaryAction = {
+            Button(
+                modifier = Modifier.padding(start = 8.dp),
+                onClick = onClick
+            ) {
+                Text(
+                    stringResource(I18nR.string.grant_permission),
+                )
+            }
+        },
+        secondaryAction = secondaryAction
+    )
+}

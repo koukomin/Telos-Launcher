@@ -81,6 +81,9 @@ dependencies {
     implementation(project(":feature:downloads"))
     implementation(project(":feature:store"))
     implementation(project(":feature:network"))
+    implementation(project(":feature:desktopmode"))
+    implementation(project(":feature:system"))
+    implementation(project(":feature:games"))
     implementation(project(":libs:appops-next"))
     // Speech/OCR infra is declared behind :services:speech.
     implementation(project(":services:speech"))
