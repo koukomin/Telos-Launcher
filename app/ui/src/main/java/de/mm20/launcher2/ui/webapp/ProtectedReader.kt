@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.network.api.LocalProxyState
+import de.mm20.launcher2.network.api.ProtectedHttpFetch
 import de.mm20.launcher2.network.api.WireguardLocalProxy
 import de.mm20.launcher2.network.tor.TorController
 import de.mm20.launcher2.network.tor.TorStatus
@@ -19,13 +20,9 @@ import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.webappshortcuts.webReaderText
 import java.net.InetSocketAddress
 import java.net.Proxy
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.koin.compose.koinInject
 
 /** No direct mode: every connection, including redirects, uses the selected local proxy. */
@@ -41,21 +38,6 @@ internal fun readerProxy(reader: WebReader?, torReady: Boolean, socksPort: Int, 
     }
     if (port !in 1..65535) return null
     return Proxy(type, InetSocketAddress("127.0.0.1", port))
-}
-
-internal fun readerCall(url: String, proxy: Proxy): okhttp3.Call {
-    require(proxy.type() != Proxy.Type.DIRECT)
-    val target = url.toHttpUrl()
-    require(target.isHttps && target.username.isEmpty() && target.password.isEmpty())
-    val client = OkHttpClient.Builder().proxy(proxy)
-        .dns(object : okhttp3.Dns {
-            override fun lookup(hostname: String): List<java.net.InetAddress> =
-                if (hostname == "127.0.0.1") listOf(java.net.InetAddress.getByName(hostname))
-                else throw java.net.UnknownHostException()
-        })
-        .followSslRedirects(false).retryOnConnectionFailure(false)
-        .callTimeout(30, TimeUnit.SECONDS).build()
-    return client.newCall(Request.Builder().url(target).build())
 }
 
 @Composable
@@ -84,18 +66,11 @@ internal fun ProtectedReader(pin: WebAppShortcut, onClose: () -> Unit) {
                 var result by remember { mutableStateOf<String?>(null) }
                 val scope = rememberCoroutineScope()
                 DisposableEffect(Unit) {
-                    val call = runCatching { readerCall(pin.url, proxy) }.getOrNull()
+                    val call = runCatching { ProtectedHttpFetch.create(pin.url, proxy) }.getOrNull()
                     val job = scope.launch {
                         result = withContext(Dispatchers.IO) {
                             try {
-                                call?.execute()?.use { response ->
-                                    require(response.isSuccessful)
-                                    val body = response.body
-                                    require(body.contentType()?.type == "text")
-                                    val source = body.source()
-                                    require(!source.request(1_048_577L))
-                                    webReaderText(body.string())
-                                }.orEmpty()
+                                call?.let { webReaderText(it.executeText(1_048_576L)) }.orEmpty()
                             } catch (_: Exception) { "" }
                         }
                     }
