@@ -1,0 +1,8 @@
+- fix(desktop-vm): bind Avalonia routed events with compatible signatures
+- fix(notes): package AndroidJUnitRunner in instrumentation APK
+- ci: print crash buffer for Notes instrumentation diagnostics
+- fix(desktop-vm): use existing mock location API for GPX playback
+- test(context-profiles): use current typed network overrides
+- fix(drawer): retain keyed model identity without detached compositions
+- fix(desktop-vm): bind separate disk and snapshot actions
+- test(fit): import relocated health s
