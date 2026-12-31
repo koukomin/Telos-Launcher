@@ -1,0 +1,6 @@
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): remove moved engine file from app:ui
+- refactor(camera): move capture engine to services:camera
