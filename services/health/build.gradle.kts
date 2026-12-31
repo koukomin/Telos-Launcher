@@ -22,7 +22,7 @@ dependencies {
     // Health Connect infra extracted from :app:ui (stages 1-4 of
     // docs/dev-notes/app-ui-split-plan.md); usages live here now.
     implementation(libs.androidx.health.connect.client)
-    implementation(libs.androidx.work)
+    api(libs.androidx.work)
     testImplementation(libs.bundles.tests)
     testImplementation("org.json:json:20261213")
 }

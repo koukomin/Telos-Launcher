@@ -4,3 +4,4 @@ data/database/build.gradle.kts:libs.androidx.roomruntime
 data/database/build.gradle.kts:libs.androidx.room
 core/preferences/build.gradle.kts:libs.androidx.datastore
 core/base/build.gradle.kts:project(":core:shared")
+services/health/build.gradle.kts:libs.androidx.work

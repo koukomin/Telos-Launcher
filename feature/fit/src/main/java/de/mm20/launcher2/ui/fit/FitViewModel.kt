@@ -162,7 +162,7 @@ class FitViewModel : ViewModel(), SensorEventListener {
     internal fun setSharing(enabled: Boolean, context: Context, onEnabled: () -> Unit) {
         writeJournal(context) {
             setSharing(enabled)
-            if (enabled) FitHealthSharing.startBackgroundSync(context.applicationContext)
+            if (enabled) FitHealthSharing.startBackgroundSync(context.applicationContext, FitHealthShareWorker::class.java)
             else FitHealthSharing.cancelScheduled(context.applicationContext)
             if (enabled) onEnabled()
         }

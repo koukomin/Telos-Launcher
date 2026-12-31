@@ -37,6 +37,7 @@ internal class FitJournalRepository(
     private val legacy: SharedPreferences,
     private val routes: FitRouteStore? = null,
 ) : FitShareQueue {
+    override val workerClass get() = FitHealthShareWorker::class.java
     private val dao get() = db.journal()
 
     suspend fun prepare() = withContext(Dispatchers.IO) {

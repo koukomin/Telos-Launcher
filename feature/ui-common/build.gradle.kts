@@ -24,6 +24,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.uitooling)
     implementation(libs.bundles.kotlin)
 
     implementation(libs.androidx.compose.runtime)
