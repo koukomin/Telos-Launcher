@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.hdrLuminance
+import de.mm20.launcher2.services.camera.hdrEdgeMoved
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.File

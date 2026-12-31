@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.zxing.core)
     implementation(libs.androidx.media3.common)
+    implementation(libs.litert.camera)
     implementation(libs.androidx.media3.effect)
     implementation(libs.androidx.media3.transformer)
     testImplementation(libs.bundles.tests)

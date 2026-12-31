@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.hdrEdgeMoved
+import de.mm20.launcher2.services.camera.hdrExposureOrder
+
 import org.junit.Assert.*
 import org.junit.Test
 

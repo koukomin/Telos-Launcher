@@ -1,6 +1,6 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 
-package de.mm20.launcher2.ui.camera
+package de.mm20.launcher2.services.camera
 
 import android.content.Context
 import android.opengl.GLES20.*
@@ -108,7 +108,7 @@ private fun GlProgram.draw(texture: Int, stepX: Float, stepY: Float, mask: Int? 
     GlUtil.checkGlError()
 }
 
-internal val cameraNightscapeEffect = GlEffect { _, useHdr ->
+val cameraNightscapeEffect = GlEffect { _, useHdr ->
     val program = shader(NIGHT)
     object : BaseGlShaderProgram(useHdr, 1) {
         private var size = Size(1, 1)
@@ -125,7 +125,7 @@ internal val cameraNightscapeEffect = GlEffect { _, useHdr ->
     }
 }
 
-internal fun cameraPortraitEffect(context: Context): GlEffect =
+fun cameraPortraitEffect(context: Context): GlEffect =
     ByteBufferGlEffect(PortraitProcessor(context.applicationContext))
 
 /** MediaPipe runs offline on a small, aspect-preserving input. Only the mask is transferred to the GPU. */

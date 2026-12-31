@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.camera
+package de.mm20.launcher2.services.camera
 
 import android.content.Context
 import java.io.File
@@ -8,7 +8,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /** Private failed exports; only recognized files in these two directories can be saved or deleted. */
-internal class CameraVideoRecoveryStore(
+class CameraVideoRecoveryStore(
     private val durableDir: File,
     private val cacheDir: File,
     private val move: (File, File) -> Boolean = File::renameTo,
@@ -77,7 +77,7 @@ internal class CameraVideoRecoveryStore(
 }
 
 /** Never discard either copy until publication or recovery has succeeded. */
-internal fun <T> publishCreativeVideo(
+fun <T> publishCreativeVideo(
     source: File,
     processed: File,
     cancelled: () -> Boolean,

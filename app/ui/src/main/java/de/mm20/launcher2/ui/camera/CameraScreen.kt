@@ -1,5 +1,9 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.services.camera.CameraVideoRecoveryStore
+
+import de.mm20.launcher2.services.camera.zoomStops
+
 import de.mm20.launcher2.services.camera.rawBracket
 import de.mm20.launcher2.services.camera.CameraCode
 import de.mm20.launcher2.services.camera.CameraRawCapture
