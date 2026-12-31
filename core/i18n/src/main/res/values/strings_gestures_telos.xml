@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="gesture_action_category_telos_apps">@string/hc_telos_apps</string>
+    <string name="gesture_hints_intro">Gestures are performed on the home screen, on empty space or over the app grid: swipe down, up, left or right, double-tap, pinch in or out, and two-finger swipe up or down. Assign an action to each gesture below; gestures set to “No action” stay inactive. Swiping up on an app icon opens its quick actions.</string>
 </resources>

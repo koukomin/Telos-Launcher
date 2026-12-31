@@ -3,7 +3,12 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +64,14 @@ fun GestureSettingsScreen() {
     val telosNavigation by viewModel.telosNavigation.collectAsStateWithLifecycle(false)
     val telosRecents by viewModel.telosRecents.collectAsStateWithLifecycle(false)
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_gestures)) {
+        item {
+            Text(
+                text = stringResource(I18nR.string.gesture_hints_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_telos_navigation)) {
                 GuardedPreference(
