@@ -1,0 +1,11 @@
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): remove weather from :app:ui
+- refactor(ui): extract weather to :feature:weather
+- refactor(ui): remove weather chrome from :app:ui
+- refactor(ui): remove weather chrome from :a
