@@ -1,0 +1,2 @@
+- refactor(files): move Fs domain types to services:files
+- docs: record stage 3 boundary APIs in app-ui split plan
