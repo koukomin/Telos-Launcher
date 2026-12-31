@@ -33,3 +33,38 @@ of `:app:ui` plus the affected-module unit tests, before the next step.
 - Expect circular dependencies to surface; break them by moving the shared
   type down to `core:`/`data:`, never by adding a new `api()` leak without
   an allowlist justification.
+
+## Stage 1 inventory (verified against `app/ui/build.gradle.kts`)
+
+Direct infra dependencies currently declared in `:app:ui` that belong
+behind the `:data:files` / `:services:files` boundary, grouped by the
+feature that pulls them in:
+
+- **Telos Files — network/cloud storage and archives:** `okhttp`, `sshj`,
+  `smbj`, `commons-net`, `commons-compress`, `tukaani-xz` (optional
+  commons-compress dependency for .xz/.tar.xz/LZMA), `zip4j` (password
+  zips), `libarchive-android` (`defaultImplementation` only — prebuilt
+  native code, not for F-Droid; the flavor split must move with it),
+  `bouncycastle`.
+- **Telos PDF tools:** `pdfbox-android`.
+- **Speech/OCR:** `vosk-android`, `jna` (AAR), `tesseract4android`.
+- **Camera/health:** CameraX (`core`, `camera2`, `lifecycle`, `view`,
+  `video`, `extensions`), `health-connect-client`.
+- **System bridges:** `shizuku-api`, `hiddenapibypass`.
+
+Constraints that must move together with the Files/PDF group:
+
+- The Bouncy Castle deduplication at the bottom of
+  `app/ui/build.gradle.kts`: `bcprov/bcpkix/bcutil-jdk15to18` exclusions
+  (pdfbox) versus the `jdk18on` builds (sshj), plus the
+  `useVersion(libs.versions.bouncycastle)` pin. Splitting the
+  dependencies without this block reintroduces duplicate classes.
+- The `default`/`fdroid` flavor split for `libarchive-android`.
+
+Execution order for Stage 1, one commit each, CI compile of `:app:ui`
+after each: (1) create the boundary module with the Files group and the
+Bouncy Castle block, move usages, drop the direct declarations from
+`:app:ui`; (2) same for pdfbox; (3) speech/OCR; (4) camera/health;
+(5) system bridges. Do not start a step without a green compile of the
+previous one — usage sites are spread across the UI tree and a missed
+import only surfaces at compile time.
