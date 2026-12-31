@@ -17,11 +17,11 @@ dependencies {
     implementation(libs.bundles.kotlin)
     implementation(project(":core:base"))
 
-    // Speech/OCR infra extracted from :app:ui in stage 1 of
-    // docs/dev-notes/app-ui-split-plan.md. Transitional api() declarations:
-    // usages still live in :app:ui, so consumers keep the same compile
-    // classpath until the code moves here.
-    api(libs.vosk.android)
-    api("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+    // Speech/OCR infra extracted from :app:ui (docs/dev-notes/app-ui-split-plan.md).
+    // Vosk/JNA usages moved here in stage 2, so they are implementation();
+    // Tesseract is still used from :app:ui (DocumentScanEngine) and stays
+    // a transitional api() until the OCR code moves.
+    implementation(libs.vosk.android)
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
     api(libs.tesseract4android)
 }

@@ -16,8 +16,6 @@ services/files/build.gradle.kts:libs.tukaani.xz
 services/files/build.gradle.kts:libs.zip4j
 services/files/build.gradle.kts:libs.bouncycastle
 services/files/build.gradle.kts:libs.pdfbox.android
-services/speech/build.gradle.kts:libs.vosk.android
-services/speech/build.gradle.kts:"net.java.dev.jna:jna:${libs.versions.jna.get()}@aar"
 services/speech/build.gradle.kts:libs.tesseract4android
 services/camera/build.gradle.kts:libs.androidx.camera.core
 services/camera/build.gradle.kts:libs.androidx.camera.camera2

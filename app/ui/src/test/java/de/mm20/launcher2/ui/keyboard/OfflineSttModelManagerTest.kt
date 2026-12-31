@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
+import de.mm20.launcher2.services.speech.OfflineSttModelManager
 
 class OfflineSttModelManagerTest {
 
