@@ -1,0 +1,9 @@
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): remove virtual-app chrome from :app:ui
+- refactor(ui): move virtual-app chrome to :feature:ui-common
+- refactor(ui): remove shared UI foundation from :app
