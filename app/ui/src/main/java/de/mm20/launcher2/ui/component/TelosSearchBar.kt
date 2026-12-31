@@ -240,9 +240,9 @@ private fun SearchPill(
 @Composable
 fun SearchEmptyState(query: String, modifier: Modifier = Modifier, onClear: (() -> Unit)? = null) {
     Column(
-        modifier.fillMaxWidth().padding(32.dp),
+        modifier.fillMaxWidth().padding(UiSpacing.XLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium, Alignment.CenterVertically),
     ) {
         Icon(
             painterResource(BaseR.drawable.search_24px),
