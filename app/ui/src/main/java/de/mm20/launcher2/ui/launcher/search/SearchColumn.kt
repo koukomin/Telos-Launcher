@@ -619,7 +619,11 @@ fun SearchColumn(
                         missingShortcutsPermission || missingContactsPermission ||
                         missingLocationPermission || missingFilesPermission
                     if (!hasAnyResults && !permissionPromptVisible) {
-                        item(key = "search-empty-or-loading") {
+                        // Distinct keys/content types for loading vs empty so the
+                        // LazyColumn never slot-reuses one composition for the other
+                        // while the query is settling.
+                        val searchStateKey = if (settledQuery != query) "search-loading" else "search-empty"
+                        item(key = searchStateKey, contentType = { searchStateKey }) {
                             if (settledQuery != query) {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(32.dp),

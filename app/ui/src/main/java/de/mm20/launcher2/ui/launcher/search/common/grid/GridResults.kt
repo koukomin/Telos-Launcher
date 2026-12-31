@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.SavableSearchable
@@ -58,9 +57,6 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
     }
 
     val rows = ceil(items.size / columns.toFloat()).toInt()
-    val seen = HashSet<String>()
-    val duplicates = HashSet<String>()
-    for (item in items) if (!seen.add(item.key)) duplicates.add(item.key)
     items(
         rows,
         key = { row -> "$key-row-$row" },
@@ -100,11 +96,16 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
                     if (item != null) {
                         androidx.compose.runtime.key(item.key) {
                             Box(modifier = Modifier.weight(1f)) {
-                                val registry = LocalGridMovableItems.current
-                                if (registry != null && item.key !in duplicates) {
-                                    val movable = remember(registry, key, item.key) { registry.content("$key:${item.key}") }
-                                    movable { itemContent(item) }
-                                } else itemContent(item)
+                                // Do not wrap grid items in cached movableContent: a
+                                // movable item that leaves the LazyColumn stays alive
+                                // as a deactivated composition in the registry, and
+                                // state updates (badge/icon flows, ripple/semantics
+                                // changes) can then apply to its deactivated LayoutNode,
+                                // crashing with "Apply is called on deactivated node"
+                                // (seen in drawer search on Compose 1.12.1). Rendering
+                                // directly keeps disposal/reuse inside the LazyColumn;
+                                // item view models are cached separately.
+                                itemContent(item)
                             }
                         }
                     } else {
