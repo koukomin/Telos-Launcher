@@ -716,38 +716,24 @@ public static class DiskCompactAndPrecheck
 
     public static async Task<string> CompactDiskOfflineAsync(VmConfig cfg)
     {
-        var src = StorageEngine.GetDiskPath(cfg);
-        if (!File.Exists(src)) return "No disk image found to compact.";
-        if (cfg.VaultEncrypted) return "Encrypted LUKS vault compaction requires manual passphrase unlock; skipped for safety.";
-
-        var qemuImg = PlatformInfo.ResolveTool(PlatformInfo.QemuImgName);
-        var beforeBytes = new FileInfo(src).Length;
-        var tmp = src + ".compact.tmp";
-        if (File.Exists(tmp)) File.Delete(tmp);
-
-        var psi = new ProcessStartInfo { FileName = qemuImg, CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true };
-        foreach (var a in new[] { "convert", "-O", "qcow2", "-c", src, tmp }) psi.ArgumentList.Add(a);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Could not launch qemu-img.");
-        var err = await proc.StandardError.ReadToEndAsync();
-        await proc.WaitForExitAsync();
-
-        if (proc.ExitCode != 0 || !File.Exists(tmp) || new FileInfo(tmp).Length < 65536)
+        try
         {
-            try { File.Delete(tmp); } catch { }
-            return $"Compact failed: {err.Trim()}";
+            var stats = StorageEngine.GetStats(cfg);
+            if (!stats.Exists) return "No disk image found to compact.";
+            if (!stats.MetadataVerified) return "Disk metadata could not be verified.";
+            if (stats.Encrypted) return "Encrypted LUKS vault compaction requires passphrase unlock in Storage.";
+            string result = "";
+            var log = new SynchronousProgress(msg => result = msg);
+            await StorageEngine.CompactAndShrinkAsync(cfg, (int)Math.Ceiling(stats.VirtualGb), "", log);
+            return result;
         }
-
-        var afterBytes = new FileInfo(tmp).Length;
-        if (afterBytes >= beforeBytes)
-        {
-            try { File.Delete(tmp); } catch { }
-            return $"Disk already compact ({beforeBytes / (1024 * 1024)} MB).";
-        }
-
-        File.Move(tmp, src, overwrite: true);
-        double savedMb = (beforeBytes - afterBytes) / (1024.0 * 1024.0);
-        return $"Compacted disk: saved {savedMb:F1} MB ({beforeBytes / (1024 * 1024)} MB → {afterBytes / (1024 * 1024)} MB).";
+        catch (Exception ex) { return $"Compact failed: {ex.Message}"; }
     }
+    private sealed class SynchronousProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
+    }
+
 }
 
 /// <summary>

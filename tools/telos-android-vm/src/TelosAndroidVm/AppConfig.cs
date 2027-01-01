@@ -114,6 +114,7 @@ public sealed class VmConfig
 
 public static class ConfigStore
 {
+    private static readonly object SaveGate = new();
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         WriteIndented = true,
@@ -174,13 +175,24 @@ public static class ConfigStore
 
     public static void Save(VmConfig cfg)
     {
-        EnsureDefaults(cfg);
-        var root = ResolveDataRoot(cfg);
-        Directory.CreateDirectory(root);
-        var path = Path.Combine(root, "config.json");
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(cfg, JsonOpts), Encoding.UTF8);
-        File.Move(tmp, path, overwrite: true);
+        lock (SaveGate)
+        {
+            EnsureDefaults(cfg);
+            var root = ResolveDataRoot(cfg);
+            Directory.CreateDirectory(root);
+            var path = Path.Combine(root, "config.json");
+            var tmp = VmHostSafety.TemporarySibling(path);
+            try
+            {
+                using (var stream = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, cfg, JsonOpts);
+                    stream.Flush(true);
+                }
+                File.Move(tmp, path, overwrite: true);
+            }
+            finally { VmHostSafety.TryDelete(tmp); }
+        }
     }
 
     public static bool IsDirectoryWritable(string dir)

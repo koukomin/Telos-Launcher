@@ -24,6 +24,7 @@ public sealed class TelosUpdateInfo
     public long DesktopAssetSize { get; set; }
     public string? ChecksumsUrl { get; set; }
     public string? PrebuiltBaseUrl { get; set; }
+    internal TelosReleaseAsset? PrebuiltBaseAsset { get; set; }
     public string ReleaseUrl { get; set; } = "https://github.com/koukomin/Telos-Launcher/releases";
 }
 
@@ -62,6 +63,26 @@ public static class UpdateEngine
         return client;
     }
 
+    public static async Task DownloadPrebuiltBaseAsync(VmConfig cfg, TelosUpdateInfo info,
+        IProgress<(double Percent, string Status)>? progress, CancellationToken ct = default)
+    {
+        var asset = info.PrebuiltBaseAsset ?? throw new InvalidDataException("No official pre-built image selected.");
+        var destination = StorageEngine.GetDiskPath(cfg);
+        if (File.Exists(destination)) throw new IOException("An existing vault will not be overwritten.");
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        string temporary = VmHostSafety.TemporarySibling(destination);
+        try
+        {
+            using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromMinutes(2));
+            var client = new TelosReleaseClient(http);
+            string digest = await client.ResolveSha256Async(asset, ct);
+            await client.DownloadToTemporaryAsync(asset, digest, temporary, progress, ct);
+            ct.ThrowIfCancellationRequested();
+            await StorageEngine.ImportUnencryptedVaultAsync(cfg, temporary);
+        }
+        finally { VmHostSafety.TryDelete(temporary); }
+    }
+
     public static async Task<TelosUpdateInfo> CheckTelosUpdateAsync(VmConfig cfg)
     {
         using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromSeconds(30));
@@ -89,7 +110,8 @@ public static class UpdateEngine
             DesktopAssetSize = desktop?.Size ?? 0,
             DesktopUpdateAvailable = desktop != null && (!hostKnown || TelosReleaseVersion.IsDesktopUpdate(running, desktop.Version)),
             ChecksumsUrl = desktop?.ChecksumsUrl?.AbsoluteUri,
-            PrebuiltBaseUrl = selection.PrebuiltBaseUrl?.AbsoluteUri,
+            PrebuiltBaseUrl = selection.PrebuiltBaseAsset?.Url.AbsoluteUri,
+            PrebuiltBaseAsset = selection.PrebuiltBaseAsset,
         };
         if (desktop != null)
         {

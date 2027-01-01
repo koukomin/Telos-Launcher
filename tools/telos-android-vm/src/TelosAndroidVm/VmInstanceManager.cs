@@ -134,7 +134,11 @@ public static class VmInstanceManager
 
     public static async Task<(bool Ok, string Message)> CreateThinCloneAsync(VmConfig cfg, string rawName)
     {
-        var name = SanitizeName(rawName);
+        if (!IsSafeName(rawName) || string.Equals(rawName.Trim(), "default", StringComparison.OrdinalIgnoreCase))
+            return (false, "Choose a unique instance name containing letters, digits, hyphens or underscores; default is reserved.");
+        var name = rawName.Trim();
+        if (!string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
+            return (false, "Create thin clones from the primary VM.");
         var baseDisk = StorageEngine.GetDiskPath(cfg);
         if (!File.Exists(baseDisk))
             return (false, "Create or boot the primary VM vault first before cloning.");
@@ -152,28 +156,51 @@ public static class VmInstanceManager
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
-        foreach (var a in new[] { "create", "-f", "qcow2", "-b", baseDisk, "-F", "qcow2", dest })
+        string temporary = VmHostSafety.TemporarySibling(dest, "qcow2");
+        foreach (var a in new[] { "create", "-f", "qcow2", "-b", baseDisk, "-F", "qcow2", temporary })
             psi.ArgumentList.Add(a);
 
         try
         {
+            using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+            var stats = StorageEngine.GetStats(cfg);
+            if (!stats.MetadataVerified || stats.Encrypted || stats.HasExternalBacking)
+                return (false, "Thin clones require a verified standalone unencrypted primary image.");
             using var p = Process.Start(psi);
             if (p == null) return (false, "Could not run qemu-img.");
-            var err = await p.StandardError.ReadToEndAsync();
-            await p.WaitForExitAsync();
-            if (p.ExitCode == 0 && File.Exists(dest))
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var stdout = p.StandardOutput.ReadToEndAsync(deadline.Token);
+            var stderr = p.StandardError.ReadToEndAsync(deadline.Token);
+            try { await p.WaitForExitAsync(deadline.Token); }
+            catch (OperationCanceledException)
+            {
+                try { if (!p.HasExited) p.Kill(true); } catch { }
+                return (false, "Creating the thin clone timed out.");
+            }
+            _ = await stdout;
+            var err = await stderr;
+            if (p.ExitCode == 0 && File.Exists(temporary))
+            {
+                File.Move(temporary, dest, overwrite: false);
                 return (true, $"Created thin clone '{name}' (backing file = primary vault, minimal disk space).");
+            }
             return (false, string.IsNullOrWhiteSpace(err) ? "qemu-img clone failed." : err.Trim());
         }
         catch (Exception ex) { return (false, ex.Message); }
+        finally { VmHostSafety.TryDelete(temporary); }
     }
 
     public static bool DeleteInstance(VmConfig cfg, string name)
     {
-        if (!IsSafeName(name)) return false;
-        var path = Path.Combine(GetInstancesDir(cfg), $"{name}.qcow2");
+        if (!IsSafeName(name) || string.Equals(name.Trim(), "default", StringComparison.OrdinalIgnoreCase)) return false;
+        var path = Path.Combine(GetInstancesDir(cfg), $"{name.Trim()}.qcow2");
         if (!File.Exists(path)) return false;
-        try { File.Delete(path); return true; }
+        try
+        {
+            using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+            File.Delete(path);
+            return true;
+        }
         catch { return false; }
     }
 

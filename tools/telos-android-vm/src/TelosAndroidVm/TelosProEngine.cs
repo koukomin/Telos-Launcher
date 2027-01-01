@@ -424,6 +424,9 @@ public static class FullUninstallHelper
     {
         var removed = 0;
         var dataRoot = ConfigStore.ResolveDataRoot(cfg);
+        if (!string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Run the full wipe from the stopped primary instance.");
+        using var lease = VmHostSafety.AcquireVaultLease(dataRoot);
 
         try { removed += HostAppIntegration.RemoveAllShortcuts(); } catch { }
 
@@ -450,8 +453,7 @@ public static class FullUninstallHelper
             Path.Combine(dataRoot, "app-icons"),
             Path.Combine(dataRoot, "updates"),
             Path.Combine(dataRoot, "recordings"),
-            Path.Combine(dataRoot, "screenshots"),
-            Path.Combine(Path.GetTempPath(), "telos-incognito")
+            Path.Combine(dataRoot, "screenshots")
         ];
 
         foreach (var dir in dirsToDelete)

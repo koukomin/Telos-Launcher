@@ -956,15 +956,16 @@ public partial class MainWindow : Window
 
     private void RefreshStorageStats()
     {
-        var stats = StorageEngine.GetStats(_cfg);
-        var quotaGb = stats.Exists && stats.VirtualGb > 0 ? stats.VirtualGb : _cfg.DiskSizeGb;
+        var stats = StorageEngine.GetStats(_cfg, queryMetadata: !_vm.IsRunning && !_vm.IsTransitioning);
+        var quotaGb = stats.Exists && stats.MetadataVerified ? stats.VirtualGb : _cfg.DiskSizeGb;
         var usedGb = stats.Exists ? stats.ActualGb : 0;
 
-        HomeStorageText.Text = $"{usedGb:F1} / {quotaGb:F0} GB";
+        HomeStorageText.Text = stats.Exists && !stats.MetadataVerified ? $"{usedGb:F1} GB / quota not verified" : $"{usedGb:F1} / {quotaGb:F0} GB";
         StorageSummaryTitle.Text = stats.Exists
-            ? $"Actual footprint: {usedGb:F2} GB  /  Quota: {quotaGb:F0} GB"
+            ? (stats.MetadataVerified ? $"Actual footprint: {usedGb:F2} GB  /  Quota: {quotaGb:F0} GB" : $"File size: {usedGb:F2} GB / quota not verified")
             : $"Vault not created yet  ·  Selected quota: {_cfg.DiskSizeGb} GB";
-        StorageEncryptionBadge.Text = (stats.Exists ? stats.Encrypted : _cfg.VaultEncrypted) ? "AES-256 LUKS" : "Standard qcow2";
+        StorageEncryptionBadge.Text = stats.Exists && !stats.MetadataVerified ? "Encryption not verified" : (stats.Exists ? stats.Encrypted : _cfg.VaultEncrypted) ? "AES-256 LUKS" : "Standard qcow2";
+        StorageUsageBar.IsVisible = !stats.Exists || stats.MetadataVerified;
         StorageUsageBar.Maximum = Math.Max(1, quotaGb);
         StorageUsageBar.Value = Math.Min(quotaGb, usedGb);
         StoragePathText.Text = $"Path: {stats.Path}";
@@ -1369,6 +1370,7 @@ public partial class MainWindow : Window
 
     private void ModeSwitchInstalled_Click(object? sender, RoutedEventArgs e)
     {
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         _cfg.InstallMode = "installed";
         try
         {
@@ -1384,6 +1386,7 @@ public partial class MainWindow : Window
 
     private void WizardFinish_Click(object? sender, RoutedEventArgs e)
     {
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         try
         {
             WizErrorBanner.IsVisible = false;
@@ -1803,7 +1806,7 @@ public partial class MainWindow : Window
     private async void UpgradeAndroid_Click(object? sender, RoutedEventArgs e)
     {
         if (_pendingAndroidUpdate == null || string.IsNullOrEmpty(_pendingAndroidUpdate.ImageUrl)) return;
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
 
         UpdateProgressCard.IsVisible = true;
         try
@@ -1829,7 +1832,7 @@ public partial class MainWindow : Window
 
     private void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         AppendLog(UpdateEngine.RollbackAndroidImage(_cfg)
             ? "Rolled back to previous Android system image."
             : "No previous Android image backup found.");
@@ -1945,10 +1948,24 @@ public partial class MainWindow : Window
 
         if (int.TryParse(SettingsRamBox.Text, out var ram)) _cfg.RamMb = Math.Clamp(ram, 2048, 32768);
         if (int.TryParse(SettingsCpuBox.Text, out var cpu)) _cfg.CpuCores = Math.Clamp(cpu, 1, Environment.ProcessorCount);
-        if (int.TryParse(SettingsAdbPortBox.Text, out var port)) _cfg.AdbPort = Math.Clamp(port, 1024, 65535);
-        if (int.TryParse(SettingsVncPortBox.Text, out var vnc)) _cfg.VncPort = Math.Clamp(vnc, 5900, 5999);
-        if (int.TryParse(SettingsMonPortBox.Text, out var mon)) _cfg.MonitorPort = Math.Clamp(mon, 1024, 65535);
-        if (!string.IsNullOrWhiteSpace(SettingsSharedFolderBox.Text)) _cfg.SharedFolderPath = SettingsSharedFolderBox.Text.Trim();
+        var adbPort = int.TryParse(SettingsAdbPortBox.Text, out var port) ? port : _cfg.AdbPort;
+        var vncPort = int.TryParse(SettingsVncPortBox.Text, out var vnc) ? vnc : _cfg.VncPort;
+        var monitorPort = int.TryParse(SettingsMonPortBox.Text, out var mon) ? mon : _cfg.MonitorPort;
+        var sharedPath = string.IsNullOrWhiteSpace(SettingsSharedFolderBox.Text) ? _cfg.SharedFolderPath : SettingsSharedFolderBox.Text.Trim();
+        if (_vm.IsRunning || _vm.IsTransitioning)
+        {
+            if (adbPort != _cfg.AdbPort || vncPort != _cfg.VncPort || monitorPort != _cfg.MonitorPort || sharedPath != _cfg.SharedFolderPath)
+                AppendLog("Stop the VM before changing its ports or shared folder.");
+        }
+        else
+        {
+            try { VmHostSafety.ValidateLoopbackPorts(adbPort, vncPort, monitorPort, checkAvailability: false); }
+            catch (Exception ex) { AppendLog(ex.Message); return; }
+            _cfg.AdbPort = adbPort;
+            _cfg.VncPort = vncPort;
+            _cfg.MonitorPort = monitorPort;
+            _cfg.SharedFolderPath = sharedPath;
+        }
 
         Localization.Apply(_cfg.Language);
         ConfigStore.Save(_cfg);
@@ -1988,20 +2005,19 @@ public partial class MainWindow : Window
             var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
             if (!string.IsNullOrEmpty(info.PrebuiltBaseUrl))
             {
+                if (_vm.IsRunning || _vm.IsTransitioning) { PrebuiltStatusText.Text = Localization.T("msg_stop_first"); return; }
                 AdvProgressCard.IsVisible = true;
-                var dest = StorageEngine.GetDiskPath(_cfg);
                 var progress = new Progress<(double Percent, string Status)>(p =>
                 {
                     AdvProgressBar.Value = p.Percent;
                     AdvProgressLabel.Text = p.Status;
                     AdvProgressPct.Text = $"{p.Percent:F0}%";
                 });
-                await UpdateEngine.DownloadFileWithProgressAsync(info.PrebuiltBaseUrl, dest, null, progress);
-                _cfg.BootFromInstalledDiskOnly = true;
-                _cfg.VaultEncrypted = false;
-                ConfigStore.Save(_cfg);
-                PrebuiltStatusText.Text = $"✓ Downloaded ready-to-boot image (v{info.LatestVersion}). Installer skipped!";
+                await UpdateEngine.DownloadPrebuiltBaseAsync(_cfg, info, progress);
+                PrebuiltStatusText.Text = $"Verified and imported base image (v{info.LatestVersion}).";
                 ApplyConfigToUi();
+                RefreshStorageStats();
+
             }
             else
             {
@@ -2020,7 +2036,7 @@ public partial class MainWindow : Window
 
     private async void ImportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "Select Pre-built Android Base Image (.qcow2)",
@@ -2043,7 +2059,7 @@ public partial class MainWindow : Window
 
     private async void ExportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Export Current Disk as Pre-built Base Image",
@@ -2854,7 +2870,7 @@ public partial class MainWindow : Window
         BtnConfirmFullWipe.IsEnabled = false;
         try
         {
-            if (_vm.IsRunning) await _vm.StopAsync(_cfg);
+            if (_vm.IsRunning || _vm.IsTransitioning) await _vm.StopAsync(_cfg);
             var (_, summary) = FullUninstallHelper.WipeAllData(_cfg, WipeIncludeSharedCheck.IsChecked == true);
             FullWipeStatusText.Text = summary;
             AppendLog(summary);
@@ -2862,6 +2878,7 @@ public partial class MainWindow : Window
             RefreshSetupChecklist();
             RefreshHostAppLinksCount();
         }
+        catch (Exception ex) { FullWipeStatusText.Text = ex.Message; AppendLog(ex.Message); }
         finally
         {
             BtnConfirmFullWipe.IsEnabled = true;
@@ -3268,7 +3285,7 @@ public partial class MainWindow : Window
 
     private async void CompactDiskOffline_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { PerfStatusText.Text = "Stop the VM before compacting qcow2 disk."; return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { PerfStatusText.Text = "Stop the VM before compacting qcow2 disk."; return; }
         PerfStatusText.Text = "Compacting qcow2 disk (safe atomic swap)...";
         var msg = await DiskCompactAndPrecheck.CompactDiskOfflineAsync(_cfg);
         PerfStatusText.Text = msg;
