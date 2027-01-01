@@ -97,11 +97,16 @@ class OfflineSttModelManager(private val context: Context) {
     }
 
     fun getModelDir(langCode: String): File {
+        // The language becomes a path segment and deleteModel() deletes it
+        // recursively: ".." would point at filesDir itself. Only known
+        // languages may ever name a directory.
         val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        require(baseLang in SUPPORTED_LANGUAGES) { "Unsupported language model: $langCode" }
         return File(context.filesDir, "stt_models/$baseLang")
     }
 
     fun isModelInstalled(langCode: String): Boolean {
+        if (langCode.substringBefore("-").lowercase(Locale.ROOT) !in SUPPORTED_LANGUAGES) return false
         val dir = getModelDir(langCode)
         if (!dir.exists() || !dir.isDirectory) return false
         val children = dir.listFiles()
@@ -279,6 +284,7 @@ class OfflineSttModelManager(private val context: Context) {
 
     fun deleteModel(langCode: String): Boolean {
         val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        if (baseLang !in SUPPORTED_LANGUAGES) return false
         if (!activeDownloads.add(baseLang)) return false
         return try {
             val deleted = getModelDir(langCode).deleteRecursively()
