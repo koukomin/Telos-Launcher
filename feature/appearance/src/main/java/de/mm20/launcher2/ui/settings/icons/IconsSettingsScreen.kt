@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -206,20 +205,11 @@ fun IconsSettingsScreen() {
         }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_grid_home)) {
-                var override by remember { mutableStateOf(false) }
-                LaunchedEffect(homeGrid) {
-                    override = homeGrid.columnCount != grid.columnCount || homeGrid.iconSize != grid.iconSize
-                }
+                val override = homeGrid.hasExplicitOverrides
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_override_home_grid),
                     value = override,
-                    onValueChanged = {
-                        override = it
-                        if (!it) {
-                            viewModel.setHomeGridColumnCount(null)
-                            viewModel.setHomeGridIconSize(null)
-                        }
-                    }
+                    onValueChanged = viewModel::setHomeGridOverrideEnabled,
                 )
                 AnimatedVisibility(override) {
                     Column {
@@ -255,20 +245,11 @@ fun IconsSettingsScreen() {
                     value = drawerSearchAtStart,
                     onValueChanged = viewModel::setDrawerSearchAtStart,
                 )
-                var override by remember { mutableStateOf(false) }
-                LaunchedEffect(drawerGrid) {
-                    override = drawerGrid.columnCount != grid.columnCount || drawerGrid.iconSize != grid.iconSize
-                }
+                val override = drawerGrid.hasExplicitOverrides
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_override_search_grid),
                     value = override,
-                    onValueChanged = {
-                        override = it
-                        if (!it) {
-                            viewModel.setDrawerGridColumnCount(null)
-                            viewModel.setDrawerGridIconSize(null)
-                        }
-                    }
+                    onValueChanged = viewModel::setDrawerGridOverrideEnabled,
                 )
                 AnimatedVisibility(override || !drawerFullWidth) {
                     Column {
