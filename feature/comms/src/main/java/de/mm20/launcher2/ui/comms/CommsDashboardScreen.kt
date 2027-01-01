@@ -283,6 +283,7 @@ fun CommsDashboardScreen(
         }
     ) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val availableHeight = maxHeight
         val showNav = !messagesEntry || selectedTab != CommsTab.Messages
         val showRail = showNav && maxWidth >= 600.dp
         val navTabs = buildList {
@@ -385,7 +386,7 @@ fun CommsDashboardScreen(
                 if (showRail) {
                     // Short landscape (e.g. dialpad): icon-only, narrower rail so the
                     // content keeps the width; labels would truncate/wrap anyway.
-                    val compactRail = maxHeight < 480.dp ||
+                    val compactRail = availableHeight < 480.dp ||
                         LocalDensity.current.fontScale > 1.3f
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,

@@ -174,6 +174,7 @@ fun DialpadScreen(initialNumber: String = "") {
         if (ok) viewModel.onVaultAuthSuccess() else viewModel.onVaultAuthHandled()
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val availableHeight = maxHeight
         val useTwoPanes = maxWidth >= 720.dp || (maxWidth >= 520.dp && maxWidth > maxHeight)
         val keypadWidth = if (useTwoPanes) maxWidth / 2 else maxWidth
         val keySize = ((keypadWidth - 24.dp) / 3).coerceIn(48.dp, 78.dp)
@@ -558,7 +559,7 @@ fun DialpadScreen(initialNumber: String = "") {
                     headerPanel()
                     resultsPanel(Modifier.weight(1f).fillMaxWidth())
                 }
-                dialpadPanel(Modifier.weight(1f).fillMaxHeight(), maxHeight)
+                dialpadPanel(Modifier.weight(1f).fillMaxHeight(), availableHeight)
             }
         } else {
             Column(Modifier.fillMaxSize()) {

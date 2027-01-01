@@ -587,7 +587,7 @@ fun MessagesScreen(
                 items(shown, key = { it.threadId.toString() + it.address }) { c ->
                     val pinnedLabel = stringResource(I18nR.string.messages_pinned)
                     val mutedLabel = stringResource(I18nR.string.messages_muted)
-                    val unreadLabel = if (c.unread > 0) stringResource(I18nR.string.messages_unread_count, c.unread) else 
+                    val unreadLabel = if (c.unread > 0) stringResource(I18nR.string.messages_unread_count, c.unread) else ""
                     val dismiss = androidx.compose.material3.rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
                             when (value) {
