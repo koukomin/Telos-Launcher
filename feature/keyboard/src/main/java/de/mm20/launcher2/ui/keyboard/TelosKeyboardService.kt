@@ -107,7 +107,7 @@ class TelosKeyboardService :
     private var floatingKeyboard by mutableStateOf(false)
     private var floatingBounds: androidx.compose.ui.geometry.Rect? = null
 
-    private fun setFloatingKeyboard(enabled: Boolean) {
+    private fun updateFloatingKeyboard(enabled: Boolean) {
         if (floatingKeyboard == enabled) return
         floatingKeyboard = enabled
         floatingBounds = null
@@ -234,7 +234,7 @@ class TelosKeyboardService :
                         onRemoveSuggestion = ::removeSuggestion,
                         onDeleteWord = ::handleDeleteWord,
                         floating = floatingKeyboard,
-                        onFloatingChange = ::setFloatingKeyboard,
+                        onFloatingChange = ::updateFloatingKeyboard,
                         onFloatingBounds = ::updateFloatingBounds,
                         onOpenKeyboardSettings = {
                             runCatching {
@@ -426,7 +426,7 @@ class TelosKeyboardService :
     }
 
     override fun onWindowHidden() {
-        setFloatingKeyboard(false)
+        updateFloatingKeyboard(false)
         stopEditorObservers()
         clearCredentialFocus()
         stopVoiceTyping()
@@ -949,7 +949,7 @@ class TelosKeyboardService :
 
     override fun onDestroy() {
         TelosKeyboardState.onIncognitoChanged = null
-        setFloatingKeyboard(false)
+        updateFloatingKeyboard(false)
         stopEditorObservers()
         clearEditorState()
         stopVoiceTyping()
