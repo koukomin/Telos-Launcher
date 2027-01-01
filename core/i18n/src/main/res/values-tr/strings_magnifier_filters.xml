@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normal renkler</string>
+    <string name="magnifier_filter_inverted">Ters renkler</string>
+    <string name="magnifier_filter_monochrome">Tek renkli</string>
+    <string name="magnifier_filter_yellow_on_black">Siyah üzerine sarı</string>
+    <string name="magnifier_filter_blue_on_yellow">Sarı üzerine mavi</string>
+</resources>

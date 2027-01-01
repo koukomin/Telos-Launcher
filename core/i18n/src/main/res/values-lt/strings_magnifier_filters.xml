@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Įprastos spalvos</string>
+    <string name="magnifier_filter_inverted">Apverstos spalvos</string>
+    <string name="magnifier_filter_monochrome">Vienspalvis</string>
+    <string name="magnifier_filter_yellow_on_black">Geltona juodame fone</string>
+    <string name="magnifier_filter_blue_on_yellow">Mėlyna geltoname fone</string>
+</resources>

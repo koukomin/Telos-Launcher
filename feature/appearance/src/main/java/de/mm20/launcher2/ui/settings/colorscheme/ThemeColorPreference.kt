@@ -180,7 +180,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.Primary,
                                             tone.roundToInt()
@@ -198,7 +198,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.Secondary,
                                             tone.roundToInt()
@@ -216,7 +216,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.Tertiary,
                                             tone.roundToInt()
@@ -237,7 +237,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.Neutral,
                                             tone.roundToInt()
@@ -255,7 +255,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.NeutralVariant,
                                             tone.roundToInt()
@@ -273,7 +273,7 @@ fun ThemeColorPreference(
                                 modifier = Modifier
                                     .padding(8.dp)
                                     .size(64.dp)
-                                    .clickable {
+                                    .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                                         currentValue = ColorRef(
                                             CorePaletteColor.Error,
                                             tone.roundToInt()

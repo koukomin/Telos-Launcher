@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import de.mm20.launcher2.services.speech.ScanPage
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.services.speech.validScanQuad
 
 @Composable
@@ -24,6 +25,7 @@ internal fun ScanCornerEditor(bitmap: Bitmap, page: ScanPage, onApply: (List<Flo
     val initial = page.corners.ifEmpty { listOf(x, y, 1f - x, y, 1f - x, 1f - y, x, 1f - y) }
     var points by remember(page.id, initial) { mutableStateOf(initial) }
     val apply by rememberUpdatedState(onApply)
+    val accent = telosAccentFor(0)
     Box(Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height)) {
         Image(bitmap.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
         Canvas(Modifier.matchParentSize().pointerInput(page.id) {
@@ -45,9 +47,9 @@ internal fun ScanCornerEditor(bitmap: Bitmap, page: ScanPage, onApply: (List<Flo
         }) {
             fun corner(index: Int) = Offset(points[index * 2] * size.width, points[index * 2 + 1] * size.height)
             for (i in 0..3) {
-                drawLine(Color.Cyan, corner(i), corner((i + 1) % 4), strokeWidth = 2f)
+                drawLine(accent, corner(i), corner((i + 1) % 4), strokeWidth = 2f)
                 drawCircle(Color.Black, 10f, corner(i))
-                drawCircle(Color.Cyan, 7f, corner(i))
+                drawCircle(accent, 7f, corner(i))
             }
         }
     }

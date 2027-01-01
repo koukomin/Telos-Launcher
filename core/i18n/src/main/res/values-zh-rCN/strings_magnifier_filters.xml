@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">正常色彩</string>
+    <string name="magnifier_filter_inverted">反转色彩</string>
+    <string name="magnifier_filter_monochrome">单色</string>
+    <string name="magnifier_filter_yellow_on_black">黑底黄字</string>
+    <string name="magnifier_filter_blue_on_yellow">黄底蓝字</string>
+</resources>

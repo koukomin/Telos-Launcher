@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Običajne barve</string>
+    <string name="magnifier_filter_inverted">Obrnjene barve</string>
+    <string name="magnifier_filter_monochrome">Enobarvno</string>
+    <string name="magnifier_filter_yellow_on_black">Rumena na črni</string>
+    <string name="magnifier_filter_blue_on_yellow">Modra na rumeni</string>
+</resources>

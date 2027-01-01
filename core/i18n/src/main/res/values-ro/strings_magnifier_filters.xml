@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Culori normale</string>
+    <string name="magnifier_filter_inverted">Culori inversate</string>
+    <string name="magnifier_filter_monochrome">Monocrom</string>
+    <string name="magnifier_filter_yellow_on_black">Galben pe negru</string>
+    <string name="magnifier_filter_blue_on_yellow">Albastru pe galben</string>
+</resources>
