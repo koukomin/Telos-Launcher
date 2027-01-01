@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Congelar agora</string>
+    <string name="freeze_ready_notification_channel">Pronto para congelar</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d app pronta a congelar</item>
+        <item quantity="many">%1$d apps prontas a congelar</item>
+        <item quantity="other">%1$d apps prontas a congelar</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Congelar através do Island</string>
+    <string name="freeze_island_notification_title">Toque para congelar apps</string>
+</resources>

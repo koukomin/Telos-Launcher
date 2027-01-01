@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Congelar ora</string>
+    <string name="freeze_ready_notification_channel">Preste a congelar</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d application preste a congelar</item>
+        <item quantity="other">%1$d applicationes preste a congelar</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Congelar via Island</string>
+    <string name="freeze_island_notification_title">Tocca pro congelar applicationes</string>
+    <string name="freeze_island_notification_text">%d applicationes es preste a congelar in Island – Android impedi que le applicationes lo face autonomemente in fundo, dunque il es necesse toccar</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">เลื่อน 1 ชม.</string>
+    <string name="freeze_ready_action_open_list">เปิดรายการ</string>
+    <string name="freeze_ready_notification_text_v2">แตะเพื่อเปิดรายการแช่แข็ง</string>
+    <string name="freeze_result_title">แช่แข็งอัตโนมัติ</string>
+    <string name="freeze_result_text">แช่แข็ง %1$d รายการ ล้มเหลว %2$d รายการ</string>
+    <string name="freeze_result_none">ไม่มีอะไรให้แช่แข็งตอนนี้</string>
+    <string name="freeze_snoozed_text">เลื่อนการแช่แข็งอัตโนมัติถึง %1$s</string>
+</resources>

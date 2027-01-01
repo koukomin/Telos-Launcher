@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Hoãn 1 giờ</string>
+    <string name="freeze_ready_action_open_list">Mở danh sách</string>
+    <string name="freeze_ready_notification_text_v2">Chạm để mở danh sách đóng băng</string>
+    <string name="freeze_result_title">Đóng băng tự động</string>
+    <string name="freeze_result_text">Đã đóng băng %1$d, thất bại %2$d</string>
+    <string name="freeze_result_none">Hiện không có gì để đóng băng</string>
+    <string name="freeze_snoozed_text">Đã hoãn đóng băng tự động đến %1$s</string>
+</resources>

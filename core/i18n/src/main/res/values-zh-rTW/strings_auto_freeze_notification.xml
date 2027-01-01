@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">延後 1 小時</string>
+    <string name="freeze_ready_action_open_list">開啟清單</string>
+    <string name="freeze_ready_notification_text_v2">點按開啟凍結清單</string>
+    <string name="freeze_result_title">自動凍結</string>
+    <string name="freeze_result_text">已凍結 %1$d 個，失敗 %2$d 個</string>
+    <string name="freeze_result_none">目前沒有可凍結的應用程式</string>
+    <string name="freeze_snoozed_text">自動凍結已延後至 %1$s</string>
+</resources>

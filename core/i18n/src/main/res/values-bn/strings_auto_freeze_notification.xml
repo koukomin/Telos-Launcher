@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">১ ঘণ্টা পিছিয়ে দিন</string>
+    <string name="freeze_ready_action_open_list">তালিকা খুলুন</string>
+    <string name="freeze_ready_notification_text_v2">ফ্রিজ তালিকা খুলতে ট্যাপ করুন</string>
+    <string name="freeze_result_title">স্বয়ংক্রিয় ফ্রিজ</string>
+    <string name="freeze_result_text">%1$dটি ফ্রিজ হয়েছে, %2$dটি ব্যর্থ</string>
+    <string name="freeze_result_none">এখন ফ্রিজ করার কিছু নেই</string>
+    <string name="freeze_snoozed_text">স্বয়ংক্রিয় ফ্রিজ %1$s পর্যন্ত পিছিয়ে দেওয়া হয়েছে</string>
+</resources>

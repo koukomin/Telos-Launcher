@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Snooze 1 h</string>
+    <string name="freeze_ready_action_open_list">Open list</string>
+    <string name="freeze_ready_notification_text_v2">Tap to open the freeze list</string>
+    <string name="freeze_result_title">Auto freeze</string>
+    <string name="freeze_result_text">%1$d frozen, %2$d failed</string>
+    <string name="freeze_result_none">Nothing to freeze right now</string>
+    <string name="freeze_snoozed_text">Auto freeze snoozed until %1$s</string>
+</resources>

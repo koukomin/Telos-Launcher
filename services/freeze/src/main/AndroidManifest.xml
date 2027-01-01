@@ -20,6 +20,14 @@
 
     <application>
         <receiver android:name=".ScreenOffFreezeReceiver" android:exported="false" />
+        <!-- Auto-freeze notification actions; manifest-declared so taps work after process death. -->
+        <receiver android:name=".AutoFreezeActionReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.freeze.ACTION_FREEZE_NOW" />
+                <action android:name="de.mm20.launcher2.freeze.ACTION_SNOOZE_AUTO_FREEZE" />
+                <action android:name="de.mm20.launcher2.freeze.ACTION_AUTO_FREEZE_SNOOZE_EXPIRED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".NewAppHardeningReceiver" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

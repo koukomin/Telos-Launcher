@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Zmraziť teraz</string>
+    <string name="freeze_ready_notification_channel">Pripravené na zmrazenie</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aplikácia pripravená na zmrazenie</item>
+        <item quantity="few">%1$d aplikácie pripravené na zmrazenie</item>
+        <item quantity="many">Aplikácie pripravené na zmrazenie: %1$d</item>
+        <item quantity="other">%1$d aplikácií pripravených na zmrazenie</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Zmraziť cez Island</string>
+    <string name="freeze_island_notification_title">Klepnutím zmrazíte aplikácie</string>
+    <string name="freeze_island_notification_text">Počet aplikácií pripravených na zmrazenie v Islande: %d. Android aplikáciám neumožňuje vykonať to samostatne na pozadí, preto je potrebné klepnutie.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Reoigh anois</string>
+    <string name="freeze_ready_notification_channel">Réidh le reo</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aip réidh le reo</item>
+        <item quantity="two">%1$d aip réidh le reo</item>
+        <item quantity="few">%1$d aip réidh le reo</item>
+        <item quantity="many">%1$d n-aip réidh le reo</item>
+        <item quantity="other">%1$d aip réidh le reo</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Reoigh trí Island</string>
+    <string name="freeze_island_notification_title">Tapáil chun aipeanna a reo</string>
+    <string name="freeze_island_notification_text">Líon na n-aipeanna atá réidh le reo in Island: %d – cuireann Android cosc ar aipeanna é seo a dhéanamh leo féin sa chúlra, mar sin teastaíonn tapáil</string>
+</resources>
