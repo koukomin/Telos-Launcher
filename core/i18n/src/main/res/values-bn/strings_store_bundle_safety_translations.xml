@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK বান্ডেলটি নিরাপদ আকার বা ফাইলের সংখ্যার সীমা অতিক্রম করেছে।</string>
+    <string name="store_apk_bundle_unsafe">APK বান্ডেলে অনিরাপদ, সদৃশ বা ভুল স্থানে থাকা ফাইল রয়েছে।</string>
+    <string name="store_apk_bundle_invalid">APK বান্ডেলটি ত্রুটিপূর্ণ, এনক্রিপ্ট করা অথবা অসমর্থিত আর্কাইভ ফরম্যাট ব্যবহার করছে।</string>
+    <string name="store_apk_bundle_split_mismatch">APK বান্ডেলে যাচাইযোগ্য বেস APK নেই, অথবা তার প্যাকেজ, সংস্করণ বা স্বাক্ষরকারীরা মেলে না।</string>
+</resources>

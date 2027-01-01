@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APKバンドルが安全なサイズまたはファイル数の上限を超えています。</string>
+    <string name="store_apk_bundle_unsafe">APKバンドルに安全でないファイル、重複ファイル、または配置が不正なファイルが含まれています。</string>
+    <string name="store_apk_bundle_invalid">APKバンドルの構造が不正であるか、暗号化されているか、対応していないアーカイブ形式が使用されています。</string>
+    <string name="store_apk_bundle_split_mismatch">APKバンドルに検証可能なベースAPKがないか、パッケージ、バージョン、または署名者が一致していません。</string>
+</resources>
