@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mobiele data aanhouden tijdens afspelen en overdrachten</string>
+    <string name="battery_protect_active_data_summary">Mobiele data blijven ingeschakeld zolang Telos-downloads, audioweergave of mobiel netwerkverkeer worden gedetecteerd. Wacht 30 seconden zonder activiteit voordat de data worden uitgeschakeld. Als activiteit niet kan worden gecontroleerd, blijven de data aan; sommige streams van andere apps worden mogelijk niet gedetecteerd.</string>
+    <string name="battery_weather_owned_data_summary">Schakelt locatie ongeveer 45 seconden in. Mobiele data worden alleen tijdelijk hersteld als Telos ze tijdens deze periode met uitgeschakeld scherm heeft uitgezet.</string>
+    <string name="battery_sync_owned_data_summary">Vraagt accountsynchronisatie aan. Mobiele data worden alleen tijdelijk hersteld als Telos ze tijdens deze periode met uitgeschakeld scherm heeft uitgezet.</string>
+</resources>
