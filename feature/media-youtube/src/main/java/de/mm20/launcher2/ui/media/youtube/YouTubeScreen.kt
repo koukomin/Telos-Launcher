@@ -340,11 +340,13 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                         value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
                                         onValueChange = { fraction -> ctrl.seekTo((durationMs * fraction).toLong()) },
                                         modifier = Modifier.weight(1f),
-                                        colors = SliderDefaults.colors(
-                                            thumbColor = Color.White,
-                                            activeTrackColor = Color.White,
-                                            inactiveTrackColor = Color.White.copy(alpha = 0.28f),
-                                        ),
+                                        colors = Color.White.let { scrimForeground ->
+                                            SliderDefaults.colors(
+                                                thumbColor = scrimForeground,
+                                                activeTrackColor = scrimForeground,
+                                                inactiveTrackColor = scrimForeground.copy(alpha = 0.28f),
+                                            )
+                                        },
                                     )
                                     Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
                                     Surface(

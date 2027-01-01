@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -292,7 +291,7 @@ private fun TabPreview(side: FloatingLauncherEdge, y: Float, height: Int, color:
                     )
                 )
                 .size(width = 4.dp, height = handleHeight)
-                .clip(RoundedCornerShape(50))
+                .clip(androidx.compose.foundation.shape.CircleShape)
                 .background(Color(color).copy(alpha = alpha)),
         )
     }

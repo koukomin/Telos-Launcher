@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import android.text.format.Formatter
 import android.widget.Toast
 import de.mm20.launcher2.comms.radio.RadioRecorder
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechSurface
 
 @Composable
@@ -65,13 +64,13 @@ fun RadioMiniPlayer(modifier: Modifier = Modifier) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.largeIncreased,
             color = androidx.compose.ui.graphics.Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
                 .telosTechSurface(
-                    borderColor = if (isPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
-                    shape = RoundedCornerShape(18.dp),
+                    borderColor = if (isPlaying) telosAccentFor(1) else telosAccentFor(0),
+                    shape = MaterialTheme.shapes.largeIncreased,
                 )
         ) {
             Row(
@@ -81,18 +80,18 @@ fun RadioMiniPlayer(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Radio Icon with Neon Tint
+                // Radio icon, tinted by playback state
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isPlaying) TelosCyber.NeonGreen.copy(alpha = 0.16f) else MaterialTheme.colorScheme.primaryContainer),
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(if (isPlaying) telosAccentFor(1).copy(alpha = 0.16f) else MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(BaseR.drawable.music_note_24px),
                         contentDescription = stringResource(I18nR.string.hc_radio),
-                        tint = if (isPlaying) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = if (isPlaying) telosAccentFor(1) else MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
 
@@ -128,13 +127,17 @@ fun RadioMiniPlayer(modifier: Modifier = Modifier) {
 
                     de.mm20.launcher2.ui.component.TelosDotMatrixText(
                         text = statusText.uppercase(),
-                        color = if (error != null && !reconnecting || recText != null) TelosCyber.NeonMagenta else TelosCyber.NeonCyan,
+                        color = when {
+                            error != null && !reconnecting -> MaterialTheme.colorScheme.error
+                            recText != null -> telosAccentFor(2)
+                            else -> telosAccentFor(0)
+                        },
                         fontSize = 10.sp,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
 
-                // Cyber Controls with Neon Tints
+                // Playback controls
                 IconButton(onClick = {
                     viewModel.toggleRecording(context)?.let {
                         Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show()
@@ -143,14 +146,14 @@ fun RadioMiniPlayer(modifier: Modifier = Modifier) {
                     Icon(
                         painter = painterResource(if (recState != null) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px),
                         contentDescription = stringResource(if (recState != null) I18nR.string.au2_radio2_stop_recording else I18nR.string.au2_radio2_record),
-                        tint = if (recState != null) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (recState != null) telosAccentFor(2) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = { viewModel.togglePlayPause() }) {
                     Icon(
                         painter = painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
                         contentDescription = if (isPlaying) stringResource(I18nR.string.au_radio_pause) else stringResource(I18nR.string.hc_play),
-                        tint = if (isPlaying) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurface
+                        tint = if (isPlaying) telosAccentFor(1) else MaterialTheme.colorScheme.onSurface
                     )
                 }
 

@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.keepasstl.CredentialSuggestion
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosTechPill
 import java.util.UUID
 
@@ -32,15 +32,15 @@ fun KeyboardVaultStrip(
     onSelect: (UUID) -> Unit,
 ) {
     var expanded by remember(state) { mutableStateOf(false) }
-    val neon = TelosCyber.NeonGreen
+    val accent = telosAccentFor(1)
     when {
         state.locked -> TelosTechPill(
             text = stringResource(I18nR.string.keyboard_vault_unlock), isSelected = true,
-            onClick = onUnlock, accentColor = neon, solidSelected = true,
+            onClick = onUnlock, accentColor = accent, solidSelected = true,
         )
         state.matches.size > 1 && !expanded -> TelosTechPill(
             text = stringResource(I18nR.string.keyboard_vault_accounts), isSelected = true,
-            onClick = { expanded = true }, accentColor = neon, solidSelected = true,
+            onClick = { expanded = true }, accentColor = accent, solidSelected = true,
         )
         state.matches.isNotEmpty() -> {
             Column(
@@ -51,7 +51,7 @@ fun KeyboardVaultStrip(
                     TelosTechPill(
                         text = entry.title.ifBlank { stringResource(I18nR.string.keepass_unnamed) },
                         isSelected = true, onClick = { expanded = false; onSelect(entry.id) },
-                        accentColor = neon, solidSelected = true,
+                        accentColor = accent, solidSelected = true,
                     )
                 }
             }

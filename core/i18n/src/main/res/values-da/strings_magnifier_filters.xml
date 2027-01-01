@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normale farver</string>
+    <string name="magnifier_filter_inverted">Inverterede farver</string>
+    <string name="magnifier_filter_monochrome">Monokrom</string>
+    <string name="magnifier_filter_yellow_on_black">Gul på sort</string>
+    <string name="magnifier_filter_blue_on_yellow">Blå på gul</string>
+</resources>

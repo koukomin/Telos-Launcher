@@ -44,9 +44,11 @@ object TelosKeyboardState {
      */
     var isIncognitoMode by mutableStateOf(false)
         internal set
+    internal var privatePreferenceLoaded by mutableStateOf(false)
+    internal var pendingPrivateEnable by mutableStateOf(false)
     internal var privateEditor by mutableStateOf(false)
     val privateMode: Boolean
-        get() = isIncognitoMode || privateEditor
+        get() = keyboardPrivacyActive(privatePreferenceLoaded, pendingPrivateEnable, isIncognitoMode, privateEditor)
 
     var currentLanguage by mutableStateOf(KeyboardLanguage.Greek)
     var alphabetExtras by mutableStateOf(false)
@@ -71,3 +73,7 @@ object TelosKeyboardState {
     var voiceActiveLanguage by mutableStateOf("el")
     var voicePartialText by mutableStateOf("")
 }
+
+/** Unknown storage state and unconfirmed enabling both disable learning and clipboard previews. */
+internal fun keyboardPrivacyActive(loaded: Boolean, pendingEnable: Boolean, enabled: Boolean, editor: Boolean): Boolean =
+    !loaded || pendingEnable || enabled || editor

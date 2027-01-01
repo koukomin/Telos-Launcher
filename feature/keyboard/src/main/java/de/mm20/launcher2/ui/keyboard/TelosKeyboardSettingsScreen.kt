@@ -153,18 +153,13 @@ fun TelosKeyboardSettingsScreen() {
                 val searchUiSettings =
                     org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.SearchUiSettings>()
                 val privateKeyboard by searchUiSettings.privateKeyboard
-                    .collectAsStateWithLifecycle(initialValue = TelosKeyboardState.isIncognitoMode)
-                LaunchedEffect(privateKeyboard) {
-                    TelosKeyboardState.isIncognitoMode = privateKeyboard
-                }
+                    .collectAsStateWithLifecycle(initialValue = null)
                 SwitchPreference(
                     title = stringResource(I18nR.string.keyboard_incognito_title),
                     summary = stringResource(I18nR.string.preference_private_keyboard_summary),
-                    value = privateKeyboard,
-                    onValueChanged = {
-                        TelosKeyboardState.isIncognitoMode = it
-                        searchUiSettings.setPrivateKeyboard(it)
-                    },
+                    value = privateKeyboard != false,
+                    enabled = privateKeyboard != null,
+                    onValueChanged = searchUiSettings::setPrivateKeyboard,
                 )
                 
                 val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)

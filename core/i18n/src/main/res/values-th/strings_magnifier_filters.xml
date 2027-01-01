@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">สีปกติ</string>
+    <string name="magnifier_filter_inverted">สีกลับด้าน</string>
+    <string name="magnifier_filter_monochrome">สีเดียว</string>
+    <string name="magnifier_filter_yellow_on_black">สีเหลืองบนพื้นดำ</string>
+    <string name="magnifier_filter_blue_on_yellow">สีน้ำเงินบนพื้นเหลือง</string>
+</resources>

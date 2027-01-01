@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">צבעים רגילים</string>
+    <string name="magnifier_filter_inverted">צבעים הפוכים</string>
+    <string name="magnifier_filter_monochrome">חד-גוני</string>
+    <string name="magnifier_filter_yellow_on_black">צהוב על שחור</string>
+    <string name="magnifier_filter_blue_on_yellow">כחול על צהוב</string>
+</resources>

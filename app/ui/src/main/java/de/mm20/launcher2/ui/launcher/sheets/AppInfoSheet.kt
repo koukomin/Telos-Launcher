@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.painterResource
@@ -21,6 +20,7 @@ import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.ktx.toPixels
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
 
 @Composable
 fun AppInfoSheet(
@@ -180,7 +180,7 @@ private fun PermissionItem(permission: AppInfoSheetVM.PermissionInfo) {
                 if (permission.isGranted) I18nR.string.au3_launcher3_permission_granted
                 else I18nR.string.au3_launcher3_permission_denied
             ),
-            tint = if (permission.isGranted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
+            tint = if (permission.isGranted) LocalTelosTheme.current.success else MaterialTheme.colorScheme.error,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))

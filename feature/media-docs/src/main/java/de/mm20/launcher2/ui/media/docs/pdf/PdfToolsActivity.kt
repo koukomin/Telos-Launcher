@@ -61,13 +61,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -441,24 +440,17 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
 private fun HomeScreen(vm: PdfToolsViewModel, snackbar: SnackbarHostState, onFinish: () -> Unit) {
     val pickPdf = rememberPdfPicker(multiple = true) { vm.addPdfs(it) }
     var previewing by remember { mutableStateOf<PdfSource?>(null) }
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            TopAppBar(
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_title))  } },
-                navigationIcon = {
-                    IconButton(onClick = onFinish) {
-                        Ico(BaseR.drawable.arrow_back_24px, description = stringResource(I18nR.string.pdft_back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { vm.screen = PdfScreen.History }) {
-                        Ico(BaseR.drawable.schedule_24px, description = stringResource(I18nR.string.pdft_history))
-                    }
-                },
-            )
+    TelosAppScaffold(
+        title = stringResource(I18nR.string.pdft_title),
+        showBackButton = true,
+        onBack = onFinish,
+        actions = {
+            IconButton(onClick = { vm.screen = PdfScreen.History }) {
+                Ico(BaseR.drawable.schedule_24px, description = stringResource(I18nR.string.pdft_history))
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),

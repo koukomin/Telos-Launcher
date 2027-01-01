@@ -154,9 +154,15 @@ class TelosKeyboardService :
         // Canonical private-keyboard setting (DataStore searchBar.privateKeyboard,
         // shared with Settings > Search): mirror it into the IME state so a
         // persisted ON is honoured after restart and both toggles agree.
+        TelosKeyboardState.privatePreferenceLoaded = false
+        TelosKeyboardState.pendingPrivateEnable = false
         lifecycleScope.launch {
-            searchUiSettings.privateKeyboard.collect {
-                TelosKeyboardState.isIncognitoMode = it
+            searchUiSettings.privateKeyboard.collect { enabled ->
+                val state = TelosKeyboardState
+                state.isIncognitoMode = enabled
+                if (enabled) state.pendingPrivateEnable = false
+                state.privatePreferenceLoaded = true
+                applyPrivateMode()
             }
         }
         TelosSystemSuggestions.extra = { input, language ->
@@ -581,12 +587,20 @@ class TelosKeyboardService :
     }
 
     private fun toggleIncognito() {
-        lastSuggestion = null
-        // Write the canonical persisted key; the optimistic state update keeps
-        // privateMode correct until the DataStore flow confirms the same value.
-        val next = !TelosKeyboardState.isIncognitoMode
-        TelosKeyboardState.isIncognitoMode = next
+        val state = TelosKeyboardState
+        if (!state.privatePreferenceLoaded || state.pendingPrivateEnable) return
+        val next = !state.isIncognitoMode
+        // Enter privacy immediately; leaving it waits for confirmed storage.
+        if (next) {
+            state.pendingPrivateEnable = true
+            applyPrivateMode()
+        }
         searchUiSettings.setPrivateKeyboard(next)
+    }
+
+    /** Also used when the canonical setting changes outside the IME. */
+    private fun applyPrivateMode() {
+        lastSuggestion = null
         if (TelosKeyboardState.privateMode) {
             lastObservedClipboard = emptyList()
             TelosKeyboardState.activeKeyPreview = null
@@ -869,6 +883,8 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        TelosKeyboardState.privatePreferenceLoaded = false
+        TelosKeyboardState.pendingPrivateEnable = false
         stopEditorObservers()
         clearEditorState()
         stopVoiceTyping()

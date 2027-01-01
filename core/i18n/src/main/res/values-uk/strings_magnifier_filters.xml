@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Звичайні кольори</string>
+    <string name="magnifier_filter_inverted">Інвертовані кольори</string>
+    <string name="magnifier_filter_monochrome">Монохромний</string>
+    <string name="magnifier_filter_yellow_on_black">Жовтий на чорному</string>
+    <string name="magnifier_filter_blue_on_yellow">Синій на жовтому</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normalaj koloroj</string>
+    <string name="magnifier_filter_inverted">Inversigitaj koloroj</string>
+    <string name="magnifier_filter_monochrome">Monokromata</string>
+    <string name="magnifier_filter_yellow_on_black">Flava sur nigra</string>
+    <string name="magnifier_filter_blue_on_yellow">Blua sur flava</string>
+</resources>
