@@ -60,7 +60,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -273,7 +273,7 @@ internal fun FitNutritionPane(
                         text = day.takeLast(5),
                         isSelected = viewDay == day,
                         onClick = { viewDay = day },
-                        accentColor = TelosCyber.NeonCyan,
+                        accentColor = telosAccentFor(0),
                     )
                 }
             }
@@ -315,7 +315,7 @@ internal fun FitNutritionPane(
                                         ), context,
                                     )
                                 },
-                                accentColor = TelosCyber.NeonGreen,
+                                accentColor = telosAccentFor(1),
                             )
                         }
                     }
@@ -732,7 +732,7 @@ private fun DiaryRow(
                     selected = favorite
                 }) {
                     Text(if (favorite) "★" else "☆",
-                        color = if (favorite) TelosCyber.NeonOrange else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (favorite) telosAccentFor(3) else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clearAndSetSemantics {})
                 }
             }
@@ -861,7 +861,7 @@ internal fun ExerciseDialog(existing: LoggedExercise?, day: String, onDismiss: (
                             text = exerciseLabel(id),
                             isSelected = kind == id,
                             onClick = { kind = id },
-                            accentColor = TelosCyber.NeonOrange,
+                            accentColor = telosAccentFor(3),
                         )
                     }
                 }
@@ -873,7 +873,7 @@ internal fun ExerciseDialog(existing: LoggedExercise?, day: String, onDismiss: (
                     singleLine = true, isError = !minutesValid,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("${kcal} kcal", modifier = Modifier.padding(top = 8.dp), color = TelosCyber.NeonOrange)
+                Text("${kcal} kcal", modifier = Modifier.padding(top = 8.dp), color = telosAccentFor(3))
             }
         },
         confirmButton = {

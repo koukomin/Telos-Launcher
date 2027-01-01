@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.app.NotificationCompat
+import de.mm20.launcher2.theme.TelosThemeSnapshot
 
 /**
  * Recents and notifications of built-in apps must show that app's icon, not the Telos launcher icon.
@@ -52,6 +53,10 @@ object VirtualAppAppearance {
     fun decorate(builder: NotificationCompat.Builder, context: Context, domain: String): NotificationCompat.Builder {
         val small = glyph(domain)
         if (small != null) builder.setSmallIcon(small)
+        // Accent follows the active Telos style (sync snapshot; Calm default
+        // before the first themed window). Not colorized: system keeps control
+        // of the notification background.
+        builder.setColor(TelosThemeSnapshot.read(context).accent)
         largeIcon(context, domain)?.let { builder.setLargeIcon(it) }
         return builder
     }

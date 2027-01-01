@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Flou de l’arrière-plan du tiroir d’applis</string>
+    <string name="preference_drawer_background_color">Couleur de l’arrière-plan du tiroir d’applis</string>
+    <string name="preference_drawer_background_opacity">Opacité de l’arrière-plan du tiroir d’applis</string>
+</resources>

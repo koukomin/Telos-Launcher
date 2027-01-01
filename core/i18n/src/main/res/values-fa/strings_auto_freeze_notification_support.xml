@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">اکنون منجمد کن</string>
+    <string name="freeze_ready_notification_channel">آماده برای منجمدسازی</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d برنامه آمادهٔ منجمدسازی است</item>
+        <item quantity="other">%1$d برنامه آمادهٔ منجمدسازی است</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">منجمدسازی از طریق Island</string>
+    <string name="freeze_island_notification_title">برای منجمد کردن برنامه‌ها ضربه بزنید</string>
+    <string name="freeze_island_notification_text">%d برنامه در Island آمادهٔ منجمدسازی هستند – Android مانع انجام خودکار این کار توسط برنامه‌ها در پس‌زمینه می‌شود، بنابراین باید ضربه بزنید</string>
+</resources>

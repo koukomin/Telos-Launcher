@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.fit
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.theme.style.telos
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.time.LocalDate
@@ -96,9 +96,13 @@ internal fun FitFastingCard(viewModel: FitViewModel) {
     val phase = FitFastingMath.phase(session, now)
     val streak = remember(history, today) { FitFastingMath.streak(history, today, zone) }
 
+    val borderWidth = MaterialTheme.telos.shapeTokens.borderWidth
     Surface(
-        modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = if (borderWidth > 0.dp) BorderStroke(borderWidth, MaterialTheme.colorScheme.outlineVariant) else null,
     ) {
         Column(
             Modifier.padding(16.dp),

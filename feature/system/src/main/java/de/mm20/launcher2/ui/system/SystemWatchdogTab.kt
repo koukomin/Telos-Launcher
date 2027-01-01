@@ -62,6 +62,7 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosInstalledAppIcon
 import de.mm20.launcher2.ui.component.readableTechTextColor
@@ -167,14 +168,14 @@ fun SystemWatchdogTab() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(UiSpacing.Content)
-                        .telosTechCard(borderColor = TelosCyber.NeonGreen),
+                        .telosTechCard(borderColor = telosAccentFor(1)),
                     colors = CardDefaults.cardColors(containerColor = cardColor),
                 ) {
                     Column(modifier = Modifier.padding(UiSpacing.Content)) {
                         Text(
                             text = stringResource(I18nR.string.privacy_watchdog_title),
                             style = MaterialTheme.typography.titleMedium,
-                            color = readableTechTextColor(cardColor, TelosCyber.NeonGreen),
+                            color = readableTechTextColor(cardColor, telosAccentFor(1)),
                         )
                         Text(
                             text = stringResource(I18nR.string.privacy_watchdog_subtitle),
@@ -503,7 +504,7 @@ private fun WatchdogEventCard(group: WatchdogEventGroup, onClick: () -> Unit) {
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (ev.isScreenOff) {
-                        readableTechTextColor(cardColor, TelosCyber.NeonMagenta)
+                        readableTechTextColor(cardColor, telosAccentFor(2))
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },

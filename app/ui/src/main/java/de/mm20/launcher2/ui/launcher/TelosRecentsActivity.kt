@@ -28,14 +28,15 @@ import de.mm20.launcher2.globalactions.RecentsStore
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideSettings
 import de.mm20.launcher2.ui.overlays.OverlayHost
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 class TelosRecentsActivity : BaseActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) {
                 ProvideSettings {
                     OverlayHost {
                         val tasks by RecentsStore.tasks.collectAsState()

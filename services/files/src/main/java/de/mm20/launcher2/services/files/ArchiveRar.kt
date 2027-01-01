@@ -1,7 +1,6 @@
 package de.mm20.launcher2.services.files
 
 import java.io.Closeable
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 
@@ -32,8 +31,8 @@ interface RarSession : Closeable {
     /** The next entry, or null at the end. Throws [ArchiveRarEncryptedException] when the headers are encrypted. */
     fun next(): RarEntry?
 
-    /** Writes the data of the entry that [next] returned to [dest] (created or replaced) */
-    fun copyCurrentTo(dest: File)
+    /** Read this entry through the caller's bounded copy; the session remains open for [next]. */
+    fun readCurrent(read: (InputStream) -> Unit)
 
     /**
      * The data of the entry that [next] returned, as a stream. From here on the session belongs to the

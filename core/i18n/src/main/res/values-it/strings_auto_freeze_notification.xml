@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Rimanda 1 h</string>
+    <string name="freeze_ready_action_open_list">Apri elenco</string>
+    <string name="freeze_ready_notification_text_v2">Tocca per aprire l\'elenco di congelamento</string>
+    <string name="freeze_result_title">Congelamento automatico</string>
+    <string name="freeze_result_text">%1$d congelate, %2$d non riuscite</string>
+    <string name="freeze_result_none">Niente da congelare ora</string>
+    <string name="freeze_snoozed_text">Congelamento automatico rimandato fino a %1$s</string>
+</resources>

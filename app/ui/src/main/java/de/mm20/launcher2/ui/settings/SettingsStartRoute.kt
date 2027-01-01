@@ -134,6 +134,8 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         "settings/hiddenitems" -> HiddenItemsSettingsRoute
         "settings/backup_launcher" -> de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
         "settings/applock" -> de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute
+        "settings/stealth", "settings/cloak" -> de.mm20.launcher2.ui.settings.stealth.StealthCloakRoute
+        "settings/security-hub" -> de.mm20.launcher2.ui.system.SystemDashboardRoute("shield")
         "settings/messages" -> CommsDashboardRoute(initialTab = "messages")
         "settings/search" -> SearchSettingsRoute
         "settings/gestures" -> GesturesSettingsRoute

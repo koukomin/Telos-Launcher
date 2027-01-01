@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">Стил на темата</string>
+    <string name="preference_theme_style_calm_summary">Топли неутрални тонове, един акцентен цвят и меки форми</string>
+    <string name="preference_theme_style_mono_summary">Черно, бяло и един сигнален цвят</string>
+    <string name="preference_theme_style_liquid_summary">Навигация и ленти с инструменти със стъклен ефект</string>
+    <string name="preference_theme_style_legacy_summary">Класически киберстил, включително персонализирани теми</string>
+    <string name="preference_theme_accent">Акцентен цвят</string>
+    <string name="preference_theme_accent_dynamic">От тапета</string>
+    <string name="preference_theme_accent_static">Фиксиран цвят</string>
+    <string name="preference_theme_dark_variant">Тъмни повърхности</string>
+    <string name="preference_theme_dark_soft">Мека тъмна тема</string>
+    <string name="preference_theme_dark_oled">OLED черно</string>
+    <string name="preference_theme_glass">Стъклени ефекти</string>
+    <string name="preference_theme_glass_summary">Замъглени плаващи ленти върху тапета</string>
+</resources>

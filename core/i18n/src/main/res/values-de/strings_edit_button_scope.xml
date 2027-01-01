@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Schaltfläche zum Sortieren der Favoriten</string>
+    <string name="preference_widgets_edit_button">Schaltfläche zum Bearbeiten der Widgets</string>
+    <string name="preference_favorites_widget_edit_button">Schaltfläche zum Bearbeiten des Favoriten-Widgets</string>
+</resources>

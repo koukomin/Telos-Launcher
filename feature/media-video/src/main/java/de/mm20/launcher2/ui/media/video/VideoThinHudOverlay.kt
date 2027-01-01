@@ -14,26 +14,37 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
+
+/** These HUD scrims cover video pixels, not the selected theme surface. */
+internal fun readableVideoScrimAccent(scrim: Color, preferred: Color, white: Color): Color =
+    // At 80–85% black opacity, white video is the brightest possible backing.
+    // A readable light accent here remains readable over darker video frames.
+    readableTechTextColor(scrim.compositeOver(white), preferred, white)
 
 @Composable
 fun UnlockPillOverlay(
     onUnlock: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scrim = Color.Black.copy(alpha = 0.8f)
+    val white = Color.White
+    val accent = readableVideoScrimAccent(scrim, telosAccentFor(0), white)
     Surface(
         modifier = modifier.clickable { onUnlock() },
-        shape = RoundedCornerShape(24.dp),
-        color = Color.Black.copy(alpha = 0.8f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+        shape = MaterialTheme.shapes.extraLarge,
+        color = scrim,
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -43,11 +54,11 @@ fun UnlockPillOverlay(
             Icon(
                 painter = painterResource(BaseR.drawable.lock_open_20px),
                 contentDescription = stringResource(I18nR.string.video_tap_to_unlock),
-                tint = TelosCyber.NeonCyan
+                tint = accent
             )
             Text(
                 text = stringResource(I18nR.string.video_tap_to_unlock),
-                color = Color.White,
+                color = white,
                 style = MaterialTheme.typography.labelLarge
             )
         }
@@ -68,27 +79,30 @@ fun VideoCodecStatsOverlay(
     val videoCodec = format?.sampleMimeType?.let { if (it.contains("/")) it.substring(it.indexOf('/') + 1).uppercase(java.util.Locale.US) else it.uppercase(java.util.Locale.US) } ?: "HW/SW"
     val audioCodec = audioFormat?.sampleMimeType?.let { if (it.contains("/")) it.substring(it.indexOf('/') + 1).uppercase(java.util.Locale.US) else it.uppercase(java.util.Locale.US) } ?: "AUDIO"
 
+    val scrim = Color.Black.copy(alpha = 0.85f)
+    val white = Color.White
+    val accent = readableVideoScrimAccent(scrim, telosAccentFor(0), white)
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = Color.Black.copy(alpha = 0.85f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+        shape = MaterialTheme.shapes.medium,
+        color = scrim,
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 "📹 ${width}x${height} @ ${java.lang.String.format(java.util.Locale.US, "%.1f", frameRate)} fps",
                 style = MaterialTheme.typography.bodySmall,
-                color = TelosCyber.NeonCyan
+                color = accent
             )
             Text(
                 stringResource(I18nR.string.video_stats_video, videoCodec),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White
+                color = white
             )
             Text(
                 stringResource(I18nR.string.video_stats_audio, audioCodec, audioFormat?.channelCount ?: 2),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White
+                color = white
             )
         }
     }
@@ -441,13 +455,16 @@ fun VideoSkipButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scrim = Color.Black.copy(alpha = .8f)
+    val white = Color.White
+    val accent = readableVideoScrimAccent(scrim, telosAccentFor(0), white)
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.Black.copy(alpha = .8f),
-            contentColor = Color.White,
+            containerColor = scrim,
+            contentColor = white,
         ),
     ) {
         Text(stringResource(if (skip.markedCredits) I18nR.string.video_skip_credits else I18nR.string.video_skip_to_end))

@@ -18,9 +18,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.settings.plugins.SearchPluginSwitches
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
 import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.preferences.TextPreference
@@ -58,13 +58,9 @@ fun LocationsSettingsScreen() {
     PreferenceScreen(title = stringResource(I18nR.string.preference_search_locations)) {
         item {
             PreferenceCategory {
-                PreferenceWithSwitch(
+                Preference(
                     title = stringResource(I18nR.string.preference_search_osm_locations),
                     summary = stringResource(I18nR.string.preference_search_osm_locations_summary),
-                    switchValue = osmLocations == true,
-                    onSwitchChanged = {
-                        viewModel.setOsmLocations(it)
-                    },
                     onClick = {
                         backStack.add(OsmSettingsRoute)
                     }

@@ -82,9 +82,9 @@ private fun settingKeywords(titleRes: Int): String = when (titleRes) {
     I18nR.string.preference_screen_homescreen ->
         "dock grid columns rows widgets clock αρχική οθόνη πλέγμα στήλες γραμμές ρολόι"
     I18nR.string.preference_screen_icons ->
-        "icon pack shape badge εικονίδια πακέτο σχήμα"
+        "icon pack shape badge grid list drawer dock background εικονίδια πακέτο σχήμα πλέγμα λίστα συρτάρι φόντο"
     I18nR.string.preference_screen_search ->
-        "search engine sources web contacts files αναζήτηση πηγές επαφές αρχεία"
+        "search engine sources web contacts files wikipedia apps αναζήτηση πηγές επαφές αρχεία εφαρμογές"
     I18nR.string.preference_screen_gestures ->
         "swipe double tap pinch shutter χειρονομίες σάρωση"
     I18nR.string.preference_screen_app_lock ->
@@ -108,7 +108,7 @@ private fun settingKeywords(titleRes: Int): String = when (titleRes) {
     I18nR.string.telos_system_label ->
         "system battery storage network σύστημα μπαταρία αποθήκευση δίκτυο"
     I18nR.string.stealth_cloak_title ->
-        "stealth hide disguise απόκρυψη μεταμφίεση"
+        "stealth cloak hide disguise developer options adb shizuku απόκρυψη μεταμφίεση"
     I18nR.string.preference_screen_context_profiles ->
         "context profile location time wifi προφίλ τοποθεσία ώρα"
     I18nR.string.preference_screen_plugins ->

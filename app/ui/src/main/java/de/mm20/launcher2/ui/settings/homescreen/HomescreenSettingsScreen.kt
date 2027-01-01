@@ -167,7 +167,7 @@ fun HomescreenSettingsScreen() {
                         viewModel.setWidgetsOnHomeScreen(it)
                     })
                 SwitchPreference(
-                    title = stringResource(id = I18nR.string.preference_edit_button),
+                    title = stringResource(id = I18nR.string.preference_widgets_edit_button),
                     summary = stringResource(id = I18nR.string.preference_widgets_edit_button_summary),
                     value = editButton == true,
                     onValueChanged = {

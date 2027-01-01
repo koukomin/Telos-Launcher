@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Rakenduste sahtli tausta hägusus</string>
+    <string name="preference_drawer_background_color">Rakenduste sahtli taustavärv</string>
+    <string name="preference_drawer_background_opacity">Rakenduste sahtli tausta läbipaistmatus</string>
+</resources>

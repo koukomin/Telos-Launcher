@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Geler maintenant</string>
+    <string name="freeze_ready_notification_channel">Prêt à geler</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d application prête à être gelée</item>
+        <item quantity="many">%1$d applications prêtes à être gelées</item>
+        <item quantity="other">%1$d applications prêtes à être gelées</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Geler via Island</string>
+    <string name="freeze_island_notification_title">Touchez pour geler les applications</string>
+</resources>

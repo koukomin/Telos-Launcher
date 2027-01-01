@@ -289,6 +289,9 @@ fun TelosSearchAndFilterBar(
     placeholder: String = stringResource(I18nR.string.art_optimizer_search_apps_hint),
 ) {
     val haptics = LocalHapticFeedback.current
+    // Resolve accents here: the actions map below is not a composable scope.
+    val attentionAccent = telosAccentFor(3)
+    val defaultAccent = telosAccentFor(0)
     TelosCommandHud(
         modifier = modifier,
         searchQuery = query,
@@ -306,7 +309,7 @@ fun TelosSearchAndFilterBar(
                 },
                 label = stringResource(filter.labelRes),
                 selected = activeFilter == filter,
-                accent = if (filter == SharedAppFilter.NEEDS_ATTENTION) TelosCyber.NeonOrange else TelosCyber.NeonCyan,
+                accent = if (filter == SharedAppFilter.NEEDS_ATTENTION) attentionAccent else defaultAccent,
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onFilterChange(filter)

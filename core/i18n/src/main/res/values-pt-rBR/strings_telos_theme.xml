@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style_legacy_summary">O visual cibernético clássico, incluindo temas personalizados</string>
+    <string name="preference_theme_accent_dynamic">Do papel de parede</string>
+    <string name="preference_theme_glass_summary">Barras flutuantes desfocadas sobre o papel de parede</string>
+</resources>

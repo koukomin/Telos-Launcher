@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">تعویق ۱ ساعت</string>
+    <string name="freeze_ready_action_open_list">باز کردن فهرست</string>
+    <string name="freeze_ready_notification_text_v2">برای باز کردن فهرست انجماد ضربه بزنید</string>
+    <string name="freeze_result_title">انجماد خودکار</string>
+    <string name="freeze_result_text">%1$d منجمد شد، %2$d ناموفق</string>
+    <string name="freeze_result_none">اکنون چیزی برای انجماد نیست</string>
+    <string name="freeze_snoozed_text">انجماد خودکار تا %1$s به تعویق افتاد</string>
+</resources>

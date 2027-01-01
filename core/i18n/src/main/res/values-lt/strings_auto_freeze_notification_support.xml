@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Užšaldyti dabar</string>
+    <string name="freeze_ready_notification_channel">Paruošta užšaldyti</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d programėlė paruošta užšaldyti</item>
+        <item quantity="few">%1$d programėlės paruoštos užšaldyti</item>
+        <item quantity="many">Paruošta užšaldyti %1$d programėlių</item>
+        <item quantity="other">Paruošta užšaldyti %1$d programėlių</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Užšaldyti per Island</string>
+    <string name="freeze_island_notification_title">Palieskite, kad užšaldytumėte programėles</string>
+    <string name="freeze_island_notification_text">Island paruošta užšaldyti %d programėlių. Android neleidžia programėlėms to atlikti savarankiškai fone, todėl reikia paliesti.</string>
+</resources>

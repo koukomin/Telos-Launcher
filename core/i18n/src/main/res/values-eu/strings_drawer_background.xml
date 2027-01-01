@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Aplikazio-tiraderaren atzeko planoaren lausotzea</string>
+    <string name="preference_drawer_background_color">Aplikazio-tiraderaren atzeko planoaren kolorea</string>
+    <string name="preference_drawer_background_opacity">Aplikazio-tiraderaren atzeko planoaren opakutasuna</string>
+</resources>

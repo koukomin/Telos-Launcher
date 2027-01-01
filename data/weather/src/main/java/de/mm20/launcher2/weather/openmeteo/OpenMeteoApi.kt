@@ -1,14 +1,10 @@
 package de.mm20.launcher2.weather.openmeteo
 
-import de.mm20.launcher2.serialization.Json
-import io.ktor.client.HttpClient
+import de.mm20.launcher2.weather.WeatherApiClient
 import io.ktor.client.call.body
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.path
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -39,16 +35,7 @@ internal data class OpenMeteoResponse(
  */
 internal class OpenMeteoApi {
 
-    private val httpClient by lazy {
-        HttpClient {
-            install(ContentNegotiation) {
-                json(Json.Lenient)
-            }
-            defaultRequest {
-                url("https://api.open-meteo.com/")
-            }
-        }
-    }
+    private val httpClient get() = WeatherApiClient.OpenMeteo.client
 
     suspend fun forecast(lat: Double, lon: Double, model: String?): OpenMeteoResponse {
         return httpClient.get {

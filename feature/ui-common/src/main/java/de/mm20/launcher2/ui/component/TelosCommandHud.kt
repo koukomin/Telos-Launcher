@@ -59,7 +59,8 @@ data class TelosHudAction(
     val label: String,
     val selected: Boolean = false,
     val badge: String? = null,
-    val accent: Color = TelosCyber.NeonCyan,
+    // Resolve the unspecified default at render time so saved/remembered actions follow the active theme.
+    val accent: Color = Color.Unspecified,
     val onClick: () -> Unit,
 )
 
@@ -137,13 +138,14 @@ fun TelosCommandHud(
                         }
                     }
                     orderedActions.forEach { action ->
+                        val accent = if (action.accent == Color.Unspecified) telosAccentFor(0) else action.accent
                         val button = @Composable {
                             TelosHudIcon(
                                 selected = action.selected,
                                 onClick = action.onClick,
                                 icon = action.icon,
                                 label = action.label,
-                                accent = action.accent,
+                                accent = accent,
                             )
                         }
                         val badge = action.badge
@@ -152,8 +154,8 @@ fun TelosCommandHud(
                             else BadgedBox(
                                 badge = {
                                     Badge(
-                                        containerColor = action.accent,
-                                        contentColor = readableTechTextColor(action.accent, colors.onPrimary),
+                                        containerColor = accent,
+                                        contentColor = readableTechTextColor(accent, colors.onPrimary),
                                     ) {
                                         Text(badge, style = MaterialTheme.typography.labelSmall)
                                     }
@@ -244,12 +246,13 @@ fun TelosHudIcon(
     onClick: () -> Unit,
     icon: Int,
     label: String,
-    accent: Color = TelosCyber.NeonCyan,
+    accent: Color = Color.Unspecified,
 ) {
     val colors = MaterialTheme.colorScheme
+    val resolvedAccent = if (accent == Color.Unspecified) telosAccentFor(0) else accent
     val container = if (selected) colors.secondaryContainer else TelosSurfaceTokens.cardOpaque()
     val foreground = if (selected) {
-        readableTechTextColor(container, accent, colors.onSecondaryContainer)
+        readableTechTextColor(container, resolvedAccent, colors.onSecondaryContainer)
     } else {
         readableTechTextColor(container, colors.onSurfaceVariant, colors.onSurface)
     }
@@ -268,7 +271,7 @@ fun TelosHudIcon(
                 painter = painterResource(icon),
                 contentDescription = null,
                 isSelected = selected,
-                accentColor = accent,
+                accentColor = resolvedAccent,
                 iconSize = 22.dp,
                 foregroundColor = foreground,
             )

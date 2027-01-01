@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,7 +58,7 @@ import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.photos.PhotosScreen
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.wallpapers.StaticWallpaperTarget
 import de.mm20.launcher2.wallpapers.WallpaperMediaType
 import kotlinx.serialization.Serializable
@@ -180,7 +179,7 @@ fun WallpaperSettingsScreen() {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .telosTechSurface(shape = RoundedCornerShape(12.dp))
+                                    .telosTechSurface(shape = MaterialTheme.shapes.medium)
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -194,7 +193,7 @@ fun WallpaperSettingsScreen() {
                                     ),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
-                                    tint = TelosCyber.NeonCyan,
+                                    tint = telosAccentFor(0),
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -222,14 +221,14 @@ fun WallpaperSettingsScreen() {
                                         Icon(
                                             painter = painterResource(BaseR.drawable.sunny_20px),
                                             contentDescription = stringResource(I18nR.string.wallpaper_set_day),
-                                            tint = if (isDay) TelosCyber.NeonOrange else MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = if (isDay) telosAccentFor(3) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     IconButton(onClick = { viewModel.setNightWallpaper(entry) }) {
                                         Icon(
                                             painter = painterResource(BaseR.drawable.dark_mode_24px),
                                             contentDescription = stringResource(I18nR.string.wallpaper_set_night),
-                                            tint = if (isNight) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = if (isNight) telosAccentFor(2) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
