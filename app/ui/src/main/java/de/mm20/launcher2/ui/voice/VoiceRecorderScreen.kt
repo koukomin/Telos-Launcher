@@ -63,11 +63,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
@@ -366,9 +366,9 @@ fun VoiceRecorderScreen() {
             val scrollPage = maxHeight < (600f * density.fontScale).dp
             val sideBySide = AdaptiveLayoutPolicy.sideBySide(maxWidth.value, maxHeight.value, density.fontScale)
             val listHeight = maxOf(240.dp, maxHeight / 2)
-            val neonCyan = Color(0xFF00F0FF)
-            val neonMagenta = Color(0xFFFF007F)
-            val neonGreen = Color(0xFF00E676)
+            val accentCyan = telosAccentFor(0)
+            val accentMagenta = telosAccentFor(2)
+            val accentGreen = telosAccentFor(1)
 
             @Composable
             fun ListPane(modifier: Modifier = Modifier) {
@@ -441,7 +441,7 @@ fun VoiceRecorderScreen() {
                         },
                     ),
                     fontSize = 10.sp,
-                    color = neonCyan,
+                    color = accentCyan,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Row(
@@ -454,20 +454,20 @@ fun VoiceRecorderScreen() {
                         text = stringResource(I18nR.string.voice_all_recordings),
                         isSelected = tab == 0,
                         onClick = { tabHistory.select(0) },
-                        accentColor = neonGreen,
+                        accentColor = accentGreen,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.voice_voice_recordings),
                         isSelected = tab == 1,
                         onClick = { tabHistory.select(1) },
-                        accentColor = neonCyan,
+                        accentColor = accentCyan,
                         icon = painterResource(BaseR.drawable.ic_glyph_voice_recorder),
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.voice_call_recordings),
                         isSelected = tab == 2,
                         onClick = { tabHistory.select(2) },
-                        accentColor = neonMagenta,
+                        accentColor = accentMagenta,
                         icon = painterResource(BaseR.drawable.mic_24px),
                     )
                 }
