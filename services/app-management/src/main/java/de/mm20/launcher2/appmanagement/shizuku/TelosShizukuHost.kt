@@ -385,7 +385,11 @@ object TelosShizukuHost {
                 }
                 StartMethod.Wireless, StartMethod.Usb, StartMethod.Tcp -> {
                     log.appendLine("wireless $cmd")
-                    val r = TelosWirelessAdb.start(app, copyCmd, runCmd)
+                    val r = TelosWirelessAdb.start(
+                        app, copyCmd, runCmd,
+                        // Only an explicit manual wireless start may enable Wi-Fi ADB.
+                        allowEnableWireless = !preserveExisting && chosen == StartMethod.Wireless,
+                    )
                     log.append(r.getOrElse { it.message.orEmpty() })
                     if (r.isSuccess) {
                         waitBinder().also { received ->
@@ -399,34 +403,50 @@ object TelosShizukuHost {
             }
             refresh(app)
             if (ok || _status.value.running) {
-                runCatching { Shizuku.requestPermission(0x51) }
-                val disableWireless = runCatching {
-                    org.koin.core.context.GlobalContext.get()
-                        .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuDisableWirelessAfterStart.first()
-                }.getOrDefault(true)
-                val shizukuUid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
-                val usbAdbEnabled = runCatching {
-                    android.provider.Settings.Global.getInt(
-                        app.contentResolver,
-                        android.provider.Settings.Global.ADB_ENABLED,
-                        0,
-                    ) == 1
-                }.getOrDefault(false)
-                if (chosen == StartMethod.Wireless &&
-                    runCatching { Shizuku.pingBinder() }.getOrDefault(false)
-                ) {
-                    if (shouldDisableWirelessAfterStart(disableWireless, shizukuUid, usbAdbEnabled)) {
-                        delay(800)
-                        val viaShizuku = if (ShizukuProcesses.available()) {
-                            runCatching {
-                                TelosShellEngine.execResult("settings put global adb_wifi_enabled 0", timeoutMs = 5_000L)
-                            }.getOrNull()
-                        } else null
-                        val disabled = viaShizuku?.isSuccess == true || TelosWirelessAdb.disableWirelessDebugging(app)
-                        if (disabled) TelosShizukuDiagnostics.record(app, Event.WIRELESS_DEBUGGING_DISABLED)
-                        else log.appendLine("Wireless debugging unchanged")
-                    } else if (disableWireless) {
-                        log.appendLine("Wireless debugging kept on while USB debugging is off to prevent adbd cgroup teardown")
+                if (!preserveExisting) runCatching { Shizuku.requestPermission(0x51) }
+                // Watchdog/reconnect recovery never changes the debugging settings.
+                if (!preserveExisting && chosen == StartMethod.Wireless) {
+                    val outcome = WirelessShutdownPolicy.run(
+                        requested = { wirelessDisableRequested() },
+                        read = { wirelessSnapshot(app) },
+                        pause = { delay(it) },
+                        shizukuAvailable = { ShizukuProcesses.available() },
+                        viaShizuku = {
+                            val result = TelosShellEngine.execArgsResult(
+                                arrayOf("sh", "-c", WirelessShutdownPolicy.GUARDED_COMMAND),
+                                timeoutMs = 5_000L,
+                                maxOutputBytes = 4_096,
+                                retryAfterFailure = false,
+                                allowRoot = false,
+                            )
+                            // Any failure other than our explicit guard exit is ambiguous;
+                            // verify state, never replay the write using another backend.
+                            result.exitCode != WirelessShutdownPolicy.GUARD_REJECTED
+                        },
+                        viaPairedAdb = { guard -> TelosWirelessAdb.disableWirelessDebugging(app, guard) },
+                    )
+                    when (outcome) {
+                        WirelessShutdownPolicy.Outcome.VerifiedOff ->
+                            TelosShizukuDiagnostics.record(app, Event.WIRELESS_DEBUGGING_DISABLED)
+                        WirelessShutdownPolicy.Outcome.NotRequested,
+                        WirelessShutdownPolicy.Outcome.AlreadyOff -> Unit
+                        WirelessShutdownPolicy.Outcome.Unsafe,
+                        WirelessShutdownPolicy.Outcome.NotAttempted ->
+                            log.appendLine("Wireless debugging kept unchanged: the current USB/developer settings or live Shizuku server could not be confirmed safe")
+                        WirelessShutdownPolicy.Outcome.GlobalsChanged ->
+                            log.appendLine("USB debugging or Developer options changed unexpectedly; no settings were restored or re-enabled")
+                        WirelessShutdownPolicy.Outcome.BinderLost ->
+                            log.appendLine("Shizuku binder was lost during wireless debugging shutdown; no debugging settings were re-enabled")
+                        WirelessShutdownPolicy.Outcome.Unverified ->
+                            log.appendLine("Wireless debugging shutdown could not be verified; no further writes were attempted")
+                    }
+                    refresh(app)
+                    if (outcome == WirelessShutdownPolicy.Outcome.BinderLost ||
+                        !runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)
+                    ) {
+                        return@withContext Result.failure(
+                            IllegalStateException(log.toString().ifBlank { "Shizuku binder is no longer reachable" }),
+                        )
                     }
                 }
                 Result.success(log.toString())
@@ -519,11 +539,30 @@ object TelosShizukuHost {
         return false
     }
 
-    internal fun shouldDisableWirelessAfterStart(
-        disableSetting: Boolean,
-        shizukuUid: Int,
-        usbAdbEnabled: Boolean,
-    ): Boolean = disableSetting && (shizukuUid == 0 || usbAdbEnabled)
+    private suspend fun wirelessDisableRequested(): Boolean = try {
+        org.koin.core.context.GlobalContext.get()
+            .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuDisableWirelessAfterStart.first()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false // Unknown preference is not authorization to change Android settings.
+    }
+
+    private fun wirelessSnapshot(context: Context): WirelessShutdownPolicy.Snapshot {
+        fun flag(name: String): Int? = runCatching {
+            Settings.Global.getInt(context.contentResolver, name).takeIf { it == 0 || it == 1 }
+        }.getOrNull()
+        val binder = runCatching {
+            Shizuku.getBinder()?.takeIf { it.pingBinder() && Shizuku.pingBinder() && Shizuku.getVersion() > 0 }
+        }.getOrNull()
+        return WirelessShutdownPolicy.Snapshot(
+            development = flag(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED),
+            usb = flag(Settings.Global.ADB_ENABLED),
+            wifi = flag("adb_wifi_enabled"),
+            uid = binder?.let { runCatching { Shizuku.getUid() }.getOrNull() },
+            binder = binder,
+        )
+    }
 
     fun startIntent(context: Context, action: String) {
         context.sendBroadcast(
