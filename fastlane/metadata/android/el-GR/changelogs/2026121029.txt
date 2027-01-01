@@ -1,0 +1,2 @@
+- fix(camera): retain RAW HDR controls and correct Compose calls
+- feat(camera): redesign camera chrome, settings sheet and mode/zoom panel
