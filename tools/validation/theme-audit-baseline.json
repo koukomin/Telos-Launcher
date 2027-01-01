@@ -1726,10 +1726,6 @@
       "cyber_chrome": 1
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/CyberGauges.kt": {
-      "hex_color": 4,
-      "neon_ref": 13,
-      "named_color": 5,
-      "hardcoded_shape": 4,
       "hardcoded_font_size": 1
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/DrawerStylePreview.kt": {
@@ -1752,17 +1748,13 @@
       "hardcoded_font_size": 1
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosCommandHud.kt": {
-      "neon_ref": 2,
-      "cyber_chrome": 6,
+      "cyber_chrome": 4,
       "hardcoded_font_size": 1,
-      "neon_default_param": 2,
       "dot_matrix": 1
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosCyberIcon.kt": {
-      "neon_ref": 2,
-      "cyber_chrome": 5,
-      "hardcoded_shape": 1,
-      "neon_default_param": 2
+      "cyber_chrome": 3,
+      "hardcoded_shape": 1
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosDotMatrix.kt": {
       "dot_matrix": 1
@@ -1782,10 +1774,6 @@
       "hex_color": 1,
       "cyber_chrome": 1,
       "hardcoded_font_size": 2
-    },
-    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosSearchBar.kt": {
-      "neon_ref": 2,
-      "cyber_chrome": 2
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosSharedUi.kt": {
       "cyber_chrome": 1,
@@ -1830,11 +1818,6 @@
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/ktx/ContentDrawState.kt": {
       "named_color": 1
-    },
-    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/AudioSpectrumVisualizer.kt": {
-      "hex_color": 3,
-      "neon_ref": 6,
-      "hardcoded_shape": 2
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/MediaCommon.kt": {
       "cyber_chrome": 1

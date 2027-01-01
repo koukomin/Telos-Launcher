@@ -37,18 +37,19 @@ fun TelosCyberIcon(
     contentDescription: String?,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
-    accentColor: Color = TelosCyber.NeonCyan,
+    accentColor: Color = Color.Unspecified,
     iconSize: Dp = 24.dp,
     showIndicator: Boolean = true,
     foregroundColor: Color? = null,
 ) {
+    val accent = if (accentColor == Color.Unspecified) telosAccentFor(0) else accentColor
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.12f else 1.0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "cyberIconScale",
     )
     val animatedAccent by animateColorAsState(
-        targetValue = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "cyberIconColor",
     )
@@ -72,8 +73,8 @@ fun TelosCyberIcon(
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    accentColor.copy(alpha = 0.35f),
-                                    accentColor.copy(alpha = 0.10f),
+                                    accent.copy(alpha = 0.35f),
+                                    accent.copy(alpha = 0.10f),
                                     Color.Transparent,
                                 )
                             )
@@ -98,7 +99,7 @@ fun TelosCyberIcon(
                 modifier = Modifier
                     .size(width = 8.dp, height = 2.dp)
                     .clip(RoundedCornerShape(1.dp))
-                    .background(accentColor)
+                    .background(accent)
             )
         }
     }
@@ -110,7 +111,7 @@ fun TelosCyberIcon(
     contentDescription: String?,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
-    accentColor: Color = TelosCyber.NeonCyan,
+    accentColor: Color = Color.Unspecified,
     iconSize: Dp = 24.dp,
     showIndicator: Boolean = true,
 ) {
