@@ -308,7 +308,6 @@
     <string name="freeze_game_booster_apps">Παιχνίδια που χρειάζονται βελτιστοποίηση</string>
     <string name="viewer_epub_serif">Με / χωρίς ακρέμονες</string>
     <string name="art_optimizer_profile_diag_details_fmt">Βάση APK: %1$s • Cloud .dm: %2$s • αναφ.: %3$d B • τρέχ.: %4$d B</string>
-    <string name="fit_bmi_value">ΔΜΣ: %1$.1f</string>
     <string name="preference_password_protection">Προστασία με κωδικό πρόσβασης</string>
     <string name="au14_tvhome_cat_lifestyle">Τρόπος ζωής</string>
     <string name="au22_stremio_account">Λογαριασμός Stremio</string>
@@ -441,7 +440,6 @@
     <string name="drawer_style_cyber_matrix">Αποκάλυψη Cyber-Matrix</string>
     <string name="drawer_style_holo_portal">Ανάπτυξη Holo-Portal</string>
     <string name="drawer_style_command_deck">Πίνακας ελέγχου HUD</string>
-    <string name="fit_tdee">Ημερήσια δαπάνη (TDEE) %1$d</string>
     <string name="agent_transport_termux">Γραμμή εντολών Termux</string>
     <string name="au12_tvui_space_tv">Τηλεόραση</string>
     <string name="au2_radio2_rec_status">Εγγραφή %1$s · %2$s</string>
