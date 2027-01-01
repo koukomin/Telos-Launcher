@@ -294,7 +294,7 @@ fun StoreDashboardScreen(
                                     text = initial,
                                     isSelected = category == cat,
                                     onClick = { viewModel.category.value = if (category == cat) null else cat },
-                                    accentColor = TelosCyber.accentFor(cat.hashCode()),
+                                    accentColor = telosAccentFor(cat.hashCode()),
                                 )
                             }
                         }
