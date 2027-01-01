@@ -68,7 +68,10 @@ import de.mm20.launcher2.downloads.media.MediaRuntime
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -301,25 +304,43 @@ private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Int)
 fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
     val webAppRepository: WebAppShortcutRepository = koinInject()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            // Read off the main thread and cap the bytes before loading them: the picked
-            // file may be huge (wrong file, renamed video) and must not be read whole.
+        if (uri != null && !importing) {
+            val request = runtime.beginCookieImport()
+            importing = true
             scope.launch {
-                val text = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.use { readBoundedBytes(it).decodeToString() }
-                    }.getOrNull().orEmpty()
-                }
-                val n = runtime.importCookies(text)
-                Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
-                onChanged()
+                try {
+                    // Provider reads, decoding, parsing and file replacement all run off
+                    // the UI thread. A later clear/browser import revokes this request.
+                    val n = withContext(Dispatchers.IO) {
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { readBoundedBytes(it) }
+                            ?: ByteArray(0)
+                        try {
+                            val text = bytes.decodeToString(throwOnInvalidSequence = true)
+                            currentCoroutineContext().ensureActive()
+                            runtime.importCookies(text, request)
+                        } finally { bytes.fill(0) }
+                    }
+                    if (n != null) {
+                        Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
+                        onChanged()
+                    }
+                } catch (cancelled: CancellationException) {
+                    runtime.cancelCookieImport(request)
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (runtime.cancelCookieImport(request)) {
+                        Toast.makeText(context, I18nR.string.dl_m_cookies_invalid, Toast.LENGTH_SHORT).show()
+                        onChanged()
+                    }
+                } finally { importing = false }
             }
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { picker.launch(arrayOf("text/plain", "text/*", "application/octet-stream")) }) { Text(stringResource(I18nR.string.dl_m_cookies_import)) }
+        OutlinedButton(enabled = !importing, onClick = { picker.launch(arrayOf("text/plain", "text/*", "application/octet-stream")) }) { Text(stringResource(I18nR.string.dl_m_cookies_import)) }
         if (pageUrl != null) {
             // Each web app has its own isolated cookies: the user picks which one is the cookie source.
             // The cookies are read for pageUrl only, so they are never sent to another host.
@@ -330,13 +351,31 @@ fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -
                     if (webApp == null) android.webkit.CookieManager.getInstance().getCookie(pageUrl)
                     else WebAppProfiles.cookieHeaderFor(webApp.key, pageUrl)
                 }.getOrNull().orEmpty()
-                val n = if (header.isBlank()) 0 else runtime.addCookieHeader(pageUrl, header)
-                Toast.makeText(
-                    context,
-                    if (n > 0) context.getString(I18nR.string.dl_m_cookies_browser_done, n) else context.getString(I18nR.string.dl_m_cookies_browser_none),
-                    Toast.LENGTH_LONG,
-                ).show()
-                onChanged()
+                val request = runtime.beginCookieImport()
+                scope.launch {
+                    try {
+                        val n = withContext(Dispatchers.IO) {
+                            currentCoroutineContext().ensureActive()
+                            runtime.addCookieHeader(pageUrl, header, request)
+                        }
+                        if (n != null) {
+                            Toast.makeText(
+                                context,
+                                if (n > 0) context.getString(I18nR.string.dl_m_cookies_browser_done, n) else context.getString(I18nR.string.dl_m_cookies_browser_none),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                            onChanged()
+                        }
+                    } catch (cancelled: CancellationException) {
+                        runtime.cancelCookieImport(request)
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (runtime.cancelCookieImport(request)) {
+                            Toast.makeText(context, I18nR.string.dl_m_cookies_browser_none, Toast.LENGTH_LONG).show()
+                            onChanged()
+                        }
+                    }
+                }
             }
             Box {
                 OutlinedButton(onClick = {

@@ -328,25 +328,62 @@ object YtDlpErrors {
 
 object CookieFiles {
     const val HEADER = "# Netscape HTTP Cookie File"
+    const val MAX_BYTES = 4 * 1024 * 1024
 
-    /** Number of valid cookie lines (7 tab separated fields); 0 means this is not a cookies.txt */
+    /** Number of valid cookie lines (7 tab separated fields); 0 means this is not a cookies.txt. */
     fun countCookies(text: String): Int = text.lineSequence().count { l ->
         val line = l.removePrefix("#HttpOnly_")
-        !line.startsWith("#") && line.split('\t').size == 7 && line.split('\t')[0].isNotBlank()
+        if (line.startsWith("#")) false else {
+            val fields = line.split('\t', limit = 8)
+            fields.size == 7 && fields[0].isNotBlank()
+        }
     }
 
-    /** Builds a cookies.txt from a `Cookie:` header value (what a web view hands out) for the host of [url] */
+    /** Consume at most the requested bound, even for an endless or broken provider stream. */
+    fun readBoundedBytes(input: java.io.InputStream, maxBytes: Int = MAX_BYTES): ByteArray {
+        require(maxBytes >= 0) { "maxBytes must not be negative" }
+        val out = java.io.ByteArrayOutputStream(minOf(maxBytes, 64 * 1024))
+        val buffer = ByteArray(16 * 1024)
+        var remaining = maxBytes
+        while (remaining > 0) {
+            val read = input.read(buffer, 0, minOf(buffer.size, remaining))
+            if (read < 0) break
+            if (read == 0) {
+                val single = input.read()
+                if (single < 0) break
+                out.write(single)
+                remaining--
+            } else {
+                out.write(buffer, 0, read)
+                remaining -= read
+            }
+        }
+        return out.toByteArray()
+    }
+
+    /**
+     * A WebView Cookie header has lost the original Domain attributes. Never infer a
+     * parent/public suffix from it: scope every generated cookie to the exact selected
+     * page host, with subdomains disabled. Explicitly imported Netscape files retain
+     * the domain attributes authored by the user/exporter.
+     */
     fun fromHeader(url: String, header: String): String {
-        val host = MediaUrls.host(url) ?: return HEADER + "\n"
-        val domain = "." + host.split('.').let { if (it.size > 2) it.takeLast(2).joinToString(".") else host }
+        val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return HEADER + "\n"
+        if (!(uri.scheme.equals("https", true) || uri.scheme.equals("http", true)) || uri.rawUserInfo != null) {
+            return HEADER + "\n"
+        }
+        val host = uri.host?.lowercase(java.util.Locale.ROOT) ?: return HEADER + "\n"
         val sb = StringBuilder(HEADER).append('\n')
         for (pair in header.split(';')) {
             val i = pair.indexOf('=')
             if (i <= 0) continue
             val name = pair.substring(0, i).trim()
             val value = pair.substring(i + 1).trim()
-            if (name.isEmpty()) continue
-            sb.append(domain).append("\tTRUE\t/\tTRUE\t0\t").append(name).append('\t').append(value).append('\n')
+            // Reject control characters before writing a Netscape row: a header value
+            // must not inject a second line/domain into the cookie file.
+            if (name.isEmpty() || name.any { it <= ' ' || it == '\u007f' } ||
+                value.any { it < ' ' || it == '\u007f' }) continue
+            sb.append(host).append("\tFALSE\t/\tTRUE\t0\t").append(name).append('\t').append(value).append('\n')
         }
         return sb.toString()
     }
