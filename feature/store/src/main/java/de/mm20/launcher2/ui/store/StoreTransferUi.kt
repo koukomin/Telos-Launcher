@@ -10,9 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,36 +23,53 @@ fun StoreTransferProgress(id: String) {
     val transfers by downloader.progress.collectAsStateWithLifecycle()
     val transfer = transfers[id] ?: return
     if (transfer.status == StoreDownloadStatus.Complete || transfer.status == StoreDownloadStatus.Failed) return
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         val total = transfer.total
-        val cyan = Color(0xFF00F2FE)
-        val pink = Color(0xFFFF007F)
-        
-        if (total != null && total > 0) {
-            val prog = (transfer.bytes.toFloat() / total).coerceIn(0f, 1f)
+        val fraction = if (total != null && total > 0) {
+            (transfer.bytes.toFloat() / total).coerceIn(0f, 1f)
+        } else null
+        if (fraction != null) {
             LinearProgressIndicator(
-                progress = { prog },
+                progress = { fraction },
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                color = cyan,
-                trackColor = pink.copy(alpha = 0.2f)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
         } else {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                color = cyan,
-                trackColor = pink.copy(alpha = 0.2f)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
         }
+        // Human progress: percent, downloaded/total, speed, ETA when known.
+        val speed = transfer.bytesPerSecond
+        val etaSeconds = if (total != null && speed > 0 && total > transfer.bytes) {
+            (total - transfer.bytes) / speed
+        } else null
+        val detail = buildList {
+            fraction?.let { add("${(it * 100).toInt()}%") }
+            if (total != null && total > 0) {
+                add("${formatBytes(transfer.bytes)} / ${formatBytes(total)}")
+            } else if (transfer.bytes > 0) {
+                add(formatBytes(transfer.bytes))
+            }
+            if (speed > 0) add("${formatBytes(speed)}/s")
+            etaSeconds?.let { add("~${it / 60}:${(it % 60).toString().padStart(2, '0')}") }
+        }.joinToString("  ·  ")
         Text(
             when (transfer.status) {
-                StoreDownloadStatus.Paused -> "[PAUSED]"
-                StoreDownloadStatus.WaitingForNetwork -> "[CONNECTING...]"
-                else -> "[STREAMING: ${transfer.bytesPerSecond / 1024} KB/s  ·  ${transfer.bytes / (1024 * 1024)} MB]"
+                StoreDownloadStatus.Paused -> stringResource(I18nR.string.telos_store_pause) +
+                    if (detail.isNotEmpty()) "  ·  $detail" else ""
+                StoreDownloadStatus.WaitingForNetwork -> stringResource(I18nR.string.hf_store_downloading_dots)
+                else -> detail.ifEmpty { stringResource(I18nR.string.hf_store_downloading) }
             },
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            color = cyan,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

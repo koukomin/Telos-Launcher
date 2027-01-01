@@ -74,7 +74,6 @@ import de.mm20.launcher2.store.catalog.TelosApp
 import de.mm20.launcher2.store.catalog.TelosApps
 import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.store.parser.StoreUrlParser
-import de.mm20.launcher2.ui.component.telosAccentFor
 import kotlinx.coroutines.launch
 
 /**
@@ -90,9 +89,9 @@ import kotlinx.coroutines.launch
 fun StoreSectionHeader(title: String) {
     Text(
         title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
     )
 }
 
@@ -118,7 +117,7 @@ fun StoreCommandHud(
                     icon = BaseR.drawable.ic_glyph_sync,
                     label = stringResource(I18nR.string.hc_update_all_count, updateCount),
                     selected = true,
-                    accent = telosAccentFor(3),
+                    accent = MaterialTheme.colorScheme.tertiary,
                     onClick = onUpdateAll,
                 )
             )
@@ -147,10 +146,9 @@ fun StoreCommandHud(
                     },
                     selected = filter == f,
                     accent = when (f) {
-                        StoreFilter.Updates -> telosAccentFor(3)
-                        StoreFilter.Installed -> telosAccentFor(1)
-                        StoreFilter.NotInstalled -> telosAccentFor(2)
-                        else -> telosAccentFor(0)
+                        StoreFilter.Updates -> MaterialTheme.colorScheme.tertiary
+                        StoreFilter.Installed -> MaterialTheme.colorScheme.secondary
+                        else -> MaterialTheme.colorScheme.primary
                     },
                     onClick = { onFilter(f) },
                 )
@@ -374,8 +372,22 @@ fun RecommendedTab(
 ) {
     val context = LocalContext.current
     var adding by remember { mutableStateOf(setOf<String>()) }
-    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
+    var discoverQuery by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize()) {
+    de.mm20.launcher2.ui.component.TelosSearchBar(discoverQuery, { discoverQuery = it }, stringResource(I18nR.string.hf_store_search))
+    val anyMatch = RecommendedCategory.entries.any { category ->
+        RecommendedApps.forCategory(category).any { app ->
+            de.mm20.launcher2.comms.search.TelosSearch.matches(discoverQuery, app.name, app.packageName)
+        }
+    }
+    if (!anyMatch) {
+        de.mm20.launcher2.ui.component.SearchEmptyState(discoverQuery.trim(), onClear = { discoverQuery = "" })
+    } else LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
         for (category in RecommendedCategory.entries.sortedBy { it != firstCategory }) {
+            val categoryApps = RecommendedApps.forCategory(category).filter { app ->
+                de.mm20.launcher2.comms.search.TelosSearch.matches(discoverQuery, app.name, app.packageName)
+            }
+            if (categoryApps.isEmpty()) continue
             item(key = "header_${category.name}") {
                 Text(
                     stringResource(
@@ -392,7 +404,7 @@ fun RecommendedTab(
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
                 )
             }
-            items(RecommendedApps.forCategory(category), key = { "${category.name}_${it.name}" }) { app ->
+            items(categoryApps, key = { "${category.name}_${it.name}" }) { app ->
                 val isTracked = StoreUrlParser.toUrl(app.source).lowercase() in tracked
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -427,6 +439,7 @@ fun RecommendedTab(
                 }
             }
         }
+    }
     }
 }
 

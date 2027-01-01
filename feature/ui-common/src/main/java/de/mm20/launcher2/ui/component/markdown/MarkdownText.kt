@@ -3,6 +3,8 @@ package de.mm20.launcher2.ui.component.markdown
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -35,12 +37,14 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.parser.MarkdownParser
@@ -95,10 +99,13 @@ fun MarkdownNode(
         MarkdownElementTypes.BLOCK_QUOTE -> BlockQuoteNode(node, text, onTextChange)
         MarkdownElementTypes.CODE_BLOCK -> CodeBlockNode(node, text, onTextChange)
         MarkdownElementTypes.CODE_FENCE -> CodeBlockNode(node, text, onTextChange)
-
-        else -> {
-            ChildNodes(node, text, onTextChange)
+        // GFM tables (release-note "File | For" tables): without this they fell
+        // through to ChildNodes and each cell became its own stacked Text.
+        GFMElementTypes.TABLE -> {
+            TableNode(node, text)
         }
+        else -> ChildNodes(node, text, onTextChange)
+
     }
 }
 
@@ -329,4 +336,79 @@ fun CheckboxNode(node: ASTNode, text: String, onTextChange: (String) -> Unit = {
             .padding(top = 4.dp, bottom = 4.dp, end = 8.dp, start = 6.dp)
             .requiredSize(18.dp)
     )
+}
+
+/**
+ * GFM table rendered as a real table: horizontally scrollable, fixed minimum
+ * column widths so cells never crush to one character, header emphasised.
+ * Use the GFM AST's header/row/cell offsets, not raw pipe splitting. This
+ * preserves escaped pipes, empty cells, and the parser-defined column count.
+ * Inline markup is displayed as plain text, never rendered as HTML.
+ */
+@Composable
+fun TableNode(node: ASTNode, text: String) {
+    val rows = remember(node, text) { parseMarkdownTableRows(node, text) }
+    if (rows.isEmpty()) return
+    val columns = rows.maxOf { it.size }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        rows.forEachIndexed { rowIndex, cells ->
+            Row(
+                modifier = Modifier
+                    .then(
+                        if (rowIndex == 0) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        else Modifier
+                    )
+                    .padding(vertical = 2.dp),
+            ) {
+                for (column in 0 until columns) {
+                    Text(
+                        text = cells.getOrElse(column) { "" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (rowIndex == 0) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier
+                            .width(if (column == 0) 190.dp else 170.dp)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (rowIndex < rows.lastIndex) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+        }
+    }
+}
+
+internal fun parseMarkdownTableRows(raw: String): List<List<String>> {
+    val root = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(raw)
+    val table = root.children.firstOrNull { it.type == GFMElementTypes.TABLE } ?: return emptyList()
+    return parseMarkdownTableRows(table, raw)
+}
+
+internal fun parseMarkdownTableRows(table: ASTNode, text: String): List<List<String>> {
+    val header = table.children.firstOrNull { it.type == GFMElementTypes.HEADER } ?: return emptyList()
+    val columns = header.children.count { it.type == GFMTokenTypes.CELL }
+    if (columns == 0) return emptyList()
+    return table.children
+        .filter { it.type == GFMElementTypes.HEADER || it.type == GFMElementTypes.ROW }
+        .map { row ->
+            // Some empty cells have a zero-length range. Keep their column.
+            val cells = row.children.filter { it.type == GFMTokenTypes.CELL }.map { cell ->
+                text.substring(cell.startOffset, cell.endOffset).trim()
+                    .replace("\\|", "|")
+                    .replace(Regex("""\[([^]]+)]\([^)]*\)"""), "$1")
+                    .replace("**", "")
+                    .replace("__", "")
+                    .replace("`", "")
+            }
+            // GFM uses the header width; short body rows gain empty cells.
+            // Extra cells are ignored rather than displacing other columns.
+            List(columns) { column -> cells.getOrElse(column) { "" } }
+        }
 }
