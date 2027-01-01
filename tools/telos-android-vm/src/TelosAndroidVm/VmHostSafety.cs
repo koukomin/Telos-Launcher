@@ -165,6 +165,57 @@ internal static class VmHostSafety
         }
     }
 
+    /// <summary>Acquire the same exclusive lease used by clone creation before checking
+    /// for existing thin clones. Keep it until primary mutation finishes.</summary>
+    internal static IDisposable AcquirePrimaryMutationLease(string dataRoot)
+    {
+        var lease = AcquireVaultLease(dataRoot);
+        try
+        {
+            var instances = Path.Combine(dataRoot, "instances");
+            if (Directory.Exists(instances) && Directory.EnumerateFiles(instances, "*.qcow2").Any())
+                throw new InvalidOperationException(
+                    "Thin-clone instances depend on the primary backing disk. Delete clones before creating, compacting, resizing or replacing the primary vault.");
+            return lease;
+        }
+        catch { lease.Dispose(); throw; }
+    }
+
+    internal static (int Adb, int Vnc, int Monitor) NormalizeLoopbackPorts(int adb, int vnc, int monitor)
+    {
+        if (adb is < 1024 or > 65535) adb = 5557;
+        if (vnc is < 5900 or > 5999) vnc = 5907;
+        if (adb == vnc) adb = 5557; // default ADB is outside VNC range
+        if (monitor is < 1024 or > 65535 || monitor == adb || monitor == vnc)
+        {
+            monitor = 4447;
+            if (monitor == adb || monitor == vnc) monitor = 4448;
+        }
+        ValidateLoopbackPorts(adb, vnc, monitor, checkAvailability: false);
+        return (adb, vnc, monitor);
+    }
+
+    /// <summary>One bounded RFB write, including lock acquisition. An unsuccessful write
+    /// is an error (the caller must close the affected stream), not silently dropped.</summary>
+    internal static async Task WriteVncMessageAsync(Stream stream, SemaphoreSlim writer,
+        ReadOnlyMemory<byte> data, TimeSpan timeout, CancellationToken ct = default)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(timeout);
+        bool held = false;
+        try
+        {
+            await writer.WaitAsync(deadline.Token).ConfigureAwait(false);
+            held = true;
+            await stream.WriteAsync(data, deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new IOException("VNC write timed out; reconnect the display before sending more input.", ex);
+        }
+        finally { if (held) writer.Release(); }
+    }
+
     private static FileStream OpenLease(string path, bool shared)
     {
         if (!File.Exists(path))

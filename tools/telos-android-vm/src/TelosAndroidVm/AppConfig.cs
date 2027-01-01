@@ -300,11 +300,7 @@ public static class ConfigStore
         if (cfg.RamMb > 32768) cfg.RamMb = 32768;
         if (cfg.CpuCores < 1) cfg.CpuCores = Math.Clamp(Environment.ProcessorCount / 2, 2, 6);
         if (cfg.CpuCores > Environment.ProcessorCount) cfg.CpuCores = Environment.ProcessorCount;
-        if (cfg.AdbPort < 1024 || cfg.AdbPort > 65535) cfg.AdbPort = 5557;
-        if (cfg.VncPort < 5900 || cfg.VncPort > 5999) cfg.VncPort = 5907;
-        if (cfg.MonitorPort < 1024 || cfg.MonitorPort > 65535) cfg.MonitorPort = 4447;
-        if (cfg.AdbPort == cfg.VncPort) cfg.AdbPort = 5557;
-        if (cfg.MonitorPort == cfg.AdbPort || cfg.MonitorPort == cfg.VncPort) cfg.MonitorPort = 4447;
+        (cfg.AdbPort, cfg.VncPort, cfg.MonitorPort) = VmHostSafety.NormalizeLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort);
         if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
         if (!string.Equals(cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase))
             cfg.FullscreenToolbarPosition = "bottom";

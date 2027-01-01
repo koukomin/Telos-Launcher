@@ -57,11 +57,55 @@ internal static class HostSafetyTests
         using var exclusive = VmHostSafety.AcquireVaultLease(root);
         return Task.CompletedTask;
     }
+    internal static Task ProtectedPrimaryMutation(string work)
+    {
+        string root = Path.Combine(work, "primary-mutation");
+        string instances = Path.Combine(root, "instances");
+        Directory.CreateDirectory(instances);
+        string clone = Path.Combine(instances, "clone.qcow2");
+        using (VmHostSafety.AcquirePrimaryMutationLease(root))
+            Reject(() => VmHostSafety.AcquireVaultLease(root)); // clone creation cannot race the check
+        using (VmHostSafety.AcquireVaultLease(root)) File.WriteAllText(clone, "fixture");
+        Reject(() => VmHostSafety.AcquirePrimaryMutationLease(root));
+        // Rejection releases the lease, allowing the explicit clone deletion afterwards.
+        using (VmHostSafety.AcquireVaultLease(root)) File.Delete(clone);
+        using var maintenance = VmHostSafety.AcquirePrimaryMutationLease(root);
+        return Task.CompletedTask;
+    }
+
+    internal static async Task VncWrites()
+    {
+        using var writer = new SemaphoreSlim(1, 1);
+        using var output = new MemoryStream();
+        await writer.WaitAsync();
+        await RejectAsync(() => VmHostSafety.WriteVncMessageAsync(output, writer, new byte[] { 1 }, TimeSpan.FromMilliseconds(30)));
+        Check(output.Length == 0 && writer.CurrentCount == 0); // timeout must not over-release another writer's lock
+        writer.Release();
+        await VmHostSafety.WriteVncMessageAsync(output, writer, new byte[] { 2, 3 }, TimeSpan.FromSeconds(1));
+        Check(output.ToArray().SequenceEqual(new byte[] { 2, 3 }) && writer.CurrentCount == 1);
+        using var hung = new HungWriteStream();
+        await RejectAsync(() => VmHostSafety.WriteVncMessageAsync(hung, writer, new byte[] { 4 }, TimeSpan.FromMilliseconds(30)));
+        Check(writer.CurrentCount == 1); // timed-out partial/socket write must release ownership
+        using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+        await RejectAsync(() => VmHostSafety.WriteVncMessageAsync(output, writer, new byte[] { 5 }, TimeSpan.FromSeconds(1), cancelled.Token));
+        Check(writer.CurrentCount == 1);
+    }
+
+    private sealed class HungWriteStream : MemoryStream
+    {
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+            => await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+    }
+
     internal static Task Inputs()
     {
         Reject(() => VmHostSafety.ValidateLoopbackPorts(5557, 5557, 4447, false));
         Reject(() => VmHostSafety.ValidateLoopbackPorts(0, 5907, 4447, false));
         VmHostSafety.ValidateLoopbackPorts(5557, 5907, 4447, false);
+        Check(VmHostSafety.NormalizeLoopbackPorts(4447, 5907, 4447) == (4447, 5907, 4448));
+        Check(VmHostSafety.NormalizeLoopbackPorts(5907, 5907, 5557) == (5557, 5907, 4447));
+        Check(VmHostSafety.NormalizeLoopbackPorts(0, 0, 0) == (5557, 5907, 4447));
+        Check(VmHostSafety.NormalizeLoopbackPorts(12345, 5999, 23456) == (12345, 5999, 23456));
         foreach (var name in new[] { "../name", "a/b", "a\\b", "CON.txt", "a.", "" }) Check(!VmHostSafety.IsSafeSharedName(name));
         Check(VmHostSafety.IsSafeSharedName("real file.pdf"));
         return Task.CompletedTask;
