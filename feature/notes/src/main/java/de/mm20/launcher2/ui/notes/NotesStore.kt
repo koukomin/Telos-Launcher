@@ -98,6 +98,7 @@ class NotesStore(private val context: Context) : Backupable {
 
     /** Saves a note as it is. Pass [touch] to set the modification time to now. */
     fun save(note: Note, touch: Boolean = true) = synchronized(lock) {
+        require(isValidId(note.id)) { "Invalid note id" }
         loadLocked()
         val n = if (touch) note.copy(modifiedAt = System.currentTimeMillis()) else note
         writeAtomic(File(dir, "${n.id}.json"), n.toJson().toString())
@@ -150,6 +151,7 @@ class NotesStore(private val context: Context) : Backupable {
 
     /** Deletes the note here. Its copies in the sync targets are deleted by the next sync, otherwise the sync would bring it back. */
     fun deleteForever(id: String) = synchronized(lock) {
+        if (!isValidId(id)) return@synchronized
         loadLocked()
         _notes.value.firstOrNull { it.id == id }?.let { n ->
             n.ncId?.let { writeTombs("nc", tombs("nc") + it) }
@@ -165,9 +167,12 @@ class NotesStore(private val context: Context) : Backupable {
     }
 
     override suspend fun backup(toDir: File) = withContext(Dispatchers.IO) {
-        load()
         val out = File(toDir, "notes").also { it.mkdirs() }
-        dir.listFiles().orEmpty().forEach { it.copyTo(File(out, it.name), overwrite = true) }
+        // Copy under the same lock saves use, so a note cannot change mid-copy.
+        synchronized(lock) {
+            loadLocked()
+            dir.listFiles().orEmpty().forEach { it.copyTo(File(out, it.name), overwrite = true) }
+        }
     }
 
     /** Restores the notes. A note that exists on both sides stays as the newer one. */
@@ -243,6 +248,9 @@ class NotesStore(private val context: Context) : Backupable {
     }
 
     companion object {
+        /** The id becomes a file name, so it must never contain a path separator or dot segment. */
+        internal fun isValidId(id: String): Boolean = id.matches(Regex("[A-Za-z0-9_-]{1,128}"))
+
         /** A crash or a full disk while writing must not leave a truncated (= unreadable = lost) note behind. */
         internal fun writeAtomic(target: File, text: String) {
             val tmp = File(target.parentFile, target.name + ".tmp")

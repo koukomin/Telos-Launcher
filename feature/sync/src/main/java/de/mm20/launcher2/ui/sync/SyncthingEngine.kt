@@ -162,7 +162,7 @@ class SyncthingEngine(private val context: Context) {
         val sumsUrl = release.getJSONArray("assets").let { assets ->
             (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").startsWith("sha256sum") && it.getString("name").endsWith(".txt") }
         }.getString("browser_download_url")
-        val expected = URL(sumsUrl).openStream().bufferedReader().use { it.readText() }
+        val expected = openHttps(sumsUrl).bufferedReader().use { it.readText() }
             .lineSequence().map { it.trim().split(Regex("\\s+")) }
             .first { it.size >= 2 && it.last().endsWith(asset) }.first()
         val archiveUrl = release.getJSONArray("assets").let { assets ->
@@ -171,7 +171,7 @@ class SyncthingEngine(private val context: Context) {
         val gz = File.createTempFile("st", ".tgz", context.cacheDir)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
-            URL(archiveUrl).openStream().use { input ->
+            openHttps(archiveUrl).use { input ->
                 java.security.DigestInputStream(input, digest).use { src -> gz.outputStream().use { src.copyTo(it) } }
             }
             if (digest.digest().hex() != expected) throw SecurityException("syncthing checksum")
@@ -188,6 +188,17 @@ class SyncthingEngine(private val context: Context) {
         } finally {
             gz.delete()
         }
+    }
+
+    /** Release downloads with timeouts; the URLs come from the GitHub API answer, so pin them to https. */
+    private fun openHttps(address: String): java.io.InputStream {
+        require(address.startsWith("https://")) { "insecure download address" }
+        val conn = URL(address).openConnection() as HttpURLConnection
+        conn.setRequestProperty("User-Agent", "Telos-Sync")
+        conn.connectTimeout = 15000
+        conn.readTimeout = 60000
+        check(conn.responseCode in 200..299) { "download failed (${conn.responseCode})" }
+        return conn.inputStream
     }
 
     private fun array(path: String): JSONArray {

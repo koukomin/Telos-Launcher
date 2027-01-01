@@ -6,6 +6,7 @@ import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import de.mm20.launcher2.weather.Forecast
+import de.mm20.launcher2.weather.weatherRequestOrNull
 import de.mm20.launcher2.weather.WeatherProvider
 import java.util.Locale
 
@@ -32,17 +33,14 @@ internal class OpenWeatherMapProvider(
     private suspend fun getWeatherData(lat: Double, lon: Double, locationName: String?): List<Forecast>? {
         val lang = getLanguageCode()
 
-        val currentWeather = try {
+        val currentWeather = weatherRequestOrNull({ CrashReporter.logException(it) }) {
             openWeatherMapApi.currentWeather(
                 appid = getApiKey(context) ?: return null,
                 lat = lat,
                 lon = lon,
                 lang = lang,
             )
-        } catch (e: Exception) {
-            CrashReporter.logException(e)
-            return null
-        }
+        } ?: return null
 
         val forecastList = mutableListOf<Forecast>()
 
@@ -53,17 +51,14 @@ internal class OpenWeatherMapProvider(
         if (coords.lat == null || coords.lon == null) return null
         val loc = locationName ?: "$city, $country"
 
-        val forecasts = try {
+        val forecasts = weatherRequestOrNull({ CrashReporter.logException(it) }) {
             openWeatherMapApi.forecast5Day3Hour(
                 lat = coords.lat,
                 lon = coords.lon,
                 appid = getApiKey(context) ?: return null,
                 lang = lang
             )
-        } catch (e: Exception) {
-            CrashReporter.logException(e)
-            return null
-        }
+        } ?: return null
 
         forecasts.list ?: return null
 
@@ -76,8 +71,7 @@ internal class OpenWeatherMapProvider(
                 maxTemp = currentWeather.main.tempMax ?: -1.0,
                 pressure = currentWeather.main.pressure ?: -1.0,
                 humidity = currentWeather.main.humidity ?: -1.0,
-                precipitation = (currentWeather.rain?.threeHours
-                    ?: 0.0) + (currentWeather.snow?.threeHours ?: 0.0),
+                precipitation = currentWeather.precipitationPerHour(),
                 icon = iconForId(currentWeather.weather?.getOrNull(0)?.id ?: 0),
                 clouds = currentWeather.clouds?.all ?: 0,
                 windSpeed = currentWeather.wind?.speed ?: 0.0,
@@ -105,8 +99,7 @@ internal class OpenWeatherMapProvider(
                     maxTemp = it.main.tempMax ?: -1.0,
                     pressure = it.main.pressure ?: -1.0,
                     humidity = it.main.humidity ?: -1.0,
-                    precipitation = (it.rain?.threeHours ?: 0.0) + (currentWeather.snow?.threeHours
-                        ?: 0.0),
+                    precipitation = it.precipitationPerHour(),
                     clouds = it.clouds?.all ?: 0,
                     windSpeed = it.wind?.speed ?: 0.0,
                     windDirection = it.wind?.deg ?: -1.0,
@@ -122,15 +115,12 @@ internal class OpenWeatherMapProvider(
     }
 
     override suspend fun findLocation(query: String): List<WeatherLocation> {
-        val response = try {
+        val response = weatherRequestOrNull({ CrashReporter.logException(it) }) {
             openWeatherMapApi.geocode(
                 appid = getApiKey(context) ?: return emptyList(),
                 q = query,
             )
-        } catch (e: Exception) {
-            CrashReporter.logException(e)
-            return emptyList()
-        }
+        } ?: return emptyList()
 
         // Here, OWM uses the correct language codes, so we don't need to map anything
         val lang = Locale.getDefault().language
