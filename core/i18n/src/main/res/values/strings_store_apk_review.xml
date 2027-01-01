@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Review APK files</string>
+    <string name="store_apk_review_scope">Selected APK files: %1$d</string>
+    <string name="store_apk_review_caution">This inspection reads local APK files, not app behavior or developer trust. A SHA-256 fingerprint identifies bytes or a certificate; it does not prove safety. The signer comparison is for the current Android user only. Android checks installation eligibility, including signing lineage. Split metadata may be unavailable.</string>
+    <string name="store_apk_review_file_sha">File SHA-256</string>
+    <string name="store_apk_review_signer_sha">Current signing certificate SHA-256 fingerprints</string>
+    <string name="store_apk_review_unavailable">Unavailable</string>
+    <string name="store_apk_review_same_signers">Observed current signer set matches the installed app.</string>
+    <string name="store_apk_review_related_signers">Related signing certificate history observed. Update eligibility is not verified.</string>
+    <string name="store_apk_review_different_signers">Current signing certificates differ; no direct signing lineage relationship was observed.</string>
+    <string name="store_apk_review_no_visible">No installed app visible to compare in this Android user.</string>
+    <string name="store_apk_review_unverified">Signing information or installed signer comparison unavailable.</string>
+    <string name="store_apk_review_manifest_unavailable">Requested permissions could not be read from this APK. They are unknown, not zero.</string>
+    <string name="store_apk_review_permissions">Permissions requested in this APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Hide permission names</string>
+    <string name="store_apk_review_show_permissions">Show all permission names</string>
+    <string name="store_apk_review_handoff_failed">No Android package installer is available.</string>
+</resources>

@@ -1,9 +1,14 @@
 package de.mm20.launcher2.data.store.security
 
 import android.content.Context
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.os.Build
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.MessageDigest
 
 data class ApkSecurityReport(
     val packageName: String,
@@ -23,7 +28,75 @@ data class ApkSecurityReport(
     }
 }
 
+/** Read-only evidence for a specific local APK file. Null means unavailable, never clean. */
+data class ApkFileInspection(
+    val sha256: String?,
+    val manifest: ApkSecurityReport?,
+    val currentSignerSha256: List<String>,
+    val signerComparison: ApkSignerComparison,
+)
+
 object ApkSecurityScanner {
+
+    /**
+     * Inspect actual local bytes. Android may reject archive parsing for individual split
+     * APKs; the file hash is still useful, but unavailable metadata stays explicitly unknown.
+     */
+    suspend fun inspectApk(context: Context, apkFile: File): ApkFileInspection = withContext(Dispatchers.IO) {
+        val coroutine = currentCoroutineContext()
+        val pm = context.packageManager
+        val path = apkFile.path
+        val hash = sha256File(apkFile) { coroutine.ensureActive() }
+        val manifest = runCatching {
+            pm.getPackageArchiveInfo(path, PackageManager.GET_PERMISSIONS)
+        }.getOrNull()?.let { report(it, hash.orEmpty()) }
+        coroutine.ensureActive()
+
+        val flags = signingFlags()
+        val archiveInfo = runCatching { pm.getPackageArchiveInfo(path, flags) }.getOrNull()
+        val archive = archiveInfo?.let(::signerIdentity)
+        // Missing or invisible packages are not proof that this is a fresh install.
+        var installedNotVisible = false
+        val installed = archiveInfo?.packageName?.let { name ->
+            try {
+                signerIdentity(pm.getPackageInfo(name, flags))
+            } catch (_: PackageManager.NameNotFoundException) {
+                installedNotVisible = true
+                null
+            } catch (_: SecurityException) {
+                null
+            } catch (_: RuntimeException) {
+                null
+            }
+        }
+        coroutine.ensureActive()
+        ApkFileInspection(
+            sha256 = hash,
+            manifest = manifest,
+            currentSignerSha256 = archive?.current?.sorted().orEmpty(),
+            signerComparison = compareApkSigners(archive, installed, installedNotVisible),
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun signingFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES
+        else PackageManager.GET_SIGNATURES
+
+    @Suppress("DEPRECATION")
+    private fun signerIdentity(info: PackageInfo): ApkSignerIdentity? = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signing = info.signingInfo ?: return@runCatching null
+            val multiple = signing.hasMultipleSigners()
+            val current = signing.apkContentsSigners.orEmpty().map { sha256Hex(it.toByteArray()) }.toSet()
+            val history = if (multiple) emptySet()
+            else signing.signingCertificateHistory.orEmpty().map { sha256Hex(it.toByteArray()) }.toSet()
+            ApkSignerIdentity(current, history, multiple).takeIf { it.current.isNotEmpty() }
+        } else {
+            val current = info.signatures.orEmpty().map { sha256Hex(it.toByteArray()) }.toSet()
+            ApkSignerIdentity(current, emptySet(), current.size > 1).takeIf { it.current.isNotEmpty() }
+        }
+    }.getOrNull()
 
     private val DANGEROUS_PERMISSIONS = setOf(
         "android.permission.READ_CONTACTS",
@@ -53,23 +126,15 @@ object ApkSecurityScanner {
         val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES
         val info = pm.getPackageArchiveInfo(apkFile.path, flags) ?: return null
 
+        return report(info, sha256File(apkFile).orEmpty())
+    }
+
+    private fun report(info: PackageInfo, sha256: String): ApkSecurityReport {
         val packageName = info.packageName ?: "unknown.package"
         val versionName = info.versionName
-        val versionCode = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
 
-        val sha256 = runCatching {
-            val digest = MessageDigest.getInstance("SHA-256")
-            apkFile.inputStream().use { input ->
-                val buffer =ByteArray(8192)
-                var read: Int
-                while (input.read(buffer).also { read = it } != -1) {
-                    digest.update(buffer, 0, read)
-                }
-            }
-            digest.digest().joinToString("") { "%02x".format(it) }
-        }.getOrDefault("")
-
-        val requestedPermissions = info.requestedPermissions?.toList().orEmpty()
+        val requestedPermissions = info.requestedPermissions?.toList().orEmpty().distinct().sorted()
         val dangerous = requestedPermissions.filter { it in DANGEROUS_PERMISSIONS }
 
         val warnings = mutableListOf<String>()
