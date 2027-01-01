@@ -1,71 +1,100 @@
 #!/usr/bin/env python3
-"""Check official BlissOS x86_64 RSS and update android.lock.json without overwriting arm64 config."""
+"""Audit the archived official BlissOS ISO listing; never silently replace a reviewed pin."""
 import datetime
 import json
 import re
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 RSS_STABLE = "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic"
 LOCK_FILE = Path(__file__).resolve().parent.parent / "android.lock.json"
+PREFIX = "/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/"
+DOWNLOAD = "https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS16/FOSS/Generic/"
+NAME = re.compile(r"Bliss-v(?P<version>\d+(?:\.\d+)+)-x86_64-OFFICIAL-foss-(?P<date>\d{8})\.iso")
+CHECKSUM = re.compile(r"([0-9a-fA-F]{64})[ \t]+\*?([^\r\n]+)")
 
 
-def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "TelosAndroidVm-UpdateCheck/2.0"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return resp.read().decode("utf-8", errors="replace")
-
-
-def parse_latest_iso(xml_text: str):
-    titles = re.findall(r"<title><!\[CDATA\[([^\]]*Bliss[^\]]*x86_64[^\]]*\.iso)\]\]></title>", xml_text, re.I)
-    links = re.findall(r"<link>(https://sourceforge\.net/projects/[^<]*x86_64[^<]*\.iso/download)</link>", xml_text, re.I)
-    if not titles or not links:
-        return None
-    filename = titles[0].strip().split("/")[-1]
-    iso_id = filename[:-4] if filename.lower().endswith(".iso") else filename
-    ver_m = re.search(r"v?(\d+\.\d+(?:\.\d+)?)", filename)
-    version = ver_m.group(1) if ver_m else "latest"
-    return {"id": iso_id, "version": version, "url": links[0].strip()}
-
-
-def try_fetch_sha256(iso_url: str):
-    sha_url = iso_url.replace(".iso/download", ".iso.sha256/download")
+def is_official_https(url):
     try:
-        body = fetch(sha_url).strip()
-        m = re.search(r"\b([a-fA-F0-9]{64})\b", body)
-        return m.group(1).lower() if m else None
-    except Exception:
-        return None
+        uri = urlsplit(url)
+        host = uri.hostname or ""
+        return (uri.scheme == "https" and not uri.username and not uri.password
+                and uri.port in (None, 443) and
+                (host in ("sourceforge.net", "downloads.sourceforge.net", "www.sourceforge.net")
+                 or host.endswith(".dl.sourceforge.net")))
+    except ValueError:
+        return False
 
 
-def main() -> int:
-    data = json.loads(LOCK_FILE.read_text(encoding="utf-8"))
-    x86_channels = data.setdefault("channels", {}).setdefault("x86_64", {})
-    current = x86_channels.get("stable", {})
-    current_id = current.get("id", "")
+class HttpsOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_official_https(newurl):
+            raise ValueError("Nonofficial, non-HTTPS or credential-bearing redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
-    xml_text = fetch(RSS_STABLE)
-    latest = parse_latest_iso(xml_text)
-    if not latest:
-        print("No matching official BlissOS x86_64 ISO entry found.")
-        return 0
 
-    if latest["id"] == current_id:
-        print(f"x86_64 stable already up to date: {current_id}")
-        return 0
+def fetch(url, limit):
+    if not is_official_https(url):
+        raise ValueError("Only official SourceForge HTTPS metadata endpoints are permitted")
+    req = urllib.request.Request(url, headers={"User-Agent": "TelosAndroidVm-UpdateCheck/3.0"})
+    with urllib.request.build_opener(HttpsOnly()).open(req, timeout=25) as resp:
+        body = resp.read(limit + 1)
+        if len(body) > limit:
+            raise ValueError("Response exceeds size limit")
+        return body.decode("utf-8", errors="strict")
 
-    sha = try_fetch_sha256(latest["url"])
-    x86_channels["stable"] = {
-        "id": latest["id"],
-        "version": latest["version"],
-        "format": "iso",
-        "url": latest["url"],
-        "sha256": sha or "",
-        "channelLabel": f"BlissOS {latest['version']} FOSS x86_64 (Stable)",
-    }
-    data["checkedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    LOCK_FILE.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated x86_64 stable: {current_id} -> {latest['id']}")
+
+def parse_latest_iso(xml_text):
+    if "<!DOCTYPE" in xml_text.upper() or "<!ENTITY" in xml_text.upper():
+        raise ValueError("XML declarations are not allowed")
+    candidates = []
+    for item in ET.fromstring(xml_text).findall("./channel/item"):
+        title = (item.findtext("title") or "").strip().split("/")[-1]
+        link = (item.findtext("link") or "").strip()
+        match = NAME.fullmatch(title)
+        uri = urlsplit(link)
+        if (match and uri.scheme == "https" and uri.netloc == "sourceforge.net"
+                and not uri.query and not uri.fragment
+                and unquote(uri.path) == PREFIX + title + "/download"):
+            try:
+                date = datetime.datetime.strptime(match["date"], "%Y%m%d")
+            except ValueError:
+                continue
+            candidates.append((date, tuple(map(int, match["version"].split("."))),
+                               {"id": title[:-4], "version": match["version"], "url": link}))
+    return max(candidates, key=lambda x: (x[0], x[1]))[2] if candidates else None
+
+
+def parse_checksum(body, filename):
+    # The entire sidecar must bind a single SHA-256 to exactly the selected filename.
+    match = CHECKSUM.fullmatch(body.strip())
+    if not match or match[2] != filename:
+        raise ValueError("Missing or nonmatching SHA-256 sidecar")
+    return match[1].lower()
+
+
+def main():
+    try:
+        if LOCK_FILE.stat().st_size > 128 * 1024:
+            raise ValueError("Reviewed lock exceeds size limit")
+        channels = json.loads(LOCK_FILE.read_text(encoding="utf-8"))["channels"]
+        current = channels.get("x86_64", channels)["stable"]
+        candidate = parse_latest_iso(fetch(RSS_STABLE, 1024 * 1024))
+        if not candidate:
+            raise ValueError("No matching official BlissOS archive entry")
+        filename = candidate["id"] + ".iso"
+        sha = parse_checksum(fetch(DOWNLOAD + filename + ".sha256", 4096), filename)
+    except (OSError, ValueError, ET.ParseError, KeyError, TypeError) as error:
+        print(f"Archive check unavailable: {error}. Kept the reviewed lock unchanged.")
+        return 1
+    if (candidate["id"] == current.get("id") and candidate["version"] == current.get("version")
+            and sha == str(current.get("sha256", "")).lower()
+            and current.get("url") in (candidate["url"], DOWNLOAD + filename)):
+        print(f"Reviewed archive sidecar matches the lock: {current['id']}. Image bytes not downloaded; no updates/support implied.")
+    else:
+        print(f"Candidate {candidate['id']} SHA-256 {sha}: manual source/code/lock review required. Lock unchanged.")
     return 0
 
 
