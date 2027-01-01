@@ -178,7 +178,39 @@
     <string name="telos_shizuku_started_text">Pelayan Telos Shizuku sedang berjalan.</string>
     <string name="telos_sync_app_label">Segerak</string>
     <string name="telos_sync_engine_cloud">Awan</string>
-        <string name="kbg_a_show_tools">Tunjukkan bar alat</string>
+    <string name="flashlight_power_on">Lampu suluh dihidupkan</string>
+    <string name="flashlight_power_off">Lampu suluh dimatikan</string>
+    <string name="flashlight_tap_to_turn_on">Ketik untuk menghidupkan</string>
+    <string name="flashlight_tap_to_turn_off">Ketik untuk mematikan</string>
+    <string name="flashlight_modes">Mod</string>
+    <string name="flashlight_decode_morse">Nyahkod kod Morse</string>
+    <string name="flashlight_strobe_off">Mati</string>
+    <string name="flashlight_strobe_warning">Cahaya berkelip boleh menjejaskan individu yang sensitif terhadap cahaya. Gunakan dengan berhati-hati.</string>
+    <string name="flashlight_color_white">Putih</string>
+    <string name="flashlight_color_red">Merah</string>
+    <string name="flashlight_color_blue">Biru</string>
+    <string name="flashlight_color_amber">Kuning ambar</string>
+    <string name="flashlight_color_green">Hijau</string>
+    <string name="flashlight_screen_color">Warna skrin</string>
+    <string name="flashlight_active_signal">Isyarat aktif</string>
+    <string name="flashlight_decoder_help">Dengar melalui mikrofon atau perhatikan melalui kamera untuk menyahkod isyarat Morse.</string>
+    <string name="flashlight_mic_permission">Kebenaran mikrofon diperlukan untuk menyahkod Morse melalui bunyi</string>
+    <string name="flashlight_send_morse">Hantar kod Morse</string>
+    <string name="flashlight_sos_repeat">Hantar SOS berulang kali</string>
+    <string name="flashlight_target_flash">Denyar</string>
+    <string name="flashlight_target_screen">Skrin</string>
+    <string name="flashlight_target_both">Kedua-duanya</string>
+    <string name="flashlight_torch_brightness">Kecerahan denyar</string>
+    <string name="flashlight_screen_brightness">Kecerahan skrin</string>
+    <string name="flashlight_mode_strobe">Lampu strob</string>
+    <string name="flashlight_mode_strobe_desc">Berkelip pada kekerapan yang ditetapkan</string>
+    <string name="flashlight_mode_morse_desc">Hantar mesej dalam kod Morse</string>
+    <string name="flashlight_mode_siren_desc">Cahaya dan bunyi kecemasan</string>
+    <string name="flashlight_mode_sos_desc">Ulangi isyarat SOS</string>
+    <string name="flashlight_active_strobe">Lampu strob dihidupkan</string>
+    <string name="flashlight_active_morse">Isyarat Morse sedang dimainkan</string>
+    <string name="flashlight_active_siren">Siren dihidupkan</string>
+    <string name="kbg_a_show_tools">Tunjukkan bar alat</string>
     <string name="kbg_a_show_suggestions">Tunjukkan cadangan</string>
     <string name="kbg_a_voice_typing">Penaipan suara</string>
     <string name="kbg_a_text_editing">Penyuntingan teks</string>
@@ -290,4 +322,4 @@
     <string name="kbui_panel_clip_delete">Padam daripada sejarah papan klip</string>
     <string name="kbui_panel_move_left">Gerakkan kursor ke kiri</string>
     <string name="kbui_panel_move_right">Gerakkan kursor ke kanan</string>
-</resources>
+    </resources>

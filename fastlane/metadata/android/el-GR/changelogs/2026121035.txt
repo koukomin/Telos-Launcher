@@ -1,0 +1,3 @@
+- fix(vm): discover independently versioned hosts beyond Android release history
+- ci(release): publish Android, desktop VM and native Linux independently
+- feat(vm): download and verify latest compatible Telos Android releases at runtime
