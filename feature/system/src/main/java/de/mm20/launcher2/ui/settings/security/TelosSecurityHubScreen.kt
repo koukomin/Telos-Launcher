@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.settings.security
 
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
+import de.mm20.launcher2.ui.settings.stealth.CloakSafetyNotice
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -441,20 +442,18 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
                         Column(Modifier.fillMaxWidth()) {
                             SwitchPreference(
                                 title = stringResource(I18nR.string.stealth_cloak_permanent),
-                                summary = stringResource(I18nR.string.stealth_cloak_permanent_summary),
+                                summary = stringResource(I18nR.string.stealth_cloak_safe_permanent_summary),
                                 icon = BaseR.drawable.lock_24px,
                                 value = cloak.permanent,
                                 onValueChanged = { TelosDevOptsCloak.setPermanent(context, it) },
                             )
-                            SwitchPreference(
-                                title = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto),
-                                summary = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto_summary),
-                                value = cloak.hideShizuku,
-                                onValueChanged = { TelosDevOptsCloak.setHideShizukuOnCloak(context, it) },
+                            CloakSafetyNotice(
+                                cloak,
+                                Modifier.padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small),
                             )
                             if (newlyDetected.isNotEmpty()) {
                                 Text(
-                                    stringResource(I18nR.string.stealth_cloak_new_detected, newlyDetected.size),
+                                    stringResource(I18nR.string.stealth_cloak_safe_suggestions, newlyDetected.size),
                                     modifier = Modifier.padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small),
                                     color = MaterialTheme.colorScheme.primary,
                                 )
