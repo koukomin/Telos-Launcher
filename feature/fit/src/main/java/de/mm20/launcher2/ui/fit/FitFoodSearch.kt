@@ -78,7 +78,7 @@ internal fun CatalogSearchDialog(
             delay(500)
             OpenFoodFactsApi.matches(terms, supplements, locale, forceRefresh = force).collect { result ->
                 online = result.copy(products = result.products.sortedBy {
-                    FitFoodMatching.score(it.displayName(), terms) ?: 4
+                    FitFoodMatching.score(it.displayName(), terms) ?: 5
                 })
                 if (!result.searching && result.products.isNotEmpty()) {
                     cached = FitCatalogCache.save(context.applicationContext, supplements, result.products, result.checkedAt)
@@ -166,7 +166,11 @@ internal fun CatalogSearchDialog(
                             selected = "local:${meal.id}"
                         }
                     }
-                    items(online.products, key = { key(it) }) { product ->
+                    // Cached/saved rows already shown above must not repeat as online rows.
+                    val localKeys = local.mapTo(mutableSetOf()) { it.catalogId ?: FitFoodMatching.normalize(it.name) }
+                    items(online.products.filter { product ->
+                        (product.code ?: FitFoodMatching.normalize(product.displayName())) !in localKeys
+                    }, key = { key(it) }) { product ->
                         val source = if (product.code?.startsWith("usda:") == true) FoodSource.Usda.name else FoodSource.OpenFoodFacts.name
                         val kcal = remember(product) { FitNutritionFacts.portion(product.nutriments, 100)["kcal"] }
                         FoodMatchRow(product.displayName(), listOfNotNull(product.brands, foodSourceLabel(source)).joinToString(" · "), kcal) {
@@ -179,6 +183,9 @@ internal fun CatalogSearchDialog(
                     if (online.failed) item {
                         Text(stringResource(I18nR.string.fit_catalog_unavailable))
                         TextButton(onClick = { retry++ }) { Text(stringResource(I18nR.string.dl_retry)) }
+                    }
+                    if (terms.length == 1) {
+                        item { Text(stringResource(I18nR.string.fit_search_min_chars)) }
                     }
                     if (!online.searching && !online.failed && terms.length >= 2 && online.products.isEmpty() && local.isEmpty()) {
                         item { Text(stringResource(I18nR.string.fit_catalog_empty)) }
@@ -208,7 +215,8 @@ internal fun CatalogSearchDialog(
                     item {
                         FitPortionFields(gramsText, { gramsText = it }, household, householdMode, {
                             householdMode = it
-                            gramsText = if (it) "1" else FitServing.display(grams ?: household?.grams ?: 100.0, locale)
+                            gramsText = if (it) FitServing.display((grams ?: household?.grams ?: 100.0) / (household?.grams ?: 1.0), locale)
+                                else FitServing.display(grams ?: household?.grams ?: 100.0, locale)
                         }, grams != null)
                     }
                     if (!custom && selectedLocal == null && selectedProduct == null) item {
@@ -219,6 +227,9 @@ internal fun CatalogSearchDialog(
                         val facts = meal.facts.orEmpty()
                         if (remaining != null && "kcal" in facts && !ingredient) {
                             item { Text(stringResource(I18nR.string.fit_what_if, remaining - meal.calories)) }
+                        }
+                        if (custom) item {
+                            Text(stringResource(I18nR.string.fit_custom_unknown), style = MaterialTheme.typography.bodySmall)
                         }
                         if (!supplements) item {
                             TextButton(onClick = { editingPersonal = true }) { Text(stringResource(I18nR.string.fit_my_foods)) }
@@ -252,7 +263,9 @@ internal fun CatalogSearchDialog(
 @Composable
 private fun FoodMatchRow(name: String, source: String, kcal: Float?, grams: Double = 100.0, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(
+            role = androidx.compose.ui.semantics.Role.Button, onClick = onClick,
+        ),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -362,12 +375,12 @@ internal fun factLabel(id: String): String = when (id) {
     "trans" -> stringResource(I18nR.string.fit_fat_trans)
     "choline" -> stringResource(I18nR.string.fit_choline)
     "caffeine" -> stringResource(I18nR.string.fit_caffeine)
-    "b3" -> "B3"
-    "b5" -> "B5"
-    "b7" -> "B7"
-    "cu" -> "Cu"
-    "mn" -> "Mn"
-    "se" -> "Se"
-    "i" -> "I"
+    "b3" -> stringResource(I18nR.string.fit_nutrient_b3)
+    "b5" -> stringResource(I18nR.string.fit_nutrient_b5)
+    "b7" -> stringResource(I18nR.string.fit_nutrient_b7)
+    "cu" -> stringResource(I18nR.string.fit_nutrient_cu)
+    "mn" -> stringResource(I18nR.string.fit_nutrient_mn)
+    "se" -> stringResource(I18nR.string.fit_nutrient_se)
+    "i" -> stringResource(I18nR.string.fit_nutrient_i)
     else -> nutrientLabel(id)
 }

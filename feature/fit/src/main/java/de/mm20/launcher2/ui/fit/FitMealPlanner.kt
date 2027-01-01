@@ -46,9 +46,10 @@ internal fun FitMealPlanner(
         .collectAsStateWithLifecycle(emptyList())
     val planned = remember(plans, selectedDay) { plans.filter { it.day == selectedDay } }
     val edited = templates.firstOrNull { it.id == editor }
-    val formatted = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()) }
+    val formatted = remember { DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault()) }
 
     fun write(block: suspend () -> Unit) {
+        if (busy) return
         busy = true
         error = false
         scope.launch {
@@ -101,6 +102,11 @@ internal fun FitMealPlanner(
                         }
                     }
                 }
+                if (planned.isEmpty()) item {
+                    Text(stringResource(I18nR.string.fit_planner_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 items(planned, key = { "plan:${it.id}" }) { plan ->
                     Text(plan.title + " · " + mealTypeLabel(plan.category), style = MaterialTheme.typography.titleSmall)
                     Text(plan.meals.joinToString(", ") { meal ->
@@ -133,6 +139,11 @@ internal fun FitMealPlanner(
                                 label = { Text(mealTypeLabel(type)) })
                         }
                     }
+                }
+                if (templates.isEmpty()) item {
+                    Text(stringResource(I18nR.string.fit_templates_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(templates, key = { "template:${it.id}" }) { template ->
                     Text(template.title, style = MaterialTheme.typography.titleSmall)

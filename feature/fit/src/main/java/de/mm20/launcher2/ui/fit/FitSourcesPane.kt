@@ -33,6 +33,8 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -86,9 +88,11 @@ internal fun FitSourcesPane(
                         Text(stringResource(I18nR.string.fit_cycle_tracker), fontWeight = FontWeight.Bold)
                         Text(stringResource(I18nR.string.fit_cycle_tracker_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    val cycleLabel = stringResource(I18nR.string.fit_cycle_tracker)
                     androidx.compose.material3.Switch(
                         checked = cycleTrackerEnabled,
-                        onCheckedChange = onToggleCycleTracker
+                        onCheckedChange = onToggleCycleTracker,
+                        modifier = Modifier.semantics { contentDescription = cycleLabel },
                     )
                 }
             }
@@ -102,7 +106,9 @@ internal fun FitSourcesPane(
         }
         itemsIndexed(FitHealthHub.vendors, key = { index, vendor -> "${vendor.packageName}_${vendor.id}_$index" }) { _, vendor ->
             val isHealthConnect = vendor.id == FitHealthSourceId.HealthConnect
-            val installed = !isHealthConnect && FitHealthHub.isInstalled(context, vendor.packageName)
+            val installed = androidx.compose.runtime.remember(vendor.packageName) {
+                !isHealthConnect && FitHealthHub.isInstalled(context, vendor.packageName)
+            }
             val title = stringResource(
                 when (vendor.id) {
                     FitHealthSourceId.HealthConnect -> I18nR.string.fit_source_health_connect
@@ -165,10 +171,22 @@ internal fun FitSourcesPane(
                             Text(listOfNotNull(stringResource(label), value).joinToString(" · "), style = MaterialTheme.typography.titleSmall)
                             if (names.isNotEmpty()) Text(names.joinToString(", "), style = MaterialTheme.typography.bodySmall)
                             Text(stringResource(I18nR.string.au3_commsfreeze_last_sync, time), style = MaterialTheme.typography.bodySmall)
+                            // Latest-in-30-days readings carry their measurement date.
+                            val measuredAt = when (metric) {
+                                FitMetric.Weight -> health.day.weightAt
+                                FitMetric.Height -> health.day.heightAt
+                                FitMetric.BodyFat -> health.day.bodyFatAt
+                                else -> null
+                            }
+                            measuredAt?.let { at ->
+                                val measured = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date.from(at))
+                                Text(stringResource(I18nR.string.fit_measured_on, measured),
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                         if (health.missingPermissions.isNotEmpty()) {
                             FilledTonalButton(onClick = onRequestHealthConnect) {
-                                Text(stringResource(I18nR.string.fit_source_grant))
+                                Text(stringResource(I18nR.string.fit_grant_read))
                             }
                         }
                         if (health.connection == FitConnection.UpdateRequired) {
@@ -184,7 +202,11 @@ internal fun FitSourcesPane(
                         Text(stringResource(I18nR.string.fit_share_health), style = MaterialTheme.typography.titleSmall)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text(stringResource(I18nR.string.fit_share_health_summary), Modifier.weight(1f))
-                            androidx.compose.material3.Switch(checked = sharing, onCheckedChange = onShareToggle)
+                            val shareLabel = stringResource(I18nR.string.fit_share_health)
+                            androidx.compose.material3.Switch(
+                                checked = sharing, onCheckedChange = onShareToggle,
+                                modifier = Modifier.semantics { contentDescription = shareLabel },
+                            )
                         }
                         if (sharing) {
                             Text(stringResource(I18nR.string.fit_sync_pending, shareStatus.pending), style = MaterialTheme.typography.bodySmall)
@@ -207,8 +229,11 @@ internal fun FitSourcesPane(
                                 TextButton(onClick = onRetryShare) { Text(stringResource(I18nR.string.dl_retry)) }
                             }
                         }
+                        if (sharing && health.connection == FitConnection.Unavailable) {
+                            Text(stringResource(I18nR.string.fit_medical_unavailable), style = MaterialTheme.typography.bodySmall)
+                        }
                         if (sharing && health.sdkAvailable && !health.writePermissions.containsAll(FitHealthSharing.permissions)) {
-                            TextButton(onClick = onRequestShare) { Text(stringResource(I18nR.string.fit_source_grant)) }
+                            TextButton(onClick = onRequestShare) { Text(stringResource(I18nR.string.fit_grant_write)) }
                         }
                         if (health.connection != FitConnection.Checking) {
                             TextButton(onClick = onRefresh) { Text(stringResource(I18nR.string.hc_refresh)) }

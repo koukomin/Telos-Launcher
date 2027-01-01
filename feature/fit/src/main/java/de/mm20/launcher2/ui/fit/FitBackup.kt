@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -99,10 +101,18 @@ internal object FitBackupCodec {
         val history = decodeRows("medicationHistory", idKey = "medicationId", decoder = FitDiary::decodeMedEvents)
         require((meals + saved + foods).all(::validMeal))
         require(foods.all { it.catalogId == null || personalBarcode(it.catalogId) != null })
-        require(recipes.all { it.name.isNotBlank() && it.items.size <= 2000 && it.servings in 1..100 && it.items.all(::validMeal) })
-        require(exercises.all { validDay(it.day) && it.minutes in 1..1440 && it.kcal >= 0 })
+        require(recipes.all {
+            it.name.isNotBlank() && it.items.size <= 2000 && it.servings in 1..100 &&
+                (it.yieldGrams == null || (it.yieldGrams.isFinite() && it.yieldGrams in 0.001..50_000.0)) &&
+                it.items.all(::validMeal)
+        })
+        require(exercises.all {
+            validDay(it.day) && it.name.length <= 300 && it.minutes in 1..1440 && it.kcal in 0..100_000
+        })
         require(history.all { validDay(it.day) && it.name.isNotBlank() && it.name.length <= 300 })
         val goals = root.optJSONObject("goals")?.let { Json.decodeFromString(FitGoals.serializer(), it.toString()) }
+        require(goals == null || (goals.calories in 800..6000 && goals.protein in 20..400 &&
+            goals.carbs in 40..600 && goals.fat in 20..200 && goals.waterMl in 500..6000))
         val water = root.optJSONObject("water")?.let { amounts ->
             require(amounts.length() <= 100_000)
             amounts.keys().asSequence().associateWith { day ->
@@ -157,6 +167,7 @@ internal fun FitBackupDialog(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<FitRestoreCount?>(null) }
+    var exported by remember { mutableStateOf(false) }
     var backup by remember { mutableStateOf<FitBackup?>(null) }
     var preview by remember { mutableStateOf<FitRestoreCount?>(null) }
     var existingMedicationKeys by remember { mutableStateOf<Set<Pair<String, String>>>(emptySet()) }
@@ -205,7 +216,7 @@ internal fun FitBackupDialog(
                 encryptDestination = uri.toString()
             } else {
                 val optedIn = includeHistory
-                launchSafAction { writeBackup(uri, null, optedIn) }
+                launchSafAction { writeBackup(uri, null, optedIn); exported = true }
             }
         }
     }
@@ -247,6 +258,7 @@ internal fun FitBackupDialog(
                 if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 if (error) item { Text(stringResource(I18nR.string.pdft_error_title)) }
                 result?.let { count -> item { Text(stringResource(I18nR.string.fit_backup_counts, count.added, count.skipped)) } }
+                if (exported) item { Text(stringResource(I18nR.string.fit_backup_exported)) }
                 val incoming = backup
                 val destination = encryptDestination
                 val locked = lockedFile
@@ -267,6 +279,10 @@ internal fun FitBackupDialog(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             )
                         }
+                        if (destination != null && confirmPassphrase.isNotEmpty() && passphrase != confirmPassphrase) {
+                            Text(stringResource(I18nR.string.fit_password_mismatch),
+                                color = MaterialTheme.colorScheme.error)
+                        }
                         val enabled = if (destination != null) passphrase.length >= 8 && passphrase == confirmPassphrase else passphrase.isNotEmpty()
                         FilledTonalButton(enabled = !busy && enabled, onClick = {
                             val password = passphrase.toCharArray()
@@ -278,6 +294,7 @@ internal fun FitBackupDialog(
                                     if (destination != null) {
                                         writeBackup(android.net.Uri.parse(destination), password, history)
                                         encryptDestination = null
+                                        exported = true
                                     } else if (locked != null) {
                                         val parsed = withContext(Dispatchers.Default) {
                                             FitBackupCodec.decode(FitBackupEncryption.decrypt(locked, password))
@@ -288,9 +305,19 @@ internal fun FitBackupDialog(
                                 } finally { password.fill('\u0000') }
                             }
                         }) { Text(stringResource(if (destination != null) I18nR.string.preference_backup else I18nR.string.preference_restore)) }
+                        TextButton(enabled = !busy, onClick = {
+                            // Abandon a stale destination/locked file (e.g. its
+                            // SAF grant did not survive process death).
+                            encryptDestination = null
+                            lockedFile = null
+                            document = null
+                            passphrase = ""
+                            confirmPassphrase = ""
+                        }) { Text(stringResource(I18nR.string.hc_cancel)) }
                     }
                 } else if (incoming == null) {
                     item {
+                        Text(stringResource(I18nR.string.fit_backup_contents), style = MaterialTheme.typography.bodySmall)
                         if (!encrypt) Text(stringResource(I18nR.string.fit_backup_private))
                         FitBackupOption(stringResource(I18nR.string.dl_t_set_enc), encrypt) { encrypt = it }
                         FitBackupOption(stringResource(I18nR.string.fit_med_history), includeHistory) { includeHistory = it }
@@ -348,6 +375,7 @@ internal fun FitBackupDialog(
 private fun FitBackupOption(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChecked)
+        Switch(checked = checked, onCheckedChange = onChecked,
+            modifier = Modifier.semantics { contentDescription = label })
     }
 }

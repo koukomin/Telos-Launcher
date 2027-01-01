@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -120,7 +121,13 @@ internal fun FitNutritionPane(
     val dozen by viewModel.dozen.collectAsStateWithLifecycle()
     val bios by viewModel.bios.collectAsStateWithLifecycle()
 
-    val week = remember(dailyCalories) { dailyCalories.toList().take(7) }
+    val week = remember(dailyCalories, today) {
+        val end = runCatching { java.time.LocalDate.parse(today) }.getOrNull()
+        if (end == null) emptyList() else (6L downTo 0L).map { offset ->
+            val day = end.minusDays(offset).toString()
+            day to (dailyCalories[day] ?: 0)
+        }.filter { dailyCalories.isNotEmpty() }
+    }
     val coverage = remember(dayMeals) { FitNutritionFacts.coverage(dayMeals) }
     val quickFoods = remember(library, recents) {
         (FitDiary.favorites(library) + recents).distinctBy { it.catalogId ?: it.name }.take(14)
@@ -165,9 +172,11 @@ internal fun FitNutritionPane(
                     }
                     Spacer(Modifier.height(12.dp))
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MacroBadge(stringResource(I18nR.string.fit_protein), "${totals["protein"]?.toInt()?.let { "${it}g" } ?: "—"} / ${goals.protein}g", neonGreen)
-                        MacroBadge(stringResource(I18nR.string.fit_carbs), "${totals["carbs"]?.toInt()?.let { "${it}g" } ?: "—"} / ${goals.carbs}g", neonCyan)
-                        MacroBadge(stringResource(I18nR.string.fit_fat), "${totals["fat"]?.toInt()?.let { "${it}g" } ?: "—"} / ${goals.fat}g", neonOrange)
+                        fun macro(id: String, goal: Int) =
+                            totals[id]?.let { "${"%.1f".format(it)}g" }?.plus(" / ${goal}g") ?: "— / ${goal}g"
+                        MacroBadge(stringResource(I18nR.string.fit_protein), macro("protein", goals.protein), neonGreen)
+                        MacroBadge(stringResource(I18nR.string.fit_carbs), macro("carbs", goals.carbs), neonCyan)
+                        MacroBadge(stringResource(I18nR.string.fit_fat), macro("fat", goals.fat), neonOrange)
                     }
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = { showDayDetails = true }) { Text(stringResource(I18nR.string.dl_details)) }
@@ -175,6 +184,14 @@ internal fun FitNutritionPane(
             }
         }
         item {
+            val dayLabel = remember(viewDay) {
+                runCatching {
+                    java.time.LocalDate.parse(viewDay).format(
+                        java.time.format.DateTimeFormatter.ofPattern("EEE d MMM yyyy", java.util.Locale.getDefault()),
+                    )
+                }.getOrDefault(viewDay)
+            }
+            Text(dayLabel, style = MaterialTheme.typography.titleSmall)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val days = (0..13).map { d ->
                     val c = java.util.Calendar.getInstance()
@@ -196,7 +213,8 @@ internal fun FitNutritionPane(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(quickFoods, key = { it.catalogId ?: it.name }) { food ->
                     TelosTechPill(
-                        text = food.name.take(30), isSelected = false,
+                        text = food.name.take(30) + " · " + FitServing.display(food.servingGrams) + " g",
+                        isSelected = false,
                         onClick = { viewModel.addMeal(food.copy(id = java.util.UUID.randomUUID().toString(), day = viewDay), context) },
                         accentColor = TelosCyber.NeonGreen,
                     )
@@ -225,6 +243,7 @@ internal fun FitNutritionPane(
                     trailing = if (meal.facts != null && "kcal" !in meal.facts) "—" else energy(meal.calories),
                     onDetails = { detailId = meal.id },
                     onDelete = { viewModel.removeMeal(meal.id, context) },
+                    favorite = meal.favorite,
                     onFavorite = { viewModel.toggleFavorite(meal, context) },
                 )
             }
@@ -268,7 +287,9 @@ internal fun FitNutritionPane(
         }
         items(recipes, key = { "recipe:${it.id}" }) { recipe ->
             Surface(
-                modifier = Modifier.fillMaxWidth().clickable { recipeLog = recipe.id },
+                modifier = Modifier.fillMaxWidth().clickable(
+                    role = androidx.compose.ui.semantics.Role.Button,
+                ) { recipeLog = recipe.id },
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
@@ -279,7 +300,9 @@ internal fun FitNutritionPane(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { showQuick = true }) { Text(stringResource(I18nR.string.fit_quick_add)) }
                 TextButton(onClick = { showDescribe = true }) { Text(stringResource(I18nR.string.fit_describe_meal)) }
-                TextButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
+                if (viewDay == today) {
+                    TextButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
+                }
                 TextButton(onClick = { showBackup = true }) { Text(stringResource(I18nR.string.preference_screen_backup)) }
                 TextButton(onClick = { showInsights = !showInsights }) { Text(stringResource(I18nR.string.hc_more)) }
                 TextButton(onClick = {
@@ -299,6 +322,8 @@ internal fun FitNutritionPane(
         }
         if (showInsights) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (viewDay != today) Text(stringResource(I18nR.string.fit_insights_today),
+                    style = MaterialTheme.typography.bodySmall)
                 if (week.isNotEmpty()) Text(stringResource(I18nR.string.fit_week_trend), style = MaterialTheme.typography.titleSmall)
                 week.forEach { (day, kcal) -> Text("$day · ${energy(kcal)}", style = MaterialTheme.typography.bodySmall) }
                 Text(stringResource(I18nR.string.fit_dozen_title, FitDozen.filled(dozen), FitDozen.items.size))
@@ -310,10 +335,12 @@ internal fun FitNutritionPane(
                         val decreaseLabel = stringResource(I18nR.string.cfit_fit_dozen_decrease, dozenName)
                         val increaseLabel = stringResource(I18nR.string.cfit_fit_dozen_increase, dozenName)
                         TextButton(
+                            enabled = viewDay == today,
                             onClick = { viewModel.bumpDozen(item.id, -1, context) },
                             modifier = Modifier.semantics { contentDescription = decreaseLabel },
                         ) { Text("−", modifier = Modifier.clearAndSetSemantics {}) }
                         TextButton(
+                            enabled = viewDay == today,
                             onClick = { viewModel.bumpDozen(item.id, 1, context) },
                             modifier = Modifier.semantics { contentDescription = increaseLabel },
                         ) { Text("+", modifier = Modifier.clearAndSetSemantics {}) }
@@ -473,6 +500,7 @@ private fun DiaryRow(
     subtitle: String,
     trailing: String,
     onDelete: () -> Unit,
+    favorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onDetails: (() -> Unit)? = null,
     confirmDelete: Boolean = false,
@@ -495,8 +523,13 @@ private fun DiaryRow(
                 if (trailing.isNotBlank()) Text(trailing, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             if (onFavorite != null) {
-                IconButton(onClick = onFavorite, modifier = Modifier.semantics { contentDescription = favoriteLabel }) {
-                    Text("★", color = TelosCyber.NeonOrange, modifier = Modifier.clearAndSetSemantics {})
+                IconButton(onClick = onFavorite, modifier = Modifier.semantics {
+                    contentDescription = favoriteLabel
+                    selected = favorite
+                }) {
+                    Text(if (favorite) "★" else "☆",
+                        color = if (favorite) TelosCyber.NeonOrange else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.clearAndSetSemantics {})
                 }
             }
             IconButton(onClick = { if (confirmDelete) showDeleteConfirm = true else onDelete() }) {
@@ -578,7 +611,8 @@ internal fun FitCalorieUncertainty(reported: Int, entries: Int) {
 internal fun ExerciseDialog(existing: LoggedExercise?, day: String, onDismiss: () -> Unit, onSave: (LoggedExercise) -> Unit) {
     var kind by rememberSaveable(existing?.id) { mutableStateOf(existing?.kind ?: "walk") }
     var minutesText by rememberSaveable(existing?.id) { mutableStateOf((existing?.minutes ?: 30).toString()) }
-    val minutes = minutesText.toIntOrNull()?.coerceIn(1, 600) ?: 30
+    val minutes = minutesText.toIntOrNull()?.takeIf { it in 1..600 } ?: 30
+    val minutesValid = minutesText.toIntOrNull()?.let { it in 1..600 } == true
     val kcal = FitDiary.exercisePresetKcal(kind, minutes)
     val kindLabel = exerciseLabel(kind)
     AlertDialog(
@@ -602,14 +636,14 @@ internal fun ExerciseDialog(existing: LoggedExercise?, day: String, onDismiss: (
                     value = minutesText,
                     onValueChange = { minutesText = it.filter { ch -> ch.isDigit() }.take(3) },
                     label = { Text(stringResource(I18nR.string.fit_exercise_minutes)) },
-                    singleLine = true,
+                    singleLine = true, isError = !minutesValid,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text("${kcal} kcal", modifier = Modifier.padding(top = 8.dp), color = TelosCyber.NeonOrange)
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = minutesValid, onClick = {
                 val exercise = existing ?: LoggedExercise(
                     name = kindLabel, minutes = minutes, kcal = kcal, day = day, kind = kind,
                     endedAt = if (day == FitDiary.today()) System.currentTimeMillis() else null,
@@ -637,35 +671,48 @@ private fun exerciseLabel(kind: String): String = stringResource(
 
 @Composable
 private fun GoalsDialog(goals: FitGoals, weightKg: Float?, heightCm: Float?, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
-    var cal by remember { mutableStateOf(goals.calories.toString()) }
-    var p by remember { mutableStateOf(goals.protein.toString()) }
-    var c by remember { mutableStateOf(goals.carbs.toString()) }
-    var f by remember { mutableStateOf(goals.fat.toString()) }
-    var w by remember { mutableStateOf(goals.waterMl.toString()) }
-    fun num(s: String, d: Int) = s.toIntOrNull() ?: d
+    var cal by rememberSaveable { mutableStateOf(goals.calories.toString()) }
+    var protein by rememberSaveable { mutableStateOf(goals.protein.toString()) }
+    var carbs by rememberSaveable { mutableStateOf(goals.carbs.toString()) }
+    var fat by rememberSaveable { mutableStateOf(goals.fat.toString()) }
+    var water by rememberSaveable { mutableStateOf(goals.waterMl.toString()) }
+    fun valid(text: String, range: IntRange) = text.toIntOrNull()?.let { it in range } == true
+    val allValid = valid(cal, 800..6000) && valid(protein, 20..400) && valid(carbs, 40..600) &&
+        valid(fat, 20..200) && valid(water, 500..6000)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_goals)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(cal, { cal = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_calories)) }, singleLine = true)
-                OutlinedTextField(p, { p = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_protein)) }, singleLine = true)
-                OutlinedTextField(c, { c = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_carbs)) }, singleLine = true)
-                OutlinedTextField(f, { f = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_fat)) }, singleLine = true)
-                OutlinedTextField(w, { w = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_water_goal)) }, singleLine = true)
+                GoalField(cal, { cal = it }, I18nR.string.fit_goal_calories, valid(cal, 800..6000))
+                GoalField(protein, { protein = it }, I18nR.string.fit_goal_protein, valid(protein, 20..400))
+                GoalField(carbs, { carbs = it }, I18nR.string.fit_goal_carbs, valid(carbs, 40..600))
+                GoalField(fat, { fat = it }, I18nR.string.fit_goal_fat, valid(fat, 20..200))
+                GoalField(water, { water = it }, I18nR.string.fit_water_goal, valid(water, 500..6000))
+                if (!allValid) Text(stringResource(I18nR.string.fit_check_values),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 if (weightKg != null && heightCm != null) TextButton(onClick = { cal = FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity).toString() }) {
                     Text(stringResource(I18nR.string.fit_suggest_calories))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                onSave(goals.copy(calories = num(cal, 2200), protein = num(p, 120), carbs = num(c, 220), fat = num(f, 70), waterMl = num(w, 2500)))
+            TextButton(enabled = allValid, onClick = {
+                onSave(goals.copy(
+                    calories = cal.toInt(), protein = protein.toInt(), carbs = carbs.toInt(),
+                    fat = fat.toInt(), waterMl = water.toInt(),
+                ))
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
     )
+}
+
+@Composable
+private fun GoalField(value: String, onValue: (String) -> Unit, label: Int, valid: Boolean) {
+    OutlinedTextField(value, { onValue(it.filter { ch -> ch.isDigit() }.take(6)) },
+        label = { Text(stringResource(label)) }, singleLine = true, isError = !valid)
 }
 
 @Composable
@@ -694,36 +741,54 @@ internal fun nutrientLabel(id: String): String = stringResource(
 
 @Composable
 private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEntry) -> Unit) {
-    var glucose by remember { mutableStateOf(initial?.glucose?.toString().orEmpty()) }
-    var sys by remember { mutableStateOf(initial?.systolic?.toString().orEmpty()) }
-    var dia by remember { mutableStateOf(initial?.diastolic?.toString().orEmpty()) }
-    var ket by remember { mutableStateOf(initial?.ketones?.toString().orEmpty()) }
-    var bf by remember { mutableStateOf(initial?.bodyFat?.toString().orEmpty()) }
-    var note by remember { mutableStateOf(initial?.note.orEmpty()) }
+    var glucose by rememberSaveable { mutableStateOf(initial?.glucose?.toString().orEmpty()) }
+    var sys by rememberSaveable { mutableStateOf(initial?.systolic?.toString().orEmpty()) }
+    var dia by rememberSaveable { mutableStateOf(initial?.diastolic?.toString().orEmpty()) }
+    var ket by rememberSaveable { mutableStateOf(initial?.ketones?.toString().orEmpty()) }
+    var bf by rememberSaveable { mutableStateOf(initial?.bodyFat?.toString().orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(initial?.note.orEmpty()) }
+    fun decimal(text: String): Float? =
+        text.trim().takeIf { it.matches(Regex("[0-9]+(?:[.,][0-9]+)?")) }
+            ?.replace(',', '.')?.toFloatOrNull()?.takeIf { it.isFinite() }
+    fun validDecimal(text: String, max: Float) = text.isBlank() || decimal(text)?.let { it > 0f && it <= max } == true
+    val sysValue = sys.toIntOrNull()
+    val diaValue = dia.toIntOrNull()
+    val allValid = validDecimal(glucose, 2000f) && validDecimal(ket, 30f) && validDecimal(bf, 100f) &&
+        (sys.isBlank() || sysValue?.let { it in 40..300 } == true) &&
+        (dia.isBlank() || diaValue?.let { it in 20..200 } == true) &&
+        (sysValue == null || diaValue == null || diaValue < sysValue)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_biometrics)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(glucose, { glucose = it }, label = { Text(stringResource(I18nR.string.fit_glucose)) }, singleLine = true)
-                OutlinedTextField(sys, { sys = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) }, singleLine = true)
-                OutlinedTextField(dia, { dia = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) }, singleLine = true)
-                OutlinedTextField(ket, { ket = it }, label = { Text(stringResource(I18nR.string.fit_ketones)) }, singleLine = true)
-                OutlinedTextField(bf, { bf = it }, label = { Text(stringResource(I18nR.string.fit_body_fat)) }, singleLine = true)
-                OutlinedTextField(note, { note = it }, label = { Text(stringResource(I18nR.string.fit_bio_note)) })
+                OutlinedTextField(glucose, { glucose = it.take(10) }, label = { Text(stringResource(I18nR.string.fit_glucose)) },
+                    singleLine = true, isError = !validDecimal(glucose, 2000f))
+                OutlinedTextField(sys, { sys = it.filter { ch -> ch.isDigit() }.take(3) }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) },
+                    singleLine = true, isError = sys.isNotBlank() && sysValue?.let { it in 40..300 } != true)
+                OutlinedTextField(dia, { dia = it.filter { ch -> ch.isDigit() }.take(3) }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) },
+                    singleLine = true, isError = dia.isNotBlank() &&
+                        (diaValue?.let { it in 20..200 } != true || (sysValue != null && diaValue != null && diaValue >= sysValue)))
+                OutlinedTextField(ket, { ket = it.take(10) }, label = { Text(stringResource(I18nR.string.fit_ketones)) },
+                    singleLine = true, isError = !validDecimal(ket, 30f))
+                OutlinedTextField(bf, { bf = it.take(10) }, label = { Text(stringResource(I18nR.string.fit_body_fat)) },
+                    singleLine = true, isError = !validDecimal(bf, 100f))
+                OutlinedTextField(note, { note = it.take(500) }, label = { Text(stringResource(I18nR.string.fit_bio_note)) })
+                if (!allValid) Text(stringResource(I18nR.string.fit_check_values),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = allValid, onClick = {
                 onSave(
                     BioEntry(
                         day = FitDiary.today(),
-                        glucose = glucose.replace(',', '.').toFloatOrNull(),
-                        systolic = sys.toIntOrNull(),
-                        diastolic = dia.toIntOrNull(),
-                        ketones = ket.replace(',', '.').toFloatOrNull(),
-                        bodyFat = bf.replace(',', '.').toFloatOrNull(),
+                        glucose = decimal(glucose),
+                        systolic = sysValue,
+                        diastolic = diaValue,
+                        ketones = decimal(ket),
+                        bodyFat = decimal(bf),
                         note = note.trim(),
                     ),
                 )
@@ -735,28 +800,31 @@ private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEnt
 
 @Composable
 private fun QuickAddDialog(useKj: Boolean, onDismiss: () -> Unit, onSave: (LoggedMeal) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var kcalText by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var kcalText by rememberSaveable { mutableStateOf("") }
+    val defaultName = stringResource(I18nR.string.fit_quick_add)
+    val raw = kcalText.toIntOrNull()
+    val valid = raw != null && raw in 1..(if (useKj) 80_000 else 20_000)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text(stringResource(I18nR.string.fit_food_search_hint)) }, singleLine = true)
+                OutlinedTextField(name, { name = it.take(120) }, label = { Text(stringResource(I18nR.string.fit_food_search_hint)) }, singleLine = true)
                 OutlinedTextField(
                     kcalText,
-                    { kcalText = it.filter { ch -> ch.isDigit() } },
+                    { kcalText = it.filter { ch -> ch.isDigit() }.take(6) },
                     label = { Text(FitEnergy.unitLabel(useKj)) },
-                    singleLine = true,
+                    singleLine = true, isError = kcalText.isNotEmpty() && !valid,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val raw = kcalText.toIntOrNull() ?: return@TextButton
-                val kcal = if (useKj) (raw / 4.184f).toInt() else raw
-                onSave(LoggedMeal(name = name.ifBlank { "Quick" }, calories = kcal, protein = 0f, carbs = 0f, fat = 0f, category = "snack",
+            TextButton(enabled = valid, onClick = {
+                val entered = raw ?: return@TextButton
+                val kcal = if (useKj) kotlin.math.round(entered / 4.184f).toInt() else entered
+                onSave(LoggedMeal(name = name.ifBlank { defaultName }, calories = kcal, protein = 0f, carbs = 0f, fat = 0f, category = "snack",
                     facts = mapOf("kcal" to kcal.toFloat())))
             }) { Text(stringResource(android.R.string.ok)) }
         },
