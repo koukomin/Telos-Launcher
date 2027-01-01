@@ -1015,4 +1015,12 @@
     <string name="preference_drawer_search_start">Colocar a pesquisa do tablet na borda inicial</string>
     <string name="preference_drawer_search_start_summary">Se desligado, usa a borda final. A borda segue a direção do idioma.</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="dialpad_number_empty">Nenhum número inserido</string>
+    <string name="dialpad_voicemail">Caixa postal</string>
+    <string name="dual_sim_selector_description">Escolha o SIM para fazer a chamada</string>
+    <string name="dual_sim_call_button_description">Ligar. Pressione e segure para escolher o SIM</string>
+    <string name="messages_block_confirm_hint">As mensagens deste número serão mantidas sem notificação. Você pode desbloqueá-lo mais tarde.</string>
+    <string name="messages_unread_count">%1$d não lidos</string>
+    <string name="messages_suspicious_link">[Link suspeito]</string>
+    <string name="messages_delete_blocked_confirm">Excluir esta mensagem bloqueada?</string>
 </resources>
