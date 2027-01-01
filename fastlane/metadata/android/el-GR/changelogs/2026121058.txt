@@ -1,0 +1,3 @@
+- fix(i18n): place network strings at top so merge with main is clean
+- fix(i18n): union network strings with dialer strings from main
+- feat(network): network UI states, confirmations and accessibility
