@@ -782,7 +782,7 @@ class AutoFreezeController internal constructor(
             context,
             requestCode,
             SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FREEZE),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
     private fun actionPendingIntent(requestCode: Int, action: String): PendingIntent =
