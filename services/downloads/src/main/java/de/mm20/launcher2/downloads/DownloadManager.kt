@@ -12,6 +12,9 @@ import de.mm20.launcher2.downloads.logic.TorrentSourceKind
 import de.mm20.launcher2.downloads.logic.TorrentSources
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -52,7 +55,7 @@ class DownloadManager(
     private val torrentProxy: TorrentProxyGate,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val jobs = ConcurrentHashMap<String, Job>()
+    private val jobs = DownloadJobSlots()
 
     /** What a stopped job should leave behind as its state (set by the one that stops it) */
     private val stopTargets = ConcurrentHashMap<String, DownloadState>()
@@ -168,7 +171,9 @@ class DownloadManager(
 
     fun get(id: String): DownloadTask? = store.get(id)
 
+    @Synchronized
     fun pause(id: String) {
+        if (jobs.isRemoving(id)) return
         val t = store.get(id) ?: return
         if (t.state == DownloadState.Completed || t.state == DownloadState.Failed) return
         val job = jobs[id]
@@ -178,7 +183,9 @@ class DownloadManager(
     }
 
     /** Resume a paused task, or retry a failed one (from the start of what is still valid) */
+    @Synchronized
     fun resume(id: String) {
+        if (jobs.isRemoving(id)) return
         monitor.start()
         store.update(id) {
             if (it.state == DownloadState.Paused || it.state == DownloadState.Failed) {
@@ -224,27 +231,38 @@ class DownloadManager(
      * Removes the task. An unfinished download always loses its partial file; the file of a finished one is
      * only deleted when [deleteFile] is true.
      */
+    @Synchronized
     fun remove(id: String, deleteFile: Boolean) {
         val t = store.get(id) ?: return
-        // out of the queue right away: the scheduler must not start it while it is being removed
+        if (!jobs.beginRemoval(id)) return
+        // Keep the reservation until the previous owner has finished closing its file.
+        val job = jobs[id]
+        if (job != null) stopTargets[id] = DownloadState.Paused
         store.update(id) { if (it.state == DownloadState.Completed || it.state == DownloadState.Failed) it else it.copy(state = DownloadState.Paused, speedBps = 0) }
+        job?.cancel()
         scope.launch {
-            val job = jobs[id]
-            stopTargets[id] = DownloadState.Paused
-            job?.cancel()
-            job?.join()
-            val latest = store.get(id) ?: t
-            engines.firstOrNull { it.supports(latest) }?.let { runCatching { it.cleanup(latest, deleteFile) } }
-            store.remove(id)
-            stopTargets.remove(id)
-            val uri = t.fileUri
-            // torrents and media downloads delete their files in their engine's cleanup
-            if (t.type == DownloadType.Http && uri != null && (deleteFile || t.state != DownloadState.Completed)) files.delete(uri)
+            try {
+                job?.join()
+                val latest = store.get(id) ?: t
+                engines.firstOrNull { it.supports(latest) }?.let { runCatching { it.cleanup(latest, deleteFile) } }
+                // The old engine may have created or updated the URI while stopping.
+                val uri = latest.fileUri
+                store.remove(id)
+                if (latest.type == DownloadType.Http && uri != null && (deleteFile || latest.state != DownloadState.Completed)) files.delete(uri)
+            } finally {
+                synchronized(this@DownloadManager) {
+                    stopTargets.remove(id)
+                    jobs.finishRemoval(id)
+                }
+                kicks.tryEmit(Unit)
+            }
         }
     }
 
     /** Unpacks a finished zip archive next to itself (also done automatically when "extract archives" is on) */
+    @Synchronized
     fun extract(id: String) {
+        if (jobs.isRemoving(id)) return
         val t = store.get(id) ?: return
         if (t.state != DownloadState.Completed || t.extractState == "running" || !de.mm20.launcher2.downloads.logic.ArchiveLogic.isZip(t.name)) return
         store.update(id) { it.copy(extractState = "running") }
@@ -288,23 +306,22 @@ class DownloadManager(
         if (reason != null) {
             // everything that runs waits until the conditions are good again; this is not a failure
             for (t in all.filter { it.state.isActive }) {
-                stopTargets[t.id] = DownloadState.Queued
-                jobs[t.id]?.cancel()
+                stopForCondition(t.id)
             }
         } else {
             if (torrentsBlocked) {
                 for (t in all.filter { it.state.isActive && it.type == DownloadType.Torrent }) {
-                    stopTargets[t.id] = DownloadState.Queued
-                    jobs[t.id]?.cancel()
+                    stopForCondition(t.id)
                 }
             }
             for (t in QueueRules.pickNext(all, now, c, s.queue.copy(wifiOnly = false), clock) { task ->
-                engines.any { it.supports(task) } && !(torrentsBlocked && task.type == DownloadType.Torrent)
+                jobs[task.id] == null && !jobs.isRemoving(task.id) &&
+                    engines.any { it.supports(task) } && !(torrentsBlocked && task.type == DownloadType.Torrent)
             }) startTask(t)
         }
 
         val after = store.tasks.value
-        val running = after.any { it.state.isActive }
+        val running = after.any { it.state.isActive } || jobs.hasJobs()
         val soon = reason == null && after.any { it.state == DownloadState.Queued && it.nextRetryAt - now < 10 * 60_000L }
         val wanted = running || soon
         if (wanted && !_serviceWanted.value) {
@@ -341,32 +358,62 @@ class DownloadManager(
         return de.mm20.launcher2.downloads.logic.ClockTime(dow, cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE))
     }
 
+    @Synchronized
+    private fun stopForCondition(id: String) {
+        val task = store.get(id) ?: return
+        if (!task.state.isActive || jobs.isRemoving(id) || stopTargets[id] == DownloadState.Paused) return
+        val job = jobs[id] ?: return
+        stopTargets[id] = DownloadState.Queued
+        job.cancel()
+    }
+
+    @Synchronized
     private fun startTask(picked: DownloadTask) {
-        val engine = engines.first { it.supports(picked) }
-        // a job that was just paused or cancelled may still be shutting down (closing its file, killing its process):
-        // the new one starts when it is gone, its completion looks at the queue again
-        if (jobs[picked.id]?.isActive == true) return
-        // counts against the free slots right away
-        store.update(picked.id) { it.copy(state = DownloadState.Connecting, speedBps = 0) }
-        val job = scope.launch(Dispatchers.IO) { runTask(picked.id, engine) }
-        jobs[picked.id] = job
+        // QueueRules works on a snapshot: recheck the user's current state before starting.
+        val task = store.get(picked.id) ?: return
+        if (task.state != DownloadState.Queued || task.nextRetryAt > System.currentTimeMillis()) return
+        val engine = engines.firstOrNull { it.supports(task) } ?: return
+        val job = scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) { runTask(task.id, engine) }
+        if (!jobs.reserve(task.id, job)) {
+            job.cancel()
+            return
+        }
+        // Reserve before executing even a very short job.
+        store.update(task.id) { it.copy(state = DownloadState.Connecting, speedBps = 0) }
         job.invokeOnCompletion {
-            jobs.remove(picked.id, job)
+            synchronized(this@DownloadManager) {
+                if (jobs.release(task.id, job)) {
+                    finishStopped(task.id)
+                    stopTargets.remove(task.id)
+                }
+            }
             kicks.tryEmit(Unit)
         }
+        job.start()
+    }
+
+    /** Respect a user pause/resume/removal even if a stopping engine returns a late update. */
+    @Synchronized
+    private fun finishStopped(id: String, fallback: DownloadState? = null): Boolean {
+        val target = stopTargets[id] ?: fallback ?: return false
+        store.update(id) { if (it.state.isActive) it.copy(state = target, speedBps = 0) else it }
+        return true
     }
 
     private suspend fun runTask(id: String, engine: DownloadEngine) {
         try {
             val task = store.get(id) ?: return
             engine.execute(task, SessionImpl(id))
+            currentCoroutineContext().ensureActive()
             // a torrent reports completion itself at 100 % and then seeds; its job ends when seeding ends
             val alreadyReported = task.type == DownloadType.Torrent && (store.get(id)?.completedAt ?: 0L) > 0L
-            val done = store.update(id) {
-                it.copy(
-                    state = DownloadState.Completed, completedAt = System.currentTimeMillis(), error = null,
-                    errorKind = ErrorKind.None, retryCount = 0, speedBps = 0, downloadedBytes = if (it.totalBytes >= 0) it.totalBytes else it.downloadedBytes,
-                )
+            val done = synchronized(this) {
+                if (finishStopped(id)) null else store.update(id) {
+                    it.copy(
+                        state = DownloadState.Completed, completedAt = System.currentTimeMillis(), error = null,
+                        errorKind = ErrorKind.None, retryCount = 0, speedBps = 0, downloadedBytes = if (it.totalBytes >= 0) it.totalBytes else it.downloadedBytes,
+                    )
+                }
             }
             if (done != null && !alreadyReported) {
                 notifier.notifyCompleted(done)
@@ -374,8 +421,7 @@ class DownloadManager(
                 if (settings.current.autoExtract) extract(id)
             }
         } catch (e: CancellationException) {
-            val target = stopTargets.remove(id) ?: DownloadState.Paused
-            store.update(id) { if (it.state.isActive) it.copy(state = target, speedBps = 0) else it }
+            finishStopped(id, DownloadState.Paused)
             throw e
         } catch (e: DownloadException) {
             fail(id, e.kind, e.message ?: "Error", e.retryable)
@@ -384,7 +430,9 @@ class DownloadManager(
         }
     }
 
+    @Synchronized
     private fun fail(id: String, kind: ErrorKind, message: String, retryable: Boolean) {
+        if (finishStopped(id)) return
         val t = store.get(id) ?: return
         val offline = !monitor.conditions.value.online
         val updated = when {
@@ -416,14 +464,23 @@ class DownloadManager(
         override val files: DownloadFiles get() = this@DownloadManager.files
 
         override suspend fun update(transform: (DownloadTask) -> DownloadTask): DownloadTask =
-            store.update(id, transform = transform) ?: throw CancellationException("The download was removed")
+            synchronized(this@DownloadManager) {
+                store.update(id) { current ->
+                    val updated = transform(current)
+                    // NonCancellable engine cleanup still saves segment/URI metadata,
+                    // but must not undo the user-visible stop/resume state.
+                    if (stopTargets.containsKey(id)) updated.copy(state = current.state, speedBps = 0) else updated
+                } ?: throw CancellationException("The download was removed")
+            }
 
         override suspend fun markCompleted() {
-            val done = store.update(id) {
-                it.copy(
-                    completedAt = System.currentTimeMillis(), error = null, errorKind = ErrorKind.None, retryCount = 0,
-                    downloadedBytes = if (it.totalBytes >= 0) it.totalBytes else it.downloadedBytes,
-                )
+            val done = synchronized(this@DownloadManager) {
+                if (stopTargets.containsKey(id) || jobs.isRemoving(id)) null else store.update(id) {
+                    it.copy(
+                        completedAt = System.currentTimeMillis(), error = null, errorKind = ErrorKind.None, retryCount = 0,
+                        downloadedBytes = if (it.totalBytes >= 0) it.totalBytes else it.downloadedBytes,
+                    )
+                }
             } ?: return
             notifier.notifyCompleted(done)
             _events.tryEmit(DownloadEvent.Completed(done))
@@ -432,7 +489,7 @@ class DownloadManager(
         override fun progress(downloadedBytes: Long, speedBps: Long, segments: List<SegmentState>) {
             // not saved on its own: the engines store their state regularly through update()
             store.update(id, save = false) {
-                if (it.state.isActive) it.copy(downloadedBytes = downloadedBytes, speedBps = speedBps, segments = segments) else it
+                if (it.state.isActive && !stopTargets.containsKey(id)) it.copy(downloadedBytes = downloadedBytes, speedBps = speedBps, segments = segments) else it
             }
         }
     }
