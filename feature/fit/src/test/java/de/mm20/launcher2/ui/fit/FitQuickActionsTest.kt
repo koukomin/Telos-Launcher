@@ -77,6 +77,24 @@ class FitQuickActionsTest {
     }
 
     @Test
+    fun `separate water slots get separate keys and midnight catch-up keeps previous date`() {
+        val configs = listOf(FitReminderConfig(FitReminderKind.WATER, enabled = true, minutes = listOf(600, 840, 1430)))
+        val morning = FitReminderMath.dueSlots(configs, Instant.parse("2027-01-01T08:20:00Z"), athens).single()
+        val afternoon = FitReminderMath.dueSlots(configs, Instant.parse("2027-01-01T12:15:00Z"), athens).single()
+        assertEquals("2027-01-01:WATER:600", morning.key)
+        assertEquals("2027-01-01:WATER:840", afternoon.key)
+        val midnight = FitReminderMath.dueSlots(configs, Instant.parse("2027-01-01T22:10:00Z"), athens).single()
+        assertEquals("2027-01-01:WATER:1430", midnight.key)
+    }
+
+    @Test
+    fun `notification body does not request automatic water logging`() {
+        assertEquals(FitQuickAction.OPEN_FIT, FitQuickAction.forReminderContent(FitReminderKind.WATER))
+        assertEquals(FitQuickAction.LOG_MEAL, FitQuickAction.forReminderContent(FitReminderKind.MEAL))
+        assertEquals(FitQuickAction.WEIGH_IN, FitQuickAction.forReminderContent(FitReminderKind.WEIGH_IN))
+    }
+
+    @Test
     fun `permission resolver covers every state`() {
         assertEquals(
             FitNotifyPermission.NOT_REQUIRED,
@@ -90,6 +108,9 @@ class FitQuickActionsTest {
             FitNotifyPermission.DENIED,
             FitNotifyPermissionResolver.resolve(34, false, true, false),
         )
+        // Android reports app-level notifications disabled while runtime permission
+        // is missing. The in-app allow button must still be offered.
+        assertEquals(FitNotifyPermission.DENIED, FitNotifyPermissionResolver.resolve(34, false, false, false))
         assertEquals(
             FitNotifyPermission.NOTIFICATIONS_OFF,
             FitNotifyPermissionResolver.resolve(34, true, false, false),
@@ -140,6 +161,15 @@ class FitQuickActionsTest {
         // No streak line when there is no streak to report.
         val noStreak = FitShareSummary.build(snapshot.copy(streakDays = 0), labels)
         assertFalse(noStreak.contains("Streak"))
+    }
+
+    @Test
+    fun `restored and history intents cannot replay quick action`() {
+        val raw = FitQuickAction.ADD_WATER_250.extraValue
+        assertEquals(FitQuickAction.ADD_WATER_250, FitQuickAction.fromEntry(raw, true, false))
+        assertNull(FitQuickAction.fromEntry(raw, false, false))
+        assertNull(FitQuickAction.fromEntry(raw, true, true))
+        assertNull(FitQuickAction.fromEntry(null, true, false))
     }
 
     @Test

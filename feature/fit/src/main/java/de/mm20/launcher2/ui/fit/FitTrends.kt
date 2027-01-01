@@ -91,10 +91,18 @@ internal fun FitTrendsPane(
     onMetricChange: (FitTrendMetric) -> Unit,
     onHistoryPermission: () -> Unit,
     onRead: () -> Unit,
+    openWeightEntry: Boolean = false,
+    onWeightEntryOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var weightEntry by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openWeightEntry) {
+        if (openWeightEntry) {
+            onWeightEntryOpened()
+            weightEntry = ""
+        }
+    }
     var weightRevision by remember { mutableIntStateOf(0) }
     val today = LocalDate.now()
     var count by rememberSaveable { mutableIntStateOf(7) }
@@ -173,7 +181,7 @@ internal fun FitTrendsPane(
         FitTrendMetric.Sleep -> I18nR.string.au_music_sleep
     })
     weightEntry?.let { current ->
-        val amount = FitServing.amount(current, max = 750.0)
+        val amount = FitServing.amount(current, max = 500.0)?.takeIf { it >= 1.0 }
         AlertDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { weightEntry = null },
@@ -182,7 +190,7 @@ internal fun FitTrendsPane(
                 OutlinedTextField(
                     current, { weightEntry = it.take(9) },
                     label = { Text(stringResource(I18nR.string.fit_weight) + " (kg)") },
-                    supportingText = { Text("0 – 750 kg") },
+                    supportingText = { Text(stringResource(I18nR.string.fit_weight_entry_range)) },
                     isError = current.isNotBlank() && amount == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                 )

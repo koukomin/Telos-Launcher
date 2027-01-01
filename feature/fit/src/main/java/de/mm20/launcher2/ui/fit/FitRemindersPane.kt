@@ -10,10 +10,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +25,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,26 +42,37 @@ import de.mm20.launcher2.i18n.R as I18nR
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * Self-contained reminders / quick-actions / share section.
- * Integration: place inside the Fit dashboard/settings (one call site) —
- * deliberately not wired here to avoid overlapping dashboard edits.
  * Every control is labelled for TalkBack; rows keep 48dp targets and wrap
  * at large font scales instead of shrinking text.
  */
 @Composable
-internal fun FitRemindersSection(modifier: Modifier = Modifier) {
+internal fun FitRemindersSection(
+    diaryReady: Boolean,
+    onAddWater: () -> Unit,
+    onError: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var configs by remember { mutableStateOf(FitDailyReminders.load(context)) }
     var permission by remember { mutableStateOf(FitDailyReminders.permissionState(context)) }
-    var snapshot by remember { mutableStateOf<FitDaySnapshot?>(null) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var showShareOptions by remember { mutableStateOf(false) }
+    var sharingBusy by remember { mutableStateOf(false) }
+    var includeSteps by remember { mutableStateOf(false) }
+    var includeCalories by remember { mutableStateOf(false) }
+    var includeWater by remember { mutableStateOf(false) }
+    var includeStreak by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        snapshot = runCatching { FitHomeWidgetProvider.loadSnapshot(context) }.getOrNull()
+    LifecycleResumeEffect(Unit) {
+        configs = FitDailyReminders.load(context)
         permission = FitDailyReminders.permissionState(context)
+        onPauseOrDispose {}
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -78,10 +93,11 @@ internal fun FitRemindersSection(modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            stringResource(I18nR.string.fit_reminders_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        OutlinedButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) { Text(stringResource(I18nR.string.fit_reminders_title)) }
+        if (!expanded) return@Column
         Text(
             stringResource(I18nR.string.fit_reminders_explainer),
             style = MaterialTheme.typography.bodyMedium,
@@ -160,17 +176,17 @@ internal fun FitRemindersSection(modifier: Modifier = Modifier) {
                     )
                 },
             )
-            if (config.enabled) {
+            if (config.enabled) config.minutes.forEach { slot ->
                 TextButton(
                     onClick = {
-                        val first = config.minutes.firstOrNull() ?: 9 * 60
+                        val first = slot
                         TimePickerDialog(
                             context,
                             { _, hour, minute ->
                                 val picked = hour * 60 + minute
                                 val minutes = if (config.kind == FitReminderKind.WATER) {
-                                    // Keep the other water slots, move the first.
-                                    (listOf(picked) + config.minutes.drop(1))
+                                    // Keep the other water slots, move this slot.
+                                    config.minutes.map { if (it == slot) picked else it }
                                 } else {
                                     listOf(picked)
                                 }
@@ -191,62 +207,106 @@ internal fun FitRemindersSection(modifier: Modifier = Modifier) {
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(
-                        stringResource(I18nR.string.fit_reminder_change_time, label),
+                        stringResource(I18nR.string.fit_reminder_change_time, "$label: " + LocalTime.ofSecondOfDay(slot * 60L).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))),
                     )
                 }
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
-                onClick = {
-                    scope.launch {
-                        runCatching {
-                            FitJournalRepository.get(context)
-                                .changeWater(FitDiary.today(), 250)
-                        }
-                        FitHomeWidgetProvider.refresh(context)
-                        snapshot = runCatching {
-                            FitHomeWidgetProvider.loadSnapshot(context)
-                        }.getOrNull()
-                    }
-                },
+                onClick = onAddWater,
+                enabled = diaryReady,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) { Text(stringResource(I18nR.string.fit_quick_water)) }
-
-            val current = snapshot
             OutlinedButton(
                 onClick = {
-                    if (current == null) return@OutlinedButton
-                    val text = FitShareSummary.build(
-                        current,
-                        FitShareLabels(
-                            title = context.getString(I18nR.string.fit_share_summary_title),
-                            steps = context.getString(I18nR.string.fit_steps),
-                            calories = context.getString(I18nR.string.fit_calories),
-                            water = context.getString(I18nR.string.fit_water),
-                            streakDays = context.getString(I18nR.string.fit_share_streak_label),
-                        ),
-                    )
-                    // Local text only: the user picks the target app, or none.
-                    runCatching {
-                        context.startActivity(
-                            Intent.createChooser(
-                                Intent(Intent.ACTION_SEND)
-                                    .setType("text/plain")
-                                    .putExtra(Intent.EXTRA_TEXT, text),
-                                context.getString(I18nR.string.fit_share_summary_title),
-                            ),
-                        )
-                    }
+                    includeSteps = false
+                    includeCalories = false
+                    includeWater = false
+                    includeStreak = false
+                    showShareOptions = true
                 },
-                enabled = current != null,
+                enabled = diaryReady && !sharingBusy,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) { Text(stringResource(I18nR.string.fit_share_summary)) }
+        }
+        if (showShareOptions) {
+            AlertDialog(
+                onDismissRequest = { showShareOptions = false },
+                title = { Text(stringResource(I18nR.string.fit_share_summary)) },
+                text = {
+                    Column {
+                        FitShareField(I18nR.string.fit_steps, includeSteps) { includeSteps = it }
+                        FitShareField(I18nR.string.fit_calories, includeCalories) { includeCalories = it }
+                        FitShareField(I18nR.string.fit_water, includeWater) { includeWater = it }
+                        FitShareField(I18nR.string.fit_share_streak_label, includeStreak) { includeStreak = it }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = includeSteps || includeCalories || includeWater || includeStreak,
+                        onClick = {
+                            showShareOptions = false
+                            sharingBusy = true
+                            scope.launch {
+                                try {
+                                    val snapshot = FitHomeWidgetProvider.loadSnapshot(context)
+                                    val text = FitShareSummary.build(
+                                        snapshot,
+                                        FitShareLabels(
+                                            title = context.getString(I18nR.string.fit_share_summary_title),
+                                            steps = context.getString(I18nR.string.fit_steps),
+                                            calories = context.getString(I18nR.string.fit_calories),
+                                            water = context.getString(I18nR.string.fit_water),
+                                            streakDays = context.getString(I18nR.string.fit_share_streak_label),
+                                        ),
+                                        includeSteps, includeCalories, includeWater, includeStreak,
+                                    )
+                                    context.startActivity(
+                                        Intent.createChooser(
+                                            Intent(Intent.ACTION_SEND).setType("text/plain")
+                                                .putExtra(Intent.EXTRA_TEXT, text),
+                                            context.getString(I18nR.string.fit_share_summary_title),
+                                        ),
+                                    )
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    onError()
+                                } finally {
+                                    sharingBusy = false
+                                }
+                            }
+                        },
+                    ) { Text(stringResource(I18nR.string.fit_share_summary)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showShareOptions = false }) {
+                        Text(stringResource(I18nR.string.hc_cancel))
+                    }
+                },
+            )
         }
         Text(
             stringResource(I18nR.string.fit_share_summary_explainer),
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}
+
+
+@Composable
+private fun FitShareField(labelRes: Int, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val label = stringResource(labelRes)
+    ListItem(
+        headlineContent = { Text(label) },
+        trailingContent = {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier.semantics { contentDescription = label },
+            )
+        },
+    )
 }

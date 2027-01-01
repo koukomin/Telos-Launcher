@@ -105,6 +105,7 @@ internal fun FitOverview(
     onUndoWater: () -> Unit,
     onRetry: () -> Unit,
     cycle: (@Composable () -> Unit)?,
+    reminders: @Composable () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
     val dateLabel = remember(day, locale) {
@@ -146,6 +147,7 @@ internal fun FitOverview(
                 TextButton(onClick = onOpenWellness) { Text(stringResource(I18nR.string.fit_bedtime)) }
             }
         }
+        item("reminders") { reminders() }
         if (localReady) item("scores") {
             FitScoresCard(
                 day = day, health = health, steps = displaySteps, goals = goals,

@@ -33,12 +33,8 @@ internal object FitMedicationReminder {
     private const val CHANNEL = "fit_medication_reminders"
     private const val REQUEST = 1187
 
-    internal fun next(now: Instant, zone: ZoneId, minuteOfDay: Int): Instant {
-        val time = LocalTime.ofSecondOfDay(minuteOfDay.coerceIn(0, 1439) * 60L)
-        val date = now.atZone(zone).toLocalDate()
-        val today = date.atTime(time).atZone(zone).toInstant()
-        return if (today > now) today else date.plusDays(1).atTime(time).atZone(zone).toInstant()
-    }
+    internal fun next(now: Instant, zone: ZoneId, minuteOfDay: Int): Instant =
+        FitReminderMath.nextOccurrence(now, zone, minuteOfDay)
 
     // One inexact alarm is enough for the earliest enabled daily reminder.
     private fun alarmIntent(context: Context) = PendingIntent.getBroadcast(

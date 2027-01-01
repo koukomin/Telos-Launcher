@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
 
 /**
  * System home-screen widget (steps / calories / water / streak), complementing
@@ -61,17 +62,15 @@ class FitHomeWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        internal suspend fun loadSnapshot(context: Context): FitDaySnapshot {
+        internal suspend fun loadSnapshot(context: Context): FitDaySnapshot = withContext(Dispatchers.IO) {
             val today = FitDiary.today()
             val goals = FitDiary.loadGoals(context)
             val repository = FitJournalRepository.get(context)
-            val water = withTimeoutOrNull(5_000) {
-                runCatching { repository.observeWater(today).first() }.getOrNull()
-            } ?: 0
-            val days = withTimeoutOrNull(5_000) {
-                runCatching { repository.observeDays().first() }.getOrNull()
-            } ?: emptyMap()
-            return FitDaySnapshot(
+            // Do not display or share a fabricated zero when storage is unavailable.
+            val (water, days) = checkNotNull(withTimeoutOrNull(5_000L) {
+                repository.observeWater(today).first() to repository.observeDays().first()
+            }) { "Fit widget snapshot timed out" }
+            FitDaySnapshot(
                 steps = FitDiary.loadSteps(context, today),
                 stepGoal = goals.stepGoal,
                 kcal = days[today] ?: 0,

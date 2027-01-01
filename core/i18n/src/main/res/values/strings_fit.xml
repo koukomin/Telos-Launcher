@@ -322,4 +322,6 @@
     <string name="fit_last_export">Last diary export: %1$s</string>
     <string name="fit_no_export_yet">No diary export yet.</string>
     <string name="fit_no_cloud_sync">The diary has no cloud sync; it stays on this device unless you export a file or share with Health Connect in Sources.</string>
+    <string name="fit_quick_water_confirm">Add 250 ml to today’s water log? Your log is changed only when you confirm.</string>
+    <string name="fit_weight_entry_range">1–500 kg</string>
 </resources>

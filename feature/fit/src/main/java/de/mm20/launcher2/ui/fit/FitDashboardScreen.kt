@@ -39,18 +39,34 @@ import de.mm20.launcher2.base.R as BaseR
 import java.time.LocalDate
 
 @Serializable
-data class FitDashboardRoute(val barcode: String = "", val diaryDay: String? = null) : NavKey
+data class FitDashboardRoute(
+    val barcode: String = "",
+    val diaryDay: String? = null,
+    // A navigation identity, not an action. Persisted routes cannot trigger a write.
+    val requestId: String? = null,
+) : NavKey
 
 @Serializable
 data class FitScanRoute(val day: String) : NavKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
+fun FitDashboardScreen(
+    barcode: String = "",
+    diaryDay: String? = null,
+    quickAction: FitQuickAction? = null,
+    onQuickActionConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
     val viewModel: FitViewModel = viewModel()
 
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching { FitDailyReminders.publishShortcuts(context.applicationContext) }
+        }
+    }
     LifecycleResumeEffect(viewModel) {
+        runCatching { FitDailyReminders.schedule(context.applicationContext) }
         viewModel.startDeviceSensorStepTracking(context)
         viewModel.loadHealthConnectData(context)
         onPauseOrDispose { viewModel.stopDeviceSensorStepTracking() }
@@ -61,6 +77,10 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     var showSleep by rememberSaveable { mutableStateOf(false) }
     var showWellness by rememberSaveable { mutableStateOf(false) }
     var showWeek by rememberSaveable { mutableStateOf(false) }
+    // A quick action may open a prompt, never mutate the diary automatically.
+    // These prompts are intentionally not saved across process death/rotation.
+    var showQuickWater by remember { mutableStateOf(false) }
+    var showQuickWeight by remember { mutableStateOf(false) }
     var trendMetric by rememberSaveable { mutableStateOf(FitTrendMetric.Energy) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -83,6 +103,26 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     val selectedTab by viewModel.selectedTab
     val tabHistory = rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
     LaunchedEffect(barcode) { if (barcode.isNotBlank()) tabHistory.select(FitTab.Nutrition) }
+    LaunchedEffect(quickAction) {
+        val action = quickAction ?: return@LaunchedEffect
+        onQuickActionConsumed()
+        when (action) {
+            FitQuickAction.ADD_WATER_250 -> {
+                tabHistory.select(FitTab.Dashboard)
+                showQuickWater = true
+            }
+            FitQuickAction.LOG_MEAL -> {
+                tabHistory.select(FitTab.Dashboard)
+                showTodayFood = true
+            }
+            FitQuickAction.WEIGH_IN -> {
+                trendMetric = FitTrendMetric.Weight
+                tabHistory.select(FitTab.Trends)
+                showQuickWeight = true
+            }
+            FitQuickAction.OPEN_FIT -> tabHistory.select(FitTab.Dashboard)
+        }
+    }
     val steps by viewModel.steps.collectAsStateWithLifecycle()
     val weight by viewModel.weight.collectAsStateWithLifecycle()
     val heightCm by viewModel.heightCm.collectAsStateWithLifecycle()
@@ -148,6 +188,18 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
             }
         }
     }
+    // Coalesce rapid sensor and diary changes; read the actual stored values
+    // when the widget receives the refresh. Never overwrite another source's
+    // higher same-day step count with an initial/temporarily missing zero.
+    LaunchedEffect(diaryLoaded, localDay, steps, goals, todayMeals, waterIntake) {
+        if (!diaryLoaded) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            val stored = FitDiary.loadSteps(context, localDay)
+            if (steps > stored) FitDiary.saveSteps(context, steps, localDay)
+        }
+        kotlinx.coroutines.delay(750L)
+        FitHomeWidgetProvider.refresh(context.applicationContext)
+    }
     val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsStateWithLifecycle()
     val lastPeriodDateMillis by viewModel.lastPeriodDateMillis.collectAsStateWithLifecycle()
     val cycleLengthDays by viewModel.cycleLengthDays.collectAsStateWithLifecycle()
@@ -202,6 +254,24 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
             )
         }
 
+        if (showQuickWater) {
+            AlertDialog(
+                onDismissRequest = { showQuickWater = false },
+                title = { Text(stringResource(I18nR.string.fit_quick_water)) },
+                text = { Text(stringResource(I18nR.string.fit_quick_water_confirm)) },
+                confirmButton = {
+                    TextButton(enabled = diaryLoaded, onClick = {
+                        showQuickWater = false
+                        viewModel.addWater(250, context)
+                    }) { Text(stringResource(I18nR.string.fit_quick_water)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showQuickWater = false }) {
+                        Text(stringResource(I18nR.string.hc_cancel))
+                    }
+                },
+            )
+        }
         if (showWellness) FitWellnessDialog { showWellness = false }
         if (showWeek && diaryLoaded) FitWeeklyReview(repository, health, goals) { showWeek = false }
         // If a refresh drops the stages while the dialog is requested, clear the
@@ -263,6 +333,13 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
                         onWater = { viewModel.addWater(it, context) },
                         onUndoWater = { viewModel.undoWater(context) },
                         onRetry = { viewModel.loadHealthConnectData(context) },
+                        reminders = {
+                            FitRemindersSection(
+                                diaryReady = diaryLoaded,
+                                onAddWater = { viewModel.addWater(250, context) },
+                                onError = ::failedAction,
+                            )
+                        },
                         cycle = if (cycleTrackerEnabled) {{
                             CycleTrackerCard(lastPeriodDateMillis, cycleLengthDays) { viewModel.logPeriodStart() }
                         }} else null,
@@ -280,7 +357,9 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
                     FitTrendsPane(repository, health, goals,
                         metric = trendMetric, onMetricChange = { trendMetric = it },
                         onHistoryPermission = { requestPermissions(setOf(FitTrendData.historyPermission)) },
-                        onRead = { requestPermissions(health.missingPermissions) })
+                        onRead = { requestPermissions(health.missingPermissions) },
+                        openWeightEntry = showQuickWeight,
+                        onWeightEntryOpened = { showQuickWeight = false })
                 } else if (selectedTab == FitTab.Activity) {
                     FitActivityPane(repository, LocalDate.parse(localDay), health.day, steps, goals.stepGoal,
                         onSaveStepGoal = { viewModel.setGoals(goals.copy(stepGoal = it), context) },

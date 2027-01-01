@@ -59,9 +59,16 @@ data class FitReminderConfig(
 }
 
 object FitReminderMath {
+    internal fun nextOccurrence(now: Instant, zone: ZoneId, minuteOfDay: Int): Instant {
+        val time = LocalTime.ofSecondOfDay(minuteOfDay.coerceIn(0, 1439) * 60L)
+        val date = now.atZone(zone).toLocalDate()
+        val today = date.atTime(time).atZone(zone).toInstant()
+        return if (today > now) today else date.plusDays(1).atTime(time).atZone(zone).toInstant()
+    }
+
     /**
      * Earliest enabled reminder strictly after [now], or null when none enabled.
-     * Reuses the medication reminder's next-occurrence rule so DST/midnight
+     * Shares the medication reminder's next-occurrence rule so DST/midnight
      * behaviour stays identical across Fit reminders.
      */
     fun nextTrigger(
@@ -72,10 +79,34 @@ object FitReminderMath {
         configs.filter { it.enabled }
             .flatMap { config ->
                 config.sanitized().minutes.map { minute ->
-                    config.kind to FitMedicationReminder.next(now, zone, minute)
+                    config.kind to nextOccurrence(now, zone, minute)
                 }
             }
             .minByOrNull { it.second }
+
+    /** Distinct local-time slots allow multiple water reminders per day. */
+    data class Slot(val kind: FitReminderKind, val minute: Int, val day: String) {
+        val key: String get() = "$day:${kind.name}:$minute"
+    }
+
+    fun dueSlots(
+        configs: List<FitReminderConfig>,
+        now: Instant,
+        zone: ZoneId,
+        windowMinutes: Long = 45,
+    ): List<Slot> {
+        val date = now.atZone(zone).toLocalDate()
+        return configs.filter { it.enabled }.flatMap { config ->
+            listOf(date.minusDays(1), date).flatMap { day ->
+                config.sanitized().minutes.mapNotNull { minute ->
+                    val target = day.atTime(LocalTime.ofSecondOfDay(minute * 60L)).atZone(zone).toInstant()
+                    if (!target.isAfter(now) && target.isAfter(now.minusSeconds(windowMinutes * 60))) {
+                        Slot(config.kind, minute, day.toString())
+                    } else null
+                }
+            }
+        }
+    }
 
     /** Kinds due at [now] within [windowMinutes] before it (catch-up after reboot/doze). */
     fun dueKinds(
@@ -84,15 +115,7 @@ object FitReminderMath {
         zone: ZoneId,
         windowMinutes: Long = 45,
     ): List<FitReminderKind> {
-        val local = now.atZone(zone)
-        val date = local.toLocalDate()
-        return configs.filter { it.enabled }.filter { config ->
-            config.sanitized().minutes.any { minute ->
-                val target = date.atTime(LocalTime.ofSecondOfDay(minute * 60L))
-                    .atZone(zone).toInstant()
-                !target.isAfter(now) && target.isAfter(now.minusSeconds(windowMinutes * 60))
-            }
-        }.map { it.kind }
+        return dueSlots(configs, now, zone, windowMinutes).map { it.kind }.distinct()
     }
 }
 
@@ -115,6 +138,7 @@ object FitNotifyPermissionResolver {
         notificationsEnabled: Boolean,
         channelImportanceNone: Boolean,
     ): FitNotifyPermission = when {
+        sdkInt >= 33 && !runtimeGranted -> FitNotifyPermission.DENIED
         !notificationsEnabled -> FitNotifyPermission.NOTIFICATIONS_OFF
         channelImportanceNone -> FitNotifyPermission.CHANNEL_OFF
         sdkInt < 33 -> FitNotifyPermission.NOT_REQUIRED
@@ -153,11 +177,22 @@ enum class FitQuickAction(val extraValue: String) {
     ;
 
     companion object {
-        /** Intent extra consumed by the Fit entry point (integration step, see SUMMARY). */
+        /** Intent extra consumed once by the Fit activity entry point. */
         const val EXTRA = "de.mm20.launcher2.extra.FIT_QUICK_ACTION"
 
         fun fromExtra(value: String?): FitQuickAction? =
             entries.firstOrNull { it.extraValue == value }
+
+        fun fromEntry(value: String?, fresh: Boolean, fromHistory: Boolean): FitQuickAction? =
+            if (fresh && !fromHistory) fromExtra(value) else null
+
+        // Notification body opens a screen; the separately labelled action
+        // is the only one-tap water write.
+        fun forReminderContent(kind: FitReminderKind): FitQuickAction = when (kind) {
+            FitReminderKind.WATER -> OPEN_FIT
+            FitReminderKind.MEAL -> LOG_MEAL
+            FitReminderKind.WEIGH_IN -> WEIGH_IN
+        }
     }
 }
 

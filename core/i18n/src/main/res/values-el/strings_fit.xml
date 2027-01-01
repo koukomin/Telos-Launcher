@@ -326,4 +326,11 @@
     <string name="fit_last_export">Τελευταία εξαγωγή ημερολογίου: %1$s</string>
     <string name="fit_no_export_yet">Καμία εξαγωγή ημερολογίου ακόμη.</string>
     <string name="fit_no_cloud_sync">Το ημερολόγιο δεν έχει συγχρονισμό στο cloud· μένει σε αυτή τη συσκευή, εκτός αν εξαγάγεις αρχείο ή μοιραστείς δεδομένα με το Health Connect στις Πηγές.</string>
+    <string name="fit_quick_water_confirm">Προσθήκη 250 ml στο σημερινό ημερολόγιο νερού; Η καταχώριση γίνεται μόνο με επιβεβαίωση.</string>
+    <string name="fit_weight_entry_range">1–500 κιλά</string>
+    <string name="fit_source_garmin">Garmin Connect</string>
+    <string name="fit_source_google_fit">Google Fit / Google Health</string>
+    <string name="fit_source_health_connect">Health Connect</string>
+    <string name="fit_source_huawei">Huawei Health</string>
+    <string name="fit_source_samsung">Samsung Health</string>
 </resources>

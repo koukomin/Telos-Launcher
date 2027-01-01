@@ -41,8 +41,7 @@ object FitDailyReminders {
     private const val PREFS = "fit_daily_reminders"
     private const val KEY_CONFIGS = "configs"
     private const val KEY_NEXT = "next_alarm"
-    private const val KEY_NOTIFIED_DAY = "notified_day"
-    private const val KEY_NOTIFIED = "notified_kinds"
+    private const val KEY_NOTIFIED = "notified_slots"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -77,6 +76,7 @@ object FitDailyReminders {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    @Synchronized
     fun schedule(context: Context, deliverDue: Boolean = false) {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val pending = alarmIntent(context)
@@ -92,27 +92,31 @@ object FitDailyReminders {
         var dueBlocked = false
         val previouslyScheduled = prefs(context).getLong(KEY_NEXT, Long.MAX_VALUE)
         if (deliverDue || previouslyScheduled <= now.toEpochMilli()) {
-            val day = now.atZone(zone).toLocalDate().toString()
+            val localDate = now.atZone(zone).toLocalDate()
+            val retainedDays = setOf(localDate.toString(), localDate.minusDays(1).toString())
             val already = prefs(context).getStringSet(KEY_NOTIFIED, emptySet()).orEmpty()
-                .takeIf { prefs(context).getString(KEY_NOTIFIED_DAY, null) == day }.orEmpty()
-            val due = FitReminderMath.dueKinds(configs, now, zone)
-                .filter { it.name !in already }
+                .filter { it.substringBefore(':') in retainedDays }.toSet()
+            val due = FitReminderMath.dueSlots(configs, now, zone)
+                .filter { it.key !in already }
             if (due.isNotEmpty()) {
                 if (!canNotify(context)) {
                     // Keep next_alarm in the past: granting permission later
                     // today can still deliver inside the catch-up window.
                     dueBlocked = true
                 } else {
-                    due.forEach { post(context, it) }
-                    prefs(context).edit().putString(KEY_NOTIFIED_DAY, day)
-                        .putStringSet(KEY_NOTIFIED, already + due.map { it.name }).apply()
+                    val posted = due.groupBy { it.kind }.flatMap { (kind, slots) ->
+                        if (post(context, kind)) slots.map { it.key } else emptyList()
+                    }
+                    dueBlocked = posted.size != due.size
+                    prefs(context).edit().putStringSet(KEY_NOTIFIED, already + posted).apply()
                 }
             }
         }
         manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.second.toEpochMilli(), pending)
-        if (!dueBlocked) {
-            prefs(context).edit().putLong(KEY_NEXT, next.second.toEpochMilli()).apply()
-        }
+        prefs(context).edit().putLong(
+            KEY_NEXT,
+            if (dueBlocked) minOf(previouslyScheduled, now.toEpochMilli()) else next.second.toEpochMilli(),
+        ).apply()
     }
 
     private fun titleRes(kind: FitReminderKind): Int = when (kind) {
@@ -121,8 +125,8 @@ object FitDailyReminders {
         FitReminderKind.WEIGH_IN -> I18nR.string.fit_reminder_weigh_title
     }
 
-    private fun post(context: Context, kind: FitReminderKind) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    private fun post(context: Context, kind: FitReminderKind): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL,
@@ -134,11 +138,7 @@ object FitDailyReminders {
             .virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FIT)
             .putExtra(
                 FitQuickAction.EXTRA,
-                when (kind) {
-                    FitReminderKind.WATER -> FitQuickAction.ADD_WATER_250.extraValue
-                    FitReminderKind.MEAL -> FitQuickAction.LOG_MEAL.extraValue
-                    FitReminderKind.WEIGH_IN -> FitQuickAction.WEIGH_IN.extraValue
-                },
+                FitQuickAction.forReminderContent(kind).extraValue,
             )
         val launch = PendingIntent.getActivity(
             context, NOTIFY_BASE + kind.ordinal, launchIntent,
@@ -159,16 +159,21 @@ object FitDailyReminders {
             )
             builder.addAction(0, context.getString(I18nR.string.fit_widget_water), addWater)
         }
-        manager.notify(
-            NOTIFY_BASE + kind.ordinal,
-            VirtualAppAppearance.decorate(builder, context, SettingsDeepLinkContract.ROUTE_FIT).build(),
-        )
+        return try {
+            if (!canNotify(context)) return false
+            manager.notify(
+                NOTIFY_BASE + kind.ordinal,
+                VirtualAppAppearance.decorate(builder, context, SettingsDeepLinkContract.ROUTE_FIT).build(),
+            )
+            true
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     /**
-     * Dynamic launcher shortcuts (long-press). Call once from app start or when
-     * Fit first opens (integration step). All three open Fit carrying [FitQuickAction.EXTRA];
-     * consuming the extra at the Fit entry point is the integration step.
+     * Dynamic launcher shortcuts (long-press). Add or update only Fit-owned
+     * shortcuts, leaving other app shortcuts untouched and respecting capacity.
      */
     fun publishShortcuts(context: Context) {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
@@ -192,11 +197,19 @@ object FitDailyReminders {
                 .build()
         }
         runCatching {
-            manager.dynamicShortcuts = listOf(
+            val desired = listOf(
                 shortcut("fit_water", I18nR.string.fit_quick_water, FitQuickAction.ADD_WATER_250, 0),
                 shortcut("fit_meal", I18nR.string.fit_quick_meal, FitQuickAction.LOG_MEAL, 1),
                 shortcut("fit_weigh", I18nR.string.fit_quick_weigh, FitQuickAction.WEIGH_IN, 2),
             )
+            val existing = manager.dynamicShortcuts
+            val existingIds = existing.map { it.id }.toSet()
+            val staticCount = manager.manifestShortcuts.size
+            val room = (manager.maxShortcutCountPerActivity - existing.size - staticCount).coerceAtLeast(0)
+            val updates = desired.filter { it.id in existingIds }
+            if (updates.isNotEmpty()) manager.updateShortcuts(updates)
+            val additions = desired.filterNot { it.id in existingIds }.take(room)
+            if (additions.isNotEmpty()) manager.addDynamicShortcuts(additions)
         }
     }
 }
@@ -209,11 +222,12 @@ class FitDailyReminderReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
+                        val repository = FitJournalRepository.get(appContext)
                         runCatching {
-                            FitJournalRepository.get(appContext)
-                                .changeWater(FitDiary.today(), 250)
+                            repository.changeWater(FitDiary.today(), 250)
+                            FitHomeWidgetProvider.refresh(appContext)
+                            de.mm20.launcher2.services.health.FitHealthSharing.tryFlush(appContext, repository)
                         }
-                        FitHomeWidgetProvider.refresh(appContext)
                     } finally {
                         pending.finish()
                     }
