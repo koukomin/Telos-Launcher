@@ -108,7 +108,7 @@ class CancellationRequestTest(unittest.TestCase):
         self.calls = []
         self.reason = module.CLOSED_PR
 
-    def request(self, status_code="409", state=None):
+    def request(self, status_code="409", state=None, recheck=None):
         def api(path, method="GET"):
             self.calls.append((path, method))
             if path.endswith("/cancel"):
@@ -117,7 +117,7 @@ class CancellationRequestTest(unittest.TestCase):
                 return state if state is not None else self.run_state
             return {}
         return module.request_cancellation(api, self.run_state, self.reason,
-                                           lambda run: self.reason, self.now)
+                                           recheck or (lambda run: self.reason), self.now)
 
     def test_normal_cancellation_success_does_not_force(self):
         def api(path, method="GET"):
@@ -144,6 +144,86 @@ class CancellationRequestTest(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.request(status_code="403")
         self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
+
+    def test_changed_identity_or_attempt_never_forces(self):
+        for changed in (
+            {"id": 124}, {"head_sha": "different"}, {"head_sha": None},
+            {"run_attempt": 2},
+            {"run_started_at": "2026-12-07T19:58:00Z"},
+        ):
+            with self.subTest(changed=changed):
+                self.assertEqual("still_active", self.request(state=dict(self.run_state, **changed)))
+        self.assertFalse(any("force-cancel" in path or method == "DELETE" for path, method in self.calls))
+
+    def test_reopened_or_ambiguous_pr_never_forces(self):
+        for new_reason in (None, "superseded by another commit"):
+            self.assertEqual("still_active", self.request(recheck=lambda run: new_reason))
+        self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
+
+    def test_missing_and_malformed_timestamps_never_force(self):
+        for timestamp in (None, "", "invalid", "2026-12-07T19:00:00"):
+            with self.subTest(timestamp=timestamp):
+                self.assertEqual("still_active", self.request(state=dict(self.run_state, created_at=timestamp)))
+        self.assertEqual("still_active", self.request(state=[]))
+        self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
+
+    def test_ambiguous_successful_get_does_not_count_as_finished_or_force(self):
+        def api(path, method="GET"):
+            self.calls.append((path, method))
+            if path.endswith("/cancel"):
+                raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 409")
+            return None
+        self.assertEqual("still_active", module.request_cancellation(
+            api, self.run_state, self.reason, lambda run: self.reason, self.now))
+        self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
+
+    def test_missing_run_after_normal_conflict_is_already_finished(self):
+        def api(path, method="GET"):
+            self.calls.append((path, method))
+            raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 404")
+        self.assertEqual("already_finished", module.request_cancellation(
+            api, self.run_state, self.reason, lambda run: self.reason, self.now))
+        self.assertEqual([("actions/runs/123/cancel", "POST"), ("actions/runs/123", "GET")], self.calls)
+
+    def test_force_failure_is_not_reported_as_success(self):
+        def api(path, method="GET"):
+            self.calls.append((path, method))
+            if path.endswith("/cancel"):
+                raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 409")
+            if path.endswith("/force-cancel"):
+                raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 403")
+            return self.run_state
+        with self.assertRaises(subprocess.CalledProcessError):
+            module.request_cancellation(api, self.run_state, self.reason, lambda run: self.reason, self.now)
+        self.assertEqual([("actions/runs/123/cancel", "POST"), ("actions/runs/123", "GET"),
+                          ("actions/runs/123/force-cancel", "POST")], self.calls)
+
+    def test_force_conflict_rechecks_only_and_never_deletes_run(self):
+        for final_state, expected in (
+            (dict(self.run_state, status="completed"), "already_finished"),
+            (None, "already_finished"),
+            (self.run_state, "error"),
+        ):
+            with self.subTest(expected=expected, final_state=final_state):
+                self.calls.clear()
+                snapshots = iter([self.run_state, final_state])
+                def api(path, method="GET"):
+                    self.calls.append((path, method))
+                    if method == "POST":
+                        raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 409")
+                    state = next(snapshots)
+                    if state is None:
+                        raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 404")
+                    return state
+                if expected == "error":
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        module.request_cancellation(api, self.run_state, self.reason, lambda run: self.reason, self.now)
+                else:
+                    self.assertEqual(expected, module.request_cancellation(
+                        api, self.run_state, self.reason, lambda run: self.reason, self.now))
+                self.assertEqual([("actions/runs/123/cancel", "POST"), ("actions/runs/123", "GET"),
+                                  ("actions/runs/123/force-cancel", "POST"), ("actions/runs/123", "GET")],
+                                 self.calls)
 
 
 if __name__ == "__main__":

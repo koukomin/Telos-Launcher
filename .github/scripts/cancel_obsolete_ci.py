@@ -90,66 +90,68 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor, has
 
 
 def request_cancellation(api, run, reason, recheck, now):
-    """Escalate old, still-queued closed-PR runs to force-cancel (even if /cancel returns 202)."""
+    """Request normal cancellation; force only a freshly verified stale closed-PR queue.
+
+    A successful API request is not proof the run already stopped. Never erase
+    the workflow run or its logs, and never force a run based on the initial
+    listing alone (the PR may have reopened or the run may have started).
+    """
     path = f"actions/runs/{run['id']}"
-    is_stale_queued = False
-    if reason == CLOSED_PR and run.get("status") == "queued":
-        try:
-            age = now - datetime.fromisoformat(run.get("created_at", "").replace("Z", "+00:00"))
-            is_stale_queued = age >= timedelta(minutes=30)
-        except (ValueError, TypeError):
-            is_stale_queued = False
-    if is_stale_queued:
-        try:
-            api(f"{path}/force-cancel", "POST")
-        except subprocess.CalledProcessError as error:
-            if "HTTP 409" in (error.stderr or "") and api(path).get("status") == "completed":
-                return "already_finished"
-        try:
-            current = api(path)
-            if current.get("status") != "completed":
-                age = now - datetime.fromisoformat(current.get("created_at", "").replace("Z", "+00:00"))
-                if age >= timedelta(hours=1):
-                    jobs_info = api(f"{path}/jobs?per_page=1")
-                    if int(jobs_info.get("total_count", -1)) == 0:
-                        api(path, "DELETE")
-        except subprocess.CalledProcessError:
-            pass
-        return "force_requested"
+    retryable_conflicts = ("HTTP 404", "HTTP 409", "HTTP 422")
     try:
         api(f"{path}/cancel", "POST")
         return "requested"
     except subprocess.CalledProcessError as error:
-        if not any(code in (error.stderr or "") for code in ("HTTP 404", "HTTP 409", "HTTP 422")):
+        if not any(code in (error.stderr or "") for code in retryable_conflicts):
             raise
 
-    try:
-        current = api(path)
-    except subprocess.CalledProcessError as error:
-        if "HTTP 404" in (error.stderr or ""):
-            return "already_finished"
-        raise
+    not_found = object()
+
+    def current_run():
+        try:
+            return api(path)
+        except subprocess.CalledProcessError as error:
+            if "HTTP 404" in (error.stderr or ""):
+                return not_found
+            raise
+
+    current = current_run()
+    if current is not_found:
+        return "already_finished"
+    if not isinstance(current, dict):
+        return "still_active"
     if current.get("status") == "completed":
         return "already_finished"
     if (
         reason != CLOSED_PR or current.get("status") != "queued"
-        or current.get("head_sha") != run.get("head_sha")
-        or recheck(current) != CLOSED_PR
+        or current.get("id") != run["id"]
+        or not run.get("head_sha") or current.get("head_sha") != run["head_sha"]
+        or current.get("run_attempt") != run.get("run_attempt")
     ):
         return "still_active"
     try:
-        age = now - datetime.fromisoformat(current.get("created_at", "").replace("Z", "+00:00"))
+        # A retry of an old run must not inherit the original attempt's age.
+        timestamps = [current.get("created_at")]
+        if current.get("run_started_at") is not None:
+            timestamps.append(current["run_started_at"])
+        if not all(isinstance(value, str) for value in timestamps):
+            return "still_active"
+        age = now - max(datetime.fromisoformat(value.replace("Z", "+00:00")) for value in timestamps)
     except (ValueError, TypeError):
         return "still_active"
-    if age < timedelta(minutes=30):
+    if age < timedelta(minutes=30) or recheck(current) != CLOSED_PR:
         return "still_active"
 
     try:
         api(f"{path}/force-cancel", "POST")
         return "force_requested"
     except subprocess.CalledProcessError as error:
-        if "HTTP 409" in (error.stderr or "") and api(path).get("status") == "completed":
-            return "already_finished"
+        if any(code in (error.stderr or "") for code in retryable_conflicts):
+            current = current_run()
+            if current is not_found or (isinstance(current, dict) and current.get("status") == "completed"):
+                return "already_finished"
+        # Permission/transport failures and unresolved conflicts must be reported
+        # as failures by the caller, not as successful force requests.
         raise
 
 
