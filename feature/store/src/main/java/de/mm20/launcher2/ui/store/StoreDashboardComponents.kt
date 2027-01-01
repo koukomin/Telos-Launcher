@@ -13,13 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -59,21 +57,18 @@ fun StoreItemRow(
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
-    val cyan = Color(0xFF00F2FE)
-    val pink = Color(0xFFFF007F)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val readableCyan = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, cyan)
-    val readablePink = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, pink)
 
     Box {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = cardColor,
-        contentColor = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 4.dp)
             .border(
                 1.dp,
-                if (row.updateAvailable) pink.copy(alpha = 0.6f) else cyan.copy(alpha = 0.3f),
+                if (row.updateAvailable) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                 RoundedCornerShape(20.dp)
             )
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
@@ -83,15 +78,14 @@ fun StoreItemRow(
                 AppIcon(item.packageName, item.displayName, 48, item.installedVersionCode, item.source)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(item.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(item.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     if (row.updateAvailable) {
                         StoreStatusLabel(stringResource(I18nR.string.store_play_update_available))
                     }
                     Text(
                         item.versionLine(row.updateAvailable),
                         style = MaterialTheme.typography.bodySmall,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = if (row.updateAvailable) readablePink else readableCyan
+                        color = if (row.updateAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     val installerPkg: String? = remember(item.packageName) {
@@ -129,7 +123,7 @@ fun StoreItemRow(
                             text = storeLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (installerPkg == "com.android.vending") de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, Color(0xFF34A853)) else readableCyan
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -138,8 +132,7 @@ fun StoreItemRow(
                         if (row.options.trackOnly) stringResource(I18nR.string.hf_store_track_only) else null,
                         if (row.options.pinned) stringResource(I18nR.string.au_store_pinned) else null).joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurfaceVariant))
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             StoreTransferProgress(item.id)
