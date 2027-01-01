@@ -32,6 +32,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.bundles.tests)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)

@@ -25,16 +25,27 @@ object ComicArchive {
         }
     }.getOrNull()
 
-    fun extract(file: File, name: String, outDir: File): List<File> {
-        outDir.mkdirs()
-        val pages = when (name.substringAfterLast('.', "").lowercase()) {
-            "cbz" -> zip(file, outDir)
-            "cbr" -> rar(file, outDir)
-            "cbt" -> tar(file, outDir)
-            "cb7" -> seven(file, outDir)
-            else -> emptyList()
+    fun extract(file: File, name: String, outDir: File, cancel: CancelFlag = CancelFlag()): List<File> =
+        extract(file, name, outDir, ArchiveExtractionBudget(
+            cancel, maxEntries = 10_000, maxFileBytes = 256L * 1024 * 1024,
+            maxTotalBytes = 8L * 1024 * 1024 * 1024,
+        ))
+
+    internal fun extract(file: File, name: String, outDir: File, budget: ArchiveExtractionBudget): List<File> {
+        val root = budget.begin(outDir)
+        val pages = ArrayList<File>()
+        try {
+            when (name.substringAfterLast('.', "").lowercase()) {
+                "cbz" -> zip(file, root, budget, pages)
+                "cbr" -> rar(file, root, budget, pages)
+                "cbt" -> tar(file, root, budget, pages)
+                "cb7" -> seven(file, root, budget, pages)
+            }
+            return pages.sortedWith(compareBy(naturalName) { it.name })
+        } catch (e: Exception) {
+            pages.forEach { it.delete() } // only files created by this extraction
+            throw e
         }
-        return pages.sortedWith(compareBy(naturalName) { it.name })
     }
 
     private fun zipFirst(file: File, maxBytes: Int): ByteArray? {
@@ -121,84 +132,81 @@ object ComicArchive {
     // basenames, so later pages must not overwrite earlier ones.
     private fun uniqueDest(root: File, entryName: String, used: MutableSet<String>): File? {
         val first = slipSafeFile(root, entryName) ?: return null
-        if (used.add(first.name.lowercase(Locale.ROOT))) return first
+        if (!first.exists() && used.add(first.name.lowercase(Locale.ROOT))) return first
         val dot = first.name.lastIndexOf('.')
         val base = if (dot > 0) first.name.substring(0, dot) else first.name
         val ext = if (dot > 0) first.name.substring(dot) else ""
         var i = 1
         while (true) {
             val candidate = File(root, "$base ($i)$ext")
-            if (used.add(candidate.name.lowercase(Locale.ROOT))) return candidate
+            if (!candidate.exists() && used.add(candidate.name.lowercase(Locale.ROOT))) return candidate
             i++
         }
     }
 
-    private fun zip(file: File, outDir: File): List<File> {
+    private fun zip(file: File, outDir: File, budget: ArchiveExtractionBudget, out: MutableList<File>) {
         val root = outDir.canonicalFile
-        val out = ArrayList<File>()
         val used = HashSet<String>()
         ZipFile(file).use { z ->
-            val entries = z.entries().toList().filter { e -> !e.isDirectory && isImage(e.name) }
-            for (e in entries) {
+            for (e in z.entries()) {
+                budget.entry()
+                if (e.isDirectory || !isImage(e.name)) continue
                 val dest = uniqueDest(root, e.name, used) ?: continue
-                dest.parentFile.mkdirs()
-                z.getInputStream(e).use { input -> dest.outputStream().use { input.copyTo(it) } }
-                out += dest
+                z.getInputStream(e).use { input ->
+                    budget.write(dest, e.size, replaceExisting = false) { input.read(it) }
+                    out += dest
+                }
             }
         }
-        return out
     }
 
-    private fun rar(file: File, outDir: File): List<File> {
+    private fun rar(file: File, outDir: File, budget: ArchiveExtractionBudget, out: MutableList<File>) {
         if (!RarBackend.isAvailable) throw ArchiveRarUnavailableException()
         val root = outDir.canonicalFile
-        val out = ArrayList<File>()
         val used = HashSet<String>()
         RarBackend.open(file).use { session ->
             while (true) {
+                budget.checkCancelled()
                 val e = session.next() ?: break
+                budget.entry()
                 if (e.isDir || e.isLink || e.encrypted || !isImage(e.path)) continue
                 val dest = uniqueDest(root, e.path, used) ?: continue
-                dest.parentFile.mkdirs()
-                session.copyCurrentTo(dest)
-                out += dest
+                session.readCurrent { input ->
+                    budget.write(dest, e.size, replaceExisting = false) { input.read(it) }
+                    out += dest
+                }
             }
         }
-        return out
     }
 
-    private fun tar(file: File, outDir: File): List<File> {
+    private fun tar(file: File, outDir: File, budget: ArchiveExtractionBudget, out: MutableList<File>) {
         val root = outDir.canonicalFile
-        val out = ArrayList<File>()
         val used = HashSet<String>()
         TarArchiveInputStream(file.inputStream().buffered()).use { tar ->
             while (true) {
                 val e = tar.nextEntry ?: break
-                if (e.isDirectory || !isImage(e.name)) continue
+                budget.entry()
+                if (e.isDirectory || e.isSymbolicLink || e.isLink || !isImage(e.name)) continue
                 val dest = uniqueDest(root, e.name, used) ?: continue
-                dest.parentFile.mkdirs()
-                dest.outputStream().use { tar.copyTo(it) }
+                budget.write(dest, e.size, replaceExisting = false) { tar.read(it) }
                 out += dest
             }
         }
-        return out
     }
 
-    private fun seven(file: File, outDir: File): List<File> {
+    private fun seven(file: File, outDir: File, budget: ArchiveExtractionBudget, out: MutableList<File>) {
         val root = outDir.canonicalFile
-        val out = ArrayList<File>()
         val used = HashSet<String>()
         SevenZFile(file).use { z ->
             while (true) {
                 val e = z.nextEntry ?: break
+                budget.entry()
                 if (e.isDirectory || !isImage(e.name)) continue
                 val dest = uniqueDest(root, e.name, used) ?: continue
-                dest.parentFile.mkdirs()
-                dest.outputStream().use { out -> z.getInputStream(e).use { it.copyTo(out) } }
+                z.getInputStream(e).use { input -> budget.write(dest, e.size, replaceExisting = false) { input.read(it) } }
                 out += dest
             }
         }
-        return out
     }
 
     private fun isImage(path: String) =

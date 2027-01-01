@@ -5,6 +5,7 @@ import android.location.Geocoder
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.formatToString
 import de.mm20.launcher2.preferences.weather.WeatherLocation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
@@ -30,6 +31,7 @@ internal abstract class GeocoderWeatherProvider(
                 try {
                     geocoder.getFromLocationName(query, 10)
                 } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     CrashReporter.logException(e)
                     emptyList()
                 }
@@ -51,6 +53,7 @@ internal abstract class GeocoderWeatherProvider(
                     ?.firstOrNull()
                     ?.formatToString() ?: formatLatLon(lat, lon)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 CrashReporter.logException(e)
                 formatLatLon(lat, lon)
             }
