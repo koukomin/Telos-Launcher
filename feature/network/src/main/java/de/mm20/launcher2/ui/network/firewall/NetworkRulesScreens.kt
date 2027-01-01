@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.network.firewall
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -24,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -181,6 +181,8 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
     val domainRules by fw.domainRules.collectAsStateWithLifecycle()
     var cq by rememberSaveable { mutableStateOf("") }
     var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) } // true = IP rule, false = domain rule
+    var confirmRemoveDomain by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var confirmRemoveIp by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun scopeText(scope: RuleScope) = when (scope) {
         RuleScope.System -> context.getString(I18nR.string.netfw_c_all_apps)
@@ -215,8 +217,8 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
                         title = { Text(r.domain) },
                         summary = { Text("${actionText(r.action)} · ${scopeText(r.scope)}") },
                         controls = {
-                            IconButton(onClick = { scope.launch { fw.removeDomainRule(r.id) } }) {
-                                Icon(painterResource(IconsNetworkRulesScreens.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete))
+                            IconButton(onClick = { confirmRemoveDomain = { scope.launch { fw.removeDomainRule(r.id) } } }) {
+                                Icon(painterResource(IconsNetworkRulesScreens.delete_24px), contentDescription = stringResource(I18nR.string.bnext_delete_named, r.domain))
                             }
                         },
                     )
@@ -236,8 +238,8 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
                         title = { Text(where) },
                         summary = { Text("${actionText(r.action)} · ${scopeText(r.scope)}") },
                         controls = {
-                            IconButton(onClick = { scope.launch { fw.removeIpRule(r.id) } }) {
-                                Icon(painterResource(IconsNetworkRulesScreens.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete))
+                            IconButton(onClick = { confirmRemoveIp = { scope.launch { fw.removeIpRule(r.id) } } }) {
+                                Icon(painterResource(IconsNetworkRulesScreens.delete_24px), contentDescription = stringResource(I18nR.string.bnext_delete_named, r.address))
                             }
                         },
                     )
@@ -255,6 +257,16 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
         }
     }
 
+    confirmRemoveDomain?.let { removeRule -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDomain = null },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_rule_remove_title)) } },
+        text = { Text(stringResource(I18nR.string.bnext_rule_remove_body)) },
+        confirmButton = { TextButton(onClick = { confirmRemoveDomain = null; removeRule() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemoveDomain = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
+    confirmRemoveIp?.let { removeRule -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveIp = null },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_rule_remove_title)) } },
+        text = { Text(stringResource(I18nR.string.bnext_rule_remove_body)) },
+        confirmButton = { TextButton(onClick = { confirmRemoveIp = null; removeRule() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemoveIp = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
     dialog?.let { isIp ->
         AddRuleDialog(
             isIp = isIp,

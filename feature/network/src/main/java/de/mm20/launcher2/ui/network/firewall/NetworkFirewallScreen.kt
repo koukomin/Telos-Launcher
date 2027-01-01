@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.network.firewall
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -36,7 +37,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -190,7 +190,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                         packageName = app.packageName,
                         appLabel = app.label,
                         previousRule = prev,
-                        summaryDetail = describeFirewallRuleDelta(prev, next),
+                        summaryDetail = describeFirewallRuleDelta(context, prev, next),
                     )
                 }
                 next
@@ -384,7 +384,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                             packageName = app.packageName,
                             appLabel = app.label,
                             previousRule = rule,
-                            summaryDetail = describeFirewallRuleDelta(rule, next),
+                            summaryDetail = describeFirewallRuleDelta(context, rule, next),
                         )
                     }
                     fw.setAppRule(next)
@@ -573,7 +573,7 @@ private fun AppRuleRow(
                     var note by remember { mutableStateOf(rule.note) }
                     AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { editNote = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_notes))  } },
-                        text = { OutlinedTextField(note, { note = it }, modifier = Modifier.fillMaxWidth()) },
+                        text = { OutlinedTextField(note, { note = it.take(280) }, modifier = Modifier.fillMaxWidth(), singleLine = false) },
                         confirmButton = { TextButton(onClick = { onRule(rule.copy(note = note.trim())); editNote = false }) { Text(stringResource(I18nR.string.hc_save)) } },
                         dismissButton = { TextButton(onClick = { editNote = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
                 }
@@ -609,17 +609,18 @@ private fun AppRuleRow(
     }
 }
 
-private fun describeFirewallRuleDelta(prev: AppRule, next: AppRule): String {
+private fun describeFirewallRuleDelta(context: android.content.Context, prev: AppRule, next: AppRule): String {
+    fun s(res: Int) = context.getString(res)
     val parts = buildList {
-        if (next.blockAll != prev.blockAll) add(if (next.blockAll) "Block all" else "Allow all")
-        if (next.blockWifi != prev.blockWifi) add(if (next.blockWifi) "Wi-Fi blocked" else "Wi-Fi allowed")
-        if (next.blockMobile != prev.blockMobile) add(if (next.blockMobile) "Mobile blocked" else "Mobile allowed")
-        if (next.blockRoaming != prev.blockRoaming) add(if (next.blockRoaming) "Roaming blocked" else "Roaming allowed")
-        if (next.blockBackground != prev.blockBackground) add(if (next.blockBackground) "BG blocked" else "BG allowed")
-        if (next.blockScreenOff != prev.blockScreenOff) add(if (next.blockScreenOff) "Screen-off blocked" else "Screen-off allowed")
-        if (next.blockLan != prev.blockLan) add(if (next.blockLan) "LAN blocked" else "LAN allowed")
-        if (next.blockVpn != prev.blockVpn) add(if (next.blockVpn) "VPN blocked" else "VPN allowed")
-        if (next.excludeFromVpn != prev.excludeFromVpn) add(if (next.excludeFromVpn) "VPN bypass" else "VPN routed")
+        if (next.blockAll != prev.blockAll) add(s(if (next.blockAll) I18nR.string.bnext_fw_block_all else I18nR.string.bnext_fw_allow_all))
+        if (next.blockWifi != prev.blockWifi) add(s(if (next.blockWifi) I18nR.string.bnext_fw_wifi_blocked else I18nR.string.bnext_fw_wifi_allowed))
+        if (next.blockMobile != prev.blockMobile) add(s(if (next.blockMobile) I18nR.string.bnext_fw_mobile_blocked else I18nR.string.bnext_fw_mobile_allowed))
+        if (next.blockRoaming != prev.blockRoaming) add(s(if (next.blockRoaming) I18nR.string.bnext_fw_roaming_blocked else I18nR.string.bnext_fw_roaming_allowed))
+        if (next.blockBackground != prev.blockBackground) add(s(if (next.blockBackground) I18nR.string.bnext_fw_bg_blocked else I18nR.string.bnext_fw_bg_allowed))
+        if (next.blockScreenOff != prev.blockScreenOff) add(s(if (next.blockScreenOff) I18nR.string.bnext_fw_screenoff_blocked else I18nR.string.bnext_fw_screenoff_allowed))
+        if (next.blockLan != prev.blockLan) add(s(if (next.blockLan) I18nR.string.bnext_fw_lan_blocked else I18nR.string.bnext_fw_lan_allowed))
+        if (next.blockVpn != prev.blockVpn) add(s(if (next.blockVpn) I18nR.string.bnext_fw_vpn_blocked else I18nR.string.bnext_fw_vpn_allowed))
+        if (next.excludeFromVpn != prev.excludeFromVpn) add(s(if (next.excludeFromVpn) I18nR.string.bnext_fw_vpn_bypass else I18nR.string.bnext_fw_vpn_routed))
     }
-    return if (parts.isEmpty()) "Rule updated" else parts.joinToString(", ")
+    return if (parts.isEmpty()) s(I18nR.string.bnext_fw_rule_updated) else parts.joinToString(", ")
 }

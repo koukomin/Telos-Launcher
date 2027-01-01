@@ -1,6 +1,12 @@
 package de.mm20.launcher2.ui.network
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -20,7 +26,6 @@ import de.mm20.launcher2.network.api.NetworkSettings
 import de.mm20.launcher2.network.api.WireguardController
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Shared control: changes the actual engine routing, never just the displayed tunnel name. */
 @Composable
@@ -33,9 +38,10 @@ fun NetworkRouteChooser() {
     val selected by wireguard.systemDefault.collectAsStateWithLifecycle()
     val engineState by engine.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     val label = if (config.torSystemDefault) "Tor" else tunnels.firstOrNull { it.id == selected }?.name ?: stringResource(I18nR.string.nwg_none)
-    FilledTonalButton(onClick = { expanded = true }, enabled = engineState !is NetState.Starting, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+    FilledTonalButton(onClick = { expanded = true }, enabled = engineState !is NetState.Starting, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).semantics { stateDescription = label }) {
         Icon(painterResource(if (config.torSystemDefault) BaseR.drawable.visibility_off_24px else BaseR.drawable.lan_24px), null)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
@@ -51,6 +57,7 @@ fun NetworkRouteChooser() {
             fun choose(tor: Boolean, id: Int?) {
                 expanded = false
                 scope.launch {
+                  try {
                     settings.update { it.copy(torSystemDefault = tor, torEnabled = tor || it.torEnabled,
                         torWasActive = tor || it.torWasActive) }
                     settings.flush()
@@ -58,6 +65,8 @@ fun NetworkRouteChooser() {
                     wireguard.setSystemDefault(id)
                     engine.closeAllConnections()
                     if (engine.state.value is NetState.On) engine.restart()
+                  } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                  catch (_: Exception) { android.widget.Toast.makeText(context, I18nR.string.bnext_route_error, android.widget.Toast.LENGTH_LONG).show() }
                 }
             }
             TextButton(onClick = { choose(false, null) }) { Text(stringResource(I18nR.string.nwg_none)) }

@@ -1,6 +1,12 @@
 package de.mm20.launcher2.ui.network.wireguard
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -34,7 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import de.mm20.launcher2.ui.network.firewall.NetAppIcon
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,7 +137,7 @@ fun NetworkWireguardAppsScreen() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                val loadingLabel = stringResource(I18nR.string.bnext_loading); CircularProgressIndicator(modifier = Modifier.size(24.dp).semantics { contentDescription = loadingLabel }, strokeWidth = 2.dp)
                 Text(stringResource(I18nR.string.au_netui_loading_apps), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else if (shown.isEmpty()) Text(

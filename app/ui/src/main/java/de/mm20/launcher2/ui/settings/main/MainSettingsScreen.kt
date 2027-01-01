@@ -1,6 +1,11 @@
 package de.mm20.launcher2.ui.settings.main
 
 import de.mm20.launcher2.i18n.R as I18nR
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.layout.Arrangement
@@ -174,6 +179,7 @@ fun MainSettingsScreen() {
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp, vertical = 4.dp),
                 placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
+                label = { Text(stringResource(I18nR.string.bnext_settings_search_label)) },
                 leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
@@ -200,7 +206,8 @@ fun MainSettingsScreen() {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = stringResource(I18nR.string.od_no_results),
+                        text = stringResource(I18nR.string.bnext_settings_no_results, normalizedQuery),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

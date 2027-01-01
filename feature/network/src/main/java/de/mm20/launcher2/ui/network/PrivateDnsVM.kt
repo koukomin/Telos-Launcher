@@ -60,10 +60,16 @@ class PrivateDnsVM : ViewModel(), KoinComponent {
         }
     }
 
-    fun setProvider(hostname: String) = operation {
-        when (val result = controller.setProvider(hostname)) {
+    fun setProvider(hostname: String) {
+        val clean = hostname.trim().trimEnd('.')
+        if (clean.isBlank() || clean.any { it.isWhitespace() }) {
+            mutable.update { it.copy(error = PrivateDnsError.INVALID_HOSTNAME, loading = false) }; return
+        }
+        operation {
+        when (val result = controller.setProvider(clean)) {
             is PrivateDnsResult.Success -> mutable.update { it.copy(current = result.state) }
             is PrivateDnsResult.Failure -> mutable.update { it.copy(error = result.reason) }
+        }
         }
     }
 

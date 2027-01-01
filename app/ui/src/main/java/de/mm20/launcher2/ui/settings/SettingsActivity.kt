@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.settings
 
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -773,9 +773,9 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             // animations work for standalone TelosAppActivity document tasks.
 
             LaunchedEffect(initialRoute) {
-                if (initialRoute != null) {
+                initialRoute?.let { route ->
                     backStack.clear()
-                    backStack.add(initialRoute!!)
+                    backStack.add(route)
                 }
             }
 
@@ -795,7 +795,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
                 ProvideCompositionLocals {
                     LauncherTheme {
                         val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings = org.koin.compose.koinInject()
-                        val allowDialerLandscape by commsSettings.allowDialerLandscape.collectAsState(false)
+                        val allowDialerLandscape by commsSettings.allowDialerLandscape.collectAsStateWithLifecycle(false)
                         LaunchedEffect(intent, allowDialerLandscape) {
                             applyVirtualAppOrientation(
                                 intent.getStringExtra(EXTRA_ROUTE),
@@ -809,7 +809,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
                         val view = LocalView.current
                         LaunchedEffect(isDarkTheme) {
                             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                                val insetsController = WindowInsetsControllerCompat(activity!!.window, view)
+                                val insetsController = WindowInsetsControllerCompat((activity ?: return@repeatOnLifecycle).window, view)
                                 insetsController.isAppearanceLightStatusBars = !isDarkTheme
                                 insetsController.isAppearanceLightNavigationBars = !isDarkTheme
                             }

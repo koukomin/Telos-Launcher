@@ -1,6 +1,14 @@
 package de.mm20.launcher2.ui.network.wireguard
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -42,7 +50,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -186,22 +193,22 @@ fun NetworkWireguardScreen() {
                 ListItem(
                     supportingContent = {
                         val text = when (val s = localProxyState) {
-                            is de.mm20.launcher2.network.api.LocalProxyState.Ready -> "Active on ${s.endpoint.host}:${s.endpoint.port} (Tunnel #${s.configId})"
-                            is de.mm20.launcher2.network.api.LocalProxyState.Blocked -> "Blocked: ${s.reason}"
-                            else -> "Expose a WireGuard tunnel as a local SOCKS5/HTTP proxy without system VPN"
+                            is de.mm20.launcher2.network.api.LocalProxyState.Ready -> stringResource(I18nR.string.bnext_wg_proxy_active, s.endpoint.host, s.endpoint.port, s.configId)
+                            is de.mm20.launcher2.network.api.LocalProxyState.Blocked -> stringResource(I18nR.string.bnext_wg_proxy_blocked, s.reason)
+                            else -> stringResource(I18nR.string.bnext_wg_proxy_summary)
                         }
                         Text(text)
                     },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.language_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) { Text("Local SOCKS5 / HTTP Proxy Mode") }
+                ) { Text(stringResource(I18nR.string.bnext_wg_proxy_title)) }
             }
             item {
                 ListItem(
                     supportingContent = { Text(stringResource(I18nR.string.nwg_quick_import_summary)) },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.lock_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { quickImportSheet = true },
+                    modifier = Modifier.clickable { quickImportSheet = true }.semantics { role = Role.Button },
                 ) { Text(stringResource(I18nR.string.nwg_quick_import_title)) }
             }
             item {
@@ -209,7 +216,7 @@ fun NetworkWireguardScreen() {
                     supportingContent = { Text(stringResource(I18nR.string.nwg_apps_summary)) },
                     leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.apps_24px), contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { backStack.add(NetworkWireguardAppsRoute) },
+                    modifier = Modifier.clickable { backStack.add(NetworkWireguardAppsRoute) }.semantics { role = Role.Button },
                 ) { Text(stringResource(I18nR.string.nwg_apps)) }
                 HorizontalDivider()
             }
@@ -230,10 +237,13 @@ fun NetworkWireguardScreen() {
                                     selected = server.enabled,
                                     onClick = {
                                         scope.launch {
+                                          try {
                                             configs.filter { it.enabled && it.id != server.id }.forEach { other ->
                                                 wg.setEnabled(other.id, false)
                                             }
                                             wg.setEnabled(server.id, !server.enabled)
+                                          } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                                          catch (_: Exception) { android.widget.Toast.makeText(context, I18nR.string.bnext_route_error, android.widget.Toast.LENGTH_LONG).show() }
                                         }
                                     },
                                     label = { Text(server.name, maxLines = 1) },
@@ -277,10 +287,10 @@ fun NetworkWireguardScreen() {
                         }
                     },
                     trailingContent = {
-                        Switch(checked = c.enabled, onCheckedChange = { on -> scope.launch { wg.setEnabled(c.id, on) } })
+                        val toggleLabel = stringResource(I18nR.string.bnext_wg_toggle_named, c.name); Switch(checked = c.enabled, onCheckedChange = { on -> scope.launch { wg.setEnabled(c.id, on) } }, modifier = Modifier.semantics { contentDescription = toggleLabel })
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { editingIsNew = false; editing = c },
+                    modifier = Modifier.clickable { editingIsNew = false; editing = c }.semantics { role = Role.Button; stateDescription = c.name },
                 ) { Text(c.name) }
             }
             item {
