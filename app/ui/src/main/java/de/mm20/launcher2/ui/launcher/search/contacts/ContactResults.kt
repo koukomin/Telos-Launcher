@@ -15,9 +15,10 @@ import de.mm20.launcher2.ui.launcher.search.common.ShowAllButton
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.launcher.search.common.list.ListResults
 import kotlin.math.min
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.ContactResults(
-    contacts: List<Contact>,
+    contacts: ImmutableList<Contact>,
     missingPermission: Boolean,
     onPermissionRequest: () -> Unit,
     onPermissionRequestRejected: () -> Unit,

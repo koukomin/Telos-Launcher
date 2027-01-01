@@ -1,0 +1,1 @@
+- test(screenshots): roborazzi outputDir in repo, pinned device qualifiers, extra empty-state cases

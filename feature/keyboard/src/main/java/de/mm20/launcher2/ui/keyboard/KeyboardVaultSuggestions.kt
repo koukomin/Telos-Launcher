@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.keepasstl.CredentialSuggestion
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosTechPill
 import java.util.UUID
 
@@ -32,7 +32,7 @@ fun KeyboardVaultStrip(
     onSelect: (UUID) -> Unit,
 ) {
     var expanded by remember(state) { mutableStateOf(false) }
-    val neon = Color(0xFF00E676)
+    val neon = TelosCyber.NeonGreen
     when {
         state.locked -> TelosTechPill(
             text = stringResource(I18nR.string.keyboard_vault_unlock), isSelected = true,

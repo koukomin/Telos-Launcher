@@ -105,7 +105,7 @@ fun TaskDetailSheet(task: DownloadTask, manager: DownloadManager, onDismiss: () 
             if (task.retryCount > 0) Info(I18nR.string.dl_detail_retries, task.retryCount.toString())
             task.checksum?.let { Info(I18nR.string.dl_detail_checksum, it) }
             task.etag?.let { Info("ETag", it) }
-            if (!task.error.isNullOrBlank()) Info(I18nR.string.dl_detail_error, task.error!!)
+            task.error?.takeIf { it.isNotBlank() }?.let { Info(I18nR.string.dl_detail_error, it) }
             val headerText = buildString {
                 task.userAgent?.let { appendLine("User-Agent: $it") }
                 task.referer?.let { appendLine("Referer: $it") }

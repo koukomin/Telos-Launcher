@@ -22,6 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.i18n.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -171,6 +177,12 @@ private fun PairsCard(state: PairsGameState, index: Int, size: Dp) {
         label = "pairs_card_flip"
     )
     val cardShape = RoundedCornerShape(size * 0.16f)
+    // TalkBack label: a face-down card must never reveal its symbol
+    val cardLabel = if (faceUp) {
+        stringResource(R.string.task_c_pairs_card_up, state.cards[index] + 1)
+    } else {
+        stringResource(R.string.task_c_pairs_card_down)
+    }
 
     Box(
         modifier = Modifier
@@ -182,6 +194,7 @@ private fun PairsCard(state: PairsGameState, index: Int, size: Dp) {
             }
             .clip(cardShape)
             .background(if (rotation > 90f) PairsCardFace else PairsCardBack)
+            .semantics { contentDescription = cardLabel; role = Role.Button }
             .clickable(interactionSource = null, indication = ripple()) { state.flip(index) },
         contentAlignment = Alignment.Center
     ) {

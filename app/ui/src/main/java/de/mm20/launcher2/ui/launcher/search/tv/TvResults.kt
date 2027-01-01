@@ -33,12 +33,13 @@ import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvIndex
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
+import kotlinx.collections.immutable.ImmutableList
 
 /**
  * Favorite, custom and recent TV channels of Telos Media that match the search. A tap starts the
  * channel through [onPlay] (the shared TV player) and opens Telos Media on the TV space.
  */
-fun LazyListScope.TvResults(channels: List<TvChannel>, reverse: Boolean, onPlay: (TvChannel) -> Unit) {
+fun LazyListScope.TvResults(channels: ImmutableList<TvChannel>, reverse: Boolean, onPlay: (TvChannel) -> Unit) {
     channels.forEachIndexed { index, channel ->
         item(key = "tv-${channel.id}") {
             val context = LocalContext.current

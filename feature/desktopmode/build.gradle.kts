@@ -55,4 +55,7 @@ implementation(project(":feature:ui-common"))
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
     testImplementation("org.json:json:20261213")
+    debugImplementation(libs.androidx.compose.uitestmanifest)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.compose.uitestjunit4)
 }

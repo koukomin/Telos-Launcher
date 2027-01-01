@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Task C: games accessibility -->
+    <string name="task_c_miner_cell_hidden">Κρυφό κελί. Ενεργοποίησε για αποκάλυψη, παρατεταμένο πάτημα για σημαία.</string>
+    <string name="task_c_miner_cell_flagged">Κελί με σημαία. Παρατεταμένο πάτημα για αφαίρεση της σημαίας.</string>
+    <string name="task_c_miner_cell_mine">Νάρκη</string>
+    <string name="task_c_miner_cell_empty">Άδειο κελί</string>
+    <string name="task_c_miner_cell_number">%1$d γειτονικές νάρκες</string>
+    <string name="task_c_miner_toggle_flag">Εναλλαγή σημαίας</string>
+    <string name="task_c_pairs_card_down">Κάρτα ανάποδα. Ενεργοποίησε για γύρισμα.</string>
+    <string name="task_c_pairs_card_up">Κάρτα ανοιχτή, σύμβολο %1$d</string>
+    <!-- Task C: download transfer sheets -->
+    <string name="task_c_dl_upload_title">Ανέβασμα αρχείου στο cloud</string>
+    <string name="task_c_dl_upload_text">Επίλεξε αρχείο από τη συσκευή σου και ανέβασέ το σε ανώνυμη φιλοξενία αρχείων.</string>
+    <string name="task_c_dl_choose_file">Επιλογή αρχείου</string>
+    <string name="task_c_dl_change_file">Αλλαγή αρχείου</string>
+    <string name="task_c_dl_file_selected">Το αρχείο επιλέχθηκε</string>
+    <string name="task_c_dl_target_service">Υπηρεσία φιλοξενίας:</string>
+    <string name="task_c_dl_upload_complete">Το ανέβασμα ολοκληρώθηκε!</string>
+    <string name="task_c_dl_file_size">Αρχείο: %1$s (%2$s)</string>
+    <string name="task_c_dl_share_link">Σύνδεσμος κοινοποίησης</string>
+    <string name="task_c_dl_link_copied">Ο σύνδεσμος αντιγράφηκε!</string>
+    <string name="task_c_dl_copy_link">Αντιγραφή συνδέσμου</string>
+    <string name="task_c_dl_start_upload">Έναρξη ανεβάσματος</string>
+    <string name="task_c_dl_create_torrent_title">Δημιουργία Torrent &amp; Magnet</string>
+    <string name="task_c_dl_create_torrent_text">Δημιούργησε αρχείο .torrent και Magnet URI για διαμοιρασμό οποιουδήποτε τοπικού αρχείου.</string>
+    <string name="task_c_dl_torrent_generated">Το Torrent &amp; Magnet δημιουργήθηκε!</string>
+    <string name="task_c_dl_magnet_link">Σύνδεσμος Magnet</string>
+    <string name="task_c_dl_magnet_copied">Ο σύνδεσμος Magnet αντιγράφηκε!</string>
+    <string name="task_c_dl_copy_magnet">Αντιγραφή συνδέσμου Magnet</string>
+    <string name="task_c_dl_create_torrent">Δημιουργία Torrent</string>
+    <string name="task_c_dl_torrent_failed">Η δημιουργία torrent απέτυχε</string>
+</resources>

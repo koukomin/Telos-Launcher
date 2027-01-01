@@ -21,10 +21,11 @@ import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.launcher.search.common.grid.SearchResultGrid
 import de.mm20.launcher2.ui.layout.BottomReversed
 import de.mm20.launcher2.ui.theme.transparency.transparency
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.SearchFavorites(
-    favorites: List<SavableSearchable>,
-    pinnedTags: List<Tag>,
+    favorites: ImmutableList<SavableSearchable>,
+    pinnedTags: ImmutableList<Tag>,
     selectedTag: String?,
     compactTags: Boolean,
     tagsExpanded: Boolean,

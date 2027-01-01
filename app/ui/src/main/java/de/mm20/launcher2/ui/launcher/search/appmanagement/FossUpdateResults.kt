@@ -15,9 +15,10 @@ import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.theme.transparency.transparency
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.FossUpdateResults(
-    updates: List<Application>,
+    updates: ImmutableList<Application>,
     onDismiss: (Application) -> Unit,
     reverse: Boolean,
 ) {

@@ -129,7 +129,8 @@ fun SearchColumn(
     val viewModel: SearchVM = viewModel()
 
     val favoritesVM: SearchFavoritesVM = viewModel()
-    val favorites by favoritesVM.favorites.collectAsStateWithLifecycle(emptyList())
+    val favoritesFlow by favoritesVM.favorites.collectAsStateWithLifecycle(emptyList())
+    val favorites = remember(favoritesFlow) { favoritesFlow.toImmutableList() }
 
     val hideFavs by viewModel.hideFavorites
     val favoritesEnabled by viewModel.favoritesEnabled.collectAsStateWithLifecycle(false)
@@ -146,24 +147,28 @@ fun SearchColumn(
     val profiles by viewModel.visibleProfiles.collectAsStateWithLifecycle(emptyList())
     val profileStates by viewModel.profileStates.collectAsStateWithLifecycle(emptyList())
 
-    val appShortcuts = viewModel.appShortcutResults
-    val contacts = viewModel.contactResults
-    val files = viewModel.fileResults
-    val documents = viewModel.documentResults
-    val images = viewModel.imageResults
-    val video = viewModel.videoResults
-    val music = viewModel.musicResults
-    val events = viewModel.calendarResults
-    val reminders = viewModel.reminderResults
-    val unitConverter = viewModel.unitConverterResults
-    val calculator = viewModel.calculatorResults
-    val wikipedia = viewModel.articleResults
-    val locations = viewModel.locationResults
-    val website = viewModel.websiteResults
-    val settingsSearch = viewModel.settingsResults
-    val webAppShortcuts = viewModel.webAppShortcutResults
-    val hiddenResults = viewModel.hiddenResults
-    val updateResults = viewModel.updateResults
+    // Same immutable-snapshot boundary for every other search source.
+    val appShortcuts = remember(viewModel.appShortcutResults.toList()) { viewModel.appShortcutResults.toImmutableList() }
+    val contacts = remember(viewModel.contactResults.toList()) { viewModel.contactResults.toImmutableList() }
+    val files = remember(viewModel.fileResults.toList()) { viewModel.fileResults.toImmutableList() }
+    val documents = remember(viewModel.documentResults.toList()) { viewModel.documentResults.toImmutableList() }
+    val images = remember(viewModel.imageResults.toList()) { viewModel.imageResults.toImmutableList() }
+    val video = remember(viewModel.videoResults.toList()) { viewModel.videoResults.toImmutableList() }
+    val music = remember(viewModel.musicResults.toList()) { viewModel.musicResults.toImmutableList() }
+    val events = remember(viewModel.calendarResults.toList()) { viewModel.calendarResults.toImmutableList() }
+    val reminders = remember(viewModel.reminderResults.toList()) { viewModel.reminderResults.toImmutableList() }
+    val unitConverter = remember(viewModel.unitConverterResults.toList()) { viewModel.unitConverterResults.toImmutableList() }
+    val calculator = remember(viewModel.calculatorResults.toList()) { viewModel.calculatorResults.toImmutableList() }
+    val wikipedia = remember(viewModel.articleResults.toList()) { viewModel.articleResults.toImmutableList() }
+    val locations = remember(viewModel.locationResults.toList()) { viewModel.locationResults.toImmutableList() }
+    val website = remember(viewModel.websiteResults.toList()) { viewModel.websiteResults.toImmutableList() }
+    val settingsSearch = remember(viewModel.settingsResults.toList()) { viewModel.settingsResults.toImmutableList() }
+    val webAppShortcuts = remember(viewModel.webAppShortcutResults.toList()) { viewModel.webAppShortcutResults.toImmutableList() }
+    val hiddenResults = remember(viewModel.hiddenResults.toList()) { viewModel.hiddenResults.toImmutableList() }
+    val updateResults = remember(viewModel.updateResults.toList()) { viewModel.updateResults.toImmutableList() }
+    val notes = remember(viewModel.noteResults.toList()) { viewModel.noteResults.toImmutableList() }
+    val radio = remember(viewModel.radioResults.toList()) { viewModel.radioResults.toImmutableList() }
+    val tv = remember(viewModel.tvResults.toList()) { viewModel.tvResults.toImmutableList() }
 
     val bestMatch by viewModel.bestMatch
 
@@ -203,7 +208,8 @@ fun SearchColumn(
         // else: locking is on but there's no usable authenticator - fail closed, do nothing.
     }
 
-    val pinnedTags by favoritesVM.pinnedTags.collectAsStateWithLifecycle(emptyList())
+    val pinnedTagsFlow by favoritesVM.pinnedTags.collectAsStateWithLifecycle(emptyList())
+    val pinnedTags = remember(pinnedTagsFlow) { pinnedTagsFlow.toImmutableList() }
     val selectedTag by favoritesVM.selectedTag.collectAsStateWithLifecycle(null)
     val compactTags by favoritesVM.compactTags.collectAsStateWithLifecycle(false)
     val favoritesEditButton by favoritesVM.showEditButton.collectAsStateWithLifecycle(false)
@@ -422,11 +428,11 @@ fun SearchColumn(
                         reverse = reverse
                     )
 
-                    NoteResults(viewModel.noteResults, reverse = reverse)
+                    NoteResults(notes, reverse = reverse)
 
-                    RadioResults(viewModel.radioResults, reverse = reverse)
+                    RadioResults(radio, reverse = reverse)
 
-                    TvResults(viewModel.tvResults, reverse = reverse, onPlay = viewModel::playTvChannel)
+                    TvResults(tv, reverse = reverse, onPlay = viewModel::playTvChannel)
 
                     CalendarResults(
                         events = events,
@@ -605,8 +611,7 @@ fun SearchColumn(
 
                     val hasAnyResults = listOf(
                         apps, workApps, privateApps, webAppShortcuts, appShortcuts,
-                        settingsSearch, unitConverter, calculator, viewModel.noteResults,
-                        viewModel.radioResults, viewModel.tvResults, events, reminders,
+                        settingsSearch, unitConverter, calculator, notes, radio, tv, events, reminders,
                         contacts, locations, wikipedia, website, files, documents,
                         images, video, music, viewModel.searchActionResults,
                     ).any { it.isNotEmpty() }

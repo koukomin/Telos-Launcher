@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Task C: games accessibility -->
+    <string name="task_c_miner_cell_hidden">Hidden cell. Activate to reveal, long press to flag.</string>
+    <string name="task_c_miner_cell_flagged">Flagged cell. Long press to remove the flag.</string>
+    <string name="task_c_miner_cell_mine">Mine</string>
+    <string name="task_c_miner_cell_empty">Empty cell</string>
+    <string name="task_c_miner_cell_number">%1$d neighbouring mines</string>
+    <string name="task_c_miner_toggle_flag">Toggle flag</string>
+    <string name="task_c_pairs_card_down">Face-down card. Activate to flip.</string>
+    <string name="task_c_pairs_card_up">Face-up card, symbol %1$d</string>
+    <!-- Task C: download transfer sheets -->
+    <string name="task_c_dl_upload_title">Upload File to Cloud</string>
+    <string name="task_c_dl_upload_text">Select a file from your device and upload to anonymous cloud file hosting.</string>
+    <string name="task_c_dl_choose_file">Choose File</string>
+    <string name="task_c_dl_change_file">Change File</string>
+    <string name="task_c_dl_file_selected">File selected</string>
+    <string name="task_c_dl_target_service">Target Hosting Service:</string>
+    <string name="task_c_dl_upload_complete">Upload Complete!</string>
+    <string name="task_c_dl_file_size">File: %1$s (%2$s)</string>
+    <string name="task_c_dl_share_link">Share Link</string>
+    <string name="task_c_dl_link_copied">Link copied to clipboard!</string>
+    <string name="task_c_dl_copy_link">Copy Link</string>
+    <string name="task_c_dl_start_upload">Start Upload</string>
+    <string name="task_c_dl_create_torrent_title">Create Torrent &amp; Magnet</string>
+    <string name="task_c_dl_create_torrent_text">Generate a .torrent file and Magnet URI to seed or share any local file.</string>
+    <string name="task_c_dl_torrent_generated">Torrent &amp; Magnet Generated!</string>
+    <string name="task_c_dl_magnet_link">Magnet Link</string>
+    <string name="task_c_dl_magnet_copied">Magnet link copied to clipboard!</string>
+    <string name="task_c_dl_copy_magnet">Copy Magnet Link</string>
+    <string name="task_c_dl_create_torrent">Create Torrent</string>
+    <string name="task_c_dl_torrent_failed">Torrent creation failed</string>
+</resources>

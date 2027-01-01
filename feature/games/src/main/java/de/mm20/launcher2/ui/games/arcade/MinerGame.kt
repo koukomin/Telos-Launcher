@@ -21,6 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -207,6 +213,15 @@ private fun MineCell(state: MinerGameState, index: Int, size: Dp) {
     val flagged = state.isFlagged(index)
     val mine = state.isMine(index)
     val count = state.neighborMines(index)
+    // TalkBack label: a hidden cell must never reveal whether it hides a mine
+    val cellLabel = when (minerCellState(revealed, flagged, mine, count)) {
+        MinerCellState.Hidden -> stringResource(R.string.task_c_miner_cell_hidden)
+        MinerCellState.Flagged -> stringResource(R.string.task_c_miner_cell_flagged)
+        MinerCellState.Mine -> stringResource(R.string.task_c_miner_cell_mine)
+        MinerCellState.Empty -> stringResource(R.string.task_c_miner_cell_empty)
+        MinerCellState.Number -> stringResource(R.string.task_c_miner_cell_number, count)
+    }
+    val flagLabel = stringResource(R.string.task_c_miner_toggle_flag)
     val cellShape = RoundedCornerShape(size * 0.14f)
 
     Box(
@@ -221,6 +236,11 @@ private fun MineCell(state: MinerGameState, index: Int, size: Dp) {
                     else -> MineHiddenBg
                 }
             )
+            .semantics {
+                contentDescription = cellLabel
+                role = Role.Button
+                onLongClick(label = flagLabel) { state.toggleFlag(index); true }
+            }
             .combinedClickable(
                 interactionSource = null,
                 indication = ripple(),
@@ -270,3 +290,14 @@ private val MineNumberColors = listOf(
     Color(0xFFF06292),
     Color(0xFFBDBDBD)
 )
+
+/** What a miner cell may announce to accessibility services; hidden mines stay hidden. */
+enum class MinerCellState { Hidden, Flagged, Mine, Empty, Number }
+
+internal fun minerCellState(revealed: Boolean, flagged: Boolean, mine: Boolean, count: Int): MinerCellState = when {
+    !revealed && flagged -> MinerCellState.Flagged
+    !revealed -> MinerCellState.Hidden
+    mine -> MinerCellState.Mine
+    count > 0 -> MinerCellState.Number
+    else -> MinerCellState.Empty
+}

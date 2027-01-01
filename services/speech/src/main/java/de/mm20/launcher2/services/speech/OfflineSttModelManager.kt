@@ -2,10 +2,15 @@ package de.mm20.launcher2.services.speech
 
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -23,7 +28,7 @@ data class SttLanguageModel(
     val estimatedSizeBytes: Long = 40_000_000L
 )
 
-enum class SttModelStatus { NotInstalled, Downloading, Verifying, Ready, Error }
+enum class SttModelStatus { NotInstalled, Downloading, Verifying, Cancelling, Installing, Ready, Error }
 
 data class SttModelState(
     val status: SttModelStatus = SttModelStatus.NotInstalled,
@@ -34,6 +39,8 @@ data class SttModelState(
 
 class OfflineSttModelManager(private val context: Context) {
 
+    private val activeDownloads = ConcurrentHashMap.newKeySet<String>()
+    private val downloadControls = ConcurrentHashMap<String, ModelDownloadControl>()
     private val _modelStates = MutableStateFlow<Map<String, SttModelState>>(emptyMap())
     val modelStates: StateFlow<Map<String, SttModelState>> = _modelStates.asStateFlow()
 
@@ -46,7 +53,7 @@ class OfflineSttModelManager(private val context: Context) {
         )
 
         fun getModelInfo(langCode: String): SttLanguageModel? {
-            val baseLang = langCode.split("-")[0].lowercase()
+            val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
             val displayName = Locale.forLanguageTag(langCode).getDisplayName(Locale.getDefault()).ifBlank { langCode }
 
             // Map to lightweight Vosk small model URLs
@@ -90,7 +97,7 @@ class OfflineSttModelManager(private val context: Context) {
     }
 
     fun getModelDir(langCode: String): File {
-        val baseLang = langCode.split("-")[0].lowercase()
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
         return File(context.filesDir, "stt_models/$baseLang")
     }
 
@@ -102,7 +109,7 @@ class OfflineSttModelManager(private val context: Context) {
     }
 
     suspend fun downloadModel(langCode: String, onProgress: ((Float) -> Unit)? = null): Result<File> = withContext(Dispatchers.IO) {
-        val baseLang = langCode.split("-")[0].lowercase()
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
         val info = getModelInfo(langCode)
         if (info == null) {
             val err = "Unsupported language model: $langCode"
@@ -112,55 +119,74 @@ class OfflineSttModelManager(private val context: Context) {
         val targetDir = getModelDir(langCode)
         val tmpZip = File(context.filesDir, "stt_models/tmp_${baseLang}.zip")
 
+        // The IME and settings can request the same model simultaneously.
+        // Never allow two operations sharing its temporary files.
+        if (!activeDownloads.add(baseLang)) {
+            return@withContext Result.failure(IllegalStateException("Model operation already running"))
+        }
+        val control = ModelDownloadControl()
+        val downloadContext = currentCoroutineContext()
+        val tmpExtractDir = File(context.filesDir, "stt_models/extract_${baseLang}")
+        var connection: HttpURLConnection? = null
+        downloadControls[baseLang] = control
+
+        fun checkpoint() {
+            downloadContext.ensureActive()
+            control.check()
+        }
+
+        fun report(status: SttModelStatus, progress: Float) = control.report {
+            updateState(langCode, status, progress)
+        }
+
+        var result: Result<File> = Result.failure(IllegalStateException("Model installation did not complete"))
         try {
-            updateState(langCode, SttModelStatus.Downloading, 0f)
+            checkpoint()
+            report(SttModelStatus.Downloading, 0f)
             targetDir.parentFile?.mkdirs()
 
             val url = URL(info.downloadUrl)
-            val connection = url.openConnection() as HttpURLConnection
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 30_000
-            connection.connect()
+            val http = (url.openConnection() as HttpURLConnection).also { connection = it }
+            http.connectTimeout = 15_000
+            http.readTimeout = 30_000
+            http.connect()
+            checkpoint()
 
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                val err = "HTTP Error ${connection.responseCode}"
-                updateState(langCode, SttModelStatus.Error, 0f, err)
-                return@withContext Result.failure(Exception(err))
+            if (http.responseCode != HttpURLConnection.HTTP_OK) {
+                throw java.io.IOException("HTTP Error ${http.responseCode}")
             }
 
-            val totalSize = connection.contentLengthLong.takeIf { it > 0 } ?: info.estimatedSizeBytes
+            val totalSize = http.contentLengthLong.takeIf { it > 0 } ?: info.estimatedSizeBytes
             var downloaded = 0L
             val md = MessageDigest.getInstance("SHA-256")
 
-            connection.inputStream.use { input ->
+            http.inputStream.use { input ->
                 FileOutputStream(tmpZip).use { output ->
                     val buffer = ByteArray(8192)
                     var read: Int
                     while (input.read(buffer).also { read = it } != -1) {
+                        checkpoint()
                         output.write(buffer, 0, read)
                         md.update(buffer, 0, read)
                         downloaded += read
                         val progress = (downloaded.toFloat() / totalSize.toFloat()).coerceIn(0f, 1f)
-                        updateState(langCode, SttModelStatus.Downloading, progress)
+                        report(SttModelStatus.Downloading, progress)
                         onProgress?.invoke(progress)
                     }
                 }
             }
 
-            updateState(langCode, SttModelStatus.Verifying, 1f)
+            checkpoint()
+            report(SttModelStatus.Verifying, 1f)
 
             if (info.expectedSha256 != null) {
                 val actualSha256 = md.digest().joinToString("") { java.lang.String.format(Locale.US, "%02x", it) }
                 if (actualSha256 != info.expectedSha256) {
-                    tmpZip.delete()
-                    val err = "Checksum mismatch! Expected ${info.expectedSha256}, got $actualSha256"
-                    updateState(langCode, SttModelStatus.Error, 0f, err)
-                    return@withContext Result.failure(Exception(err))
+                    throw SecurityException("Model checksum mismatch")
                 }
             }
 
             // Extract zip to tmpDir then atomic swap
-            val tmpExtractDir = File(context.filesDir, "stt_models/extract_${baseLang}")
             tmpExtractDir.deleteRecursively()
             tmpExtractDir.mkdirs()
 
@@ -169,6 +195,7 @@ class OfflineSttModelManager(private val context: Context) {
             ZipInputStream(tmpZip.inputStream()).use { zipInput ->
                 var entry = zipInput.nextEntry
                 while (entry != null) {
+                    checkpoint()
                     val outPath = destPath.resolve(entry.name).normalize()
                     if (!outPath.startsWith(destPath)) {
                         throw SecurityException("Zip entry traverses outside target directory: ${entry.name}")
@@ -179,7 +206,12 @@ class OfflineSttModelManager(private val context: Context) {
                     } else {
                         outFile.parentFile?.mkdirs()
                         FileOutputStream(outFile).use { out ->
-                            zipInput.copyTo(out)
+                            val buffer = ByteArray(8192)
+                            var read: Int
+                            while (zipInput.read(buffer).also { read = it } != -1) {
+                                checkpoint()
+                                out.write(buffer, 0, read)
+                            }
                         }
                     }
                     zipInput.closeEntry()
@@ -192,6 +224,12 @@ class OfflineSttModelManager(private val context: Context) {
             // Find extracted root directory inside tmpExtractDir
             val extractedRoot = tmpExtractDir.listFiles()?.firstOrNull { it.isDirectory } ?: tmpExtractDir
 
+            // Do not accept cancellation once publication starts. The installed model
+            // remains untouched until the archive has been fully downloaded and extracted.
+            checkpoint()
+            control.beginInstall {
+                updateState(langCode, SttModelStatus.Installing, 1f)
+            }
             // Atomic swap
             targetDir.deleteRecursively()
             if (!extractedRoot.renameTo(targetDir)) {
@@ -200,27 +238,102 @@ class OfflineSttModelManager(private val context: Context) {
                 tmpExtractDir.deleteRecursively()
             }
 
-            updateState(langCode, SttModelStatus.Ready, 1f)
             Log.i(TAG, "STT Model for $langCode installed successfully to ${targetDir.absolutePath}")
-            Result.success(targetDir)
+            result = Result.success(targetDir)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to download STT model for $langCode", e)
-            tmpZip.delete()
-            updateState(langCode, SttModelStatus.Error, 0f, e.localizedMessage)
-            Result.failure(e)
+            if (e !is CancellationException && !control.cancelled) {
+                Log.e(TAG, "Failed to download STT model for $langCode", e)
+            }
+            result = Result.failure(e)
+        } finally {
+            runCatching { connection?.disconnect() }
+            runCatching { tmpZip.delete() }
+            runCatching { tmpExtractDir.deleteRecursively() }
+            // Cleanup precedes terminal status, so Retry cannot race old temporary files.
+            control.finish {
+                val error = result.exceptionOrNull()
+                when {
+                    error == null -> updateState(langCode, SttModelStatus.Ready, 1f)
+                    control.cancelled || error is CancellationException -> {
+                        val installed = isModelInstalled(langCode)
+                        updateState(langCode, if (installed) SttModelStatus.Ready else SttModelStatus.NotInstalled, if (installed) 1f else 0f)
+                    }
+                    else -> updateState(langCode, SttModelStatus.Error, 0f, error.localizedMessage)
+                }
+                downloadControls.remove(baseLang, control)
+                activeDownloads.remove(baseLang)
+            }
         }
+        // Cancellation of the caller must remain structured; an explicit model
+        // cancellation, by contrast, should not cancel the caller's whole scope.
+        downloadContext.ensureActive()
+        if (control.cancelled) Result.failure(ModelDownloadCancelled()) else result
+    }
+
+    fun cancelDownload(langCode: String): Boolean {
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        return downloadControls[baseLang]?.requestCancel {
+            updateState(langCode, SttModelStatus.Cancelling, 0f)
+        } ?: false
     }
 
     fun deleteModel(langCode: String): Boolean {
-        val dir = getModelDir(langCode)
-        val deleted = dir.deleteRecursively()
-        updateState(langCode, SttModelStatus.NotInstalled, 0f)
-        return deleted
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        if (!activeDownloads.add(baseLang)) return false
+        return try {
+            val deleted = getModelDir(langCode).deleteRecursively()
+            if (deleted) updateState(langCode, SttModelStatus.NotInstalled, 0f)
+            deleted
+        } finally {
+            activeDownloads.remove(baseLang)
+        }
     }
 
     private fun updateState(langCode: String, status: SttModelStatus, progress: Float, error: String? = null) {
-        val currentMap = _modelStates.value.toMutableMap()
-        currentMap[langCode] = SttModelState(status, progress, langCode, error)
-        _modelStates.value = currentMap
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        _modelStates.update { current ->
+            current + (baseLang to SttModelState(status, progress, baseLang, error))
+        }
+    }
+}
+
+internal class ModelDownloadCancelled : CancellationException("Model download cancelled")
+
+/** Serializes cancellation, progress and the irreversible publication boundary. */
+internal class ModelDownloadControl {
+    @Volatile
+    var cancelled = false
+        private set
+    private var cancellable = true
+
+    @Synchronized
+    fun requestCancel(onAccepted: () -> Unit): Boolean {
+        if (!cancellable || cancelled) return false
+        cancelled = true
+        onAccepted()
+        return true
+    }
+
+    fun check() {
+        if (cancelled) throw ModelDownloadCancelled()
+    }
+
+    @Synchronized
+    fun report(update: () -> Unit) {
+        check()
+        update()
+    }
+
+    @Synchronized
+    fun beginInstall(update: () -> Unit) {
+        check()
+        cancellable = false
+        update()
+    }
+
+    @Synchronized
+    fun finish(update: () -> Unit) {
+        cancellable = false
+        update()
     }
 }

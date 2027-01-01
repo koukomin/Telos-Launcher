@@ -16,9 +16,10 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
 import de.mm20.launcher2.ui.notes.Note
+import kotlinx.collections.immutable.ImmutableList
 
 /** Notes of Telos Notes that match the search. A tap opens the notes app. */
-fun LazyListScope.NoteResults(notes: List<Note>, reverse: Boolean) {
+fun LazyListScope.NoteResults(notes: ImmutableList<Note>, reverse: Boolean) {
     notes.forEachIndexed { index, note ->
         item(key = "note-${note.id}") {
             val context = LocalContext.current

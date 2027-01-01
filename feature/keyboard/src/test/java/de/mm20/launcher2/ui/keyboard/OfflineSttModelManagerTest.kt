@@ -24,6 +24,17 @@ class OfflineSttModelManagerTest {
     }
 
     @Test
+    fun regionalLanguagesUseTheSameModelArchive() {
+        val supported = OfflineSttModelManager.SUPPORTED_LANGUAGES
+        assertEquals(supported.size, supported.distinct().size)
+        for (language in supported) {
+            val base = OfflineSttModelManager.getModelInfo(language)
+            val regional = OfflineSttModelManager.getModelInfo(language.uppercase(java.util.Locale.ROOT) + "-US")
+            assertEquals(base?.downloadUrl, regional?.downloadUrl)
+        }
+    }
+
+    @Test
     fun testZipSlipProtectionRejectsTraversal() {
         val targetDir = File.createTempFile("stt_test", "dir").apply { delete(); mkdirs() }
         val destPath = targetDir.toPath().toAbsolutePath().normalize()

@@ -20,13 +20,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,7 +44,7 @@ import org.koin.compose.koinInject
 @Composable
 fun DesktopNotificationsTrayIcon() {
     val repository = koinInject<NotificationRepository>()
-    val notifications by repository.notifications.collectAsState(emptyList())
+    val notifications by repository.notifications.collectAsStateWithLifecycle(emptyList())
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -108,7 +109,7 @@ private fun DesktopNotificationRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -123,17 +124,17 @@ private fun DesktopNotificationRow(
                 .width(8.dp)
         ) {}
         Column(modifier = Modifier.weight(1f)) {
-            if (notification.title != null) {
+            notification.title?.takeIf { it.isNotBlank() }?.let { title ->
                 Text(
-                    text = notification.title!!,
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (notification.text != null) {
+            notification.text?.takeIf { it.isNotBlank() }?.let { body ->
                 Text(
-                    text = notification.text!!,
+                    text = body,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -144,7 +145,7 @@ private fun DesktopNotificationRow(
             Text(
                 text = stringResource(I18nR.string.close),
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.clickable(onClick = onClear),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onClear).padding(horizontal = 8.dp, vertical = 12.dp),
             )
         }
     }

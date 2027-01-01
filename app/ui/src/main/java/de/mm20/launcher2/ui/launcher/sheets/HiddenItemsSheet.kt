@@ -16,11 +16,12 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.launcher.search.common.grid.SearchResultGrid
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun HiddenItemsSheet(
     expanded: Boolean,
-    items: List<SavableSearchable>,
+    items: ImmutableList<SavableSearchable>,
     onDismiss: () -> Unit
 ) {
     DismissableBottomSheet(expanded = expanded, onDismissRequest = onDismiss) {

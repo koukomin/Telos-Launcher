@@ -79,4 +79,13 @@ dependencies {
 
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.uitestmanifest)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.compose.uitestjunit4)
+    testImplementation("org.json:json:20261213")
+    implementation(project(":services:plugins"))
+    implementation(project(":services:backup"))
+    implementation(project(":plugins:sdk"))
+    implementation(project(":data:unitconverter"))
+    implementation(project(":data:search-actions"))
 }

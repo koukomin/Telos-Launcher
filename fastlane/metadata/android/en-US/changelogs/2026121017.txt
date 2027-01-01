@@ -1,0 +1,1 @@
+- refactor(feature): move settings domains to feature modules (batch 1: comms/desktopmode/media-hub/weather/sync/system + appearance/applock/locale/integrations)

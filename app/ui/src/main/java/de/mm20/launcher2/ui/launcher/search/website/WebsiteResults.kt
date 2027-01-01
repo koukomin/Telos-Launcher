@@ -4,9 +4,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import de.mm20.launcher2.search.Website
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.launcher.search.common.list.ListResults
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.WebsiteResults(
-    websites: List<Website>,
+    websites: ImmutableList<Website>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     highlightedItem: Website?,

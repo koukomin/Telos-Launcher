@@ -220,12 +220,14 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private fun loadHistory() {
-        runCatching {
-            val array = JSONArray(prefs.getString("history", "[]"))
-            for (i in 0 until array.length()) {
+        val array = runCatching { JSONArray(prefs.getString("history", "[]")) }.getOrNull() ?: return
+        for (i in 0 until minOf(array.length(), MAX_HISTORY)) {
+            // Skip a single corrupt entry instead of losing every entry after it
+            val entry = runCatching {
                 val o = array.getJSONObject(i)
-                history.add(HistoryEntry(o.getString("e"), o.getString("r"), o.getLong("t")))
-            }
+                HistoryEntry(o.getString("e"), o.getString("r"), o.getLong("t"))
+            }.getOrNull() ?: continue
+            if (entry.expression.isNotBlank() && entry.result.isNotBlank()) history.add(entry)
         }
     }
 

@@ -66,7 +66,7 @@ class DownloadShareActivity : Activity() {
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 24 * 3600 * 1000L }?.forEach { it.delete() }
         val target = File(dir, "${System.nanoTime()}.torrent")
         return try {
-            val input = if (uri.scheme == "file") File(uri.path!!).inputStream() else contentResolver.openInputStream(uri)
+            val input = if (uri.scheme == "file") File(uri.path ?: throw java.io.IOException("no path")).inputStream() else contentResolver.openInputStream(uri)
             var total = 0L
             input?.use { i -> target.outputStream().use { o ->
                 val buf = ByteArray(16 * 1024)

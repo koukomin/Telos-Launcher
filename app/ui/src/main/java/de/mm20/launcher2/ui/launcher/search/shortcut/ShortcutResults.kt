@@ -16,9 +16,10 @@ import de.mm20.launcher2.ui.launcher.search.common.ShowAllButton
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.launcher.search.common.list.ListResults
 import kotlin.math.min
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.ShortcutResults(
-    shortcuts: List<AppShortcut>,
+    shortcuts: ImmutableList<AppShortcut>,
     missingPermission: Boolean,
     onPermissionRequest: () -> Unit,
     onPermissionRequestRejected: () -> Unit,
