@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private readonly VncPressedKeys<(PhysicalKey Physical, Key Logical)> _displayKeys = new();
     private TelosUpdateInfo? _pendingTelosUpdate;
     private AndroidUpdateInfo? _pendingAndroidUpdate;
+    private long _imageCheckEpoch;
     private bool _isInitializing = true;
     private bool _syncingGuestNetworkUi;
     private string? _networkDefaultStatus;
@@ -570,7 +571,7 @@ public partial class MainWindow : Window
         BtnCheckAllUpdates.Content = Localization.T("btn_check_all");
         PolicyTitleText.Text = Localization.T("policy_title");
         AutoUpdateTelosCheck.Content = Localization.T("policy_telos");
-        AutoUpdateAndroidCheck.Content = Localization.T("policy_android");
+        AutoUpdateAndroidCheck.Content = Localization.T("image_check_on_start");
         BtnCheckTelos.Content = Localization.T("btn_check_telos");
         InstallTelosBtn.Content = Localization.T("btn_update_telos");
         BtnCheckAndroid.Content = Localization.T("btn_check_android");
@@ -578,6 +579,9 @@ public partial class MainWindow : Window
         BtnRollbackAndroid.Content = Localization.T("btn_rollback");
         ChannelLabelText.Text = Localization.T("channel_label");
         BtnPickCustomImage.Content = Localization.T("btn_pick_image");
+        ArchiveImageNotice.Text = Localization.T("archive_image_notice");
+        CustomImageDigestBox.Watermark = Localization.T("custom_image_digest");
+        CustomImageTrustText.Text = Localization.T("custom_image_trust");
 
         StorageTitleText.Text = Localization.T("storage_title");
         StorageSubText.Text = Localization.T("storage_sub");
@@ -630,7 +634,7 @@ public partial class MainWindow : Window
         WizPasswordBox.Watermark = Localization.T("wiz_pwd_hint");
         WizStep3Text.Text = Localization.T("wiz_step3");
         WizAutoTelosCheck.Content = Localization.T("wiz_auto_telos");
-        WizAutoAndroidCheck.Content = Localization.T("wiz_auto_android");
+        WizAutoAndroidCheck.Content = Localization.T("image_check_on_start");
         WizStepVariantText.Text = Localization.T("wiz_step_variant");
         WizAutoHintText.Text = Localization.T("wiz_auto_hint");
         WizFinishBtn.Content = Localization.T("wiz_finish");
@@ -767,11 +771,12 @@ public partial class MainWindow : Window
         HomeModeText.Text = Capitalize(_cfg.InstallMode);
         HomeTelosVerText.Text = !_cfg.CurrentTelosVersionConfirmed ? "Not confirmed"
             : _cfg.CurrentTelosVersion == "0.0.0" ? "Not installed" : $"v{_cfg.CurrentTelosVersion}";
-        HomeAndroidVerText.Text = _cfg.CurrentAndroidVersion;
+        HomeAndroidVerText.Text = SystemImageStatus(includeName: false);
+        ToolTip.SetTip(HomeAndroidVerText, SystemImageStatus(includeName: true));
         HomeTelosAutoText.Text = _cfg.AutoUpdateTelos ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
         HomeTelosAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateTelos ? "#10B981" : "#9CA3AF");
-        HomeAndroidAutoText.Text = _cfg.AutoUpdateAndroid ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
-        HomeAndroidAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateAndroid ? "#10B981" : "#9CA3AF");
+        HomeAndroidAutoText.Text = Localization.T("image_archive_no_updates");
+        HomeAndroidAutoText.Foreground = SolidColorBrush.Parse("#F59E0B");
         HomeStorageEncText.Text = _cfg.VaultEncrypted ? "LUKS AES-256" : "Standard qcow2";
         HomeBootDiskOnlyCheck.IsChecked = _cfg.BootFromInstalledDiskOnly;
 
@@ -780,9 +785,7 @@ public partial class MainWindow : Window
         AndroidChannelCombo.SelectedIndex = _cfg.AndroidChannel == "beta" ? 1 : 0;
 
         TelosUpdateStatusText.Text = $"Installed: {HomeTelosVerText.Text}";
-        AndroidUpdateStatusText.Text = !string.IsNullOrWhiteSpace(_cfg.CustomAndroidImagePath)
-            ? $"Custom image: {Path.GetFileName(_cfg.CustomAndroidImagePath)}"
-            : $"Installed: {_cfg.CurrentAndroidId}";
+        AndroidUpdateStatusText.Text = SystemImageStatus(includeName: true);
 
         SettingsRamBox.Text = _cfg.RamMb.ToString();
         SettingsCpuBox.Text = _cfg.CpuCores.ToString();
@@ -914,6 +917,23 @@ public partial class MainWindow : Window
         RefreshPrereqStatus();
     }
 
+    private string SystemImageStatus(bool includeName)
+    {
+        if (_cfg.BootFromInstalledDiskOnly) return Localization.T("image_disk_only");
+        if (!string.IsNullOrWhiteSpace(_cfg.CustomAndroidImagePath))
+        {
+            string key = !File.Exists(_cfg.CustomAndroidImagePath) ? "image_missing" :
+                !VmImagePolicy.HasCustomReceipt(_cfg) ? "custom_image_reselect" :
+                _cfg.CustomAndroidExpectedSha256 == null ? "custom_image_local" : "custom_image_expected";
+            return (includeName ? Path.GetFileName(_cfg.CustomAndroidImagePath) + " — " : "") + Localization.T(key);
+        }
+        return Localization.T(File.Exists(_vm.GetSystemImagePath(_cfg)) ? "image_present_pending" : "image_missing");
+    }
+
+    private static string ImageFailure(Exception error) => error is VmImagePolicy.ImagePolicyException policy
+        ? Localization.T(policy.Key)
+        : Localization.T("image_operation_failed") + " (" + error.GetType().Name + ")";
+
     private void RefreshSetupChecklist()
     {
         var vaultOk = File.Exists(StorageEngine.GetDiskPath(_cfg));
@@ -923,8 +943,8 @@ public partial class MainWindow : Window
         StepVaultStatus.Text = vaultOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_missing");
         StepVaultStatus.Foreground = SolidColorBrush.Parse(vaultOk ? "#10B981" : "#F59E0B");
 
-        StepImageStatus.Text = imgOk ? $"✓ {Localization.T("step_ready")} ({_cfg.AndroidVariant.ToUpperInvariant()})" : Localization.T("step_missing");
-        StepImageStatus.Foreground = SolidColorBrush.Parse(imgOk ? "#10B981" : "#F59E0B");
+        StepImageStatus.Text = SystemImageStatus(includeName: false);
+        StepImageStatus.Foreground = SolidColorBrush.Parse(_cfg.BootFromInstalledDiskOnly ? "#9CA3AF" : "#F59E0B");
 
         StepBootStatus.Text = _cfg.BootFromInstalledDiskOnly ? "✓ Disk Only" : "ISO + Built-in Screen";
         StepBootStatus.Foreground = SolidColorBrush.Parse(_cfg.BootFromInstalledDiskOnly ? "#10B981" : "#38BDF8");
@@ -1555,6 +1575,8 @@ public partial class MainWindow : Window
             if (WizVariantCombo.SelectedItem is ComboBoxItem vi && vi.Tag is string vTag)
             {
                 _cfg.AndroidVariant = vTag;
+            Interlocked.Increment(ref _imageCheckEpoch);
+            _pendingAndroidUpdate = null;
                 if (vTag == "microg")
                 {
                     _cfg.EnableMicroG = true;
@@ -1898,20 +1920,28 @@ public partial class MainWindow : Window
 
     private async Task CheckAndroidAsync()
     {
+        var config = _cfg;
+        string channel = config.AndroidChannel, variant = config.AndroidVariant;
+        long epoch = Interlocked.Increment(ref _imageCheckEpoch);
+        _pendingAndroidUpdate = null;
+        InstallAndroidBtn.IsEnabled = false;
+        bool Current() => ReferenceEquals(_cfg, config) && config.AndroidChannel == channel &&
+            config.AndroidVariant == variant && epoch == Volatile.Read(ref _imageCheckEpoch);
         try
         {
-            AndroidUpdateStatusText.Text = $"Checking {PlatformInfo.GuestArch} ({_cfg.AndroidChannel}) channel...";
-            var info = await UpdateEngine.CheckAndroidUpdateAsync(_cfg);
+            AndroidUpdateStatusText.Text = Localization.T("image_checking_archive");
+            var info = await UpdateEngine.CheckAndroidUpdateAsync(config);
+            if (!Current()) return;
             _pendingAndroidUpdate = info;
-            InstallAndroidBtn.IsEnabled = !string.IsNullOrEmpty(info.ImageUrl) &&
-                TelosReleaseVersion.IsSha256(info.ExpectedSha256);
-            AndroidUpdateStatusText.Text = !InstallAndroidBtn.IsEnabled
-                ? $"No checksum-verified automatic image for {info.GuestArch}/{info.Variant}/{info.Channel}. Select a trusted local image."
-                : info.Available ? $"Checksum-pinned Android build found: {info.Id}" : $"Checksum-pinned image available: {info.Id}";
+            InstallAndroidBtn.IsEnabled = VmImagePolicy.IsArchiveChannel(info.GuestArch, info.Channel, info.Variant) &&
+                VmImagePolicy.IsArchivePin(info.Id, info.ImageUrl, info.ExpectedSha256) &&
+                info.Version == VmImagePolicy.ArchiveVersion;
+            AndroidUpdateStatusText.Text = Localization.T(InstallAndroidBtn.IsEnabled
+                ? "image_archive_available" : "image_error_archive");
         }
         catch (Exception ex)
         {
-            AndroidUpdateStatusText.Text = $"Check failed: {ex.Message}";
+            if (Current()) AndroidUpdateStatusText.Text = ImageFailure(ex);
         }
     }
 
@@ -1949,9 +1979,13 @@ public partial class MainWindow : Window
 
     private async void UpgradeAndroid_Click(object? sender, RoutedEventArgs e)
     {
-        if (_pendingAndroidUpdate == null || string.IsNullOrEmpty(_pendingAndroidUpdate.ImageUrl)) return;
+        var selected = _pendingAndroidUpdate;
+        var config = _cfg;
+        if (selected == null || string.IsNullOrEmpty(selected.ImageUrl)) return;
         if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
-
+        InstallAndroidBtn.IsEnabled = false;
+        BtnPickCustomImage.IsEnabled = false;
+        BtnRollbackAndroid.IsEnabled = false;
         UpdateProgressCard.IsVisible = true;
         try
         {
@@ -1961,42 +1995,106 @@ public partial class MainWindow : Window
                 UpdateProgressLabel.Text = p.Status;
                 UpdateProgressPct.Text = $"{p.Percent:F0}%";
             });
-            await UpdateEngine.UpgradeAndroidImageAsync(_cfg, _pendingAndroidUpdate, progress);
-            ApplyConfigToUi();
+            await UpdateEngine.UpgradeAndroidImageAsync(config, selected, progress);
+            if (ReferenceEquals(_cfg, config))
+            {
+                ApplyConfigToUi();
+                AndroidUpdateStatusText.Text = Localization.T("image_archive_cached");
+            }
         }
-        catch (Exception ex)
-        {
-            AppendLog($"Android upgrade error: {ex.Message}");
-        }
+        catch (Exception ex) { AppendLog(ImageFailure(ex)); }
         finally
         {
             UpdateProgressCard.IsVisible = false;
+            BtnPickCustomImage.IsEnabled = true;
+            BtnRollbackAndroid.IsEnabled = true;
+            InstallAndroidBtn.IsEnabled = false; // re-check selected channel before another operation
+            _pendingAndroidUpdate = null;
         }
     }
 
-    private void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
+    private async void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
-        AppendLog(UpdateEngine.RollbackAndroidImage(_cfg)
-            ? "Rolled back to previous Android system image."
-            : "No previous Android image backup found.");
-        ApplyConfigToUi();
+        var config = _cfg;
+        BtnRollbackAndroid.IsEnabled = false;
+        BtnPickCustomImage.IsEnabled = false;
+        InstallAndroidBtn.IsEnabled = false;
+        try
+        {
+            bool restored = await UpdateEngine.RollbackAndroidImageAsync(config);
+            AppendLog(Localization.T(restored ? "image_rollback_success" : "image_rollback_none"));
+            if (ReferenceEquals(_cfg, config)) ApplyConfigToUi();
+        }
+        catch (Exception ex) { AppendLog(ImageFailure(ex)); }
+        finally
+        {
+            BtnRollbackAndroid.IsEnabled = true;
+            BtnPickCustomImage.IsEnabled = true;
+            _pendingAndroidUpdate = null;
+        }
     }
 
     private async void PickCustomImage_Click(object? sender, RoutedEventArgs e)
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (CustomImageTrustCheck.IsChecked != true)
         {
-            Title = "Select Android System Image (.iso / .img / .qcow2)",
-            AllowMultiple = false
-        });
-        var chosen = files.FirstOrDefault()?.TryGetLocalPath();
-        if (string.IsNullOrEmpty(chosen)) return;
-        _cfg.CustomAndroidImagePath = chosen;
-        _cfg.CurrentAndroidVersion = Path.GetFileName(chosen);
-        ConfigStore.Save(_cfg);
-        ApplyConfigToUi();
-        AppendLog($"Selected custom Android system image: {chosen}");
+            AndroidUpdateStatusText.Text = Localization.T("custom_image_trust");
+            AppendLog(AndroidUpdateStatusText.Text);
+            return;
+        }
+        string? expected = CustomImageDigestBox.Text;
+        var config = _cfg;
+        string root = ConfigStore.ResolveDataRoot(config), instance = config.ActiveInstanceName;
+        var prior = (config.CustomAndroidImagePath, config.CustomAndroidImageSha256,
+            config.CustomAndroidExpectedSha256, config.CustomAndroidImageConsent);
+        bool Current() => ReferenceEquals(_cfg, config) && !_vm.IsRunning && !_vm.IsTransitioning &&
+            ConfigStore.ResolveDataRoot(config) == root && config.ActiveInstanceName == instance &&
+            prior == (config.CustomAndroidImagePath, config.CustomAndroidImageSha256,
+                config.CustomAndroidExpectedSha256, config.CustomAndroidImageConsent);
+        BtnPickCustomImage.IsEnabled = false;
+        InstallAndroidBtn.IsEnabled = false;
+        BtnRollbackAndroid.IsEnabled = false;
+        try
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Localization.T("btn_pick_image"),
+                AllowMultiple = false
+            });
+            var chosen = files.FirstOrDefault()?.TryGetLocalPath();
+            if (string.IsNullOrEmpty(chosen)) return;
+            if (!Current()) throw VmImagePolicy.Error("image_error_selection_changed");
+            using var lease = VmHostSafety.AcquireVaultLease(root);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            var selected = new VmConfig();
+            AppendLog(Localization.T("image_verifying"));
+            await VmImagePolicy.SelectCustomAsync(selected, chosen, expected, consent: true, deadline.Token);
+            if (!Current()) throw VmImagePolicy.Error("image_error_selection_changed");
+            config.CustomAndroidImagePath = selected.CustomAndroidImagePath;
+            config.CustomAndroidExpectedSha256 = selected.CustomAndroidExpectedSha256;
+            config.CustomAndroidImageSha256 = selected.CustomAndroidImageSha256;
+            config.CustomAndroidImageConsent = selected.CustomAndroidImageConsent;
+            try { ConfigStore.Save(config); }
+            catch
+            {
+                (config.CustomAndroidImagePath, config.CustomAndroidImageSha256,
+                    config.CustomAndroidExpectedSha256, config.CustomAndroidImageConsent) = prior;
+                throw;
+            }
+            ApplyConfigToUi();
+            AppendLog(Localization.T("image_custom_saved") + " SHA-256: " + selected.CustomAndroidImageSha256);
+        }
+        catch (Exception ex) { AppendLog(ImageFailure(ex)); }
+        finally
+        {
+            BtnPickCustomImage.IsEnabled = true;
+            BtnRollbackAndroid.IsEnabled = true;
+            _pendingAndroidUpdate = null;
+            CustomImageTrustCheck.IsChecked = false;
+            CustomImageDigestBox.Text = string.Empty;
+        }
     }
 
     private void AutoUpdateToggle_Changed(object? sender, RoutedEventArgs e)
@@ -2014,6 +2112,9 @@ public partial class MainWindow : Window
         if (AndroidChannelCombo.SelectedItem is ComboBoxItem item && item.Tag is string ch)
         {
             _cfg.AndroidChannel = ch;
+            Interlocked.Increment(ref _imageCheckEpoch);
+            _pendingAndroidUpdate = null;
+            InstallAndroidBtn.IsEnabled = false;
             ConfigStore.Save(_cfg);
         }
     }
@@ -2228,6 +2329,8 @@ public partial class MainWindow : Window
         if (AdvVariantCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string vTag)
         {
             _cfg.AndroidVariant = vTag;
+            Interlocked.Increment(ref _imageCheckEpoch);
+            _pendingAndroidUpdate = null;
             if (vTag == "microg")
             {
                 _cfg.EnableMicroG = true;

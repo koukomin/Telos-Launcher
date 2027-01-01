@@ -132,9 +132,9 @@
                         </Border>
                         <Border Grid.Column="2" Classes="card">
                             <StackPanel Spacing="4">
-                                <TextBlock x:Name="CardAndroidTitle" Text="Android OS" FontSize="11.5" Foreground="#9CA3AF" />
-                                <TextBlock x:Name="HomeAndroidVerText" Text="—" FontSize="15.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock x:Name="HomeAndroidAutoText" Text="Auto-update ON" FontSize="11" Foreground="#10B981" />
+                                <TextBlock x:Name="CardAndroidTitle" Text="Boot image" FontSize="11.5" Foreground="#9CA3AF" />
+                                <TextBlock x:Name="HomeAndroidVerText" Text="—" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock x:Name="HomeAndroidAutoText" Text="No automatic guest OS updates" FontSize="11" Foreground="#F59E0B" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                         <Border Grid.Column="4" Classes="card">
@@ -316,7 +316,7 @@
                         <StackPanel Spacing="8">
                             <TextBlock x:Name="PolicyTitleText" Text="Automatic Update Policy" FontSize="14" FontWeight="SemiBold" />
                             <CheckBox x:Name="AutoUpdateTelosCheck" Content="Automatically check for Telos Launcher &amp; Desktop VM updates (Recommended)" IsChecked="True" Click="AutoUpdateToggle_Changed" />
-                            <CheckBox x:Name="AutoUpdateAndroidCheck" Content="Automatically check for newer Android OS releases (Recommended)" IsChecked="True" Click="AutoUpdateToggle_Changed" />
+                            <CheckBox x:Name="AutoUpdateAndroidCheck" Content="Check reviewed image availability on start (no OS updates)" IsChecked="True" Click="AutoUpdateToggle_Changed" />
                         </StackPanel>
                     </Border>
 
@@ -357,8 +357,11 @@
                                     <ComboBoxItem Content="Stable (Recommended)" Tag="stable" />
                                     <ComboBoxItem Content="Beta / Next" Tag="beta" />
                                 </ComboBox>
-                                <Button x:Name="BtnPickCustomImage" Classes="secondary" Content="Pick Custom .iso / .img" Click="PickCustomImage_Click" />
+                                <Button x:Name="BtnPickCustomImage" Classes="secondary" Content="Pick custom .iso / .img / .qcow2" Click="PickCustomImage_Click" />
                             </StackPanel>
+                            <TextBlock x:Name="ArchiveImageNotice" TextWrapping="Wrap" />
+                            <TextBox x:Name="CustomImageDigestBox" MaxLength="128" />
+                            <CheckBox x:Name="CustomImageTrustCheck"><TextBlock x:Name="CustomImageTrustText" TextWrapping="Wrap" /></CheckBox>
                         </StackPanel>
                     </Border>
 
@@ -1462,7 +1465,7 @@
 
                         <TextBlock x:Name="WizStep3Text" Text="3. Automatic Android &amp; Telos Setup" FontSize="13" FontWeight="SemiBold" />
                         <CheckBox x:Name="WizAutoTelosCheck" Content="Auto-download &amp; update Telos Launcher APK" IsChecked="True" />
-                        <CheckBox x:Name="WizAutoAndroidCheck" Content="Auto-download &amp; update Android OS (Bliss OS on x86_64)" IsChecked="True" />
+                        <CheckBox x:Name="WizAutoAndroidCheck" Content="Check reviewed image availability on start (no OS updates)" IsChecked="True" />
 
                         <TextBlock x:Name="WizStepVariantText" Text="4. Android Edition (Google Apps)" FontSize="13" FontWeight="SemiBold" />
                         <ComboBox x:Name="WizVariantCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
