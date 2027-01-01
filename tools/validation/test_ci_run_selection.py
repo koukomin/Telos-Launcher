@@ -35,6 +35,9 @@ class RunSelectionTest(unittest.TestCase):
         self.assertIsNone(self.reason(event="schedule"))
         self.assertIsNone(self.reason(path=".github/workflows/build-release.yml@main"))
         self.assertIsNone(self.reason(path=".github/workflows/fdroid-release.yml"))
+        self.assertIsNone(self.reason(path=".github/workflows/build-desktop-vm.yml"))
+        self.assertIsNone(self.reason(path=".github/workflows/build-linux-de.yml"))
+        self.assertIsNone(self.reason(path=".github/workflows/build-windows-vm.yml"))
 
     def test_closed_pull_request_is_cancelled(self):
         self.assertIsNotNone(self.reason(event="pull_request", associated=[{"number": 1}],
