@@ -19,12 +19,14 @@ import org.koin.core.component.get
 class AutoFreezeActionReceiver : BroadcastReceiver(), KoinComponent {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
+        if (action !in setOf(AutoFreezeController.ACTION_FREEZE_NOW, AutoFreezeController.ACTION_SNOOZE,
+                AutoFreezeController.ACTION_SNOOZE_EXPIRED)) return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
                 val controller = get<AutoFreezeController>()
                 when (action) {
-                    AutoFreezeController.ACTION_FREEZE_NOW -> controller.freezeNowWithFeedback()
+                    AutoFreezeController.ACTION_FREEZE_NOW -> controller.freezeNowWithFeedback(fromNotification = true)
                     AutoFreezeController.ACTION_SNOOZE -> controller.snoozeAutoFreeze()
                     AutoFreezeController.ACTION_SNOOZE_EXPIRED -> controller.refreshReadyNotification()
                 }

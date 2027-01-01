@@ -257,24 +257,41 @@ class FreezeManager internal constructor(
      * restriction. Shizuku/Root go through the same binder/shell path as [freeze] - no background
      * restriction applies to them, so they freeze immediately as normal.
      */
-    /**
-     * @return packages verified frozen by this call. Empty for Island, where freezing only
-     * happens after the user taps Island's own notification, and when no backend is usable -
-     * callers must not report those as frozen.
-     */
-    suspend fun freezeInBackground(packageNames: List<String>, userId: Int = Process.myUid() / 100000): Set<String> {
-        if (packageNames.isEmpty()) return emptySet()
+    suspend fun freezeInBackground(packageNames: List<String>, userId: Int = Process.myUid() / 100000): Set<String> =
+        freezeInBackgroundWithResult(packageNames, userId).frozen
+
+    /** Verified state and actual Island hand-off are separate. No usable backend means neither. */
+    internal suspend fun freezeInBackgroundWithResult(
+        packageNames: List<String>,
+        userId: Int = Process.myUid() / 100000,
+        stillAuthorized: (suspend (Set<String>) -> Boolean)? = null,
+    ): BackgroundFreezeResult {
+        if (packageNames.isEmpty()) return BackgroundFreezeResult()
         if (_activeBackend.value == null) refreshBackendState()
-        if (_activeBackend.value == FreezeBackendType.Island) {
-            val approved = settings.systemRiskApproved.first()
-            val safe = packageNames.filter { VALID_PACKAGE_NAME.matches(it) && it !in PROTECTED_PACKAGES &&
-                descriptions.allowsFreeze(it, it in approved, userId) }
-            if (safe.isNotEmpty()) islandProvider.postFreezeNotification(safe)
-            return emptySet()
+        val outcome = operationMutex.withLock {
+            if (_activeBackend.value == FreezeBackendType.Island) {
+                val approved = settings.systemRiskApproved.first()
+                val held = settings.maintenance.first().values.map { it.packageName }.toSet()
+                val companions = settings.companionHolds.first().keys
+                val safe = packageNames.filter { VALID_PACKAGE_NAME.matches(it) && it !in PROTECTED_PACKAGES &&
+                    it !in held && it !in companions && descriptions.allowsFreeze(it, it in approved, userId) }.distinct()
+                if (safe.isEmpty() || stillAuthorized?.invoke(safe.toSet()) == false) return@withLock BackgroundFreezeResult()
+                val posted = islandProvider.postFreezeNotification(safe)
+                BackgroundFreezeResult(islandRequested = if (posted) safe.size else 0)
+            } else {
+                BackgroundFreezeResult(frozen = applySuspended(packageNames, true, userId,
+                    respectMaintenance = true, stillAuthorized = stillAuthorized))
+            }
         }
-        val changed = operationMutex.withLock { applySuspended(packageNames, true, userId, respectMaintenance = true) }
-        freezeHeldCompanions(changed, userId)
-        return changed
+        try {
+            freezeHeldCompanions(outcome.frozen, userId)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            // Companion restoration is independent of the already verified primary result.
+            Log.w(TAG, "Could not restore a frozen app's companions", error)
+        }
+        return outcome
     }
 
     /** Re-freeze temporarily thawed owned apps and explicitly configured candidates. */
@@ -366,6 +383,7 @@ class FreezeManager internal constructor(
         methodOverride: Map<String, FreezeMethod>? = null,
         respectMaintenance: Boolean = false,
         taskRemovalProof: (suspend () -> Boolean)? = null,
+        stillAuthorized: (suspend (Set<String>) -> Boolean)? = null,
     ): Set<String> {
         if (packageNames.isEmpty()) return emptySet()
 
@@ -408,6 +426,7 @@ class FreezeManager internal constructor(
         kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.ensureActive()
         if (taskRemovalProof != null && (!taskRemovalProof() ||
             targetPackages.any { it in settings.neverFreezeApps.first() })) return emptySet()
+        if (stillAuthorized?.invoke(targetPackages.toSet()) == false) return emptySet()
         val succeeded = if (backend == FreezeBackendType.Island) {
             if (islandProvider.setPackagesSuspended(targetPackages, suspended, userId)) targetPackages.toSet()
             else emptySet()

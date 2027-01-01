@@ -6,8 +6,11 @@ import android.app.UiModeManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import android.os.SystemClock
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.net.VpnService
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -41,12 +44,23 @@ internal class FreezeExclusionChecker(
     @Volatile
     var pinnedScreenOffPackage: String? = null
 
-    suspend fun isExcluded(packageName: String, confirmedTaskRemoval: Boolean = false): Boolean {
+    suspend fun isExcluded(packageName: String, confirmedTaskRemoval: Boolean = false): Boolean =
+        isExcludedBeforeNetworkSample(packageName, confirmedTaskRemoval) ||
+            (settings.excludeNetwork.first() && packageName in networkActivePackages(listOf(packageName)))
+
+    /** Sample all remaining candidate UIDs together instead of 500ms per candidate. */
+    suspend fun excludedPackages(packages: Collection<String>): Set<String> {
+        val excluded = packages.filterTo(linkedSetOf()) { isExcludedBeforeNetworkSample(it, false) }
+        if (settings.excludeNetwork.first()) excluded += networkActivePackages(packages - excluded)
+        return excluded
+    }
+
+    private suspend fun isExcludedBeforeNetworkSample(packageName: String, confirmedTaskRemoval: Boolean): Boolean {
         // Critical/default-role packages are never auto-frozen, even if the user (or an import
         // of already-frozen apps) put them on the candidate list: freezing the default
         // launcher/IME/dialer/SMS/browser, the active VPN or the next alarm's app breaks the
         // device in ways the freeze list cannot undo from a lock screen.
-        if (packageName in criticalPackages()) return true
+        if (packageName in criticalPackages() || isPotentialActiveVpn(packageName)) return true
         if (settings.neverFreezeApps.first().contains(packageName)) return true // per-app override
         if (isAndroidAutoActive()) return true
 
@@ -83,7 +97,14 @@ internal class FreezeExclusionChecker(
 
         if (isCallActive()) return true
         if (settings.excludeMusic.first() && isMusicActive()) return true
-        if (settings.excludeNetwork.first() && isNetworkActive(packageName)) return true
+        // TrafficStats hides other apps' UID counters on newer Android versions. A visible
+        // ongoing download/progress notification is still an independent signal when network
+        // exclusion is enabled.
+        if (settings.excludeNetwork.first() && notifications.any {
+                it.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0 &&
+                    (it.category == Notification.CATEGORY_PROGRESS || it.progress != null ||
+                        it.extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false))
+            }) return true
 
         return false
     }
@@ -99,35 +120,36 @@ internal class FreezeExclusionChecker(
 
     @android.annotation.SuppressLint("MissingPermission")
     private fun isCallActive(): Boolean {
-        return try {
-            val telecom = context.getSystemService<android.telecom.TelecomManager>()
-            if (telecom != null && telecom.isInCall) return true
+        // A missing READ_PHONE_STATE permission must not suppress the independent audio-mode signal.
+        if (runCatching { context.getSystemService<TelecomManager>()?.isInCall == true }.getOrDefault(false)) return true
+        return runCatching {
             val am = context.getSystemService<AudioManager>()
             am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
-        } catch (e: Exception) {
-            false
-        }
+        }.getOrDefault(false)
     }
 
-    private suspend fun isNetworkActive(packageName: String): Boolean {
-        val uid = try {
-            context.packageManager.getPackageUid(packageName, 0)
-        } catch (e: Exception) {
-            return false
-        }
+    private suspend fun networkActivePackages(packages: Collection<String>): Set<String> {
         val threshold = settings.networkThresholdKb.first() * 1024L
-        if (threshold <= 0) return false
-
-        val rx1 = TrafficStats.getUidRxBytes(uid)
-        val tx1 = TrafficStats.getUidTxBytes(uid)
-        if (rx1 == TrafficStats.UNSUPPORTED.toLong()) return false
-
-        delay(500) // Short sample to detect active transfer
-
-        val rx2 = TrafficStats.getUidRxBytes(uid)
-        val tx2 = TrafficStats.getUidTxBytes(uid)
-
-        return (rx2 - rx1) + (tx2 - tx1) > (threshold / 2) // Adjust for 0.5s sample
+        if (threshold <= 0) return emptySet()
+        data class Sample(val uid: Int, val rx: Long, val tx: Long)
+        val before = packages.mapNotNull { packageName ->
+            val uid = runCatching { context.packageManager.getPackageUid(packageName, 0) }.getOrNull()
+                ?: return@mapNotNull null
+            val rx = TrafficStats.getUidRxBytes(uid)
+            val tx = TrafficStats.getUidTxBytes(uid)
+            if (rx < 0 || tx < 0) null else packageName to Sample(uid, rx, tx)
+        }
+        if (before.isEmpty()) return emptySet()
+        delay(500)
+        return before.mapNotNullTo(linkedSetOf()) { (packageName, sample) ->
+            // UID can change if the package is replaced while sampling.
+            val sameUid = runCatching { context.packageManager.getPackageUid(packageName, 0) == sample.uid }
+                .getOrDefault(false)
+            val rx = TrafficStats.getUidRxBytes(sample.uid)
+            val tx = TrafficStats.getUidTxBytes(sample.uid)
+            if (sameUid && rx >= sample.rx && tx >= sample.tx &&
+                (rx - sample.rx) + (tx - sample.tx) > threshold / 2) packageName else null
+        }
     }
 
     /**
@@ -141,17 +163,11 @@ internal class FreezeExclusionChecker(
         return current == null && usageStatsProvider.lastForegroundPackage() == packageName
     }
 
-    @Volatile
-    private var criticalCache: Pair<Long, Set<String>>? = null
-
     /**
-     * Static core packages plus whoever currently holds a default/critical role. Cached briefly
-     * because [isExcluded] runs once per candidate; role holders change rarely, and 15s bounds
-     * how long a just-started VPN or just-set alarm can be missed.
+     * Resolve current defaults using public SDK APIs. Do not cache role holders across an
+     * automatic freeze: a newly selected dialer, keyboard or alarm owner must be protected.
      */
     private fun criticalPackages(): Set<String> {
-        val now = SystemClock.elapsedRealtime()
-        criticalCache?.let { (at, cached) -> if (now - at < 15_000L) return cached }
         val critical = mutableSetOf(
             "android", "com.android.systemui", "com.android.settings", "com.android.keyguard",
             "com.android.server.telecom", "com.android.phone", "com.google.android.gms",
@@ -162,7 +178,7 @@ internal class FreezeExclusionChecker(
         )
         runCatching {
             context.packageManager.resolveActivity(
-                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0,
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY,
             )?.activityInfo?.packageName?.let { critical += it }
         }
         runCatching {
@@ -171,34 +187,42 @@ internal class FreezeExclusionChecker(
         }
         runCatching { context.getSystemService<TelecomManager>()?.defaultDialerPackage?.let { critical += it } }
         runCatching { Telephony.Sms.getDefaultSmsPackage(context)?.let { critical += it } }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            runCatching {
-                val roles = context.getSystemService(android.app.role.RoleManager::class.java)
-                listOf(
-                    android.app.role.RoleManager.ROLE_HOME,
-                    android.app.role.RoleManager.ROLE_DIALER,
-                    android.app.role.RoleManager.ROLE_SMS,
-                    android.app.role.RoleManager.ROLE_BROWSER,
-                ).forEach { role -> roles?.getRoleHolders(role)?.let { critical += it } }
-            }
+        // Resolving a generic web intent identifies the selected default, not every browser.
+        // RoleManager.getRoleHolders is a system API unavailable to an ordinary launcher.
+        runCatching {
+            val web = Uri.Builder().scheme("https").authority("example.invalid").build()
+            context.packageManager.resolveActivity(
+                Intent(Intent.ACTION_VIEW, web).addCategory(Intent.CATEGORY_BROWSABLE),
+                PackageManager.MATCH_DEFAULT_ONLY,
+            )?.activityInfo?.packageName?.let { critical += it }
         }
-        // The app that owns the next alarm clock must still be alive to ring it.
         runCatching {
             context.getSystemService<AlarmManager>()?.nextAlarmClock?.showIntent?.creatorPackage
                 ?.let { critical += it }
         }
-        // Owner of the currently active VPN (API 31+ exposes it; below that the ongoing/FGS
-        // notification rule above is the only signal available).
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching {
-                val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
-                val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
-                (caps?.transportInfo as? android.net.VpnTransportInfo)?.ownerPackageName
-                    ?.let { critical += it }
-            }
-        }
-        criticalCache = now to critical
         return critical
+    }
+
+    /**
+     * Android does not expose another app's active VPN owner to ordinary callers. While a
+     * VPN is visible, conservatively exempt candidates declaring a VPN service rather than
+     * guessing the owner or relying on a hidden transport-info API.
+     */
+    private fun isPotentialActiveVpn(packageName: String): Boolean {
+        val declaresVpn = runCatching {
+            context.packageManager.queryIntentServices(
+                Intent(VpnService.SERVICE_INTERFACE).setPackage(packageName),
+                PackageManager.MATCH_DISABLED_COMPONENTS,
+            ).isNotEmpty()
+        }.getOrElse { return true }
+        if (!declaresVpn) return false
+        return runCatching {
+            val cm = context.getSystemService<ConnectivityManager>() ?: return true
+            @Suppress("DEPRECATION")
+            cm.allNetworks.any { network ->
+                cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            }
+        }.getOrDefault(true)
     }
 
     /** Rule 5 (partial): device-wide, not per-package. */
