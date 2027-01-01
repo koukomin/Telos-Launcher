@@ -23,6 +23,8 @@ public sealed class EmbeddedVncClient : IDisposable
 {
     private TcpClient? _tcp;
     private NetworkStream? _stream;
+    // Published only after this exact RFB stream has authenticated and passed peer checks.
+    private NetworkStream? _authenticatedKeyStream;
     private CancellationTokenSource? _cts;
     private Task? _loopTask;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
@@ -100,6 +102,7 @@ public sealed class EmbeddedVncClient : IDisposable
                     await verifyPeer(local.Port, deadline.Token);
                     deadline.Token.ThrowIfCancellationRequested();
                     if (!ReferenceEquals(_cts, session)) throw new OperationCanceledException(session.Token);
+                    Volatile.Write(ref _authenticatedKeyStream, stream);
                     IsConnected = true;
                     ConnectionChanged?.Invoke(true, "Connected");
                     _loopTask = Task.Run(() => ReceiveLoopAsync(stream, session.Token), session.Token);
@@ -127,6 +130,7 @@ public sealed class EmbeddedVncClient : IDisposable
 
     public void Disconnect()
     {
+        Interlocked.Exchange(ref _authenticatedKeyStream, null);
         IsConnected = false;
         try { _cts?.Cancel(); } catch { }
         try { _zlibStream?.Dispose(); } catch { }
@@ -165,36 +169,47 @@ public sealed class EmbeddedVncClient : IDisposable
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyEventAsync(uint keysym, bool down)
+    // Opaque identity for the exact authenticated stream. A stale input event
+    // must not select whatever connection happens to be current after an await.
+    public object? CaptureKeySession()
     {
-        var s = _stream;
-        if (s == null || !IsConnected || keysym == 0) return;
+        var stream = Volatile.Read(ref _authenticatedKeyStream);
+        return IsConnected && ReferenceEquals(_stream, stream) ? stream : null;
+    }
+
+    public async Task SendKeyEventAsync(object session, uint keysym, bool down)
+    {
+        if (session is not NetworkStream s || !ReferenceEquals(CaptureKeySession(), s) || keysym == 0) return;
         var msg = new byte[8];
         msg[0] = 4; // KeyEvent
         msg[1] = down ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt32BigEndian(msg.AsSpan(4, 4), keysym);
+        // SendBytesAsync writes only this captured stream, never the replacement.
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyTapAsync(uint keysym)
+    public Task SendKeyTapAsync(uint keysym)
     {
-        await SendKeyEventAsync(keysym, true);
+        var session = CaptureKeySession();
+        return session == null ? Task.CompletedTask : SendKeyTapAsync(session, keysym);
+    }
+
+    private async Task SendKeyTapAsync(object session, uint keysym)
+    {
+        await SendKeyEventAsync(session, keysym, true);
         await Task.Delay(18);
-        await SendKeyEventAsync(keysym, false);
+        await SendKeyEventAsync(session, keysym, false);
     }
 
     public async Task SendTextAsync(string text)
     {
-        foreach (var ch in text)
+        var keysyms = VncTextKeysyms.Encode(text);
+        var session = CaptureKeySession();
+        if (session == null) return;
+        foreach (var sym in keysyms)
         {
-            uint sym = ch switch
-            {
-                '\n' or '\r' => 0xFF0D,
-                '\t' => 0xFF09,
-                >= ' ' and <= '~' => ch,
-                _ => (uint)ch | 0x01000000u,
-            };
-            await SendKeyTapAsync(sym);
+            if (!ReferenceEquals(CaptureKeySession(), session)) break;
+            await SendKeyTapAsync(session, sym);
         }
     }
 
@@ -214,6 +229,7 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private void FailStream(NetworkStream s, string reason)
     {
+        Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
         bool current = ReferenceEquals(_stream, s);
         if (current) IsConnected = false;
         try { s.Dispose(); } catch { }
@@ -551,6 +567,7 @@ public sealed class EmbeddedVncClient : IDisposable
         }
         finally
         {
+            Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
             if (ReferenceEquals(_stream, s)) IsConnected = false;
             try { s.Dispose(); } catch { }
         }

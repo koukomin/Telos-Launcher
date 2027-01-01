@@ -15,6 +15,7 @@ public partial class MainWindow : Window
 {
     private VmConfig _cfg;
     private readonly VmController _vm = new();
+    private readonly VncPressedKeys<(PhysicalKey Physical, Key Logical)> _displayKeys = new();
     private TelosUpdateInfo? _pendingTelosUpdate;
     private AndroidUpdateInfo? _pendingAndroidUpdate;
     private bool _isInitializing = true;
@@ -74,6 +75,8 @@ public partial class MainWindow : Window
     public MainWindow(string? startupPackage, bool? startupWindowed, string? installApkPath = null, string? openUri = null, string? instanceName = null)
     {
         InitializeComponent();
+        VmDisplayHost.LostFocus += async (_, _) => await ReleaseDisplayKeysAsync();
+        Deactivated += async (_, _) => await ReleaseDisplayKeysAsync();
         _startupPackage = startupPackage;
         _startupWindowed = startupWindowed;
         _startupInstallApk = installApkPath;
@@ -146,6 +149,7 @@ public partial class MainWindow : Window
         });
         _vm.Vnc.ConnectionChanged += (connected, msg) => Dispatcher.UIThread.Post(() =>
         {
+            _displayKeys.Synchronize(_vm.Vnc.CaptureKeySession());
             if (connected)
             {
                 VmDisplayEmptyOverlay.IsVisible = false;
@@ -1194,24 +1198,37 @@ public partial class MainWindow : Window
                 return;
             }
         }
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Press(session, DisplayKeyIdentity(e),
+            EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, true);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, true);
         }
     }
 
+    private static (PhysicalKey, Key) DisplayKeyIdentity(KeyEventArgs e) =>
+        (e.PhysicalKey, e.PhysicalKey == PhysicalKey.None ? e.Key : Key.None);
+
     private async void VmScreen_KeyUp(object? sender, KeyEventArgs e)
     {
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Release(session, DisplayKeyIdentity(e));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, false);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, false);
         }
+    }
+
+    private async Task ReleaseDisplayKeysAsync()
+    {
+        var session = _vm.Vnc.CaptureKeySession();
+        var symbols = _displayKeys.Drain(session);
+        if (session == null) return;
+        foreach (var symbol in symbols)
+            await _vm.Vnc.SendKeyEventAsync(session, symbol, false);
     }
 
     private async void Window_KeyDown(object? sender, KeyEventArgs e)
