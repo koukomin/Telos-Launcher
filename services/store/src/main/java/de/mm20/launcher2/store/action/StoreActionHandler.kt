@@ -61,7 +61,29 @@ class StoreActionHandler(
             // The APK says which app it is: remember it for apps added from a web address, and refuse a
             // file that is for another app than the one tracked here.
             val archive = context.packageManager.getPackageArchiveInfo(apkFile.path, 0)
-            val detected = archive?.packageName
+                ?: return@withDownloadedApk StoreAction.Failed("Downloaded file is not a readable APK")
+            // Verify what the source promised: hash (when published) and versionCode.
+            release.sha256?.let { expected ->
+                val actual = java.security.MessageDigest.getInstance("SHA-256").digest(apkFile.readBytes())
+                    .joinToString("") { "%02x".format(it) }
+                if (!actual.equals(expected, ignoreCase = true)) {
+                    return@withDownloadedApk StoreAction.Failed("SHA-256 mismatch for ${item.packageName}: download does not match the source digest")
+                }
+            }
+            val archiveCode = if (android.os.Build.VERSION.SDK_INT >= 28) archive.longVersionCode
+                else @Suppress("DEPRECATION") archive.versionCode.toLong()
+            if (release.versionCode != null && archiveCode != release.versionCode) {
+                return@withDownloadedApk StoreAction.Failed(
+                    "Version mismatch for ${item.packageName}: source promised ${release.versionCode}, APK is $archiveCode",
+                )
+            }
+            val installedCode = item.installedVersionCode
+            if (installedCode != null && archiveCode < installedCode) {
+                return@withDownloadedApk StoreAction.Failed(
+                    "Refusing silent downgrade of ${item.packageName} ($installedCode -> $archiveCode); use the bundle installer with explicit downgrade confirmation",
+                )
+            }
+            val detected = archive.packageName
             val known = item.packageName != UNKNOWN_PACKAGE
             if (detected != null && known && detected != item.packageName) {
                 return@withDownloadedApk StoreAction.Failed("This file is for $detected, not for ${item.packageName}")

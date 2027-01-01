@@ -7,9 +7,16 @@ import org.junit.Test
 
 class StoreInstallPolicyTest {
     @Test
-    fun sessionSettingStillUsesShizukuWhenAuthorized() {
-        assertEquals(listOf("shizuku"), StoreInstallPolicy.backends("session", shizukuReady = true, rootReady = false))
-        assertTrue(StoreInstallPolicy.canInstallSilently("session", shizukuReady = true, rootReady = false, deviceOwner = false))
+    fun sessionSettingNeverBypassesSystemConfirmation() {
+        assertEquals(emptyList<String>(), StoreInstallPolicy.backends("session", shizukuReady = true, rootReady = true))
+        assertFalse(StoreInstallPolicy.canInstallSilently("session", shizukuReady = true, rootReady = true, deviceOwner = false))
+        assertEquals(emptyList<String>(), StoreInstallPolicy.backends("external:com.example", true, true))
+    }
+
+    @Test
+    fun explicitAutoUsesPrivilege() {
+        assertEquals(listOf("shizuku", "root"), StoreInstallPolicy.backends("auto", true, true))
+        assertTrue(StoreInstallPolicy.canInstallSilently("auto", shizukuReady = true, rootReady = false, deviceOwner = false))
     }
 
     @Test

@@ -113,18 +113,24 @@ object ApkSecurityScanner {
             @Suppress("DEPRECATION")
             PackageManager.GET_SIGNATURES
         }
-        val archiveInfo = pm.getPackageArchiveInfo(apkFile.path, flags) ?: return true
-        val packageName = archiveInfo.packageName ?: return true
-
-        val installedInfo = runCatching {
-            pm.getPackageInfo(packageName, flags)
-        }.getOrNull() ?: return true // Clean install, app not present yet
-
+        // Fail closed: an unreadable archive or missing signer data must never be treated
+        // as a match. Only a genuinely absent package is a clean install.
+        val archiveInfo = pm.getPackageArchiveInfo(apkFile.path, flags) ?: return false
+        val packageName = archiveInfo.packageName ?: return false
+        val lookupFlags = flags or PackageManager.MATCH_DISABLED_COMPONENTS or
+            PackageManager.MATCH_UNINSTALLED_PACKAGES
+        val installedInfo = try {
+            pm.getPackageInfo(packageName, lookupFlags)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return true // Clean install, app not present yet
+        } catch (_: Exception) {
+            return false
+        }
         val archiveSigs = getSignatures(archiveInfo)
         val installedSigs = getSignatures(installedInfo)
-
-        if (archiveSigs.isEmpty() || installedSigs.isEmpty()) return true
-        return archiveSigs.intersect(installedSigs).isNotEmpty()
+        if (archiveSigs.isEmpty() || installedSigs.isEmpty()) return false
+        // Full signer-set continuity; a shared subset is not enough.
+        return archiveSigs == installedSigs
     }
 
     @Suppress("DEPRECATION")

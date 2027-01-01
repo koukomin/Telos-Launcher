@@ -271,22 +271,8 @@ class StoreViewModel : ViewModel(), KoinComponent {
         if (_checking.value) return
         viewModelScope.launch {
             _checking.value = true
-            try {
-                val items = repository.getAll()
-                val opts = options.items.value
-                for (item in items) {
-                    val trackOnly = opts[item.id]?.trackOnly == true
-                    if (item.installedVersionCode == null && !trackOnly) {
-                        val isInstalled = runCatching {
-                            context.packageManager.getPackageInfo(item.packageName, 0)
-                            true
-                        }.getOrDefault(false)
-                        if (!isInstalled) {
-                            repository.deleteItem(item.id)
-                        }
-                    }
-                }
-            } catch (_: Exception) {}
+            // Never delete tracked items here: a frozen, work-profile or temporarily
+            // invisible package would lose its source and options silently.
 
             val summary = try {
                 runCatching { updater.checkAll(background = false) }.getOrNull()

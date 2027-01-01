@@ -6,10 +6,14 @@ object StoreInstallPolicy {
         return when (selected) {
             "shizuku" -> listOfNotNull("shizuku".takeIf { shizukuReady })
             "root" -> listOfNotNull("root".takeIf { rootReady })
-            else -> buildList {
+            // Only an explicit "auto" choice may silently use privilege. "session" means the
+            // system confirmation UI and "external:<pkg>" means that installer; neither may be
+            // bypassed just because Shizuku/root happens to be available.
+            "auto" -> buildList {
                 if (shizukuReady) add("shizuku")
                 if (rootReady) add("root")
             }
+            else -> emptyList()
         }
     }
 
@@ -18,5 +22,6 @@ object StoreInstallPolicy {
         shizukuReady: Boolean,
         rootReady: Boolean,
         deviceOwner: Boolean,
-    ): Boolean = shizukuReady || rootReady || (selected == "session" && deviceOwner)
+    ): Boolean = backends(selected, shizukuReady, rootReady).isNotEmpty() ||
+        (selected == "session" && deviceOwner)
 }
