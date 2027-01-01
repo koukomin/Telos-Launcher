@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">播放及傳輸期間維持行動數據開啟</string>
+    <string name="battery_protect_active_data_summary">偵測到 Telos 下載、音訊播放或行動網路流量時，維持行動數據開啟。連續 30 秒無活動後才關閉數據。無法檢查活動時仍維持數據開啟；某些其他應用程式的串流可能無法偵測到。</string>
+    <string name="battery_weather_owned_data_summary">開啟定位約 45 秒。僅在本次螢幕關閉期間由 Telos 關閉的行動數據才會暫時恢復。</string>
+    <string name="battery_sync_owned_data_summary">要求同步帳戶。僅在本次螢幕關閉期間由 Telos 關閉的行動數據才會暫時恢復。</string>
+</resources>

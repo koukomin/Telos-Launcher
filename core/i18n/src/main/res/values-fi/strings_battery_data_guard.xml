@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Pidä mobiilidata päällä toiston ja siirtojen aikana</string>
+    <string name="battery_protect_active_data_summary">Pitää mobiilidatan päällä, kun Telosin latauksia, äänentoistoa tai mobiiliverkon liikennettä havaitaan. Odottaa 30 sekuntia ilman toimintaa ennen datan katkaisua. Jos toimintaa ei voida tarkistaa, data pysyy päällä; joitakin ulkoisia suoratoistoja ei ehkä havaita.</string>
+    <string name="battery_weather_owned_data_summary">Ottaa sijainnin käyttöön noin 45 sekunniksi. Mobiilidata palautetaan tilapäisesti vain, jos Telos katkaisi sen tämän näytön sammutusjakson aikana.</string>
+    <string name="battery_sync_owned_data_summary">Pyytää tilin synkronointia. Mobiilidata palautetaan tilapäisesti vain, jos Telos katkaisi sen tämän näytön sammutusjakson aikana.</string>
+</resources>

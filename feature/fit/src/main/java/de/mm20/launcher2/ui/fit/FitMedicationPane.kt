@@ -103,7 +103,7 @@ internal fun FitMedicationPane(
                                 Text(item.name, style = MaterialTheme.typography.titleSmall)
                                 val description = listOf(item.dosage, item.time).filter(String::isNotBlank).joinToString(" · ")
                                 if (description.isNotBlank()) Text(description, style = MaterialTheme.typography.bodySmall)
-                                item.reminderMinute?.let { minute ->
+                                item.reminderMinute?.takeIf { it in 0..1439 }?.let { minute ->
                                     Text(stringResource(I18nR.string.fit_med_reminder) + " · " + reminderTime(minute),
                                         style = MaterialTheme.typography.bodySmall)
                                 }
@@ -128,7 +128,9 @@ internal fun FitMedicationPane(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    items(history.sortedByDescending { it.day }, key = { "history:${it.medicationId}:${it.day}" }) { event ->
+                    items(history.sortedByDescending { it.day }
+                        .mapIndexed { index, event -> index to event },
+                        key = { "history:${it.second.medicationId}:${it.second.day}:${it.first}" }) { (_, event) ->
                         Text("${event.day} · ${event.name}")
                         Text(stringResource(if (event.outcome == FitMedOutcome.Taken) I18nR.string.fit_taken else I18nR.string.fit_med_skipped),
                             style = MaterialTheme.typography.bodySmall)
@@ -181,7 +183,9 @@ private fun MedicationEditor(
     var dose by rememberSaveable(item?.id) { mutableStateOf(item?.dosage.orEmpty()) }
     var time by rememberSaveable(item?.id) { mutableStateOf(item?.time.orEmpty()) }
     val context = LocalContext.current
-    var reminder by rememberSaveable(item?.id) { mutableStateOf(item?.reminderMinute) }
+    var reminder by rememberSaveable(item?.id) {
+        mutableStateOf(item?.reminderMinute?.takeIf { it in 0..1439 })
+    }
     var notificationsAllowed by remember { mutableStateOf(FitMedicationReminder.canNotify(context)) }
     var confirmRemove by remember { mutableStateOf(false) }
     LifecycleResumeEffect(context) {
@@ -222,6 +226,7 @@ private fun MedicationEditor(
                         Text(stringResource(I18nR.string.fit_med_reminder) + (reminder?.let { " · " + reminderTime(it) } ?: ""))
                     }
                     if (reminder != null) {
+                        Text(stringResource(I18nR.string.fit_med_daily), style = MaterialTheme.typography.bodySmall)
                         if (!notificationsAllowed) TextButton(onClick = { askNotifications() }) {
                             Text(stringResource(I18nR.string.permission_grant))
                         }

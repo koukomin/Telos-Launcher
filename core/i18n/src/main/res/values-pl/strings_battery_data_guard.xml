@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Pozostaw dane mobilne włączone podczas odtwarzania i przesyłania</string>
+    <string name="battery_protect_active_data_summary">Dane mobilne pozostają włączone po wykryciu pobierania przez Telos, odtwarzania dźwięku lub ruchu w sieci komórkowej. Przed wyłączeniem danych urządzenie czeka przez 30 sekund bez aktywności. Gdy nie można sprawdzić aktywności, dane pozostają włączone; niektóre transmisje strumieniowe innych aplikacji mogą nie zostać wykryte.</string>
+    <string name="battery_weather_owned_data_summary">Włącza lokalizację na około 45 sekund. Dane mobilne są tymczasowo przywracane tylko wtedy, gdy Telos wyłączył je w trakcie bieżącego okresu z wyłączonym ekranem.</string>
+    <string name="battery_sync_owned_data_summary">Żąda synchronizacji kont. Dane mobilne są tymczasowo przywracane tylko wtedy, gdy Telos wyłączył je w trakcie bieżącego okresu z wyłączonym ekranem.</string>
+</resources>

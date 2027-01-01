@@ -36,13 +36,13 @@ internal object FitLabelParser {
     private val quantity = Regex("""(?<![\d.,])([0-9]+(?:[.,][0-9]+)?)\s*(kcal|kj|mcg|mg|μg|µg|ug|g|κκαλ|γρ)(?![\p{L}\p{N}_])""")
     private val plainCalories = Regex("""^\s*calories\s+([0-9]+(?:[.,][0-9]+)?)(?:\s+([0-9]+(?:[.,][0-9]+)?))?\s*$""")
     private val rows = linkedMapOf(
-        "kcal" to Regex("""^\s*(energy|ενεργεια|θερμιδες|calories|valeur energetique|energia|energie)(?![\p{L}\p{N}_])"""),
+        "kcal" to Regex("""^\s*(energy|ενεργεια|θερμιδεσ|calories|valeur energetique|energia|energie)(?![\p{L}\p{N}_])"""),
         "sat" to Regex("""^\s*[-–•]?[ \t]*(?:of which\s+|εκ των οποιων\s+)?(saturates|saturated|κορεσμενα|saturados|acides gras satures)(?![\p{L}\p{N}_])"""),
         "sugars" to Regex("""^\s*[-–•]?[ \t]*(?:of which\s+|εκ των οποιων\s+)?(sugars|total sugars|σακχαρα|azucares|sucres|zucker)(?![\p{L}\p{N}_])"""),
-        "fat" to Regex("""^\s*(fat|total fat|λιπαρα|λιπος|grasas|matieres grasses|fett)(?![\p{L}\p{N}_])"""),
-        "carbs" to Regex("""^\s*(carbohydrates?|total carbohydrate|υδατανθρακες|hidratos de carbono|glucides|kohlenhydrate)(?![\p{L}\p{N}_])"""),
-        "protein" to Regex("""^\s*(protein|πρωτεινες|πρωτεινη|proteinas|proteines|eiweiß)(?![\p{L}\p{N}_])"""),
-        "fiber" to Regex("""^\s*(fiber|fibre|dietary fiber|φυτικες ινες|ινες|fibres|ballaststoffe)(?![\p{L}\p{N}_])"""),
+        "fat" to Regex("""^\s*(fat|total fat|λιπαρα|λιποσ|grasas|matieres grasses|fett)(?![\p{L}\p{N}_])"""),
+        "carbs" to Regex("""^\s*(carbohydrates?|total carbohydrate|υδατανθρακεσ|hidratos de carbono|glucides|kohlenhydrate)(?![\p{L}\p{N}_])"""),
+        "protein" to Regex("""^\s*(protein|πρωτεινεσ|πρωτεινη|proteinas|proteines|eiweiß)(?![\p{L}\p{N}_])"""),
+        "fiber" to Regex("""^\s*(fiber|fibre|dietary fiber|φυτικεσ ινεσ|ινεσ|fibres|ballaststoffe)(?![\p{L}\p{N}_])"""),
         "salt" to Regex("""^\s*(salt|αλατι|sal|sel|salz)(?![\p{L}\p{N}_])"""),
         "va" to Regex("""^\s*(vitamin\s*a|βιταμινη\s*[aα])(?![\p{L}\p{N}_])"""),
         "vc" to Regex("""^\s*(vitamin\s*c|βιταμινη\s*[cσ])(?![\p{L}\p{N}_])"""),
@@ -55,11 +55,11 @@ internal object FitLabelParser {
         "b9" to Regex("""^\s*(vitamin\s*b9|βιταμινη\s*[bβ]9|folate|folic acid|φυλλικο οξυ)(?![\p{L}\p{N}_])"""),
         "b12" to Regex("""^\s*(vitamin\s*b12|βιταμινη\s*[bβ]12)(?![\p{L}\p{N}_])"""),
         "ca" to Regex("""^\s*(calcium|ασβεστιο)(?![\p{L}\p{N}_])"""),
-        "fe" to Regex("""^\s*(iron|σιδηρος)(?![\p{L}\p{N}_])"""),
+        "fe" to Regex("""^\s*(iron|σιδηροσ)(?![\p{L}\p{N}_])"""),
         "mg" to Regex("""^\s*(magnesium|μαγνησιο)(?![\p{L}\p{N}_])"""),
         "k" to Regex("""^\s*(potassium|καλιο)(?![\p{L}\p{N}_])"""),
-        "zn" to Regex("""^\s*(zinc|ψευδαργυρος)(?![\p{L}\p{N}_])"""),
-        "p" to Regex("""^\s*(phosphorus|φωσφορος)(?![\p{L}\p{N}_])"""),
+        "zn" to Regex("""^\s*(zinc|ψευδαργυροσ)(?![\p{L}\p{N}_])"""),
+        "p" to Regex("""^\s*(phosphorus|φωσφοροσ)(?![\p{L}\p{N}_])"""),
         "na" to Regex("""^\s*(sodium|νατριο)(?![\p{L}\p{N}_])"""),
         "chol" to Regex("""^\s*(cholesterol|χοληστερολη)(?![\p{L}\p{N}_])"""),
     )
@@ -68,7 +68,7 @@ internal object FitLabelParser {
     fun read(text: String, column: Int): Map<String, Float> = buildMap {
         if (column !in 0..1) return@buildMap
         val normalized = Normalizer.normalize(text, Normalizer.Form.NFD).replace(accents, "")
-            .lowercase(Locale.ROOT)
+            .lowercase(Locale.ROOT).replace('ς', 'σ')
         normalized.lineSequence().forEach { line ->
             val id = rows.entries.firstOrNull { it.value.containsMatchIn(line) }?.key ?: return@forEach
             if (containsKey(id)) return@forEach
@@ -183,7 +183,8 @@ internal fun FitLabelScanDialog(onDismiss: () -> Unit, onApply: (Map<String, Flo
                                   catch (_: Exception) { failed = true; photo = null; pendingCapture = null; removeOwned() }
                             }
                         }) { Text(stringResource(I18nR.string.camera_native_capture)) }
-                        TextButton(onClick = { choose.launch("image/*") }) { Text(stringResource(I18nR.string.fit_choose_label_photo)) }
+                        TextButton(enabled = pendingCapture == null && !busy,
+                            onClick = { choose.launch("image/*") }) { Text(stringResource(I18nR.string.fit_choose_label_photo)) }
                     }
                 }
                 photo?.let { source ->
@@ -197,6 +198,10 @@ internal fun FitLabelScanDialog(onDismiss: () -> Unit, onApply: (Map<String, Flo
                 if (text.isNotBlank()) {
                     item {
                         Text(stringResource(I18nR.string.fit_label_review))
+                        if (basis == null) Text(stringResource(I18nR.string.fit_label_choose_basis),
+                            style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(I18nR.string.fit_label_apply_note),
+                            style = MaterialTheme.typography.bodySmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FitLabelBasis.entries.forEach { option ->
                                 val label = when (option) {
@@ -216,10 +221,15 @@ internal fun FitLabelScanDialog(onDismiss: () -> Unit, onApply: (Map<String, Flo
                             }
                         }
                         if (basis == FitLabelBasis.Milliliters || basis == FitLabelBasis.Serving) {
-                            OutlinedTextField(mass, { mass = it.take(10) }, singleLine = true,
+                            OutlinedTextField(mass,
+                                { mass = it.filter { ch -> ch in '0'..'9' || ch == ',' || ch == '.' }.take(10) },
+                                singleLine = true, isError = FitServing.amount(mass) == null,
                                 label = { Text(stringResource(I18nR.string.fit_label_mass)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                         }
+                    }
+                    if (basis != null && values.isNullOrEmpty() && parsed.isEmpty()) item {
+                        Text(stringResource(I18nR.string.fit_label_no_values))
                     }
                     values?.takeIf { it.isNotEmpty() }?.let { reviewed -> item {
                         NutritionFactList(reviewed)

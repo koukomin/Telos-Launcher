@@ -1,0 +1,1 @@
+- tools(i18n): prove resource equivalence before optimizing language catalogs
