@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Iffriża issa</string>
+    <string name="freeze_ready_notification_channel">Lest għall-iffriżar</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d app lesta biex tiġi ffriżata</item>
+        <item quantity="two">%1$d apps lesti biex jiġu ffriżati</item>
+        <item quantity="few">%1$d apps lesti biex jiġu ffriżati</item>
+        <item quantity="many">%1$d apps lesti biex jiġu ffriżati</item>
+        <item quantity="other">%1$d apps lesti biex jiġu ffriżati</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Iffriża permezz ta’ Island</string>
+    <string name="freeze_island_notification_title">Tektek biex tiffriża l-apps</string>
+    <string name="freeze_island_notification_text">%d apps lesti biex jiġu ffriżati f’Island. Android ma jħallix lill-apps jagħmlu dan waħedhom fl-isfond, għalhekk trid ttektek.</string>
+</resources>

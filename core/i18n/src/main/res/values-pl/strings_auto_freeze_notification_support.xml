@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Zamroź teraz</string>
+    <string name="freeze_ready_notification_channel">Gotowe do zamrożenia</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aplikacja gotowa do zamrożenia</item>
+        <item quantity="few">%1$d aplikacje gotowe do zamrożenia</item>
+        <item quantity="many">%1$d aplikacji gotowych do zamrożenia</item>
+        <item quantity="other">Aplikacje gotowe do zamrożenia: %1$d</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Zamroź za pomocą Island</string>
+    <string name="freeze_island_notification_title">Dotknij, aby zamrozić aplikacje</string>
+    <string name="freeze_island_notification_text">Liczba aplikacji gotowych do zamrożenia w Island: %d. Android nie pozwala aplikacjom robić tego samodzielnie w tle, dlatego wymagane jest dotknięcie.</string>
+</resources>
