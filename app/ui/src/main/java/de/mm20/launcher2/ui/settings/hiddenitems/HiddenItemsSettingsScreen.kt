@@ -27,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
@@ -92,6 +95,16 @@ fun HiddenItemsSettingsScreen() {
             hiddenItemRows(shortcuts, viewModel, density)
             item { Box(Modifier.height(8.dp)) }
         }
+        if (shortcuts.isEmpty() && apps.isEmpty() && other.isEmpty()) {
+            item {
+                Text(
+                    text = stringResource(I18nR.string.all2_hidden_items_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            }
+        }
         hiddenItemRows(apps, viewModel, density)
 
         item {
@@ -120,7 +133,14 @@ private fun LazyListScope.hiddenItemRows(
             viewModel.getVisibility(searchable)
         }.collectAsState(null)
 
-        var showDropdown by remember { mutableStateOf(false) }
+        var showDropdown by remember(searchable.key) { mutableStateOf(false) }
+        val visibilityLabel = stringResource(
+            when (visibility) {
+                VisibilityLevel.Hidden -> I18nR.string.item_visibility_hidden
+                VisibilityLevel.SearchOnly -> I18nR.string.item_visibility_search_only
+                else -> I18nR.string.item_visibility_app_default
+            }
+        )
 
         val xs = MaterialTheme.shapes.extraSmall
         val md = MaterialTheme.shapes.medium
@@ -140,7 +160,8 @@ private fun LazyListScope.hiddenItemRows(
             HiddenItem(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
+                    .semantics { stateDescription = visibilityLabel }
+                    .clickable(role = Role.Button) {
                         if (searchable is Application || searchable is WebAppShortcut || searchable is CalendarEvent) {
                             showDropdown = true
                         } else {
@@ -154,6 +175,7 @@ private fun LazyListScope.hiddenItemRows(
                 icon = icon,
                 label = searchable.label,
                 visibility = visibility,
+                visibilityLabel = visibilityLabel,
             )
             VisibilityDropdown(
                 expanded = showDropdown,
@@ -277,6 +299,7 @@ private fun HiddenItem(
     icon: LauncherIcon?,
     label: String,
     visibility: VisibilityLevel?,
+    visibilityLabel: String,
 ) {
     Row(
         modifier = modifier
@@ -295,7 +318,7 @@ private fun HiddenItem(
         )
         if (visibility != null) {
             Icon(
-                modifier = Modifier.alpha(if (visibility == VisibilityLevel.Hidden) 0.3f else 1f),
+                modifier = Modifier.alpha(if (visibility == VisibilityLevel.Hidden) 0.55f else 1f),
                 painter = painterResource(
                     when (visibility) {
                     VisibilityLevel.Hidden -> BaseR.drawable.visibility_off_24px
@@ -304,7 +327,7 @@ private fun HiddenItem(
                 }),
                 tint = if (visibility == VisibilityLevel.Default) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-                contentDescription = null
+                contentDescription = visibilityLabel
             )
         }
     }

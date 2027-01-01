@@ -179,7 +179,7 @@ fun VideoThinHudOverlay(
             IconButton(onClick = onToggleCodecStats) {
                 Icon(
                     painterResource(BaseR.drawable.info_24px),
-                    contentDescription = "Video Stats",
+                    contentDescription = stringResource(I18nR.string.mrtv_video_stats),
                     tint = if (showCodecStats) accent else Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(20.dp),
                 )
@@ -264,7 +264,7 @@ fun VideoThinHudOverlay(
                 val colors = SliderDefaults.colors(
                     thumbColor = Color.White,
                     activeTrackColor = accent,
-                    inactiveTrackColor = Color.White.copy(alpha = 0.22f),
+                    inactiveTrackColor = Color.White.copy(alpha = 0.45f),
                 )
                 Slider(
                     state = remember { SliderState() }.apply { value = fraction },
@@ -331,12 +331,12 @@ fun VideoThinHudOverlay(
                 Surface(
                     onClick = onLockScreen,
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.08f),
-                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                    color = Color.Black.copy(alpha = 0.35f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.45f)),
                 ) {
                     Icon(
                         painterResource(BaseR.drawable.lock_24px),
-                        contentDescription = "Lock Controls",
+                        contentDescription = stringResource(I18nR.string.mrtv_video_lock),
                         tint = Color.White.copy(alpha = 0.92f),
                         modifier = Modifier.padding(9.dp).size(19.dp),
                     )
@@ -345,12 +345,12 @@ fun VideoThinHudOverlay(
                 Surface(
                     onClick = onCycleAspect,
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.08f),
-                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                    color = Color.Black.copy(alpha = 0.35f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.45f)),
                 ) {
                     Icon(
                         painterResource(BaseR.drawable.aspect_ratio_24px),
-                        contentDescription = "Aspect Ratio",
+                        contentDescription = stringResource(I18nR.string.mrtv_video_aspect),
                         tint = Color.White.copy(alpha = 0.92f),
                         modifier = Modifier.padding(9.dp).size(19.dp),
                     )
@@ -373,8 +373,8 @@ fun VideoThinHudOverlay(
                 Surface(
                     onClick = onToggleSpeed,
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.10f),
-                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.28f)),
+                    color = Color.Black.copy(alpha = 0.35f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.45f)),
                 ) {
                     Text(
                         text = playbackSpeedLabel(speed),
@@ -388,8 +388,8 @@ fun VideoThinHudOverlay(
                     Surface(
                         onClick = onSwitchSource,
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.08f),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                        color = Color.Black.copy(alpha = 0.35f),
+                        border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.45f)),
                     ) {
                         Icon(
                             painterResource(BaseR.drawable.video_library_24px),
@@ -419,12 +419,12 @@ fun VideoThinHudOverlay(
                 Surface(
                     onClick = onPictureInPicture,
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.08f),
-                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                    color = Color.Black.copy(alpha = 0.35f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.45f)),
                 ) {
                     Icon(
                         painterResource(BaseR.drawable.picture_in_picture_alt_24px),
-                        contentDescription = "Picture in Picture",
+                        contentDescription = stringResource(I18nR.string.mrtv_video_pip),
                         tint = Color.White.copy(alpha = 0.92f),
                         modifier = Modifier.padding(9.dp).size(19.dp),
                     )

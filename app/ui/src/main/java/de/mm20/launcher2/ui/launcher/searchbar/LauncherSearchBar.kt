@@ -29,6 +29,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.SearchBarStyle
@@ -54,6 +57,7 @@ fun LauncherSearchBar(
     searchBarOffset: () -> Int = { 0 },
     onKeyboardActionGo: (KeyboardActionScope.() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
 
@@ -120,7 +124,12 @@ fun LauncherSearchBar(
                     enter = scaleIn(tween(100)),
                     exit = scaleOut(tween(100))
                 ) {
+                    val filtersActive = !searchVM.filters.value.allCategoriesEnabled
+                    val filtersState = stringResource(
+                        if (filtersActive) I18nR.string.all2_filters_active else I18nR.string.all2_filters_inactive
+                    )
                     IconToggleButton(
+                        modifier = Modifier.semantics { stateDescription = filtersState },
                         checked = searchVM.showFilters.value,
                         onCheckedChange = {
                             searchVM.showFilters.value = it
@@ -189,7 +198,21 @@ fun LauncherSearchBar(
                                     android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
                                 )
                             }
-                            runCatching { speechLauncher.launch(intent) }
+                            intent.putExtra(
+                                android.speech.RecognizerIntent.EXTRA_LANGUAGE,
+                                java.util.Locale.getDefault().toLanguageTag(),
+                            )
+                            intent.putExtra(
+                                android.speech.RecognizerIntent.EXTRA_PROMPT,
+                                context.getString(I18nR.string.search_bar_voice),
+                            )
+                            runCatching { speechLauncher.launch(intent) }.onFailure {
+                                android.widget.Toast.makeText(
+                                    context,
+                                    I18nR.string.all2_voice_search_unavailable,
+                                    android.widget.Toast.LENGTH_LONG,
+                                ).show()
+                            }
                         }
                     ) {
                         Icon(

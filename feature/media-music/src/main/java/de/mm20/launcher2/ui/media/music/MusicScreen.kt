@@ -43,6 +43,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.draggable
@@ -232,13 +234,13 @@ fun MusicScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
                     Spacer(Modifier.width(8.dp))
-                    TelosCyberHeading { Text("Telos Music") }
+                    TelosCyberHeading { Text(stringResource(I18nR.string.mrtv_music_scan_title)) }
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "Choose how Telos Music scans your audio files:",
+                        stringResource(I18nR.string.mrtv_music_scan_choose),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -259,8 +261,8 @@ fun MusicScreen(
                             Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("Scan Entire Device", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Scan all music files on storage (Default)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(I18nR.string.mrtv_music_scan_entire), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(stringResource(I18nR.string.mrtv_music_scan_entire_summary), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -281,26 +283,25 @@ fun MusicScreen(
                             Icon(painterResource(BaseR.drawable.folder_zip_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("Select Specific Folder", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Limit scan to a specific music directory", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(I18nR.string.mrtv_music_scan_folder), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(stringResource(I18nR.string.mrtv_music_scan_folder_summary), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                            .toggleable(value = includeHidden, role = Role.Switch) {
+                                commsSettings.setMediaIncludeHiddenAndNomedia(it)
+                            }
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Switch(
-                            checked = includeHidden,
-                            onCheckedChange = {
-                                commsSettings.setMediaIncludeHiddenAndNomedia(it)
-                            },
-                        )
+                        Switch(checked = includeHidden, onCheckedChange = null)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Include hidden & .nomedia", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
-                            Text("Off by default (excludes .nomedia folders)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(I18nR.string.mrtv_music_include_hidden), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                            Text(stringResource(I18nR.string.mrtv_music_include_hidden_off), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -324,23 +325,23 @@ fun MusicScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
                     Spacer(Modifier.width(8.dp))
-                    TelosCyberHeading { Text("Music Folder Settings") }
+                    TelosCyberHeading { Text(stringResource(I18nR.string.mrtv_music_folder_settings)) }
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Select a folder to scan for music:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(I18nR.string.mrtv_music_folder_select), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     
                     OutlinedTextField(
                         value = customInput,
                         onValueChange = { customInput = it },
-                        label = { Text("Folder Path / Name") },
-                        placeholder = { Text("e.g. Music or Music/Rock") },
+                        label = { Text(stringResource(I18nR.string.mrtv_music_folder_path)) },
+                        placeholder = { Text(stringResource(I18nR.string.mrtv_music_folder_example)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Text("Common Folders:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(I18nR.string.mrtv_music_common_folders), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -348,7 +349,7 @@ fun MusicScreen(
                         FilterChip(
                             selected = customInput.isBlank(),
                             onClick = { customInput = "" },
-                            label = { Text("All Device") },
+                            label = { Text(stringResource(I18nR.string.mrtv_music_all_device)) },
                         )
                         commonFolders.forEach { f ->
                             FilterChip(
@@ -361,17 +362,19 @@ fun MusicScreen(
 
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Switch(
-                            checked = includeHidden,
-                            onCheckedChange = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .toggleable(value = includeHidden, role = Role.Switch) {
                                 commsSettings.setMediaIncludeHiddenAndNomedia(it)
-                            },
-                        )
+                            }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Switch(checked = includeHidden, onCheckedChange = null)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Include hidden & .nomedia", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
-                            Text("Default: Off", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(I18nR.string.mrtv_music_include_hidden), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                            Text(stringResource(I18nR.string.mrtv_music_default_off), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -431,6 +434,16 @@ fun MusicScreen(
                         loading -> MusicHomeSkeleton(reduceAnimations)
                         tracks.isEmpty() -> MusicEmptyState(stringResource(I18nR.string.hc_no_music_found_on_this_device), Modifier.fillMaxSize())
                         filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
+                        tab == 0 && genre != null && homeTracks.isEmpty() -> Column(
+                            Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            MusicEmptyState(stringResource(I18nR.string.mrtv_music_genre_empty))
+                            TextButton(onClick = { genre = null }) {
+                                Text(stringResource(I18nR.string.mrtv_music_genre_clear))
+                            }
+                        }
                         tab == 0 -> MusicHome(
                             allTracks = tracks,
                             tracks = homeTracks,

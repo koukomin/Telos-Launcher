@@ -11,7 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,8 +42,10 @@ fun DesktopThemeSettingsWindow(
 
     Surface(
         modifier = modifier
-            .width(520.dp)
-            .height(580.dp)
+            .fillMaxWidth(0.96f)
+            .widthIn(max = 520.dp)
+            .fillMaxHeight(0.92f)
+            .heightIn(max = 580.dp)
             .clip(RoundedCornerShape(16.dp)),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 10.dp,
@@ -61,13 +69,13 @@ fun DesktopThemeSettingsWindow(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Desktop Theme & Window Manager",
+                        text = stringResource(I18nR.string.cfit_desktop_theme_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = "Close")
+                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.close))
                     }
                 }
             }
@@ -77,12 +85,12 @@ fun DesktopThemeSettingsWindow(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text("Window Decorations") }
+                    text = { Text(stringResource(I18nR.string.cfit_desktop_theme_tab_decorations)) }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Sweet Cursors") }
+                    text = { Text(stringResource(I18nR.string.cfit_desktop_theme_tab_cursors)) }
                 )
             }
 
@@ -117,7 +125,7 @@ private fun WindowDecorationsTab(
     onUpdateConfig: (WindowThemeConfig) -> Unit,
     onUpdatePreset: (WindowDecorationPreset) -> Unit
 ) {
-    Text("Klassy & SierraBreeze Presets", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_presets), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
     // Preset Chips
     Row(
@@ -135,7 +143,7 @@ private fun WindowDecorationsTab(
 
     HorizontalDivider()
 
-    Text("Button Style & Position", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_button_style), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
     // Button Style
     Row(
@@ -143,15 +151,15 @@ private fun WindowDecorationsTab(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         listOf(
-            WindowButtonStyle.SIERRA_MACOS to "macOS Traffic",
-            WindowButtonStyle.SIERRA_BREEZE_BLEND to "Breeze Blend",
-            WindowButtonStyle.KLASSY_OUTLINE to "Klassy Outline",
-            WindowButtonStyle.KLASSY_ICON_ONLY to "Icon Only"
-        ).forEach { (style, label) ->
+            WindowButtonStyle.SIERRA_MACOS to I18nR.string.cfit_desktop_theme_style_macos,
+            WindowButtonStyle.SIERRA_BREEZE_BLEND to I18nR.string.cfit_desktop_theme_style_breeze,
+            WindowButtonStyle.KLASSY_OUTLINE to I18nR.string.cfit_desktop_theme_style_klassy,
+            WindowButtonStyle.KLASSY_ICON_ONLY to I18nR.string.cfit_desktop_theme_style_icon_only
+        ).forEach { (style, labelRes) ->
             FilterChip(
                 selected = config.buttonStyle == style,
                 onClick = { onUpdateConfig(config.copy(buttonStyle = style)) },
-                label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
             )
         }
     }
@@ -162,17 +170,17 @@ private fun WindowDecorationsTab(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text("Button Side (Left / Right)", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(I18nR.string.cfit_desktop_theme_button_side), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = config.buttonPosition == ButtonPosition.LEFT,
                 onClick = { onUpdateConfig(config.copy(buttonPosition = ButtonPosition.LEFT)) },
-                label = { Text("Left") }
+                label = { Text(stringResource(I18nR.string.cfit_desktop_theme_left)) }
             )
             FilterChip(
                 selected = config.buttonPosition == ButtonPosition.RIGHT,
                 onClick = { onUpdateConfig(config.copy(buttonPosition = ButtonPosition.RIGHT)) },
-                label = { Text("Right") }
+                label = { Text(stringResource(I18nR.string.cfit_desktop_theme_right)) }
             )
         }
     }
@@ -180,24 +188,30 @@ private fun WindowDecorationsTab(
     HorizontalDivider()
 
     // Corner Radius
-    Text("Frame Corner Radii: ${config.cornerRadiusTop.value.toInt()}dp", style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_corner_radii, config.cornerRadiusTop.value.toInt()), style = MaterialTheme.typography.bodyMedium)
+    val cornerRadiiLabel = stringResource(I18nR.string.cfit_desktop_theme_corner_radii, config.cornerRadiusTop.value.toInt())
     Slider(
+        modifier = Modifier.semantics { contentDescription = cornerRadiiLabel },
         value = config.cornerRadiusTop.value,
         onValueChange = { onUpdateConfig(config.copy(cornerRadiusTop = it.dp, cornerRadiusBottom = it.dp)) },
         valueRange = 0f..24f
     )
 
     // Border Glow Intensity
-    Text("Active Border Glow: ${(config.borderGlowIntensity * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_border_glow, (config.borderGlowIntensity * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+    val borderGlowLabel = stringResource(I18nR.string.cfit_desktop_theme_border_glow, (config.borderGlowIntensity * 100).toInt())
     Slider(
+        modifier = Modifier.semantics { contentDescription = borderGlowLabel },
         value = config.borderGlowIntensity,
         onValueChange = { onUpdateConfig(config.copy(borderGlowIntensity = it)) },
         valueRange = 0f..1f
     )
 
     // Titlebar Opacity
-    Text("Titlebar Glass Opacity: ${(config.titlebarOpacity * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_titlebar_opacity, (config.titlebarOpacity * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+    val titlebarOpacityLabel = stringResource(I18nR.string.cfit_desktop_theme_titlebar_opacity, (config.titlebarOpacity * 100).toInt())
     Slider(
+        modifier = Modifier.semantics { contentDescription = titlebarOpacityLabel },
         value = config.titlebarOpacity,
         onValueChange = { onUpdateConfig(config.copy(titlebarOpacity = it)) },
         valueRange = 0.2f..1.0f
@@ -205,17 +219,18 @@ private fun WindowDecorationsTab(
 
     // Unison Hover (SierraBreeze)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .toggleable(value = config.unisonHoverEffect, role = Role.Switch) { onUpdateConfig(config.copy(unisonHoverEffect = it)) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Sierra Unison Hover Effect", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text("Show all button symbols when hovering anywhere over buttons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_unison), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_unison_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(
             checked = config.unisonHoverEffect,
-            onCheckedChange = { onUpdateConfig(config.copy(unisonHoverEffect = it)) }
+            onCheckedChange = null
         )
     }
 }
@@ -225,7 +240,7 @@ private fun CursorThemeTab(
     config: CursorConfig,
     onUpdateConfig: (CursorConfig) -> Unit
 ) {
-    Text("Sweet Cursor Presets", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_cursor_presets), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
     // Preset Chips
     Row(
@@ -244,8 +259,10 @@ private fun CursorThemeTab(
     HorizontalDivider()
 
     // Cursor Size
-    Text("Cursor Size: ${config.size.value.toInt()}dp", style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(I18nR.string.cfit_desktop_theme_cursor_size, config.size.value.toInt()), style = MaterialTheme.typography.bodyMedium)
+    val cursorSizeLabel = stringResource(I18nR.string.cfit_desktop_theme_cursor_size, config.size.value.toInt())
     Slider(
+        modifier = Modifier.semantics { contentDescription = cursorSizeLabel },
         value = config.size.value,
         onValueChange = { onUpdateConfig(config.copy(size = it.dp)) },
         valueRange = 24f..48f
@@ -253,33 +270,35 @@ private fun CursorThemeTab(
 
     // Neon Glow
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .toggleable(value = config.showNeonGlow, role = Role.Switch) { onUpdateConfig(config.copy(showNeonGlow = it)) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Neon Shimmer Glow", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text("Outer vibrant neon gradient aura for Sweet Cursor", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_neon), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_neon_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(
             checked = config.showNeonGlow,
-            onCheckedChange = { onUpdateConfig(config.copy(showNeonGlow = it)) }
+            onCheckedChange = null
         )
     }
 
     // Click Ripple Pulse
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .toggleable(value = config.showClickPulse, role = Role.Switch) { onUpdateConfig(config.copy(showClickPulse = it)) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Click Ripple Pulse", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text("Expanding neon gradient ring on pointer click", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_ripple), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(I18nR.string.cfit_desktop_theme_ripple_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(
             checked = config.showClickPulse,
-            onCheckedChange = { onUpdateConfig(config.copy(showClickPulse = it)) }
+            onCheckedChange = null
         )
     }
 }

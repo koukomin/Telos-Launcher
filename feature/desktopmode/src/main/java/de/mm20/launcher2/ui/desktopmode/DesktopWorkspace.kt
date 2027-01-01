@@ -128,6 +128,7 @@ fun DesktopWorkspace(
         ) {
             itemsIndexed(pinnedApps, key = { index, app -> "${app.key}#$index" }) { _, app ->
                 var showAppMenu by remember { mutableStateOf(false) }
+                var confirmUnpin by remember { mutableStateOf(false) }
 
                 val iconSizePx = 48.dp.toPixels().toInt()
                 val iconFlow = remember(app) { viewModel.getIcon(app, iconSizePx) }
@@ -138,6 +139,12 @@ fun DesktopWorkspace(
                         modifier = Modifier
                             .fillMaxSize()
                             .combinedClickable(
+                                onClickLabel = stringResource(
+                                    I18nR.string.cfit_desktop_launch_app, app.labelOverride ?: app.label,
+                                ),
+                                onLongClickLabel = stringResource(
+                                    I18nR.string.cfit_desktop_app_options, app.labelOverride ?: app.label,
+                                ),
                                 onClick = {
                                     launchOnDisplay(context, app, freeformActive)
                                 },
@@ -192,9 +199,30 @@ fun DesktopWorkspace(
                             text = { Text(stringResource(I18nR.string.menu_favorites_unpin)) },
                             onClick = {
                                 showAppMenu = false
-                                viewModel.unpin(app)
+                                confirmUnpin = true
                             },
                             leadingIcon = { Icon(painterResource(BaseR.drawable.star_24px_filled), null) }
+                        )
+                    }
+                    if (confirmUnpin) {
+                        AlertDialog(
+                            onDismissRequest = { confirmUnpin = false },
+                            title = { Text(stringResource(I18nR.string.cfit_desktop_unpin_title)) },
+                            text = {
+                                Text(stringResource(
+                                    I18nR.string.cfit_desktop_unpin_body, app.labelOverride ?: app.label,
+                                ))
+                            },
+                            confirmButton = {
+                                TextButton(onClick = { confirmUnpin = false; viewModel.unpin(app) }) {
+                                    Text(stringResource(I18nR.string.menu_favorites_unpin))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { confirmUnpin = false }) {
+                                    Text(stringResource(I18nR.string.hc_cancel))
+                                }
+                            },
                         )
                     }
                 }
@@ -231,7 +259,7 @@ fun DesktopWorkspace(
                         leadingIcon = { Icon(painterResource(BaseR.drawable.settings_24px), null) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Window Theme & Sweet Cursors") },
+                        text = { Text(stringResource(I18nR.string.cfit_desktop_theme_menu)) },
                         onClick = {
                             showContextMenu = false
                             onOpenThemeSettings()

@@ -683,7 +683,9 @@ private fun PlayerContent(
                         val name = context.contentResolver.query(subtitle, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
                         // a subtitle file is small: a huge file picked by mistake must not fill the memory
-                        val bytes = context.contentResolver.openInputStream(subtitle)!!.use { input ->
+                        val stream = context.contentResolver.openInputStream(subtitle)
+                            ?: error("The subtitle file could not be opened")
+                        val bytes = stream.use { input ->
                             val out = java.io.ByteArrayOutputStream()
                             val buffer = ByteArray(8192)
                             while (true) {
@@ -756,8 +758,11 @@ private fun PlayerContent(
             val outcome = SubtitleService.search(context, config, query)
             val best = outcome.results.firstOrNull { it.language in query.languages } ?: outcome.results.firstOrNull()
             if (best != null) {
-                val file = SubtitleFiles.fetch(context, SubtitleService.provider(context, config, best.provider)!!, best, key)
-                loadSubtitleFile(file, best.language.uppercase())
+                val provider = SubtitleService.provider(context, config, best.provider)
+                if (provider != null) {
+                    val file = SubtitleFiles.fetch(context, provider, best, key)
+                    loadSubtitleFile(file, best.language.uppercase())
+                }
             }
         }
     }

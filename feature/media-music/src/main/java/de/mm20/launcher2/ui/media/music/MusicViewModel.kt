@@ -329,7 +329,9 @@ class MusicViewModel : ViewModel() {
 
     /** Plays [list] as the queue, starting with the track at [index] */
     fun play(list: List<MusicTrack>, index: Int) {
-        val c = controller ?: run { pendingPlay = list to index; return }
+        // an empty queue must not replace what is playing (or queue a no-op for connect)
+        val start = MusicQueuePolicy.startIndex(list.size, index) ?: return
+        val c = controller ?: run { pendingPlay = list to start; return }
         val items = list.map { track ->
             MediaItem.Builder()
                 .setUri(track.uri)
@@ -344,7 +346,7 @@ class MusicViewModel : ViewModel() {
                 )
                 .build()
         }
-        c.setMediaItems(items, index.coerceIn(0, (items.size - 1).coerceAtLeast(0)), 0L)
+        c.setMediaItems(items, start, 0L)
         c.prepare()
         c.play()
     }
@@ -360,12 +362,13 @@ class MusicViewModel : ViewModel() {
 
     fun previous() {
         val c = controller ?: return
-        if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem()
+        if (MusicQueuePolicy.shouldRestartOnPrevious(c.currentPosition)) c.seekTo(0) else c.seekToPreviousMediaItem()
     }
 
     fun seekTo(positionMs: Long) {
-        controller?.seekTo(positionMs)
-        _positionMs.value = positionMs
+        val target = MusicQueuePolicy.clampSeekMs(positionMs, controller?.duration ?: 0L)
+        controller?.seekTo(target)
+        _positionMs.value = target
     }
 
     fun toggleShuffle() {
@@ -375,11 +378,9 @@ class MusicViewModel : ViewModel() {
 
     fun cycleRepeat() {
         val c = controller ?: return
-        c.repeatMode = when (c.repeatMode) {
-            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-            else -> Player.REPEAT_MODE_OFF
-        }
+        c.repeatMode = MusicQueuePolicy.nextRepeatMode(
+            c.repeatMode, Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL, Player.REPEAT_MODE_ONE,
+        )
     }
 
     fun stop() {

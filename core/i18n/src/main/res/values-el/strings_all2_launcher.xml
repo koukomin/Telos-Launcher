@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all2_loading">Φόρτωση…</string>
+    <string name="all2_retry">Δοκιμή ξανά</string>
+    <string name="all2_calc_clear_history_confirm">Όλοι οι αποθηκευμένοι υπολογισμοί θα διαγραφούν. Αυτό δεν αναιρείται.</string>
+    <string name="all2_calc_units_unavailable">Αυτός ο μετατροπέας δεν είναι διαθέσιμος αυτή τη στιγμή.</string>
+    <string name="all2_calc_vat_rate_invalid">Δώσε συντελεστή ΦΠΑ από 0 έως 1000.</string>
+    <string name="all2_weather_noaa_nws">NOAA · Ειδοποιήσεις National Weather Service</string>
+    <string name="all2_weather_noaa_nhc">NOAA · National Hurricane Center</string>
+    <string name="all2_weather_nws_title">Ειδοποιήσεις National Weather Service</string>
+    <string name="all2_weather_advisories_failed">Δεν φορτώθηκαν οι ειδοποιήσεις. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="all2_weather_breezy_missing">Το Breezy Weather δεν είναι εγκατεστημένο, οπότε οι ρυθμίσεις τοποθεσίας του δεν ανοίγουν.</string>
+    <string name="all2_notification_permission_denied">Η άδεια ειδοποιήσεων απορρίφθηκε, οπότε αυτό απενεργοποιήθηκε.</string>
+    <string name="all2_weather_daily_time_summary">Ώρα καθημερινής ειδοποίησης πρόγνωσης</string>
+    <string name="all2_weather_clear_data">Εκκαθάριση δεδομένων καιρού</string>
+    <string name="all2_weather_clear_data_summary">Αφαίρεση δεδομένων καιρού από τη βάση</string>
+    <string name="all2_weather_clear_data_confirm">Τα αποθηκευμένα δεδομένα καιρού θα διαγραφούν και θα κατέβουν ξανά όταν χρειαστεί.</string>
+    <string name="all2_weather_location_not_set">Δεν έχει οριστεί</string>
+    <string name="all2_voice_search_unavailable">Η φωνητική αναζήτηση δεν είναι διαθέσιμη σε αυτή τη συσκευή.</string>
+    <string name="all2_filters_active">Κάποια φίλτρα αναζήτησης είναι ενεργά</string>
+    <string name="all2_filters_inactive">Κανένα φίλτρο αναζήτησης δεν είναι ενεργό</string>
+    <string name="all2_drawer_no_letters">Καμία ενότητα</string>
+    <string name="all2_tags_empty">Δεν υπάρχουν ετικέτες ακόμη. Δημιούργησε μία ή άσε το Telos να κατηγοριοποιήσει τις εφαρμογές σου αυτόματα.</string>
+    <string name="all2_tags_auto_categorizing">Κατηγοριοποίηση…</string>
+    <string name="all2_hidden_items_empty">Τίποτα δεν είναι κρυμμένο. Ό,τι κρύψεις από την αναζήτηση θα εμφανίζεται εδώ.</string>
+</resources>

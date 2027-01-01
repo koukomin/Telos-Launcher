@@ -70,6 +70,22 @@ class CalcEngineTest {
     }
 
     @Test
+    fun `tan is undefined at odd quarter turns`() {
+        assertNull(CalcEngine.evaluateOrNull("tan(90)", true))
+        assertNull(CalcEngine.evaluateOrNull("tan(270)", true))
+        assertEquals(1.0, calc("tan(45)"), 1e-9)
+        assertEquals(0.0, calc("tan(180)"), 1e-9)
+    }
+
+    @Test
+    fun `deep nesting and long input are rejected instead of crashing`() {
+        assertNull(CalcEngine.evaluateOrNull("(".repeat(500) + "1" + ")".repeat(500), true))
+        assertNull(CalcEngine.evaluateOrNull("-".repeat(500) + "1", true))
+        assertNull(CalcEngine.evaluateOrNull("1+".repeat(400) + "1", true))
+        assertEquals(3.0, calc("((1+2))"), 1e-9)
+    }
+
+    @Test
     fun `trigonometry has no residue at multiples of the half turn`() {
         assertEquals("0", CalcEngine.format(CalcEngine.evaluate("sin(180)", true)))
         assertEquals("0", CalcEngine.format(CalcEngine.evaluate("cos(90)", true)))

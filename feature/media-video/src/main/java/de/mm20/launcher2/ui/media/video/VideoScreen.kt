@@ -47,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
@@ -548,6 +549,9 @@ private fun DetailPage(
     var seasonIndex by rememberSaveable(group.title) { mutableStateOf(0) }
     val season = seasons.getOrNull(seasonIndex.coerceIn(0, (seasons.size - 1).coerceAtLeast(0)))
     var expanded by rememberSaveable(group.title) { mutableStateOf(false) }
+    val overviewStateLabel = stringResource(
+        if (expanded) I18nR.string.mrtv_video_overview_collapse else I18nR.string.mrtv_video_overview_expand,
+    )
     var overflow by remember { mutableStateOf(false) }
     val title = meta?.title?.ifBlank { null } ?: group.title
     val shape = RoundedCornerShape(20.dp)
@@ -626,11 +630,12 @@ private fun DetailPage(
                 }
             }
         }
-        if (!meta?.overview.isNullOrBlank()) {
+        val overview = meta?.overview
+        if (!overview.isNullOrBlank()) {
             item(key = "overview") {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Text(
-                        meta!!.overview,
+                        overview,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = if (expanded) Int.MAX_VALUE else 3,
                         overflow = TextOverflow.Ellipsis,
@@ -638,7 +643,13 @@ private fun DetailPage(
                         modifier = Modifier.animateContentSize(),
                     )
                     if (overflow || expanded) {
-                        TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(0.dp)) {
+                        TextButton(
+                            onClick = { expanded = !expanded },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.semantics {
+                                stateDescription = overviewStateLabel
+                            },
+                        ) {
                             Text(stringResource(if (expanded) I18nR.string.au14_videoui_less else I18nR.string.au14_videoui_more))
                         }
                     }

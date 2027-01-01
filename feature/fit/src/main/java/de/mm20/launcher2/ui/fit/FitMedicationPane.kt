@@ -44,6 +44,20 @@ internal fun FitMedicationPane(
     val editingItem = items.firstOrNull { it.id == editing }
 
     if (editing != null) {
+        // The entry was removed while its editor was open: say so instead of
+        // silently turning the editor into an "add medication" form.
+        if (editing!!.isNotEmpty() && editingItem == null) {
+            AlertDialog(
+                onDismissRequest = { editing = null },
+                containerColor = virtualAppPopup(),
+                title = { Text(stringResource(I18nR.string.cfit_fit_med_not_found)) },
+                text = { Text(stringResource(I18nR.string.cfit_fit_med_not_found_body)) },
+                confirmButton = {
+                    TextButton(onClick = { editing = null }) { Text(stringResource(I18nR.string.close)) }
+                },
+            )
+            return
+        }
         MedicationEditor(
             item = editingItem,
             onSave = { onSave(it); editing = null },
@@ -65,6 +79,13 @@ internal fun FitMedicationPane(
                         TextButton(onClick = onAddSupplement) { Text(stringResource(I18nR.string.fit_add_supplement)) }
                         TextButton(onClick = { showHistory = !showHistory }) { Text(stringResource(I18nR.string.fit_med_history)) }
                     }
+                }
+                if (items.isEmpty()) item {
+                    Text(
+                        stringResource(I18nR.string.cfit_fit_med_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 items(items, key = { "local:${it.id}" }) { item ->
                     Column {
@@ -100,6 +121,13 @@ internal fun FitMedicationPane(
                 }
                 if (showHistory) {
                     item { Text(stringResource(I18nR.string.fit_med_history), style = MaterialTheme.typography.titleSmall) }
+                    if (history.isEmpty()) item {
+                        Text(
+                            stringResource(I18nR.string.cfit_fit_med_history_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     items(history.sortedByDescending { it.day }, key = { "history:${it.medicationId}:${it.day}" }) { event ->
                         Text("${event.day} · ${event.name}")
                         Text(stringResource(if (event.outcome == FitMedOutcome.Taken) I18nR.string.fit_taken else I18nR.string.fit_med_skipped),
@@ -185,7 +213,7 @@ private fun MedicationEditor(
                 item { OutlinedTextField(time, { time = it.take(80) }, label = { Text(stringResource(I18nR.string.clock_local)) }, singleLine = true) }
                 item {
                     TextButton(onClick = {
-                        val initial = reminder ?: 8 * 60
+                        val initial = fitReminderMinuteOfDay(reminder ?: 8 * 60)
                         android.app.TimePickerDialog(context, { _, hour, minute ->
                             reminder = hour * 60 + minute
                             notificationsAllowed = FitMedicationReminder.canNotify(context)
@@ -221,11 +249,15 @@ private fun MedicationEditor(
     )
 }
 
+/** A stored reminder minute is always read as a minute of the day, never wrapped by Calendar. */
+internal fun fitReminderMinuteOfDay(minute: Int): Int = minute.coerceIn(0, 24 * 60 - 1)
+
 @Composable
 private fun reminderTime(minute: Int): String {
     val context = LocalContext.current
-    val time = remember(minute) {
-        java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, minute / 60); set(java.util.Calendar.MINUTE, minute % 60) }.time
+    val safeMinute = fitReminderMinuteOfDay(minute)
+    val time = remember(safeMinute) {
+        java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, safeMinute / 60); set(java.util.Calendar.MINUTE, safeMinute % 60) }.time
     }
     return android.text.format.DateFormat.getTimeFormat(context).format(time)
 }
