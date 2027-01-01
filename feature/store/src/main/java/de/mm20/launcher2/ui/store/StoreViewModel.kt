@@ -416,7 +416,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
         }
         when (val action = result) {
             is StoreAction.Installed -> setState(item.id, StoreInstallUiState.Installed)
-            is StoreAction.Installing -> setState(item.id, StoreInstallUiState.Installing)
+            is StoreAction.Installing -> setState(item.id, StoreInstallUiState.Idle) // retained queue entry owns the pending UI
             is StoreAction.Skipped, is StoreAction.LaunchedPlayStore -> setState(item.id, StoreInstallUiState.Idle)
             is StoreAction.Failed -> {
                 if (action.signatureMismatch && openSourceOnMismatch && openInstallingStore(item.packageName)) {

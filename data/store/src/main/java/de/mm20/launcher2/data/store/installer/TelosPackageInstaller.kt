@@ -23,6 +23,32 @@ class TelosPackageInstaller(
     private val root = RootInstallBackend()
     private val sessionApi = SessionApiInstallBackend(context)
 
+    override fun hasPendingSystemInstall(packageName: String): Boolean = try {
+        context.packageManager.packageInstaller.mySessions.any { it.appPackageName == packageName }
+    } catch (_: RuntimeException) { true }
+
+    override suspend fun reconcileRetiredSession(packageName: String, pending: InstallResult.Pending): Boolean =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val sessionId = pending.sessionId ?: return@withContext false
+            try {
+                if (context.packageManager.packageInstaller.getSessionInfo(sessionId) != null)
+                    return@withContext false
+                // The exact session is gone, not necessarily successful. Restore our own
+                // journal and refresh the actual installed version; never infer installation.
+                val freezeToken = pending.freezeToken
+                if (freezeToken != null &&
+                    !freezeManager.finishFrozenUpdate(packageName, freezeToken) &&
+                    freezeManager.hasPendingFrozenUpdate(packageName)) return@withContext false
+                if (freezeManager.hasPendingFrozenUpdate(packageName)) return@withContext false
+                autoFreeze.endNetworkIsolation(packageName)
+                val versionCode = resolveInstalledVersionCode(context, packageName)
+                AppDatabase.getInstance(context).storeItemDao()
+                    .updateInstalledVersion(packageName, versionCode)
+                true
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+              catch (_: Exception) { false }
+        }
+
     override suspend fun isAvailable(): Boolean {
         // sessionApi.isAvailable() is always true - the standard API works unconditionally.
         return true
@@ -76,6 +102,7 @@ class TelosPackageInstaller(
 
     private suspend fun installOnIo(apk: File, packageName: String, silentOnly: Boolean = false): InstallResult {
         if (silentOnly && !canInstallSilentlyInBackground()) return failed()
+        if (hasPendingSystemInstall(packageName)) return failed()
         if (freezeManager.hasPendingFrozenUpdate(packageName)) return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.hf_store_installing))
         val isolate = options.global.value.playUpdateBlockNetwork
         if (isolate) autoFreeze.isolateNetworkForUpdate(packageName)
@@ -164,9 +191,9 @@ class TelosPackageInstaller(
         var lease: String? = null
         try {
             val frozen = freezeManager.isFrozen(packageName)
-            if (frozen) {
-                runCatching { freezeManager.unfreeze(packageName, fromUser = false) }
-            }
+            // Journal before any compatibility thaw. A silent device-owner install must
+            // not probe or use another privileged freeze backend.
+            if (silentOnly && frozen) return failed(IllegalStateException("Frozen app requires a foreground update"))
             val restorationBackend = if (silentOnly) "DeviceOwner" else if (frozen) freezeBackend()
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"
@@ -183,20 +210,24 @@ class TelosPackageInstaller(
                 shared.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 24 * 60 * 60 * 1000L }?.forEach { it.delete() }
                 val copy = File(shared, java.util.UUID.randomUUID().toString() + ".apk")
                 apk.inputStream().use { input -> copy.outputStream().use { input.copyTo(it, 64 * 1024) } }
+                val handoffId = java.util.UUID.randomUUID().toString()
                 context.startActivity(android.content.Intent(context, ExternalInstallActivity::class.java).apply {
                     addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     putExtra("component", component.flattenToString())
                     putExtra("file", copy.path)
                     putExtra(InstallResultReceiver.EXTRA_PACKAGE_NAME, packageName)
                     putExtra(InstallResultReceiver.EXTRA_FREEZE_TOKEN, lease)
+                    putExtra(InstallResultReceiver.EXTRA_HANDOFF_ID, handoffId)
+                    putExtra("previousVersion", resolveInstalledVersionCode(context, packageName) ?: Long.MIN_VALUE)
                     putExtra("version", if (android.os.Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong())
                 })
                 pending = true
-                return InstallResult.Pending
+                return InstallResult.Pending(handoffId = handoffId, freezeToken = lease)
             }
             if (selected != "session" && selected != "shizuku" && selected != "root") return failed(IllegalStateException("Unknown installer: $selected"))
-            return when (val result = sessionApi.install(apk, packageName, lease, silentOnly = silentOnly)) {
-                is BackendInstallResult.Success -> { pending = true; InstallResult.Pending }
+            var sessionId: Int? = null
+            return when (val result = sessionApi.install(apk, packageName, lease, silentOnly = silentOnly, onCommitted = { sessionId = it })) {
+                is BackendInstallResult.Success -> { pending = true; InstallResult.Pending(sessionId = sessionId, freezeToken = lease) }
                 is BackendInstallResult.Failed -> failed(result.cause, result.reason)
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -224,6 +255,7 @@ class TelosPackageInstaller(
         installOptions: de.mm20.launcher2.store.installer.InstallOptions,
     ): InstallResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (apks.isEmpty()) return@withContext failed(IllegalArgumentException("No APK files selected"))
+        if (hasPendingSystemInstall(packageName)) return@withContext failed()
         if (freezeManager.hasPendingFrozenUpdate(packageName)) {
             return@withContext InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.hf_store_installing))
         }
@@ -318,13 +350,14 @@ class TelosPackageInstaller(
         var lease: String? = null
         try {
             val frozen = freezeManager.isFrozen(packageName)
-            if (frozen) runCatching { freezeManager.unfreeze(packageName, fromUser = false) }
+            // beginFrozenUpdate captures and journals the original state before thawing.
             val restorationBackend = if (frozen) freezeBackend()
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"
             lease = freezeManager.beginFrozenUpdate(packageName, restorationBackend)
-            return when (val result = sessionApi.installSplits(apks, packageName, lease)) {
-                is BackendInstallResult.Success -> { pending = true; InstallResult.Pending }
+            var sessionId: Int? = null
+            return when (val result = sessionApi.installSplits(apks, packageName, lease, onCommitted = { sessionId = it })) {
+                is BackendInstallResult.Success -> { pending = true; InstallResult.Pending(sessionId = sessionId, freezeToken = lease) }
                 is BackendInstallResult.Failed -> failed(result.cause, result.reason)
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {

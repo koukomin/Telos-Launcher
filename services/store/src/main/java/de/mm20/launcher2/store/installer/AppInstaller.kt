@@ -5,7 +5,7 @@ import java.io.File
 sealed interface InstallResult {
     data object Success : InstallResult
     /** The install was handed off to the system installer UI; the outcome isn't known yet. */
-    data object Pending : InstallResult
+    data class Pending(val sessionId: Int? = null, val handoffId: String? = null, val freezeToken: String? = null) : InstallResult
     data class Failed(val reason: String, val cause: Throwable? = null, val signatureMismatch: Boolean = false) : InstallResult
 }
 
@@ -46,6 +46,13 @@ interface AppInstaller {
     /** Background update: do not ask for permissions or fall back to interactive installation. */
     suspend fun installSilently(apk: File, packageName: String): InstallResult =
         InstallResult.Failed("Silent installation is not available")
+
+    /** True when a previously handed-off system session is still present or cannot be checked safely. */
+    fun hasPendingSystemInstall(packageName: String): Boolean = false
+
+    /** Null/unknown is conservative; a retired exact session permits refreshing observed state,
+     * not claiming success. Implementations must verify that the session is absent again. */
+    suspend fun reconcileRetiredSession(packageName: String, pending: InstallResult.Pending): Boolean = false
 
     /** Installs a split-APK bundle ([apks] must include the base APK first). */
     suspend fun installSplits(

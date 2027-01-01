@@ -17,12 +17,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import de.mm20.launcher2.store.installer.InstallEvents
+import de.mm20.launcher2.store.installer.InstallEvent
 import de.mm20.launcher2.store.options.StoreOptions
 import de.mm20.launcher2.store.updater.StoreInstallQueue
 import de.mm20.launcher2.store.updater.StoreQueueEntry
@@ -130,6 +131,7 @@ class StoreActionHandler(
             val packageName = detected ?: item.packageName
             if (packageName == context.packageName && !StoreUpdatePolicy.isTelosLauncher(item, context.packageName))
                 return@withDownloadedApk StoreAction.Skipped
+            if (installer.hasPendingSystemInstall(packageName)) return@withDownloadedApk StoreAction.Skipped
             if (!queue.beginInstall(item.id, packageName)) return@withDownloadedApk StoreAction.Skipped
             val current = currentRequest(item) ?: return@withDownloadedApk StoreAction.Skipped
             if (!authorize(current)) return@withDownloadedApk StoreAction.Skipped
@@ -139,9 +141,19 @@ class StoreActionHandler(
             // Subscribe before the handoff so even an immediate PackageInstaller callback is
             // not lost. Once handed off, neither queue Cancel nor closing the screen may cancel
             // the install or free the package reservation while the system owns it.
-            val completion = CoroutineScope(Dispatchers.Default).async(start = CoroutineStart.UNDISPATCHED) {
-                InstallEvents.events.first { it.packageName == packageName }
+            val results = Channel<InstallEvent>(Channel.BUFFERED)
+            val completion = CoroutineScope(Dispatchers.Default).launch(start = CoroutineStart.UNDISPATCHED) {
+                InstallEvents.events.collect { event ->
+                    if (event.packageName == packageName) results.send(event)
+                }
             }
+            suspend fun terminal(pending: InstallResult.Pending): InstallEvent {
+                while (true) {
+                    val event = results.receive()
+                    if (event.matches(pending)) return event
+                }
+            }
+            var retained = false
             try {
                 currentCoroutineContext().ensureActive()
                 // The user explicitly requested this install (or automatic permission was
@@ -151,11 +163,29 @@ class StoreActionHandler(
                     when (val result = if (silentOnly) installer.installSilently(apkFile, packageName) else installer.install(apkFile, packageName)) {
                         is InstallResult.Success -> StoreAction.Installed
                         is InstallResult.Pending -> {
-                            val event = withTimeoutOrNull(PENDING_RESULT_TIMEOUT) { completion.await() }
-                            when {
-                                event == null -> StoreAction.Installing // unknown, never claim success
-                                event.success -> StoreAction.Installed
-                                else -> StoreAction.Failed(event.details)
+                            val event = withTimeoutOrNull(PENDING_RESULT_TIMEOUT) { terminal(result) }
+                            if (event != null) {
+                                if (event.success) StoreAction.Installed else StoreAction.Failed(event.details)
+                            } else {
+                                // Transfer the visible reservation to the process-local monitor.
+                                // A timeout alone is not evidence that Android released the install.
+                                queue.retainPending(item.id) {
+                                    try {
+                                        if (result.sessionId == null) {
+                                            terminal(result) // external activity owns its result
+                                        } else {
+                                            var missing = 0
+                                            while (true) {
+                                                if (withTimeoutOrNull(5_000) { terminal(result) } != null) break
+                                                val stillActive = installer.hasPendingSystemInstall(packageName)
+                                                missing = if (stillActive) 0 else missing + 1
+                                                if (missing >= 3 && installer.reconcileRetiredSession(packageName, result)) break
+                                            }
+                                        }
+                                    } finally { completion.cancel(); results.cancel() }
+                                }
+                                retained = true
+                                StoreAction.Installing // never claim success from elapsed time
                             }
                         }
                         is InstallResult.Failed -> {
@@ -164,7 +194,9 @@ class StoreActionHandler(
                         }
                     }
                 }
-            } finally { completion.cancel() }
+            } finally {
+                if (!retained) { completion.cancel(); results.cancel() }
+            }
         }
     }
 

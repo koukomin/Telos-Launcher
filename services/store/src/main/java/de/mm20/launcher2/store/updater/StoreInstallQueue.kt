@@ -2,6 +2,10 @@ package de.mm20.launcher2.store.updater
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -22,6 +26,7 @@ data class StoreQueueEntry(
     val launcher: Boolean,
     val phase: StoreQueuePhase = StoreQueuePhase.Queued,
     val paused: Boolean = false,
+    val awaitingResult: Boolean = false,
 )
 
 data class StoreQueueSnapshot(
@@ -45,6 +50,8 @@ class StoreInstallQueue(
     val state: StateFlow<StoreQueueSnapshot> = mutable
     private val jobs = mutableMapOf<String, Job>()
     private val cancelled = mutableSetOf<String>()
+    private val pendingMonitors = mutableMapOf<String, suspend () -> Unit>()
+    private val monitorScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private fun publish(entries: List<StoreQueueEntry>, paused: Boolean = mutable.value.paused) {
         mutable.value = StoreQueueSnapshot(entries, paused, mutable.value.revision + 1)
@@ -82,11 +89,21 @@ class StoreInstallQueue(
         } finally {
             // Caller cancellation must not release a package while its handoff is still pending.
             withContext(NonCancellable) { task.join() }
-            synchronized(lock) {
+            val monitor = synchronized(lock) {
                 jobs.remove(request.id)
                 cancelled.remove(request.id)
                 resumeTransfer(request.id)
-                publish(mutable.value.entries.filterNot { it.id == request.id })
+                pendingMonitors.remove(request.id).also { deferred ->
+                    if (deferred == null) publish(mutable.value.entries.filterNot { it.id == request.id })
+                }
+            }
+            if (monitor != null) monitorScope.launch {
+                // A monitor returns only on a real terminal event or verified session
+                // disappearance. Unexpected exceptions retain the visible reservation.
+                try {
+                    monitor()
+                    synchronized(lock) { publish(mutable.value.entries.filterNot { it.id == request.id }) }
+                } catch (_: Exception) { /* unknown outcome; reservation remains */ }
             }
         }
     }
@@ -139,6 +156,13 @@ class StoreInstallQueue(
             }
             state.first { it.revision != seen }
         }
+    }
+
+    /** Transfer a handed-off reservation out of the caller's lifetime; never cancel it. */
+    fun retainPending(id: String, monitor: suspend () -> Unit) = synchronized(lock) {
+        check(entry(id)?.phase == StoreQueuePhase.Installing) { "Install was not handed off" }
+        pendingMonitors[id] = monitor
+        publish(mutable.value.entries.map { if (it.id == id) it.copy(awaitingResult = true) else it })
     }
 
     fun pauseAll() = synchronized(lock) {

@@ -137,6 +137,7 @@ fun StoreQueueControls() {
                                 Column(Modifier.weight(1f)) {
                                     Text(task.label)
                                     Text(stringResource(when {
+                                        task.awaitingResult -> I18nR.string.store_installer_pending
                                         task.phase == de.mm20.launcher2.store.updater.StoreQueuePhase.Installing -> I18nR.string.hf_store_installing
                                         task.paused || queue.paused -> I18nR.string.dl_state_paused
                                         task.phase == de.mm20.launcher2.store.updater.StoreQueuePhase.Queued -> I18nR.string.dl_state_queued
