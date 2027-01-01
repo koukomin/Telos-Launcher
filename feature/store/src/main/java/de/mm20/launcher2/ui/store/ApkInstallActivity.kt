@@ -35,7 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,7 +132,7 @@ private fun ApkInstallerScreen(
     val autoFreeze: AutoFreezeController = koinInject()
     val storeOptions: StoreOptions = koinInject()
     val profileManager: de.mm20.launcher2.profiles.ProfileManager = koinInject()
-    val profiles by profileManager.profiles.collectAsState(emptyList())
+    val profiles by profileManager.profiles.collectAsStateWithLifecycle(emptyList())
     val workProfiles = profiles.filter { it.type == de.mm20.launcher2.profiles.Profile.Type.Work }
 
     var queueIndex by remember { mutableIntStateOf(0) }

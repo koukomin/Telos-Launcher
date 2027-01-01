@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Edició de text / fletxes del cursor</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gestor del porta-retalls Telos</string>
+    <string name="keyboard_panel_paste_image">Toca per enganxar la imatge</string>
+    <string name="keyboard_stt_listening">Escoltant…</string>
+    <string name="keyboard_stt_ready">Estat: llest (instal·lat)</string>
+    <string name="keyboard_stt_downloading_pct">Baixant: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verificant la integritat del model…</string>
+    <string name="keyboard_stt_error">Error: %1$s</string>
+    <string name="keyboard_stt_size">Mida: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Baixant el model de reconeixement de veu per a %1$s…</string>
+    <string name="keyboard_stt_models_title">Dictat sense connexió i models</string>
+    <string name="more_a_media_space_error">⚠️ %1$s ha trobat un problema temporal</string>
+</resources>

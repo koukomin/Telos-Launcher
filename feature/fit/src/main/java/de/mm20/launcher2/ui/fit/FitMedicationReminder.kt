@@ -29,7 +29,7 @@ internal data class FitMedEvent(
 )
 
 internal object FitMedicationReminder {
-    private const val ACTION = "de.mm20.launcher2.FIT_MEDICATION_REMINDER"
+    internal const val ACTION = "de.mm20.launcher2.FIT_MEDICATION_REMINDER"
     private const val CHANNEL = "fit_medication_reminders"
     private const val REQUEST = 1187
 
@@ -112,6 +112,13 @@ internal object FitMedicationReminder {
 
 class FitReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Explicit broadcasts are not constrained by the receiver's manifest filters.
+        if (intent.action != FitMedicationReminder.ACTION &&
+            intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_TIME_CHANGED &&
+            intent.action != Intent.ACTION_TIMEZONE_CHANGED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
         val pending = goAsync()
         Thread {
             try {

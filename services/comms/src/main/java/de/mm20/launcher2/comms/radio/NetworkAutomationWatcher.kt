@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
+import androidx.core.content.ContextCompat
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -37,7 +38,7 @@ class NetworkAutomationWatcher(context: Context, settings: CommsSettings) {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
         }
-        appContext.registerReceiver(receiver, filter)
+        ContextCompat.registerReceiver(appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         registered = true
     }
 

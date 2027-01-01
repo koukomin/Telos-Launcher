@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Tekstoredaktado / kursoraj sagoj</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos-tondujo</string>
+    <string name="keyboard_panel_paste_image">Tuŝu por alglui bildon</string>
+    <string name="keyboard_stt_listening">Aŭskultante…</string>
+    <string name="keyboard_stt_ready">Stato: preta (instalita)</string>
+    <string name="keyboard_stt_downloading_pct">Elŝutante: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Kontrolante modelan integrecon…</string>
+    <string name="keyboard_stt_error">Eraro: %1$s</string>
+    <string name="keyboard_stt_size">Grandeco: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Elŝutante parolrekonan modelon por %1$s…</string>
+    <string name="keyboard_stt_models_title">Senreta voĉtajpado kaj modeloj</string>
+    <string name="more_a_media_space_error">⚠️ %1$s renkontis provizoran problemon</string>
+</resources>

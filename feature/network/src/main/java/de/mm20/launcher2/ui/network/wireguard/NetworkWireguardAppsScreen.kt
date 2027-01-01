@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import de.mm20.launcher2.ui.network.firewall.NetAppIcon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,9 +65,9 @@ fun NetworkWireguardAppsScreen() {
     val wg: WireguardController = koinInject()
     val dir: AppDirectory = koinInject()
     val scope = rememberCoroutineScope()
-    val apps by dir.apps.collectAsState()
-    val configs by wg.configs.collectAsState()
-    val assignments by wg.assignments.collectAsState()
+    val apps by dir.apps.collectAsStateWithLifecycle()
+    val configs by wg.configs.collectAsStateWithLifecycle()
+    val assignments by wg.assignments.collectAsStateWithLifecycle()
 
     var query by rememberSaveable { mutableStateOf("") }
     var showSystem by rememberSaveable { mutableStateOf(false) }

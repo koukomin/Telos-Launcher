@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
+import androidx.core.content.getSystemService
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.freeze.FreezeSettings
@@ -30,7 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
@@ -66,8 +67,8 @@ internal class AppRepositoryImpl(
 ) : AppRepository {
     private val scope = CoroutineScope(TelosDispatchers.Disk + Job())
 
-    private val launcherApps =
-        context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+    private val launcherApps: LauncherApps =
+        requireNotNull(context.getSystemService<LauncherApps>()) { "LauncherApps system service unavailable" }
 
     private val installedApps = MutableStateFlow<List<LauncherApp>>(emptyList())
 
@@ -368,7 +369,8 @@ internal class AppRepositoryImpl(
     override suspend fun findIconlessApps(): List<Application> = withContext(TelosDispatchers.Disk) {
         val existing = installedApps.value.map { it.componentName.packageName to it.user }.toSet()
         val pm = context.packageManager
-        profiles.first().flatMap { profile ->
+        // No profile emitted yet (or an empty list) means nothing to scan, not a crash.
+        (profiles.firstOrNull() ?: emptyList()).flatMap { profile ->
             // MATCH_UNINSTALLED_PACKAGES is required to see packages hidden via
             // DevicePolicyManager.setApplicationHidden (the Icebox/Island freeze mechanism) -
             // without it they're excluded just like truly uninstalled packages. Filter back down

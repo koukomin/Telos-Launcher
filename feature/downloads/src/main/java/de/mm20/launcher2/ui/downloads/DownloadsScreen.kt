@@ -55,7 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,9 +112,9 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val torrentController: TorrentController = koinInject()
     val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
-    val tasks by manager.tasks.collectAsState()
-    val settings by manager.settings.values.collectAsState()
-    val blocked by manager.blockReason.collectAsState()
+    val tasks by manager.tasks.collectAsStateWithLifecycle()
+    val settings by manager.settings.values.collectAsStateWithLifecycle()
+    val blocked by manager.blockReason.collectAsStateWithLifecycle()
 
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
     val filterHistory = rememberVirtualTabHistory(filter) { filter = it }
@@ -660,7 +660,7 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
 fun TransferUploadSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val vm: TransferUploadViewModel = viewModel()
-    val uploadState by vm.controller.state.collectAsState()
+    val uploadState by vm.controller.state.collectAsStateWithLifecycle()
     val selectedUri = uploadState.file
     val selectedService = uploadState.service
     val busy = uploadState.busy

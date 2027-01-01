@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Tekstbewerking / cursortoetsen</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos-klembordbeheer</string>
+    <string name="keyboard_panel_paste_image">Tik om de afbeelding te plakken</string>
+    <string name="keyboard_stt_listening">Luistert…</string>
+    <string name="keyboard_stt_ready">Status: gereed (geïnstalleerd)</string>
+    <string name="keyboard_stt_downloading_pct">Downloaden: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Integriteit van model controleren…</string>
+    <string name="keyboard_stt_error">Fout: %1$s</string>
+    <string name="keyboard_stt_size">Grootte: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Spraakherkenningsmodel voor %1$s downloaden…</string>
+    <string name="keyboard_stt_models_title">Offline spraakinvoer en modellen</string>
+    <string name="more_a_media_space_error">⚠️ %1$s heeft een tijdelijk probleem</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_b_tab_home">Ana sayfa</string>
+    <string name="sysui_b_tab_tweaks">İnce ayarlar</string>
+    <string name="sysui_b_tab_security">Güvenlik</string>
+    <string name="sysui_b_tab_shizuku">Shizuku</string>
+    <string name="sysui_b_tab_battery">Pil</string>
+    <string name="sysui_b_tab_watchdog">İzleme</string>
+    <string name="sysui_b_shizuku_off">Shizuku kapalı</string>
+    <string name="sysui_b_search_placeholder">Sistem özelliklerini ara</string>
+    <string name="sysui_b_processes_show_all">Tümünü göster (%1$d)</string>
+    <string name="sysui_b_processes_show_less">Daha az göster (%1$d)</string>
+</resources>

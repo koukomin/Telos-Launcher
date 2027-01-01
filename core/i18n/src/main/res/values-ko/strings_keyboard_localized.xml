@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ 텍스트 편집 / 커서 방향키</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos 클립보드 관리자</string>
+    <string name="keyboard_panel_paste_image">탭하여 이미지 붙여넣기</string>
+    <string name="keyboard_stt_listening">듣는 중…</string>
+    <string name="keyboard_stt_ready">상태: 준비 완료 (설치됨)</string>
+    <string name="keyboard_stt_downloading_pct">다운로드 중: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">모델 무결성 확인 중…</string>
+    <string name="keyboard_stt_error">오류: %1$s</string>
+    <string name="keyboard_stt_size">크기: 약 40 MB</string>
+    <string name="keyboard_stt_download_language">%1$s 음성 인식 모델 다운로드 중…</string>
+    <string name="keyboard_stt_models_title">오프라인 음성 입력 및 모델</string>
+    <string name="more_a_media_space_error">⚠️ %1$s에 일시적인 문제가 발생했습니다</string>
+</resources>

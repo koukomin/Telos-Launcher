@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ แก้ไขข้อความ / ปุ่มลูกศรเคอร์เซอร์</string>
+    <string name="keyboard_panel_clipboard_title">📋 ตัวจัดการคลิปบอร์ด Telos</string>
+    <string name="keyboard_panel_paste_image">แตะเพื่อวางรูปภาพ</string>
+    <string name="keyboard_stt_listening">กำลังฟัง…</string>
+    <string name="keyboard_stt_ready">สถานะ: พร้อม (ติดตั้งแล้ว)</string>
+    <string name="keyboard_stt_downloading_pct">กำลังดาวน์โหลด: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">กำลังตรวจสอบความสมบูรณ์ของโมเดล…</string>
+    <string name="keyboard_stt_error">ข้อผิดพลาด: %1$s</string>
+    <string name="keyboard_stt_size">ขนาด: ประมาณ 40 MB</string>
+    <string name="keyboard_stt_download_language">กำลังดาวน์โหลดโมเดลรู้จำเสียงสำหรับ %1$s…</string>
+    <string name="keyboard_stt_models_title">การพิมพ์ด้วยเสียงแบบออฟไลน์และโมเดล</string>
+    <string name="more_a_media_space_error">⚠️ %1$s พบปัญหาชั่วคราว</string>
+</resources>

@@ -78,4 +78,5 @@ dependencies {
     implementation(project(":services:badges"))
 
     testImplementation(libs.bundles.tests)
+    testImplementation(libs.robolectric)
 }

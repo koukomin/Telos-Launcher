@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Textredigering / markörpilar</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos urklippshanterare</string>
+    <string name="keyboard_panel_paste_image">Tryck för att klistra in bilden</string>
+    <string name="keyboard_stt_listening">Lyssnar…</string>
+    <string name="keyboard_stt_ready">Status: klar (installerad)</string>
+    <string name="keyboard_stt_downloading_pct">Hämtar: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Kontrollerar modellens integritet…</string>
+    <string name="keyboard_stt_error">Fel: %1$s</string>
+    <string name="keyboard_stt_size">Storlek: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Hämtar taligenkänningsmodell för %1$s…</string>
+    <string name="keyboard_stt_models_title">Offline-röstinmatning och modeller</string>
+    <string name="more_a_media_space_error">⚠️ %1$s stötte på ett tillfälligt problem</string>
+</resources>

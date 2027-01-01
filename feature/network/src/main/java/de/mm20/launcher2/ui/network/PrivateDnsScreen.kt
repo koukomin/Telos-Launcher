@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,9 +56,9 @@ data object PrivateDnsRoute : NavKey
 @Composable
 fun PrivateDnsScreen() {
     val vm: PrivateDnsVM = viewModel()
-    val state by vm.state.collectAsState()
+    val state by vm.state.collectAsStateWithLifecycle()
     val networkSettings: NetworkSettings = koinInject()
-    val config by networkSettings.values.collectAsState()
+    val config by networkSettings.values.collectAsStateWithLifecycle()
     val shizuku: ShizukuManager = koinInject()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

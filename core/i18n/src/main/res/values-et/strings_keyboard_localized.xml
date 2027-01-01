@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Teksti redigeerimine / nooleklahvid</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telose lõikelaud</string>
+    <string name="keyboard_panel_paste_image">Pildi kleepimiseks puuduta</string>
+    <string name="keyboard_stt_listening">Kuulamine…</string>
+    <string name="keyboard_stt_ready">Olek: valmis (paigaldatud)</string>
+    <string name="keyboard_stt_downloading_pct">Allalaadimine: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Mudeli tervikluse kontrollimine…</string>
+    <string name="keyboard_stt_error">Viga: %1$s</string>
+    <string name="keyboard_stt_size">Suurus: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Kõnetuvastusmudeli allalaadimine keelele %1$s…</string>
+    <string name="keyboard_stt_models_title">Võrguühenduseta häälsisestus ja mudelid</string>
+    <string name="more_a_media_space_error">⚠️ Rakendusel %1$s tekkis ajutine probleem</string>
+</resources>

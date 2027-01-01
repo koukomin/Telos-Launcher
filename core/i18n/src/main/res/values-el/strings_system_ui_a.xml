@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">Έλεγχος…</string>
+    <string name="sysui_a_shizuku_starting">Εκκίνηση Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">Το Shizuku δεν μπόρεσε να ξεκινήσει. Έλεγξε τα βήματα ρύθμισης παρακάτω και δοκίμασε ξανά.</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">Διακοπή Shizuku;</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">Οι προνομιούχες λειτουργίες (freeze, tweaks, battery guard) θα σταματήσουν να δουλεύουν μέχρι να ξεκινήσει ξανά το Shizuku.</string>
+    <string name="sysui_a_shizuku_stop_confirm">Διακοπή</string>
+    <string name="sysui_a_shell_confirm_title">Εκτέλεση προνομιούχας εντολής;</string>
+    <string name="sysui_a_shell_confirm_body">Αυτή η εντολή εκτελείται με δικαιώματα Shizuku/root και μπορεί να αλλάξει ρυθμίσεις συστήματος:\n\n%1$s</string>
+    <string name="sysui_a_shell_running">Εκτέλεση…</string>
+    <string name="sysui_a_shell_exit_code">Κωδικός εξόδου: %1$d</string>
+    <string name="sysui_a_shell_truncated">Η έξοδος περικόπηκε στους πρώτους %1$d χαρακτήρες.</string>
+    <string name="sysui_a_shell_timed_out">Η εντολή έληξε λόγω χρονικού ορίου.</string>
+    <string name="sysui_a_shell_empty_output">(καμία έξοδος)</string>
+    <string name="sysui_a_shell_failed">Η εντολή δεν μπόρεσε να εκτελεστεί. Βεβαιώσου ότι το Shizuku ή το root είναι διαθέσιμο.</string>
+    <string name="sysui_a_battery_checking">Έλεγχος προνομιούχας πρόσβασης…</string>
+    <string name="sysui_a_battery_status_on">Το battery guard είναι ενεργό και η προνομιούχα πρόσβαση είναι διαθέσιμη.</string>
+    <string name="sysui_a_battery_status_off">Το battery guard είναι ανενεργό.</string>
+    <string name="sysui_a_battery_status_no_privileged">Το battery guard είναι ενεργό, αλλά λείπει η προνομιούχα πρόσβαση, οπότε οι κανόνες του δεν θα εφαρμοστούν.</string>
+    <string name="sysui_a_battery_not_applied">Δεν θα εφαρμοστεί χωρίς Shizuku ή root.</string>
+    <string name="sysui_a_battery_open_shizuku">Άνοιγμα ρύθμισης Shizuku</string>
+    <string name="sysui_a_battery_radio_2g_warning">Το 2G είναι πολύ αργό και μπορεί να καθυστερήσει μηνύματα και δεδομένα κλήσεων· ορισμένα δίκτυα δεν το υποστηρίζουν πλέον.</string>
+    <string name="sysui_a_battery_data_warning">Η απενεργοποίηση δεδομένων κινητής με σβηστή οθόνη μπορεί να καθυστερήσει μηνύματα, email και κλήσεις μέσω δεδομένων μέχρι να ξυπνήσεις τη συσκευή.</string>
+    <string name="sysui_a_battery_holds_gps_label">Εξαιρέσεις GPS: %1$s</string>
+    <string name="sysui_a_battery_holds_call_label">Εξαιρέσεις κλήσεων: %1$s</string>
+    <string name="sysui_a_battery_holds_none">καμία εγκατεστημένη</string>
+    <string name="sysui_a_tweaks_checking">Έλεγχος προνομιούχας πρόσβασης…</string>
+    <string name="sysui_a_tweaks_no_backend">Δεν υπάρχει συνδεδεμένο προνομιούχο backend. Ξεκίνα το Shizuku ή δώσε root και κάνε νέο έλεγχο.</string>
+    <string name="sysui_a_tweaks_recheck">Νέος έλεγχος σύνδεσης</string>
+    <string name="sysui_a_tweaks_toggle_failed">Το tweak δεν μπόρεσε να εφαρμοστεί. Έλεγξε ότι το Shizuku ή το root είναι ακόμη διαθέσιμο.</string>
+    <string name="sysui_a_tweaks_unsupported">Δεν υποστηρίζεται σε αυτή τη συσκευή.</string>
+    <string name="sysui_a_tweaks_pending">Εφαρμογή…</string>
+</resources>

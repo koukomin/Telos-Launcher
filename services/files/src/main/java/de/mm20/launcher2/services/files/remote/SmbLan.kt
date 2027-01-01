@@ -7,6 +7,7 @@ import android.os.Build
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
 import java.net.InetAddress
 
@@ -19,7 +20,9 @@ data class SmbHost(val name: String, val host: String, val port: Int)
 object SmbLan {
     fun parseHost(input: String): Pair<String, String> {
         var s = input.trim()
-        if (s.startsWith("smb://", true)) s = s.removePrefix("smb://").removePrefix("SMB://")
+        // removePrefix is case-sensitive, so strip by length after the
+        // case-insensitive check ("Smb://host" used to keep its scheme).
+        if (s.startsWith("smb://", true)) s = s.substring("smb://".length)
         s = s.trim().trim('/')
         val host = s.substringBefore('/').substringBefore(':').ifBlank { s }
         val share = s.substringAfter('/', "").substringBefore('/').trim('/', '\\')
@@ -27,7 +30,8 @@ object SmbLan {
     }
 
     fun discover(context: Context): Flow<List<SmbHost>> {
-        val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager
+        val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager
+            ?: return flowOf(emptyList())
         return merge(watch(nsd, "_smb._tcp."), watch(nsd, "_microsoft-ds._tcp."))
     }
 

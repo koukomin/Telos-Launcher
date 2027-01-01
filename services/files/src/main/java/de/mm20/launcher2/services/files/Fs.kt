@@ -166,7 +166,7 @@ class RootFs(private val shizuku: Boolean = false) : Fs {
                 name = name,
                 isDir = type == "d",
                 size = if (type == "d") -1 else size.toLongOrNull() ?: 0,
-                modified = runCatching { date.parse("$day $time")!!.time }.getOrDefault(0),
+                modified = runCatching { date.parse("$day $time")?.time ?: 0L }.getOrDefault(0),
                 permissions = perms,
                 owner = owner,
                 isLink = isLink,

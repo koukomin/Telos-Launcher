@@ -28,6 +28,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 fun CoroutineScope.syncAction(context: Context, done: () -> Unit = {}, action: (Setup) -> Unit) = launch {
     try {
@@ -43,11 +44,11 @@ private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, ACTIVITY, SETUP, 
 fun SyncDashboard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val setup by SyncStore.state.collectAsState()
-    val mode by SyncStore.mode.collectAsState()
-    val running by SyncStore.running.collectAsState()
-    val progress by SyncStore.progress.collectAsState()
-    val report by SyncStore.preview.collectAsState()
+    val setup by SyncStore.state.collectAsStateWithLifecycle()
+    val mode by SyncStore.mode.collectAsStateWithLifecycle()
+    val running by SyncStore.running.collectAsStateWithLifecycle()
+    val progress by SyncStore.progress.collectAsStateWithLifecycle()
+    val report by SyncStore.preview.collectAsStateWithLifecycle()
     var page by remember { mutableStateOf(Page.HOME) }
     var editing by remember { mutableStateOf(SyncJob()) }
     var backends by remember { mutableStateOf(emptyMap<String, String>()) }

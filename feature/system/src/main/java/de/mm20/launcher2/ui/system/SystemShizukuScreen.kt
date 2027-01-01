@@ -37,6 +37,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -76,6 +80,8 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.layout.UiRadius
+import de.mm20.launcher2.ui.layout.UiSpacing
 import de.mm20.launcher2.ui.settings.security.TelosShizukuAppsPanel
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -101,7 +107,14 @@ fun SystemShizukuTab() {
     var automaticPairing by rememberSaveable { mutableStateOf(true) }
     var requestingAccess by remember { mutableStateOf(false) }
     var starting by remember { mutableStateOf(false) }
-    var rootAvailable by remember { mutableStateOf(false) }
+    // Tri-state: null = still checking, so the setup checklist does not flash on rooted devices.
+    var rootAvailable by remember { mutableStateOf<Boolean?>(null) }
+    var shellRunning by remember { mutableStateOf(false) }
+    var shellExitCode by remember { mutableStateOf<Int?>(null) }
+    var shellTruncated by remember { mutableStateOf(false) }
+    var shellTimedOut by remember { mutableStateOf(false) }
+    var showShellConfirm by rememberSaveable { mutableStateOf(false) }
+    var showStopConfirm by rememberSaveable { mutableStateOf(false) }
     var devOptionsEnabled by remember { mutableStateOf(isDeveloperOptionsEnabled(context)) }
     var pairingA11yEnabled by remember { mutableStateOf(isPairingAccessibilityEnabled(context)) }
     var showDevOptsDialog by rememberSaveable { mutableStateOf(false) }
@@ -148,16 +161,15 @@ fun SystemShizukuTab() {
             rootAvailable = hasRoot
             if (hasRoot) {
                 TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Root)
-                    .onSuccess { res ->
-                        log = res
+                    .onSuccess {
+                        log = ""
                         Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
                         pendingRestartWatchdog = false
                         if (auto) TelosShizukuWatchdog.start(context)
                     }
-                    .onFailure { err ->
-                        val msg = err.message.orEmpty().ifBlank { context.getString(I18nR.string.telos_shizuku_pair_fail) }
-                        log = msg
-                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    .onFailure {
+                        // Friendly message in the banner only; no raw exception, no duplicate Toast.
+                        log = context.getString(I18nR.string.sysui_a_shizuku_start_failed)
                     }
                 return
             }
@@ -165,16 +177,13 @@ fun SystemShizukuTab() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 val quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
                 if (quick.isSuccess) {
-                    log = quick.getOrDefault("")
+                    log = ""
                     Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
                     pendingRestartWatchdog = false
                     if (auto) TelosShizukuWatchdog.start(context)
                 } else {
-                    val msg = quick.exceptionOrNull()?.message.orEmpty()
-                        .ifBlank { context.getString(I18nR.string.telos_shizuku_usb) }
-                    log = msg
+                    log = context.getString(I18nR.string.sysui_a_shizuku_start_failed)
                     showUsbSection = true
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                 }
                 return
             }
@@ -204,7 +213,7 @@ fun SystemShizukuTab() {
                 }
             }
             if (quick.isSuccess) {
-                log = quick.getOrDefault("")
+                log = ""
                 Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
                 pendingRestartWatchdog = false
                 if (auto) TelosShizukuWatchdog.start(context)
@@ -262,21 +271,104 @@ fun SystemShizukuTab() {
         )
     }
 
+    if (showStopConfirm) {
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { showStopConfirm = false },
+            title = { Text(stringResource(I18nR.string.sysui_a_shizuku_stop_confirm_title)) },
+            text = { Text(stringResource(I18nR.string.sysui_a_shizuku_stop_confirm_body)) },
+            confirmButton = {
+                Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    onClick = {
+                        showStopConfirm = false
+                        scope.launch {
+                            pendingRestartWatchdog = false
+                            TelosShizukuWatchdog.stop(context)
+                            TelosShizukuHost.stop(context)
+                            TelosShizukuHost.refresh(context)
+                            Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_stop), Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                ) {
+                    Text(stringResource(I18nR.string.sysui_a_shizuku_stop_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStopConfirm = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showShellConfirm) {
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { showShellConfirm = false },
+            title = { Text(stringResource(I18nR.string.sysui_a_shell_confirm_title)) },
+            text = {
+                SelectionContainer {
+                    Text(stringResource(I18nR.string.sysui_a_shell_confirm_body, shellCmd))
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showShellConfirm = false
+                        shellRunning = true
+                        shellExitCode = null
+                        shellTruncated = false
+                        shellTimedOut = false
+                        scope.launch {
+                            try {
+                                ShizukuProcesses.init(context)
+                                val r = TelosShellEngine.execResult(shellCmd, timeoutMs = 15_000L)
+                                val combined = r.stdout + r.stderr
+                                shellTruncated = combined.length > 4000
+                                shellOut = combined.take(4000)
+                                    .ifBlank { context.getString(I18nR.string.sysui_a_shell_empty_output) }
+                                shellExitCode = r.exitCode
+                                shellTimedOut = r.timedOut
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                shellOut = context.getString(I18nR.string.sysui_a_shell_failed)
+                            } finally {
+                                shellRunning = false
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(I18nR.string.telos_shizuku_run))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showShellConfirm = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+
     val running = host.running
     val phase = host.pairing.phase
     val pairingActive = phase == TelosShizukuHost.PairingPhase.Searching ||
         phase == TelosShizukuHost.PairingPhase.WaitingForCode ||
         phase == TelosShizukuHost.PairingPhase.Working
-    val showSetupSection = !rootAvailable && (!devOptionsEnabled || !pairingA11yEnabled)
+    val showSetupSection = rootAvailable == false && (!devOptionsEnabled || !pairingA11yEnabled)
 
-    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium)) {
         // 1. Hero Status Card with Single Primary Start/Stop Control
         item {
             Card(
                 modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 4.dp)
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(UiRadius.Large),
                 colors = CardDefaults.cardColors(
                     containerColor = if (running) MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -345,20 +437,8 @@ fun SystemShizukuTab() {
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (running) {
-                            Button(
-                                onClick = {
-                                    scope.launch {
-                                        pendingRestartWatchdog = false
-                                        TelosShizukuWatchdog.stop(context)
-                                        TelosShizukuHost.stop(context)
-                                        TelosShizukuHost.refresh(context)
-                                        Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_stop), Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError,
-                                ),
+                            FilledTonalButton(
+                                onClick = { showStopConfirm = true },
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text(stringResource(I18nR.string.telos_shizuku_card_stop))
@@ -383,21 +463,61 @@ fun SystemShizukuTab() {
                                 onClick = { scope.launch { handleStartAction() } },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(stringResource(I18nR.string.telos_shizuku_card_start))
+                                if (starting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier
+                                            .padding(end = UiSpacing.Small)
+                                            .size(18.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                    Text(stringResource(I18nR.string.sysui_a_shizuku_starting))
+                                } else {
+                                    Text(stringResource(I18nR.string.telos_shizuku_card_start))
+                                }
                             }
                         }
                     }
 
+                    if (!running && rootAvailable == null && !starting) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(end = UiSpacing.Small)
+                                    .size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Text(
+                                text = stringResource(I18nR.string.sysui_a_checking),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
                     if (pairingActive) {
-                        Text(
-                            text = when (phase) {
-                                TelosShizukuHost.PairingPhase.Searching -> stringResource(I18nR.string.telos_shizuku_pair_searching)
-                                TelosShizukuHost.PairingPhase.Working -> stringResource(I18nR.string.telos_shizuku_pair_working)
-                                else -> stringResource(I18nR.string.telos_shizuku_pair_waiting)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(end = UiSpacing.Small)
+                                    .size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Text(
+                                text = when (phase) {
+                                    TelosShizukuHost.PairingPhase.Searching -> stringResource(I18nR.string.telos_shizuku_pair_searching)
+                                    TelosShizukuHost.PairingPhase.Working -> stringResource(I18nR.string.telos_shizuku_pair_working)
+                                    else -> stringResource(I18nR.string.telos_shizuku_pair_waiting)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth(),
@@ -425,12 +545,14 @@ fun SystemShizukuTab() {
                             text = stringResource(I18nR.string.telos_shizuku_pair_ok),
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     } else if (phase == TelosShizukuHost.PairingPhase.Failed) {
                         Text(
                             text = stringResource(I18nR.string.telos_shizuku_pair_fail),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
 
@@ -438,7 +560,9 @@ fun SystemShizukuTab() {
                         Banner(
                             text = log,
                             icon = BaseR.drawable.warning_24px,
-                            modifier = Modifier.padding(top = 4.dp),
+                            modifier = Modifier
+                                .padding(top = UiSpacing.XSmall)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                 }
@@ -592,23 +716,59 @@ fun SystemShizukuTab() {
                         value = shellCmd,
                         onValueChange = { if (it.length < 512) shellCmd = it },
                         label = { Text(stringResource(I18nR.string.telos_shizuku_shell)) },
+                        enabled = !shellRunning,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    FilledTonalButton(onClick = {
-                        scope.launch {
-                            ShizukuProcesses.init(context)
-                            val r = TelosShellEngine.execResult(shellCmd, timeoutMs = 15_000L)
-                            shellOut = (r.stdout + r.stderr).take(4000)
+                    FilledTonalButton(
+                        enabled = !shellRunning && shellCmd.isNotBlank(),
+                        onClick = { showShellConfirm = true },
+                    ) {
+                        if (shellRunning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(end = UiSpacing.Small)
+                                    .size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Text(stringResource(I18nR.string.sysui_a_shell_running))
+                        } else {
+                            Text(stringResource(I18nR.string.telos_shizuku_run))
                         }
-                    }) {
-                        Text(stringResource(I18nR.string.telos_shizuku_run))
                     }
                     if (shellOut.isNotBlank()) {
-                        Text(
-                            text = shellOut,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SelectionContainer {
+                            Text(
+                                text = shellOut,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                        shellExitCode?.let { code ->
+                            Text(
+                                text = stringResource(I18nR.string.sysui_a_shell_exit_code, code),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (code == 0) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            )
+                        }
+                        if (shellTimedOut) {
+                            Text(
+                                text = stringResource(I18nR.string.sysui_a_shell_timed_out),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        if (shellTruncated) {
+                            Text(
+                                text = stringResource(I18nR.string.sysui_a_shell_truncated, 4000),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -668,6 +828,14 @@ fun ShizukuAuthorizationButton(
 ) {
     if (running && !authorized) {
         FilledTonalButton(onClick = onRequest, enabled = !requesting, modifier = Modifier.fillMaxWidth()) {
+            if (requesting) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .padding(end = UiSpacing.Small)
+                        .size(18.dp),
+                    strokeWidth = 2.dp,
+                )
+            }
             Text(stringResource(I18nR.string.telos_system_wifi_grant_shizuku))
         }
     }

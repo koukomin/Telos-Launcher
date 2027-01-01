@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,7 +49,7 @@ import org.koin.compose.koinInject
 /** True when the user asked for no animations */
 @Composable
 fun rememberReduceAnimations(): Boolean {
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     return reduce
 }
 

@@ -93,6 +93,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
@@ -951,7 +952,9 @@ private fun Modifier.searchBarAnimation(
 
     val modifier =
         if (component?.showSearchBar == false && config.searchBarStyle == SearchBarStyle.Hidden) {
-            Modifier.alpha(0f)
+            // Fully transparent: keep it out of the accessibility tree too,
+            // otherwise TalkBack can focus an invisible search bar.
+            Modifier.alpha(0f).clearAndSetSemantics { }
         } else {
             Modifier.offset(y = offset)
         }

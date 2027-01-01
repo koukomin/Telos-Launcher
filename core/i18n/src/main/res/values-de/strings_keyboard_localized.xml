@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Textbearbeitung / Cursortasten</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos-Zwischenablage</string>
+    <string name="keyboard_panel_paste_image">Zum Einfügen des Bildes tippen</string>
+    <string name="keyboard_stt_listening">Hört zu…</string>
+    <string name="keyboard_stt_ready">Status: bereit (installiert)</string>
+    <string name="keyboard_stt_downloading_pct">Download: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Modellintegrität wird überprüft…</string>
+    <string name="keyboard_stt_error">Fehler: %1$s</string>
+    <string name="keyboard_stt_size">Größe: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Spracherkennungsmodell für %1$s wird heruntergeladen…</string>
+    <string name="keyboard_stt_models_title">Offline-Spracheingabe und Modelle</string>
+    <string name="more_a_media_space_error">⚠️ Bei %1$s ist ein vorübergehendes Problem aufgetreten</string>
+</resources>

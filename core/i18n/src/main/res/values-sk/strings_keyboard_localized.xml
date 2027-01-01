@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Úprava textu / šípky kurzora</string>
+    <string name="keyboard_panel_clipboard_title">📋 Správca schránky Telos</string>
+    <string name="keyboard_panel_paste_image">Ťuknite na vloženie obrázka</string>
+    <string name="keyboard_stt_listening">Počúvanie…</string>
+    <string name="keyboard_stt_ready">Stav: pripravené (nainštalované)</string>
+    <string name="keyboard_stt_downloading_pct">Sťahovanie: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Overovanie integrity modelu…</string>
+    <string name="keyboard_stt_error">Chyba: %1$s</string>
+    <string name="keyboard_stt_size">Veľkosť: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Sťahovanie modelu rozpoznávania reči pre %1$s…</string>
+    <string name="keyboard_stt_models_title">Offline hlasové zadávanie a modely</string>
+    <string name="more_a_media_space_error">⚠️ V aplikácii %1$s nastal dočasný problém</string>
+</resources>
