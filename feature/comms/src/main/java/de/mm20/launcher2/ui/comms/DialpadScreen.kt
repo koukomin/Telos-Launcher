@@ -44,7 +44,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -102,7 +104,42 @@ fun DialpadScreen(initialNumber: String = "") {
     val hideLetters by viewModel.hideDialpadLetters.collectAsStateWithLifecycle()
     val vaultUnlocked by viewModel.isVaultUnlocked.collectAsStateWithLifecycle()
     val vaultAuthRequested by viewModel.vaultAuthRequested.collectAsStateWithLifecycle()
-    val sims = remember { de.mm20.launcher2.comms.telephony.TelosDialer.callCapableSims(context) }
+    // Dual-SIM selector state. callCapableSims is empty without READ_PHONE_STATE, so ask for
+    // the phone permissions once (not again after a denial: rationale then shows) and refresh
+    // on resume, e.g. after granting in Settings or inserting a SIM/eSIM profile.
+    var sims by remember {
+        mutableStateOf(de.mm20.launcher2.comms.telephony.TelosDialer.callCapableSims(context))
+    }
+    var showSimPicker by remember { mutableStateOf(false) }
+    val lastUsedSim by viewModel.lastUsedSim.collectAsStateWithLifecycle()
+    val defaultOutgoingSimId = remember(sims) {
+        de.mm20.launcher2.comms.telephony.TelosDialer.defaultOutgoingSimId(context)
+    }
+    val selectedSimId = preselectSimId(
+        sims.map { it.handle.id }, lastUsedSim.ifBlank { null }, defaultOutgoingSimId,
+    )
+    val selectedSim = sims.firstOrNull { it.handle.id == selectedSimId }
+    val phonePermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+    ) { sims = de.mm20.launcher2.comms.telephony.TelosDialer.callCapableSims(context) }
+    LaunchedEffect(Unit) {
+        val wanted = listOf(
+            android.Manifest.permission.READ_PHONE_STATE,
+            android.Manifest.permission.CALL_PHONE,
+        ).filter {
+            androidx.core.content.ContextCompat.checkSelfPermission(context, it) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        val activity = context as? android.app.Activity
+        if (wanted.isNotEmpty() && activity != null &&
+            wanted.any { !activity.shouldShowRequestPermissionRationale(it) }
+        ) {
+            phonePermissionLauncher.launch(wanted.toTypedArray())
+        }
+    }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        sims = de.mm20.launcher2.comms.telephony.TelosDialer.callCapableSims(context)
+    }
     val sipSettings: de.mm20.launcher2.preferences.comms.CommsSettings = org.koin.compose.koinInject()
     val sipEnabled by sipSettings.sipEnabled.collectAsStateWithLifecycle(false)
     val sipMode by sipSettings.sipOutgoing.collectAsStateWithLifecycle("choose")
@@ -260,6 +297,14 @@ fun DialpadScreen(initialNumber: String = "") {
                     }
                 }
 
+                // SIM chips (dual SIM/eSIM only; renders nothing for a single line)
+                SimSelectorRow(
+                    sims = sims,
+                    selectedId = selectedSimId,
+                    onSelect = { viewModel.selectSim(it.handle) },
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -269,23 +314,47 @@ fun DialpadScreen(initialNumber: String = "") {
                 ) {
                     Box(Modifier.weight(1f))
                     if (sims.size >= 2) {
-                        sims.take(2).forEach { sim ->
-                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                FloatingActionButton(
-                                    onClick = {
-                                        viewModel.dialSim(
-                                            context,
-                                            input.filter { it.isDigit() || it == '+' || it == '*' || it == '#' },
-                                            sim.handle,
-                                        )
-                                    },
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(56.dp),
-                                    shape = CircleShape,
-                                ) {
-                                    Text(sim.label.take(4), style = MaterialTheme.typography.labelSmall)
-                                }
+                        // One call button for the SIM selected on the chips above;
+                        // long-press opens the SIM picker. Box+combinedClickable because
+                        // FloatingActionButton has no long-press.
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier = Modifier
+                                    .size(68.dp)
+                                    .clip(CircleShape)
+                                    .background(RdCallGreen)
+                                    .combinedClickable(
+                                        role = androidx.compose.ui.semantics.Role.Button,
+                                        onClick = {
+                                            val number = input.filter {
+                                                it.isDigit() || it == '+' || it == '*' || it == '#'
+                                            }
+                                            val sim = selectedSim
+                                            if (sim != null) {
+                                                viewModel.dialSim(context, number, sim.handle)
+                                            } else {
+                                                viewModel.dial(context)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (vibrate) {
+                                                haptic.performHapticFeedback(
+                                                    HapticFeedbackType.LongPress
+                                                )
+                                            }
+                                            showSimPicker = true
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painterResource(BaseR.drawable.rd_ic_phone_green_vector),
+                                    contentDescription = stringResource(
+                                        I18nR.string.dual_sim_call_button_description
+                                    ),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp),
+                                )
                             }
                         }
                     } else {
@@ -430,6 +499,17 @@ fun DialpadScreen(initialNumber: String = "") {
                 }
             }
         }
+    }
+    if (showSimPicker) {
+        SimPickerDialog(
+            sims = sims,
+            selectedId = selectedSimId,
+            onSelect = {
+                viewModel.selectSim(it.handle)
+                showSimPicker = false
+            },
+            onDismiss = { showSimPicker = false },
+        )
     }
 }
 

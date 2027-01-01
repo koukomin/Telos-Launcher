@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dual_sim_selector_description">Επιλογή SIM για την κλήση</string>
+    <string name="dual_sim_chip">Κλήση από %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, επιλεγμένη για την επόμενη κλήση</string>
+    <string name="dual_sim_picker_title">Κλήση από</string>
+    <string name="dual_sim_call_button_description">Κλήση. Παρατεταμένο πάτημα για επιλογή SIM</string>
+</resources>
