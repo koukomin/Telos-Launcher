@@ -278,15 +278,19 @@ class ArchiveFs(private val archive: File) : Fs {
         val tmp = File.createTempFile("arcw", ".bin")
         return try {
             tmp.writeBytes(bytes)
-            zipMutate { z ->
-                runCatching { z.removeFile(inner) }
-                val params = net.lingala.zip4j.model.ZipParameters()
-                params.fileNameInZip = inner
-                z.addFile(tmp, params)
-                true
-            }
+            zipPutFile(inner, tmp)
         } finally { tmp.delete() }
     }
+
+    /** Stores [file] as [inner] streaming from disk; the file is never loaded into memory. */
+    private fun zipPutFile(inner: String, file: File): Boolean =
+        zipMutate { z ->
+            runCatching { z.removeFile(inner) }
+            val params = net.lingala.zip4j.model.ZipParameters()
+            params.fileNameInZip = inner
+            z.addFile(file, params)
+            true
+        }
     override fun exists(path: String) = inner(path).isEmpty() || items.any { it.path == inner(path) }
     override fun totalSize(path: String): Long = items.filter { !it.isDir && (inner(path).isEmpty() || it.path == inner(path) || it.path.startsWith(inner(path) + "/")) }.sumOf { it.size.coerceAtLeast(0L) }
     override fun openWrite(path: String): OutputStream {
@@ -294,11 +298,20 @@ class ArchiveFs(private val archive: File) : Fs {
         val inner = inner(path)
         val tmp = File.createTempFile("arcw", ".bin")
         return object : FilterOutputStream(tmp.outputStream()) {
+            private val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+
             override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
+
+            // INVARIANT: close() is idempotent, and a failed store into the archive is
+            // reported as IOException instead of silently dropping the written entry;
+            // callers copying through openWrite must never believe a lost file was saved.
             override fun close() {
+                if (!closed.compareAndSet(false, true)) return
                 try {
                     super.close()
-                    zipPut(inner, tmp.readBytes())
+                    if (!zipPutFile(inner, tmp)) {
+                        throw IOException("Failed to write $inner into ${archive.name}")
+                    }
                 } finally { tmp.delete() }
             }
         }

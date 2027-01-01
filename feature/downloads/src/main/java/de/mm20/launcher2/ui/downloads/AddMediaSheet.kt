@@ -68,7 +68,9 @@ import de.mm20.launcher2.downloads.media.MediaRuntime
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 /** Video and audio from sites (yt-dlp): paste a link, analyze it, choose quality and extras, download */
@@ -298,15 +300,22 @@ private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Int)
 @Composable
 fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val webAppRepository: WebAppShortcutRepository = koinInject()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
-            val text = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes().take(4 * 1024 * 1024).toByteArray().decodeToString() }
-            }.getOrNull().orEmpty()
-            val n = runtime.importCookies(text)
-            Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
-            onChanged()
+            // Read off the main thread and cap the bytes before loading them: the picked
+            // file may be huge (wrong file, renamed video) and must not be read whole.
+            scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { readBoundedBytes(it).decodeToString() }
+                    }.getOrNull().orEmpty()
+                }
+                val n = runtime.importCookies(text)
+                Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
+                onChanged()
+            }
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
