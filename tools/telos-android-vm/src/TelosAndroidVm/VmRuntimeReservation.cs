@@ -5,6 +5,9 @@ using System.Text.Json;
 
 namespace Telos.AndroidVm;
 
+internal enum VmFleetOwnership { OwnedRunning, NotOwnedUnknown, PendingOrUnverified, MatchingProcessNotOwned, StaleReservation }
+internal enum VmReservationProcessState { Gone, Matches, Unknown }
+
 /// <summary>Persistent crash guard in addition to the live vault lease. It never kills a PID.</summary>
 internal sealed class VmRuntimeReservation
 {
@@ -63,6 +66,43 @@ internal sealed class VmRuntimeReservation
                 $"Reservation: {path}. Inspect the process and its full command line/disk path in your OS. " +
                 "Only after confirming no QEMU process uses this vault or any dependent clone, move this reservation to a backup location and retry. Never kill a process based on this PID alone.");
         }
+    }
+
+    // Read-only observation, never claims an externally-owned process is a
+    // running guest and never cleans a stale marker from a status refresh.
+    internal static VmFleetOwnership ObserveFleet(string root, string? cloneDisk, bool ownedRunning,
+        Func<Identity, VmReservationProcessState>? probe = null)
+    {
+        if (ownedRunning) return VmFleetOwnership.OwnedRunning;
+        Identity identity;
+        try { identity = Read(ReservationPath(root, cloneDisk)); }
+        catch (FileNotFoundException) { return VmFleetOwnership.NotOwnedUnknown; }
+        catch (DirectoryNotFoundException) { return VmFleetOwnership.NotOwnedUnknown; }
+        catch { return VmFleetOwnership.PendingOrUnverified; }
+        if (identity is not { Pid: > 0, StartUtcTicks: > 0 }) return VmFleetOwnership.PendingOrUnverified;
+        try
+        {
+            return (probe ?? InspectRecordedProcess)(identity) switch
+            {
+                VmReservationProcessState.Gone => VmFleetOwnership.StaleReservation,
+                VmReservationProcessState.Matches => VmFleetOwnership.MatchingProcessNotOwned,
+                _ => VmFleetOwnership.PendingOrUnverified
+            };
+        }
+        catch { return VmFleetOwnership.PendingOrUnverified; }
+    }
+
+    private static VmReservationProcessState InspectRecordedProcess(Identity identity)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(identity.Pid!.Value);
+            if (process.HasExited) return VmReservationProcessState.Gone;
+            return process.StartTime.ToUniversalTime().Ticks == identity.StartUtcTicks
+                ? VmReservationProcessState.Matches : VmReservationProcessState.Unknown;
+        }
+        catch (ArgumentException) { return VmReservationProcessState.Gone; }
+        catch { return VmReservationProcessState.Unknown; }
     }
 
     internal static VmRuntimeReservation Create(string root, string? cloneDisk, string activeDisk)

@@ -23,6 +23,12 @@ public static class Localization
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
     {
+        ["fleet_owned_running"] = "Owned process running",
+        ["fleet_matching_not_owned"] = "Matching reserved process (not owned)",
+        ["fleet_reservation_unknown"] = "Reservation pending or unverified",
+        ["fleet_stale_reservation"] = "Stale reservation (recorded process exited)",
+        ["fleet_not_owned_unknown"] = "Not owned — status unknown",
+        ["fleet_summary"] = "Fleet: {0} VM(s), {1} owned process(es) running; {2} not verified as running.",
         ["warm_snapshot_unavailable"] = "Warm resume unavailable (saved preference only)",
         ["safety_snapshot_unavailable"] = "Automatic RAM safety snapshot unavailable (saved preference only)",
         ["ram_snapshot_unavailable"] = "RAM snapshot save/restore is disabled until encrypted storage and resume compatibility are verified. Existing snapshots are retained.",
@@ -226,6 +232,12 @@ public static class Localization
 
     private static readonly Dictionary<string, string> El = new(StringComparer.Ordinal)
     {
+        ["fleet_owned_running"] = "Ενεργή διεργασία υπό τον έλεγχό μας",
+        ["fleet_matching_not_owned"] = "Υπάρχει αντίστοιχη δεσμευμένη διεργασία (όχι υπό τον έλεγχό μας)",
+        ["fleet_reservation_unknown"] = "Δέσμευση εκκρεμής ή μη επαληθευμένη",
+        ["fleet_stale_reservation"] = "Παρωχημένη δέσμευση (η καταγεγραμμένη διεργασία τερματίστηκε)",
+        ["fleet_not_owned_unknown"] = "Εκτός ελέγχου μας — άγνωστη κατάσταση",
+        ["fleet_summary"] = "Σύνολο: {0} VM, {1} ενεργές διεργασίες υπό τον έλεγχό μας· {2} χωρίς επιβεβαίωση λειτουργίας.",
         ["warm_snapshot_unavailable"] = "Η γρήγορη επαναφορά δεν είναι διαθέσιμη (μόνο αποθηκευμένη προτίμηση)",
         ["safety_snapshot_unavailable"] = "Το αυτόματο στιγμιότυπο RAM ασφαλείας δεν είναι διαθέσιμο (μόνο αποθηκευμένη προτίμηση)",
         ["ram_snapshot_unavailable"] = "Η αποθήκευση και επαναφορά στιγμιοτύπων RAM είναι απενεργοποιημένη μέχρι να επαληθευτούν η κρυπτογραφημένη αποθήκευση και η συμβατότητα επαναφοράς. Τα υπάρχοντα στιγμιότυπα διατηρούνται.",
@@ -431,6 +443,12 @@ public static class Localization
     {
         ["de"] = new()
         {
+            ["fleet_owned_running"] = "Eigener Prozess läuft",
+            ["fleet_matching_not_owned"] = "Passender reservierter Prozess (nicht unter eigener Kontrolle)",
+            ["fleet_reservation_unknown"] = "Reservierung ausstehend oder ungeprüft",
+            ["fleet_stale_reservation"] = "Veraltete Reservierung (erfasster Prozess beendet)",
+            ["fleet_not_owned_unknown"] = "Nicht unter eigener Kontrolle — Status unbekannt",
+            ["fleet_summary"] = "Flotte: {0} VM(s), {1} eigene laufende Prozesse; bei {2} ist der Betrieb nicht bestätigt.",
             ["warm_snapshot_unavailable"] = "Schnellfortsetzung nicht verfügbar (nur gespeicherte Einstellung)",
             ["safety_snapshot_unavailable"] = "Automatischer RAM-Sicherheitsschnappschuss nicht verfügbar (nur gespeicherte Einstellung)",
             ["ram_snapshot_unavailable"] = "RAM-Schnappschüsse können erst nach Prüfung der verschlüsselten Speicherung und Wiederaufnahmekompatibilität gespeichert oder wiederhergestellt werden. Vorhandene Schnappschüsse bleiben erhalten.",
@@ -449,6 +467,12 @@ public static class Localization
         },
         ["fr"] = new()
         {
+            ["fleet_owned_running"] = "Processus sous notre contrôle actif",
+            ["fleet_matching_not_owned"] = "Processus réservé correspondant (hors de notre contrôle)",
+            ["fleet_reservation_unknown"] = "Réservation en attente ou non vérifiée",
+            ["fleet_stale_reservation"] = "Réservation obsolète (processus enregistré arrêté)",
+            ["fleet_not_owned_unknown"] = "Hors de notre contrôle — état inconnu",
+            ["fleet_summary"] = "Parc : {0} VM, {1} processus actifs sous notre contrôle ; {2} sans fonctionnement confirmé.",
             ["warm_snapshot_unavailable"] = "Reprise rapide indisponible (préférence enregistrée uniquement)",
             ["safety_snapshot_unavailable"] = "Instantané RAM de sécurité automatique indisponible (préférence enregistrée uniquement)",
             ["ram_snapshot_unavailable"] = "L’enregistrement et la restauration des instantanés RAM sont désactivés tant que le chiffrement du stockage et la compatibilité de reprise ne sont pas vérifiés. Les instantanés existants sont conservés.",
@@ -467,6 +491,12 @@ public static class Localization
         },
         ["es"] = new()
         {
+            ["fleet_owned_running"] = "Proceso bajo nuestro control en ejecución",
+            ["fleet_matching_not_owned"] = "Proceso reservado coincidente (fuera de nuestro control)",
+            ["fleet_reservation_unknown"] = "Reserva pendiente o sin verificar",
+            ["fleet_stale_reservation"] = "Reserva obsoleta (el proceso registrado terminó)",
+            ["fleet_not_owned_unknown"] = "Fuera de nuestro control — estado desconocido",
+            ["fleet_summary"] = "Flota: {0} VM, {1} procesos activos bajo nuestro control; {2} sin ejecución confirmada.",
             ["warm_snapshot_unavailable"] = "Reanudación rápida no disponible (solo preferencia guardada)",
             ["safety_snapshot_unavailable"] = "Instantánea RAM de seguridad automática no disponible (solo preferencia guardada)",
             ["ram_snapshot_unavailable"] = "Se ha desactivado el guardado y la restauración de instantáneas de RAM hasta verificar el almacenamiento cifrado y la compatibilidad de reanudación. Se conservan las instantáneas existentes.",
@@ -485,6 +515,12 @@ public static class Localization
         },
         ["it"] = new()
         {
+            ["fleet_owned_running"] = "Processo sotto il nostro controllo in esecuzione",
+            ["fleet_matching_not_owned"] = "Processo riservato corrispondente (fuori dal nostro controllo)",
+            ["fleet_reservation_unknown"] = "Prenotazione in sospeso o non verificata",
+            ["fleet_stale_reservation"] = "Prenotazione obsoleta (processo registrato terminato)",
+            ["fleet_not_owned_unknown"] = "Fuori dal nostro controllo — stato sconosciuto",
+            ["fleet_summary"] = "Flotta: {0} VM, {1} processi attivi sotto il nostro controllo; {2} senza esecuzione verificata.",
             ["warm_snapshot_unavailable"] = "Ripresa rapida non disponibile (solo preferenza salvata)",
             ["safety_snapshot_unavailable"] = "Snapshot RAM di sicurezza automatico non disponibile (solo preferenza salvata)",
             ["ram_snapshot_unavailable"] = "Il salvataggio e il ripristino degli snapshot RAM sono disattivati finché non vengono verificati l’archiviazione cifrata e la compatibilità di ripresa. Gli snapshot esistenti vengono conservati.",
@@ -502,6 +538,12 @@ public static class Localization
         },
         ["pt"] = new()
         {
+            ["fleet_owned_running"] = "Processo sob o nosso controlo em execução",
+            ["fleet_matching_not_owned"] = "Processo reservado correspondente (fora do nosso controlo)",
+            ["fleet_reservation_unknown"] = "Reserva pendente ou não verificada",
+            ["fleet_stale_reservation"] = "Reserva antiga (o processo registado terminou)",
+            ["fleet_not_owned_unknown"] = "Fora do nosso controlo — estado desconhecido",
+            ["fleet_summary"] = "Frota: {0} VM, {1} processos ativos sob o nosso controlo; {2} sem execução confirmada.",
             ["warm_snapshot_unavailable"] = "Retoma rápida indisponível (apenas preferência guardada)",
             ["safety_snapshot_unavailable"] = "Instantâneo de RAM de segurança automático indisponível (apenas preferência guardada)",
             ["ram_snapshot_unavailable"] = "A gravação e o restauro de instantâneos de RAM estão desativados até serem verificados o armazenamento cifrado e a compatibilidade da retoma. Os instantâneos existentes são mantidos.",
@@ -519,6 +561,12 @@ public static class Localization
         },
         ["ru"] = new()
         {
+            ["fleet_owned_running"] = "Управляемый нами процесс работает",
+            ["fleet_matching_not_owned"] = "Совпадающий зарезервированный процесс (не под нашим управлением)",
+            ["fleet_reservation_unknown"] = "Резервирование ожидает проверки или не подтверждено",
+            ["fleet_stale_reservation"] = "Устаревшее резервирование (записанный процесс завершён)",
+            ["fleet_not_owned_unknown"] = "Вне нашего управления — состояние неизвестно",
+            ["fleet_summary"] = "Парк: {0} ВМ, {1} работающих процессов под нашим управлением; работа {2} не подтверждена.",
             ["warm_snapshot_unavailable"] = "Быстрое возобновление недоступно (только сохранённая настройка)",
             ["safety_snapshot_unavailable"] = "Автоматический защитный снимок ОЗУ недоступен (только сохранённая настройка)",
             ["ram_snapshot_unavailable"] = "Сохранение и восстановление снимков ОЗУ отключены до проверки шифрования хранилища и совместимости возобновления. Существующие снимки сохранены.",
@@ -536,6 +584,12 @@ public static class Localization
         },
         ["tr"] = new()
         {
+            ["fleet_owned_running"] = "Denetimimizdeki işlem çalışıyor",
+            ["fleet_matching_not_owned"] = "Eşleşen ayrılmış işlem (denetimimiz dışında)",
+            ["fleet_reservation_unknown"] = "Ayırma beklemede veya doğrulanmadı",
+            ["fleet_stale_reservation"] = "Eski ayırma kaydı (kaydedilen işlem sonlandı)",
+            ["fleet_not_owned_unknown"] = "Denetimimiz dışında — durum bilinmiyor",
+            ["fleet_summary"] = "Filo: {0} VM, {1} çalışmakta olan denetimimizdeki işlem; {2} VM’nin çalışması doğrulanmadı.",
             ["warm_snapshot_unavailable"] = "Hızlı devam kullanılamıyor (yalnızca kayıtlı tercih)",
             ["safety_snapshot_unavailable"] = "Otomatik RAM güvenlik anlık görüntüsü kullanılamıyor (yalnızca kayıtlı tercih)",
             ["ram_snapshot_unavailable"] = "Şifreli depolama ve devam uyumluluğu doğrulanana kadar RAM anlık görüntülerini kaydetme ve geri yükleme devre dışı. Mevcut görüntüler korunur.",
@@ -553,6 +607,12 @@ public static class Localization
         },
         ["nl"] = new()
         {
+            ["fleet_owned_running"] = "Proces onder eigen beheer draait",
+            ["fleet_matching_not_owned"] = "Overeenkomend gereserveerd proces (niet onder eigen beheer)",
+            ["fleet_reservation_unknown"] = "Reservering in behandeling of niet geverifieerd",
+            ["fleet_stale_reservation"] = "Verouderde reservering (geregistreerd proces beëindigd)",
+            ["fleet_not_owned_unknown"] = "Niet onder eigen beheer — status onbekend",
+            ["fleet_summary"] = "Vloot: {0} VM's, {1} draaiende processen onder eigen beheer; bij {2} is het draaien niet bevestigd.",
             ["warm_snapshot_unavailable"] = "Snel hervatten niet beschikbaar (alleen opgeslagen voorkeur)",
             ["safety_snapshot_unavailable"] = "Automatische RAM-veiligheidsmomentopname niet beschikbaar (alleen opgeslagen voorkeur)",
             ["ram_snapshot_unavailable"] = "RAM-momentopnamen opslaan en herstellen is uitgeschakeld totdat versleutelde opslag en hervattingscompatibiliteit zijn geverifieerd. Bestaande momentopnamen blijven behouden.",

@@ -122,6 +122,53 @@ internal static class HostSafetyTests
         return Task.CompletedTask;
     }
 
+    internal static Task FleetOwnership(string work)
+    {
+        string root = Path.Combine(work, "fleet-readonly");
+        Directory.CreateDirectory(root);
+        string disk = Path.Combine(root, "primary.qcow2");
+        // An unrelated local listener (such as an unused ADB port when
+        // offline) is irrelevant to exact process ownership.
+        using var unrelated = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        unrelated.Start();
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false) == VmFleetOwnership.NotOwnedUnknown);
+        Check(VmRuntimeReservation.ObserveFleet(root, null, true) == VmFleetOwnership.OwnedRunning);
+        VmRuntimeReservation reservation;
+        using (VmHostSafety.AcquireVaultLease(root))
+            reservation = VmRuntimeReservation.Create(root, null, disk);
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false) == VmFleetOwnership.PendingOrUnverified);
+        using var current = System.Diagnostics.Process.GetCurrentProcess();
+        reservation.RecordProcess(current);
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false) == VmFleetOwnership.MatchingProcessNotOwned);
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false, _ => VmReservationProcessState.Gone) == VmFleetOwnership.StaleReservation);
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false, _ => VmReservationProcessState.Unknown) == VmFleetOwnership.PendingOrUnverified);
+        // Observing a stale fixture does not delete or alter its reservation.
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false) == VmFleetOwnership.MatchingProcessNotOwned);
+        reservation.ClearAfterConfirmedExit();
+        Check(VmRuntimeReservation.ObserveFleet(root, null, false) == VmFleetOwnership.NotOwnedUnknown);
+        var keys = new[] { "fleet_owned_running", "fleet_matching_not_owned", "fleet_reservation_unknown",
+            "fleet_stale_reservation", "fleet_not_owned_unknown", "fleet_summary" };
+        string previous = Localization.CurrentCode;
+        try
+        {
+            foreach (string key in keys)
+            {
+                var translations = new HashSet<string>();
+                foreach (var lang in Localization.SupportedLanguages.Where(x => x.Code != "auto"))
+                {
+                    Localization.Apply(lang.Code);
+                    string value = Localization.T(key);
+                    Check(value != key && translations.Add(value));
+                    if (key == "fleet_summary") Check(string.Format(value, 12, 3, 9).Contains("12") &&
+                        string.Format(value, 12, 3, 9).Contains("3") && string.Format(value, 12, 3, 9).Contains("9"));
+                }
+                Check(translations.Count == 10);
+            }
+        }
+        finally { Localization.Apply(previous); }
+        return Task.CompletedTask;
+    }
+
     internal static async Task GracefulShutdown()
     {
         bool alive = true; int requests = 0;

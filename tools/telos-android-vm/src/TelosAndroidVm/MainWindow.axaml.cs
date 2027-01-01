@@ -4348,10 +4348,10 @@ public partial class MainWindow : Window
 
     private void FleetRefresh_Click(object? sender, RoutedEventArgs e)
     {
-        var rows = VmFleetHelper.ListFleet(_cfg);
+        var rows = VmFleetHelper.ListFleet(_cfg, _vm);
         FleetListBox.Items.Clear();
         foreach (var r in rows) FleetListBox.Items.Add(r);
-        FleetBatchStatusText.Text = $"Fleet: {rows.Count} VM(s), {rows.Count(r => r.Running)} running.";
+        FleetBatchStatusText.Text = string.Format(Localization.T("fleet_summary"), rows.Count, rows.Count(r => r.Running), rows.Count(r => !r.Running));
     }
 
     private void FleetLaunch_Click(object? sender, RoutedEventArgs e)

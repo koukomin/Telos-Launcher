@@ -1448,41 +1448,44 @@ public static class GuestShellHelper
     }
 }
 
-public sealed record VmFleetRow(string Name, bool Running, double SizeMb, int AdbPort, int VncPort, int MonitorPort)
+internal sealed record VmFleetRow(string Name, VmFleetOwnership Status, double SizeMb)
 {
-    public override string ToString() =>
-        $"{(Running ? "● ON " : "○ OFF")}  {Name}  ·  {SizeMb:F0} MB  ·  ADB:{AdbPort} VNC:{VncPort}";
+    internal bool Running => Status == VmFleetOwnership.OwnedRunning;
+    public override string ToString()
+    {
+        string key = Status switch
+        {
+            VmFleetOwnership.OwnedRunning => "fleet_owned_running",
+            VmFleetOwnership.MatchingProcessNotOwned => "fleet_matching_not_owned",
+            VmFleetOwnership.PendingOrUnverified => "fleet_reservation_unknown",
+            VmFleetOwnership.StaleReservation => "fleet_stale_reservation",
+            _ => "fleet_not_owned_unknown"
+        };
+        return $"{Localization.T(key)} · {Name} · {SizeMb:F0} MB";
+    }
 }
 
-/// <summary>
-/// Multi-VM Fleet Dashboard helper: probes live loopback ADB ports across all saved VM instances.
-/// </summary>
-public static class VmFleetHelper
+/// <summary>Fleet status uses an exact locally owned process or a read-only reservation observation.</summary>
+internal static class VmFleetHelper
 {
-    public static List<VmFleetRow> ListFleet(VmConfig cfg)
+    internal static List<VmFleetRow> ListFleet(VmConfig cfg, VmController controller)
     {
         var rows = new List<VmFleetRow>();
+        string root = ConfigStore.ResolveDataRoot(cfg);
+        string? ownedName = controller.OwnedFleetInstance(root);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        VmFleetOwnership Status(string name, string? cloneDisk) =>
+            VmRuntimeReservation.ObserveFleet(root, cloneDisk, string.Equals(name, ownedName, comparison));
         var mainDisk = StorageEngine.GetDiskPath(cfg);
         long mainBytes = File.Exists(mainDisk) ? new FileInfo(mainDisk).Length : 0;
-        rows.Add(new VmFleetRow("default", ProbeTcp("127.0.0.1", cfg.AdbPort), mainBytes / (1024.0 * 1024.0), cfg.AdbPort, cfg.VncPort, cfg.MonitorPort));
+        rows.Add(new VmFleetRow("default", Status("default", null), mainBytes / (1024.0 * 1024.0)));
 
         foreach (var inst in VmInstanceManager.ListInstances(cfg))
         {
             if (string.Equals(inst.Name, "default", StringComparison.OrdinalIgnoreCase)) continue;
-            rows.Add(new VmFleetRow(inst.Name, ProbeTcp("127.0.0.1", inst.AdbPort), inst.SizeBytes / (1024.0 * 1024.0), inst.AdbPort, inst.VncPort, inst.MonitorPort));
+            rows.Add(new VmFleetRow(inst.Name, Status(inst.Name, inst.DiskPath), inst.SizeBytes / (1024.0 * 1024.0)));
         }
         return rows;
-    }
-
-    private static bool ProbeTcp(string host, int port)
-    {
-        try
-        {
-            using var tcp = new TcpClient();
-            var task = tcp.ConnectAsync(host, port);
-            return task.Wait(140) && tcp.Connected;
-        }
-        catch { return false; }
     }
 }
 

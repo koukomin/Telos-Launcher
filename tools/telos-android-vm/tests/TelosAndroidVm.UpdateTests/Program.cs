@@ -35,6 +35,7 @@ internal static class Program
             await Run("primary mutation excludes clone creation and refuses existing thin clones", () => HostSafetyTests.ProtectedPrimaryMutation(work));
             await Run("persistent vault runtime reservations block uncertain/orphaned sessions", () => HostSafetyTests.RuntimeReservations(work));
             await Run("graceful stop is bounded and does not kill on timeout", HostSafetyTests.GracefulShutdown);
+            await Run("Fleet exact ownership, unrelated sockets, read-only stale reservation and all host locale labels", () => HostSafetyTests.FleetOwnership(work));
             await Run("VNC writes never silently succeed on lock/socket timeout or cancellation", HostSafetyTests.VncWrites);
             await Run("LAN pairing exact opaque query tokens and complete bounded non-overwriting uploads", () => HostSafetyTests.LanHandoff(work));
             await Run("LAN guest-bound session expiry, offline revocation and local bind", LanSessionTests.SessionLifetime);

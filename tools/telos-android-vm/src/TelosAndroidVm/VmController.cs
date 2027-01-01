@@ -25,6 +25,8 @@ public sealed class VmController : IDisposable
     private int _runningAdbPort;
     private int _runningVncPort;
     private string? _runningVncPassword;
+    private string? _runningInstanceName;
+    private string? _runningDataRoot;
     private GuestNetworkMode _activeGuestNetworkMode = GuestNetworkMode.Offline;
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
@@ -39,6 +41,19 @@ public sealed class VmController : IDisposable
     public bool IsPaused { get; private set; }
     public bool AdbReady { get; private set; }
     internal GuestNetworkMode? ActiveGuestNetworkMode => IsRunning ? _activeGuestNetworkMode : null;
+
+    // Only the locally owned live Process.Start result is eligible for
+    // "running" in Fleet. No arbitrary TCP probes or mutable config identity.
+    internal string? OwnedFleetInstance(string dataRoot)
+    {
+        var process = _qemu;
+        string? root = _runningDataRoot, name = _runningInstanceName;
+        if (process == null || root == null || name == null || _runtimeReservation == null ||
+            !root.Equals(Path.GetFullPath(dataRoot), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ||
+            !ReferenceEquals(process, _qemu) || !IsAlive(process))
+            return null;
+        return name;
+    }
 
     internal LanGuestLease? CaptureLanGuest()
     {
@@ -158,7 +173,9 @@ public sealed class VmController : IDisposable
         var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
 
-        bool clone = !string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase);
+        string sessionDataRoot = Path.GetFullPath(ConfigStore.ResolveDataRoot(cfg));
+        string sessionInstance = cfg.ActiveInstanceName;
+        bool clone = !string.Equals(sessionInstance, "default", StringComparison.OrdinalIgnoreCase);
         var disk = StorageEngine.GetActiveDiskPath(cfg);
         if (!File.Exists(disk))
         {
@@ -166,7 +183,7 @@ public sealed class VmController : IDisposable
             await StorageEngine.CreateVaultAsync(cfg, passphrase, new Progress<string>(m => Log?.Invoke(m)));
         }
         ct.ThrowIfCancellationRequested();
-        _vaultLease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg), clone ? disk : null);
+        _vaultLease = VmHostSafety.AcquireVaultLease(sessionDataRoot, clone ? disk : null);
         var diskStats = StorageEngine.GetStats(cfg);
         if (!diskStats.MetadataVerified)
             throw new InvalidDataException("The selected qcow2 vault metadata could not be verified.");
@@ -362,11 +379,13 @@ public sealed class VmController : IDisposable
             _bootWatch.Restart();
             // The on-disk crash guard exists BEFORE launching QEMU, so a
             // host crash during Process.Start cannot look like an unused vault.
-            _runtimeReservation = VmRuntimeReservation.Create(ConfigStore.ResolveDataRoot(cfg), clone ? disk : null, activeDisk);
+            _runtimeReservation = VmRuntimeReservation.Create(sessionDataRoot, clone ? disk : null, activeDisk);
             var process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
             _activeGuestNetworkMode = guestNetworkMode;
             _qemu = process;
             _runtimeReservation.RecordProcess(process);
+            _runningDataRoot = sessionDataRoot;
+            _runningInstanceName = sessionInstance;
             _runningAdbPort = GuestNetworkPolicy.AllowsAdb(guestNetworkMode) ? cfg.AdbPort : 0;
             Log?.Invoke(NetText.T(NetId.NetworkLog, GuestNetworkPolicy.Describe(guestNetworkMode)));
             // Redirected pipes must be drained for the lifetime of the exact process, or
@@ -1403,6 +1422,8 @@ public sealed class VmController : IDisposable
         _runningAdbPort = 0;
         _runningVncPort = 0;
         _runningVncPassword = null;
+        _runningDataRoot = null;
+        _runningInstanceName = null;
         process.Dispose();
         ReleaseVaultAndOverlay();
         IsPaused = false;
