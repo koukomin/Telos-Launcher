@@ -8,20 +8,17 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 import java.util.zip.CRC32
-import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
 
 class ArchiveFsOpenWriteTest {
     @get:Rule val temporary = TemporaryFolder()
 
     private fun newArchive(): File {
         val archive = File(temporary.root, "archive.zip")
-        ZipOutputStream(archive.outputStream()).use { zip ->
-            zip.putNextEntry(ZipEntry("seed.txt"))
-            zip.write("seed".toByteArray())
-            zip.closeEntry()
-        }
+        // Construct the fixture with the same ZIP writer used by ArchiveFs. This
+        // writes a fixed local seed file; no member name is used as a filesystem path.
+        val seed = temporary.newFile("seed.txt").apply { writeText("seed") }
+        net.lingala.zip4j.ZipFile(archive).use { it.addFile(seed) }
         return archive
     }
 
