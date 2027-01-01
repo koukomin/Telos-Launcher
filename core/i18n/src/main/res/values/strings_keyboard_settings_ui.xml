@@ -22,4 +22,6 @@
     <string name="kbui_settings_number_row_summary">Display a dedicated 1–0 number row above the keyboard.</string>
     <string name="kbui_settings_symbol_hints">Show symbol hints</string>
     <string name="kbui_settings_symbol_hints_summary">Show secondary number and symbol labels on key corners.</string>
+    <string name="kbui_settings_stt_cancelling">Cancelling…</string>
+    <string name="kbui_settings_stt_installing">Installing model…</string>
 </resources>

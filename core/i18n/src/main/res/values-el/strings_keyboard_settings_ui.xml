@@ -22,4 +22,6 @@
     <string name="kbui_settings_number_row_summary">Εμφάνιση ξεχωριστής σειράς αριθμών 1–0 πάνω από το πληκτρολόγιο.</string>
     <string name="kbui_settings_symbol_hints">Εμφάνιση υποδείξεων συμβόλων</string>
     <string name="kbui_settings_symbol_hints_summary">Εμφάνιση δευτερευόντων αριθμών και συμβόλων στις γωνίες των πλήκτρων.</string>
+    <string name="kbui_settings_stt_cancelling">Ακύρωση σε εξέλιξη…</string>
+    <string name="kbui_settings_stt_installing">Εγκατάσταση μοντέλου…</string>
 </resources>

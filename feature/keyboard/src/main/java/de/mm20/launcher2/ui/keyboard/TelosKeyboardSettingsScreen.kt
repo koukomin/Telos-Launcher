@@ -237,8 +237,10 @@ fun TelosKeyboardSettingsScreen() {
                         key(langCode) {
                             val currentState = modelStates[langCode]
                             val displayName = Locale.forLanguageTag(langCode).getDisplayName(locale).ifBlank { info.name }
-                            val busy = currentState?.status == SttModelStatus.Downloading ||
+                            val cancellable = currentState?.status == SttModelStatus.Downloading ||
                                 currentState?.status == SttModelStatus.Verifying
+                            val busy = cancellable || currentState?.status == SttModelStatus.Cancelling ||
+                                currentState?.status == SttModelStatus.Installing
                             val isInstalled = remember(langCode, currentState) { sttManager.isModelInstalled(langCode) }
 
                             Row(
@@ -259,6 +261,8 @@ fun TelosKeyboardSettingsScreen() {
                                         text = when {
                                             currentState?.status == SttModelStatus.Downloading -> stringResource(I18nR.string.keyboard_stt_downloading_pct, currentState.progress * 100f)
                                             currentState?.status == SttModelStatus.Verifying -> stringResource(I18nR.string.keyboard_stt_verifying)
+                                            currentState?.status == SttModelStatus.Cancelling -> stringResource(I18nR.string.kbui_settings_stt_cancelling)
+                                            currentState?.status == SttModelStatus.Installing -> stringResource(I18nR.string.kbui_settings_stt_installing)
                                             currentState?.status == SttModelStatus.Error -> stringResource(I18nR.string.keyboard_stt_error, currentState.error.orEmpty())
                                             isInstalled -> stringResource(I18nR.string.keyboard_stt_ready)
                                             else -> stringResource(I18nR.string.kbui_settings_stt_estimated_size, NumberFormat.getNumberInstance(locale).format(info.estimatedSizeBytes / 1_000_000L))
@@ -271,7 +275,7 @@ fun TelosKeyboardSettingsScreen() {
                                             progress = { currentState.progress.coerceIn(0f, 1f) },
                                             modifier = Modifier.fillMaxWidth(),
                                         )
-                                    } else if (currentState?.status == SttModelStatus.Verifying) {
+                                    } else if (busy) {
                                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                                     }
                                 }
@@ -284,16 +288,19 @@ fun TelosKeyboardSettingsScreen() {
                                     }
                                 } else {
                                     Button(
-                                        enabled = !busy,
+                                        enabled = !busy || cancellable,
                                         onClick = {
-                                            scope.launch {
-                                                sttManager.downloadModel(langCode)
+                                            if (cancellable) {
+                                                sttManager.cancelDownload(langCode)
+                                            } else {
+                                                scope.launch { sttManager.downloadModel(langCode) }
                                             }
                                         }
                                     ) {
                                         Text(stringResource(when (currentState?.status) {
-                                            SttModelStatus.Downloading -> I18nR.string.dl_state_downloading
-                                            SttModelStatus.Verifying -> I18nR.string.keyboard_stt_verifying
+                                            SttModelStatus.Downloading, SttModelStatus.Verifying -> I18nR.string.hc_cancel
+                                            SttModelStatus.Cancelling -> I18nR.string.kbui_settings_stt_cancelling
+                                            SttModelStatus.Installing -> I18nR.string.kbui_settings_stt_installing
                                             SttModelStatus.Error -> I18nR.string.hc_retry
                                             else -> I18nR.string.dl_t_download_button
                                         }))
