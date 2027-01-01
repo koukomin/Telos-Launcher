@@ -683,6 +683,9 @@ public static class NamedSnapshotManager
                         imported.StoredSecretRef = cfg.StoredSecretRef;
                         imported.SharedFolderPath = cfg.SharedFolderPath;
                         imported.CustomAndroidImagePath = cfg.CustomAndroidImagePath;
+                        imported.CustomAndroidImageSha256 = cfg.CustomAndroidImageSha256;
+                        imported.CustomAndroidExpectedSha256 = cfg.CustomAndroidExpectedSha256;
+                        imported.CustomAndroidImageConsent = cfg.CustomAndroidImageConsent;
                         imported.CurrentAndroidId = cfg.CurrentAndroidId;
                         imported.CurrentAndroidVersion = cfg.CurrentAndroidVersion;
                         imported.CurrentAndroidSha256 = cfg.CurrentAndroidSha256;

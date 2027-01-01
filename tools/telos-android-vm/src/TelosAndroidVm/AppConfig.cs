@@ -22,6 +22,9 @@ public sealed class VmConfig
     public string CurrentAndroidVersion { get; set; } = "—";
     public string CurrentAndroidSha256 { get; set; } = string.Empty;
     public string? CustomAndroidImagePath { get; set; }
+    public string? CustomAndroidImageSha256 { get; set; }
+    public string? CustomAndroidExpectedSha256 { get; set; }
+    public bool CustomAndroidImageConsent { get; set; }
     public string? PreviousAndroidImage { get; set; }
     public string? PreviousAndroidId { get; set; }
     public string? PreviousAndroidVersion { get; set; }

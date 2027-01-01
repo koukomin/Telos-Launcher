@@ -23,6 +23,15 @@ public static class Localization
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
     {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) is a checksum-pinned archive; no upstream updates or official support. ARM64 and other channels require a trusted local image.",
+            ["custom_image_digest"] = "Optional trusted SHA-256 (64 hexadecimal characters)",
+            ["custom_image_trust"] = "I trust the source of the image I select. A checksum does not authenticate the publisher.",
+            ["image_disk_only"] = "Installed disk only — system image not checked",
+            ["custom_image_reselect"] = "Reselect and confirm the source before boot",
+            ["custom_image_local"] = "Recorded local checksum only; checked before boot",
+            ["custom_image_expected"] = "Matches supplied checksum; publisher not authenticated",
+            ["image_present_pending"] = "Image present; checksum checked before boot",
+            ["image_missing"] = "System image not downloaded",
         ["app_title"] = "Telos Android VM",
         ["platform_badge_suffix"] = "Desktop VM",
         ["nav_display"] = "Live Display",
@@ -218,6 +227,15 @@ public static class Localization
 
     private static readonly Dictionary<string, string> El = new(StringComparer.Ordinal)
     {
+            ["archive_image_notice"] = "Το BlissOS 16.9.7 (2024-10) είναι αρχείο με σταθερό άθροισμα ελέγχου· δεν έχει ενημερώσεις ή επίσημη υποστήριξη από τον δημιουργό. Το ARM64 και τα άλλα κανάλια απαιτούν αξιόπιστο τοπικό αρχείο.",
+            ["custom_image_digest"] = "Προαιρετικό αξιόπιστο SHA-256 (64 δεκαεξαδικοί χαρακτήρες)",
+            ["custom_image_trust"] = "Εμπιστεύομαι την προέλευση του αρχείου που επιλέγω. Το άθροισμα ελέγχου δεν πιστοποιεί τον εκδότη.",
+            ["image_disk_only"] = "Μόνο εγκατεστημένος δίσκος — δεν ελέγχθηκε η εικόνα συστήματος",
+            ["custom_image_reselect"] = "Επιλέξτε ξανά και επιβεβαιώστε την προέλευση πριν την εκκίνηση",
+            ["custom_image_local"] = "Μόνο καταγεγραμμένο τοπικό άθροισμα· ελέγχεται πριν την εκκίνηση",
+            ["custom_image_expected"] = "Ταιριάζει με το παρεχόμενο άθροισμα· ο εκδότης δεν πιστοποιείται",
+            ["image_present_pending"] = "Υπάρχει εικόνα· το άθροισμα ελέγχεται πριν την εκκίνηση",
+            ["image_missing"] = "Η εικόνα συστήματος δεν έχει ληφθεί",
         ["app_title"] = "Telos Android VM",
         ["platform_badge_suffix"] = "Desktop VM",
         ["nav_display"] = "Ζωντανή Οθόνη",
@@ -415,6 +433,15 @@ public static class Localization
     {
         ["de"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) ist ein Archiv mit fester Prüfsumme, ohne weitere Updates oder offiziellen Support. ARM64 und andere Kanäle benötigen ein vertrauenswürdiges lokales Abbild.",
+            ["custom_image_digest"] = "Optionale vertrauenswürdige SHA-256-Prüfsumme (64 Hex-Zeichen)",
+            ["custom_image_trust"] = "Ich vertraue der Quelle des gewählten Abbilds. Eine Prüfsumme authentifiziert den Herausgeber nicht.",
+            ["image_disk_only"] = "Nur installierter Datenträger — Systemabbild nicht geprüft",
+            ["custom_image_reselect"] = "Vor dem Start erneut auswählen und Quelle bestätigen",
+            ["custom_image_local"] = "Nur lokal gespeicherte Prüfsumme; Prüfung vor dem Start",
+            ["custom_image_expected"] = "Stimmt mit angegebener Prüfsumme überein; Herausgeber nicht authentifiziert",
+            ["image_present_pending"] = "Abbild vorhanden; Prüfsumme wird vor dem Start geprüft",
+            ["image_missing"] = "Systemabbild nicht heruntergeladen",
             ["nav_display"] = "Live-Anzeige", ["nav_home"] = "Start & Steuerung", ["nav_updates"] = "Updates",
             ["nav_storage"] = "Speicher-Tresor", ["nav_mode"] = "Modus & Setup", ["nav_settings"] = "Einstellungen",
             ["btn_start_vm"] = "Android VM starten", ["btn_stop_vm"] = "VM stoppen", ["btn_auto_setup_start"] = "Auto-Setup & Start",
@@ -424,6 +451,15 @@ public static class Localization
         },
         ["fr"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) est une archive à somme de contrôle fixe, sans mises à jour ni assistance officielle. ARM64 et les autres canaux nécessitent une image locale de confiance.",
+            ["custom_image_digest"] = "SHA-256 de confiance facultatif (64 caractères hexadécimaux)",
+            ["custom_image_trust"] = "Je fais confiance à la source de l’image choisie. Une somme de contrôle n’authentifie pas l’éditeur.",
+            ["image_disk_only"] = "Disque installé uniquement — image système non vérifiée",
+            ["custom_image_reselect"] = "Sélectionner de nouveau et confirmer la source avant le démarrage",
+            ["custom_image_local"] = "Somme de contrôle locale uniquement ; vérifiée avant le démarrage",
+            ["custom_image_expected"] = "Conforme à la somme fournie ; éditeur non authentifié",
+            ["image_present_pending"] = "Image présente ; somme vérifiée avant le démarrage",
+            ["image_missing"] = "Image système non téléchargée",
             ["nav_display"] = "Écran en direct", ["nav_home"] = "Accueil & Contrôle", ["nav_updates"] = "Mises à jour",
             ["nav_storage"] = "Coffre-fort", ["nav_mode"] = "Installation", ["nav_settings"] = "Paramètres",
             ["btn_start_vm"] = "Démarrer la VM Android", ["btn_stop_vm"] = "Arrêter la VM", ["btn_auto_setup_start"] = "Config. auto & Démarrer",
@@ -433,6 +469,15 @@ public static class Localization
         },
         ["es"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) es un archivo con suma de verificación fija, sin actualizaciones ni soporte oficial. ARM64 y otros canales requieren una imagen local de confianza.",
+            ["custom_image_digest"] = "SHA-256 de confianza opcional (64 caracteres hexadecimales)",
+            ["custom_image_trust"] = "Confío en el origen de la imagen que elijo. Una suma de verificación no autentica al editor.",
+            ["image_disk_only"] = "Solo disco instalado — imagen del sistema sin verificar",
+            ["custom_image_reselect"] = "Vuelve a seleccionar y confirma el origen antes de iniciar",
+            ["custom_image_local"] = "Solo suma local registrada; se comprueba antes del inicio",
+            ["custom_image_expected"] = "Coincide con la suma indicada; editor sin autenticar",
+            ["image_present_pending"] = "Imagen presente; suma comprobada antes del inicio",
+            ["image_missing"] = "Imagen del sistema no descargada",
             ["nav_display"] = "Pantalla en vivo", ["nav_home"] = "Inicio y Control", ["nav_updates"] = "Actualizaciones",
             ["nav_storage"] = "Bóveda", ["nav_mode"] = "Modo y Setup", ["nav_settings"] = "Ajustes",
             ["btn_start_vm"] = "Iniciar VM Android", ["btn_stop_vm"] = "Detener VM", ["btn_auto_setup_start"] = "Auto-configurar e Iniciar",
@@ -442,6 +487,15 @@ public static class Localization
         },
         ["it"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) è un archivio con checksum fisso, senza aggiornamenti o supporto ufficiale. ARM64 e gli altri canali richiedono un’immagine locale affidabile.",
+            ["custom_image_digest"] = "SHA-256 affidabile facoltativo (64 caratteri esadecimali)",
+            ["custom_image_trust"] = "Mi fido della fonte dell’immagine selezionata. Un checksum non autentica l’editore.",
+            ["image_disk_only"] = "Solo disco installato — immagine di sistema non verificata",
+            ["custom_image_reselect"] = "Seleziona di nuovo e conferma la fonte prima dell’avvio",
+            ["custom_image_local"] = "Solo checksum locale registrato; verificato prima dell’avvio",
+            ["custom_image_expected"] = "Corrisponde al checksum fornito; editore non autenticato",
+            ["image_present_pending"] = "Immagine presente; checksum verificato prima dell’avvio",
+            ["image_missing"] = "Immagine di sistema non scaricata",
             ["nav_display"] = "Schermo Live", ["nav_home"] = "Home e Controllo", ["nav_updates"] = "Aggiornamenti",
             ["nav_storage"] = "Vault Archiviazione", ["nav_mode"] = "Modalità Setup", ["nav_settings"] = "Impostazioni",
             ["btn_start_vm"] = "Avvia VM Android", ["btn_stop_vm"] = "Arresta VM", ["btn_auto_setup_start"] = "Setup Auto & Avvia",
@@ -450,6 +504,15 @@ public static class Localization
         },
         ["pt"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) é um arquivo com soma de verificação fixa, sem atualizações nem apoio oficial. ARM64 e outros canais exigem uma imagem local de confiança.",
+            ["custom_image_digest"] = "SHA-256 de confiança opcional (64 caracteres hexadecimais)",
+            ["custom_image_trust"] = "Confio na origem da imagem escolhida. Uma soma de verificação não autentica o editor.",
+            ["image_disk_only"] = "Apenas disco instalado — imagem do sistema não verificada",
+            ["custom_image_reselect"] = "Volte a selecionar e confirme a origem antes de arrancar",
+            ["custom_image_local"] = "Apenas soma local registada; verificada antes do arranque",
+            ["custom_image_expected"] = "Corresponde à soma fornecida; editor não autenticado",
+            ["image_present_pending"] = "Imagem presente; soma verificada antes do arranque",
+            ["image_missing"] = "Imagem do sistema não descarregada",
             ["nav_display"] = "Tela ao vivo", ["nav_home"] = "Início e Controle", ["nav_updates"] = "Atualizações",
             ["nav_storage"] = "Cofre", ["nav_mode"] = "Modo e Setup", ["nav_settings"] = "Configurações",
             ["btn_start_vm"] = "Iniciar VM Android", ["btn_stop_vm"] = "Parar VM", ["btn_auto_setup_start"] = "Auto-Setup e Iniciar",
@@ -458,6 +521,15 @@ public static class Localization
         },
         ["ru"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) — архив с фиксированной контрольной суммой, без обновлений и официальной поддержки. ARM64 и другие каналы требуют доверенного локального образа.",
+            ["custom_image_digest"] = "Необязательная доверенная SHA-256 (64 шестнадцатеричных символа)",
+            ["custom_image_trust"] = "Я доверяю источнику выбранного образа. Контрольная сумма не подтверждает издателя.",
+            ["image_disk_only"] = "Только установленный диск — образ системы не проверен",
+            ["custom_image_reselect"] = "Перед запуском выберите заново и подтвердите источник",
+            ["custom_image_local"] = "Только локальная контрольная сумма; проверяется перед запуском",
+            ["custom_image_expected"] = "Совпадает с указанной суммой; издатель не подтверждён",
+            ["image_present_pending"] = "Образ имеется; сумма проверяется перед запуском",
+            ["image_missing"] = "Образ системы не загружен",
             ["nav_display"] = "Экран ВМ", ["nav_home"] = "Главная", ["nav_updates"] = "Обновления",
             ["nav_storage"] = "Хранилище", ["nav_mode"] = "Режим", ["nav_settings"] = "Настройки",
             ["btn_start_vm"] = "Запустить Android VM", ["btn_stop_vm"] = "Остановить", ["btn_auto_setup_start"] = "Авто-настройка и Запуск",
@@ -466,6 +538,15 @@ public static class Localization
         },
         ["tr"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10), sağlama toplamı sabitlenmiş bir arşivdir; güncelleme ve resmî destek yoktur. ARM64 ve diğer kanallar güvenilir bir yerel imaj gerektirir.",
+            ["custom_image_digest"] = "İsteğe bağlı güvenilir SHA-256 (64 onaltılık karakter)",
+            ["custom_image_trust"] = "Seçtiğim imajın kaynağına güveniyorum. Sağlama toplamı yayıncıyı doğrulamaz.",
+            ["image_disk_only"] = "Yalnızca kurulu disk — sistem imajı doğrulanmadı",
+            ["custom_image_reselect"] = "Başlatmadan önce tekrar seçin ve kaynağı onaylayın",
+            ["custom_image_local"] = "Yalnızca yerel sağlama toplamı; başlatmadan önce doğrulanır",
+            ["custom_image_expected"] = "Sağlanan toplamla eşleşiyor; yayıncı doğrulanmadı",
+            ["image_present_pending"] = "İmaj mevcut; sağlama toplamı başlatmadan önce doğrulanır",
+            ["image_missing"] = "Sistem imajı indirilmedi",
             ["nav_display"] = "Canlı Ekran", ["nav_home"] = "Ana Sayfa", ["nav_updates"] = "Güncellemeler",
             ["nav_storage"] = "Kasa", ["nav_mode"] = "Kurulum", ["nav_settings"] = "Ayarlar",
             ["btn_start_vm"] = "Android VM Başlat", ["btn_stop_vm"] = "Durdur", ["btn_auto_setup_start"] = "Otomatik Kur ve Başlat",
@@ -474,6 +555,15 @@ public static class Localization
         },
         ["nl"] = new()
         {
+            ["archive_image_notice"] = "BlissOS 16.9.7 (2024-10) is een archief met vastgelegde controlesom, zonder updates of officiële ondersteuning. ARM64 en andere kanalen vereisen een vertrouwde lokale image.",
+            ["custom_image_digest"] = "Optionele vertrouwde SHA-256 (64 hexadecimale tekens)",
+            ["custom_image_trust"] = "Ik vertrouw de bron van de gekozen image. Een controlesom verifieert de uitgever niet.",
+            ["image_disk_only"] = "Alleen geïnstalleerde schijf — systeemimage niet gecontroleerd",
+            ["custom_image_reselect"] = "Kies opnieuw en bevestig de bron vóór het opstarten",
+            ["custom_image_local"] = "Alleen lokaal vastgelegde controlesom; controle vóór opstarten",
+            ["custom_image_expected"] = "Komt overeen met opgegeven controlesom; uitgever niet geverifieerd",
+            ["image_present_pending"] = "Image aanwezig; controlesom wordt vóór opstarten gecontroleerd",
+            ["image_missing"] = "Systeemimage niet gedownload",
             ["nav_display"] = "Live scherm", ["nav_home"] = "Start & Beheer", ["nav_updates"] = "Updates",
             ["nav_storage"] = "Opslagkluis", ["nav_mode"] = "Setup & Modus", ["nav_settings"] = "Instellingen",
             ["btn_start_vm"] = "Android VM starten", ["btn_stop_vm"] = "Stop VM", ["btn_auto_setup_start"] = "Auto-setup & Start",

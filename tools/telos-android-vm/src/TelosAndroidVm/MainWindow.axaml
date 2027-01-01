@@ -359,6 +359,9 @@
                                 </ComboBox>
                                 <Button x:Name="BtnPickCustomImage" Classes="secondary" Content="Pick Custom .iso / .img" Click="PickCustomImage_Click" />
                             </StackPanel>
+                            <TextBlock x:Name="ArchiveImageNotice" TextWrapping="Wrap" />
+                            <TextBox x:Name="CustomImageDigestBox" MaxLength="64" />
+                            <CheckBox x:Name="CustomImageTrustCheck"><TextBlock x:Name="CustomImageTrustText" TextWrapping="Wrap" /></CheckBox>
                         </StackPanel>
                     </Border>
 

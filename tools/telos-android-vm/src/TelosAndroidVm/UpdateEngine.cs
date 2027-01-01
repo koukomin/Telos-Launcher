@@ -250,10 +250,10 @@ public static class UpdateEngine
                     GuestArch = arch,
                     Id = id,
                     Version = ver,
-                    ImageUrl = TelosReleaseVersion.IsSha256(sha) ? url : string.Empty,
-                    DocsUrl = TelosReleaseVersion.IsSha256(sha) ? docsUrl : docsUrl ?? url,
-                    ExpectedSha256 = string.IsNullOrWhiteSpace(sha) ? null : sha,
-                    Available = TelosReleaseVersion.IsSha256(sha) && !string.IsNullOrWhiteSpace(url) && !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
+                    ImageUrl = VmImagePolicy.IsArchivePin(id, url, sha) ? url : string.Empty,
+                    DocsUrl = VmImagePolicy.IsArchivePin(id, url, sha) ? docsUrl : docsUrl ?? url,
+                    ExpectedSha256 = VmImagePolicy.IsArchivePin(id, url, sha) ? sha : null,
+                    Available = VmImagePolicy.IsArchivePin(id, url, sha) && !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
                 };
             }
         }
@@ -287,7 +287,7 @@ public static class UpdateEngine
     {
         if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Update the shared Android image from the primary instance.");
-        if (!TelosReleaseVersion.IsSha256(update.ExpectedSha256))
+        if (!VmImagePolicy.IsArchivePin(update.Id, update.ImageUrl, update.ExpectedSha256))
             throw new InvalidDataException("No verified Android system image is available. Select a trusted local image.");
         using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         var imagesDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "images");
@@ -302,16 +302,19 @@ public static class UpdateEngine
             ct.ThrowIfCancellationRequested();
             if (File.Exists(active))
             {
+                var old = await VmImagePolicy.InspectAsync(active, ct);
+                if (old.Sha256 != VmImagePolicy.ArchiveSha256 || old.Format != "raw")
+                    throw new InvalidDataException("Existing Android image is not the verified archive. Preserve it and select a trusted image manually.");
                 VmHostSafety.ReplaceWithBackup(active, next, prev);
                 cfg.PreviousAndroidImage = prev;
-                cfg.PreviousAndroidId = cfg.CurrentAndroidId;
-                cfg.PreviousAndroidVersion = cfg.CurrentAndroidVersion;
-                cfg.PreviousAndroidSha256 = cfg.CurrentAndroidSha256;
+                cfg.PreviousAndroidId = VmImagePolicy.ArchiveId;
+                cfg.PreviousAndroidVersion = VmImagePolicy.ArchiveVersion;
+                cfg.PreviousAndroidSha256 = VmImagePolicy.ArchiveSha256;
             }
             else File.Move(next, active, overwrite: false);
             cfg.CurrentAndroidId = update.Id;
             cfg.CurrentAndroidVersion = update.Version;
-            cfg.CustomAndroidImagePath = null;
+            VmImagePolicy.ClearCustom(cfg);
             cfg.CurrentAndroidSha256 = update.ExpectedSha256!;
             ConfigStore.Save(cfg);
             progress.Report((100, $"Android ({PlatformInfo.GuestArch}) image updated to {update.Version}. Vault unchanged."));
@@ -319,7 +322,7 @@ public static class UpdateEngine
         finally { VmHostSafety.TryDelete(next); }
     }
 
-    public static bool RollbackAndroidImage(VmConfig cfg)
+    public static async Task<bool> RollbackAndroidImageAsync(VmConfig cfg, CancellationToken ct = default)
     {
         if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Roll back the shared Android image from the primary instance.");
@@ -329,6 +332,16 @@ public static class UpdateEngine
         var active = Path.Combine(imagesDir, $"android-system-{PlatformInfo.GuestArch}{ext}");
         var prev = Path.Combine(imagesDir, $"android-previous-{PlatformInfo.GuestArch}{ext}");
         if (!File.Exists(prev)) return false;
+        var previousImage = await VmImagePolicy.InspectAsync(prev, ct);
+        if (previousImage.Sha256 != VmImagePolicy.ArchiveSha256 || previousImage.Format != "raw")
+            throw new InvalidDataException("Previous Android image checksum is not the verified archive. No files changed.");
+        if (File.Exists(active))
+        {
+            var activeImage = await VmImagePolicy.InspectAsync(active, ct);
+            if (activeImage.Sha256 != VmImagePolicy.ArchiveSha256 || activeImage.Format != "raw")
+                throw new InvalidDataException("Active Android image checksum is not the verified archive. No files changed.");
+        }
+        ct.ThrowIfCancellationRequested();
         var temp = VmHostSafety.TemporarySibling(active);
         if (File.Exists(active))
         {
@@ -338,10 +351,13 @@ public static class UpdateEngine
             File.Move(temp, prev, overwrite: false);
         }
         else File.Move(prev, active, overwrite: false);
-        (cfg.CurrentAndroidId, cfg.PreviousAndroidId) = (cfg.PreviousAndroidId ?? "Rollback-Previous", cfg.CurrentAndroidId);
-        (cfg.CurrentAndroidVersion, cfg.PreviousAndroidVersion) = (cfg.PreviousAndroidVersion ?? "Unknown", cfg.CurrentAndroidVersion);
-        (cfg.CurrentAndroidSha256, cfg.PreviousAndroidSha256) = (cfg.PreviousAndroidSha256 ?? "", cfg.CurrentAndroidSha256);
-        cfg.CustomAndroidImagePath = null;
+        cfg.CurrentAndroidId = VmImagePolicy.ArchiveId;
+        cfg.CurrentAndroidVersion = VmImagePolicy.ArchiveVersion;
+        cfg.CurrentAndroidSha256 = VmImagePolicy.ArchiveSha256;
+        cfg.PreviousAndroidId = File.Exists(prev) ? VmImagePolicy.ArchiveId : null;
+        cfg.PreviousAndroidVersion = File.Exists(prev) ? VmImagePolicy.ArchiveVersion : null;
+        cfg.PreviousAndroidSha256 = File.Exists(prev) ? VmImagePolicy.ArchiveSha256 : null;
+        VmImagePolicy.ClearCustom(cfg);
         cfg.PreviousAndroidImage = File.Exists(prev) ? prev : null;
         ConfigStore.Save(cfg);
         return true;

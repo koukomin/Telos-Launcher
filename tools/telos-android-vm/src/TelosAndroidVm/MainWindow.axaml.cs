@@ -505,6 +505,9 @@ public partial class MainWindow : Window
         BtnRollbackAndroid.Content = Localization.T("btn_rollback");
         ChannelLabelText.Text = Localization.T("channel_label");
         BtnPickCustomImage.Content = Localization.T("btn_pick_image");
+        ArchiveImageNotice.Text = Localization.T("archive_image_notice");
+        CustomImageDigestBox.Watermark = Localization.T("custom_image_digest");
+        CustomImageTrustText.Text = Localization.T("custom_image_trust");
 
         StorageTitleText.Text = Localization.T("storage_title");
         StorageSubText.Text = Localization.T("storage_sub");
@@ -677,9 +680,14 @@ public partial class MainWindow : Window
         AndroidChannelCombo.SelectedIndex = _cfg.AndroidChannel == "beta" ? 1 : 0;
 
         TelosUpdateStatusText.Text = $"Installed: {HomeTelosVerText.Text}";
-        AndroidUpdateStatusText.Text = !string.IsNullOrWhiteSpace(_cfg.CustomAndroidImagePath)
-            ? $"Custom image: {Path.GetFileName(_cfg.CustomAndroidImagePath)}"
-            : $"Installed: {_cfg.CurrentAndroidId}";
+        AndroidUpdateStatusText.Text = _cfg.BootFromInstalledDiskOnly
+            ? Localization.T("image_disk_only")
+            : !string.IsNullOrWhiteSpace(_cfg.CustomAndroidImagePath)
+                ? $"{Path.GetFileName(_cfg.CustomAndroidImagePath)} — " +
+                  Localization.T(!_cfg.CustomAndroidImageConsent || !VmImagePolicy.IsSha256(_cfg.CustomAndroidImageSha256)
+                      ? "custom_image_reselect" : _cfg.CustomAndroidExpectedSha256 == null
+                          ? "custom_image_local" : "custom_image_expected")
+                : Localization.T(File.Exists(VmController.GetSystemImagePath(_cfg)) ? "image_present_pending" : "image_missing");
 
         SettingsRamBox.Text = _cfg.RamMb.ToString();
         SettingsCpuBox.Text = _cfg.CpuCores.ToString();
@@ -1834,29 +1842,55 @@ public partial class MainWindow : Window
         }
     }
 
-    private void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
+    private async void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
     {
         if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
-        AppendLog(UpdateEngine.RollbackAndroidImage(_cfg)
-            ? "Rolled back to previous Android system image."
-            : "No previous Android image backup found.");
-        ApplyConfigToUi();
+        BtnRollbackAndroid.IsEnabled = false;
+        try
+        {
+            AppendLog(await UpdateEngine.RollbackAndroidImageAsync(_cfg)
+                ? "Rolled back to previous Android system image."
+                : "No previous Android image backup found.");
+            ApplyConfigToUi();
+        }
+        catch (Exception ex) { AppendLog(ex.Message); }
+        finally { BtnRollbackAndroid.IsEnabled = true; }
     }
 
     private async void PickCustomImage_Click(object? sender, RoutedEventArgs e)
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (CustomImageTrustCheck.IsChecked != true) { AppendLog(Localization.T("custom_image_trust")); return; }
+        var expected = CustomImageDigestBox.Text;
+        BtnPickCustomImage.IsEnabled = false;
+        try
         {
-            Title = "Select Android System Image (.iso / .img / .qcow2)",
-            AllowMultiple = false
-        });
-        var chosen = files.FirstOrDefault()?.TryGetLocalPath();
-        if (string.IsNullOrEmpty(chosen)) return;
-        _cfg.CustomAndroidImagePath = chosen;
-        _cfg.CurrentAndroidVersion = Path.GetFileName(chosen);
-        ConfigStore.Save(_cfg);
-        ApplyConfigToUi();
-        AppendLog($"Selected custom Android system image: {chosen}");
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Localization.T("btn_pick_image"),
+                AllowMultiple = false
+            });
+            var chosen = files.FirstOrDefault()?.TryGetLocalPath();
+            if (string.IsNullOrEmpty(chosen)) return;
+            if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
+            using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(_cfg));
+            var selected = new VmConfig();
+            await VmImagePolicy.SelectCustomAsync(selected, chosen, expected, consent: true);
+            if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
+            _cfg.CustomAndroidImagePath = selected.CustomAndroidImagePath;
+            _cfg.CustomAndroidExpectedSha256 = selected.CustomAndroidExpectedSha256;
+            _cfg.CustomAndroidImageSha256 = selected.CustomAndroidImageSha256;
+            _cfg.CustomAndroidImageConsent = selected.CustomAndroidImageConsent;
+            ConfigStore.Save(_cfg);
+            ApplyConfigToUi();
+        }
+        catch (Exception ex) { AppendLog(ex.Message); }
+        finally
+        {
+            BtnPickCustomImage.IsEnabled = true;
+            CustomImageTrustCheck.IsChecked = false;
+            CustomImageDigestBox.Text = string.Empty;
+        }
     }
 
     private void AutoUpdateToggle_Changed(object? sender, RoutedEventArgs e)
