@@ -862,7 +862,33 @@
     <string name="ermis_upload_done">L-anness ittella’ u l-link ġiet miżjuda mal-email.</string>
     <string name="ermis_upload_failed">It-tlugħ falla: %1$s</string>
     <string name="ermis_attachment_link">Link tal-anness (%1$s): %2$s</string>
-    <string name="netui_a_stop_title">Twaqqaf il-protezzjoni tan-netwerk?</string>
+    <string name="dialpad_number_empty">Ma ddaħħal l-ebda numru</string>
+    <string name="dialpad_clipboard_empty">Ebda numru fil-clipboard</string>
+    <string name="dialpad_call_with_sim">Ċempel b’%1$s</string>
+    <string name="dialpad_call_via_sip">Ċempel permezz ta’ SIP</string>
+    <string name="comms_call_contact">Ċempel lil %1$s</string>
+    <string name="dual_sim_selector_description">Agħżel minn liema SIM trid iċċempel</string>
+    <string name="dual_sim_chip">Ċempel minn %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, magħżula għat-telefonata li jmiss</string>
+    <string name="dual_sim_picker_title">Ċempel minn</string>
+    <string name="dual_sim_call_button_description">Ċempel. Żomm magħfus biex tagħżel SIM</string>
+    <string name="messages_mute_conversation">Sikket il-konverżazzjoni</string>
+    <string name="messages_unmute_conversation">Attiva l-ħoss tal-konverżazzjoni</string>
+    <string name="messages_muted">Mingħajr ħoss</string>
+    <string name="messages_retry_send">Ibgħat mill-ġdid</string>
+    <string name="messages_block_confirm_hint">Il-messaġġi minn dan in-numru jinżammu mingħajr notifika. Tista’ tiżblukkah aktar tard.</string>
+    <string name="messages_thread_empty_title">Għad m’hemmx messaġġi</string>
+    <string name="messages_thread_empty_hint">Ikteb l-ewwel messaġġ hawn taħt.</string>
+    <string name="messages_open_attachment">Iftaħ l-anness</string>
+    <string name="messages_unread_count">%1$d mhux moqrija</string>
+    <string name="messages_pinned">Imwaħħal</string>
+    <string name="messages_suspicious_link">[Link suspettuża]</string>
+    <string name="messages_attachment_limit">Massimu ta’ %1$d annessi</string>
+    <string name="messages_cancel_scheduled">Tikkanċella dan il-messaġġ skedat?</string>
+    <string name="messages_cancel_send">Ikkanċella l-ibgħit</string>
+    <string name="messages_scheduled_no_attachments">Il-messaġġi skedati għadhom ma jistgħux jinkludu annessi.</string>
+    <string name="messages_delete_blocked_confirm">Tħassar dan il-messaġġ imblukkat?</string>
+        <string name="netui_a_stop_title">Twaqqaf il-protezzjoni tan-netwerk?</string>
     <string name="netui_a_stop_body">Il-mina VPN se tiskonnettja u t-traffiku mhux se jibqa’ jiġi ffiltrat jew jgħaddi minn Telos.</string>
     <string name="netui_a_stats_loading">Qed titgħabba l-istatistika tat-traffiku…</string>
     <string name="netui_a_stats_empty">Għadu ma ġie rreġistrat l-ebda traffiku f’dan il-perjodu.</string>
@@ -979,4 +1005,4 @@
         <item quantity="many">Għadd ta’ servers DNS li jaqblu mat-tfittxija: %d.</item>
         <item quantity="other">Għadd ta’ servers DNS li jaqblu mat-tfittxija: %d.</item>
     </plurals>
-    </resources>
+</resources>

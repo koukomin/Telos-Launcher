@@ -547,7 +547,34 @@
     <string name="ermis_upload_done">Đã tải tệp đính kèm lên và thêm liên kết vào email.</string>
     <string name="ermis_upload_failed">Tải lên thất bại: %1$s</string>
     <string name="ermis_attachment_link">Liên kết tệp đính kèm (%1$s): %2$s</string>
-        <string name="netui_a_stop_title">Dừng bảo vệ mạng?</string>
+    <string name="dialpad_number_empty">Chưa nhập số</string>
+    <string name="dialpad_voicemail">Hộp thư thoại</string>
+    <string name="dialpad_clipboard_empty">Không có số trong bộ nhớ tạm</string>
+    <string name="dialpad_call_with_sim">Gọi bằng %1$s</string>
+    <string name="dialpad_call_via_sip">Gọi qua SIP</string>
+    <string name="comms_call_contact">Gọi %1$s</string>
+    <string name="dual_sim_selector_description">Chọn SIM để gọi</string>
+    <string name="dual_sim_chip">Gọi từ %1$s</string>
+    <string name="dual_sim_chip_selected">Đã chọn %1$s cho cuộc gọi tiếp theo</string>
+    <string name="dual_sim_picker_title">Gọi từ</string>
+    <string name="dual_sim_call_button_description">Gọi. Nhấn và giữ để chọn SIM</string>
+    <string name="messages_mute_conversation">Tắt thông báo cuộc trò chuyện</string>
+    <string name="messages_unmute_conversation">Bật lại thông báo cuộc trò chuyện</string>
+    <string name="messages_muted">Đã tắt thông báo</string>
+    <string name="messages_retry_send">Gửi lại</string>
+    <string name="messages_block_confirm_hint">Tin nhắn từ số này sẽ được giữ lại mà không có thông báo. Bạn có thể bỏ chặn sau.</string>
+    <string name="messages_thread_empty_title">Chưa có tin nhắn</string>
+    <string name="messages_thread_empty_hint">Viết tin nhắn đầu tiên ở bên dưới.</string>
+    <string name="messages_open_attachment">Mở tệp đính kèm</string>
+    <string name="messages_unread_count">%1$d tin chưa đọc</string>
+    <string name="messages_pinned">Đã ghim</string>
+    <string name="messages_suspicious_link">[Liên kết đáng ngờ]</string>
+    <string name="messages_attachment_limit">Tối đa %1$d tệp đính kèm</string>
+    <string name="messages_cancel_scheduled">Hủy tin nhắn đã lên lịch này?</string>
+    <string name="messages_cancel_send">Hủy gửi</string>
+    <string name="messages_scheduled_no_attachments">Tin nhắn đã lên lịch chưa thể có tệp đính kèm.</string>
+    <string name="messages_delete_blocked_confirm">Xóa tin nhắn bị chặn này?</string>
+            <string name="netui_a_stop_title">Dừng bảo vệ mạng?</string>
     <string name="netui_a_stop_body">Đường hầm VPN sẽ ngắt kết nối và lưu lượng sẽ không còn được lọc hoặc định tuyến qua Telos.</string>
     <string name="netui_a_stats_loading">Đang tải thống kê lưu lượng…</string>
     <string name="netui_a_stats_empty">Chưa ghi nhận lưu lượng nào trong khoảng thời gian này.</string>
@@ -649,4 +676,4 @@
     <string name="netui_c_grid_bypass_body">Ứng dụng này sẽ bỏ qua các quy tắc tường lửa. Chỉ tiếp tục nếu bạn tin tưởng ứng dụng.</string>
     <string name="netui_c_grid_exclude_title">Loại trừ khỏi VPN?</string>
     <string name="netui_c_grid_exclude_body">Lưu lượng của ứng dụng này sẽ đi bên ngoài VPN và không được VPN bảo vệ.</string>
-    </resources>
+</resources>

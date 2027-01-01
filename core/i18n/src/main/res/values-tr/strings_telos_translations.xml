@@ -937,7 +937,34 @@
     <string name="ermis_upload_done">Ek yüklendi ve bağlantısı e-postaya eklendi.</string>
     <string name="ermis_upload_failed">Yükleme başarısız: %1$s</string>
     <string name="ermis_attachment_link">Ek bağlantısı (%1$s): %2$s</string>
-    <string name="netui_a_stop_title">Ağ koruması durdurulsun mu?</string>
+    <string name="dialpad_number_empty">Numara girilmedi</string>
+    <string name="dialpad_voicemail">Sesli mesaj</string>
+    <string name="dialpad_clipboard_empty">Panoda numara yok</string>
+    <string name="dialpad_call_with_sim">%1$s ile ara</string>
+    <string name="dialpad_call_via_sip">SIP üzerinden ara</string>
+    <string name="comms_call_contact">%1$s kişisini ara</string>
+    <string name="dual_sim_selector_description">Aramak için kullanılacak SIM kartı seçin</string>
+    <string name="dual_sim_chip">%1$s üzerinden ara</string>
+    <string name="dual_sim_chip_selected">%1$s, sonraki arama için seçildi</string>
+    <string name="dual_sim_picker_title">Aranacak SIM</string>
+    <string name="dual_sim_call_button_description">Ara. SIM seçmek için uzun basın</string>
+    <string name="messages_mute_conversation">Sohbeti sessize al</string>
+    <string name="messages_unmute_conversation">Sohbetin sesini aç</string>
+    <string name="messages_muted">Sessize alındı</string>
+    <string name="messages_retry_send">Tekrar gönder</string>
+    <string name="messages_block_confirm_hint">Bu numaradan gelen mesajlar bildirim olmadan saklanır. Engeli daha sonra kaldırabilirsiniz.</string>
+    <string name="messages_thread_empty_title">Henüz mesaj yok</string>
+    <string name="messages_thread_empty_hint">İlk mesajı aşağıya yazın.</string>
+    <string name="messages_open_attachment">Eki aç</string>
+    <string name="messages_unread_count">%1$d okunmamış</string>
+    <string name="messages_pinned">Sabitlendi</string>
+    <string name="messages_suspicious_link">[Şüpheli bağlantı]</string>
+    <string name="messages_attachment_limit">En fazla %1$d ek</string>
+    <string name="messages_cancel_scheduled">Bu zamanlanmış mesaj iptal edilsin mi?</string>
+    <string name="messages_cancel_send">Göndermeyi iptal et</string>
+    <string name="messages_scheduled_no_attachments">Zamanlanmış mesajlar henüz ek içeremez.</string>
+    <string name="messages_delete_blocked_confirm">Bu engellenen mesaj silinsin mi?</string>
+        <string name="netui_a_stop_title">Ağ koruması durdurulsun mu?</string>
     <string name="netui_a_stop_body">VPN tünelinin bağlantısı kesilecek ve trafik artık Telos üzerinden filtrelenmeyecek veya yönlendirilmeyecek.</string>
     <string name="netui_a_stats_loading">Trafik istatistikleri yükleniyor…</string>
     <string name="netui_a_stats_empty">Bu dönemde henüz trafik kaydedilmedi.</string>
@@ -1043,4 +1070,4 @@
         <item quantity="one">%d DNS sunucusu aramanızla eşleşiyor.</item>
         <item quantity="other">%d DNS sunucusu aramanızla eşleşiyor.</item>
     </plurals>
-    </resources>
+</resources>

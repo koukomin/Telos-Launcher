@@ -811,7 +811,34 @@
     <string name="ermis_upload_done">Далучэнне загружана, а спасылка дададзена ў ліст.</string>
     <string name="ermis_upload_failed">Не ўдалося загрузіць: %1$s</string>
     <string name="ermis_attachment_link">Спасылка на далучэнне (%1$s): %2$s</string>
-    <string name="netui_a_stop_title">Спыніць абарону сеткі?</string>
+    <string name="dialpad_number_empty">Нумар не ўведзены</string>
+    <string name="dialpad_voicemail">Галасавая пошта</string>
+    <string name="dialpad_clipboard_empty">Няма нумара ў буферы абмену</string>
+    <string name="dialpad_call_with_sim">Патэлефанаваць праз %1$s</string>
+    <string name="dialpad_call_via_sip">Патэлефанаваць праз SIP</string>
+    <string name="comms_call_contact">Патэлефанаваць: %1$s</string>
+    <string name="dual_sim_selector_description">Выберыце SIM-карту, з якой трэба патэлефанаваць</string>
+    <string name="dual_sim_chip">Выклік праз %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, выбрана для наступнага выкліку</string>
+    <string name="dual_sim_picker_title">Выклік з</string>
+    <string name="dual_sim_call_button_description">Патэлефанаваць. Націсніце і ўтрымлівайце, каб выбраць SIM-карту</string>
+    <string name="messages_mute_conversation">Адключыць апавяшчэнні размовы</string>
+    <string name="messages_unmute_conversation">Уключыць апавяшчэнні размовы</string>
+    <string name="messages_muted">Без апавяшчэнняў</string>
+    <string name="messages_retry_send">Адправіць яшчэ раз</string>
+    <string name="messages_block_confirm_hint">Паведамленні з гэтага нумара будуць захоўвацца без апавяшчэнняў. Пазней вы зможаце разблакаваць нумар.</string>
+    <string name="messages_thread_empty_title">Пакуль няма паведамленняў</string>
+    <string name="messages_thread_empty_hint">Напішыце першае паведамленне ніжэй.</string>
+    <string name="messages_open_attachment">Адкрыць далучэнне</string>
+    <string name="messages_unread_count">Непрачытаныя: %1$d</string>
+    <string name="messages_pinned">Замацавана</string>
+    <string name="messages_suspicious_link">[Падазроная спасылка]</string>
+    <string name="messages_attachment_limit">Максімальная колькасць далучэнняў: %1$d</string>
+    <string name="messages_cancel_scheduled">Скасаваць гэта запланаванае паведамленне?</string>
+    <string name="messages_cancel_send">Скасаваць адпраўку</string>
+    <string name="messages_scheduled_no_attachments">Запланаваныя паведамленні пакуль не могуць змяшчаць далучэнні.</string>
+    <string name="messages_delete_blocked_confirm">Выдаліць гэта заблакаванае паведамленне?</string>
+        <string name="netui_a_stop_title">Спыніць абарону сеткі?</string>
     <string name="netui_a_stop_body">Тунэль VPN будзе адключаны, трафік больш не будзе фільтравацца або накіроўвацца праз Telos.</string>
     <string name="netui_a_stats_loading">Загрузка статыстыкі трафіку…</string>
     <string name="netui_a_stats_empty">За гэты перыяд трафік пакуль не зарэгістраваны.</string>
@@ -925,4 +952,4 @@
         <item quantity="many">Пошуку адпавядаюць %d DNS-сервераў.</item>
         <item quantity="other">Пошуку адпавядае %d DNS-сервера.</item>
     </plurals>
-    </resources>
+</resources>

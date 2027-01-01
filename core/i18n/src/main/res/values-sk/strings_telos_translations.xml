@@ -1076,7 +1076,34 @@
     <string name="ermis_upload_done">Príloha bola nahratá a odkaz pridaný do e-mailu.</string>
     <string name="ermis_upload_failed">Nahrávanie zlyhalo: %1$s</string>
     <string name="ermis_attachment_link">Odkaz na prílohu (%1$s): %2$s</string>
-    <string name="netui_a_stop_title">Zastaviť ochranu siete?</string>
+    <string name="dialpad_number_empty">Nebolo zadané číslo</string>
+    <string name="dialpad_voicemail">Hlasová schránka</string>
+    <string name="dialpad_clipboard_empty">V schránke nie je žiadne číslo</string>
+    <string name="dialpad_call_with_sim">Volať cez %1$s</string>
+    <string name="dialpad_call_via_sip">Volať cez SIP</string>
+    <string name="comms_call_contact">Volať: %1$s</string>
+    <string name="dual_sim_selector_description">Vyberte SIM kartu, z ktorej chcete volať</string>
+    <string name="dual_sim_chip">Volať z %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, vybrané pre nasledujúci hovor</string>
+    <string name="dual_sim_picker_title">Volať z</string>
+    <string name="dual_sim_call_button_description">Volať. Podržaním vyberiete SIM kartu</string>
+    <string name="messages_mute_conversation">Stlmiť upozornenia konverzácie</string>
+    <string name="messages_unmute_conversation">Zapnúť upozornenia konverzácie</string>
+    <string name="messages_muted">Stlmené</string>
+    <string name="messages_retry_send">Odoslať znova</string>
+    <string name="messages_block_confirm_hint">Správy z tohto čísla sa zachovajú bez upozornení. Číslo môžete neskôr odblokovať.</string>
+    <string name="messages_thread_empty_title">Zatiaľ žiadne správy</string>
+    <string name="messages_thread_empty_hint">Napíšte prvú správu nižšie.</string>
+    <string name="messages_open_attachment">Otvoriť prílohu</string>
+    <string name="messages_unread_count">Neprečítané: %1$d</string>
+    <string name="messages_pinned">Pripnuté</string>
+    <string name="messages_suspicious_link">[Podozrivý odkaz]</string>
+    <string name="messages_attachment_limit">Maximálny počet príloh: %1$d</string>
+    <string name="messages_cancel_scheduled">Zrušiť túto naplánovanú správu?</string>
+    <string name="messages_cancel_send">Zrušiť odosielanie</string>
+    <string name="messages_scheduled_no_attachments">Naplánované správy zatiaľ nemôžu obsahovať prílohy.</string>
+    <string name="messages_delete_blocked_confirm">Odstrániť túto blokovanú správu?</string>
+        <string name="netui_a_stop_title">Zastaviť ochranu siete?</string>
     <string name="netui_a_stop_body">Tunel VPN sa odpojí a prevádzka sa už nebude filtrovať ani smerovať cez Telos.</string>
     <string name="netui_a_stats_loading">Načítava sa štatistika prevádzky…</string>
     <string name="netui_a_stats_empty">V tomto období zatiaľ nebola zaznamenaná žiadna prevádzka.</string>
@@ -1190,4 +1217,4 @@
         <item quantity="many">Vyhľadávaniu zodpovedá %d servera DNS.</item>
         <item quantity="other">Vyhľadávaniu zodpovedá %d serverov DNS.</item>
     </plurals>
-    </resources>
+</resources>

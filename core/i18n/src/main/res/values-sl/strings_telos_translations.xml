@@ -1074,7 +1074,34 @@
     <string name="ermis_upload_done">Priloga je naložena, povezava pa dodana e-poštnemu sporočilu.</string>
     <string name="ermis_upload_failed">Nalaganje ni uspelo: %1$s</string>
     <string name="ermis_attachment_link">Povezava do priloge (%1$s): %2$s</string>
-    <string name="netui_a_stop_title">Ustaviti zaščito omrežja?</string>
+    <string name="dialpad_number_empty">Številka ni vnesena</string>
+    <string name="dialpad_voicemail">Glasovna pošta</string>
+    <string name="dialpad_clipboard_empty">V odložišču ni številke</string>
+    <string name="dialpad_call_with_sim">Pokliči prek %1$s</string>
+    <string name="dialpad_call_via_sip">Pokliči prek SIP</string>
+    <string name="comms_call_contact">Pokliči: %1$s</string>
+    <string name="dual_sim_selector_description">Izberite kartico SIM, s katere želite poklicati</string>
+    <string name="dual_sim_chip">Klic s kartice %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, izbrana za naslednji klic</string>
+    <string name="dual_sim_picker_title">Kliči s kartice</string>
+    <string name="dual_sim_call_button_description">Pokliči. Pritisnite in pridržite za izbiro kartice SIM</string>
+    <string name="messages_mute_conversation">Utišaj obvestila pogovora</string>
+    <string name="messages_unmute_conversation">Vklopi obvestila pogovora</string>
+    <string name="messages_muted">Utišano</string>
+    <string name="messages_retry_send">Pošlji znova</string>
+    <string name="messages_block_confirm_hint">Sporočila s te številke bodo shranjena brez obvestil. Številko lahko pozneje odblokirate.</string>
+    <string name="messages_thread_empty_title">Za zdaj ni sporočil</string>
+    <string name="messages_thread_empty_hint">Spodaj napišite prvo sporočilo.</string>
+    <string name="messages_open_attachment">Odpri prilogo</string>
+    <string name="messages_unread_count">Neprebrano: %1$d</string>
+    <string name="messages_pinned">Pripeto</string>
+    <string name="messages_suspicious_link">[Sumljiva povezava]</string>
+    <string name="messages_attachment_limit">Največje število prilog: %1$d</string>
+    <string name="messages_cancel_scheduled">Preklicati to načrtovano sporočilo?</string>
+    <string name="messages_cancel_send">Prekliči pošiljanje</string>
+    <string name="messages_scheduled_no_attachments">Načrtovana sporočila še ne morejo vsebovati prilog.</string>
+    <string name="messages_delete_blocked_confirm">Izbrisati to blokirano sporočilo?</string>
+        <string name="netui_a_stop_title">Ustaviti zaščito omrežja?</string>
     <string name="netui_a_stop_body">Predor VPN bo prekinjen in promet ne bo več filtriran ali usmerjan prek Telosa.</string>
     <string name="netui_a_stats_loading">Nalaganje statistike prometa…</string>
     <string name="netui_a_stats_empty">V tem obdobju še ni zabeleženega prometa.</string>
@@ -1188,4 +1215,4 @@
         <item quantity="few">Iskanju ustrezajo %d strežniki DNS.</item>
         <item quantity="other">Iskanju ustreza %d strežnikov DNS.</item>
     </plurals>
-    </resources>
+</resources>

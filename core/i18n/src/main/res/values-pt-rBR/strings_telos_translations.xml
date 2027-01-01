@@ -1193,6 +1193,14 @@
     <string name="ermis_upload_done">Anexo enviado e link adicionado ao e-mail.</string>
     <string name="ermis_upload_failed">Falha no envio: %1$s</string>
     <string name="ermis_attachment_link">Link do anexo (%1$s): %2$s</string>
+    <string name="dialpad_number_empty">Nenhum número inserido</string>
+    <string name="dialpad_voicemail">Caixa postal</string>
+    <string name="dual_sim_selector_description">Escolha o SIM para fazer a chamada</string>
+    <string name="dual_sim_call_button_description">Ligar. Pressione e segure para escolher o SIM</string>
+    <string name="messages_block_confirm_hint">As mensagens deste número serão mantidas sem notificação. Você pode desbloqueá-lo mais tarde.</string>
+    <string name="messages_unread_count">%1$d não lidos</string>
+    <string name="messages_suspicious_link">[Link suspeito]</string>
+    <string name="messages_delete_blocked_confirm">Excluir esta mensagem bloqueada?</string>
     <string name="netui_a_stop_body">O túnel VPN será desconectado e o tráfego não será mais filtrado nem roteado pelo Telos.</string>
     <string name="netui_a_stats_loading">Carregando estatísticas de tráfego…</string>
     <string name="netui_a_stats_empty">Ainda não foi registrado tráfego neste período.</string>
