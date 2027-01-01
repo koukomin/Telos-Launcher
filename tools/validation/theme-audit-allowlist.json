@@ -385,7 +385,7 @@
       "hex_color",
       "named_color"
     ],
-    "reason": "Stream format badge palette (DV/HDR/size) and white/black foreground over the backdrop gradient: badge identity plus legibility contract. Shapes/roles migrated in this batch."
+    "reason": "Stream format badge palette (DV/HDR/size), plus the black backdrop gradient and white back-arrow glyph over artwork. Theme-dependent accent surfaces use contrast-resolved foregrounds, not fixed black or white."
   },
   {
     "glob": "feature/media-docs/**/DocumentViewerActivity.kt",

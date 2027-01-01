@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.media.stremio
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import androidx.compose.ui.semantics.Role
 import de.mm20.launcher2.ui.component.telosAccentFor
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -216,7 +217,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
                         Icon(
                             painterResource(BaseR.drawable.play_arrow_24px),
                             contentDescription = null,
-                            tint = Color.Black,
+                            tint = readableTechTextColor(accent, MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.padding(6.dp).size(18.dp),
                         )
                     }
