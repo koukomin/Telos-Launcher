@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Tekstredigering / piltaster</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos utklippstavle</string>
+    <string name="keyboard_panel_paste_image">Trykk for å lime inn bildet</string>
+    <string name="keyboard_stt_listening">Lytter…</string>
+    <string name="keyboard_stt_ready">Status: klar (installert)</string>
+    <string name="keyboard_stt_downloading_pct">Laster ned: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Kontrollerer modellens integritet…</string>
+    <string name="keyboard_stt_error">Feil: %1$s</string>
+    <string name="keyboard_stt_size">Størrelse: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Laster ned talegjenkjenningsmodell for %1$s…</string>
+    <string name="keyboard_stt_models_title">Frakoblet taleinntasting og modeller</string>
+    <string name="more_a_media_space_error">⚠️ %1$s fikk et midlertidig problem</string>
+</resources>

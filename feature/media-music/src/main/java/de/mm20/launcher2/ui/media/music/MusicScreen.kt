@@ -112,7 +112,7 @@ fun MusicScreen(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val performanceSettings = koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>()
     val reduceFlow = remember(performanceSettings) { performanceSettings.reduceAnimations }
-    val reduceAnimations by reduceFlow.collectAsState(false)
+    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(false)
     val scope = rememberCoroutineScope()
     val shareFailed = stringResource(I18nR.string.au9_share_failed)
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
@@ -185,7 +185,7 @@ fun MusicScreen(
                 searchExpanded = !searchExpanded
             }
             if (!de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
-                val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsState(true)
+                val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsStateWithLifecycle(true)
                 IconButton(onClick = {
                     commsSettingsEarly.setMediaMusicSpectrum(!spectrumOn)
                     de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
@@ -406,7 +406,7 @@ fun MusicScreen(
             } else {
                 if (group == null && !showNowPlaying) {
                     val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
-                    val spectrumOn by commsSettings.mediaMusicSpectrum.collectAsState(true)
+                    val spectrumOn by commsSettings.mediaMusicSpectrum.collectAsStateWithLifecycle(true)
                     if (spectrumOn && playing) de.mm20.launcher2.ui.media.AudioSpectrumVisualizer(isPlaying = playing, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                     de.mm20.launcher2.ui.media.MediaSearchBar(query, { query = it }, stringResource(I18nR.string.tsm_search_music),
                         expanded = searchExpanded, onClose = { query = ""; searchExpanded = false })

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Tekstredigering / piletaster</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos udklipsholder</string>
+    <string name="keyboard_panel_paste_image">Tryk for at indsætte billedet</string>
+    <string name="keyboard_stt_listening">Lytter…</string>
+    <string name="keyboard_stt_ready">Status: klar (installeret)</string>
+    <string name="keyboard_stt_downloading_pct">Downloader: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Kontrollerer modellens integritet…</string>
+    <string name="keyboard_stt_error">Fejl: %1$s</string>
+    <string name="keyboard_stt_size">Størrelse: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Downloader talegenkendelsesmodel til %1$s…</string>
+    <string name="keyboard_stt_models_title">Offline stemmeindtastning og modeller</string>
+    <string name="more_a_media_space_error">⚠️ %1$s stødte på et midlertidigt problem</string>
+</resources>

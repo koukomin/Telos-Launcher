@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Редактирование текста / клавиши курсора</string>
+    <string name="keyboard_panel_clipboard_title">📋 Менеджер буфера обмена Telos</string>
+    <string name="keyboard_panel_paste_image">Нажмите, чтобы вставить изображение</string>
+    <string name="keyboard_stt_listening">Прослушивание…</string>
+    <string name="keyboard_stt_ready">Статус: готово (установлено)</string>
+    <string name="keyboard_stt_downloading_pct">Загрузка: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Проверка целостности модели…</string>
+    <string name="keyboard_stt_error">Ошибка: %1$s</string>
+    <string name="keyboard_stt_size">Размер: ~40 МБ</string>
+    <string name="keyboard_stt_download_language">Загрузка модели распознавания речи для %1$s…</string>
+    <string name="keyboard_stt_models_title">Офлайн-голосовой ввод и модели</string>
+    <string name="more_a_media_space_error">⚠️ В %1$s возникла временная проблема</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Urejanje besedila / tipke kazalca</string>
+    <string name="keyboard_panel_clipboard_title">📋 Upravitelj odložišča Telos</string>
+    <string name="keyboard_panel_paste_image">Tapnite za lepljenje slike</string>
+    <string name="keyboard_stt_listening">Poslušanje…</string>
+    <string name="keyboard_stt_ready">Stanje: pripravljeno (nameščeno)</string>
+    <string name="keyboard_stt_downloading_pct">Prenos: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Preverjanje celovitosti modela…</string>
+    <string name="keyboard_stt_error">Napaka: %1$s</string>
+    <string name="keyboard_stt_size">Velikost: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Prenos modela prepoznavanja govora za %1$s…</string>
+    <string name="keyboard_stt_models_title">Glasovni vnos brez povezave in modeli</string>
+    <string name="more_a_media_space_error">⚠️ V %1$s je prišlo do začasne težave</string>
+</resources>

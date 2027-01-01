@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Chỉnh sửa văn bản / phím con trỏ</string>
+    <string name="keyboard_panel_clipboard_title">📋 Trình quản lý bảng nhớ tạm Telos</string>
+    <string name="keyboard_panel_paste_image">Chạm để dán hình ảnh</string>
+    <string name="keyboard_stt_listening">Đang nghe…</string>
+    <string name="keyboard_stt_ready">Trạng thái: sẵn sàng (đã cài đặt)</string>
+    <string name="keyboard_stt_downloading_pct">Đang tải xuống: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Đang xác minh tính toàn vẹn của mô hình…</string>
+    <string name="keyboard_stt_error">Lỗi: %1$s</string>
+    <string name="keyboard_stt_size">Kích thước: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Đang tải mô hình nhận dạng giọng nói cho %1$s…</string>
+    <string name="keyboard_stt_models_title">Nhập liệu bằng giọng nói ngoại tuyến và mô hình</string>
+    <string name="more_a_media_space_error">⚠️ %1$s gặp sự cố tạm thời</string>
+</resources>

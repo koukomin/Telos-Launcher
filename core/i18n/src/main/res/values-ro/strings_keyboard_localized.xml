@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Editare text / tastele cursorului</string>
+    <string name="keyboard_panel_clipboard_title">📋 Managerul clipboardului Telos</string>
+    <string name="keyboard_panel_paste_image">Atinge pentru a lipi imaginea</string>
+    <string name="keyboard_stt_listening">Ascultare…</string>
+    <string name="keyboard_stt_ready">Stare: gata (instalat)</string>
+    <string name="keyboard_stt_downloading_pct">Descărcare: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verificarea integrității modelului…</string>
+    <string name="keyboard_stt_error">Eroare: %1$s</string>
+    <string name="keyboard_stt_size">Dimensiune: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Se descarcă modelul de recunoaștere vocală pentru %1$s…</string>
+    <string name="keyboard_stt_models_title">Tastare vocală offline și modele</string>
+    <string name="more_a_media_space_error">⚠️ %1$s a întâmpinat o problemă temporară</string>
+</resources>

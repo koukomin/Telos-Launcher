@@ -1,0 +1,5 @@
+- i18n(keyboard): localize panel titles and speech model status
+- fix(sync): assign radio selection semantics to receiver
+- fix(core): null-safety, SMB resource leaks, ISO9660 hardening and tests
+- feat(ui): confirmation dialogs for destructive actions, a11y and i18n fixes
+- refactor(ui): lifecycle collection, a11y roles and keys in launcher and media

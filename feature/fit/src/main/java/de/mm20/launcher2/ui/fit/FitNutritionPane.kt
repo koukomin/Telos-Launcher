@@ -38,6 +38,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -456,6 +459,7 @@ private fun DiaryHeader(title: String, action: String, onClick: () -> Unit) {
 
 @Composable
 private fun DiaryRow(title: String, subtitle: String, trailing: String, onDelete: () -> Unit, onFavorite: (() -> Unit)? = null, onDetails: (() -> Unit)? = null) {
+    val favoriteLabel = stringResource(I18nR.string.hc_favorite)
     Surface(
         modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp),
@@ -470,8 +474,8 @@ private fun DiaryRow(title: String, subtitle: String, trailing: String, onDelete
                 if (trailing.isNotBlank()) Text(trailing, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             if (onFavorite != null) {
-                IconButton(onClick = onFavorite) {
-                    Text("★", color = TelosCyber.NeonOrange)
+                IconButton(onClick = onFavorite, modifier = Modifier.semantics { contentDescription = favoriteLabel }) {
+                    Text("★", color = TelosCyber.NeonOrange, modifier = Modifier.clearAndSetSemantics {})
                 }
             }
             IconButton(onClick = onDelete) {

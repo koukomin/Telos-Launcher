@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Επεξεργασία κειμένου / βέλη δρομέα</string>
+    <string name="keyboard_panel_clipboard_title">📋 Διαχείριση προχείρου Telos</string>
+    <string name="keyboard_panel_paste_image">Πατήστε για επικόλληση εικόνας</string>
+    <string name="keyboard_stt_listening">Ακρόαση…</string>
+    <string name="keyboard_stt_ready">Κατάσταση: έτοιμο (εγκατεστημένο)</string>
+    <string name="keyboard_stt_downloading_pct">Λήψη: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Έλεγχος ακεραιότητας μοντέλου…</string>
+    <string name="keyboard_stt_error">Σφάλμα: %1$s</string>
+    <string name="keyboard_stt_size">Μέγεθος: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Λήψη μοντέλου αναγνώρισης ομιλίας για %1$s…</string>
+    <string name="keyboard_stt_models_title">Φωνητική πληκτρολόγηση εκτός σύνδεσης και μοντέλα</string>
+</resources>

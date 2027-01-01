@@ -102,6 +102,7 @@ private fun RadioDashboardContent(
     var showSleep by remember { mutableStateOf(false) }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     var showRecordings by remember { mutableStateOf(false) }
+    var confirmClearHistory by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<RadioStation?>(null) }
     var consumedLibraryRequest by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(openLibraryRequest) {
@@ -363,7 +364,7 @@ private fun RadioDashboardContent(
                         }
                     } else {
                         item {
-                            TextButton(onClick = { viewModel.clearHistory() }) { Text(stringResource(I18nR.string.hc_clear_history)) }
+                            TextButton(onClick = { confirmClearHistory = true }) { Text(stringResource(I18nR.string.hc_clear_history)) }
                         }
                     }
                     items(history, key = { it.id }) { entry ->
@@ -390,6 +391,14 @@ private fun RadioDashboardContent(
     }
     }
     }
+
+    if (confirmClearHistory) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { confirmClearHistory = false },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_clear_history)) } },
+        confirmButton = { TextButton(onClick = { confirmClearHistory = false; viewModel.clearHistory() }) { Text(stringResource(I18nR.string.comms_clear_history_confirm), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmClearHistory = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
 
     RadioRecordingResultEffect()
     RadioRecordingsEntry(showCard = false, open = showRecordings, onDismiss = { showRecordings = false })

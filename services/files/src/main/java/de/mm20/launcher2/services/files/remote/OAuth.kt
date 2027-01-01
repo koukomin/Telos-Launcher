@@ -87,10 +87,15 @@ object OAuth {
                     s.soTimeout = 5_000
                     val line = try { s.getInputStream().bufferedReader().readLine().orEmpty() } catch (e: java.io.IOException) { return@use } // GET /?code=...&state=... HTTP/1.1
                     val query = line.substringAfter(' ').substringBefore(' ').substringAfter('?', "")
-                    val params = query.split('&').filter { it.contains('=') }.associate {
-                        URLDecoder.decode(it.substringBefore('='), "UTF-8") to URLDecoder.decode(it.substringAfter('='), "UTF-8")
-                    }
-                    val ok = params["state"] == state && params["code"] != null
+                    // A stray request with malformed %-encoding is not the sign-in
+                    // redirect; ignore it and keep waiting instead of crashing.
+                    val params = query.split('&').filter { it.contains('=') }.mapNotNull {
+                        runCatching {
+                            URLDecoder.decode(it.substringBefore('='), "UTF-8") to URLDecoder.decode(it.substringAfter('='), "UTF-8")
+                        }.getOrNull()
+                    }.toMap()
+                    val code = params["code"]
+                    val ok = params["state"] == state && code != null
                     val body = if (ok) "Signed in. You can close this tab and go back to Telos." else (params["error_description"] ?: params["error"] ?: "Nothing to do here.")
                     val safeBody = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
                     val html = "<html><body style=\"font-family:sans-serif;text-align:center;margin-top:20vh\"><h2>$safeBody</h2></body></html>"
@@ -98,7 +103,7 @@ object OAuth {
                         write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${html.toByteArray().size}\r\nConnection: close\r\n\r\n$html".toByteArray())
                         flush()
                     }
-                    if (ok) return params["code"]!!
+                    if (ok && code != null) return code
                     if (params.containsKey("error")) throw IOException(params["error_description"] ?: params["error"])
                 }
             }

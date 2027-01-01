@@ -39,7 +39,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import de.mm20.launcher2.ui.media.music.rememberArtworkTint
 import androidx.compose.animation.fadeIn
@@ -198,7 +201,7 @@ fun HubMiniPlayer(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClickLabel = stringResource(I18nR.string.au9_mediahub_open_player)) { onOpen(display) }
+                        .clickable(onClickLabel = stringResource(I18nR.string.au9_mediahub_open_player), role = Role.Button) { onOpen(display) }
                         .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -369,12 +372,13 @@ fun TelosMediaErrorBoundary(spaceName: String, content: @Composable () -> Unit) 
 
     if (hasError) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.errorContainer
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("⚠️ $spaceName encountered a temporary issue", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(I18nR.string.more_a_media_space_error, spaceName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (errorMessage.isNotBlank()) Text(errorMessage, style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = { hasError = false }) { Text(stringResource(I18nR.string.hc_retry)) }
             }

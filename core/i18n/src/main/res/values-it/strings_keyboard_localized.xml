@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Modifica testo / frecce del cursore</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gestore appunti Telos</string>
+    <string name="keyboard_panel_paste_image">Tocca per incollare l’immagine</string>
+    <string name="keyboard_stt_listening">In ascolto…</string>
+    <string name="keyboard_stt_ready">Stato: pronto (installato)</string>
+    <string name="keyboard_stt_downloading_pct">Download: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verifica dell’integrità del modello…</string>
+    <string name="keyboard_stt_error">Errore: %1$s</string>
+    <string name="keyboard_stt_size">Dimensione: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Download del modello di riconoscimento vocale per %1$s…</string>
+    <string name="keyboard_stt_models_title">Digitazione vocale offline e modelli</string>
+    <string name="more_a_media_space_error">⚠️ %1$s ha riscontrato un problema temporaneo</string>
+</resources>
