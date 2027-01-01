@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Parastas krāsas</string>
+    <string name="magnifier_filter_inverted">Invertētas krāsas</string>
+    <string name="magnifier_filter_monochrome">Vienkrāsains</string>
+    <string name="magnifier_filter_yellow_on_black">Dzeltens uz melna</string>
+    <string name="magnifier_filter_blue_on_yellow">Zils uz dzeltena</string>
+</resources>
