@@ -35,7 +35,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected as selectedSemantics
-import androidx.compose.ui.semantics.selectableGroup
+import androidx.compose.foundation.selection.selectableGroup
 import de.mm20.launcher2.ui.layout.UiRadius
 import de.mm20.launcher2.ui.layout.UiSpacing
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -1106,19 +1106,24 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 if (mode == NativeCamera.MODE_PHOTO) {
                     val rawSupported = camera.rawAvailable
                     if (rawSupported && !hidden) Toggle(I18nR.string.camera_raw, raw) { raw = it; if (it) panorama = false }
+                    // RAW HDR requires RAW; usePhotoOptions excludes RAW captures.
+                    if (canFuseRaw && (ready || (rawHdr && Build.VERSION.SDK_INT >= 29))) {
+                        CameraChipFlow {
+                            if (ready) CameraSettingChip(rawHdr, { rawHdr = !rawHdr },
+                                stringResource(I18nR.string.camera_raw_hdr_format) + " · " + stringResource(I18nR.string.camera_burst, 4),
+                                enabled = !busy)
+                            if (rawHdr && Build.VERSION.SDK_INT >= 29) {
+                                CameraSettingChip(rawExport, { rawExport = !rawExport },
+                                    stringResource(I18nR.string.hc_save) + " · " + stringResource(I18nR.string.camera_n17_render),
+                                    enabled = !busy)
+                            }
+                        }
+                    }
                     Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
                 }
                 if (usePhotoOptions) {
                     val ev = camera.exposureSnapshot()
                     CameraChipFlow {
-                        if (mode == NativeCamera.MODE_PHOTO && ready && canFuseRaw) CameraSettingChip(rawHdr, { rawHdr = !rawHdr },
-                            stringResource(I18nR.string.camera_raw_hdr_format) + " · " + stringResource(I18nR.string.camera_burst, 4),
-                            enabled = !busy)
-                        if (mode == NativeCamera.MODE_PHOTO && rawHdr && canFuseRaw && Build.VERSION.SDK_INT >= 29) {
-                            CameraSettingChip(rawExport, { rawExport = !rawExport },
-                                stringResource(I18nR.string.hc_save) + " · " + stringResource(I18nR.string.camera_n17_render),
-                                enabled = !busy)
-                        }
                         if (ready && mode == NativeCamera.MODE_PHOTO && !manual && !flash && !aeLock &&
                             ev?.isExposureCompensationSupported == true && ev.exposureCompensationIndex > ev.exposureCompensationRange.lower &&
                             ev.exposureCompensationIndex < ev.exposureCompensationRange.upper) {
@@ -1213,7 +1218,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 }
             }
             if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
-            CameraBalanceOptions(camera.awbModes, whiteBalance) { whiteBalance = it }
+            CameraBalanceOptions(camera.awbModes, whiteBalance, onBalance = { whiteBalance = it })
             if (camera.manualAvailable) {
                 Toggle(I18nR.string.camera_native_auto, !manual) { selectManual(!it) }
                 if (manual) {
