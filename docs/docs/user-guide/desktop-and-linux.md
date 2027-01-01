@@ -2,7 +2,7 @@
 
 Telos extends beyond Android phones with two complementary desktop experiences:
 
-1. **Cross-Platform Desktop Android VM** (`tools/telos-android-vm/` & `tools/windows-android-vm/`) — is designed to run encrypted Android on **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)**.
+1. **Cross-Platform Desktop Android VM** (active Avalonia host: `tools/telos-android-vm/`; `tools/windows-android-vm/` is the legacy Windows host) — is designed to run Android with optional encrypted storage on **Windows (`x64` & `arm64`)**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` & `arm64`)**.
 2. **Native Linux Desktop Environment** (`tools/telos-linux-de/`) — turns Telos's own **Kotlin + Compose Multiplatform** interface into a native Linux desktop session selectable directly from **GDM, SDDM, or LightDM**.
 
 ---
@@ -12,12 +12,12 @@ Telos extends beyond Android phones with two complementary desktop experiences:
 | OS | Architecture | Acceleration | Android Guest | Release Assets |
 | --- | --- | --- | --- | --- |
 | Windows | `x64` | `WHPX` | BlissOS `x86_64` | Portable `.zip` + Setup `.exe` |
-| Windows | `arm64` *(Win 11 24H2+)* | `WHPX` (`qemu-system-aarch64`) | ARM64 LineageOS / Cuttlefish | Portable `.zip` + Setup `.exe` |
-| macOS | `arm64` *(Apple Silicon)* | `HVF` | ARM64 LineageOS / QEMU | `.dmg` / `.app` |
-| macOS | `x64` *(Intel)* | `HVF` | BlissOS `x86_64` | `.dmg` / `.app` |
-| Linux | `x64` / `arm64` | `KVM` | BlissOS `x86_64` / ARM64 | Portable `.tar.gz` + `.AppImage` |
+| Windows | `arm64` *(Win 11 24H2+)* | `WHPX` (`qemu-system-aarch64`) | Compatible ARM64 image, selected manually | Portable `.zip` + Setup `.exe` |
+| macOS | `arm64` *(Apple Silicon)* | `HVF` | Compatible ARM64 image, selected manually | `.dmg` (contains `.app`) |
+| macOS | `x64` *(Intel)* | `HVF` | BlissOS `x86_64` | `.dmg` (contains `.app`) |
+| Linux | `x64` / `arm64` | `KVM` | BlissOS `x86_64` / manually selected compatible ARM64 image | Portable `.tar.gz` + `.AppImage` |
 
-Check the latest Android release notes for verified direct desktop download links and [all GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for newer independent desktop versions. New VM releases are named `desktop-v2.0.N-<source SHA>` and native Linux releases `linux-de-v2.0.N-<source SHA>`. They are published separately and marked as GitHub prereleases so they never replace the stable Android download. Existing old combined releases remain available. If you have a pre-split VM host (version 1.x), download and install the new 2.0.x host manually from the desktop link; the legacy updater may still look for desktop assets in the latest Android release. This is a host update, not a guest-data reset. Back up your VM vault before installing the new host. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
+Check the latest Android release notes for verified direct desktop download links and [all GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for newer independent desktop versions. New VM releases are named `desktop-v2.0.N-<source SHA>` and native Linux releases `linux-de-v2.0.N-<source SHA>`. They are published separately and marked as GitHub prereleases so they never replace the stable Android download. Existing old combined releases remain available. If you have a pre-split VM host (version 1.x), download and install the new 2.0.x host manually from the desktop link; the legacy updater may still look for desktop assets in the latest Android release. This is a host update, not a guest-data reset. Back up your VM vault before installing the new host. Download the package for your host OS and architecture and compare its SHA-256 with `SHA256SUMS.txt` from the same published desktop or native Linux tag. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
 
 ### Key Features
 - **Encrypted Growable Storage (`LUKS AES-256 qcow2`)**: defaults to **64 GB** quota (selectable `16 / 32 / 64 / 128 / 256 GB` during setup). Only actual stored data uses disk space. Includes **Grow** and **Safe Compact/Shrink** (verified with `qemu-img check`, keeping a `.bak` backup).
@@ -48,7 +48,7 @@ Telos Linux DE is a standalone **Kotlin JVM 21 + Compose Multiplatform (Material
 ### Optional Android App Support (No VM Required)
 Standard Android `.apk` files require an Android runtime (`ART`, Android Framework, `bionic` libc). When you launch an Android app or tap **Run .APK**, Telos shows a **modern runtime picker dialog** letting you choose:
 
-1. **Waydroid (LXC Container)** — full Android compatibility with near-native CPU/GPU speed (no VM; requires `binder` kernel support).
+1. **Waydroid (LXC Container)** — runs Android in a container without a VM and requires suitable `binder` kernel support. Application and hardware compatibility depend on the host and guest.
 2. **ATL (`android_translation_layer`)** — experimental lightweight translator with no container and no VM (best for simple FOSS APKs).
 
 For **both** runtimes, you can install directly from inside the UI via either:
