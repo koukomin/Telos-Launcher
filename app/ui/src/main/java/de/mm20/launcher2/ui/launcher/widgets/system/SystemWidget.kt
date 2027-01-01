@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,7 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -84,6 +82,8 @@ import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.net.URL
 import java.text.NumberFormat
+import androidx.compose.ui.semantics.Role
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
 
 private data class SystemStats(
     val ramUsed: Long = 0L,
@@ -160,7 +160,7 @@ fun SystemWidget(widget: SystemWidget) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(
                 Brush.verticalGradient(
                     listOf(accent.copy(alpha = 0.16f), scheme.surface.copy(alpha = 0.55f)),
@@ -197,7 +197,7 @@ fun SystemWidget(widget: SystemWidget) {
             TechStat(
                 Modifier
                     .weight(1f)
-                    .clickable { openTaskKiller(context) },
+                    .clickable(role = Role.Button) { openTaskKiller(context) },
                 stringResource(I18nR.string.system_widget_ram),
                 if (stats.ramTotal == 0L) 0f else stats.ramUsed.toFloat() / stats.ramTotal,
                 stringResource(
@@ -210,7 +210,7 @@ fun SystemWidget(widget: SystemWidget) {
             TechStat(
                 Modifier
                     .weight(1f)
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         context.tryStartActivity(
                             Intent(context, SettingsActivity::class.java)
                                 .putExtra(SettingsActivity.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_TRASH),
@@ -235,7 +235,7 @@ fun SystemWidget(widget: SystemWidget) {
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(scheme.surfaceContainerHigh)
-                .clickable {
+                .clickable(role = Role.Button) {
                     context.tryStartActivity(
                         Intent(context, SettingsActivity::class.java)
                             .putExtra(SettingsActivity.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_NETWORK_SPEED_TEST),
@@ -280,9 +280,9 @@ fun SystemWidget(widget: SystemWidget) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(scheme.surfaceContainerHigh.copy(alpha = 0.7f))
-                .clickable {
+                .clickable(role = Role.Button) {
                     context.tryStartActivity(
                         Intent(context, SettingsActivity::class.java)
                             .putExtra(SettingsActivity.EXTRA_ROUTE, SettingsActivity.ROUTE_NETWORK),
@@ -296,7 +296,7 @@ fun SystemWidget(widget: SystemWidget) {
                     Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(if (vpnOn) Color(0xFF00E5A8) else scheme.outline),
+                        .background(if (vpnOn) LocalTelosTheme.current.success else scheme.outline),
                 )
                 Text(
                     stringResource(I18nR.string.net_hub_title) + " · " + stringResource(
@@ -304,7 +304,7 @@ fun SystemWidget(widget: SystemWidget) {
                     ),
                     modifier = Modifier.padding(start = 8.dp),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (vpnOn) Color(0xFF00E5A8) else scheme.onSurfaceVariant,
+                    color = if (vpnOn) LocalTelosTheme.current.success else scheme.onSurfaceVariant,
                 )
             }
             Text(stringResource(transport), style = MaterialTheme.typography.labelMedium)
@@ -329,7 +329,7 @@ fun SystemWidget(widget: SystemWidget) {
                 Text(
                     stringResource(I18nR.string.system_widget_vpn_ip, stats.vpnIp ?: publicIp ?: "—"),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF00E5A8),
+                    color = LocalTelosTheme.current.success,
                 )
             }
             Text(
@@ -345,14 +345,14 @@ fun SystemWidget(widget: SystemWidget) {
 private fun TechStat(modifier: Modifier, label: String, progress: Float, value: String) {
     Column(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f))
             .padding(10.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(6.dp).padding(top = 6.dp).clip(RoundedCornerShape(4.dp)),
+            modifier = Modifier.fillMaxWidth().height(6.dp).padding(top = 6.dp).clip(MaterialTheme.shapes.extraSmall),
         )
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
     }

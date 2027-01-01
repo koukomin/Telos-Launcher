@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -126,7 +125,7 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                 .widthIn(max = 480.dp)
                 .fillMaxHeight(0.92f)
                 .heightIn(max = 520.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(MaterialTheme.shapes.large)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -166,7 +165,7 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                         DesktopStartCategory.entries.forEach { category ->
                             Surface(
                                 onClick = { selectedCategory = category },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = if (selectedCategory == category) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                                 contentColor = if (selectedCategory == category) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
@@ -203,7 +202,7 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(MaterialTheme.shapes.medium)
                                                 .combinedClickable(
                                                     onClickLabel = stringResource(
                                                         I18nR.string.cfit_desktop_launch_app,

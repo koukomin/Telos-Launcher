@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +60,7 @@ fun FilePeekSheet(
             if (bmp != null) {
                 Image(
                     bmp!!.asImageBitmap(), entry.name,
-                    Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)),
+                    Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium),
                     contentScale = ContentScale.Crop,
                 )
             }
@@ -96,10 +95,10 @@ fun FolderFilmstrip(entries: List<FsEntry>, selected: Set<String>, onSelect: (Li
                 if (bmp == null && FileThumbs.eligible(context, e)) bmp = FileThumbs.load(context, e, FileThumbs.MEDIUM_PX)
             }
             Box(
-                Modifier.size(88.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.size(88.dp).clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .border(if (e.path in selected) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
-                    .clickable { onOpen(e) }
+                    .border(if (e.path in selected) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen(e) }
                     .semantics { this.onLongClick(action = { onToggle(e); true }); selectedSemantics = e.path in selected },
                 contentAlignment = Alignment.Center,
             ) {

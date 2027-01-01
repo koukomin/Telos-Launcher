@@ -19,7 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,7 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.ui.comms.RadioViewModel
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -255,7 +254,7 @@ private fun RadioDashboardContent(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
-                .telosTechSurface(borderColor = if (isRadioPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan, shape = RoundedCornerShape(16.dp))
+                .telosTechSurface(borderColor = if (isRadioPlaying) telosAccentFor(1) else telosAccentFor(0), shape = MaterialTheme.shapes.large)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
             de.mm20.launcher2.ui.media.AudioSpectrumVisualizer(isPlaying = isRadioPlaying, modifier = Modifier.fillMaxWidth())
@@ -282,7 +281,7 @@ private fun RadioDashboardContent(
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             TelosCyberSectionLabel(
                                 text = stringResource(I18nR.string.hc_radio),
-                                accent = if (isRadioPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
+                                accent = if (isRadioPlaying) telosAccentFor(1) else telosAccentFor(0),
                             )
                             if (shownFavorites.isEmpty() && favorites.isNotEmpty() && collectionQuery.isNotBlank()) {
                                 de.mm20.launcher2.ui.component.SearchEmptyState(collectionQuery, onClear = { collectionQuery = "" })
@@ -540,7 +539,7 @@ private fun StationRow(
         modifier = Modifier
             .fillMaxWidth()
             .pressScale(reduce, onClick = onClick, onLongClick = onLongClick)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Row(

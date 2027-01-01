@@ -11,6 +11,12 @@ class MagnifierFilterTest {
             (matrix[i] * channel + matrix[i + 1] * channel + matrix[i + 2] * channel + matrix[i + 4]).coerceIn(0f, 255f)
         }
     }
+    @Test fun localizedLabelsDoNotChangeFilterIdentifiers() {
+        assertEquals(listOf("Normal", "Inverted", "Monochrome", "YellowOnBlack", "BlueOnYellow"), MagnifierFilter.entries.map { it.name })
+        assertEquals(5, MagnifierFilter.entries.map { it.labelRes }.toSet().size)
+        assertTrue(MagnifierFilter.entries.all { it.labelRes != 0 })
+    }
+
     @Test fun accessibilityFiltersPreserveLuminanceContrast() {
         assertEquals(listOf(0f, 0f, 0f), rgb(MagnifierFilter.YellowOnBlack, 0f))
         val yellow = rgb(MagnifierFilter.YellowOnBlack, 255f)
