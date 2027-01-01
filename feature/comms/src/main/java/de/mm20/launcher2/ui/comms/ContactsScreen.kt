@@ -64,6 +64,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -278,10 +285,16 @@ fun ContactsScreen(
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             gridItems(filtered, key = { it.id }) { contact ->
+                                val gridDetailsLabel = stringResource(I18nR.string.contact_details_title)
                                 Column(
                                     modifier = Modifier
                                         .padding(8.dp)
+                                        .semantics(mergeDescendants = true) {
+                                            contentDescription = contact.displayName
+                                        }
                                         .combinedClickable(
+                                            onClickLabel = gridDetailsLabel,
+                                            role = Role.Button,
                                             onClick = {
                                                 backStack.add(ContactDetailsRoute(contactId = contact.id))
                                             },
@@ -321,7 +334,8 @@ fun ContactsScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                                            .semantics { heading() },
                                     )
                                 }
                                 is ContactListItem.Person -> {
@@ -503,11 +517,25 @@ fun ContactRow(
             }
         },
     ) {
+        val detailsLabel = stringResource(I18nR.string.contact_details_title)
+        val callLabel = stringResource(I18nR.string.comms_call_contact, contact.displayName)
+        val messageLabel = stringResource(I18nR.string.search_action_message)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
+                .semantics {
+                    customActions = listOf(
+                        CustomAccessibilityAction(callLabel) { onCall(); true },
+                        CustomAccessibilityAction(messageLabel) { onSms(); true },
+                    )
+                }
+                .combinedClickable(
+                    onClickLabel = detailsLabel,
+                    role = Role.Button,
+                    onClick = onOpen,
+                    onLongClick = onLongPress,
+                )
                 .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp, end = 4.dp, top = if (compact) 2.dp else 8.dp, bottom = if (compact) 2.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -544,9 +572,11 @@ fun ContactRow(
                     }
                 }
                 Text(
-                    text = contact.phoneNumbers.firstOrNull() ?: contact.emails.firstOrNull().orEmpty(),
+                    text = contact.phoneNumbers.firstOrNull()
+                        ?.let { formatPhoneNumberDisplay(it) }
+                        ?: contact.emails.firstOrNull().orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -554,7 +584,7 @@ fun ContactRow(
             IconButton(onClick = onCall, enabled = contact.phoneNumbers.isNotEmpty()) {
                 Icon(
                     painterResource(BaseR.drawable.rd_ic_phone_green_vector),
-                    contentDescription = stringResource(I18nR.string.search_action_call),
+                    contentDescription = callLabel,
                     tint = RdGreenCall,
                 )
             }

@@ -75,16 +75,49 @@ object SmsStore {
         }
     }
 
+    /** Marking a conversation unread flags only its newest incoming message, not the whole history. */
     fun markThreadUnread(context: Context, threadId: Long) {
         if (threadId < 0 || !SmsRole.isDefault(context)) return
-        val values = ContentValues().apply { put(Telephony.Sms.READ, 0) }
+        val smsValues = ContentValues().apply { put(Telephony.Sms.READ, 0); put(Telephony.Sms.SEEN, 0) }
+        val markedSms = runCatching {
+            var latestId: Long? = null
+            context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms._ID),
+                "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.TYPE} = ?",
+                arrayOf(threadId.toString(), Telephony.Sms.MESSAGE_TYPE_INBOX.toString()),
+                "${Telephony.Sms.DATE} DESC, ${Telephony.Sms._ID} DESC LIMIT 1",
+            )?.use { if (it.moveToFirst()) latestId = it.getLong(0) }
+            latestId?.let {
+                context.contentResolver.update(
+                    Telephony.Sms.CONTENT_URI, smsValues, "${Telephony.Sms._ID} = ?", arrayOf(it.toString()),
+                )
+            } ?: 0
+        }.getOrDefault(0)
+        if (markedSms > 0) return
         runCatching {
-            context.contentResolver.update(Telephony.Sms.CONTENT_URI, values, "${Telephony.Sms.THREAD_ID} = ?", arrayOf(threadId.toString()))
+            var latestId: Long? = null
+            context.contentResolver.query(
+                Telephony.Mms.CONTENT_URI, arrayOf(Telephony.Mms._ID),
+                "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.MESSAGE_BOX} = ?",
+                arrayOf(threadId.toString(), Telephony.Mms.MESSAGE_BOX_INBOX.toString()),
+                "${Telephony.Mms.DATE} DESC, ${Telephony.Mms._ID} DESC LIMIT 1",
+            )?.use { if (it.moveToFirst()) latestId = it.getLong(0) }
+            latestId?.let {
+                context.contentResolver.update(
+                    Telephony.Mms.CONTENT_URI,
+                    ContentValues().apply { put(Telephony.Mms.READ, 0); put(Telephony.Mms.SEEN, 0) },
+                    "${Telephony.Mms._ID} = ?", arrayOf(it.toString()),
+                )
+            }
         }
     }
 
     fun deleteThread(context: Context, threadId: Long, address: String): Boolean {
-        if (address.isBlank() || !SmsRole.isDefault(context)) return false
+        if (address.isBlank()) return false
+        if (!SmsRole.isDefault(context)) {
+            // Without the SMS role only Telos' private sent copy can be removed.
+            return runCatching { SentLog.deleteAddress(context, address) > 0 }.getOrDefault(false)
+        }
         val id = threadId.toString()
         return deleteConversationStores(
             deleteSms = { if (threadId < 0) 0 else context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms.THREAD_ID} = ?", arrayOf(id)) },
@@ -94,7 +127,8 @@ object SmsStore {
     }
 
     fun deleteMessage(context: Context, messageId: String): Boolean {
-        if (!SmsRole.isDefault(context)) return false
+        // Telos' own private copy ('t' ids) can always be deleted; the system store needs the SMS role.
+        if (!messageId.startsWith("t") && !SmsRole.isDefault(context)) return false
         return deleteSelectedMessage(messageId,
             deleteSms = { id -> context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms._ID} = ?", arrayOf(id)) },
             deleteMms = { id -> context.contentResolver.delete(Telephony.Mms.CONTENT_URI, "${Telephony.Mms._ID} = ?", arrayOf(id)) },

@@ -4,4 +4,10 @@
     <string name="comms_search_older_messages">Search older messages</string>
     <string name="comms_delete_calls_confirm">Delete these calls?</string>
     <string name="comms_search_older_calls">Search older calls</string>
+    <string name="dialpad_number_empty">No number entered</string>
+    <string name="dialpad_voicemail">Voicemail</string>
+    <string name="dialpad_clipboard_empty">No number in clipboard</string>
+    <string name="dialpad_call_with_sim">Call with %1$s</string>
+    <string name="dialpad_call_via_sip">Call via SIP</string>
+    <string name="comms_call_contact">Call %1$s</string>
 </resources>

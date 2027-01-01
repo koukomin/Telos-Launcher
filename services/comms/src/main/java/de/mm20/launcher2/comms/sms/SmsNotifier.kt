@@ -17,6 +17,8 @@ object SmsNotifier {
     private const val CHANNEL = "telos_messages"
 
     suspend fun incoming(context: Context, settings: CommsSettings, address: String, text: String) {
+        // A muted conversation is stored and shown as unread, but never notified or popped up.
+        if (MutedConversations.isMuted(context, address)) return
         val hidden = runCatching { HiddenContacts.matches(address, settings.hiddenNumbers.first()) }.getOrDefault(false)
         val snap = runCatching { settings.snapshot.first() }.getOrNull()
         val title = if (hidden) {
@@ -28,7 +30,7 @@ object SmsNotifier {
         val notifText = if (hidden) {
             if (snap?.hiddenNotifDisguised == true) snap.hiddenNotifText else ""
         } else if (isSmishing) {
-            "⚠️ [Suspicious Link] $text"
+            "⚠️ " + SmsText.get(context, "messages_suspicious_link", "[Suspicious link]") + " " + text
         } else text
 
         show(context, address, title, notifText)
@@ -57,6 +59,8 @@ object SmsNotifier {
                 .setData(conversation)
                 .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_COMMS)
                 .putExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB, "messages")
+                // Tapping the notification opens this conversation, not just the list.
+                .putExtra(SettingsDeepLinkContract.EXTRA_DIAL_NUMBER, address)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -102,7 +106,12 @@ object SmsNotifier {
                         ?.let { setLargeIcon(it) }
                 }
                 .setContentTitle(title)
-                .apply { if (text.isNotBlank()) setContentText(text) }
+                .apply {
+                    if (text.isNotBlank()) {
+                        setContentText(text)
+                        setStyle(Notification.BigTextStyle().bigText(text))
+                    }
+                }
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_MESSAGE)

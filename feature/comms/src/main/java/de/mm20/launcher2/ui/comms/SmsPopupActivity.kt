@@ -48,19 +48,33 @@ class SmsPopupActivity : BaseActivity() {
         setContent {
             ProvideCompositionLocals {
                 TelosAppTheme(surface = TelosAppSurface.Transparent) {
-                    var reply by remember { mutableStateOf("") }
+                    var reply by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
                     var sending by remember { mutableStateOf(false) }
                     var failed by remember { mutableStateOf(false) }
                     val scope = rememberCoroutineScope()
                     val settings: CommsSettings = koinInject()
                     Surface(tonalElevation = 6.dp) {
                         Column(Modifier.padding(20.dp).fillMaxWidth()) {
-                            Text(title, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                title.ifBlank { androidx.compose.ui.res.stringResource(I18nR.string.hc_new_message) },
+                                style = MaterialTheme.typography.titleLarge,
+                            )
                             if (text.isNotBlank()) Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-                            OutlinedTextField(reply, { reply = it }, enabled = !sending, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                            OutlinedTextField(
+                                reply, { reply = it }, enabled = !sending,
+                                label = { Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_message)) },
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            )
                             if (failed) Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_the_message_could_not_be_sent), color = MaterialTheme.colorScheme.error)
+                            androidx.compose.foundation.layout.Row {
+                            TextButton(enabled = !sending, onClick = { finish() }) {
+                                Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_cancel))
+                            }
+                            if (sending) androidx.compose.material3.CircularProgressIndicator(
+                                Modifier.padding(12.dp), strokeWidth = 2.dp,
+                            )
                             TextButton(
-                                enabled = reply.isNotBlank() && !sending,
+                                enabled = reply.isNotBlank() && address.isNotBlank() && !sending,
                                 onClick = {
                                     val body = reply
                                     sending = true
@@ -74,6 +88,7 @@ class SmsPopupActivity : BaseActivity() {
                                     }
                                 },
                             ) { Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_send)) }
+                            }
                         }
                     }
                 }

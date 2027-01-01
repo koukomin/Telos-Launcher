@@ -16,3 +16,13 @@ class MessageDraftRevision {
         if (attachments == sent.attachments) clearAttachments()
     }
 }
+
+/** INVARIANT: Only a failed outgoing text message can be resent as SMS; a failed MMS
+ * (attachments present) or a group message must not silently lose its attachments/recipients. */
+fun canRetryMessage(outgoing: Boolean, failed: Boolean, body: String, attachmentCount: Int, recipientCount: Int): Boolean =
+    outgoing && failed && body.isNotBlank() && attachmentCount == 0 && recipientCount == 1
+
+/** Attachments are deduplicated and capped, so picking the same file twice or a whole
+ * folder cannot produce a duplicate or an MMS that is certain to fail. */
+fun <T> mergeAttachments(existing: List<T>, picked: List<T>, max: Int = 10): List<T> =
+    (existing + picked).distinct().take(max.coerceAtLeast(0))
