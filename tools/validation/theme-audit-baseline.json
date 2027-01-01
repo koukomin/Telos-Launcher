@@ -62,22 +62,11 @@
     "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosBiometricGlow.kt": {
       "hex_color": 2
     },
-    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosHoloGlow.kt": {
-      "hex_color": 9
-    },
     "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosMatrixBackground.kt": {
       "hex_color": 1
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosScanlineOverlay.kt": {
       "hex_color": 1
-    },
-    "app/ui/src/main/java/de/mm20/launcher2/ui/component/WebOfTrustBadge.kt": {
-      "hex_color": 8,
-      "hardcoded_shape": 1,
-      "hardcoded_font_size": 1
-    },
-    "app/ui/src/main/java/de/mm20/launcher2/ui/component/ZapParticles.kt": {
-      "hex_color": 4
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/ermis/ErmisHtmlBody.kt": {
       "argb_int": 2
