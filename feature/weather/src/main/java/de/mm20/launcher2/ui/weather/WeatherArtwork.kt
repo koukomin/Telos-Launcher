@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.ui.component.rememberReducedMotion
 import de.mm20.launcher2.ui.component.weather.WeatherIcon
 import kotlin.math.PI
 import kotlin.math.cos
@@ -38,26 +39,31 @@ internal fun WeatherArtwork(
     description: String? = null,
 ) {
     val flat = LocalFlatWeatherIcons.current
+    val reducedMotion = rememberReducedMotion()
     val infinite = rememberInfiniteTransition(label = "weatherArtwork")
-    val slowPhase by infinite.animateFloat(
+    val slowPhaseRaw by infinite.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(tween(6400, easing = LinearEasing), RepeatMode.Restart),
         label = "weatherSlowPhase",
     )
-    val dropPhase by infinite.animateFloat(
+    val dropPhaseRaw by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1150, easing = LinearEasing), RepeatMode.Restart),
         label = "weatherDropPhase",
     )
-    val flashPhase by infinite.animateFloat(
+    val flashPhaseRaw by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
         label = "weatherFlashPhase",
     )
 
+    // Static artwork frame when the system asks for reduced motion.
+    val slowPhase = if (reducedMotion) 0f else slowPhaseRaw
+    val dropPhase = if (reducedMotion) 0.5f else dropPhaseRaw
+    val flashPhase = if (reducedMotion) 0f else flashPhaseRaw
     Canvas(if (description == null) modifier else modifier.semantics { contentDescription = description }) {
         val factor = size.minDimension / 100f
         scale(factor, pivot = Offset.Zero) {

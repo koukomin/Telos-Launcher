@@ -29,10 +29,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.pressScale(reduce: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)? = null): Modifier {
+    val reduceMotion = reduce || rememberReducedMotion()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (pressed && !reduce) 0.97f else 1f,
+        if (pressed && !reduceMotion) 0.97f else 1f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
         label = "pressScale",
     )
@@ -44,9 +45,10 @@ fun Modifier.pressScale(reduce: Boolean, onClick: () -> Unit, onLongClick: (() -
 /** A rounded skeleton box with a moving highlight (static when [reduce]) */
 @Composable
 fun MediaShimmerBox(modifier: Modifier, reduce: Boolean, shape: Shape) {
+    val reduceMotion = reduce || rememberReducedMotion()
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
     val light = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shift = if (reduce) 0f else {
+    val shift = if (reduceMotion) 0f else {
         val t = rememberInfiniteTransition(label = "shimmer")
         val v by t.animateFloat(-1f, 2f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "shimmerShift")
         v
