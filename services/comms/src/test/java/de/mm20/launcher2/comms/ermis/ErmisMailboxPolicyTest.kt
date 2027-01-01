@@ -43,6 +43,38 @@ class ErmisMailboxPolicyTest {
         val otherAccount = inbox.copy(accountId = "two")
         assertEquals(3, ErmisConversations.group(listOf(inbox, archive, otherAccount)).size)
     }
+    @Test fun folderRefreshReplacesOnlyTheLoadedAccountCatalog() {
+        val firstInbox = ErmisFolder("one", "INBOX", "Inbox", ErmisFolderRole.INBOX)
+        val secondInbox = ErmisFolder("two", "INBOX", "Inbox", ErmisFolderRole.INBOX)
+        val oldArchive = ErmisFolder("one", "Old Archive", "Old Archive", ErmisFolderRole.ARCHIVE)
+        val newArchive = ErmisFolder("one", "Archive", "Archive", ErmisFolderRole.ARCHIVE)
+        val secondTrash = ErmisFolder("two", "Trash", "Trash", ErmisFolderRole.TRASH)
+        val firstRefresh = ErmisMailboxPolicy.mergeFolders(listOf(firstInbox, oldArchive, secondInbox), "one", listOf(firstInbox, newArchive))
+        assertEquals(setOf(firstInbox, newArchive, secondInbox), firstRefresh.toSet())
+        val secondRefresh = ErmisMailboxPolicy.mergeFolders(firstRefresh, "two", listOf(secondInbox, secondTrash))
+        assertEquals(setOf(firstInbox, newArchive, secondInbox, secondTrash), secondRefresh.toSet())
+        assertThrows(IllegalArgumentException::class.java) {
+            ErmisMailboxPolicy.mergeFolders(secondRefresh, "one", listOf(secondInbox))
+        }
+    }
+
+    @Test fun swipeAndDetailTargetsUseOwningAccountAndPreferRealArchive() {
+        val oneAll = ErmisFolder("one", "All", "All Mail", ErmisFolderRole.ALL)
+        val oneArchive = ErmisFolder("one", "Archive", "Archive", ErmisFolderRole.ARCHIVE)
+        val oneTrash = ErmisFolder("one", "Deleted", "Deleted", ErmisFolderRole.TRASH)
+        val twoArchive = ErmisFolder("two", "Archive", "Archive", ErmisFolderRole.ARCHIVE)
+        val twoTrash = ErmisFolder("two", "Trash", "Trash", ErmisFolderRole.TRASH)
+        val folders = listOf(twoArchive, twoTrash, oneAll, oneTrash, oneArchive)
+        assertEquals(oneArchive, ErmisMailboxPolicy.archiveTarget(inbox, folders))
+        assertEquals(oneTrash, ErmisMailboxPolicy.roleTarget(inbox, folders, ErmisFolderRole.TRASH))
+        assertEquals(twoArchive, ErmisMailboxPolicy.archiveTarget(inbox.copy(accountId = "two"), folders))
+        assertEquals(twoTrash, ErmisMailboxPolicy.roleTarget(inbox.copy(accountId = "two"), folders, ErmisFolderRole.TRASH))
+        assertFalse(ErmisMailboxPolicy.isMoveTarget(inbox, twoArchive))
+        assertNull(ErmisMailboxPolicy.archiveTarget(inbox.copy(folder = "Archive"), folders))
+        assertEquals(oneAll, ErmisMailboxPolicy.archiveTarget(inbox, folders - oneArchive))
+        assertNull(ErmisMailboxPolicy.roleTarget(inbox, folders - oneTrash, ErmisFolderRole.TRASH))
+    }
+
     @Test fun nativeMoveNeverInvokesCopyOrDeletionFallback() {
         val calls = mutableListOf<String>()
         ErmisMovePolicy.execute(true, true, { calls += "move" }, { calls += "copy" }, { calls += "delete" }, { calls += "uid-expunge" })

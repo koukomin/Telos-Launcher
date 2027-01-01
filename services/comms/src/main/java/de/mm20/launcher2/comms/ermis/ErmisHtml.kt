@@ -1,11 +1,16 @@
 package de.mm20.launcher2.comms.ermis
 
+import java.net.URI
+import java.util.Locale
 import org.jsoup.Jsoup
 import org.jsoup.safety.Safelist
 
 /** Only passive formatting survives. The UI renderer independently refuses every network request. */
 internal object ErmisHtml {
     const val MAX_HTML = 200_000
+    // A domain-looking token in anchor text, e.g. "www.example.org" or "https://example.org/x".
+    private val domainInText = Regex("""(?i)\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:/\S*)?""")
+
     fun sanitize(source: String): String {
         if (source.length > MAX_HTML) return ""
         val safe = Safelist.relaxed()
@@ -16,6 +21,37 @@ internal object ErmisHtml {
             .addAttributes(":all", "dir")
             .removeProtocols("a", "href", "ftp", "mailto")
         val clean = Jsoup.clean(source, "", safe, org.jsoup.nodes.Document.OutputSettings().prettyPrint(false))
-        return clean.takeIf { it.length <= MAX_HTML }.orEmpty()
+        val hardened = hardenLinks(clean)
+        return hardened.takeIf { it.length <= MAX_HTML }.orEmpty()
+    }
+
+    /**
+     * Phishing hardening on the surviving http(s) links:
+     * - a href carrying userinfo ("https://trusted.example@evil.example/") loses its href:
+     *   the visible authority is a lie and no legitimate mail link needs embedded credentials;
+     * - an over-long href (the UI would refuse it anyway) loses its href instead of looking tappable;
+     * - anchor text that names a different domain than the href host gets the real host appended,
+     *   so "example.org" pointing elsewhere reads as "example.org (evil.example)".
+     */
+    private fun hardenLinks(clean: String): String {
+        if (!clean.contains("<a", ignoreCase = true)) return clean
+        val doc = Jsoup.parseBodyFragment(clean)
+        doc.outputSettings().prettyPrint(false)
+        for (anchor in doc.select("a[href]")) {
+            val href = ErmisMailLinks.validatedUrl(anchor.attr("href"))
+            if (href == null) {
+                anchor.removeAttr("href")
+                continue
+            }
+            anchor.attr("href", href)
+            val host = URI(href).host.lowercase(Locale.ROOT).removePrefix("www.")
+            val claimed = domainInText.find(anchor.text())?.groupValues?.get(1)
+                ?.lowercase(Locale.ROOT)?.removePrefix("www.")
+            if (claimed != null && claimed != host && !host.endsWith(".$claimed") &&
+                !anchor.text().endsWith(" ($host)")) {
+                anchor.appendText(" ($host)")
+            }
+        }
+        return doc.body().html()
     }
 }

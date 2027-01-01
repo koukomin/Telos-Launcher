@@ -150,7 +150,7 @@ class ErmisRepository private constructor(private val context: Context) {
                 ErmisFolder(accountId, fullName, f.name.take(1024), ErmisMailboxPolicy.role(fullName, f.name,
                     (f as? IMAPFolder)?.attributes?.take(32).orEmpty()))
             }.distinctBy { it.id }.sortedWith(compareBy<ErmisFolder> { it.role != ErmisFolderRole.INBOX }.thenBy { it.name.lowercase(java.util.Locale.ROOT) })
-            mutable.update { it.copy(folders = it.folders.filterNot { f -> f.accountId == accountId } + folders) }
+            mutable.update { it.copy(folders = ErmisMailboxPolicy.mergeFolders(it.folders, accountId, folders)) }
             persist()
             folders
         } finally { store.close() }

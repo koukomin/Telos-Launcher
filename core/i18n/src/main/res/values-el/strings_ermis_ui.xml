@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ermis_clear_search">Εκκαθάριση αναζήτησης</string>
+    <string name="ermis_search_no_results">Κανένα μήνυμα δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="ermis_drafts_empty">Δεν υπάρχουν πρόχειρα ακόμη.</string>
+    <string name="ermis_starred_empty">Δεν υπάρχουν μηνύματα με αστέρι ακόμη.</string>
+    <string name="ermis_search_operators_help">Φίλτρα: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">Μη αναγνωσμένο</string>
+    <string name="ermis_unread_count">%1$d μη αναγνωσμένα</string>
+    <string name="ermis_add_star">Προσθήκη αστεριού</string>
+    <string name="ermis_remove_star">Αφαίρεση αστεριού</string>
+    <string name="ermis_has_attachment">Έχει συνημμένο</string>
+    <string name="ermis_delete_draft_title">Διαγραφή αυτού του προχείρου;</string>
+    <string name="ermis_discard_draft">Απόρριψη προχείρου</string>
+    <string name="ermis_remove_account_title">Αφαίρεση αυτού του λογαριασμού;</string>
+    <string name="ermis_remove_account_text">Αφαίρεση του %1$s από τον Ερμή; Τα μηνύματα στον διακομιστή δεν διαγράφονται.</string>
+    <string name="ermis_invalid_recipient">Ελέγξτε τις διευθύνσεις παραληπτών.</string>
+    <string name="ermis_upload_link">Μεταφόρτωση και σύνδεσμος συνημμένου</string>
+    <string name="ermis_uploading">Μεταφόρτωση…</string>
+    <string name="ermis_upload_done">Το συνημμένο μεταφορτώθηκε και ο σύνδεσμος προστέθηκε στο email.</string>
+    <string name="ermis_upload_failed">Η μεταφόρτωση απέτυχε: %1$s</string>
+    <string name="ermis_attachment_link">Σύνδεσμος συνημμένου (%1$s): %2$s</string>
+</resources>

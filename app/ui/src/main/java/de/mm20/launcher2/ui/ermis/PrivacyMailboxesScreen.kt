@@ -38,8 +38,10 @@ import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.layout.UiSpacing
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.serialization.Serializable
 
@@ -83,13 +85,16 @@ private class PrivacyMailboxSettings(context: Context) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         trySend(saved())
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
+    }.buffer(Channel.CONFLATED)
 
     fun toggle(provider: PrivacyMailbox) {
         val current = saved()
         val updated = if (provider.id in current) current - provider.id else current + provider.id
         prefs.edit().putStringSet(KEY, updated).apply()
     }
+
+    /** Synchronous snapshot, so the first frame already shows Add/Remove correctly. */
+    fun current(): Set<String> = saved()
 
     private fun saved(): Set<String> = prefs.getStringSet(KEY, emptySet()).orEmpty().toSet()
 
@@ -109,7 +114,7 @@ private fun openPrivacyMailLink(context: Context, url: String) {
 internal fun SavedPrivacyMailboxButtons() {
     val context = LocalContext.current
     val settings = remember(context) { PrivacyMailboxSettings(context) }
-    val saved by settings.providers.collectAsStateWithLifecycle(initialValue = emptySet())
+    val saved by settings.providers.collectAsStateWithLifecycle(initialValue = remember(settings) { settings.current() })
     for (provider in PrivacyMailbox.entries) {
         if (provider.id in saved) {
             TextButton(onClick = { openPrivacyMailLink(context, provider.inbox) }) {
@@ -123,7 +128,7 @@ internal fun SavedPrivacyMailboxButtons() {
 fun PrivacyMailboxesScreen() {
     val context = LocalContext.current
     val settings = remember(context) { PrivacyMailboxSettings(context) }
-    val saved by settings.providers.collectAsStateWithLifecycle(initialValue = emptySet())
+    val saved by settings.providers.collectAsStateWithLifecycle(initialValue = remember(settings) { settings.current() })
 
     PreferenceScreen(title = { Text(stringResource(I18nR.string.privacy_mailboxes_title)) }) {
         item {
