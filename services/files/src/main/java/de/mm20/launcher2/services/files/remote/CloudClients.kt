@@ -1,6 +1,7 @@
 package de.mm20.launcher2.services.files.remote
 
 import android.net.Uri
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -18,40 +19,89 @@ import java.io.RandomAccessFile
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 private val JSON = "application/json; charset=utf-8".toMediaType()
 private val BINARY = "application/octet-stream".toMediaType()
 
+private fun cloudHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    .connectTimeout(20, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).writeTimeout(120, TimeUnit.SECONDS).build()
+
 /** What the cloud clients have in common: authorised requests and uploads through a temporary file. */
-abstract class CloudClient(private val tokens: AccessTokens, private val cacheDir: File) : RemoteClient {
-    protected val http: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).writeTimeout(120, TimeUnit.SECONDS).build()
+abstract class CloudClient internal constructor(
+    private val getToken: () -> String,
+    private val cacheDir: File,
+    protected val http: OkHttpClient,
+) : RemoteClient {
+    constructor(tokens: AccessTokens, cacheDir: File) : this(tokens::get, cacheDir, cloudHttpClient())
+
+    // Listing requests never follow credential-bearing redirects or retry a connection failure.
+    // Other operations, notably Graph's /content download redirect, keep their existing behavior.
+    private val listingHttp: OkHttpClient = http.newBuilder()
+        .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
+        .callTimeout(45, TimeUnit.SECONDS).build()
 
     protected fun authorised(url: String, configure: Request.Builder.() -> Unit = {}): Request =
-        Request.Builder().url(url).header("Authorization", "Bearer " + tokens.get()).apply(configure).build()
+        Request.Builder().url(url).header("Authorization", "Bearer " + getToken()).apply(configure).build()
 
     /** Runs a request; an error answer becomes an exception with the message of the service. */
-    protected fun execute(request: Request): Response {
-        val response = http.newCall(request).execute()
+    protected fun execute(request: Request): Response = execute(request, listing = false)
+
+    private fun execute(request: Request, listing: Boolean): Response {
+        val response = (if (listing) listingHttp else http).newCall(request).execute()
         if (!response.isSuccessful) {
-            val text = response.body?.string().orEmpty().take(300)
+            val text = if (listing) "" else runCatching { response.peekBody(4096).string() }.getOrDefault("").take(300)
             val code = response.code
             response.close()
-            throw IOException(
-                when (code) {
-                    401 -> "Signing in again is needed. Open the connection and sign in."
-                    403 -> "Not allowed ($text)"
-                    404 -> "Not found"
-                    409 -> "Conflict or does not exist ($text)"
-                    else -> "The service answered $code $text"
-                }
-            )
+            val message = when (code) {
+                401 -> "Signing in again is needed. Open the connection and sign in."
+                403 -> if (listing) "Not allowed" else "Not allowed ($text)"
+                404 -> "Not found"
+                409 -> if (listing) "Conflict or does not exist" else "Conflict or does not exist ($text)"
+                else -> if (listing) "The cloud service answered $code" else "The service answered $code $text"
+            }
+            if (listing) throw CloudListingException(message)
+            throw IOException(message)
         }
         return response
     }
 
-    protected fun json(request: Request): JSONObject = execute(request).use { JSONObject(it.body?.string().orEmpty().ifBlank { "{}" }) }
+    /** SimpleDateFormat is not thread-safe and clients list concurrently, so format per parse. */
+    protected fun parseDate(pattern: String, text: String): Long =
+        runCatching {
+            SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(text)?.time ?: 0L
+        }.getOrDefault(0L)
+
+    /** A successful answer without a body must close the response, not NPE and leak it. */
+    protected fun bodyStream(response: Response): InputStream {
+        val body = response.body ?: run { response.close(); throw IOException("The service sent no data") }
+        return body.byteStream()
+    }
+
+    protected fun json(request: Request): JSONObject = execute(request).use { readCloudJson(it.body).value }
+
+    internal fun listingJson(budget: CloudListingBudget, request: () -> Request): JSONObject {
+        val limit = budget.beginPage()
+        val authorisedRequest = try {
+            request()
+        } catch (_: IOException) {
+            throw CloudListingException("Could not sign in to cloud storage. Open the connection and sign in again.")
+        }
+        return try {
+            execute(authorisedRequest, listing = true).use {
+                val parsed = readCloudJson(it.body, limit)
+                budget.recordBytes(parsed.bytes)
+                parsed.value
+            }
+        } catch (failure: CloudListingException) {
+            throw failure
+        } catch (_: IOException) {
+            // RemoteFs retries stale connections; a partial listing must instead fail
+            // visibly and let the user reload it. Do not expose URLs/cursors in errors.
+            throw CloudListingException("Could not retrieve the complete cloud folder listing")
+        }
+    }
     protected fun ok(request: Request): Boolean = runCatching { execute(request).close(); true }.getOrDefault(false)
 
     protected abstract fun upload(path: String, file: File)
@@ -59,8 +109,11 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
     override fun openWrite(path: String): OutputStream {
         val temp = File.createTempFile("cloud", ".upload", cacheDir)
         return object : FilterOutputStream(temp.outputStream().buffered()) {
+            private var closed = false
             override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
             override fun close() {
+                if (closed) return
+                closed = true
                 try { super.close(); upload(path, temp) } finally { temp.delete() }
             }
         }
@@ -70,31 +123,44 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
 }
 
 /** Dropbox. Paths are used as they are. */
-class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+class DropboxClient internal constructor(
+    getToken: () -> String,
+    cacheDir: File,
+    http: OkHttpClient,
+    private val listingLimits: CloudListingLimits = CloudListingLimits(),
+) : CloudClient(getToken, cacheDir, http) {
+    constructor(tokens: AccessTokens, cacheDir: File) : this(tokens::get, cacheDir, cloudHttpClient())
 
     private fun p(path: String) = if (path.trim('/').isEmpty()) "" else "/" + path.trim('/')
 
     private fun rpc(method: String, body: JSONObject): JSONObject =
         json(authorised("https://api.dropboxapi.com/2/$method") { post(body.toString().toRequestBody(JSON)) })
 
-    override fun list(path: String): List<RemoteEntry> {
+    override fun list(path: String): List<RemoteEntry> = parseCloudListing {
         val out = mutableListOf<RemoteEntry>()
-        var result = rpc("files/list_folder", JSONObject().put("path", p(path)).put("limit", 2000))
+        val budget = CloudListingBudget(listingLimits)
+        fun page(method: String, body: JSONObject) = listingJson(budget) {
+            authorised("https://api.dropboxapi.com/2/$method") { post(body.toString().toRequestBody(JSON)) }
+        }
+        var result = page("files/list_folder", JSONObject().put("path", p(path)).put("limit", 2000))
         while (true) {
-            val entries = result.getJSONArray("entries")
+            val entries = budget.entries(result, "entries")
             for (i in 0 until entries.length()) {
                 val e = entries.getJSONObject(i)
                 val dir = e.getString(".tag") == "folder"
                 out += RemoteEntry(
                     e.getString("name"), e.optString("path_display", e.getString("name")), dir, e.optLong("size", -1),
-                    runCatching { iso.parse(e.optString("server_modified"))!!.time }.getOrDefault(0),
+                    parseDate("yyyy-MM-dd'T'HH:mm:ss'Z'", e.optString("server_modified")),
                 )
             }
-            if (!result.optBoolean("has_more")) break
-            result = rpc("files/list_folder/continue", JSONObject().put("cursor", result.getString("cursor")))
+            val more = result.opt("has_more") as? Boolean
+                ?: throw CloudListingException("Cloud service returned an invalid continuation flag")
+            if (!more) break
+            val cursor = budget.optionalToken(result, "cursor")
+                ?: throw CloudListingException("Cloud service did not return a continuation")
+            result = page("files/list_folder/continue", JSONObject().put("cursor", budget.next(cursor)))
         }
-        return out
+        out
     }
 
     override fun mkdir(path: String) = runCatching { rpc("files/create_folder_v2", JSONObject().put("path", p(path))); true }.getOrDefault(false)
@@ -103,10 +169,10 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
     override fun copy(from: String, to: String) = runCatching { rpc("files/copy_v2", JSONObject().put("from_path", p(from)).put("to_path", p(to))); true }.getOrDefault(false)
 
     override fun openRead(path: String): InputStream =
-        execute(authorised("https://content.dropboxapi.com/2/files/download") {
+        bodyStream(execute(authorised("https://content.dropboxapi.com/2/files/download") {
             header("Dropbox-API-Arg", JSONObject().put("path", p(path)).toString())
             post(ByteArray(0).toRequestBody(null))
-        }).body!!.byteStream()
+        }))
 
     override fun upload(path: String, file: File) {
         val commit = JSONObject().put("path", p(path)).put("mode", "overwrite").put("mute", true)
@@ -147,30 +213,39 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
 }
 
 /** OneDrive through the Microsoft Graph. Paths are used as they are. */
-class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
+class OneDriveClient internal constructor(
+    getToken: () -> String,
+    cacheDir: File,
+    http: OkHttpClient,
+    private val listingLimits: CloudListingLimits = CloudListingLimits(),
+) : CloudClient(getToken, cacheDir, http) {
+    constructor(tokens: AccessTokens, cacheDir: File) : this(tokens::get, cacheDir, cloudHttpClient())
     private val graph = "https://graph.microsoft.com/v1.0/me/drive"
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
 
     private fun item(path: String) = if (path.trim('/').isEmpty()) "$graph/root" else "$graph/root:" + encode(path) + ":"
     private fun encode(path: String) = "/" + path.trim('/').split('/').joinToString("/") { Uri.encode(it) }
 
-    override fun list(path: String): List<RemoteEntry> {
+    override fun list(path: String): List<RemoteEntry> = parseCloudListing {
         val out = mutableListOf<RemoteEntry>()
-        var url: String? = item(path) + "/children?\$top=500"
-        while (url != null) {
-            val result = json(authorised(url))
-            val values = result.getJSONArray("value")
+        val budget = CloudListingBudget(listingLimits)
+        var url = budget.next(trustedGraphLink(item(path) + "/children?\$top=500").toString())
+        while (true) {
+            val result = listingJson(budget) { authorised(url) }
+            val values = budget.entries(result, "value")
             for (i in 0 until values.length()) {
                 val e = values.getJSONObject(i)
                 val name = e.getString("name")
                 out += RemoteEntry(
                     name, "/" + path.trim('/') + "/" + name, e.has("folder"), e.optLong("size", -1),
-                    runCatching { iso.parse(e.optString("lastModifiedDateTime").substringBefore('.').removeSuffix("Z"))!!.time }.getOrDefault(0),
+                    parseDate("yyyy-MM-dd'T'HH:mm:ss", e.optString("lastModifiedDateTime").substringBefore('.').removeSuffix("Z")),
                 ).let { RemoteEntry(it.name, it.path.replace("//", "/"), it.isDir, it.size, it.modified) }
             }
-            url = result.optString("@odata.nextLink").ifEmpty { null }
+            val next = budget.optionalToken(result, "@odata.nextLink") ?: break
+            // The service chooses the complete URL. Check its origin and listing path
+            // before fetching a token or constructing an authenticated request.
+            url = budget.next(trustedGraphLink(next).toString())
         }
-        return out
+        out
     }
 
     override fun mkdir(path: String): Boolean {
@@ -187,7 +262,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
         return ok(authorised(item(from)) { patch(body.toString().toRequestBody(JSON)) })
     }
 
-    override fun openRead(path: String): InputStream = execute(authorised(item(path) + "/content")).body!!.byteStream()
+    override fun openRead(path: String): InputStream = bodyStream(execute(authorised(item(path) + "/content")))
 
     override fun upload(path: String, file: File) {
         if (file.length() <= 4L * 1024 * 1024) {
@@ -198,6 +273,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
         val session = json(authorised(item(path) + "/createUploadSession") {
             post(JSONObject().put("item", JSONObject().put("@microsoft.graph.conflictBehavior", "replace")).toString().toRequestBody(JSON))
         }).getString("uploadUrl")
+        if (!session.startsWith("https://")) throw IOException("The service gave an insecure upload address")
         val total = file.length()
         val chunk = 10 * 320 * 1024
         RandomAccessFile(file, "r").use { raf ->
@@ -229,11 +305,17 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
  * Google Drive. A file has an ID rather than a path, so the path is followed folder by folder. Documents,
  * sheets and slides made in Google's own apps are offered as PDF or Office files.
  */
-class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
+class GoogleDriveClient internal constructor(
+    getToken: () -> String,
+    cacheDir: File,
+    http: OkHttpClient,
+    private val listingLimits: CloudListingLimits = CloudListingLimits(),
+) : CloudClient(getToken, cacheDir, http) {
+    constructor(tokens: AccessTokens, cacheDir: File) : this(tokens::get, cacheDir, cloudHttpClient())
     private val api = "https://www.googleapis.com/drive/v3/files"
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
     private val folder = "application/vnd.google-apps.folder"
-    private val ids = HashMap<String, String>()
+    // list/copy/upload can run on different threads against one client
+    private val ids = ConcurrentHashMap<String, String>()
 
     private val exports = mapOf(
         "application/vnd.google-apps.document" to ("pdf" to "application/pdf"),
@@ -244,19 +326,25 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
 
     private fun q(s: String) = s.replace("\\", "\\\\").replace("'", "\\'")
 
-    private fun children(parentId: String): List<JSONObject> {
+    private fun children(parentId: String): List<JSONObject> = parseCloudListing {
         val out = mutableListOf<JSONObject>()
+        val budget = CloudListingBudget(listingLimits)
         var token: String? = null
         do {
-            val url = StringBuilder("$api?q=").append(Uri.encode("'$parentId' in parents and trashed=false"))
-                .append("&fields=").append(Uri.encode("nextPageToken,files(id,name,mimeType,size,modifiedTime)")).append("&pageSize=1000")
-            token?.let { url.append("&pageToken=").append(Uri.encode(it)) }
-            val result = json(authorised(url.toString()))
-            val files = result.getJSONArray("files")
+            val url = api.toHttpUrl().newBuilder()
+                .addQueryParameter("q", "'${q(parentId)}' in parents and trashed=false")
+                .addQueryParameter("fields", "nextPageToken,incompleteSearch,files(id,name,mimeType,size,modifiedTime)")
+                .addQueryParameter("pageSize", "1000")
+            token?.let { url.addQueryParameter("pageToken", it) }
+            val result = listingJson(budget) { authorised(url.build().toString()) }
+            if (result.has("incompleteSearch") && result.opt("incompleteSearch") != false) {
+                throw CloudListingException("Cloud service returned an incomplete folder listing")
+            }
+            val files = budget.entries(result, "files")
             for (i in 0 until files.length()) out += files.getJSONObject(i)
-            token = result.optString("nextPageToken").ifEmpty { null }
+            token = budget.optionalToken(result, "nextPageToken")?.let(budget::next)
         } while (token != null)
-        return out
+        out
     }
 
     /** The name as shown: an exported Google document gets its extension */
@@ -280,16 +368,18 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
         return current
     }
 
-    override fun list(path: String): List<RemoteEntry> {
+    override fun list(path: String): List<RemoteEntry> = parseCloudListing {
         val dir = "/" + path.trim('/')
         val parentId = resolve(dir)
-        return children(parentId).map { f ->
+        val rows = children(parentId).map { f ->
             val name = shownName(f)
             val isDir = f.getString("mimeType") == folder
             val p = (if (dir == "/") "" else dir) + "/" + name
-            ids[p] = f.getString("id")
-            RemoteEntry(name, p, isDir, f.optString("size").toLongOrNull() ?: -1, runCatching { iso.parse(f.optString("modifiedTime").substringBefore('.').removeSuffix("Z"))!!.time }.getOrDefault(0))
+            f.getString("id") to RemoteEntry(name, p, isDir, f.optString("size").toLongOrNull() ?: -1, parseDate("yyyy-MM-dd'T'HH:mm:ss", f.optString("modifiedTime").substringBefore('.').removeSuffix("Z")))
         }
+        // Only publish IDs after the entire listing, including metadata parsing, succeeded.
+        rows.forEach { (id, entry) -> ids[entry.path] = id }
+        rows.map { it.second }
     }
 
     override fun mkdir(path: String): Boolean = runCatching {
@@ -319,7 +409,7 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
         val info = json(authorised("$api/$id?fields=mimeType"))
         val export = exports[info.optString("mimeType")]
         val url = if (export != null) "$api/$id/export?mimeType=${Uri.encode(export.second)}" else "$api/$id?alt=media"
-        return execute(authorised(url)).body!!.byteStream()
+        return bodyStream(execute(authorised(url)))
     }
 
     override fun upload(path: String, file: File) {
@@ -334,8 +424,17 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
             patch(ByteArray(0).toRequestBody(null))
             header("X-Upload-Content-Length", file.length().toString())
         }).use { it.header("Location") ?: throw IOException("The upload could not be started") }
+        if (!session.startsWith("https://")) throw IOException("The service gave an insecure upload address")
         val total = file.length()
-        if (total == 0L) { ids.clear(); return }
+        if (total == 0L) {
+            // An empty file still has to finish the session, or an existing
+            // file keeps its old content and a new one stays a placeholder.
+            val request = Request.Builder().url(session)
+                .header("Content-Range", "bytes */0")
+                .put(ByteArray(0).toRequestBody(BINARY)).build()
+            http.newCall(request).execute().use { if (!it.isSuccessful) throw IOException("The upload failed (${it.code})") }
+            ids.clear(); return
+        }
         val chunk = 16 * 256 * 1024
         RandomAccessFile(file, "r").use { raf ->
             var start = 0L

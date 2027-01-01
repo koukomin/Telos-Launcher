@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.calculator
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CalcEngineTest {
@@ -83,6 +84,31 @@ class CalcEngineTest {
         assertNull(CalcEngine.evaluateOrNull("-".repeat(500) + "1", true))
         assertNull(CalcEngine.evaluateOrNull("1+".repeat(400) + "1", true))
         assertEquals(3.0, calc("((1+2))"), 1e-9)
+    }
+
+    @Test
+    fun `nested function operands cannot bypass depth bounds`() {
+        assertNull(CalcEngine.evaluateOrNull("√".repeat(100) + "1", true))
+        assertNull(CalcEngine.evaluateOrNull(" ".repeat(4097) + "1", true))
+        assertEquals(2.0, calc("√√16"), 1e-9)
+    }
+
+    @Test
+    fun `invalid intermediate arithmetic is not hidden by exponent zero`() {
+        assertNull(CalcEngine.evaluateOrNull("(1/0)^0", true))
+        assertNull(CalcEngine.evaluateOrNull("sqrt(-1)^0", true))
+        assertNull(CalcEngine.evaluateOrNull("(1E308×10)^0", true))
+        assertEquals(1.0, calc("(5-5)^0"), 1e-9)
+    }
+
+    @Test
+    fun `small real trigonometric results and near-quarter angles remain valid`() {
+        assertTrue(calc("sin(1E-14)") > 0)
+        assertTrue(calc("tan(1E-14)") > 0)
+        assertTrue(calc("tan(89.9999999999999)").isFinite())
+        assertNull(CalcEngine.evaluateOrNull("tan(270)", true))
+        assertNull(CalcEngine.evaluateOrNull("tan(π/2)", false))
+        assertEquals(3.0, calc("LOG2(8)"), 1e-9)
     }
 
     @Test

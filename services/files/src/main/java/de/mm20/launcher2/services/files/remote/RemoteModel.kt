@@ -136,6 +136,9 @@ class RemoteFs(private val id: String, private val context: Context) : Fs {
         return try {
             block(client)
         } catch (e: IOException) {
+            // A rejected/partial cloud listing is not a stale connection. Do not replay
+            // its requests or restart an operation whose outcome may be ambiguous.
+            if (e is CloudListingException) throw e
             // the connection may be stale: connect again once
             RemoteRegistry.reset(id)
             block(RemoteRegistry.client(context, id))

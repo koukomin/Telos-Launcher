@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Warna normal</string>
+    <string name="magnifier_filter_inverted">Warna terbalik</string>
+    <string name="magnifier_filter_monochrome">Monokrom</string>
+    <string name="magnifier_filter_yellow_on_black">Kuning di atas hitam</string>
+    <string name="magnifier_filter_blue_on_yellow">Biru di atas kuning</string>
+</resources>

@@ -7,7 +7,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -77,7 +76,7 @@ fun FilesSharingDialog(path: String, onDismiss: () -> Unit) {
                 )
                 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -93,7 +92,7 @@ fun FilesSharingDialog(path: String, onDismiss: () -> Unit) {
                     val qrBitmap = remember(sharing.url) { encodeQr(sharing.url, 512) }
                     if (qrBitmap != null) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = androidx.compose.ui.graphics.Color.White,
                             modifier = Modifier.padding(vertical = 8.dp)
                         ) {

@@ -70,19 +70,13 @@ private class LibArchiveRar(file: File) : RarSession {
         return RarEntry(name, isDir, isLink, size, modified, encrypted)
     }
 
-    override fun copyCurrentTo(dest: File) {
-        check(entry != 0L) { "No current entry" }
-        val mode = ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE
-        ParcelFileDescriptor.open(dest, mode).use { pfd ->
-            try {
-                Archive.readDataIntoFd(archive, pfd.fd)
-            } catch (x: ArchiveException) {
-                throw map(x)
-            }
-        }
+    override fun readCurrent(read: (InputStream) -> Unit) {
+        currentStream(closeSession = false).use(read)
     }
 
-    override fun openCurrent(): InputStream {
+    override fun openCurrent(): InputStream = currentStream(closeSession = true)
+
+    private fun currentStream(closeSession: Boolean): InputStream {
         check(entry != 0L) { "No current entry" }
         val pipe = ParcelFileDescriptor.createPipe()
         val readSide = pipe[0]
@@ -121,8 +115,14 @@ private class LibArchiveRar(file: File) : RarSession {
                 if (closed) return
                 closed = true
                 runCatching { super.close() } // the reader thread then fails its next write and ends
-                runCatching { worker.join() }
-                this@LibArchiveRar.release()
+                // Do not free the native handle while its worker is still using it,
+                // even if the caller was interrupted during a cancelled copy.
+                var interrupted = false
+                while (worker.isAlive) {
+                    try { worker.join() } catch (_: InterruptedException) { interrupted = true }
+                }
+                if (closeSession) this@LibArchiveRar.release()
+                if (interrupted) Thread.currentThread().interrupt()
             }
         }
     }

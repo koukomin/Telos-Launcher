@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normaalit värit</string>
+    <string name="magnifier_filter_inverted">Käänteiset värit</string>
+    <string name="magnifier_filter_monochrome">Yksivärinen</string>
+    <string name="magnifier_filter_yellow_on_black">Keltainen mustalla</string>
+    <string name="magnifier_filter_blue_on_yellow">Sininen keltaisella</string>
+</resources>

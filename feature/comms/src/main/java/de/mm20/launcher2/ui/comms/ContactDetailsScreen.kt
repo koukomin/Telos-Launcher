@@ -40,6 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -530,13 +534,17 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
                                     Box(
                                         modifier = Modifier
                                             .padding(start = 8.dp)
-                                            .size(40.dp)
+                                            .size(48.dp)
                                             .clip(androidx.compose.foundation.shape.CircleShape)
                                             .background(
                                                 if (selected) accent
                                                 else MaterialTheme.colorScheme.surfaceContainerHighest
                                             )
-                                            .clickable {
+                                            .semantics(mergeDescendants = true) {
+                                                contentDescription = sim.label
+                                                this.selected = selected
+                                            }
+                                            .clickable(role = Role.RadioButton) {
                                                 viewModel.setDefaultSim(primary, if (selected) null else sim.label)
                                             },
                                         contentAlignment = Alignment.Center,
