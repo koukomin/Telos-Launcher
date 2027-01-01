@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Размытие фона меню приложений</string>
+    <string name="preference_drawer_background_color">Цвет фона меню приложений</string>
+    <string name="preference_drawer_background_opacity">Непрозрачность фона меню приложений</string>
+</resources>

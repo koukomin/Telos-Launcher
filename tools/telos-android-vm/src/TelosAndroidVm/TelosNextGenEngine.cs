@@ -162,6 +162,7 @@ public sealed class TelosQrHandoffServer : IDisposable
     private CancellationTokenSource? _cts;
     private string _token = string.Empty;
     private string _targetDir = string.Empty;
+    private readonly SemaphoreSlim _clientSlots = new(8, 8);
 
     public bool IsRunning { get; private set; }
     public string PairingUrl { get; private set; } = string.Empty;
@@ -172,7 +173,7 @@ public sealed class TelosQrHandoffServer : IDisposable
         Stop();
         _targetDir = Path.Combine(cfg.SharedFolderPath, "FromPhone");
         Directory.CreateDirectory(_targetDir);
-        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(6)).ToLowerInvariant();
+        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
 
         var listener = new TcpListener(IPAddress.Any, 0);
         listener.Start();
@@ -185,7 +186,8 @@ public sealed class TelosQrHandoffServer : IDisposable
         PairingUrl = $"http://{lanIp}:{port}/?t={_token}";
 
         var ct = _cts.Token;
-        _ = Task.Run(() => AcceptLoopAsync(listener, ct), ct);
+        string pairingToken = _token, targetDir = _targetDir;
+        _ = Task.Run(() => AcceptLoopAsync(listener, pairingToken, targetDir, ct), ct);
         return (PairingUrl, TelosQrEncoder.RenderBitmap(PairingUrl, scale: 6));
     }
 
@@ -196,10 +198,12 @@ public sealed class TelosQrHandoffServer : IDisposable
         try { _cts?.Cancel(); } catch { }
         try { _listener?.Stop(); } catch { }
         _listener = null;
+        _cts?.Dispose();
         _cts = null;
+        _token = string.Empty;
     }
 
-    private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
+    private async Task AcceptLoopAsync(TcpListener listener, string pairingToken, string targetDir, CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {
@@ -207,7 +211,8 @@ public sealed class TelosQrHandoffServer : IDisposable
             try
             {
                 client = await listener.AcceptTcpClientAsync(ct);
-                _ = Task.Run(() => HandleClientAsync(client, ct), ct);
+                if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
+                _ = ServeClientAsync(client, pairingToken, targetDir, ct);
             }
             catch
             {
@@ -217,7 +222,20 @@ public sealed class TelosQrHandoffServer : IDisposable
         }
     }
 
-    private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
+    private async Task ServeClientAsync(TcpClient client, string pairingToken, string targetDir, CancellationToken session)
+    {
+        try
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session);
+            // NetworkStream.ReceiveTimeout does not apply to asynchronous reads.
+            deadline.CancelAfter(TimeSpan.FromMinutes(2));
+            await HandleClientAsync(client, pairingToken, targetDir, deadline.Token);
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
+        finally { client.Dispose(); _clientSlots.Release(); }
+    }
+
+    private async Task HandleClientAsync(TcpClient client, string pairingToken, string targetDir, CancellationToken ct)
     {
         using var _ = client;
         client.ReceiveTimeout = 10_000;
@@ -227,13 +245,17 @@ public sealed class TelosQrHandoffServer : IDisposable
         var headerBuf = new byte[16 * 1024];
         int headerRead = 0;
         int headerEnd = -1;
-        while (headerRead < headerBuf.Length)
+        using (var headerDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
-            int n = await stream.ReadAsync(headerBuf.AsMemory(headerRead, headerBuf.Length - headerRead), ct);
-            if (n <= 0) return;
-            headerRead += n;
-            headerEnd = FindHeaderEnd(headerBuf, headerRead);
-            if (headerEnd >= 0) break;
+            headerDeadline.CancelAfter(TimeSpan.FromSeconds(10));
+            while (headerRead < headerBuf.Length)
+            {
+                int n = await stream.ReadAsync(headerBuf.AsMemory(headerRead, headerBuf.Length - headerRead), headerDeadline.Token);
+                if (n <= 0) return;
+                headerRead += n;
+                headerEnd = FindHeaderEnd(headerBuf, headerRead);
+                if (headerEnd >= 0) break;
+            }
         }
         if (headerEnd < 0) return;
 
@@ -246,13 +268,14 @@ public sealed class TelosQrHandoffServer : IDisposable
         var method = reqParts[0].ToUpperInvariant();
         var rawTarget = reqParts[1];
 
-        if (!rawTarget.Contains($"t={_token}", StringComparison.Ordinal))
+        if (!VmHostSafety.QueryTokenMatches(rawTarget, "t", pairingToken))
         {
             await SendHttpAsync(stream, "403 Forbidden", "text/plain", "Invalid pairing token.", ct);
             return;
         }
 
-        if (method == "GET")
+        var path = rawTarget.Split('?', 2)[0];
+        if (method == "GET" && path == "/")
         {
             var html =
                 "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
@@ -260,22 +283,22 @@ public sealed class TelosQrHandoffServer : IDisposable
                 "input,textarea,button{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:10px;border:1px solid #334155;background:#111827;color:#F3F4F6}" +
                 "button{background:#4F46E5;border:none;font-weight:bold;cursor:pointer}</style></head><body>" +
                 "<h2>Telos Android VM Handoff</h2><p>Send a link, text, photo, or APK straight to your desktop VM.</p>" +
-                $"<form method='post' action='/text?t={_token}'><textarea name='msg' rows='3' placeholder='Paste URL or clipboard text...'></textarea><button type='submit'>Send Text / Link</button></form>" +
-                $"<form method='post' action='/upload?t={_token}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>Send File / APK</button></form>" +
+                $"<form method='post' action='/text?t={pairingToken}'><textarea name='msg' rows='3' placeholder='Paste URL or clipboard text...'></textarea><button type='submit'>Send Text / Link</button></form>" +
+                $"<form method='post' action='/upload?t={pairingToken}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>Send File / APK</button></form>" +
                 "<p id='s'></p><script>async function up(){const f=document.getElementById('f').files[0];if(!f)return;const s=document.getElementById('s');s.textContent='Sending...';" +
-                $"const r=await fetch('/upload?t={_token}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();}}</script></body></html>";
+                $"const r=await fetch('/upload?t={pairingToken}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();}}</script></body></html>";
             await SendHttpAsync(stream, "200 OK", "text/html; charset=utf-8", html, ct);
             return;
         }
 
         if (method == "POST")
         {
-            long contentLen = 0;
-            foreach (var l in lines.Skip(1))
+            var lengthHeaders = lines.Skip(1).Where(l => l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (lengthHeaders.Count != 1 || lines.Skip(1).Any(l => l.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase)) ||
+                !long.TryParse(lengthHeaders[0]["Content-Length:".Length..].Trim(), out long contentLen))
             {
-                if (l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase) &&
-                    long.TryParse(l["Content-Length:".Length..].Trim(), out var parsed))
-                    contentLen = parsed;
+                await SendHttpAsync(stream, "400 Bad Request", "text/plain", "A single Content-Length is required.", ct);
+                return;
             }
             if (contentLen <= 0 || contentLen > MaxUploadBytes)
             {
@@ -285,19 +308,24 @@ public sealed class TelosQrHandoffServer : IDisposable
 
             int bodyStart = headerEnd + 4;
             int alreadyRead = headerRead - bodyStart;
-
-            if (rawTarget.StartsWith("/text", StringComparison.OrdinalIgnoreCase))
+            if (alreadyRead > contentLen)
             {
-                var body = new byte[Math.Min(contentLen, 64 * 1024)];
-                int copied = Math.Min(alreadyRead, body.Length);
-                if (copied > 0) Buffer.BlockCopy(headerBuf, bodyStart, body, 0, copied);
-                while (copied < body.Length)
+                await SendHttpAsync(stream, "400 Bad Request", "text/plain", "Unexpected bytes after the payload.", ct);
+                return;
+            }
+
+            if (path == "/text")
+            {
+                if (contentLen > 64 * 1024)
                 {
-                    int n = await stream.ReadAsync(body.AsMemory(copied, body.Length - copied), ct);
-                    if (n <= 0) break;
-                    copied += n;
+                    await SendHttpAsync(stream, "413 Payload Too Large", "text/plain", "Text >64KB rejected.", ct);
+                    return;
                 }
-                var form = Encoding.UTF8.GetString(body, 0, copied);
+                var body = new byte[(int)contentLen];
+                if (alreadyRead > 0) Buffer.BlockCopy(headerBuf, bodyStart, body, 0, alreadyRead);
+                await stream.ReadExactlyAsync(body.AsMemory(alreadyRead), ct);
+                ct.ThrowIfCancellationRequested();
+                var form = Encoding.UTF8.GetString(body);
                 var text = form.StartsWith("msg=", StringComparison.Ordinal) ? Uri.UnescapeDataString(form[4..].Replace('+', ' ')) : form;
                 if (!string.IsNullOrWhiteSpace(text))
                     PayloadReceived?.Invoke("text", text.Trim());
@@ -305,31 +333,28 @@ public sealed class TelosQrHandoffServer : IDisposable
                 return;
             }
 
-            if (rawTarget.StartsWith("/upload", StringComparison.OrdinalIgnoreCase))
+            if (path == "/upload")
             {
                 var m = Regex.Match(rawTarget, @"[?&]name=([^&]+)");
                 var rawName = m.Success ? Uri.UnescapeDataString(m.Groups[1].Value) : $"handoff-{DateTime.Now:HHmmss}.bin";
                 var safeName = SanitizeFileName(Path.GetFileName(rawName));
-                var destPath = Path.Combine(_targetDir, safeName);
-
-                await using (var fs = File.Create(destPath))
+                if (!VmHostSafety.IsSafeSharedName(safeName))
                 {
-                    long remaining = contentLen;
-                    if (alreadyRead > 0)
-                    {
-                        int toWrite = (int)Math.Min(alreadyRead, remaining);
-                        await fs.WriteAsync(headerBuf.AsMemory(bodyStart, toWrite), ct);
-                        remaining -= toWrite;
-                    }
-                    var buf = new byte[16 * 1024];
-                    while (remaining > 0)
-                    {
-                        int n = await stream.ReadAsync(buf.AsMemory(0, (int)Math.Min(buf.Length, remaining)), ct);
-                        if (n <= 0) break;
-                        await fs.WriteAsync(buf.AsMemory(0, n), ct);
-                        remaining -= n;
-                    }
+                    await SendHttpAsync(stream, "400 Bad Request", "text/plain", "Unsafe filename rejected.", ct);
+                    return;
                 }
+                var destPath = Path.Combine(targetDir, safeName);
+                try
+                {
+                    await VmHostSafety.ReceiveHandoffFileAsync(stream, headerBuf.AsMemory(bodyStart, alreadyRead),
+                        contentLen, MaxUploadBytes, destPath, ct);
+                }
+                catch (IOException) when (File.Exists(destPath))
+                {
+                    await SendHttpAsync(stream, "409 Conflict", "text/plain", "A file with that name already exists; choose another name.", ct);
+                    return;
+                }
+                ct.ThrowIfCancellationRequested();
                 PayloadReceived?.Invoke("file", destPath);
                 await SendHttpAsync(stream, "200 OK", "text/plain", $"Received {safeName} in TelosShared/FromPhone!", ct);
                 return;
@@ -350,7 +375,7 @@ public sealed class TelosQrHandoffServer : IDisposable
     private static async Task SendHttpAsync(NetworkStream s, string status, string contentType, string body, CancellationToken ct)
     {
         var bodyBytes = Encoding.UTF8.GetBytes(body);
-        var hdr = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\n\r\n";
+        var hdr = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\n\r\n";
         var hdrBytes = Encoding.ASCII.GetBytes(hdr);
         await s.WriteAsync(hdrBytes, ct);
         await s.WriteAsync(bodyBytes, ct);

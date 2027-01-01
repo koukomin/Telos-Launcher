@@ -197,19 +197,24 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private async Task SendBytesAsync(NetworkStream s, byte[] data)
     {
-        if (!await _writeLock.WaitAsync(150)) return;
         try
         {
-            await s.WriteAsync(data);
+            // A partial write or a missed key-up is not recoverable on this RFB session.
+            // Close only the captured stream on failure; never disconnect a new session.
+            await VmHostSafety.WriteVncMessageAsync(s, _writeLock, data, TimeSpan.FromSeconds(2));
         }
-        catch
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException)
         {
-            if (ReferenceEquals(_stream, s)) IsConnected = false;
+            FailStream(s, ex.Message);
         }
-        finally
-        {
-            _writeLock.Release();
-        }
+    }
+
+    private void FailStream(NetworkStream s, string reason)
+    {
+        bool current = ReferenceEquals(_stream, s);
+        if (current) IsConnected = false;
+        try { s.Dispose(); } catch { }
+        if (current && ReferenceEquals(_stream, s)) ConnectionChanged?.Invoke(false, reason);
     }
 
     private async Task PerformHandshakeAsync(NetworkStream s, CancellationToken ct)
@@ -356,15 +361,10 @@ public sealed class EmbeddedVncClient : IDisposable
         req[1] = incremental ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(6, 2), (ushort)Math.Max(1, _width));
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(8, 2), (ushort)Math.Max(1, _height));
-        if (!await _writeLock.WaitAsync(300, ct)) return;
-        try
-        {
-            await s.WriteAsync(req, ct);
-        }
-        finally
-        {
-            _writeLock.Release();
-        }
+        // RFB is request-driven: dropping this request freezes the display
+        // until reconnect, because the server waits for the next request
+        // while the client waits for an update. Wait for the writer instead.
+        await VmHostSafety.WriteVncMessageAsync(s, _writeLock, req, TimeSpan.FromSeconds(5), ct);
     }
 
     private async Task ReceiveLoopAsync(NetworkStream s, CancellationToken ct)
@@ -537,15 +537,18 @@ public sealed class EmbeddedVncClient : IDisposable
                 }
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            if (!ct.IsCancellationRequested)
-                ConnectionChanged?.Invoke(false, ex.Message);
+            // Normal Stop cancels the session; a failed write/read instead closes this
+            // stream so neither an incomplete message nor a dropped request can continue.
+            if (!ct.IsCancellationRequested && ReferenceEquals(_stream, s) && IsConnected)
+                FailStream(s, ex.Message);
         }
         finally
         {
             if (ReferenceEquals(_stream, s)) IsConnected = false;
+            try { s.Dispose(); } catch { }
         }
     }
 

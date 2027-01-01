@@ -56,11 +56,8 @@ class IconSettings internal constructor(
         }
     }
 
-    fun setIconPackThemed(iconPackThemed: Boolean) {
-        launcherDataStore.update {
-            it.copy(icons = it.icons.copy(iconsPackThemed = iconPackThemed))
-        }
-    }
+    /** Legacy alias: themed icons have one canonical key, [de.mm20.launcher2.preferences.IconsGroup.iconsThemed]. */
+    fun setIconPackThemed(iconPackThemed: Boolean) = setThemedIcons(iconPackThemed)
 
 
 }

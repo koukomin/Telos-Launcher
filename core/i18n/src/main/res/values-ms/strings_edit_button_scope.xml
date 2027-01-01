@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Butang menyusun semula kegemaran</string>
+    <string name="preference_widgets_edit_button">Butang menyunting widget</string>
+    <string name="preference_favorites_widget_edit_button">Butang menyunting widget kegemaran</string>
+</resources>

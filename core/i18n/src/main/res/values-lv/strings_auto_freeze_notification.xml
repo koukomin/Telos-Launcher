@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Atlikt par 1 st</string>
+    <string name="freeze_ready_action_open_list">Atvērt sarakstu</string>
+    <string name="freeze_ready_notification_text_v2">Pieskarieties, lai atvērtu iesaldēšanas sarakstu</string>
+    <string name="freeze_result_title">Automātiskā iesaldēšana</string>
+    <string name="freeze_result_text">Iesaldētas: %1$d, neizdevās: %2$d</string>
+    <string name="freeze_result_none">Pašlaik nav ko iesaldēt</string>
+    <string name="freeze_snoozed_text">Automātiskā iesaldēšana atlikta līdz %1$s</string>
+</resources>

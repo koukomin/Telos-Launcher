@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.component.weather
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.rememberReducedMotion
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.animation.Crossfade
@@ -56,8 +57,9 @@ fun AnimatedWeatherIcon(
     size: Dp = 64.dp,
 ) {
     val scale = size.value / 64f
+    val reducedMotion = rememberReducedMotion()
     val ambientTransition = rememberInfiniteTransition(label = "telosWeatherIconAmbient")
-    val ambientPhase by ambientTransition.animateFloat(
+    val ambientPhaseRaw by ambientTransition.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = InfiniteRepeatableSpec(
@@ -65,6 +67,7 @@ fun AnimatedWeatherIcon(
         ),
         label = "telosWeatherIconPhase"
     )
+    val ambientPhase = if (reducedMotion) 0f else ambientPhaseRaw
     val driftY = (sin(ambientPhase.toDouble()) * 1.4).toFloat()
     val pulseScale = scale * (1f + (sin(ambientPhase.toDouble()) * 0.025).toFloat())
     Box(

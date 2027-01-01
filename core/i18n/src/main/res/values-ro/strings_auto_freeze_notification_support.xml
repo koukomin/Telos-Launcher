@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Îngheață acum</string>
+    <string name="freeze_ready_notification_channel">Gata de înghețare</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aplicație gata de înghețare</item>
+        <item quantity="few">%1$d aplicații gata de înghețare</item>
+        <item quantity="other">%1$d de aplicații gata de înghețare</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Îngheață prin Island</string>
+    <string name="freeze_island_notification_title">Atinge pentru a îngheța aplicațiile</string>
+    <string name="freeze_island_notification_text">Aplicații gata de înghețare în Island: %d. Android nu permite aplicațiilor să facă asta singure în fundal, așa că este necesară o atingere.</string>
+</resources>

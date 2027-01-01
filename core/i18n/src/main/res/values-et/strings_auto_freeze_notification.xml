@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Lükka 1 tund edasi</string>
+    <string name="freeze_ready_action_open_list">Ava loend</string>
+    <string name="freeze_ready_notification_text_v2">Puudutage külmutusloendi avamiseks</string>
+    <string name="freeze_result_title">Automaatne külmutamine</string>
+    <string name="freeze_result_text">Külmutatud: %1$d, ebaõnnestus: %2$d</string>
+    <string name="freeze_result_none">Praegu pole midagi külmutada</string>
+    <string name="freeze_snoozed_text">Automaatne külmutamine edasi lükatud kuni %1$s</string>
+</resources>

@@ -25,10 +25,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
@@ -116,9 +116,9 @@ fun MagnifierScreen() {
             contentAlignment = Alignment.Center
         ) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = MaterialTheme.shapes.extraLarge,
                 color = virtualAppPopup(),
-                modifier = Modifier.padding(24.dp).telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.5f)
+                modifier = Modifier.padding(24.dp).telosTechCard(borderColor = telosAccentFor(0), alpha = 0.5f)
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -270,9 +270,9 @@ fun MagnifierScreen() {
             }
         )
 
-        val neonCyan = Color(0xFF00F0FF)
-        val neonMagenta = Color(0xFFFF007F)
-        val neonGreen = Color(0xFF00E676)
+        val accentCyan = telosAccentFor(0)
+        val accentMagenta = telosAccentFor(2)
+        val accentGreen = telosAccentFor(1)
 
         BoxWithConstraints(
             Modifier
@@ -286,7 +286,7 @@ fun MagnifierScreen() {
                 modifier = Modifier
                     .fillMaxWidth(if (sideBySide) 1f else 0.94f)
                     .align(Alignment.BottomCenter)
-                    .telosTechCard(borderColor = neonCyan, alpha = 0.55f)
+                    .telosTechCard(borderColor = accentCyan, alpha = 0.55f)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -294,7 +294,7 @@ fun MagnifierScreen() {
                 TelosDotMatrixText(
                     text = stringResource(I18nR.string.au_video_zoom),
                     fontSize = 10.sp,
-                    color = neonCyan,
+                    color = accentCyan,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -333,7 +333,7 @@ fun MagnifierScreen() {
                     )
                     Spacer(Modifier.width(12.dp))
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.padding(start = 4.dp)
                     ) {
@@ -360,10 +360,10 @@ fun MagnifierScreen() {
                                 modifier = Modifier
                                     .size(52.dp)
                                     .clip(CircleShape)
-                                    .background(if (filterMenu) neonMagenta.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                                    .border(1.2.dp, if (filterMenu) neonMagenta else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                    .background(if (filterMenu) accentMagenta.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .border(1.2.dp, if (filterMenu) accentMagenta else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             ) {
-                                Icon(painterResource(BaseR.drawable.palette_24px), contentDescription = currentFilter.label, tint = neonMagenta)
+                                Icon(painterResource(BaseR.drawable.palette_24px), contentDescription = currentFilter.label, tint = accentMagenta)
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -379,7 +379,7 @@ fun MagnifierScreen() {
                             expanded = filterMenu,
                             onDismissRequest = { filterMenu = false },
                             containerColor = virtualAppPopup(),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                         ) {
                             MagnifierFilter.values().forEach { filter ->
                                 DropdownMenuItem(
@@ -410,13 +410,13 @@ fun MagnifierScreen() {
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(CircleShape)
-                                .background(if (torchOn) neonGreen.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .border(1.2.dp, if (torchOn) neonGreen else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                .background(if (torchOn) accentGreen.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(1.2.dp, if (torchOn) accentGreen else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         ) {
                             Icon(
                                 painterResource(BaseR.drawable.light_mode_24px),
                                 contentDescription = stringResource(I18nR.string.telos_flashlight_app_label),
-                                tint = if (torchOn) neonGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = if (torchOn) accentGreen else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Spacer(Modifier.height(4.dp))
@@ -447,13 +447,13 @@ fun MagnifierScreen() {
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(CircleShape)
-                                .background(if (isFrozen) neonCyan.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .border(1.2.dp, if (isFrozen) neonCyan else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                .background(if (isFrozen) accentCyan.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(1.2.dp, if (isFrozen) accentCyan else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         ) {
                             Icon(
                                 painterResource(if (isFrozen) BaseR.drawable.play_arrow_24px else BaseR.drawable.pause_24px),
                                 contentDescription = stringResource(if (isFrozen) I18nR.string.virtual_magnifier_resume else I18nR.string.virtual_magnifier_freeze),
-                                tint = if (isFrozen) neonCyan else MaterialTheme.colorScheme.onSurface
+                                tint = if (isFrozen) accentCyan else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Spacer(Modifier.height(4.dp))

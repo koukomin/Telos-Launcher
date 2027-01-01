@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Tlačidlo na zmenu poradia obľúbených</string>
+    <string name="preference_widgets_edit_button">Tlačidlo na úpravu miniaplikácií</string>
+    <string name="preference_favorites_widget_edit_button">Tlačidlo na úpravu miniaplikácie obľúbených</string>
+</resources>

@@ -15,6 +15,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.helper.FileSearchFilter
 import java.time.LocalDate
@@ -52,11 +57,11 @@ internal fun FilesSearchDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
             OutlinedTextField(maximum, { maximum = it.take(20) }, label = { Text(stringResource(I18nR.string.telos_files_search_maximum)) }, singleLine = true)
             OutlinedTextField(after, { after = it.take(10) }, label = { Text(stringResource(I18nR.string.telos_files_search_after)) }, singleLine = true)
             OutlinedTextField(before, { before = it.take(10) }, label = { Text(stringResource(I18nR.string.telos_files_search_before)) }, singleLine = true)
-            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(recursive, { recursive = it }); Text(stringResource(if (vm.path?.let { de.mm20.launcher2.services.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_recursive else I18nR.string.telos_files_search_recursive)) }
+            Row(Modifier.toggleable(value = recursive, role = Role.Checkbox) { recursive = it }, verticalAlignment = Alignment.CenterVertically) { Checkbox(recursive, null); Text(stringResource(if (vm.path?.let { de.mm20.launcher2.services.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_recursive else I18nR.string.telos_files_search_recursive)) }
             Text(stringResource(if (vm.path?.let { de.mm20.launcher2.services.files.remote.RemotePath.isRemote(it) } == true) I18nR.string.telos_files_remote_search_scope else I18nR.string.telos_files_search_scope), style = MaterialTheme.typography.bodySmall)
-            if (!valid) Text(stringResource(I18nR.string.telos_files_search_invalid), color = MaterialTheme.colorScheme.error)
-            if (vm.volumes.isNotEmpty() && !vm.rootMode) Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(everywhere, { everywhere = it })
+            if (!valid) Text(stringResource(I18nR.string.telos_files_search_invalid), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
+            if (vm.volumes.isNotEmpty() && !vm.rootMode) Row(Modifier.toggleable(value = everywhere, role = Role.Checkbox) { everywhere = it }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(everywhere, null)
                 Column { Text(stringResource(I18nR.string.telos_files_search_everywhere)); Text(stringResource(I18nR.string.telos_files_search_everywhere_summary), style = MaterialTheme.typography.bodySmall) }
             }
             TextButton(onClick = { extensions = ""; minimum = ""; maximum = ""; after = ""; before = ""; kind = null; recursive = true; everywhere = false }) { Text(stringResource(I18nR.string.telos_files_search_reset)) }

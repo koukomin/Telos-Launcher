@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Đóng băng ngay</string>
+    <string name="freeze_ready_notification_channel">Sẵn sàng đóng băng</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">%1$d ứng dụng sẵn sàng đóng băng</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Đóng băng qua Island</string>
+    <string name="freeze_island_notification_title">Chạm để đóng băng ứng dụng</string>
+    <string name="freeze_island_notification_text">Có %d ứng dụng sẵn sàng đóng băng trong Island. Android không cho phép ứng dụng tự thực hiện việc này trong nền, vì vậy cần chạm để tiếp tục.</string>
+</resources>

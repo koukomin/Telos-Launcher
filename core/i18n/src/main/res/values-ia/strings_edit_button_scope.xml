@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Button pro reordinar le favoritos</string>
+    <string name="preference_widgets_edit_button">Button pro modificar le widgets</string>
+    <string name="preference_favorites_widget_edit_button">Button pro modificar le widget de favoritos</string>
+</resources>

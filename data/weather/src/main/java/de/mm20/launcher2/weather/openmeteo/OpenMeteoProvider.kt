@@ -8,6 +8,7 @@ import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import de.mm20.launcher2.weather.Forecast
+import de.mm20.launcher2.weather.weatherRequestOrNull
 import de.mm20.launcher2.weather.GeocoderWeatherProvider
 /**
  * Open-Meteo (https://open-meteo.com/) - the default weather provider: free for non-commercial
@@ -41,12 +42,9 @@ internal class OpenMeteoProvider(
         lon: Double,
         locationName: String,
     ): List<Forecast>? {
-        val result = runCatching {
+        val result = weatherRequestOrNull({ CrashReporter.logException(it) }) {
             api.forecast(lat, lon, model?.apiId)
-        }.getOrElse {
-            CrashReporter.logException(Exception(it))
-            return null
-        }
+        } ?: return null
         val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm")
         format.timeZone = TimeZone.getTimeZone("UTC")
         val hourly = result.hourly

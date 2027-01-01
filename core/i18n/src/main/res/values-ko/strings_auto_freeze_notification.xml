@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">1시간 연기</string>
+    <string name="freeze_ready_action_open_list">목록 열기</string>
+    <string name="freeze_ready_notification_text_v2">탭하여 동결 목록 열기</string>
+    <string name="freeze_result_title">자동 동결</string>
+    <string name="freeze_result_text">%1$d개 동결, %2$d개 실패</string>
+    <string name="freeze_result_none">지금 동결할 항목이 없습니다</string>
+    <string name="freeze_snoozed_text">자동 동결이 %1$s까지 연기되었습니다</string>
+</resources>

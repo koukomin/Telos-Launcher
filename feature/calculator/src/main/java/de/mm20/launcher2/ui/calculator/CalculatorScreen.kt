@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -62,7 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
@@ -194,7 +193,7 @@ private fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () ->
         TelosCyberAppBarTitle(
             title = title,
             status = stringResource(I18nR.string.calculator_title),
-            statusColor = TelosCyber.NeonCyan,
+            statusColor = telosAccentFor(0),
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
         IconButton(onClick = { showFontDialog = true }) {
@@ -367,7 +366,7 @@ private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -
             .fillMaxWidth()
             .fillMaxHeight()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp))
+            .telosTechSurface(borderColor = telosAccentFor(0), shape = MaterialTheme.shapes.large)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .pointerInput(Unit) {
                 // swipe down on the display opens the history, like in the OxygenOS calculator
@@ -544,7 +543,7 @@ private fun UnitsPage(onBack: () -> Unit, onPick: (UnitCat) -> Unit) {
                 Column(
                     Modifier
                         .heightIn(min = 144.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(role = Role.Button) { onPick(cat) }
                         .padding(8.dp),
@@ -680,7 +679,7 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
 @Composable
 private fun UnitCard(title: String, content: @Composable () -> Unit) {
     Card(
-        Modifier.fillMaxWidth().telosTechSurface(borderColor = TelosCyber.NeonGreen, shape = RoundedCornerShape(16.dp)),
+        Modifier.fillMaxWidth().telosTechSurface(borderColor = telosAccentFor(1), shape = MaterialTheme.shapes.large),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -744,7 +743,7 @@ private fun VatPage(vm: CalculatorViewModel, onBack: () -> Unit, onUseInCalculat
             )
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (preset in listOf("24", "13", "6", "0")) {
-                    TelosTechPill(text = "$preset%", isSelected = vm.vatRate == preset, onClick = { vm.updateVatRate(preset) }, accentColor = TelosCyber.NeonOrange)
+                    TelosTechPill(text = "$preset%", isSelected = vm.vatRate == preset, onClick = { vm.updateVatRate(preset) }, accentColor = telosAccentFor(3))
                 }
             }
 

@@ -43,6 +43,7 @@ import de.mm20.launcher2.network.api.AppRule
 import de.mm20.launcher2.network.api.FirewallController
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.preferences.ListPreference
@@ -316,12 +317,12 @@ fun SystemAppDetailsScreen(packageName: String) {
 
             // 1. Hero Header Card (tap icon to launch/auto-thaw, long-press for Android App Info)
             item {
-                val shape = RoundedCornerShape(20.dp)
+                val shape = MaterialTheme.shapes.large
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .telosTechCard(
-                            borderColor = if (data.frozen) TelosCyber.NeonCyan else TelosCyber.NeonGreen,
+                            borderColor = if (data.frozen) telosAccentFor(0) else telosAccentFor(1),
                             shape = shape,
                             alpha = 0.45f,
                             backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -340,7 +341,7 @@ fun SystemAppDetailsScreen(packageName: String) {
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(MaterialTheme.shapes.large)
                                     .combinedClickable(
                                         onClick = {
                                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -401,37 +402,37 @@ fun SystemAppDetailsScreen(packageName: String) {
                             if (data.frozen) {
                                 StatusTagChip(
                                     text = stringResource(I18nR.string.hf_freeze_frozen),
-                                    accent = TelosCyber.NeonCyan,
+                                    accent = telosAccentFor(0),
                                     iconRes = BaseR.drawable.ac_unit_24px,
                                 )
                             }
                             if (fwBlocked) {
                                 StatusTagChip(
                                     text = stringResource(I18nR.string.apps_status_net_blocked),
-                                    accent = TelosCyber.NeonMagenta,
+                                    accent = telosAccentFor(2),
                                     iconRes = BaseR.drawable.wifi_off_24px,
                                 )
                             } else if (fwLimited) {
                                 StatusTagChip(
                                     text = stringResource(I18nR.string.apps_status_net_partial),
-                                    accent = TelosCyber.NeonOrange,
+                                    accent = telosAccentFor(3),
                                     iconRes = BaseR.drawable.rule_settings_24px,
                                 )
                             }
                             if (restrictedOpsCount > 0) {
                                 StatusTagChip(
                                     text = "${stringResource(I18nR.string.telos_apps_tab_appops)}: $restrictedOpsCount",
-                                    accent = TelosCyber.NeonOrange,
+                                    accent = telosAccentFor(3),
                                     iconRes = BaseR.drawable.lock_24px,
                                 )
                             }
                             StatusTagChip(
                                 text = provenanceLabel(data.provenance),
-                                accent = TelosCyber.NeonGreen,
+                                accent = telosAccentFor(1),
                             )
                             StatusTagChip(
                                 text = data.abiLabel,
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                             )
                             UadSafetyBadge(uadTier)
                         }
@@ -677,7 +678,7 @@ fun SystemAppDetailsScreen(packageName: String) {
                             TelosTechPill(
                                 text = custom.name,
                                 isSelected = false,
-                                accentColor = TelosCyber.NeonGreen,
+                                accentColor = telosAccentFor(1),
                                 onClick = {
                                     if (!busy) {
                                         runAction {
@@ -859,7 +860,7 @@ fun SystemAppDetailsScreen(packageName: String) {
                                     inspector.detectedTrackers.joinToString("\n").ifBlank { stringResource(I18nR.string.freeze_hub_unknown) },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (trackerCount > 0) {
-                                        readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, TelosCyber.NeonOrange)
+                                        readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, telosAccentFor(3))
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
@@ -994,13 +995,13 @@ fun SystemAppDetailsScreen(packageName: String) {
                                 if (component.isTracker) {
                                     StatusTagChip(
                                         text = stringResource(I18nR.string.apps_components_tracker_tag),
-                                        accent = TelosCyber.NeonOrange,
+                                        accent = telosAccentFor(3),
                                     )
                                 }
                                 if (component.isAutostart) {
                                     StatusTagChip(
                                         text = stringResource(I18nR.string.apps_components_autostart_tag),
-                                        accent = TelosCyber.NeonMagenta,
+                                        accent = telosAccentFor(2),
                                     )
                                 }
                                 if (component.state != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {

@@ -99,10 +99,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun pluginDao(): PluginDao
 
     companion object {
-        private var _instance: AppDatabase? = null
-        fun getInstance(context: Context): AppDatabase {
-            val instance = _instance
-                ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "room")
+        private val instance = DatabaseInstanceHolder<AppDatabase>()
+        fun getInstance(context: Context): AppDatabase = instance.get {
+            val appContext = context.applicationContext
+            Room.databaseBuilder(appContext, AppDatabase::class.java, "room")
                     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                     // Unify Thread Pool: Use the same Dispatchers.IO executor to reduce context switches
                     .setQueryExecutor(kotlinx.coroutines.Dispatchers.IO.asExecutor())
@@ -129,16 +129,16 @@ abstract class AppDatabase : RoomDatabase() {
                                 arrayOf<Any?>(
                                     9,
                                     "url",
-                                    context.getString(I18nR.string.default_websearch_2_url),
-                                    context.getString(I18nR.string.default_websearch_2_name),
+                                    appContext.getString(I18nR.string.default_websearch_2_url),
+                                    appContext.getString(I18nR.string.default_websearch_2_name),
                                     0,
                                     0,
                                     null,
                                     null,
                                     10,
                                     "url",
-                                    context.getString(I18nR.string.default_websearch_3_url),
-                                    context.getString(I18nR.string.default_websearch_3_name),
+                                    appContext.getString(I18nR.string.default_websearch_3_url),
+                                    appContext.getString(I18nR.string.default_websearch_3_name),
                                     0,
                                     0,
                                     null,
@@ -204,8 +204,6 @@ abstract class AppDatabase : RoomDatabase() {
                         Migration_33_34(),
                         Migration_34_35(),
                     ).build()
-            if (_instance == null) _instance = instance
-            return instance
         }
     }
 }

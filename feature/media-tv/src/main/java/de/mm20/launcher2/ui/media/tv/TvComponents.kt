@@ -56,7 +56,7 @@ import coil.request.ImageRequest
 import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvLogoFallbacks
 import de.mm20.launcher2.comms.tv.TvProgrammes
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 
 /** Actions of the long-press menu of a channel; null entries are not shown */
@@ -209,7 +209,7 @@ fun TvChannelCard(
                     .clip(cardShape)
                     .then(
                         if (playing) Modifier.telosTechCard(
-                            borderColor = TelosCyber.NeonMagenta,
+                            borderColor = telosAccentFor(2),
                             shape = cardShape,
                             borderWidth = 1.5.dp,
                             alpha = 0.95f,

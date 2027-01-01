@@ -8,6 +8,21 @@ namespace Telos.AndroidVm;
 /// <summary>File and loopback guards shared by the VM and offline vault maintenance.</summary>
 internal static class VmHostSafety
 {
+    internal static string? ReadPublishedAddonDigest(System.Text.Json.JsonElement asset)
+    {
+        if (!asset.TryGetProperty("digest", out var digest) || digest.ValueKind == System.Text.Json.JsonValueKind.Null)
+            return null; // upstream did not publish a digest; never call this verified
+        if (digest.ValueKind == System.Text.Json.JsonValueKind.String &&
+            digest.GetString() is string value &&
+            value.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) &&
+            TelosReleaseVersion.IsSha256(value[7..]))
+            return value[7..].ToLowerInvariant();
+        throw new InvalidDataException("The addon release publishes an invalid SHA-256 digest.");
+    }
+
+    internal static bool ApkInstallConfirmed(int exitCode, string stdout) =>
+        exitCode == 0 && stdout.Split('\n', StringSplitOptions.TrimEntries).Contains("Success");
+
     internal static string CreateSecretFile(string passphrase, string? tempDirectory = null)
     {
         if (string.IsNullOrEmpty(passphrase))
@@ -165,6 +180,57 @@ internal static class VmHostSafety
         }
     }
 
+    /// <summary>Acquire the same exclusive lease used by clone creation before checking
+    /// for existing thin clones. Keep it until primary mutation finishes.</summary>
+    internal static IDisposable AcquirePrimaryMutationLease(string dataRoot)
+    {
+        var lease = AcquireVaultLease(dataRoot);
+        try
+        {
+            var instances = Path.Combine(dataRoot, "instances");
+            if (Directory.Exists(instances) && Directory.EnumerateFiles(instances, "*.qcow2").Any())
+                throw new InvalidOperationException(
+                    "Thin-clone instances depend on the primary backing disk. Delete clones before creating, compacting, resizing or replacing the primary vault.");
+            return lease;
+        }
+        catch { lease.Dispose(); throw; }
+    }
+
+    internal static (int Adb, int Vnc, int Monitor) NormalizeLoopbackPorts(int adb, int vnc, int monitor)
+    {
+        if (adb is < 1024 or > 65535) adb = 5557;
+        if (vnc is < 5900 or > 5999) vnc = 5907;
+        if (adb == vnc) adb = 5557; // default ADB is outside VNC range
+        if (monitor is < 1024 or > 65535 || monitor == adb || monitor == vnc)
+        {
+            monitor = 4447;
+            if (monitor == adb || monitor == vnc) monitor = 4448;
+        }
+        ValidateLoopbackPorts(adb, vnc, monitor, checkAvailability: false);
+        return (adb, vnc, monitor);
+    }
+
+    /// <summary>One bounded RFB write, including lock acquisition. An unsuccessful write
+    /// is an error (the caller must close the affected stream), not silently dropped.</summary>
+    internal static async Task WriteVncMessageAsync(Stream stream, SemaphoreSlim writer,
+        ReadOnlyMemory<byte> data, TimeSpan timeout, CancellationToken ct = default)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(timeout);
+        bool held = false;
+        try
+        {
+            await writer.WaitAsync(deadline.Token).ConfigureAwait(false);
+            held = true;
+            await stream.WriteAsync(data, deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new IOException("VNC write timed out; reconnect the display before sending more input.", ex);
+        }
+        finally { if (held) writer.Release(); }
+    }
+
     private static FileStream OpenLease(string path, bool shared)
     {
         if (!File.Exists(path))
@@ -234,8 +300,74 @@ internal static class VmHostSafety
         catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { return false; }
     }
 
-    internal static bool AcceleratorListed(string output, string candidate) =>
-        output.Split('\n').Any(line => line.Trim().Equals(candidate, StringComparison.OrdinalIgnoreCase));
+    internal static bool AcceleratorListed(string output, string candidate)
+    {
+        // Candidates may carry QEMU options ("whpx,kernel-irqchip=off") while
+        // `-accel help` lists only the bare accelerator name ("whpx").
+        string name = candidate.Split(',', 2)[0].Trim();
+        return name.Length > 0 && output.Split('\n').Any(line =>
+            line.Trim().TrimEnd('\r').Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Quotes one argument for the guest shell. `adb shell a b` rejoins its
+    /// arguments with spaces and the guest shell re-parses them, so unquoted
+    /// user text containing ';', '$()' or quotes would run as guest commands.
+    /// </summary>
+    internal static string AdbShellQuote(string value) =>
+        "'" + value.Replace("'", "'\\''") + "'";
+
+    /// <summary>Tokens are opaque, case-sensitive values. Reject query smuggling,
+    /// substrings and duplicate token parameters before any LAN action.</summary>
+    internal static bool QueryTokenMatches(string rawTarget, string key, string expected)
+    {
+        if (string.IsNullOrEmpty(expected) || !rawTarget.StartsWith('/') || rawTarget.Contains('#')) return false;
+        int queryStart = rawTarget.IndexOf('?');
+        if (queryStart < 0) return false;
+        string? provided = null;
+        foreach (var pair in rawTarget[(queryStart + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int equals = pair.IndexOf('=');
+            string name = equals < 0 ? pair : pair[..equals];
+            if (!name.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+            if (equals <= 0 || !name.Equals(key, StringComparison.Ordinal) || provided != null) return false;
+            provided = pair[(equals + 1)..];
+        }
+        if (provided == null || provided.Length != expected.Length) return false;
+        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expected));
+    }
+
+    /// <summary>Publish only a complete bounded LAN upload, without overwriting an existing file.</summary>
+    internal static async Task ReceiveHandoffFileAsync(Stream body, ReadOnlyMemory<byte> prefix,
+        long length, long limit, string destination, CancellationToken ct)
+    {
+        if (length <= 0 || length > limit || prefix.Length > length)
+            throw new InvalidDataException("Invalid handoff upload length.");
+        if (!IsSafeSharedName(Path.GetFileName(destination)))
+            throw new InvalidDataException("Unsafe handoff filename.");
+        string temporary = TemporarySibling(destination);
+        try
+        {
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                await output.WriteAsync(prefix, ct).ConfigureAwait(false);
+                long remaining = length - prefix.Length;
+                var buffer = new byte[64 * 1024];
+                while (remaining > 0)
+                {
+                    int n = await body.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remaining)), ct).ConfigureAwait(false);
+                    if (n == 0) throw new EndOfStreamException("The handoff upload was incomplete.");
+                    await output.WriteAsync(buffer.AsMemory(0, n), ct).ConfigureAwait(false);
+                    remaining -= n;
+                }
+                await output.FlushAsync(ct).ConfigureAwait(false);
+            }
+            ct.ThrowIfCancellationRequested();
+            File.Move(temporary, destination, overwrite: false);
+        }
+        finally { TryDelete(temporary); }
+    }
 
     internal static bool IsSafeSharedName(string name)
     {

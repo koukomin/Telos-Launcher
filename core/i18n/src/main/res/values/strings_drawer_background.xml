@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Drawer background blur</string>
+    <string name="preference_drawer_background_color">Drawer background color</string>
+    <string name="preference_drawer_background_opacity">Drawer background opacity</string>
+</resources>

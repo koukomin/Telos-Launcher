@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">अभी फ़्रीज़ करें</string>
+    <string name="freeze_ready_notification_channel">फ़्रीज़ के लिए तैयार</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d ऐप फ़्रीज़ के लिए तैयार है</item>
+        <item quantity="other">%1$d ऐप फ़्रीज़ के लिए तैयार हैं</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Island के ज़रिए फ़्रीज़ करें</string>
+    <string name="freeze_island_notification_title">ऐप फ़्रीज़ करने के लिए टैप करें</string>
+    <string name="freeze_island_notification_text">Island में %d ऐप फ़्रीज़ के लिए तैयार हैं – Android ऐप को बैकग्राउंड में खुद से ऐसा करने से रोकता है, इसलिए टैप करना ज़रूरी है</string>
+</resources>

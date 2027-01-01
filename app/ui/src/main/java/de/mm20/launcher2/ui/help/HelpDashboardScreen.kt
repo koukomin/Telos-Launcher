@@ -44,13 +44,12 @@ import de.mm20.launcher2.icons.StaticIconLayer
 import de.mm20.launcher2.icons.StaticLauncherIcon
 import de.mm20.launcher2.icons.TransparentLayer
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 
@@ -101,7 +100,7 @@ fun HelpDashboardScreen() {
                 TelosCyberAppBarTitle(
                     title = stringResource(I18nR.string.telos_help_title),
                     status = stringResource(I18nR.string.telos_help_subtitle),
-                    statusColor = TelosCyber.NeonCyan,
+                    statusColor = telosAccentFor(0),
                     modifier = Modifier.weight(1f).padding(start = if (backStack.size > 1) 0.dp else 8.dp),
                 )
             }
@@ -129,7 +128,7 @@ fun HelpDashboardScreen() {
                         ChapterCard(
                             title = launcherTitle,
                             summary = launcherSum,
-                            accent = TelosCyber.NeonCyan,
+                            accent = telosAccentFor(0),
                             onClick = { backStack.add(HelpLessonRoute(HELP_TOPIC_LAUNCHER)) },
                         )
                     }
@@ -139,14 +138,14 @@ fun HelpDashboardScreen() {
                         ChapterCard(
                             title = settingsTitle,
                             summary = settingsSum,
-                            accent = TelosCyber.NeonOrange,
+                            accent = telosAccentFor(3),
                             onClick = { backStack.add(HelpLessonRoute(HELP_TOPIC_SETTINGS)) },
                         )
                     }
                 }
                 if (showAppsHeader) {
                     item(key = "ch-apps") {
-                        TelosCyberSectionLabel(appsTitle, accent = TelosCyber.NeonGreen)
+                        TelosCyberSectionLabel(appsTitle, accent = telosAccentFor(1))
                         Text(
                             appsSum,
                             style = MaterialTheme.typography.bodySmall,
@@ -167,7 +166,7 @@ private fun ChapterCard(title: String, summary: String, accent: Color, onClick: 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .telosTechSurface(borderColor = accent, shape = RoundedCornerShape(18.dp))
+            .telosTechSurface(borderColor = accent, shape = MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
             .padding(20.dp),
     ) {
@@ -182,7 +181,7 @@ private fun AppRow(app: HelpAppLesson, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.accentFor(app.key.hashCode()), shape = RoundedCornerShape(16.dp))
+            .telosTechSurface(borderColor = telosAccentFor(app.key.hashCode()), shape = MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -206,6 +205,6 @@ private fun AppRow(app: HelpAppLesson, onClick: () -> Unit) {
                 maxLines = 2,
             )
         }
-        Icon(painterResource(BaseR.drawable.arrow_right_24px), contentDescription = null, tint = TelosCyber.NeonCyan, modifier = Modifier.size(24.dp))
+        Icon(painterResource(BaseR.drawable.arrow_right_24px), contentDescription = null, tint = telosAccentFor(0), modifier = Modifier.size(24.dp))
     }
 }

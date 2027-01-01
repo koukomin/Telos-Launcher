@@ -100,7 +100,7 @@ public static class StorageEngine
         var diskPath = GetDiskPath(cfg);
         if (File.Exists(diskPath)) return;
         VmHostSafety.RequireEncryptionPassword(cfg.VaultEncrypted, passphrase);
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+        using var lease = VmHostSafety.AcquirePrimaryMutationLease(ConfigStore.ResolveDataRoot(cfg));
         if (File.Exists(diskPath)) return;
         var qemuImg = PlatformInfo.ResolveTool(PlatformInfo.QemuImgName);
         var sizeGb = Math.Clamp(cfg.DiskSizeGb, 8, 512);
@@ -141,7 +141,7 @@ public static class StorageEngine
     public static async Task GrowDiskAsync(VmConfig cfg, int targetGb, string passphrase, IProgress<string>? log = null)
     {
         RequirePrimary(cfg);
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+        using var lease = VmHostSafety.AcquirePrimaryMutationLease(ConfigStore.ResolveDataRoot(cfg));
         var stats = GetStats(cfg);
         RequireVerified(stats);
         if (stats.HasExternalBacking) throw new InvalidOperationException("Cannot resize a disk with an external backing image.");
@@ -184,7 +184,7 @@ public static class StorageEngine
     public static async Task CompactAndShrinkAsync(VmConfig cfg, int targetGb, string passphrase, IProgress<string>? log = null)
     {
         RequirePrimary(cfg);
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+        using var lease = VmHostSafety.AcquirePrimaryMutationLease(ConfigStore.ResolveDataRoot(cfg));
         var stats = GetStats(cfg);
         RequireVerified(stats);
         if (stats.HasExternalBacking) throw new InvalidOperationException("Cannot compact a disk with an external backing image.");
@@ -246,7 +246,7 @@ public static class StorageEngine
     public static async Task ImportUnencryptedVaultAsync(VmConfig cfg, string sourceQcow2)
     {
         RequirePrimary(cfg);
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+        using var lease = VmHostSafety.AcquirePrimaryMutationLease(ConfigStore.ResolveDataRoot(cfg));
         string destination = GetDiskPath(cfg);
         DiskStats? candidate = null;
         await VmHostSafety.AtomicCopyAsync(sourceQcow2, destination, overwrite: false, validateCandidate: path =>

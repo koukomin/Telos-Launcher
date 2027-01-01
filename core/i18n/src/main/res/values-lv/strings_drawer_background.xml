@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Lietotņu atvilktnes fona izplūdums</string>
+    <string name="preference_drawer_background_color">Lietotņu atvilktnes fona krāsa</string>
+    <string name="preference_drawer_background_opacity">Lietotņu atvilktnes fona necaurspīdīgums</string>
+</resources>
