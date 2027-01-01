@@ -9,14 +9,9 @@ import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.plugins.PluginService
 import de.mm20.launcher2.preferences.search.CalculatorSearchSettings
-import de.mm20.launcher2.preferences.search.CalendarSearchSettings
-import de.mm20.launcher2.preferences.search.ContactSearchSettings
-import de.mm20.launcher2.preferences.search.LocationSearchSettings
 import de.mm20.launcher2.preferences.search.SearchFilterSettings
 import de.mm20.launcher2.preferences.search.ShortcutSearchSettings
-import de.mm20.launcher2.preferences.search.UnitConverterSettings
 import de.mm20.launcher2.preferences.search.WebsiteSearchSettings
-import de.mm20.launcher2.preferences.search.WikipediaSearchSettings
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.search.SearchFilters
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,14 +22,9 @@ import org.koin.core.component.inject
 
 class SearchSettingsScreenVM : ViewModel(), KoinComponent {
     private val searchUiSettings: SearchUiSettings by inject()
-    private val contactSearchSettings: ContactSearchSettings by inject()
-    private val calendarSearchSettings: CalendarSearchSettings by inject()
     private val shortcutSearchSettings: ShortcutSearchSettings by inject()
-    private val wikipediaSearchSettings: WikipediaSearchSettings by inject()
     private val websiteSearchSettings: WebsiteSearchSettings by inject()
-    private val unitConverterSettings: UnitConverterSettings by inject()
     private val calculatorSearchSettings: CalculatorSearchSettings by inject()
-    private val locationSearchSettings: LocationSearchSettings by inject()
     private val searchFilterSettings: SearchFilterSettings by inject()
 
     private val appRepository: AppRepository by inject()
@@ -84,21 +74,8 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         searchUiSettings.setSearchTelosAppSettings(enabled)
     }
 
-    val allApps = searchUiSettings.allApps
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun setAllApps(allApps: Boolean) {
-        searchUiSettings.setAllApps(allApps)
-    }
-
     val hasCalendarPermission = permissionsManager.hasPermission(PermissionGroup.Calendar)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val calendarSearch = calendarSearchSettings.isProviderEnabled("local")
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    fun setCalendarSearch(enabled: Boolean) {
-        calendarSearchSettings.setProviderEnabled("local", enabled)
-    }
 
     val remindersSearch = searchFilterSettings.defaultFilter.map { it.reminders }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -108,21 +85,8 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
 
     val hasContactsPermission = permissionsManager.hasPermission(PermissionGroup.Contacts)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    val contacts = contactSearchSettings.isProviderEnabled("local")
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun setContacts(contacts: Boolean) {
-        contactSearchSettings.setProviderEnabled("local", contacts)
-    }
-
     val hasLocationPermission = permissionsManager.hasPermission(PermissionGroup.Location)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    val placesSearch = locationSearchSettings.osmLocations
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    fun setPlacesSearch(enabled: Boolean) {
-        locationSearchSettings.setOsmLocations(enabled)
-    }
-
     fun requestLocationPermission(activity: AppCompatActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Location)
     }
@@ -140,20 +104,6 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun setCalculator(calculator: Boolean) {
         calculatorSearchSettings.setEnabled(calculator)
-    }
-
-    val unitConverter = unitConverterSettings.enabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun setUnitConverter(unitConverter: Boolean) {
-        unitConverterSettings.setEnabled(unitConverter)
-    }
-
-    val wikipedia = wikipediaSearchSettings.enabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun setWikipedia(wikipedia: Boolean) {
-        wikipediaSearchSettings.setEnabled(wikipedia)
     }
 
     val websites = websiteSearchSettings.enabled
