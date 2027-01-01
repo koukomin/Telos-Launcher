@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">এক্সপ্যানশন ফাইল কপি করা হয়েছে: %2$dটির মধ্যে %1$dটি। বাকি ফাইলগুলি আলাদাভাবে পরিচালনা করতে হবে।</string>
+</resources>
