@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
@@ -87,8 +88,32 @@ fun AppDetailsScreen(itemId: String) {
     val checking by viewModel.checking.collectAsStateWithLifecycle()
 
     StoreUpdateConsent(viewModel)
-    MediaFrame(row?.item?.displayName ?: "") {
-        if (row == null) return@MediaFrame
+    MediaFrame(row?.item?.displayName ?: stringResource(I18nR.string.cfit_store_app_not_found)) {
+        if (row == null) {
+            // Rows load asynchronously and an item can be removed while open:
+            // never leave a blank screen with no way to tell which happened.
+            Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator()
+                    Text(
+                        stringResource(I18nR.string.cfit_store_app_not_found),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        stringResource(I18nR.string.cfit_store_app_not_found_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(onClick = { backStack.removeLastOrNull() }) {
+                        Text(stringResource(I18nR.string.cfit_store_back))
+                    }
+                }
+            }
+            return@MediaFrame
+        }
         val item = row.item
         val installerLabel by produceState<String?>(null, item.packageName, item.installedVersionCode) {
             value = if (item.installedVersionCode == null) null else installedBy(context, item.packageName)?.let { installer ->
@@ -159,15 +184,15 @@ fun AppDetailsScreen(itemId: String) {
             }
             if (screenshotUrls.isNotEmpty()) {
                 item {
-                    Card("App Screenshots") {
+                    Card(stringResource(I18nR.string.cfit_store_screenshots)) {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             contentPadding = PaddingValues(vertical = 4.dp),
                         ) {
-                            items(screenshotUrls) { url ->
+                            items(screenshotUrls.withIndex().toList(), key = { it.value }) { (index, url) ->
                                 AsyncImage(
                                     model = url,
-                                    contentDescription = "App Screenshot",
+                                    contentDescription = stringResource(I18nR.string.cfit_store_screenshot_desc, item.displayName, index + 1),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .height(220.dp)
@@ -196,7 +221,7 @@ fun AppDetailsScreen(itemId: String) {
                 Card(stringResource(I18nR.string.hf_store_versions)) {
                     InfoLine(stringResource(I18nR.string.hf_store_installed), item.installedVersionName?.let { "v$it" } ?: if (item.installedVersionCode != null) stringResource(I18nR.string.hf_store_version_code, item.installedVersionCode.toString()) else stringResource(I18nR.string.hf_store_not_installed))
                     InfoLine(stringResource(I18nR.string.hf_store_latest), item.latestRelease?.version?.let { "v$it" } ?: stringResource(I18nR.string.hf_store_not_checked))
-                    InfoLine("Source Provider", item.source.summary())
+                    InfoLine(stringResource(I18nR.string.cfit_store_source_provider), item.source.summary())
                     item.latestRelease?.size?.let { InfoLine(stringResource(I18nR.string.hf_store_size), formatBytes(it)) }
                     item.latestRelease?.publishedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_published), DateFormat.getDateInstance().format(Date(it))) }
                     item.lastCheckedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_last_checked), DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))) }
@@ -303,7 +328,9 @@ fun AppDetailsScreen(itemId: String) {
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainer,
-                                    modifier = Modifier.width(160.dp).clickable {
+                                    modifier = Modifier.width(160.dp).clickable(
+                                        onClickLabel = stringResource(I18nR.string.cfit_store_install_app, rec.name),
+                                    ) {
                                         viewModel.addRecommended(rec) { _ -> }
                                     }
                                 ) {
@@ -354,8 +381,21 @@ fun AppDetailsScreen(itemId: String) {
                 containerColor = virtualAppPopup(),
                 onDismissRequest = { renaming = false },
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_rename))  } },
-                text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-                confirmButton = { TextButton(onClick = { viewModel.rename(item, name); renaming = false }) { Text(stringResource(I18nR.string.hc_save)) } },
+                text = {
+                    OutlinedTextField(
+                        name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        isError = name.isBlank(),
+                        supportingText = if (name.isBlank()) {
+                            { Text(stringResource(I18nR.string.cfit_store_name_required)) }
+                        } else null,
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = name.isNotBlank(),
+                        onClick = { viewModel.rename(item, name); renaming = false },
+                    ) { Text(stringResource(I18nR.string.hc_save)) }
+                },
                 dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
             )
         }
