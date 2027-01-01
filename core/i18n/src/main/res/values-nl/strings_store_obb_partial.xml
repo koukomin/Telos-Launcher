@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Uitbreidingsbestanden gekopieerd: %1$d van %2$d. De overige bestanden moeten apart worden afgehandeld.</string>
+</resources>
