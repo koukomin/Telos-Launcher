@@ -21,6 +21,7 @@ public sealed class VmController : IDisposable
     private Task? _bootTask;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private IDisposable? _vaultLease;
+    private VmImagePolicy.VerifiedImage? _systemImageLease;
     private VmRuntimeReservation? _runtimeReservation;
     private Process? _forceStopEligibleProcess;
     private volatile bool _transitioning;
@@ -198,21 +199,37 @@ public sealed class VmController : IDisposable
             throw new InvalidDataException("The selected disk has an unexpected external backing or data file. No guest was started.");
         VmHostSafety.RequireEncryptionPassword(diskStats.Encrypted, passphrase);
 
-        var sysImage = GetSystemImagePath(cfg);
         var needIso = !cfg.BootFromInstalledDiskOnly;
+        var sysImage = needIso ? GetSystemImagePath(cfg) : string.Empty;
+        var customSelection = cfg.CustomAndroidImagePath;
+        var customDigest = cfg.CustomAndroidImageSha256;
+        var customExpected = cfg.CustomAndroidExpectedSha256;
+        bool customConsent = cfg.CustomAndroidImageConsent;
+        string imageChannel = cfg.AndroidChannel, imageVariant = cfg.AndroidVariant;
+        bool SelectionUnchanged() =>
+            cfg.BootFromInstalledDiskOnly == !needIso &&
+            cfg.CustomAndroidImagePath == customSelection &&
+            cfg.CustomAndroidImageSha256 == customDigest &&
+            cfg.CustomAndroidExpectedSha256 == customExpected &&
+            cfg.CustomAndroidImageConsent == customConsent &&
+            cfg.AndroidChannel == imageChannel && cfg.AndroidVariant == imageVariant;
         if (needIso && !File.Exists(sysImage))
         {
             if (!string.IsNullOrWhiteSpace(cfg.CustomAndroidImagePath))
-                throw new FileNotFoundException("The selected custom Android image is missing; choose it again.", sysImage);
+                throw VmImagePolicy.Error("image_error_file");
             var update = await UpdateEngine.CheckAndroidUpdateAsync(cfg);
-            if (!string.IsNullOrEmpty(update.ImageUrl) && TelosReleaseVersion.IsSha256(update.ExpectedSha256))
+            if (!SelectionUnchanged()) throw VmImagePolicy.Error("image_error_selection_changed");
+            if (VmImagePolicy.IsArchiveChannel(update.GuestArch, update.Channel, update.Variant) &&
+                VmImagePolicy.IsArchivePin(update.Id, update.ImageUrl, update.ExpectedSha256) &&
+                update.Version == VmImagePolicy.ArchiveVersion)
             {
-                Log?.Invoke($"Downloading official Android system image ({PlatformInfo.GuestArch})...");
+                Log?.Invoke(Localization.T("image_archive_downloading"));
                 await UpdateEngine.DownloadFileWithProgressAsync(
                     update.ImageUrl,
                     sysImage,
                     update.ExpectedSha256,
                     dlProgress ?? new Progress<(double, string)>(p => Log?.Invoke(p.Item2)), ct: ct);
+                if (!SelectionUnchanged()) throw VmImagePolicy.Error("image_error_selection_changed");
                 cfg.CurrentAndroidId = update.Id;
                 cfg.CurrentAndroidVersion = update.Version;
                 cfg.CurrentAndroidSha256 = update.ExpectedSha256!;
@@ -220,10 +237,7 @@ public sealed class VmController : IDisposable
             }
             else
             {
-                throw new InvalidOperationException(
-                    PlatformInfo.IsArm64
-                        ? "No ARM64 Android image configured yet. Select your LineageOS ARM64 / Cuttlefish .img in Updates."
-                        : "Android system ISO not found and no download URL could be resolved.");
+                throw VmImagePolicy.Error("image_error_archive");
             }
         }
 
@@ -353,12 +367,17 @@ public sealed class VmController : IDisposable
                 sb.Append($"-device virtio-blk-pci,drive=telosdisk,iothread=io0{blkQueues} ");
             }
 
-            if (needIso && File.Exists(sysImage))
+            if (needIso)
             {
-                if (sysImage.EndsWith(".iso", StringComparison.OrdinalIgnoreCase))
-                    sb.Append($"-drive file=\"{VmHostSafety.QemuQuotedPath(sysImage)}\",media=cdrom,readonly=on -boot order=dc ");
-                else
-                    sb.Append($"-drive file=\"{VmHostSafety.QemuQuotedPath(sysImage)}\",if=virtio,readonly=on ");
+                if (!SelectionUnchanged()) throw VmImagePolicy.Error("image_error_selection_changed");
+                Log?.Invoke(Localization.T("image_verifying"));
+                var verified = await VmImagePolicy.OpenVerifiedForBootAsync(cfg, sysImage, ct);
+                _systemImageLease = verified;
+                if (!SelectionUnchanged()) throw VmImagePolicy.Error("image_error_selection_changed");
+                sb.Append(VmImagePolicy.BuildReadOnlyDriveArguments(verified));
+                // A verified archive is a cached installer, not evidence that
+                // the installed guest OS is this version.
+                if (string.IsNullOrWhiteSpace(customSelection)) ConfigStore.Save(cfg);
             }
             else
             {
@@ -382,6 +401,8 @@ public sealed class VmController : IDisposable
             if (!string.IsNullOrEmpty(qemuDir)) psi.WorkingDirectory = qemuDir;
 
             ct.ThrowIfCancellationRequested();
+            if (!SelectionUnchanged()) throw VmImagePolicy.Error("image_error_selection_changed");
+            _systemImageLease?.ConfirmUnchanged();
             _bootWatch.Restart();
             // The on-disk crash guard exists BEFORE launching QEMU, so a
             // host crash during Process.Start cannot look like an unused vault.
@@ -1442,6 +1463,8 @@ public sealed class VmController : IDisposable
     private void ReleaseVaultAndOverlay()
     {
         Monitor.EndSession();
+        _systemImageLease?.Dispose();
+        _systemImageLease = null;
         if (!string.IsNullOrEmpty(_incognitoOverlayPath))
         {
             IncognitoSession.CleanupOverlay(_incognitoOverlayPath);

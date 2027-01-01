@@ -21,18 +21,22 @@ string work = Path.Combine(Path.GetTempPath(), "telos-profile-test-" + Guid.NewG
 Directory.CreateDirectory(work);
 try
 {
+    await ImagePolicyTests.RunAsync(work);
     var cfg = new VmConfig { InstallMode = "portable", ActiveInstanceName = "default", AdbPort = 5557,
         VncPort = 5907, MonitorPort = 4447, SharedFolderPath = shared, VaultEncrypted = true, DiskSizeGb = 64 };
     Check(!cfg.EnableClipboardSync && !cfg.EnableNotificationForwarding && !cfg.AutoBidirectionalClipboard &&
         !cfg.EnableSharedBridge && !cfg.UseFastSharedFolder && cfg.SharingConsentVersion == 0);
     File.WriteAllText(config, """
         {"InstallMode":"portable","SetupCompleted":true,"EnableClipboardSync":true,
-         "EnableNotificationForwarding":true,"AutoBidirectionalClipboard":true,"UseFastSharedFolder":true}
+         "EnableNotificationForwarding":true,"AutoBidirectionalClipboard":true,"UseFastSharedFolder":true,
+         "CustomAndroidImagePath":"/fixture/legacy.img"}
         """);
     var legacy = ConfigStore.Load();
     Check(legacy.EnableClipboardSync && legacy.EnableNotificationForwarding && legacy.AutoBidirectionalClipboard &&
         legacy.UseFastSharedFolder && !legacy.EnableSharedBridge && legacy.SharingConsentVersion == 0 &&
         legacy.ClipboardSendConsent == null && legacy.NotificationForwardingConsent == null);
+    Check(legacy.CustomAndroidImagePath == "/fixture/legacy.img" && !legacy.CustomAndroidImageConsent &&
+        legacy.CustomAndroidImageSha256 == null && !VmImagePolicy.HasCustomReceipt(legacy));
     Check(VmInstanceManager.BuildFastSharedArgs(legacy) == "");
     ConfigStore.BeginSharingConsentReview(legacy);
     legacy.ClipboardSendConsent = true;
@@ -54,6 +58,9 @@ try
     Check(VmInstanceManager.BuildFastSharedArgs(reviewed) == "");
     Console.WriteLine("PASS new/missing defaults off, legacy choices retained pending review, explicit consent true/false persisted and 9p scoped/Incognito blocked");
 
+    string localImage = Path.Combine(work, "local-profile.img");
+    File.WriteAllBytes(localImage, [1, 2, 3, 4]);
+    await VmImagePolicy.SelectCustomAsync(cfg, localImage, null, true);
     ConfigStore.Save(cfg);
     Directory.CreateDirectory(instances);
     File.WriteAllText(Path.Combine(instances, "fixture.qcow2"), "fake disk: no VM is launched");
@@ -62,6 +69,7 @@ try
     var clone = ConfigStore.Load("fixture");
     Check(clone.ActiveInstanceName == "fixture" && !clone.VaultEncrypted &&
         !clone.EnableSharedBridge && clone.SharedBridgeConsent == null && clone.SharingConsentVersion == 0);
+    Check(clone.CustomAndroidImagePath == localImage && !clone.CustomAndroidImageConsent);
     clone.Language = "el";
     ConfigStore.Save(clone);
     Check(ConfigStore.Load().ActiveInstanceName == "default" && ConfigStore.Load().VaultEncrypted);
@@ -99,7 +107,9 @@ try
         VaultEncrypted = false, DiskSizeGb = 128, AdbPort = 6666, SharedFolderPath = "/arbitrary", Language = "el",
         SharingConsentVersion = 1, EnableClipboardSync = true, ClipboardSendConsent = true,
         EnableSharedBridge = false, SharedBridgeConsent = false, AutoBidirectionalClipboard = true,
-        ClipboardReceiveConsent = true, EnableNotificationForwarding = true, NotificationForwardingConsent = true };
+        ClipboardReceiveConsent = true, EnableNotificationForwarding = true, NotificationForwardingConsent = true,
+        CustomAndroidImagePath = "/arbitrary/imported.img", CustomAndroidImageConsent = true,
+        CustomAndroidImageSha256 = new string('a',64), CustomAndroidExpectedSha256 = new string('a',64) };
     Build(("manifest.json", manifest), ("config.json", JsonSerializer.Serialize(transfer)), ("keymaps.json", "[{}]"));
     NamedSnapshotManager.ImportPortableTvm(cfg, archive);
     var after = ConfigStore.Load();
@@ -108,6 +118,8 @@ try
     Check(after.EnableSharedBridge && after.SharedBridgeConsent == true &&
         !after.EnableClipboardSync && after.ClipboardSendConsent == null &&
         !after.AutoBidirectionalClipboard && !after.EnableNotificationForwarding);
+    Check(after.CustomAndroidImagePath == localImage && after.CustomAndroidImageConsent &&
+        after.CustomAndroidImageSha256 == cfg.CustomAndroidImageSha256 && after.CustomAndroidExpectedSha256 == null);
     Check(File.ReadAllText(keymaps) == "[{}]");
     string exported = Path.Combine(work, "exported.tvm");
     NamedSnapshotManager.ExportPortableTvm(after, exported);
@@ -117,6 +129,8 @@ try
         var exportedConfig = JsonSerializer.Deserialize<VmConfig>(input)!;
         Check(exportedConfig.EnableSharedBridge && exportedConfig.SharedBridgeConsent == null &&
             exportedConfig.SharingConsentVersion == 0);
+        Check(exportedConfig.CustomAndroidImagePath == null && !exportedConfig.CustomAndroidImageConsent &&
+            exportedConfig.CustomAndroidImageSha256 == null && exportedConfig.CustomAndroidExpectedSha256 == null);
     }
     Console.WriteLine("PASS profile archive path/duplicate/size/invalid JSON rejection and local vault state preservation; export carries no consent");
 }

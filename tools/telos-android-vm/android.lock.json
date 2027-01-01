@@ -12,7 +12,7 @@
         "rssFoss": "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic",
         "rssGapps": "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/GApps/Generic",
         "prebuiltBaseAsset": "android-base-x86_64.qcow2",
-        "channelLabel": "BlissOS 16.9.7 x86_64 (Stable — FOSS / GApps)"
+        "channelLabel": "BlissOS 16.9.7 (2024-10) — archived FOSS, no updates/support"
       },
       "beta": {
         "id": "blissos-dev-latest",

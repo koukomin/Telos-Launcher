@@ -212,8 +212,8 @@ public static class UpdateEngine
     public static async Task<AndroidUpdateInfo> CheckAndroidUpdateAsync(VmConfig cfg)
     {
         var lockPath = Path.Combine(ConfigStore.AppBaseDir, "android.lock.json");
-        var channel = cfg.AndroidChannel == "beta" ? "beta" : "stable";
-        var variant = string.Equals(cfg.AndroidVariant, "gapps", StringComparison.OrdinalIgnoreCase) ? "gapps" : "foss";
+        var channel = cfg.AndroidChannel;
+        var variant = cfg.AndroidVariant;
         var arch = PlatformInfo.GuestArch;
 
         // A live RSS listing has no authenticated image digest. Never replace a
@@ -230,10 +230,16 @@ public static class UpdateEngine
                 Available = false
             };
 
+        if (channel is not ("stable" or "beta"))
+            return new AndroidUpdateInfo { GuestArch = arch, Variant = variant, Available = false };
+
         // 2. Fallback / ARM64 channel lookup from bundled android.lock.json
         if (File.Exists(lockPath))
         {
-            using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(lockPath));
+            var lockInfo = new FileInfo(lockPath);
+            if (lockInfo.Length is <= 0 or > 131072) throw VmImagePolicy.Error("image_error_archive");
+            using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(lockPath),
+                new JsonDocumentOptions { MaxDepth = 16 });
             if (doc.RootElement.TryGetProperty("channels", out var chans) &&
                 chans.TryGetProperty(arch, out var archChans) &&
                 archChans.TryGetProperty(channel, out var ch))
@@ -243,6 +249,8 @@ public static class UpdateEngine
                 var url = ch.TryGetProperty("url", out var uEl) ? uEl.GetString() ?? string.Empty : string.Empty;
                 var docsUrl = ch.TryGetProperty("docsUrl", out var dEl) ? dEl.GetString() : null;
                 var sha = ch.TryGetProperty("sha256", out var sEl) ? sEl.GetString() : null;
+                bool reviewed = VmImagePolicy.IsArchiveChannel(arch, channel, variant) &&
+                    VmImagePolicy.IsArchivePin(id, url, sha) && ver == VmImagePolicy.ArchiveVersion;
                 return new AndroidUpdateInfo
                 {
                     Channel = channel,
@@ -250,10 +258,10 @@ public static class UpdateEngine
                     GuestArch = arch,
                     Id = id,
                     Version = ver,
-                    ImageUrl = TelosReleaseVersion.IsSha256(sha) ? url : string.Empty,
-                    DocsUrl = TelosReleaseVersion.IsSha256(sha) ? docsUrl : docsUrl ?? url,
-                    ExpectedSha256 = string.IsNullOrWhiteSpace(sha) ? null : sha,
-                    Available = TelosReleaseVersion.IsSha256(sha) && !string.IsNullOrWhiteSpace(url) && !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
+                    ImageUrl = reviewed ? url : string.Empty,
+                    DocsUrl = docsUrl,
+                    ExpectedSha256 = reviewed ? VmImagePolicy.ArchiveSha256 : null,
+                    Available = false // a frozen archive is not a newer OS release
                 };
             }
         }
@@ -286,49 +294,88 @@ public static class UpdateEngine
         CancellationToken ct = default)
     {
         if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Update the shared Android image from the primary instance.");
-        if (!TelosReleaseVersion.IsSha256(update.ExpectedSha256))
-            throw new InvalidDataException("No verified Android system image is available. Select a trusted local image.");
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
-        var imagesDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "images");
+            throw VmImagePolicy.Error("image_error_primary");
+        if (!VmImagePolicy.IsArchiveChannel(PlatformInfo.GuestArch, cfg.AndroidChannel, cfg.AndroidVariant) ||
+            !VmImagePolicy.IsArchiveChannel(update.GuestArch, update.Channel, update.Variant) ||
+            !VmImagePolicy.IsArchivePin(update.Id, update.ImageUrl, update.ExpectedSha256) ||
+            update.Version != VmImagePolicy.ArchiveVersion)
+            throw VmImagePolicy.Error("image_error_archive");
+        string root = ConfigStore.ResolveDataRoot(cfg);
+        string? selected = cfg.CustomAndroidImagePath, selectedHash = cfg.CustomAndroidImageSha256,
+            selectedExpected = cfg.CustomAndroidExpectedSha256;
+        bool selectedConsent = cfg.CustomAndroidImageConsent;
+        bool SameSelection() => cfg.ActiveInstanceName == "default" &&
+            ConfigStore.ResolveDataRoot(cfg) == root &&
+            VmImagePolicy.IsArchiveChannel(PlatformInfo.GuestArch, cfg.AndroidChannel, cfg.AndroidVariant) &&
+            selected == cfg.CustomAndroidImagePath && selectedHash == cfg.CustomAndroidImageSha256 &&
+            selectedExpected == cfg.CustomAndroidExpectedSha256 && selectedConsent == cfg.CustomAndroidImageConsent;
+        using var lease = VmHostSafety.AcquireVaultLease(root);
+        var imagesDir = Path.Combine(root, "images");
         Directory.CreateDirectory(imagesDir);
-        var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
-        var active = Path.Combine(imagesDir, $"android-system-{PlatformInfo.GuestArch}{ext}");
-        var prev = Path.Combine(imagesDir, $"android-previous-{PlatformInfo.GuestArch}{ext}");
+        // Only the reviewed x86 archive has an automatic download.
+        var active = Path.Combine(imagesDir, "android-system-x86_64.iso");
         var next = VmHostSafety.TemporarySibling(active);
         try
         {
-            await DownloadFileWithProgressAsync(update.ImageUrl, next, update.ExpectedSha256, progress, ct);
-            ct.ThrowIfCancellationRequested();
             if (File.Exists(active))
             {
-                VmHostSafety.ReplaceWithBackup(active, next, prev);
-                cfg.PreviousAndroidImage = prev;
-                cfg.PreviousAndroidId = cfg.CurrentAndroidId;
-                cfg.PreviousAndroidVersion = cfg.CurrentAndroidVersion;
-                cfg.PreviousAndroidSha256 = cfg.CurrentAndroidSha256;
+                progress.Report((0, Localization.T("image_verifying")));
+                var old = await VmImagePolicy.InspectAsync(active, ct);
+                if (old.Sha256 != VmImagePolicy.ArchiveSha256 || old.Format != "raw")
+                    throw VmImagePolicy.Error("image_error_preserve");
+                // Do not download the same frozen archive again or pretend
+                // this is an OS upgrade.
             }
-            else File.Move(next, active, overwrite: false);
-            cfg.CurrentAndroidId = update.Id;
-            cfg.CurrentAndroidVersion = update.Version;
-            cfg.CustomAndroidImagePath = null;
-            cfg.CurrentAndroidSha256 = update.ExpectedSha256!;
+            else
+            {
+                await DownloadFileWithProgressAsync(update.ImageUrl, next, VmImagePolicy.ArchiveSha256, progress, ct);
+                ct.ThrowIfCancellationRequested();
+                if (!SameSelection()) throw VmImagePolicy.Error("image_error_selection_changed");
+                File.Move(next, active, overwrite: false);
+            }
+            ct.ThrowIfCancellationRequested();
+            if (!SameSelection()) throw VmImagePolicy.Error("image_error_selection_changed");
+            cfg.CurrentAndroidId = VmImagePolicy.ArchiveId;
+            cfg.CurrentAndroidVersion = VmImagePolicy.ArchiveVersion;
+            cfg.CurrentAndroidSha256 = VmImagePolicy.ArchiveSha256;
+            VmImagePolicy.ClearCustom(cfg); // explicit owner chose the archive
             ConfigStore.Save(cfg);
-            progress.Report((100, $"Android ({PlatformInfo.GuestArch}) image updated to {update.Version}. Vault unchanged."));
+            progress.Report((100, Localization.T("image_archive_cached")));
         }
         finally { VmHostSafety.TryDelete(next); }
     }
 
-    public static bool RollbackAndroidImage(VmConfig cfg)
+    public static async Task<bool> RollbackAndroidImageAsync(VmConfig cfg, CancellationToken ct = default)
     {
         if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Roll back the shared Android image from the primary instance.");
-        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
+            throw VmImagePolicy.Error("image_error_primary");
+        if (!VmImagePolicy.IsArchiveChannel(PlatformInfo.GuestArch, cfg.AndroidChannel, cfg.AndroidVariant))
+            throw VmImagePolicy.Error("image_error_archive");
+        string root = ConfigStore.ResolveDataRoot(cfg);
+        string? selected = cfg.CustomAndroidImagePath, selectedHash = cfg.CustomAndroidImageSha256,
+            selectedExpected = cfg.CustomAndroidExpectedSha256;
+        bool selectedConsent = cfg.CustomAndroidImageConsent;
+        using var lease = VmHostSafety.AcquireVaultLease(root);
         var imagesDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "images");
         var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
         var active = Path.Combine(imagesDir, $"android-system-{PlatformInfo.GuestArch}{ext}");
         var prev = Path.Combine(imagesDir, $"android-previous-{PlatformInfo.GuestArch}{ext}");
         if (!File.Exists(prev)) return false;
+        var previousImage = await VmImagePolicy.InspectAsync(prev, ct);
+        if (previousImage.Sha256 != VmImagePolicy.ArchiveSha256 || previousImage.Format != "raw")
+            throw VmImagePolicy.Error("image_error_preserve");
+        if (File.Exists(active))
+        {
+            var activeImage = await VmImagePolicy.InspectAsync(active, ct);
+            if (activeImage.Sha256 != VmImagePolicy.ArchiveSha256 || activeImage.Format != "raw")
+                throw VmImagePolicy.Error("image_error_preserve");
+        }
+        ct.ThrowIfCancellationRequested();
+        if (cfg.ActiveInstanceName != "default" || ConfigStore.ResolveDataRoot(cfg) != root ||
+            !VmImagePolicy.IsArchiveChannel(PlatformInfo.GuestArch, cfg.AndroidChannel, cfg.AndroidVariant) ||
+            selected != cfg.CustomAndroidImagePath || selectedHash != cfg.CustomAndroidImageSha256 ||
+            selectedExpected != cfg.CustomAndroidExpectedSha256 || selectedConsent != cfg.CustomAndroidImageConsent)
+            throw VmImagePolicy.Error("image_error_selection_changed");
         var temp = VmHostSafety.TemporarySibling(active);
         if (File.Exists(active))
         {
@@ -338,10 +385,13 @@ public static class UpdateEngine
             File.Move(temp, prev, overwrite: false);
         }
         else File.Move(prev, active, overwrite: false);
-        (cfg.CurrentAndroidId, cfg.PreviousAndroidId) = (cfg.PreviousAndroidId ?? "Rollback-Previous", cfg.CurrentAndroidId);
-        (cfg.CurrentAndroidVersion, cfg.PreviousAndroidVersion) = (cfg.PreviousAndroidVersion ?? "Unknown", cfg.CurrentAndroidVersion);
-        (cfg.CurrentAndroidSha256, cfg.PreviousAndroidSha256) = (cfg.PreviousAndroidSha256 ?? "", cfg.CurrentAndroidSha256);
-        cfg.CustomAndroidImagePath = null;
+        cfg.CurrentAndroidId = VmImagePolicy.ArchiveId;
+        cfg.CurrentAndroidVersion = VmImagePolicy.ArchiveVersion;
+        cfg.CurrentAndroidSha256 = VmImagePolicy.ArchiveSha256;
+        cfg.PreviousAndroidId = File.Exists(prev) ? VmImagePolicy.ArchiveId : null;
+        cfg.PreviousAndroidVersion = File.Exists(prev) ? VmImagePolicy.ArchiveVersion : null;
+        cfg.PreviousAndroidSha256 = File.Exists(prev) ? VmImagePolicy.ArchiveSha256 : null;
+        VmImagePolicy.ClearCustom(cfg);
         cfg.PreviousAndroidImage = File.Exists(prev) ? prev : null;
         ConfigStore.Save(cfg);
         return true;

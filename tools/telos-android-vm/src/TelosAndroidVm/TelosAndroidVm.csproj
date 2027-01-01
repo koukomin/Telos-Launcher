@@ -18,6 +18,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TelosAndroidVm.ProfileTests" />
     <AvaloniaResource Include="Assets\**" />
     <None Update="telos.ico" Condition="Exists('telos.ico')" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

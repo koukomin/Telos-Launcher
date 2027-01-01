@@ -22,6 +22,9 @@ public sealed class VmConfig
     public string CurrentAndroidVersion { get; set; } = "—";
     public string CurrentAndroidSha256 { get; set; } = string.Empty;
     public string? CustomAndroidImagePath { get; set; }
+    public string? CustomAndroidImageSha256 { get; set; }
+    public string? CustomAndroidExpectedSha256 { get; set; }
+    public bool CustomAndroidImageConsent { get; set; }
     public string? PreviousAndroidImage { get; set; }
     public string? PreviousAndroidId { get; set; }
     public string? PreviousAndroidVersion { get; set; }
@@ -242,6 +245,7 @@ public static class ConfigStore
             cfg.AdbPort = instance.AdbPort; cfg.VncPort = instance.VncPort; cfg.MonitorPort = instance.MonitorPort;
             cfg.CurrentTelosVersionConfirmed = false;
             ResetSharingForNewInstance(cfg);
+            cfg.CustomAndroidImageConsent = false; // new instance must explicitly confirm a local boot image
         }
         cfg.ActiveInstanceName = instance.Name;
         cfg.InstallMode = mode;
@@ -370,20 +374,10 @@ public static class ConfigStore
         if (cfg.VncScaleQuality is not ("high" or "balanced" or "fast"))
             cfg.VncScaleQuality = "high";
         cfg.GuestHttpProxy ??= string.Empty;
-        if (string.IsNullOrWhiteSpace(cfg.CurrentAndroidId))
-        {
-            if (PlatformInfo.IsArm64)
-            {
-                cfg.CurrentAndroidId = "lineage-22-virtio-arm64";
-                cfg.CurrentAndroidVersion = "22.2 (ARM64)";
-            }
-            else
-            {
-                cfg.CurrentAndroidId = "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011";
-                cfg.CurrentAndroidVersion = "16.9.7";
-                cfg.CurrentAndroidSha256 = "735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e";
-            }
-        }
+        // A selected/default archive is not the installed guest OS. Only
+        // actual image verification writes a cache receipt; legacy values stay
+        // stored for compatibility but are not rendered as installed.
+        VmImagePolicy.NormalizeCustom(cfg);
         if (string.IsNullOrWhiteSpace(cfg.SharedFolderPath))
             cfg.SharedFolderPath = Path.Combine(ResolveDataRoot(cfg), "TelosShared");
     }

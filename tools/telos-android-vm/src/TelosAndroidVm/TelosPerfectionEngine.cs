@@ -614,6 +614,7 @@ public static class NamedSnapshotManager
         var sanitized = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(cfg)) ?? new VmConfig();
         sanitized.StoredSecretRef = null;
         ConfigStore.ClearSharingConfirmations(sanitized);
+        VmImagePolicy.ClearCustom(sanitized); // local path, digest and consent never travel in profiles
         WriteTextEntry(zip, "config.json", JsonSerializer.Serialize(sanitized, JsonOpts));
         WriteTextEntry(zip, "manifest.json", JsonSerializer.Serialize(new
         {
@@ -687,6 +688,9 @@ public static class NamedSnapshotManager
                         imported.StoredSecretRef = cfg.StoredSecretRef;
                         imported.SharedFolderPath = cfg.SharedFolderPath;
                         imported.CustomAndroidImagePath = cfg.CustomAndroidImagePath;
+                        imported.CustomAndroidImageSha256 = cfg.CustomAndroidImageSha256;
+                        imported.CustomAndroidExpectedSha256 = cfg.CustomAndroidExpectedSha256;
+                        imported.CustomAndroidImageConsent = cfg.CustomAndroidImageConsent;
                         imported.CurrentAndroidId = cfg.CurrentAndroidId;
                         imported.CurrentAndroidVersion = cfg.CurrentAndroidVersion;
                         imported.CurrentAndroidSha256 = cfg.CurrentAndroidSha256;
@@ -1782,8 +1786,9 @@ public static class DiagnosticsRunner
         var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
         var sysImg = Path.Combine(dataRoot, "images", $"android-system-{PlatformInfo.GuestArch}{ext}");
         bool imgOk = File.Exists(sysImg) || (!string.IsNullOrWhiteSpace(cfg.CustomAndroidImagePath) && File.Exists(cfg.CustomAndroidImagePath));
-        report.Items.Add(new DiagnosticsCheckItem("VM", "Android System Image", imgOk ? "PASS" : "WARN",
-            imgOk ? (File.Exists(sysImg) ? sysImg : cfg.CustomAndroidImagePath!) : "Not downloaded yet (auto-downloads on setup)"));
+        report.Items.Add(new DiagnosticsCheckItem("VM", "Android System Image", "WARN",
+            Localization.T(cfg.BootFromInstalledDiskOnly ? "image_disk_only" :
+                imgOk ? "image_present_pending" : "image_missing")));
 
         return report;
     }
