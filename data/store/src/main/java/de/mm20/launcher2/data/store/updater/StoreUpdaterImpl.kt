@@ -46,7 +46,7 @@ class StoreUpdaterImpl(
     private val checkMutex = kotlinx.coroutines.sync.Mutex()
 
     override suspend fun checkAll(background: Boolean): CheckSummary = checkMutex.withLock {
-        discoverInstalled()
+        if (options.global.value.autoDiscoverInstalled) discoverInstalled()
         val items = repository.getAll()
         var failed = 0
         val updates = ArrayList<StoreItem>()
@@ -113,8 +113,9 @@ class StoreUpdaterImpl(
         false
     }
 
-    /** Discover supported non-Play installs following the global automatic-update setting. */
+    /** Opt-in discovery only; a found app never inherits automatic installation consent. */
     private suspend fun discoverInstalled() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        if (!options.global.value.autoDiscoverInstalled) return@withContext
         val pm = context.packageManager
         val tracked = repository.getAll().map { it.packageName }.toSet()
         val now = System.currentTimeMillis()
@@ -132,12 +133,16 @@ class StoreUpdaterImpl(
         }
         for (app in candidates) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!options.global.value.autoDiscoverInstalled) break
             val source = tools.findSourceForInstalled(app.packageName)
+            if (!options.global.value.autoDiscoverInstalled) break
             // Check each package at most daily; new packages are still discovered immediately.
             prefs.edit().putLong("discovery:${app.packageName}", now).apply()
             if (source == null || source is AppSource.AffiliatePlayStore) continue
             val item = StoreItem(java.util.UUID.randomUUID().toString(), app.packageName,
                 pm.getApplicationLabel(app).toString(), source)
+            // Save explicit opt-out BEFORE publishing this item to observers or background work.
+            options.update(item.id) { de.mm20.launcher2.store.updater.StoreUpdatePolicy.discoveredOptions() }
             repository.insertItem(item)
         }
     }

@@ -25,7 +25,7 @@ data class ItemOptions(
     /** A label to group apps */
     val category: String = "",
     val note: String = "",
-    /** null follows the existing global setting; newly discovered apps follow the global setting. */
+    /** null follows the existing global setting; discovered/imported apps start explicitly disabled. */
     val autoUpdate: Boolean? = null,
     val ignoreAudioFocusLoss: Boolean = false,
     val muteAppAudio: Boolean = false,
@@ -57,6 +57,8 @@ data class GlobalOptions(
     val lastCheckMillis: Long = 0,
     /** Pass -d flag to allow version downgrades during Shizuku/Root installs (default false) */
     val allowDowngrade: Boolean = false,
+    /** Opt in to checking installed non-Play package IDs against supported public repositories. */
+    val autoDiscoverInstalled: Boolean = false,
 )
 
 /**

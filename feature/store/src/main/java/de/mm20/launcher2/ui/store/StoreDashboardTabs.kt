@@ -625,6 +625,15 @@ fun StoreSettingsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 )
+                ToggleRow(stringResource(I18nR.string.store_discovery_opt_in), g.autoDiscoverInstalled) { v ->
+                    viewModel.setGlobal { it.copy(autoDiscoverInstalled = v) }
+                }
+                Text(
+                    stringResource(I18nR.string.store_discovery_opt_in_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
                 ToggleRow(stringResource(I18nR.string.hf_store_auto_install), g.autoInstall) { v -> viewModel.setGlobal { it.copy(autoInstall = v) } }
                 ToggleRow("Allow Version Downgrades (-d)", g.allowDowngrade) { v -> viewModel.setGlobal { it.copy(allowDowngrade = v) } }
                 Text(
