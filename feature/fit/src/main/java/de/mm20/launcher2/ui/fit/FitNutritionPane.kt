@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +82,7 @@ internal fun FitNutritionPane(
     val scope = rememberCoroutineScope()
     val recipes by remember(repository) { repository.observeRecipes() }.collectAsStateWithLifecycle(emptyList())
     val recents by remember(repository) { repository.observeRecents() }.collectAsStateWithLifecycle(emptyList())
+    val frequent by remember(repository) { repository.observeFrequent() }.collectAsStateWithLifecycle(emptyList())
     val library by remember(repository) { repository.observeLibrary() }.collectAsStateWithLifecycle(emptyList())
     val dailyCalories by remember(repository) { repository.observeDays() }.collectAsStateWithLifecycle(emptyMap())
     val goals by viewModel.goals.collectAsStateWithLifecycle()
@@ -107,6 +113,8 @@ internal fun FitNutritionPane(
     var showGoals by remember { mutableStateOf(false) }
     var showBio by remember { mutableStateOf(false) }
     var showQuick by remember { mutableStateOf(false) }
+    var addCategory by rememberSaveable { mutableStateOf(FitFoodDiary.defaultCategory(java.time.LocalTime.now().hour)) }
+    var quickCategory by rememberSaveable { mutableStateOf(FitFoodDiary.defaultCategory(java.time.LocalTime.now().hour)) }
     var showDescribe by rememberSaveable { mutableStateOf(false) }
     var showFastWarn by remember { mutableStateOf(false) }
     var editPortion by rememberSaveable { mutableStateOf(false) }
@@ -129,8 +137,16 @@ internal fun FitNutritionPane(
         }.filter { dailyCalories.isNotEmpty() }
     }
     val coverage = remember(dayMeals) { FitNutritionFacts.coverage(dayMeals) }
-    val quickFoods = remember(library, recents) {
-        (FitDiary.favorites(library) + recents).distinctBy { it.catalogId ?: it.name }.take(14)
+    val previousDay = remember(viewDay) {
+        runCatching { java.time.LocalDate.parse(viewDay).minusDays(1).toString() }.getOrNull()
+    }
+    val previousMeals by remember(repository, previousDay) {
+        if (previousDay == null) kotlinx.coroutines.flow.flowOf(emptyList())
+        else repository.observeDay(previousDay)
+    }.collectAsStateWithLifecycle(emptyList())
+    val favoriteFoods = remember(library) { FitDiary.favorites(library).take(10) }
+    val budget = remember(goals.calories, foodKcal, burned) {
+        FitFoodDiary.calorieBudget(goals.calories, foodKcal, burned)
     }
 
     LazyColumn(
@@ -159,24 +175,64 @@ internal fun FitNutritionPane(
                         dailyCalories,
                         FitDiary.loadWeightLog(context),
                     )
-                    Text("${energy(foodKcal)} / ${energy(goals.calories)} · TDEE ${energy(tdee)}", style = MaterialTheme.typography.bodySmall, color = neonCyan)
+                    // Calorie budget with exercise adjustment:
+                    // goal + exercise = adjusted goal; adjusted - food = remaining.
+                    Text(
+                        stringResource(
+                            I18nR.string.fit_budget_equation,
+                            energy(budget.goalKcal), energy(budget.exerciseKcal),
+                            energy(budget.adjustedGoalKcal), energy(budget.foodKcal),
+                        ),
+                        style = MaterialTheme.typography.bodySmall, color = neonCyan,
+                    )
+                    Text("TDEE ${energy(tdee)}", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (streak > 0) Text(stringResource(I18nR.string.fit_streak, streak), fontSize = 12.sp, color = neonGreen)
                     if (remaining != null) {
                         Text(
-                            stringResource(I18nR.string.fit_net_calories, remaining, burned),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            if (budget.remainingKcal >= 0) stringResource(
+                                I18nR.string.fit_budget_remaining, energy(budget.remainingKcal), energy(budget.netKcal),
+                            ) else stringResource(
+                                I18nR.string.fit_budget_over, energy(budget.overKcal), energy(budget.netKcal),
+                            ),
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            color = if (budget.remainingKcal >= 0) neonGreen else MaterialTheme.colorScheme.error,
+                        )
+                        val budgetCd = stringResource(
+                            I18nR.string.fit_budget_progress_cd,
+                            energy(budget.foodKcal), energy(budget.adjustedGoalKcal),
+                        )
+                        LinearProgressIndicator(
+                            progress = { budget.fraction },
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                                .semantics { contentDescription = budgetCd },
+                            color = if (budget.remainingKcal >= 0) neonGreen else MaterialTheme.colorScheme.error,
                         )
                     } else {
                         FitCalorieUncertainty(coverage["kcal"] ?: 0, dayMeals.size)
                     }
                     Spacer(Modifier.height(12.dp))
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fun macro(id: String, goal: Int) =
-                            totals[id]?.let { "${"%.1f".format(it)}g" }?.plus(" / ${goal}g") ?: "— / ${goal}g"
-                        MacroBadge(stringResource(I18nR.string.fit_protein), macro("protein", goals.protein), neonGreen)
-                        MacroBadge(stringResource(I18nR.string.fit_carbs), macro("carbs", goals.carbs), neonCyan)
-                        MacroBadge(stringResource(I18nR.string.fit_fat), macro("fat", goals.fat), neonOrange)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MacroProgressRow(stringResource(I18nR.string.fit_protein),
+                            FitFoodDiary.macroProgress(dayMeals, "protein", goals.protein), neonGreen)
+                        MacroProgressRow(stringResource(I18nR.string.fit_carbs),
+                            FitFoodDiary.macroProgress(dayMeals, "carbs", goals.carbs), neonCyan)
+                        MacroProgressRow(stringResource(I18nR.string.fit_fat),
+                            FitFoodDiary.macroProgress(dayMeals, "fat", goals.fat), neonOrange)
+                        val extras = listOf(
+                            I18nR.string.fit_fiber to totals["fiber"],
+                            I18nR.string.fit_sugars to totals["sugars"],
+                            I18nR.string.fit_salt to totals["salt"],
+                        ).filter { it.second != null }
+                        if (extras.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            extras.forEach { (label, value) ->
+                                Text(
+                                    stringResource(label) + " " + "%.1f g".format(value),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = { showDayDetails = true }) { Text(stringResource(I18nR.string.dl_details)) }
@@ -208,33 +264,101 @@ internal fun FitNutritionPane(
                 }
             }
         }
-        if (quickFoods.isNotEmpty()) item {
-            Text(stringResource(I18nR.string.fit_saved_meals), style = MaterialTheme.typography.titleSmall)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(quickFoods, key = { it.catalogId ?: it.name }) { food ->
-                    TelosTechPill(
-                        text = food.name.take(30) + " · " + FitServing.display(food.servingGrams) + " g",
-                        isSelected = false,
-                        onClick = { viewModel.addMeal(food.copy(id = java.util.UUID.randomUUID().toString(), day = viewDay), context) },
-                        accentColor = TelosCyber.NeonGreen,
-                    )
+        if (favoriteFoods.isNotEmpty() || frequent.isNotEmpty() || recents.isNotEmpty()) item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(I18nR.string.fit_add_to_meal), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FitFoodDiary.categories.forEach { category ->
+                        FilterChip(
+                            selected = quickCategory == category,
+                            onClick = { quickCategory = category },
+                            label = { Text(mealTypeLabel(category)) },
+                        )
+                    }
                 }
             }
         }
-        listOf("breakfast", "lunch", "dinner", "snack").forEach { category ->
-            val group = foods.filter { (it.category.takeIf { code -> code in setOf("breakfast", "lunch", "dinner") } ?: "snack") == category }
-            item(key = "fit-category:$category") {
-                val categoryTarget = when (category) {
-                    "breakfast" -> goals.breakfastShare
-                    "lunch" -> goals.lunchShare
-                    "dinner" -> goals.dinnerShare
-                    else -> goals.snackShare
+        // Favorites, frequent and recent are separate sections; tapping a
+        // food logs it into the meal selected above (not its old section).
+        listOf(
+            Triple("favorites", I18nR.string.fit_favorite_foods, favoriteFoods),
+            Triple("frequent", I18nR.string.fit_frequent_foods, frequent),
+            Triple("recent", I18nR.string.fit_recent_foods, recents),
+        ).forEach { (section, label, sectionFoods) ->
+            if (sectionFoods.isNotEmpty()) item(key = "fit-quick:$section") {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(sectionFoods, key = { section + ":" + (it.catalogId ?: it.name) }) { food ->
+                            TelosTechPill(
+                                text = food.name.take(30) + " · " + FitServing.display(food.servingGrams) + " g · " + energy(food.calories),
+                                isSelected = false,
+                                onClick = {
+                                    viewModel.addMeal(
+                                        food.copy(
+                                            id = java.util.UUID.randomUUID().toString(),
+                                            day = viewDay, category = quickCategory,
+                                        ), context,
+                                    )
+                                },
+                                accentColor = TelosCyber.NeonGreen,
+                            )
+                        }
+                    }
                 }
-                Text(
-                    mealTypeLabel(category) + " · " + energy(group.sumOf { it.calories }) + " / " +
-                        energy(goals.calories * categoryTarget / 100),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+            }
+        }
+        FitFoodDiary.categories.forEach { category ->
+            val summary = FitFoodDiary.mealSummary(category, foods, goals)
+            val group = summary.entries
+            item(key = "fit-category:$category") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        mealTypeLabel(category) + " · " + energy(summary.kcal) + " / " + energy(summary.targetKcal),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    )
+                    if (group.isNotEmpty()) {
+                        Text(
+                            stringResource(
+                                I18nR.string.fit_meal_macros,
+                                summary.protein?.let { "%.0f".format(it) } ?: "—",
+                                summary.carbs?.let { "%.0f".format(it) } ?: "—",
+                                summary.fat?.let { "%.0f".format(it) } ?: "—",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        val mealCd = stringResource(
+                            I18nR.string.fit_meal_progress_cd, mealTypeLabel(category),
+                            energy(summary.kcal), energy(summary.targetKcal),
+                        )
+                        LinearProgressIndicator(
+                            progress = { summary.fraction },
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = mealCd },
+                            color = neonCyan,
+                        )
+                    } else {
+                        Text(
+                            stringResource(I18nR.string.fit_meal_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { addCategory = category; showFood = true }) {
+                            Text(stringResource(I18nR.string.fit_add_food))
+                        }
+                        TextButton(onClick = { quickCategory = category; showQuick = true }) {
+                            Text(stringResource(I18nR.string.fit_quick_add))
+                        }
+                        val canCopyPrevious = previousMeals.any {
+                            !it.isSupplement && FitFoodDiary.normalizeCategory(it.category) == category
+                        }
+                        if (canCopyPrevious) TextButton(
+                            onClick = { viewModel.copyPreviousMeal(viewDay, category, context) },
+                        ) { Text(stringResource(I18nR.string.fit_copy_previous_meal)) }
+                    }
+                }
             }
             items(group, key = { it.id }) { meal ->
                 DiaryRow(
@@ -293,15 +417,33 @@ internal fun FitNutritionPane(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
-                Text(recipe.name, modifier = Modifier.heightIn(min = 48.dp).padding(12.dp), style = MaterialTheme.typography.titleSmall)
+                val recipeSummary = FitFoodDiary.recipeSummary(recipe)
+                Column(Modifier.heightIn(min = 48.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(recipe.name, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(
+                            I18nR.string.fit_recipe_per_serving,
+                            energy(recipeSummary.perServingKcal),
+                            recipeSummary.perServingProtein?.let { "%.0f".format(it) } ?: "—",
+                            recipeSummary.perServingCarbs?.let { "%.0f".format(it) } ?: "—",
+                            recipeSummary.perServingFat?.let { "%.0f".format(it) } ?: "—",
+                            recipeSummary.servings, recipeSummary.ingredientCount,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { showQuick = true }) { Text(stringResource(I18nR.string.fit_quick_add)) }
                 TextButton(onClick = { showDescribe = true }) { Text(stringResource(I18nR.string.fit_describe_meal)) }
-                if (viewDay == today) {
-                    TextButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
+                TextButton(onClick = { viewModel.copyPreviousDay(viewDay, context) }) {
+                    Text(stringResource(
+                        if (viewDay == today) I18nR.string.fit_copy_yesterday
+                        else I18nR.string.fit_copy_previous_day,
+                    ))
                 }
                 TextButton(onClick = { showBackup = true }) { Text(stringResource(I18nR.string.preference_screen_backup)) }
                 TextButton(onClick = { showInsights = !showInsights }) { Text(stringResource(I18nR.string.hc_more)) }
@@ -397,6 +539,7 @@ internal fun FitNutritionPane(
             initialQuery = pendingBarcode,
             remaining = remaining,
             supplements = false,
+            initialCategory = addCategory,
             onDismiss = { showFood = false; pendingBarcode = "" },
             onSelect = {
                 viewModel.logCatalogMeal(it.copy(day = viewDay), context)
@@ -449,6 +592,7 @@ internal fun FitNutritionPane(
             remaining = remaining,
             supplements = false,
             describe = true,
+            initialCategory = addCategory,
             onDismiss = { showDescribe = false },
             onSelect = { viewModel.logCatalogMeal(it.copy(day = viewDay), context); showDescribe = false },
         )
@@ -456,6 +600,7 @@ internal fun FitNutritionPane(
     if (showQuick) {
         QuickAddDialog(
             useKj = useKj,
+            initialCategory = quickCategory,
             onDismiss = { showQuick = false },
             onSave = { meal -> viewModel.addMeal(meal.copy(day = viewDay), context); showQuick = false },
         )
@@ -592,10 +737,40 @@ internal fun mealTypeLabel(type: String): String {
 }
 
 @Composable
-private fun MacroBadge(label: String, value: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
-        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun MacroProgressRow(label: String, progress: FitFoodDiary.MacroProgress, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = color)
+            Text(
+                progress.consumed?.let { "%.1f g / %d g".format(it, progress.goal) } ?: "— / ${progress.goal} g",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            progress.remaining?.let { remaining ->
+                Text(
+                    if (remaining >= 0) stringResource(I18nR.string.fit_macro_remaining, "%.0f".format(remaining))
+                    else stringResource(I18nR.string.fit_macro_over, "%.0f".format(-remaining)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (remaining >= 0) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error,
+                )
+            }
+            if (progress.entryCount > 0 && progress.reportedEntries < progress.entryCount) {
+                Text(
+                    stringResource(I18nR.string.fit_macro_partial, progress.reportedEntries, progress.entryCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        val cd = stringResource(
+            I18nR.string.fit_macro_progress_cd, label,
+            progress.consumed?.let { "%.0f".format(it) } ?: "—", progress.goal,
+        )
+        LinearProgressIndicator(
+            progress = { progress.fraction },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = cd },
+            color = color,
+        )
     }
 }
 
@@ -799,34 +974,100 @@ private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEnt
 }
 
 @Composable
-private fun QuickAddDialog(useKj: Boolean, onDismiss: () -> Unit, onSave: (LoggedMeal) -> Unit) {
+private fun QuickAddDialog(
+    useKj: Boolean,
+    initialCategory: String,
+    onDismiss: () -> Unit,
+    onSave: (LoggedMeal) -> Unit,
+) {
     var name by rememberSaveable { mutableStateOf("") }
     var kcalText by rememberSaveable { mutableStateOf("") }
+    var proteinText by rememberSaveable { mutableStateOf("") }
+    var carbsText by rememberSaveable { mutableStateOf("") }
+    var fatText by rememberSaveable { mutableStateOf("") }
+    var fiberText by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable(initialCategory) {
+        mutableStateOf(FitFoodDiary.normalizeCategory(initialCategory))
+    }
     val defaultName = stringResource(I18nR.string.fit_quick_add)
     val raw = kcalText.toIntOrNull()
-    val valid = raw != null && raw in 1..(if (useKj) 80_000 else 20_000)
+    val kcalValid = kcalText.isEmpty() || (raw != null && raw in 0..(if (useKj) 80_000 else 20_000))
+    // Blank macro = unknown (absent from facts); an explicit 0 is reported.
+    fun macro(text: String): Float? =
+        text.trim().takeIf { it.isNotEmpty() }
+            ?.takeIf { it.matches(Regex("[0-9]+(?:[.,][0-9]+)?")) }
+            ?.replace(',', '.')?.toFloatOrNull()
+            ?.takeIf { it.isFinite() && it in 0f..2_000f }
+    fun macroValid(text: String) = text.isBlank() || macro(text) != null
+    val macrosValid = listOf(proteinText, carbsText, fatText, fiberText).all(::macroValid)
+    val kcal = raw?.let { if (useKj) kotlin.math.round(it / 4.184f).toInt() else it } ?: 0
+    val hasInput = kcal > 0 || listOf(proteinText, carbsText, fatText, fiberText).any { it.isNotBlank() }
+    val canSave = kcalValid && macrosValid && hasInput
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FitFoodDiary.categories.forEach { type ->
+                        FilterChip(
+                            selected = category == type,
+                            onClick = { category = type },
+                            label = { Text(mealTypeLabel(type)) },
+                        )
+                    }
+                }
                 OutlinedTextField(name, { name = it.take(120) }, label = { Text(stringResource(I18nR.string.fit_food_search_hint)) }, singleLine = true)
                 OutlinedTextField(
                     kcalText,
                     { kcalText = it.filter { ch -> ch.isDigit() }.take(6) },
                     label = { Text(FitEnergy.unitLabel(useKj)) },
-                    singleLine = true, isError = kcalText.isNotEmpty() && !valid,
+                    singleLine = true, isError = !kcalValid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Text(
+                    stringResource(I18nR.string.fit_quick_add_macros_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple(proteinText, { v: String -> proteinText = v }, I18nR.string.fit_protein),
+                        Triple(carbsText, { v: String -> carbsText = v }, I18nR.string.fit_carbs),
+                        Triple(fatText, { v: String -> fatText = v }, I18nR.string.fit_fat),
+                        Triple(fiberText, { v: String -> fiberText = v }, I18nR.string.fit_fiber),
+                    ).forEach { (value, onValue, label) ->
+                        OutlinedTextField(
+                            value = value,
+                            onValueChange = { onValue(it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }.take(8)) },
+                            label = { Text(stringResource(label) + " (g)") },
+                            singleLine = true, isError = !macroValid(value),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        )
+                    }
+                }
+                if (!kcalValid || !macrosValid) Text(
+                    stringResource(I18nR.string.fit_check_values),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                 )
             }
         },
         confirmButton = {
-            TextButton(enabled = valid, onClick = {
-                val entered = raw ?: return@TextButton
-                val kcal = if (useKj) kotlin.math.round(entered / 4.184f).toInt() else entered
-                onSave(LoggedMeal(name = name.ifBlank { defaultName }, calories = kcal, protein = 0f, carbs = 0f, fat = 0f, category = "snack",
-                    facts = mapOf("kcal" to kcal.toFloat())))
-            }) { Text(stringResource(android.R.string.ok)) }
+            TextButton(enabled = canSave, onClick = {
+                FitFoodDiary.quickAddMeal(
+                    name = name.ifBlank { defaultName },
+                    kcal = kcal,
+                    protein = macro(proteinText), carbs = macro(carbsText),
+                    fat = macro(fatText), fiber = macro(fiberText),
+                    category = category,
+                )?.let(onSave)
+            }) {
+                Text(stringResource(android.R.string.ok))
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
     )

@@ -183,4 +183,23 @@
     <string name="fit_widget_water">+250 ml</string>
     <string name="fit_dozen_title">Daily Dozen %1$d/%2$d</string>
     <string name="fit_bmi_value">ΔΜΣ: %1$.1f</string>
+    <string name="fit_budget_equation">Στόχος %1$s + άσκηση %2$s = %3$s · φαγητό %4$s</string>
+    <string name="fit_budget_remaining">Απομένουν %1$s · καθαρά %2$s</string>
+    <string name="fit_budget_over">%1$s πάνω από τον στόχο · καθαρά %2$s</string>
+    <string name="fit_budget_progress_cd">Προϋπολογισμός θερμίδων: %1$s από %2$s</string>
+    <string name="fit_macro_remaining">απομένουν %1$s g</string>
+    <string name="fit_macro_over">%1$s g παραπάνω</string>
+    <string name="fit_macro_partial">δηλωμένο σε %1$d από %2$d εγγραφές</string>
+    <string name="fit_macro_progress_cd">%1$s: %2$s από %3$d γραμμάρια</string>
+    <string name="fit_add_to_meal">Προσθήκη σε γεύμα</string>
+    <string name="fit_favorite_foods">Αγαπημένα</string>
+    <string name="fit_frequent_foods">Συχνά</string>
+    <string name="fit_recent_foods">Πρόσφατα</string>
+    <string name="fit_meal_empty">Δεν έχει καταχωρηθεί τίποτα ακόμη.</string>
+    <string name="fit_meal_macros">Πρωτεΐνη %1$s g · Υδατάνθρακες %2$s g · Λιπαρά %3$s g</string>
+    <string name="fit_meal_progress_cd">%1$s: %2$s από %3$s</string>
+    <string name="fit_copy_previous_meal">Αντιγραφή από προηγούμενη μέρα</string>
+    <string name="fit_copy_previous_day">Αντιγραφή προηγούμενης μέρας</string>
+    <string name="fit_quick_add_macros_hint">Τα μακροθρεπτικά είναι προαιρετικά. Άφησε κενό ό,τι δεν ξέρεις· το 0 σημαίνει καθόλου.</string>
+    <string name="fit_recipe_per_serving">Ανά μερίδα: %1$s · Πρωτεΐνη %2$s g · Υδατάνθρακες %3$s g · Λιπαρά %4$s g · %5$d μερίδες · %6$d υλικά</string>
 </resources>

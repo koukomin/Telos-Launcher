@@ -271,7 +271,13 @@ class FitJournalRepository internal constructor(
 
     fun observeRecents() = flow {
         prepare()
-        emitAll(dao.observeRecent(MEAL, 60).map { rows -> FitDiary.recents(rows.asReversed().mapNotNull(::decodeMealOrNull)) })
+        emitAll(dao.observeRecent(MEAL, 60).map { rows -> FitFoodDiary.recents(rows.asReversed().mapNotNull(::decodeMealOrNull)) })
+    }.flowOn(Dispatchers.IO)
+
+    /** Most frequently logged foods, from a bounded recent window. */
+    fun observeFrequent() = flow {
+        prepare()
+        emitAll(dao.observeRecent(MEAL, 300).map { rows -> FitFoodDiary.frequent(rows.asReversed().mapNotNull(::decodeMealOrNull)) })
     }.flowOn(Dispatchers.IO)
 
     fun observeLibrary() = flow {
@@ -532,6 +538,26 @@ class FitJournalRepository internal constructor(
         prepare()
         db.withTransaction {
             val copies = recipe.items.map { it.copy(id = UUID.randomUUID().toString(), day = day) }
+            dao.put(*copies.map { mealRow(it) }.toTypedArray())
+            FitUndo(null, null, copies)
+        }
+    }
+
+    /**
+     * Copy one meal section (e.g. yesterday's breakfast) onto [to], optionally
+     * into a different section. Supplements are never copied this way.
+     */
+    internal suspend fun copyMeal(
+        from: String,
+        to: String,
+        fromCategory: String,
+        toCategory: String = fromCategory,
+    ): FitUndo? = withContext(Dispatchers.IO) {
+        prepare()
+        db.withTransaction {
+            val source = dao.day(from).mapNotNull(::decodeMealOrNull)
+            val copies = FitFoodDiary.copyMealCopies(source, fromCategory, to, toCategory)
+            if (copies.isEmpty()) return@withTransaction null
             dao.put(*copies.map { mealRow(it) }.toTypedArray())
             FitUndo(null, null, copies)
         }

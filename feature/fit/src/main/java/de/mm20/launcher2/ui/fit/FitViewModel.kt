@@ -332,8 +332,21 @@ class FitViewModel : ViewModel(), SensorEventListener {
     }
 
     fun copyYesterday(context: Context) {
-        val day = java.time.LocalDate.now()
-        writeJournal(context) { copyDay(day.minusDays(1).toString(), day.toString())?.let { _undo.emit(it) } }
+        copyPreviousDay(FitDiary.today(), context)
+    }
+
+    /** Copy the whole previous day onto [day] (not only onto today). */
+    fun copyPreviousDay(day: String, context: Context) {
+        val target = runCatching { java.time.LocalDate.parse(day) }.getOrNull() ?: return
+        writeJournal(context) { copyDay(target.minusDays(1).toString(), target.toString())?.let { _undo.emit(it) } }
+    }
+
+    /** Copy one meal section from the day before [day] onto [day]. */
+    fun copyPreviousMeal(day: String, category: String, context: Context) {
+        val target = runCatching { java.time.LocalDate.parse(day) }.getOrNull() ?: return
+        writeJournal(context) {
+            copyMeal(target.minusDays(1).toString(), target.toString(), category)?.let { _undo.emit(it) }
+        }
     }
 
     suspend fun exportDiary(context: Context, asCsv: Boolean): String = withContext(Dispatchers.IO) {

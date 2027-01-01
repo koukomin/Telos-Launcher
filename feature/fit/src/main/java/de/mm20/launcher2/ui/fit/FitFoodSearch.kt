@@ -35,13 +35,16 @@ internal fun CatalogSearchDialog(
     onSelect: (LoggedMeal) -> Unit,
     describe: Boolean = false,
     ingredient: Boolean = false,
+    initialCategory: String = "snack",
 ) {
     val context = LocalContext.current.applicationContext
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     var selected by rememberSaveable(initialQuery) { mutableStateOf<String?>(null) }
     var gramsText by rememberSaveable { mutableStateOf(if (supplements) "1" else "100") }
-    var mealType by rememberSaveable { mutableStateOf(if (supplements) "supplement" else "snack") }
+    var mealType by rememberSaveable(initialCategory, supplements) {
+        mutableStateOf(if (supplements) "supplement" else FitFoodDiary.normalizeCategory(initialCategory))
+    }
     var householdMode by rememberSaveable { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
     var forceNext by remember { mutableStateOf(false) }

@@ -179,4 +179,23 @@
     <string name="fit_nutrient_mn">Manganese</string>
     <string name="fit_nutrient_se">Selenium</string>
     <string name="fit_nutrient_i">Iodine</string>
+    <string name="fit_budget_equation">Goal %1$s + exercise %2$s = %3$s · food %4$s</string>
+    <string name="fit_budget_remaining">%1$s remaining · net %2$s</string>
+    <string name="fit_budget_over">%1$s over budget · net %2$s</string>
+    <string name="fit_budget_progress_cd">Calorie budget: %1$s of %2$s</string>
+    <string name="fit_macro_remaining">%1$s g left</string>
+    <string name="fit_macro_over">%1$s g over</string>
+    <string name="fit_macro_partial">reported in %1$d of %2$d entries</string>
+    <string name="fit_macro_progress_cd">%1$s: %2$s of %3$d grams</string>
+    <string name="fit_add_to_meal">Add to meal</string>
+    <string name="fit_favorite_foods">Favorites</string>
+    <string name="fit_frequent_foods">Frequent</string>
+    <string name="fit_recent_foods">Recent</string>
+    <string name="fit_meal_empty">Nothing logged yet.</string>
+    <string name="fit_meal_macros">Protein %1$s g · Carbs %2$s g · Fat %3$s g</string>
+    <string name="fit_meal_progress_cd">%1$s: %2$s of %3$s</string>
+    <string name="fit_copy_previous_meal">Copy previous day</string>
+    <string name="fit_copy_previous_day">Copy previous day</string>
+    <string name="fit_quick_add_macros_hint">Macros are optional. Leave a field empty if you do not know it; 0 means none.</string>
+    <string name="fit_recipe_per_serving">Per serving: %1$s · Protein %2$s g · Carbs %3$s g · Fat %4$s g · %5$d servings · %6$d ingredients</string>
 </resources>
