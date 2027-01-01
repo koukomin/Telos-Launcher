@@ -1,2 +1,23 @@
 # Known layering exceptions, one `from-module -> to-module` per line.
-# Empty for now: core/data/services/libs follow the rules in check-layering.py.
+# Existing repository implementations depend on contracts housed in service modules.
+# Comms repositories implement CallLogRepository, ContactDirectoryRepository,
+# MessageRepository, RadioRepository, SpamRepository and TvRepository.
+:data:comms -> :services:comms
+# Store repository/installer/updater implementations use service-owned contracts.
+:data:store -> :services:store
+# TelosPackageInstaller coordinates freeze restoration and network isolation.
+:data:store -> :services:freeze
+# InstallResultReceiver schedules TelosArtOptimizer for installed packages.
+:data:store -> :services:app-management
+# Embedded AppOps uses TelosShellEngine and ShizukuProcesses for privileged calls.
+:libs:appops-next -> :core:ktx
+# Cloud sign-in clients use shared Json (exported by base) and localized UI strings.
+:libs:nextcloud -> :core:base
+:libs:nextcloud -> :core:i18n
+:libs:owncloud -> :core:base
+:libs:owncloud -> :core:i18n
+# OwncloudClient logs authentication/request failures using CrashReporter.
+:libs:owncloud -> :core:crashreporter
+# WebDavApi logs recoverable parse errors and decodes escaped path segments.
+:libs:webdav -> :core:crashreporter
+:libs:webdav -> :core:ktx
