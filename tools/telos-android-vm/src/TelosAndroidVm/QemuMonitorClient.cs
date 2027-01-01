@@ -111,11 +111,21 @@ public sealed class QemuMonitorClient
         }
     }
 
+    internal static bool IsUnverifiedRamSnapshotCommand(string command)
+    {
+        string verb = command.TrimStart().Split(' ', 2)[0];
+        return verb is "savevm" or "loadvm";
+    }
+
     public async Task<string> SendCommandAsync(string command, int timeoutMs = 4000)
     {
         if (string.IsNullOrWhiteSpace(command) || command.Length > 4096 ||
             command.Any(c => c < 32 || c > 126))
             return "ERROR: Invalid monitor command.";
+        // No callers may create or restore unverified RAM state via raw HMP.
+        // Listing and explicitly requested deletion of existing snapshots remain available.
+        if (IsUnverifiedRamSnapshotCommand(command))
+            return "ERROR: RAM snapshot save/restore is disabled pending verified encrypted resume support.";
         PipeSession? session;
         lock (_sessionLock)
         {

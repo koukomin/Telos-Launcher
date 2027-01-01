@@ -89,11 +89,11 @@ public sealed class VmConfig
     // Portable Auto-Tune (Default ON), Warm-Boot, Incognito, Battery Auto-Pilot & Safety Snapshots
     public bool PortableAutoTune { get; set; } = true;
     public string LastHostFingerprint { get; set; } = string.Empty;
-    public bool WarmBootEnabled { get; set; } = true;
+    public bool WarmBootEnabled { get; set; } = false; // legacy preference retained, runtime temporarily cold-only
     public bool IncognitoMode { get; set; } = false;
     public bool LaptopAutoPilot { get; set; } = true;
     public bool EnableAppAutoProfiles { get; set; } = true;
-    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = true;
+    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = false; // legacy preference retained, no automatic RAM snapshots
 
     // Ultimate Speed & Next-Gen Features
     public bool EnableVncZlib { get; set; } = true;

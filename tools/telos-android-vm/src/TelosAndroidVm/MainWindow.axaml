@@ -786,16 +786,16 @@
                     <!-- 8. Exclusive Pro Features: Warm-Boot, Incognito, Battery Auto-Pilot, Safety Snapshot, Brain Sync & App Auto-Profiles -->
                     <Border Classes="card">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Exclusive Pro Engine (Warm-Boot, Incognito, Battery Auto-Pilot &amp; Brain Sync)" FontSize="14.5" FontWeight="SemiBold" />
+                            <TextBlock Text="Pro Engine (Incognito, Battery Auto-Pilot &amp; Brain Sync)" FontSize="14.5" FontWeight="SemiBold" />
                             <Grid ColumnDefinitions="*,14,*">
                                 <StackPanel Grid.Column="0" Spacing="6">
-                                    <CheckBox x:Name="StudioWarmBootCheck" Content="Warm-Boot instant resume (telos-warm state)" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                    <CheckBox x:Name="StudioWarmBootCheck" Content="Warm resume unavailable (saved preference only)" IsEnabled="False" Click="ProEnginePolicy_Changed" />
                                     <CheckBox x:Name="StudioIncognitoCheck" Content="Incognito disposable session (wipe writes on exit)" Click="ProEnginePolicy_Changed" />
                                     <CheckBox x:Name="StudioLaptopAutoPilotCheck" Content="Laptop Battery Auto-Pilot (Eco on battery / Boost on AC)" IsChecked="True" Click="ProEnginePolicy_Changed" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="6">
                                     <CheckBox x:Name="StudioAppAutoProfileCheck" Content="Per-App Auto-Profiles (DPI / Hz / DNS / Keymapper)" IsChecked="True" Click="ProEnginePolicy_Changed" />
-                                    <CheckBox x:Name="StudioSafetySnapCheck" Content="Auto safety snapshot (telos-pre-update) before updates" IsChecked="True" Click="ProEnginePolicy_Changed" />
+                                    <CheckBox x:Name="StudioSafetySnapCheck" Content="Automatic RAM safety snapshot unavailable (saved preference only)" IsEnabled="False" Click="ProEnginePolicy_Changed" />
                                     <TextBlock x:Name="ProPowerStatusText" Text="Power: —  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>

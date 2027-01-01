@@ -329,6 +329,10 @@ internal static class HostSafetyTests
         });
         Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("stop")));
         await monitor.InitializeAsync(CancellationToken.None);
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("savevm telos-warm")));
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync(" loadvm telos-warm")));
+        Check(!QemuMonitorClient.IsUnverifiedRamSnapshotCommand("delvm telos-warm"));
+        Check(!QemuMonitorClient.IsUnverifiedRamSnapshotCommand("info snapshots"));
         await monitor.VerifyVncListenerAsync(5900, CancellationToken.None, 51001);
         Check(await monitor.GetPausedStateAsync() == true);
         Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("stop")));

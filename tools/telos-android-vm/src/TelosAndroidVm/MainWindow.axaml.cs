@@ -770,11 +770,17 @@ public partial class MainWindow : Window
         StudioClipCheck.IsChecked = _cfg.EnableClipboardSync;
         StudioKeymapperCheck.IsChecked = _cfg.EnableKeymapper;
         HomePortableAutoTuneCheck.IsChecked = _cfg.PortableAutoTune;
-        StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled;
+        StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled; // show retained legacy preference only
+        StudioWarmBootCheck.IsEnabled = false;
+        StudioWarmBootCheck.Content = Localization.T("warm_snapshot_unavailable");
+        ToolTip.SetTip(StudioWarmBootCheck, Localization.T("ram_snapshot_unavailable"));
         StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
         StudioLaptopAutoPilotCheck.IsChecked = _cfg.LaptopAutoPilot;
         StudioAppAutoProfileCheck.IsChecked = _cfg.EnableAppAutoProfiles;
         StudioSafetySnapCheck.IsChecked = _cfg.AutoSafetySnapshotBeforeUpdate;
+        StudioSafetySnapCheck.IsEnabled = false;
+        StudioSafetySnapCheck.Content = Localization.T("safety_snapshot_unavailable");
+        ToolTip.SetTip(StudioSafetySnapCheck, Localization.T("preupdate_snapshot_skipped"));
         StudioZlibCheck.IsChecked = _cfg.EnableVncZlib;
         StudioMemfdCheck.IsChecked = _cfg.EnableZeroCopyMemfd;
         StudioTrimOnStopCheck.IsChecked = _cfg.AutoGuestTrimOnStop;
@@ -2802,11 +2808,11 @@ public partial class MainWindow : Window
     private void ProEnginePolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        _cfg.WarmBootEnabled = StudioWarmBootCheck.IsChecked == true;
+        // Preserve the saved legacy warm/safety preferences while RAM
+        // snapshot functionality remains explicitly unavailable.
         _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
         _cfg.LaptopAutoPilot = StudioLaptopAutoPilotCheck.IsChecked == true;
         _cfg.EnableAppAutoProfiles = StudioAppAutoProfileCheck.IsChecked == true;
-        _cfg.AutoSafetySnapshotBeforeUpdate = StudioSafetySnapCheck.IsChecked == true;
         ConfigStore.Save(_cfg);
     }
 

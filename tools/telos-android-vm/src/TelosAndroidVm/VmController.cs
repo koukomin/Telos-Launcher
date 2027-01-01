@@ -374,22 +374,9 @@ public sealed class VmController : IDisposable
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited before the display connected.");
             Log?.Invoke(Vnc.IsConnected ? "Built-in VM display connected." : "Display unavailable; Android boot continues. Use reconnect to retry.");
 
-            // Optional Warm-Boot instant resume from saved telos-warm state
-            if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
-            {
-                try
-                {
-                    var snaps = await ListSnapshotsAsync();
-                    if (snaps.Any(s => string.Equals(s.Tag, "telos-warm", StringComparison.OrdinalIgnoreCase)))
-                    {
-                        var res = await Monitor.LoadSnapshotAsync("telos-warm");
-                        Log?.Invoke(QemuMonitorClient.IsError(res)
-                            ? "Warm-Boot skipped; booting cold."
-                            : "Warm-Boot resumed instant state ('telos-warm')!");
-                    }
-                }
-                catch { }
-            }
+            // Legacy RAM snapshots have no trustworthy compatibility or
+            // encryption receipt. Never load them automatically.
+            if (cfg.WarmBootEnabled) Log?.Invoke(Localization.T("ram_snapshot_unavailable"));
 
             // Give QEMU a moment to read the LUKS key file before wiping it on exit
             await Task.Delay(1200, ct);
@@ -657,17 +644,11 @@ public sealed class VmController : IDisposable
         return true;
     }
 
-    public async Task<string> SaveSnapshotAsync(string tag = "telos-quick")
-    {
-        if (!IsRunning) return "VM not running.";
-        return await Monitor.SaveSnapshotAsync(tag);
-    }
+    public Task<string> SaveSnapshotAsync(string tag = "telos-quick") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
-    public async Task<string> LoadSnapshotAsync(string tag = "telos-quick")
-    {
-        if (!IsRunning) return "VM not running.";
-        return await Monitor.LoadSnapshotAsync(tag);
-    }
+    public Task<string> LoadSnapshotAsync(string tag = "telos-quick") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
     public async Task<string> DeleteSnapshotAsync(string tag)
     {
@@ -675,29 +656,17 @@ public sealed class VmController : IDisposable
         return await Monitor.SendCommandAsync($"delvm {SanitizeSnapTag(tag)}", 10_000);
     }
 
-    public async Task<string> SaveNamedSnapshotWithThumbAsync(VmConfig cfg, string tag, string note = "")
-    {
-        if (!IsRunning) return "VM not running.";
-        var safe = NamedSnapshotManager.SanitizeTag(tag);
-        var res = await Monitor.SaveSnapshotAsync(safe);
-        if (QemuMonitorClient.IsError(res)) return res;
-        var png = Vnc.CapturePngFrame();
-        NamedSnapshotManager.SaveMetaAndThumb(cfg, safe, png, note);
-        return $"Saved snapshot '{safe}' with thumbnail.";
-    }
+    public Task<string> SaveNamedSnapshotWithThumbAsync(VmConfig cfg, string tag, string note = "") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
     public bool IsVncStale(TimeSpan threshold) =>
         IsRunning && !IsPaused && Vnc.IsConnected && (DateTime.UtcNow - Vnc.LastFrameUtc) > threshold;
 
-    public async Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
+    public Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
     {
-        if (!cfg.AutoSafetySnapshotBeforeUpdate || !IsRunning) return;
-        try
-        {
-            var res = await Monitor.SaveSnapshotAsync("telos-pre-update");
-            Log?.Invoke(QemuMonitorClient.IsError(res) ? $"Safety snapshot not confirmed: {res.Trim()}" : "Safety snapshot 'telos-pre-update' confirmed.");
-        }
-        catch (Exception ex) { Log?.Invoke($"Safety snapshot note: {ex.Message}"); }
+        if (cfg.AutoSafetySnapshotBeforeUpdate && IsRunning)
+            Log?.Invoke(Localization.T("preupdate_snapshot_skipped"));
+        return Task.CompletedTask;
     }
 
     public async Task<List<VmSnapshotInfo>> ListSnapshotsAsync()
@@ -1255,16 +1224,6 @@ public sealed class VmController : IDisposable
                 {
                     using var trimDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                     try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort, trimDeadline.Token)); } catch { }
-                }
-                if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
-                {
-                    try
-                    {
-                        var result = await Monitor.SaveSnapshotAsync("telos-warm");
-                        Log?.Invoke(QemuMonitorClient.IsError(result)
-                            ? "Warm-Boot save was not confirmed." : "Warm-Boot save requested.");
-                    }
-                    catch { }
                 }
             }
             if (IsAlive(process))

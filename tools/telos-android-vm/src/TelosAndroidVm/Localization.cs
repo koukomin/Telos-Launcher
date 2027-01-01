@@ -23,6 +23,10 @@ public static class Localization
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
     {
+        ["warm_snapshot_unavailable"] = "Warm resume unavailable (saved preference only)",
+        ["safety_snapshot_unavailable"] = "Automatic RAM safety snapshot unavailable (saved preference only)",
+        ["ram_snapshot_unavailable"] = "RAM snapshot save/restore is disabled until encrypted storage and resume compatibility are verified. Existing snapshots are retained.",
+        ["preupdate_snapshot_skipped"] = "Automatic pre-update RAM snapshot was not performed. Stop the VM and back up the vault in Storage before updating. A vault backup may include older snapshots.",
         ["app_title"] = "Telos Android VM",
         ["platform_badge_suffix"] = "Desktop VM",
         ["nav_display"] = "Live Display",
@@ -222,6 +226,10 @@ public static class Localization
 
     private static readonly Dictionary<string, string> El = new(StringComparer.Ordinal)
     {
+        ["warm_snapshot_unavailable"] = "Η γρήγορη επαναφορά δεν είναι διαθέσιμη (μόνο αποθηκευμένη προτίμηση)",
+        ["safety_snapshot_unavailable"] = "Το αυτόματο στιγμιότυπο RAM ασφαλείας δεν είναι διαθέσιμο (μόνο αποθηκευμένη προτίμηση)",
+        ["ram_snapshot_unavailable"] = "Η αποθήκευση και επαναφορά στιγμιοτύπων RAM είναι απενεργοποιημένη μέχρι να επαληθευτούν η κρυπτογραφημένη αποθήκευση και η συμβατότητα επαναφοράς. Τα υπάρχοντα στιγμιότυπα διατηρούνται.",
+        ["preupdate_snapshot_skipped"] = "Δεν δημιουργήθηκε αυτόματο στιγμιότυπο RAM πριν από την ενημέρωση. Σταμάτησε τη VM και δημιούργησε αντίγραφο ασφαλείας του θησαυροφυλακίου από την Αποθήκευση πριν ενημερώσεις. Το αντίγραφο μπορεί να περιλαμβάνει παλαιότερα στιγμιότυπα.",
         ["app_title"] = "Telos Android VM",
         ["platform_badge_suffix"] = "Desktop VM",
         ["nav_display"] = "Ζωντανή Οθόνη",
@@ -423,6 +431,10 @@ public static class Localization
     {
         ["de"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Schnellfortsetzung nicht verfügbar (nur gespeicherte Einstellung)",
+            ["safety_snapshot_unavailable"] = "Automatischer RAM-Sicherheitsschnappschuss nicht verfügbar (nur gespeicherte Einstellung)",
+            ["ram_snapshot_unavailable"] = "RAM-Schnappschüsse können erst nach Prüfung der verschlüsselten Speicherung und Wiederaufnahmekompatibilität gespeichert oder wiederhergestellt werden. Vorhandene Schnappschüsse bleiben erhalten.",
+            ["preupdate_snapshot_skipped"] = "Vor dem Update wurde kein automatischer RAM-Schnappschuss erstellt. Beenden Sie die VM und sichern Sie den Tresor im Bereich Speicher vor dem Update. Die Sicherung kann ältere Schnappschüsse enthalten.",
             ["lbl_mon_port"] = "VM-Steuerung (private Prozess-Pipe)",
             ["shutdown_force_title"] = "Android läuft noch",
             ["shutdown_force_body"] = "Android wurde innerhalb von 45 Sekunden nicht heruntergefahren. Ein erzwungener Stopp kann ungespeicherte Daten vernichten. VM weiterlaufen lassen oder diese Sitzung zwangsweise beenden?",
@@ -437,6 +449,10 @@ public static class Localization
         },
         ["fr"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Reprise rapide indisponible (préférence enregistrée uniquement)",
+            ["safety_snapshot_unavailable"] = "Instantané RAM de sécurité automatique indisponible (préférence enregistrée uniquement)",
+            ["ram_snapshot_unavailable"] = "L’enregistrement et la restauration des instantanés RAM sont désactivés tant que le chiffrement du stockage et la compatibilité de reprise ne sont pas vérifiés. Les instantanés existants sont conservés.",
+            ["preupdate_snapshot_skipped"] = "Aucun instantané RAM automatique n’a été créé avant la mise à jour. Arrêtez la VM et sauvegardez le coffre-fort dans Stockage avant la mise à jour. La sauvegarde peut inclure des instantanés plus anciens.",
             ["lbl_mon_port"] = "Contrôle de la VM (canal privé du processus)",
             ["shutdown_force_title"] = "Android fonctionne toujours",
             ["shutdown_force_body"] = "Android ne s’est pas arrêté en 45 secondes. Un arrêt forcé peut entraîner la perte de données non enregistrées. Laisser la VM fonctionner ou arrêter de force cette session précise ?",
@@ -451,6 +467,10 @@ public static class Localization
         },
         ["es"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Reanudación rápida no disponible (solo preferencia guardada)",
+            ["safety_snapshot_unavailable"] = "Instantánea RAM de seguridad automática no disponible (solo preferencia guardada)",
+            ["ram_snapshot_unavailable"] = "Se ha desactivado el guardado y la restauración de instantáneas de RAM hasta verificar el almacenamiento cifrado y la compatibilidad de reanudación. Se conservan las instantáneas existentes.",
+            ["preupdate_snapshot_skipped"] = "No se creó una instantánea RAM automática antes de la actualización. Detén la VM y realiza una copia de la bóveda desde Almacenamiento antes de actualizar. La copia puede incluir instantáneas anteriores.",
             ["lbl_mon_port"] = "Control de la VM (canal privado del proceso)",
             ["shutdown_force_title"] = "Android sigue en ejecución",
             ["shutdown_force_body"] = "Android no se apagó en 45 segundos. Un cierre forzado puede perder datos sin guardar. ¿Mantener la VM en ejecución o forzar el cierre de esta sesión concreta?",
@@ -465,6 +485,10 @@ public static class Localization
         },
         ["it"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Ripresa rapida non disponibile (solo preferenza salvata)",
+            ["safety_snapshot_unavailable"] = "Snapshot RAM di sicurezza automatico non disponibile (solo preferenza salvata)",
+            ["ram_snapshot_unavailable"] = "Il salvataggio e il ripristino degli snapshot RAM sono disattivati finché non vengono verificati l’archiviazione cifrata e la compatibilità di ripresa. Gli snapshot esistenti vengono conservati.",
+            ["preupdate_snapshot_skipped"] = "Non è stato creato uno snapshot RAM automatico prima dell’aggiornamento. Arresta la VM e crea una copia di backup del vault da Archiviazione prima di aggiornare. Il backup può includere snapshot precedenti.",
             ["lbl_mon_port"] = "Controllo VM (canale privato del processo)",
             ["shutdown_force_title"] = "Android è ancora in esecuzione",
             ["shutdown_force_body"] = "Android non si è arrestato entro 45 secondi. L’arresto forzato può causare la perdita dei dati non salvati. Lasciare la VM in esecuzione o forzare l’arresto di questa sessione?",
@@ -478,6 +502,10 @@ public static class Localization
         },
         ["pt"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Retoma rápida indisponível (apenas preferência guardada)",
+            ["safety_snapshot_unavailable"] = "Instantâneo de RAM de segurança automático indisponível (apenas preferência guardada)",
+            ["ram_snapshot_unavailable"] = "A gravação e o restauro de instantâneos de RAM estão desativados até serem verificados o armazenamento cifrado e a compatibilidade da retoma. Os instantâneos existentes são mantidos.",
+            ["preupdate_snapshot_skipped"] = "Não foi criado um instantâneo de RAM automático antes da atualização. Pare a VM e faça uma cópia de segurança do cofre em Armazenamento antes de atualizar. A cópia pode incluir instantâneos anteriores.",
             ["lbl_mon_port"] = "Controlo da VM (canal privado do processo)",
             ["shutdown_force_title"] = "O Android continua em execução",
             ["shutdown_force_body"] = "O Android não encerrou em 45 segundos. O encerramento forçado pode causar perda de dados não guardados. Manter a VM em execução ou forçar o encerramento desta sessão?",
@@ -491,6 +519,10 @@ public static class Localization
         },
         ["ru"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Быстрое возобновление недоступно (только сохранённая настройка)",
+            ["safety_snapshot_unavailable"] = "Автоматический защитный снимок ОЗУ недоступен (только сохранённая настройка)",
+            ["ram_snapshot_unavailable"] = "Сохранение и восстановление снимков ОЗУ отключены до проверки шифрования хранилища и совместимости возобновления. Существующие снимки сохранены.",
+            ["preupdate_snapshot_skipped"] = "Автоматический снимок ОЗУ перед обновлением не создан. Остановите ВМ и сделайте резервную копию хранилища в разделе «Хранилище» перед обновлением. Копия может содержать более ранние снимки.",
             ["lbl_mon_port"] = "Управление ВМ (закрытый канал процесса)",
             ["shutdown_force_title"] = "Android всё ещё работает",
             ["shutdown_force_body"] = "Android не завершил работу за 45 секунд. Принудительная остановка может привести к потере несохранённых данных. Оставить ВМ работающей или принудительно остановить именно этот сеанс?",
@@ -504,6 +536,10 @@ public static class Localization
         },
         ["tr"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Hızlı devam kullanılamıyor (yalnızca kayıtlı tercih)",
+            ["safety_snapshot_unavailable"] = "Otomatik RAM güvenlik anlık görüntüsü kullanılamıyor (yalnızca kayıtlı tercih)",
+            ["ram_snapshot_unavailable"] = "Şifreli depolama ve devam uyumluluğu doğrulanana kadar RAM anlık görüntülerini kaydetme ve geri yükleme devre dışı. Mevcut görüntüler korunur.",
+            ["preupdate_snapshot_skipped"] = "Güncelleme öncesi otomatik RAM anlık görüntüsü oluşturulmadı. Güncellemeden önce VM’yi durdurup Depolama bölümünden kasayı yedekleyin. Yedek eski anlık görüntüleri içerebilir.",
             ["lbl_mon_port"] = "VM denetimi (özel işlem kanalı)",
             ["shutdown_force_title"] = "Android hâlâ çalışıyor",
             ["shutdown_force_body"] = "Android 45 saniye içinde kapanmadı. Zorla durdurma kaydedilmemiş verilerin kaybına neden olabilir. VM çalışmaya devam etsin mi, yoksa bu oturum zorla durdurulsun mu?",
@@ -517,6 +553,10 @@ public static class Localization
         },
         ["nl"] = new()
         {
+            ["warm_snapshot_unavailable"] = "Snel hervatten niet beschikbaar (alleen opgeslagen voorkeur)",
+            ["safety_snapshot_unavailable"] = "Automatische RAM-veiligheidsmomentopname niet beschikbaar (alleen opgeslagen voorkeur)",
+            ["ram_snapshot_unavailable"] = "RAM-momentopnamen opslaan en herstellen is uitgeschakeld totdat versleutelde opslag en hervattingscompatibiliteit zijn geverifieerd. Bestaande momentopnamen blijven behouden.",
+            ["preupdate_snapshot_skipped"] = "Er is geen automatische RAM-momentopname vóór de update gemaakt. Stop de VM en maak vóór het bijwerken een back-up van de kluis in Opslag. De back-up kan oudere momentopnamen bevatten.",
             ["lbl_mon_port"] = "VM-besturing (privéproceskanaal)",
             ["shutdown_force_title"] = "Android draait nog",
             ["shutdown_force_body"] = "Android is niet binnen 45 seconden afgesloten. Geforceerd stoppen kan niet-opgeslagen gegevens verloren laten gaan. De VM laten draaien of deze sessie geforceerd stoppen?",
