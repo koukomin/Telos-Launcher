@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">公開リポジトリのスクリーンショット</string>
+    <string name="store_fdroid_media_unavailable">スクリーンショットを利用できません</string>
+    <string name="store_fdroid_media_video">公開動画を開く</string>
+    <string name="store_fdroid_media_video_failed">この動画を開けるアプリがありません。</string>
+    <string name="store_queue_title">更新キュー（%1$d）</string>
+    <string name="store_queue_process_local">キューはStoreのプロセスが動作している間のみ稼働します。再起動後は更新を再度要求してください。検証済みの部分ダウンロードは再開できます。すでにAndroidに引き渡したインストールはここから取り消せません。</string>
+    <string name="store_queue_cancel_all">保留中の更新をキャンセル</string>
+    <string name="store_queue_root_manual">Rootによる自動インストールには、スーパーユーザー許可の確認画面が表示される可能性がある権限チェックが必要です。Rootは手動更新で使用してください。認可済みのShizukuまたはデバイスオーナーはバックグラウンドでインストールできます。</string>
+</resources>

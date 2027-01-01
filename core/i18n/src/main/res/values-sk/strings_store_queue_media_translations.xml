@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Snímky obrazovky zverejnené v repozitári</string>
+    <string name="store_fdroid_media_unavailable">Snímka obrazovky nie je dostupná</string>
+    <string name="store_fdroid_media_video">Otvoriť zverejnené video</string>
+    <string name="store_fdroid_media_video_failed">Žiadna aplikácia nedokázala otvoriť toto video.</string>
+    <string name="store_queue_title">Front aktualizácií (%1$d)</string>
+    <string name="store_queue_process_local">Front funguje, kým je proces Store aktívny. Po reštarte znova požiadajte o aktualizácie; overené čiastočné sťahovania možno obnoviť. Inštalácie, ktoré už boli odovzdané systému Android, tu nemožno zrušiť.</string>
+    <string name="store_queue_cancel_all">Zrušiť čakajúce aktualizácie</string>
+    <string name="store_queue_root_manual">Automatické inštalácie cez Root vyžadujú kontrolu oprávnení, ktorá môže zobraziť žiadosť o práva superpoužívateľa. Root použite pri manuálnej aktualizácii; autorizovaný Shizuku alebo vlastník zariadenia môže inštalovať na pozadí.</string>
+</resources>

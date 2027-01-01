@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Tangkapan skrin repositori yang diterbitkan</string>
+    <string name="store_fdroid_media_unavailable">Tangkapan skrin tidak tersedia</string>
+    <string name="store_fdroid_media_video">Buka video yang diterbitkan</string>
+    <string name="store_fdroid_media_video_failed">Tiada aplikasi dapat membuka video ini.</string>
+    <string name="store_queue_title">Baris gilir kemas kini (%1$d)</string>
+    <string name="store_queue_process_local">Baris gilir berjalan semasa proses Store aktif. Selepas mula semula, minta kemas kini sekali lagi; muat turun separa yang disahkan boleh disambung. Pemasangan yang telah diserahkan kepada Android tidak boleh dibatalkan di sini.</string>
+    <string name="store_queue_cancel_all">Batalkan kemas kini yang menunggu</string>
+    <string name="store_queue_root_manual">Pemasangan Root automatik memerlukan semakan kebenaran yang mungkin memaparkan permintaan pengguna super. Gunakan Root untuk kemas kini manual; Shizuku atau Pemilik Peranti yang diberi kuasa boleh memasang di latar belakang.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Saugykloje paskelbtos ekrano nuotraukos</string>
+    <string name="store_fdroid_media_unavailable">Ekrano nuotrauka nepasiekiama</string>
+    <string name="store_fdroid_media_video">Atverti paskelbtą vaizdo įrašą</string>
+    <string name="store_fdroid_media_video_failed">Nė viena programa negalėjo atverti šio vaizdo įrašo.</string>
+    <string name="store_queue_title">Naujinimų eilė (%1$d)</string>
+    <string name="store_queue_process_local">Eilė veikia, kol aktyvus „Store“ procesas. Paleidę iš naujo, dar kartą paprašykite naujinimų; patikrintus dalinius atsisiuntimus galima tęsti. Jau „Android“ perduotų diegimų čia atšaukti negalima.</string>
+    <string name="store_queue_cancel_all">Atšaukti laukiančius naujinimus</string>
+    <string name="store_queue_root_manual">Automatiniam diegimui naudojant „Root“ reikia patikrinti teises; gali būti parodytas supernaudotojo teisių prašymas. Naudokite „Root“ naujindami rankiniu būdu; įgaliotas „Shizuku“ arba įrenginio savininkas gali diegti fone.</string>
+</resources>

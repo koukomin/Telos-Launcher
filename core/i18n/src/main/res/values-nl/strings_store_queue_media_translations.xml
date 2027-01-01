@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Gepubliceerde schermafbeeldingen uit de pakketbron</string>
+    <string name="store_fdroid_media_unavailable">Schermafbeelding niet beschikbaar</string>
+    <string name="store_fdroid_media_video">Gepubliceerde video openen</string>
+    <string name="store_fdroid_media_video_failed">Geen app kon deze video openen.</string>
+    <string name="store_queue_title">Updatewachtrij (%1$d)</string>
+    <string name="store_queue_process_local">De wachtrij loopt zolang het Store-proces actief is. Vraag na een herstart opnieuw updates aan; geverifieerde gedeeltelijke downloads kunnen worden hervat. Installaties die al aan Android zijn overgedragen, kunnen hier niet worden geannuleerd.</string>
+    <string name="store_queue_cancel_all">Wachtende updates annuleren</string>
+    <string name="store_queue_root_manual">Automatische Root-installaties vereisen een rechtencontrole die een verzoek om supergebruikersrechten kan tonen. Gebruik Root bij een handmatige update; geautoriseerde Shizuku of apparaateigenaar kan op de achtergrond installeren.</string>
+</resources>

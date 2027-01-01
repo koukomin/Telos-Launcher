@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">ภาพหน้าจอที่เผยแพร่ในคลังซอฟต์แวร์</string>
+    <string name="store_fdroid_media_unavailable">ไม่สามารถใช้ภาพหน้าจอได้</string>
+    <string name="store_fdroid_media_video">เปิดวิดีโอที่เผยแพร่</string>
+    <string name="store_fdroid_media_video_failed">ไม่มีแอปที่สามารถเปิดวิดีโอนี้ได้</string>
+    <string name="store_queue_title">คิวการอัปเดต (%1$d)</string>
+    <string name="store_queue_process_local">คิวทำงานขณะที่โปรเซส Store ยังทำงานอยู่ หลังจากเริ่มใหม่ ให้ขออัปเดตอีกครั้ง การดาวน์โหลดบางส่วนที่ผ่านการตรวจสอบแล้วสามารถทำต่อได้ ไม่สามารถยกเลิกการติดตั้งที่ส่งต่อให้ Android แล้วจากที่นี่ได้</string>
+    <string name="store_queue_cancel_all">ยกเลิกการอัปเดตที่รอดำเนินการ</string>
+    <string name="store_queue_root_manual">การติดตั้งอัตโนมัติผ่าน Root ต้องตรวจสอบสิทธิ์ ซึ่งอาจแสดงคำขอสิทธิ์ผู้ใช้ขั้นสูง ให้ใช้ Root เมื่ออัปเดตด้วยตนเอง Shizuku หรือเจ้าของอุปกรณ์ที่ได้รับอนุญาตสามารถติดตั้งในเบื้องหลังได้</string>
+</resources>
