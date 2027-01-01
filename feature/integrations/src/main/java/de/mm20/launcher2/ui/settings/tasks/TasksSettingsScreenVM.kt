@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
-import de.mm20.launcher2.preferences.search.CalendarSearchSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -22,7 +21,6 @@ import org.koin.core.component.inject
 class TasksSettingsScreenVM : ViewModel(), KoinComponent {
     private val appRepository: AppRepository by inject()
     private val permissionsManager: PermissionsManager by inject()
-    private val calendarSearchSettings: CalendarSearchSettings by inject()
 
     val tasksApp = appRepository.findOne("org.tasks", Process.myUserHandle())
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
@@ -52,10 +50,4 @@ class TasksSettingsScreenVM : ViewModel(), KoinComponent {
         }
     }
 
-    val isTasksSearchEnabled = calendarSearchSettings.isProviderEnabled("tasks.org")
-        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
-
-    fun setTasksSearchEnabled(enabled: Boolean) {
-        calendarSearchSettings.setProviderEnabled("tasks.org", enabled)
-    }
 }

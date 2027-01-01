@@ -22,7 +22,6 @@ import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.calendarsearch.CalendarProviderSettingsRoute
 import kotlinx.serialization.Serializable
@@ -38,7 +37,6 @@ fun TasksIntegrationSettingsScreen() {
 
     val isTasksInstalled by viewModel.isTasksAppInstalled.collectAsStateWithLifecycle(null)
     val hasTasksPermission by viewModel.hasTasksPermission.collectAsStateWithLifecycle(null)
-    val isTasksSearchEnabled by viewModel.isTasksSearchEnabled.collectAsStateWithLifecycle(false)
 
     PreferenceScreen(
         title = stringResource(I18nR.string.preference_tasks_integration)
@@ -88,14 +86,10 @@ fun TasksIntegrationSettingsScreen() {
                         },
                         description = stringResource(I18nR.string.missing_permission_tasks_integration),
                     ) {
-                        PreferenceWithSwitch(
+                        Preference(
                             icon = BaseR.drawable.task_alt_24px,
                             title = stringResource(I18nR.string.preference_search_tasks),
                             summary = stringResource(I18nR.string.preference_search_tasks_summary),
-                            switchValue = isTasksSearchEnabled == true && hasTasksPermission == true,
-                            onSwitchChanged = {
-                                viewModel.setTasksSearchEnabled(it)
-                            },
                             enabled = hasTasksPermission == true,
                             onClick = {
                                 backStack.add(CalendarProviderSettingsRoute(providerId = "tasks.org"))
