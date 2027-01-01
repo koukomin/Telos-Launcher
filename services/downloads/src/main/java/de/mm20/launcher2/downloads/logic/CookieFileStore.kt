@@ -1,5 +1,8 @@
 package de.mm20.launcher2.downloads.logic
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -63,6 +66,45 @@ internal class CookieFileStore(private val file: File) {
         !file.exists() || file.delete()
     }
 
+    /**
+     * yt-dlp reads AND writes its --cookies file. It receives a bounded, per-run private
+     * copy, never the authoritative file that a later user action can clear or replace.
+     */
+    fun snapshot(directory: File): File? = synchronized(lock) {
+        if (!hasCookies) return@synchronized null
+        if (file.length() > CookieFiles.MAX_BYTES) throw java.io.IOException("Cookie file exceeds the size limit")
+        val bytes = file.inputStream().use { CookieFiles.readBoundedBytes(it, CookieFiles.MAX_BYTES + 1) }
+        var copy: File? = null
+        try {
+            if (bytes.size > CookieFiles.MAX_BYTES) throw java.io.IOException("Cookie file exceeds the size limit")
+            if (!directory.isDirectory && !directory.mkdirs()) throw java.io.IOException("Cannot create cookie session folder")
+            val target = File.createTempFile(SNAPSHOT_PREFIX, ".txt", directory)
+            copy = target
+            target.outputStream().use { it.write(bytes) }
+            target
+        } catch (error: Exception) {
+            copy?.delete()
+            throw error
+        } finally { bytes.fill(0) }
+    }
+
+    /**
+     * The backend block must not return until the process has exited. Capture the jar
+     * inside the IO dispatcher: if cancellation discards withContext's return value,
+     * finally still owns the file and removes it.
+     */
+    suspend fun <T> withSnapshot(
+        directory: () -> File, useCookies: Boolean, block: suspend (File?) -> T,
+    ): T {
+        var owned: File? = null
+        try {
+            if (useCookies) withContext(Dispatchers.IO) { owned = snapshot(directory()) }
+            return block(owned)
+        } finally {
+            owned?.let { jar -> withContext(NonCancellable + Dispatchers.IO) { jar.delete() } }
+        }
+    }
+
     private fun readSavedLocked(): String? {
         if (!file.exists()) return ""
         if (!file.isFile || file.length() > CookieFiles.MAX_BYTES) return null
@@ -94,5 +136,9 @@ internal class CookieFileStore(private val file: File) {
             bytes.fill(0)
             pending?.delete()
         }
+    }
+
+    companion object {
+        const val SNAPSHOT_PREFIX = ".cookies-session-"
     }
 }

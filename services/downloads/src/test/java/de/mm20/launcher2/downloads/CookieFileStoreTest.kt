@@ -1,6 +1,8 @@
 package de.mm20.launcher2.downloads
 
 import de.mm20.launcher2.downloads.logic.CookieFileStore
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import de.mm20.launcher2.downloads.logic.CookieFiles
 import org.junit.Assert.*
 import org.junit.Rule
@@ -86,5 +88,75 @@ class CookieFileStoreTest {
         assertEquals(1, store.importText(old, store.beginMutation()))
         assertEquals(0, store.importText("not a cookie file", store.beginMutation()))
         assertEquals(old, file.readText())
+    }
+
+    @Test fun backendCookieJarWritebackCannotRecreateClearedAuthoritativeFile() {
+        val file = File(folder.root, "cookies.txt")
+        val store = CookieFileStore(file)
+        val sessionDir = folder.newFolder("sessions")
+        val original = document(cookie("example.com"))
+        assertEquals(1, store.importText(original, store.beginMutation()))
+        val session = requireNotNull(store.snapshot(sessionDir))
+        assertEquals(original, session.readText())
+        assertNotEquals(file.canonicalFile, session.canonicalFile)
+        assertTrue(store.clear())
+        // yt-dlp writes its own jar on exit, after the user's clear.
+        session.writeText(document(cookie("example.net")))
+        assertFalse(file.exists())
+        assertNull(store.snapshot(sessionDir))
+        assertTrue(session.delete())
+    }
+
+    @Test fun oversizedAuthoritativeFileCannotCreateUnboundedBackendSnapshot() {
+        val file = File(folder.root, "cookies.txt")
+        file.writeBytes(ByteArray(CookieFiles.MAX_BYTES + 1))
+        val sessionDir = folder.newFolder("sessions")
+        val store = CookieFileStore(file)
+        assertThrows(java.io.IOException::class.java) { store.snapshot(sessionDir) }
+        assertTrue(sessionDir.listFiles()!!.isEmpty())
+    }
+
+    @Test fun sessionJarCleanupRunsAfterSuccessAndCancellation() = kotlinx.coroutines.runBlocking {
+        val file = File(folder.root, "cookies.txt")
+        val dir = folder.newFolder("sessions")
+        val store = CookieFileStore(file)
+        val original = document(cookie("example.com"))
+        assertEquals(1, store.importText(original, store.beginMutation()))
+        store.withSnapshot({ dir }, true) { jar ->
+            val copy = requireNotNull(jar)
+            assertTrue(copy.isFile)
+            copy.writeText(document(cookie("example.net")))
+            assertEquals(original, file.readText())
+        }
+        assertTrue(dir.listFiles()!!.isEmpty())
+        try {
+            store.withSnapshot({ dir }, true) { jar ->
+                assertTrue(requireNotNull(jar).isFile)
+                throw java.io.IOException("fixture backend error")
+            }
+            fail("Backend error was swallowed")
+        } catch (_: java.io.IOException) {
+            assertTrue(dir.listFiles()!!.isEmpty())
+        }
+
+        val started = kotlinx.coroutines.CompletableDeferred<File>()
+        val run = launch {
+            store.withSnapshot({ dir }, true) { jar ->
+                val copy = requireNotNull(jar)
+                started.complete(copy)
+                try {
+                    kotlinx.coroutines.awaitCancellation()
+                } finally {
+                    // Cleanup runs after the backend's own cancellation/finally path.
+                    assertTrue(copy.isFile)
+                }
+            }
+        }
+        val active = kotlinx.coroutines.withTimeout(2_000) { started.await() }
+        assertTrue(active.isFile)
+        run.cancelAndJoin()
+        assertFalse(active.exists())
+        assertTrue(dir.listFiles()!!.isEmpty())
+        assertEquals(original, file.readText())
     }
 }
