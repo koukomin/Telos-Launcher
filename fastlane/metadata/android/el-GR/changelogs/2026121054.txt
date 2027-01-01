@@ -1,0 +1,2 @@
+- fix(cloner): verify profile type, parent and serial before clone operations
+- fix(cloner): isolate clone profiles, argv shell calls and dedupe instances
