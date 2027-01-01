@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Ezarpen seguruetarako sarbidea eman da. Aldaketek berariazko hautaketa behar dute.</string>
+    <string name="stealth_cloak_safe_missing">Ez dago ezarpen seguruetarako sarbiderik. Telosek ez ditu garatzaile-aukerak edo ADB aldatuko.</string>
+    <string name="stealth_cloak_safe_consent">Telosek gailu osoko garatzaile-aukerak, USB ADB eta hari gabeko ADB berariaz hautatutako aplikazio bat irekitzean edo modu iraunkorra berariaz gaitzean baino ez ditu aldatzen. Iradokizunek ez dituzte ezarpenak inoiz aldatzen. Berrikusi aurreko hautaketak. Eginbide honek ez du inoiz kanpoko Shizuku automatikoki ezkutatzen.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Aktibatzean aplikatzen da. Telosek ez ditu ezarpenak behin eta berriro aldatuko, ezta hautemandako eskuzko aldaketen gainetik idatziko ere. Desaktibatzean, aurretik erregistratutako balioak aldaketen jabetza egiaztatu daitekeenean baino ez dira leheneratzen.</string>
+    <string name="stealth_cloak_safe_flags">Garatzaile-aukerak: %1$d · USB ADB: %2$d · Hari gabeko ADB: %3$d (0 = desgaituta, 1 = gaituta, −1 = ezezaguna)</string>
+    <string name="stealth_cloak_safe_pending">Ezin izan da aurreko aldaketa edo leheneratze bat egiaztatu. Berrikusi Androiden garatzaile-aukerak; Telosek ez du asmatuko zein adierazle gaitu.</string>
+    <string name="stealth_cloak_safe_restore">Leheneratu erregistratutako balioak</string>
+    <string name="stealth_cloak_safe_forget">Ahaztu konpondu gabeko egoera (ezarpenik aldatu gabe)</string>
+    <string name="stealth_cloak_safe_suggested">Iradokia</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d iradokizun berri. Ezarpenek aldatu gabe jarraituko dute berariaz hautatu arte.</string>
+</resources>

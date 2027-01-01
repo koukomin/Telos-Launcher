@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">ניתנה גישה להגדרות מאובטחות. שינויים מחייבים בחירה מפורשת.</string>
+    <string name="stealth_cloak_safe_missing">אין גישה להגדרות מאובטחות. Telos לא ישנה את אפשרויות המפתחים או את ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos משנה את אפשרויות המפתחים, USB ADB ו-Wireless ADB ברמת המכשיר רק בעת פתיחת אפליקציה שנבחרה במפורש או הפעלה מפורשת של מצב קבוע. הצעות לעולם אינן משנות הגדרות. יש לבדוק שוב בחירות קודמות. Shizuku חיצוני לעולם אינו מוסתר אוטומטית באמצעות תכונה זו.</string>
+    <string name="stealth_cloak_safe_permanent_summary">השינויים חלים בעת ההפעלה. Telos לא ישנה הגדרות שוב ושוב ולא ידרוס שינויים ידניים שזוהו. כיבוי מחזיר ערכים שתועדו קודם רק כאשר ניתן לאמת את הבעלות על השינויים.</string>
+    <string name="stealth_cloak_safe_flags">אפשרויות מפתחים: %1$d · USB ADB: %2$d · Wireless ADB: %3$d (0 = כבוי, 1 = מופעל, −1 = לא ידוע)</string>
+    <string name="stealth_cloak_safe_pending">לא ניתן היה לאמת שינוי או שחזור קודם. יש לבדוק את אפשרויות המפתחים של Android; Telos לא ינחש אילו דגלים להפעיל.</string>
+    <string name="stealth_cloak_safe_restore">שחזור ערכים מתועדים</string>
+    <string name="stealth_cloak_safe_forget">שכחת מצב שלא נפתר (ללא שינויים בהגדרות)</string>
+    <string name="stealth_cloak_safe_suggested">מוצע</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d הצעות חדשות. ההגדרות יישארו ללא שינוי עד לבחירה מפורשת.</string>
+</resources>

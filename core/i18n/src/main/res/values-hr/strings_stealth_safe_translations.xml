@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Odobren je pristup sigurnim postavkama. Promjene zahtijevaju izričit odabir.</string>
+    <string name="stealth_cloak_safe_missing">Nema pristupa sigurnim postavkama. Telos neće mijenjati opcije za razvojne programere ni ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos mijenja opcije za razvojne programere, USB ADB i bežični ADB na razini cijelog uređaja samo pri otvaranju izričito odabrane aplikacije ili pri izričitom uključivanju stalnog načina rada. Prijedlozi nikada ne mijenjaju postavke. Ponovno pregledajte prethodne odabire. Ova značajka nikada automatski ne skriva vanjski Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Primjenjuje se pri uključivanju. Telos neće opetovano mijenjati postavke niti prepisivati uočene ručne promjene. Isključivanjem se vraćaju prethodno zabilježene vrijednosti samo ako se može potvrditi vlasništvo nad promjenama.</string>
+    <string name="stealth_cloak_safe_flags">Opcije za razvojne programere: %1$d · USB ADB: %2$d · Bežični ADB: %3$d (0 = isključeno, 1 = uključeno, −1 = nepoznato)</string>
+    <string name="stealth_cloak_safe_pending">Prethodnu promjenu ili vraćanje nije bilo moguće provjeriti. Pregledajte Androidove opcije za razvojne programere; Telos neće nagađati koje oznake treba uključiti.</string>
+    <string name="stealth_cloak_safe_restore">Vrati zabilježene vrijednosti</string>
+    <string name="stealth_cloak_safe_forget">Zaboravi neriješeno stanje (bez promjena postavki)</string>
+    <string name="stealth_cloak_safe_suggested">Predloženo</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d novih prijedloga. Postavke ostaju nepromijenjene do izričitog odabira.</string>
+</resources>

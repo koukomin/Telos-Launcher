@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Suojattujen asetusten käyttöoikeus on myönnetty. Muutokset edellyttävät nimenomaista valintaa.</string>
+    <string name="stealth_cloak_safe_missing">Suojattujen asetusten käyttöoikeus puuttuu. Telos ei muuta kehittäjäasetuksia eikä ADB:tä.</string>
+    <string name="stealth_cloak_safe_consent">Telos muuttaa laitteen laajuisia kehittäjäasetuksia, USB ADB:tä ja langatonta ADB:tä vain avattaessa nimenomaisesti valittu sovellus tai otettaessa pysyvä tila nimenomaisesti käyttöön. Ehdotukset eivät koskaan muuta asetuksia. Tarkista vanhat valinnat uudelleen. Tämä toiminto ei koskaan piilota ulkoista Shizukua automaattisesti.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Otetaan käyttöön aktivoitaessa. Telos ei muuta asetuksia toistuvasti eikä korvaa havaittuja käsin tehtyjä muutoksia. Käytöstä poistaminen palauttaa aiemmin tallennetut arvot vain, jos muutosten omistajuus voidaan varmistaa.</string>
+    <string name="stealth_cloak_safe_flags">Kehittäjäasetukset: %1$d · USB ADB: %2$d · Langaton ADB: %3$d (0 = pois, 1 = päällä, −1 = tuntematon)</string>
+    <string name="stealth_cloak_safe_pending">Aiemman muutoksen tai palautuksen varmistaminen epäonnistui. Tarkista Androidin kehittäjäasetukset; Telos ei arvaa, mitkä liput pitäisi ottaa käyttöön.</string>
+    <string name="stealth_cloak_safe_restore">Palauta tallennetut arvot</string>
+    <string name="stealth_cloak_safe_forget">Unohda ratkaisematon tila (asetuksia ei muuteta)</string>
+    <string name="stealth_cloak_safe_suggested">Ehdotettu</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d uutta ehdotusta. Asetukset pysyvät ennallaan, kunnes tehdään nimenomainen valinta.</string>
+</resources>

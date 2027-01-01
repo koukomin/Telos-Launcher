@@ -73,23 +73,6 @@ fun StealthCloakScreen() {
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
-                        if (status.writeSecureSettings) {
-                            stringResource(I18nR.string.stealth_cloak_wss_granted)
-                        } else {
-                            stringResource(I18nR.string.stealth_cloak_wss_missing)
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        stringResource(
-                            I18nR.string.stealth_cloak_devopts_state,
-                            visibilityLabel(status.developmentEnabled),
-                            visibilityLabel(status.adbEnabled),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    Text(
                         stringResource(
                             I18nR.string.stealth_cloak_mode,
                             status.mode.name,
@@ -119,22 +102,17 @@ fun StealthCloakScreen() {
         item {
             SwitchPreference(
                 title = stringResource(I18nR.string.stealth_cloak_permanent),
-                summary = stringResource(I18nR.string.stealth_cloak_permanent_summary),
+                summary = stringResource(I18nR.string.stealth_cloak_safe_permanent_summary),
                 icon = BaseR.drawable.lock_24px,
                 value = status.permanent,
                 onValueChanged = { TelosDevOptsCloak.setPermanent(context, it) },
             )
-            SwitchPreference(
-                title = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto),
-                summary = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto_summary),
-                value = status.hideShizuku,
-                onValueChanged = { TelosDevOptsCloak.setHideShizukuOnCloak(context, it) },
-            )
+            CloakSafetyNotice(status, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (newly.isNotEmpty()) {
             item {
                 Text(
-                    stringResource(I18nR.string.stealth_cloak_new_detected, newly.size),
+                    stringResource(I18nR.string.stealth_cloak_safe_suggestions, newly.size),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
@@ -168,7 +146,7 @@ fun StealthCloakScreen() {
                             append(row.packageName)
                             if (row.seeded || row.heuristic) {
                                 append(" · ")
-                                append(stringResource(I18nR.string.stealth_cloak_protected_badge))
+                                append(stringResource(I18nR.string.stealth_cloak_safe_suggested))
                             }
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -198,8 +176,50 @@ private fun StealthRowIcon(packageName: String) {
     }
 }
 
-private fun visibilityLabel(value: Int): String = when (value) {
-    0 -> "Hidden (0)"
-    1 -> "Visible (1)"
-    else -> "?"
+/** Shared status for both entry points; numeric flags reflect readback, not desired state. */
+@Composable
+internal fun CloakSafetyNotice(
+    status: TelosDevOptsCloak.CloakStatus,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            stringResource(
+                if (status.writeSecureSettings) I18nR.string.stealth_cloak_safe_granted
+                else I18nR.string.stealth_cloak_safe_missing,
+            ),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            stringResource(I18nR.string.stealth_cloak_safe_consent),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            stringResource(
+                I18nR.string.stealth_cloak_safe_flags,
+                status.developmentEnabled, status.adbEnabled, status.adbWifiEnabled,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        if (status.restorationPending) {
+            Text(
+                stringResource(I18nR.string.stealth_cloak_safe_pending),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        if (status.canRestoreRecordedValues) {
+            OutlinedButton(onClick = { TelosDevOptsCloak.restoreRecordedValues(context) }) {
+                Text(stringResource(I18nR.string.stealth_cloak_safe_restore))
+            }
+        }
+        if (status.restorationPending) {
+            OutlinedButton(onClick = { TelosDevOptsCloak.forgetUnresolvedState(context) }) {
+                Text(stringResource(I18nR.string.stealth_cloak_safe_forget))
+            }
+        }
+    }
 }

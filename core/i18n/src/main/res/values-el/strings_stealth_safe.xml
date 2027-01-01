@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Έχει χορηγηθεί πρόσβαση στις ασφαλείς ρυθμίσεις. Οι αλλαγές απαιτούν ρητή επιλογή.</string>
+    <string name="stealth_cloak_safe_missing">Δεν υπάρχει πρόσβαση στις ασφαλείς ρυθμίσεις. Το Telos δεν θα αλλάξει τις επιλογές προγραμματιστή ή το ADB.</string>
+    <string name="stealth_cloak_safe_consent">Το Telos αλλάζει τις επιλογές προγραμματιστή, το USB ADB και το ασύρματο ADB σε ολόκληρη τη συσκευή μόνο κατά το άνοιγμα μιας ρητά επιλεγμένης εφαρμογής ή όταν ενεργοποιείτε ρητά τη μόνιμη λειτουργία. Οι προτάσεις δεν αλλάζουν ποτέ ρυθμίσεις. Ελέγξτε ξανά τις παλιές επιλογές. Η λειτουργία αυτή δεν αποκρύπτει ποτέ αυτόματα το εξωτερικό Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Εφαρμόζεται κατά την ενεργοποίηση. Το Telos δεν θα αλλάζει επανειλημμένα τις ρυθμίσεις ούτε θα αναιρεί χειροκίνητες αλλαγές που εντοπίζει. Κατά την απενεργοποίηση επαναφέρει τις καταγεγραμμένες τιμές μόνο όταν μπορεί να επαληθευτεί ότι τις άλλαξε το Telos.</string>
+    <string name="stealth_cloak_safe_flags">Επιλογές προγραμματιστή: %1$d · USB ADB: %2$d · Ασύρματο ADB: %3$d (0 = ανενεργό, 1 = ενεργό, −1 = άγνωστο)</string>
+    <string name="stealth_cloak_safe_pending">Δεν ήταν δυνατό να επαληθευτεί μια προηγούμενη αλλαγή ή επαναφορά. Ελέγξτε τις επιλογές προγραμματιστή Android· το Telos δεν θα μαντέψει ποιες ρυθμίσεις να ενεργοποιήσει.</string>
+    <string name="stealth_cloak_safe_restore">Επαναφορά καταγεγραμμένων τιμών</string>
+    <string name="stealth_cloak_safe_forget">Διαγραφή ανεπίλυτης κατάστασης (χωρίς αλλαγές ρυθμίσεων)</string>
+    <string name="stealth_cloak_safe_suggested">Προτεινόμενη</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d νέες προτάσεις. Οι ρυθμίσεις παραμένουν αμετάβλητες μέχρι να γίνει ρητή επιλογή.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">L’accès aux paramètres sécurisés est accordé. Les modifications nécessitent une sélection explicite.</string>
+    <string name="stealth_cloak_safe_missing">L’accès aux paramètres sécurisés est manquant. Telos ne modifiera ni les options pour les développeurs ni ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos ne modifie les options pour les développeurs, ADB par USB et ADB sans fil à l’échelle de l’appareil que lors de l’ouverture d’une application sélectionnée explicitement ou de l’activation explicite du mode permanent. Les suggestions ne modifient jamais les paramètres. Réexaminez les anciennes sélections. Cette fonction ne masque jamais automatiquement le Shizuku externe.</string>
+    <string name="stealth_cloak_safe_permanent_summary">S’applique à l’activation. Telos ne modifiera pas les paramètres de manière répétée et n’écrasera pas les modifications manuelles détectées. La désactivation ne rétablit les valeurs enregistrées auparavant que si l’attribution des modifications peut être vérifiée.</string>
+    <string name="stealth_cloak_safe_flags">Options pour les développeurs : %1$d · ADB USB : %2$d · ADB sans fil : %3$d (0 = désactivé, 1 = activé, −1 = inconnu)</string>
+    <string name="stealth_cloak_safe_pending">Une modification ou restauration précédente n’a pas pu être vérifiée. Examinez les options pour les développeurs d’Android ; Telos ne devinera pas quels indicateurs activer.</string>
+    <string name="stealth_cloak_safe_restore">Restaurer les valeurs enregistrées</string>
+    <string name="stealth_cloak_safe_forget">Oublier l’état non résolu (sans modifier les paramètres)</string>
+    <string name="stealth_cloak_safe_suggested">Suggéré</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d nouvelles suggestions. Les paramètres restent inchangés jusqu’à une sélection explicite.</string>
+</resources>

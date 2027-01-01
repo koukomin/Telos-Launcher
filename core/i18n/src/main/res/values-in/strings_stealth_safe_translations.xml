@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Akses ke setelan aman telah diberikan. Perubahan memerlukan pilihan eksplisit.</string>
+    <string name="stealth_cloak_safe_missing">Akses ke setelan aman tidak tersedia. Telos tidak akan mengubah Opsi developer atau ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos hanya mengubah Opsi developer, USB ADB, dan ADB nirkabel di seluruh perangkat saat membuka aplikasi yang dipilih secara eksplisit atau mengaktifkan mode permanen secara eksplisit. Saran tidak pernah mengubah setelan. Tinjau kembali pilihan sebelumnya. Fitur ini tidak pernah menyembunyikan Shizuku eksternal secara otomatis.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Diterapkan saat diaktifkan. Telos tidak akan berulang kali mengubah setelan atau menimpa perubahan manual yang terdeteksi. Menonaktifkannya hanya akan memulihkan nilai yang sebelumnya dicatat apabila kepemilikan perubahan dapat diverifikasi.</string>
+    <string name="stealth_cloak_safe_flags">Opsi developer: %1$d · USB ADB: %2$d · ADB nirkabel: %3$d (0 = nonaktif, 1 = aktif, −1 = tidak diketahui)</string>
+    <string name="stealth_cloak_safe_pending">Perubahan atau pemulihan sebelumnya tidak dapat diverifikasi. Tinjau Opsi developer Android; Telos tidak akan menebak flag mana yang perlu diaktifkan.</string>
+    <string name="stealth_cloak_safe_restore">Pulihkan nilai yang dicatat</string>
+    <string name="stealth_cloak_safe_forget">Lupakan status yang belum terselesaikan (tanpa mengubah setelan)</string>
+    <string name="stealth_cloak_safe_suggested">Disarankan</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d saran baru. Setelan tetap tidak berubah hingga dipilih secara eksplisit.</string>
+</resources>
