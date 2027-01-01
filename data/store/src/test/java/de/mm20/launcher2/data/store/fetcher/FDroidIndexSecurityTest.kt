@@ -1,0 +1,132 @@
+package de.mm20.launcher2.data.store.fetcher
+
+import java.io.File
+import java.util.jar.JarEntry
+import java.util.jar.JarFile
+import java.util.jar.JarOutputStream
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class FDroidIndexSecurityTest {
+    private val now = 1798779729419L
+    private val hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    private val pin = FDroidRepository.FDROID_PIN
+
+    private fun reject(block: () -> Unit) {
+        try {
+            block()
+            fail("Invalid or untrusted F-Droid input was accepted")
+        } catch (_: Exception) {
+            // Expected fail-closed result.
+        }
+    }
+
+    private fun fixture(): File = File.createTempFile("fdroid-test-entry-", ".jar").also { file ->
+        val resource = requireNotNull(javaClass.getResourceAsStream("/fdroid/entry-signed.jar"))
+        resource.use { input -> file.outputStream().use { input.copyTo(it) } }
+    }
+
+    @Test fun realSignedEntryAuthenticatesExactIndexBytes() {
+        val file = fixture()
+        val index = File.createTempFile("fdroid-test-index-", ".json")
+        try {
+            val entry = FDroidIndexSecurity.verifyEntry(file, pin, now)
+            // Frozen public fixture fetched from https://f-droid.org/repo/entry.jar.
+            assertEquals(FDroidEntry("1c01f8040c8e35631c157d41b0c7b1895a55baf1408d28577a6a082948d31b87", 82577053L, now), entry)
+            val small = FDroidEntry(hash, 3, now)
+            index.writeText("abc")
+            FDroidIndexSecurity.verifyIndex(index, small)
+            index.writeText("abd")
+            reject { FDroidIndexSecurity.verifyIndex(index, small) }
+            index.writeText("ab")
+            reject { FDroidIndexSecurity.verifyIndex(index, small) }
+        } finally { file.delete(); index.delete() }
+    }
+
+    @Test fun unsignedWrongPinAndTamperedPayloadAreRejected() {
+        val signed = fixture()
+        val tampered = File.createTempFile("fdroid-tampered-", ".jar")
+        val unsigned = File.createTempFile("fdroid-unsigned-", ".jar")
+        try {
+            reject { FDroidIndexSecurity.verifyEntry(signed, "0".repeat(64), now) }
+            JarFile(signed, false).use { jar ->
+                JarOutputStream(tampered.outputStream()).use { out ->
+                    val entries = jar.entries()
+                    while (entries.hasMoreElements()) {
+                        val entry = entries.nextElement()
+                        out.putNextEntry(JarEntry(entry.name))
+                        if (entry.name == "entry.json") out.write("""{"timestamp":$now,"index":{"name":"/index-v2.json","size":4,"sha256":"$hash"}}""".toByteArray())
+                        else jar.getInputStream(entry).use { it.copyTo(out) }
+                        out.closeEntry()
+                    }
+                }
+            }
+            JarOutputStream(unsigned.outputStream()).use { out ->
+                out.putNextEntry(JarEntry("entry.json"))
+                out.write("""{"timestamp":$now,"index":{"name":"/index-v2.json","size":3,"sha256":"$hash"}}""".toByteArray())
+                out.closeEntry()
+            }
+            reject { FDroidIndexSecurity.verifyEntry(tampered, pin, now) }
+            reject { FDroidIndexSecurity.verifyEntry(unsigned, pin, now) }
+        } finally { signed.delete(); tampered.delete(); unsigned.delete() }
+    }
+
+    @Test fun descriptorRejectsStaleWrongNameAndUnboundedSize() {
+        fun descriptor(timestamp: Long = now, name: String = "/index-v2.json", size: Long = 3) =
+            JSONObject().put("timestamp", timestamp).put("index", JSONObject()
+                .put("name", name).put("sha256", hash).put("size", size))
+        assertEquals(FDroidEntry(hash, 3, now), FDroidIndexSecurity.descriptor(descriptor(), now))
+        reject { FDroidIndexSecurity.descriptor(descriptor(timestamp = now - 46L * 24 * 60 * 60 * 1000), now) }
+        reject { FDroidIndexSecurity.descriptor(descriptor(timestamp = now + 2L * 24 * 60 * 60 * 1000), now) }
+        reject { FDroidIndexSecurity.descriptor(descriptor(name = "/index-v1.json"), now) }
+        reject { FDroidIndexSecurity.descriptor(descriptor(size = FDroidIndexSecurity.MAX_INDEX_BYTES + 1), now) }
+    }
+
+    @Test fun repositoryPinsAreOriginAndPathScopedAndNeverTrustOnFirstUse() {
+        assertEquals(FDroidRepository.FDROID_PIN, FDroidRepository.parse("https://f-droid.org/repo/").certificateSha256)
+        assertEquals(FDroidRepository.FDROID_PIN, FDroidRepository.parse("https://f-droid.org/archive").certificateSha256)
+        assertEquals(FDroidRepository.IZZY_PIN, FDroidRepository.parse("https://apt.izzysoft.de/fdroid/repo").certificateSha256)
+        val custom = FDroidRepository.parse("https://example.test:8443/repo?fingerprint=$pin")
+        assertEquals("https://example.test:8443/repo/App_10.apk", custom.fileUrl("/App_10.apk"))
+        assertEquals(pin, custom.certificateSha256)
+        for (url in listOf(
+            java.net.URI("http", "f-droid.org", "/repo", null).toASCIIString(),
+            "https://f-droid.org.evil.test/repo",
+            "https://f-droid.org@evil.test/repo",
+            "https://f-droid.org/other",
+            "https://f-droid.org/repo?fingerprint=${"0".repeat(64)}",
+            "https://example.test/repo",
+            "https://example.test/repo?fingerprint=unknown",
+            "https://example.test/repo/../foo?fingerprint=$pin",
+            "https://example.test/repo%2fother?fingerprint=$pin",
+            "https://example.test/repo?fingerprint=$pin&another=1",
+        )) reject { FDroidRepository.parse(url) }
+        for (name in listOf("../app.apk", "/../app.apk", "//evil.test/a.apk", "https://evil.test/a.apk", "app%2fthing.apk", "app.apk?x=1")) {
+            reject { custom.fileUrl(name) }
+        }
+    }
+
+    @Test fun onlyMatchingStableCompatibleSignedMetadataIsChosen() {
+        val repo = FDroidRepository.parse("https://f-droid.org/repo")
+        val signer = "a".repeat(64)
+        val base = FDroidApk(hash, "/app_10.apk", hash, 10, 10, "1.0", now,
+            listOf("arm64-v8a"), 23, null, listOf(signer), emptyList())
+        val bad = listOf(
+            base.copy(versionCode = 20, abis = listOf("x86")),
+            base.copy(versionCode = 21, minSdk = 35),
+            base.copy(versionCode = 22, maxSdk = 28),
+            base.copy(versionCode = 23, key = "0".repeat(64)),
+            base.copy(versionCode = 24, sha256 = ""),
+            base.copy(versionCode = 25, name = "/../evil.apk"),
+            base.copy(versionCode = 26, signers = listOf("b".repeat(64))),
+            base.copy(versionCode = 27, releaseChannels = listOf("beta")),
+        )
+        val pick = FDroidApkSelection.choose(bad + base, repo, signer, null, listOf("arm64-v8a"), 34)
+        assertEquals(base, pick)
+        assertNull(FDroidApkSelection.choose(bad, repo, signer, null, listOf("arm64-v8a"), 34))
+        val next = base.copy(versionCode = 11)
+        assertEquals(base, FDroidApkSelection.choose(listOf(base, next), repo, signer, 10, listOf("arm64-v8a"), 34))
+        assertEquals(next, FDroidApkSelection.choose(listOf(base, next), repo, signer, null, listOf("arm64-v8a"), 34))
+    }
+}
