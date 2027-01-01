@@ -274,7 +274,7 @@ private fun InfoTab(task: DownloadTask, controller: TorrentController, manager: 
                 Text(stringResource(I18nR.string.dl_t_open_folder))
             }
         }
-        if (!task.error.isNullOrBlank()) InfoLine(I18nR.string.dl_detail_error, task.error!!)
+        task.error?.takeIf { it.isNotBlank() }?.let { InfoLine(I18nR.string.dl_detail_error, it) }
     }
     if (editSeed) SeedLimitsDialog(d.seedRatioX100, d.seedMinutes, d.stopAtDone, onDismiss = { editSeed = false }) { r, m, s ->
         controller.setSeedLimits(task.id, r, m, s)

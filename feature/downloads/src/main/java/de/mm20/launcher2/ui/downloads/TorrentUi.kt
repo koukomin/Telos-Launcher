@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
@@ -85,7 +86,7 @@ fun TorrentFileList(
             var menu by remember { mutableStateOf(false) }
             Row(
                 Modifier.fillMaxWidth()
-                    .clickable(enabled = onOpen != null && f.uri != null) { onOpen?.invoke(f) }
+                    .clickable(enabled = onOpen != null && f.uri != null, role = Role.Button) { onOpen?.invoke(f) }
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -153,7 +154,7 @@ fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () 
     Surface(
         shape = TASK_SHAPE,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().clip(TASK_SHAPE).clickable(onClick = onOpenDetails),
+        modifier = Modifier.fillMaxWidth().clip(TASK_SHAPE).clickable(role = Role.Button, onClick = onOpenDetails),
     ) {
         Column(Modifier.padding(if (compact) 8.dp else 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -171,7 +172,7 @@ fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () 
                 Column(Modifier.weight(1f)) {
                     Text(task.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (failed && !task.error.isNullOrBlank()) task.error!! else torrentStateLabel(task) + torrentProgressSuffix(task),
+                        (if (failed) task.error?.takeIf { it.isNotBlank() } else null) ?: torrentStateLabel(task) + torrentProgressSuffix(task),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,

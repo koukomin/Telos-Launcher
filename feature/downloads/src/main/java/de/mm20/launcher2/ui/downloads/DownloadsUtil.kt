@@ -90,7 +90,7 @@ private fun contentUri(context: Context, task: DownloadTask): Uri? {
     if (uri.scheme != "file") return uri
     // below Android 10 the file is in the app's own folder
     return try {
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(uri.path!!))
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(uri.path ?: return null))
     } catch (e: Exception) {
         null
     }
