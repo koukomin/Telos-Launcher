@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Preloži za 1 uro</string>
+    <string name="freeze_ready_action_open_list">Odpri seznam</string>
+    <string name="freeze_ready_notification_text_v2">Tapnite za odpiranje seznama zamrzovanja</string>
+    <string name="freeze_result_title">Samodejno zamrzovanje</string>
+    <string name="freeze_result_text">Zamrznjenih: %1$d, neuspešnih: %2$d</string>
+    <string name="freeze_result_none">Trenutno ni ničesar za zamrzniti</string>
+    <string name="freeze_snoozed_text">Samodejno zamrzovanje preloženo do %1$s</string>
+</resources>

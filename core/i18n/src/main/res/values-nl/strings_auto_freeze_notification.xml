@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">1 uur uitstellen</string>
+    <string name="freeze_ready_action_open_list">Lijst openen</string>
+    <string name="freeze_ready_notification_text_v2">Tik om de bevrieslijst te openen</string>
+    <string name="freeze_result_title">Automatisch bevriezen</string>
+    <string name="freeze_result_text">%1$d bevroren, %2$d mislukt</string>
+    <string name="freeze_result_none">Niets om nu te bevriezen</string>
+    <string name="freeze_snoozed_text">Automatisch bevriezen uitgesteld tot %1$s</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">1 घंटे टालें</string>
+    <string name="freeze_ready_action_open_list">सूची खोलें</string>
+    <string name="freeze_ready_notification_text_v2">फ़्रीज़ सूची खोलने के लिए टैप करें</string>
+    <string name="freeze_result_title">स्वतः फ़्रीज़</string>
+    <string name="freeze_result_text">%1$d फ़्रीज़ हुए, %2$d विफल</string>
+    <string name="freeze_result_none">अभी फ़्रीज़ करने के लिए कुछ नहीं</string>
+    <string name="freeze_snoozed_text">स्वतः फ़्रीज़ %1$s तक टाला गया</string>
+</resources>

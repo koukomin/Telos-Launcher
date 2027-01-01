@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Posponi siegħa</string>
+    <string name="freeze_ready_action_open_list">Iftaħ il-lista</string>
+    <string name="freeze_ready_notification_text_v2">Miss biex tiftaħ il-lista tal-iffriżar</string>
+    <string name="freeze_result_title">Iffriżar awtomatiku</string>
+    <string name="freeze_result_text">%1$d iffriżati, %2$d falluti</string>
+    <string name="freeze_result_none">Xejn x\'jiffriża bħalissa</string>
+    <string name="freeze_snoozed_text">Iffriżar awtomatiku pospost sa %1$s</string>
+</resources>
