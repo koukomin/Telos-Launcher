@@ -197,10 +197,15 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private async Task SendBytesAsync(NetworkStream s, byte[] data)
     {
-        if (!await _writeLock.WaitAsync(150)) return;
+        // Never silently drop input: a lost key-up/button-up leaves the guest
+        // with a stuck key/button. Wait for the writer, bounded so a hung
+        // socket cannot queue input forever.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try { await _writeLock.WaitAsync(deadline.Token); }
+        catch (OperationCanceledException) { return; }
         try
         {
-            await s.WriteAsync(data);
+            await s.WriteAsync(data, deadline.Token);
         }
         catch
         {
@@ -356,10 +361,15 @@ public sealed class EmbeddedVncClient : IDisposable
         req[1] = incremental ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(6, 2), (ushort)Math.Max(1, _width));
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(8, 2), (ushort)Math.Max(1, _height));
-        if (!await _writeLock.WaitAsync(300, ct)) return;
+        // RFB is request-driven: dropping this request freezes the display
+        // until reconnect, because the server waits for the next request
+        // while the client waits for an update. Wait for the writer instead.
+        await _writeLock.WaitAsync(ct);
         try
         {
-            await s.WriteAsync(req, ct);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(5));
+            await s.WriteAsync(req, deadline.Token);
         }
         finally
         {

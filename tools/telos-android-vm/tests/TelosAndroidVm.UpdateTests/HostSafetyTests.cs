@@ -165,6 +165,11 @@ internal static class HostSafetyTests
         Reject(() => VmHostSafety.QemuQuotedPath("a\n-b"));
         Check(VmHostSafety.AcceleratorListed("Accelerators supported in QEMU binary:\nkvm\ntcg\n", "kvm"));
         Check(!VmHostSafety.AcceleratorListed("notkvm\ntcg\n", "kvm"));
+        // Windows candidates carry options; `-accel help` lists bare names.
+        Check(VmHostSafety.AcceleratorListed("Accelerators supported in QEMU binary:\r\nwhpx\r\ntcg\r\n", "whpx,kernel-irqchip=off"));
+        Check(!VmHostSafety.AcceleratorListed("tcg\n", "whpx,kernel-irqchip=off"));
+        Check(VmHostSafety.AdbShellQuote("a;b $(reboot)") == "'a;b $(reboot)'");
+        Check(VmHostSafety.AdbShellQuote("it's") == "'it'\\''s'");
         string root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "fixture-disk-root"));
         string clone = Path.Combine(root, "instances", "clone.qcow2");
         string primary = Path.Combine(root, "images", "android-data.qcow2");

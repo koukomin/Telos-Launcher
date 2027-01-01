@@ -42,6 +42,17 @@ public static class StorageEngine
             throw new InvalidOperationException("Vault maintenance is available from the primary VM, not a thin clone.");
     }
 
+    // Thin clones read the primary disk as their backing file. Rewriting or
+    // resizing it (compact/grow/import) silently corrupts every clone, even
+    // while they are stopped, so refuse until the clones are deleted.
+    private static void RequireNoThinClones(VmConfig cfg)
+    {
+        var instances = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "instances");
+        if (Directory.Exists(instances) && Directory.EnumerateFiles(instances, "*.qcow2").Any())
+            throw new InvalidOperationException(
+                "Thin-clone instances depend on this primary disk as their backing file. Delete the clones before compacting, resizing or replacing it.");
+    }
+
     public static string CreateSecretFile(string passphrase) => VmHostSafety.CreateSecretFile(passphrase);
     public static void WipeSecretFile(string? path) => VmHostSafety.WipeSecretFile(path);
 
@@ -141,6 +152,7 @@ public static class StorageEngine
     public static async Task GrowDiskAsync(VmConfig cfg, int targetGb, string passphrase, IProgress<string>? log = null)
     {
         RequirePrimary(cfg);
+        RequireNoThinClones(cfg);
         using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         var stats = GetStats(cfg);
         RequireVerified(stats);
@@ -184,6 +196,7 @@ public static class StorageEngine
     public static async Task CompactAndShrinkAsync(VmConfig cfg, int targetGb, string passphrase, IProgress<string>? log = null)
     {
         RequirePrimary(cfg);
+        RequireNoThinClones(cfg);
         using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         var stats = GetStats(cfg);
         RequireVerified(stats);
@@ -246,6 +259,7 @@ public static class StorageEngine
     public static async Task ImportUnencryptedVaultAsync(VmConfig cfg, string sourceQcow2)
     {
         RequirePrimary(cfg);
+        RequireNoThinClones(cfg);
         using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         string destination = GetDiskPath(cfg);
         DiskStats? candidate = null;

@@ -1860,7 +1860,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
     {
         Stop();
         _adbPort = adbPort;
-        _sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
+        _sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
 
         Exception? lastErr = null;
         for (int p = preferredPort; p < preferredPort + 8; p++)

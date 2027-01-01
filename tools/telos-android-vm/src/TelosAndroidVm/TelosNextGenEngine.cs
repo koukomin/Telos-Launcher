@@ -172,7 +172,7 @@ public sealed class TelosQrHandoffServer : IDisposable
         Stop();
         _targetDir = Path.Combine(cfg.SharedFolderPath, "FromPhone");
         Directory.CreateDirectory(_targetDir);
-        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(6)).ToLowerInvariant();
+        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
 
         var listener = new TcpListener(IPAddress.Any, 0);
         listener.Start();

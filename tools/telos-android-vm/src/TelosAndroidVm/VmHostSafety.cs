@@ -234,8 +234,22 @@ internal static class VmHostSafety
         catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { return false; }
     }
 
-    internal static bool AcceleratorListed(string output, string candidate) =>
-        output.Split('\n').Any(line => line.Trim().Equals(candidate, StringComparison.OrdinalIgnoreCase));
+    internal static bool AcceleratorListed(string output, string candidate)
+    {
+        // Candidates may carry QEMU options ("whpx,kernel-irqchip=off") while
+        // `-accel help` lists only the bare accelerator name ("whpx").
+        string name = candidate.Split(',', 2)[0].Trim();
+        return name.Length > 0 && output.Split('\n').Any(line =>
+            line.Trim().TrimEnd('\r').Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Quotes one argument for the guest shell. `adb shell a b` rejoins its
+    /// arguments with spaces and the guest shell re-parses them, so unquoted
+    /// user text containing ';', '$()' or quotes would run as guest commands.
+    /// </summary>
+    internal static string AdbShellQuote(string value) =>
+        "'" + value.Replace("'", "'\\''") + "'";
 
     internal static bool IsSafeSharedName(string name)
     {
