@@ -23,11 +23,45 @@ try
 {
     var cfg = new VmConfig { InstallMode = "portable", ActiveInstanceName = "default", AdbPort = 5557,
         VncPort = 5907, MonitorPort = 4447, SharedFolderPath = shared, VaultEncrypted = true, DiskSizeGb = 64 };
+    Check(!cfg.EnableClipboardSync && !cfg.EnableNotificationForwarding && !cfg.AutoBidirectionalClipboard &&
+        !cfg.EnableSharedBridge && !cfg.UseFastSharedFolder && cfg.SharingConsentVersion == 0);
+    File.WriteAllText(config, """
+        {"InstallMode":"portable","SetupCompleted":true,"EnableClipboardSync":true,
+         "EnableNotificationForwarding":true,"AutoBidirectionalClipboard":true,"UseFastSharedFolder":true}
+        """);
+    var legacy = ConfigStore.Load();
+    Check(legacy.EnableClipboardSync && legacy.EnableNotificationForwarding && legacy.AutoBidirectionalClipboard &&
+        legacy.UseFastSharedFolder && !legacy.EnableSharedBridge && legacy.SharingConsentVersion == 0 &&
+        legacy.ClipboardSendConsent == null && legacy.NotificationForwardingConsent == null);
+    Check(VmInstanceManager.BuildFastSharedArgs(legacy) == "");
+    ConfigStore.BeginSharingConsentReview(legacy);
+    legacy.ClipboardSendConsent = true;
+    legacy.NotificationForwardingConsent = false;
+    ConfigStore.Save(legacy);
+    var reviewed = ConfigStore.Load();
+    Check(reviewed.SharingConsentVersion == 1 && reviewed.ClipboardSendConsent == true &&
+        reviewed.NotificationForwardingConsent == false && reviewed.ClipboardReceiveConsent == null &&
+        reviewed.FastSharedFolderConsent == null && reviewed.EnableNotificationForwarding);
+    reviewed.SharedFolderPath = Path.Combine(work, "test-share");
+    reviewed.UseFastSharedFolder = true; reviewed.FastSharedFolderConsent = true;
+    if (PlatformInfo.IsLinux || PlatformInfo.IsMacOS)
+    {
+        string mountArgs = VmInstanceManager.BuildFastSharedArgs(reviewed);
+        Check(mountArgs.Contains(Path.Combine(reviewed.SharedFolderPath, "FastShare")));
+        Check(Directory.Exists(Path.Combine(reviewed.SharedFolderPath, "FastShare")));
+    }
+    reviewed.IncognitoMode = true;
+    Check(VmInstanceManager.BuildFastSharedArgs(reviewed) == "");
+    Console.WriteLine("PASS new/missing defaults off, legacy choices retained pending review, explicit consent true/false persisted and 9p scoped/Incognito blocked");
+
     ConfigStore.Save(cfg);
     Directory.CreateDirectory(instances);
     File.WriteAllText(Path.Combine(instances, "fixture.qcow2"), "fake disk: no VM is launched");
+    cfg.EnableSharedBridge = true; cfg.SharedBridgeConsent = true; cfg.SharingConsentVersion = 1;
+    ConfigStore.Save(cfg);
     var clone = ConfigStore.Load("fixture");
-    Check(clone.ActiveInstanceName == "fixture" && !clone.VaultEncrypted);
+    Check(clone.ActiveInstanceName == "fixture" && !clone.VaultEncrypted &&
+        !clone.EnableSharedBridge && clone.SharedBridgeConsent == null && clone.SharingConsentVersion == 0);
     clone.Language = "el";
     ConfigStore.Save(clone);
     Check(ConfigStore.Load().ActiveInstanceName == "default" && ConfigStore.Load().VaultEncrypted);
@@ -62,14 +96,29 @@ try
     Reject(() => NamedSnapshotManager.ImportPortableTvm(cfg, archive));
     Check(File.ReadAllText(config) == original);
     var transfer = new VmConfig { ActiveInstanceName = "different", InstallMode = "installed",
-        VaultEncrypted = false, DiskSizeGb = 128, AdbPort = 6666, SharedFolderPath = "/arbitrary", Language = "el" };
+        VaultEncrypted = false, DiskSizeGb = 128, AdbPort = 6666, SharedFolderPath = "/arbitrary", Language = "el",
+        SharingConsentVersion = 1, EnableClipboardSync = true, ClipboardSendConsent = true,
+        EnableSharedBridge = false, SharedBridgeConsent = false, AutoBidirectionalClipboard = true,
+        ClipboardReceiveConsent = true, EnableNotificationForwarding = true, NotificationForwardingConsent = true };
     Build(("manifest.json", manifest), ("config.json", JsonSerializer.Serialize(transfer)), ("keymaps.json", "[{}]"));
     NamedSnapshotManager.ImportPortableTvm(cfg, archive);
     var after = ConfigStore.Load();
     Check(after.VaultEncrypted && after.DiskSizeGb == 64 && after.AdbPort == 5557 &&
         after.ActiveInstanceName == "default" && after.SharedFolderPath == shared && after.Language == "el");
+    Check(after.EnableSharedBridge && after.SharedBridgeConsent == true &&
+        !after.EnableClipboardSync && after.ClipboardSendConsent == null &&
+        !after.AutoBidirectionalClipboard && !after.EnableNotificationForwarding);
     Check(File.ReadAllText(keymaps) == "[{}]");
-    Console.WriteLine("PASS profile archive path/duplicate/size/invalid JSON rejection and local vault state preservation");
+    string exported = Path.Combine(work, "exported.tvm");
+    NamedSnapshotManager.ExportPortableTvm(after, exported);
+    using (var z = ZipFile.OpenRead(exported))
+    using (var input = z.GetEntry("config.json")!.Open())
+    {
+        var exportedConfig = JsonSerializer.Deserialize<VmConfig>(input)!;
+        Check(exportedConfig.EnableSharedBridge && exportedConfig.SharedBridgeConsent == null &&
+            exportedConfig.SharingConsentVersion == 0);
+    }
+    Console.WriteLine("PASS profile archive path/duplicate/size/invalid JSON rejection and local vault state preservation; export carries no consent");
 }
 finally
 {

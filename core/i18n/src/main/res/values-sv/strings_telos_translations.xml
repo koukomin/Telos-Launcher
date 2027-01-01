@@ -974,4 +974,24 @@
     <string name="camera_ui_af_pending">AF-lås inväntar bekräftelse</string>
     <string name="camera_ui_af_unfocused">AF låst, fokus inte bekräftat</string>
     <string name="camera_ui_af_hold_failed">Det gick inte att hålla fokus på den här kameran</string>
+    <string name="akou_retry">Försök igen</string>
+    <string name="akou_history_loading">Läser in historiken…</string>
+    <string name="akou_history_empty">Inga identifierade låtar ännu. Tryck på kulan medan musik spelas.</string>
+    <string name="akou_history_all">Hela historiken (%1$d)</string>
+    <string name="akou_history_search">Sök i historiken</string>
+    <string name="akou_clear_confirm">Ta bort alla %1$d identifierade låtar från historiken? Detta kan inte ångras.</string>
+    <string name="akou_stop_listening">Sluta lyssna</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favoriter (%1$d)</string>
+    <string name="akou_favorites_empty">Inga favoriter ännu. Fäst en låt bland favoriterna via låtens meny.</string>
+    <string name="akou_pin">Fäst bland favoriterna</string>
+    <string name="akou_unpin">Ta bort från favoriterna</string>
+    <string name="akou_deleted">Borttagen från historiken</string>
+    <string name="akou_undo">Ångra</string>
+    <string name="akou_offline">Ingen internetanslutning. Akou behöver internet för att identifiera musik.</string>
+    <string name="akou_network_unverified">Internetåtkomst har inte bekräftats. Identifieringen kan misslyckas.</string>
+    <string name="akou_recording_elapsed">Spelar in · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Letar efter en länk till låten…</string>
+    <string name="akou_share_search_fallback">Länken till låten är inte tillgänglig. Delar en söklänk i stället.</string>
+    <string name="akou_share_unavailable">Ingen app kan dela den här länken.</string>
 </resources>

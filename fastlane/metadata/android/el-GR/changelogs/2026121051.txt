@@ -1,0 +1,1 @@
+- test(ui): commit Roborazzi baselines for SearchEmptyState

@@ -904,4 +904,24 @@
     <string name="camera_ui_af_pending">AF-lås avventer bekreftelse</string>
     <string name="camera_ui_af_unfocused">AF låst, fokus ikke bekreftet</string>
     <string name="camera_ui_af_hold_failed">Kunne ikke holde fokus på dette kameraet</string>
+    <string name="akou_retry">Prøv på nytt</string>
+    <string name="akou_history_loading">Laster inn historikk…</string>
+    <string name="akou_history_empty">Ingen gjenkjente sanger ennå. Trykk på kulen mens det spilles musikk.</string>
+    <string name="akou_history_all">Hele historikken (%1$d)</string>
+    <string name="akou_history_search">Søk i historikken</string>
+    <string name="akou_clear_confirm">Fjerne alle %1$d gjenkjente sanger fra historikken? Dette kan ikke angres.</string>
+    <string name="akou_stop_listening">Slutt å lytte</string>
+    <string name="akou_favorite">Favoritt</string>
+    <string name="akou_favorites">Favoritter (%1$d)</string>
+    <string name="akou_favorites_empty">Ingen favoritter ennå. Fest en sang til favoritter via menyen for sangen.</string>
+    <string name="akou_pin">Fest til favoritter</string>
+    <string name="akou_unpin">Fjern fra favoritter</string>
+    <string name="akou_deleted">Fjernet fra historikken</string>
+    <string name="akou_undo">Angre</string>
+    <string name="akou_offline">Ingen internettilkobling. Akou trenger internett for å gjenkjenne musikk.</string>
+    <string name="akou_network_unverified">Internettilgang er ikke bekreftet. Gjenkjenningen kan mislykkes.</string>
+    <string name="akou_recording_elapsed">Tar opp · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Finner lenke til låten…</string>
+    <string name="akou_share_search_fallback">Lenke til låten er ikke tilgjengelig. Deler en søkelenke i stedet.</string>
+    <string name="akou_share_unavailable">Ingen app kan dele denne lenken.</string>
     </resources>

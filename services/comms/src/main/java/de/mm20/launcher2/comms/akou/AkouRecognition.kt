@@ -27,15 +27,19 @@ data class RecognizedSong(
     val recognizedAt: Long,
     val coverUrl: String = "",
     val year: String = "",
+    val pinned: Boolean = false,
+    val resolvedUrl: String? = null,
 )
 
 /** Audile/SongRec interoperability: only an on-device fingerprint leaves the phone. */
 object AkouRecognition {
+    const val RECORDING_SECONDS = 10
+    private const val SAMPLE_RATE = 16000
     private val client by lazy { OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build() }
 
     @Suppress("MissingPermission")
-    suspend fun record(): ShortArray {
-        val samples = ShortArray(16000 * 10)
+    suspend fun record(onElapsedSeconds: (Int) -> Unit = {}): ShortArray {
+        val samples = ShortArray(SAMPLE_RATE * RECORDING_SECONDS)
         try {
             withContext(Dispatchers.IO) {
                 val minimum = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -46,7 +50,20 @@ object AkouRecognition {
                     check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Microphone initialization failed" }
                     recorder.startRecording()
                     check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone unavailable" }
-                    fillAkouSample(samples, SystemClock.elapsedRealtime() + 15000, SystemClock::elapsedRealtime) { offset, count ->
+                    var lastSecond = 0
+                    onElapsedSeconds(0)
+                    fillAkouSample(
+                        samples,
+                        SystemClock.elapsedRealtime() + 15000,
+                        SystemClock::elapsedRealtime,
+                        onProgress = { filled ->
+                            val seconds = filled / SAMPLE_RATE
+                            if (seconds != lastSecond) {
+                                lastSecond = seconds
+                                onElapsedSeconds(seconds)
+                            }
+                        },
+                    ) { offset, count ->
                         recorder.read(samples, offset, count, AudioRecord.READ_NON_BLOCKING)
                     }
                 } finally {

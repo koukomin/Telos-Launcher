@@ -1,8 +1,6 @@
 package de.mm20.launcher2.ui.launcher
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,21 +10,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.globalactions.RecentsStore
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideSettings
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.theme.TelosAppSurface
 import de.mm20.launcher2.ui.theme.TelosAppTheme
@@ -40,25 +36,17 @@ class TelosRecentsActivity : BaseActivity() {
                 ProvideSettings {
                     OverlayHost {
                         val tasks by RecentsStore.tasks.collectAsState()
-                        Scaffold(
-                            topBar = {
-                                TopAppBar(
-                                    title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_recents_title))  } },
-                                    navigationIcon = {
-                                        IconButton(onClick = { finish() }) {
-                                            Icon(
-                                                painter = painterResource(BaseR.drawable.arrow_back_24px),
-                                                contentDescription = null,
-                                            )
-                                        }
-                                    },
-                                    actions = {
-                                        TextButton(onClick = { RecentsStore.clear() }) {
-                                            Text(stringResource(I18nR.string.telos_recents_clear))
-                                        }
-                                    },
-                                )
-                            }
+                        TelosAppScaffold(
+                            title = stringResource(I18nR.string.telos_recents_title),
+                            showBackButton = true,
+                            onBack = { finish() },
+                            containerColor = MaterialTheme.colorScheme.background,
+                            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+                            actions = {
+                                TextButton(onClick = { RecentsStore.clear() }) {
+                                    Text(stringResource(I18nR.string.telos_recents_clear))
+                                }
+                            },
                         ) { padding ->
                             LazyColumn(modifier = Modifier.padding(padding)) {
                                 items(tasks, key = { "${it.packageName}:${it.className}:${it.time}" }) { task ->

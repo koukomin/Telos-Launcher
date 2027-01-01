@@ -895,4 +895,24 @@
     <string name="camera_ui_af_pending">正在等待 AF 锁定确认</string>
     <string name="camera_ui_af_unfocused">AF 已锁定，对焦尚未确认</string>
     <string name="camera_ui_af_hold_failed">无法在此摄像头上保持对焦</string>
+        <string name="akou_retry">重试</string>
+    <string name="akou_history_loading">正在加载历史记录…</string>
+    <string name="akou_history_empty">尚未识别任何歌曲。播放音乐时轻触圆形按钮。</string>
+    <string name="akou_history_all">全部历史记录 (%1$d)</string>
+    <string name="akou_history_search">搜索历史记录</string>
+    <string name="akou_clear_confirm">要从历史记录中移除全部 %1$d 首已识别歌曲吗？此操作无法撤销。</string>
+    <string name="akou_stop_listening">停止聆听</string>
+    <string name="akou_favorite">收藏</string>
+    <string name="akou_favorites">收藏夹 (%1$d)</string>
+    <string name="akou_favorites_empty">暂无收藏。通过歌曲菜单将歌曲固定到收藏夹。</string>
+    <string name="akou_pin">固定到收藏夹</string>
+    <string name="akou_unpin">从收藏夹移除</string>
+    <string name="akou_deleted">已从历史记录移除</string>
+    <string name="akou_undo">撤销</string>
+    <string name="akou_offline">无互联网连接。Akou 需要联网才能识别音乐。</string>
+    <string name="akou_network_unverified">尚未确认互联网连接，识别可能失败。</string>
+    <string name="akou_recording_elapsed">正在录音 · %1$d / %2$d 秒</string>
+    <string name="akou_resolving_share">正在查找歌曲链接…</string>
+    <string name="akou_share_search_fallback">歌曲链接不可用，改为分享搜索链接。</string>
+    <string name="akou_share_unavailable">没有应用可以分享此链接。</string>
     </resources>

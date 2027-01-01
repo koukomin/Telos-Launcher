@@ -753,4 +753,24 @@
     <string name="camera_ui_af_pending">Bloqueig d’AF pendent de confirmació</string>
     <string name="camera_ui_af_unfocused">AF blocat, enfocament no confirmat</string>
     <string name="camera_ui_af_hold_failed">No s’ha pogut mantenir l’enfocament en aquesta càmera</string>
+    <string name="akou_retry">Torna-ho a provar</string>
+    <string name="akou_history_loading">Carregant l’historial…</string>
+    <string name="akou_history_empty">Encara no s’ha reconegut cap cançó. Toca l’esfera mentre sona la música.</string>
+    <string name="akou_history_all">Tot l’historial (%1$d)</string>
+    <string name="akou_history_search">Cerca a l’historial</string>
+    <string name="akou_clear_confirm">Vols eliminar de l’historial totes les %1$d cançons reconegudes? Aquesta acció no es pot desfer.</string>
+    <string name="akou_stop_listening">Deixa d’escoltar</string>
+    <string name="akou_favorite">Preferit</string>
+    <string name="akou_favorites">Preferits (%1$d)</string>
+    <string name="akou_favorites_empty">Encara no hi ha preferits. Fixa una cançó des del seu menú.</string>
+    <string name="akou_pin">Fixa als preferits</string>
+    <string name="akou_unpin">Elimina dels preferits</string>
+    <string name="akou_deleted">Eliminada de l’historial</string>
+    <string name="akou_undo">Desfés</string>
+    <string name="akou_offline">No hi ha connexió a Internet. Akou necessita Internet per identificar música.</string>
+    <string name="akou_network_unverified">No s’ha confirmat l’accés a Internet. El reconeixement pot fallar.</string>
+    <string name="akou_recording_elapsed">Enregistrant · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Cercant l’enllaç de la cançó…</string>
+    <string name="akou_share_search_fallback">L’enllaç de la cançó no està disponible. Es compartirà un enllaç de cerca.</string>
+    <string name="akou_share_unavailable">Cap aplicació no pot compartir aquest enllaç.</string>
     </resources>

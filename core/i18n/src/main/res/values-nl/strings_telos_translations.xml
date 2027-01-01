@@ -1329,4 +1329,24 @@
     <string name="camera_ui_af_pending">AF-vergrendeling wacht op bevestiging</string>
     <string name="camera_ui_af_unfocused">AF vergrendeld, scherpstelling niet bevestigd</string>
     <string name="camera_ui_af_hold_failed">Kon de scherpstelling op deze camera niet vasthouden</string>
+    <string name="akou_retry">Opnieuw proberen</string>
+    <string name="akou_history_loading">Geschiedenis laden…</string>
+    <string name="akou_history_empty">Nog geen nummers herkend. Tik op de bol terwijl er muziek wordt afgespeeld.</string>
+    <string name="akou_history_all">Volledige geschiedenis (%1$d)</string>
+    <string name="akou_history_search">In geschiedenis zoeken</string>
+    <string name="akou_clear_confirm">Alle %1$d herkende nummers uit de geschiedenis verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="akou_stop_listening">Stoppen met luisteren</string>
+    <string name="akou_favorite">Favoriet</string>
+    <string name="akou_favorites">Favorieten (%1$d)</string>
+    <string name="akou_favorites_empty">Nog geen favorieten. Zet een nummer vast via het menu.</string>
+    <string name="akou_pin">Vastzetten bij favorieten</string>
+    <string name="akou_unpin">Verwijderen uit favorieten</string>
+    <string name="akou_deleted">Verwijderd uit geschiedenis</string>
+    <string name="akou_undo">Ongedaan maken</string>
+    <string name="akou_offline">Geen internetverbinding. Akou heeft internet nodig om muziek te herkennen.</string>
+    <string name="akou_network_unverified">Internettoegang is niet bevestigd. Herkenning kan mislukken.</string>
+    <string name="akou_recording_elapsed">Opname · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Link naar nummer zoeken…</string>
+    <string name="akou_share_search_fallback">Link naar nummer niet beschikbaar. Er wordt in plaats daarvan een zoeklink gedeeld.</string>
+    <string name="akou_share_unavailable">Geen app kan deze link delen.</string>
     </resources>

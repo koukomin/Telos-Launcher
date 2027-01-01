@@ -945,4 +945,24 @@
     <string name="camera_ui_af_pending">Blocarea focalizării automate (AF) în așteptarea confirmării</string>
     <string name="camera_ui_af_unfocused">Focalizare automată (AF) blocată, focalizarea nu este confirmată</string>
     <string name="camera_ui_af_hold_failed">Nu s-a putut menține focalizarea pe această cameră</string>
+    <string name="akou_retry">Reîncearcă</string>
+    <string name="akou_history_loading">Se încarcă istoricul…</string>
+    <string name="akou_history_empty">Încă nu există melodii recunoscute. Atinge sfera în timp ce se redă muzică.</string>
+    <string name="akou_history_all">Tot istoricul (%1$d)</string>
+    <string name="akou_history_search">Caută în istoric</string>
+    <string name="akou_clear_confirm">Elimini toate melodiile recunoscute (%1$d) din istoric? Această acțiune nu poate fi anulată.</string>
+    <string name="akou_stop_listening">Oprește ascultarea</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favorite (%1$d)</string>
+    <string name="akou_favorites_empty">Încă nu ai favorite. Fixează o melodie din meniul ei.</string>
+    <string name="akou_pin">Fixează la favorite</string>
+    <string name="akou_unpin">Elimină din favorite</string>
+    <string name="akou_deleted">Eliminat din istoric</string>
+    <string name="akou_undo">Anulează</string>
+    <string name="akou_offline">Nu există conexiune la internet. Akou are nevoie de internet pentru a identifica muzica.</string>
+    <string name="akou_network_unverified">Accesul la internet nu este confirmat. Recunoașterea poate eșua.</string>
+    <string name="akou_recording_elapsed">Se înregistrează · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Se caută un link către melodie…</string>
+    <string name="akou_share_search_fallback">Linkul melodiei nu este disponibil. Se distribuie în schimb un link de căutare.</string>
+    <string name="akou_share_unavailable">Nicio aplicație nu poate distribui acest link.</string>
 </resources>

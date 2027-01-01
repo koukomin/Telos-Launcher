@@ -5,7 +5,19 @@
     <string name="akou_history_empty">Δεν υπάρχουν αναγνωρισμένα τραγούδια ακόμα. Πάτα την σφαίρα ενώ παίζει μουσική.</string>
     <string name="akou_history_all">Όλο το ιστορικό (%1$d)</string>
     <string name="akou_history_search">Αναζήτηση ιστορικού</string>
-    <string name="akou_delete_confirm">Αφαίρεση του «%1$s» από %2$s από το ιστορικό;</string>
     <string name="akou_clear_confirm">Αφαίρεση και των %1$d αναγνωρισμένων τραγουδιών από το ιστορικό; Δεν αναιρείται.</string>
     <string name="akou_stop_listening">Διακοπή ακρόασης</string>
+    <string name="akou_favorite">Αγαπημένο</string>
+    <string name="akou_favorites">Αγαπημένα (%1$d)</string>
+    <string name="akou_favorites_empty">Δεν υπάρχουν αγαπημένα ακόμα. Καρφίτσωσε ένα τραγούδι από το μενού του.</string>
+    <string name="akou_pin">Καρφίτσωμα στα αγαπημένα</string>
+    <string name="akou_unpin">Αφαίρεση από τα αγαπημένα</string>
+    <string name="akou_deleted">Αφαιρέθηκε από το ιστορικό</string>
+    <string name="akou_undo">Αναίρεση</string>
+    <string name="akou_offline">Δεν υπάρχει σύνδεση στο διαδίκτυο. Το Akou χρειάζεται σύνδεση για αναγνώριση μουσικής.</string>
+    <string name="akou_network_unverified">Η πρόσβαση στο διαδίκτυο δεν είναι επιβεβαιωμένη. Η αναγνώριση μπορεί να αποτύχει.</string>
+    <string name="akou_recording_elapsed">Ηχογράφηση · %1$d / %2$d δ</string>
+    <string name="akou_resolving_share">Εύρεση συνδέσμου τραγουδιού…</string>
+    <string name="akou_share_search_fallback">Ο σύνδεσμος τραγουδιού δεν είναι διαθέσιμος. Κοινοποιείται σύνδεσμος αναζήτησης.</string>
+    <string name="akou_share_unavailable">Δεν βρέθηκε εφαρμογή για την κοινοποίηση του συνδέσμου.</string>
 </resources>

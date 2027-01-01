@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
@@ -343,7 +342,7 @@ private fun HeroCard(video: VideoItem, onPlay: () -> Unit) {
     val selected = video.uri.toString() in selection?.keys.orEmpty()
     val progress = remember(video.uri, libraryVersion.intValue) { ResumeStore.progress(context, video.uri) }
     val seen = remember(video.uri, libraryVersion.intValue) { ResumeStore.isWatched(context, video.uri) }
-    val shape = RoundedCornerShape(28.dp)
+    val shape = MaterialTheme.shapes.extraLarge
     Box(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(16f / 9f)
             .shadow(8.dp, shape).clip(shape).border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, shape)
@@ -404,7 +403,7 @@ private fun PosterShelf(groups: List<VideoGroup>, metas: Map<String, VideoMeta?>
 fun PosterCard(g: VideoGroup, meta: VideoMeta?, modifier: Modifier, onOpen: (VideoGroup) -> Unit) {
     val context = LocalContext.current
     val watched = remember(g.items, libraryVersion.intValue) { g.items.isNotEmpty() && g.items.all { ResumeStore.isWatched(context, it.uri) } }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.large
     Column(modifier.pressScale({ onOpen(g) })) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).shadow(4.dp, shape).clip(shape)) {
             if (meta?.posterUrl != null) {
@@ -443,7 +442,7 @@ private fun WideCard(video: VideoItem, width: Int = 260, onClick: () -> Unit) {
     val selected = video.uri.toString() in selection?.keys.orEmpty()
     val progress = remember(video.uri, libraryVersion.intValue) { ResumeStore.progress(context, video.uri) }
     val seen = remember(video.uri, libraryVersion.intValue) { ResumeStore.isWatched(context, video.uri) }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.large
     Column(Modifier.width(width.dp).clickable {
         if (selection?.keys?.isNotEmpty() == true) selection.toggle(video.uri.toString()) else onClick()
     }.semantics {

@@ -499,4 +499,24 @@
     <string name="camera_ui_af_pending">Blocage AF in attende de confirmation</string>
     <string name="camera_ui_af_unfocused">AF blocate, foco non confirmate</string>
     <string name="camera_ui_af_hold_failed">Non esseva possibile mantener le foco in iste camera</string>
+    <string name="akou_retry">Retentar</string>
+    <string name="akou_history_loading">Cargante le historia…</string>
+    <string name="akou_history_empty">Nulle canto ancora recognoscite. Tocca le sfera durante que le musica sona.</string>
+    <string name="akou_history_all">Tote le historia (%1$d)</string>
+    <string name="akou_history_search">Cercar in le historia</string>
+    <string name="akou_clear_confirm">Remover tote le %1$d cantos recognoscite del historia? Isto non pote esser annullate.</string>
+    <string name="akou_stop_listening">Cessar de ascoltar</string>
+    <string name="akou_favorites_empty">Nulle favorite ancora. Fixa un canto per su menu.</string>
+    <string name="akou_pin">Fixar al favorites</string>
+    <string name="akou_unpin">Remover del favorites</string>
+    <string name="akou_deleted">Removite del historia</string>
+    <string name="akou_undo">Disfacer</string>
+    <string name="akou_offline">Nulle connexion a Internet. Akou necessita Internet pro identificar musica.</string>
+    <string name="akou_network_unverified">Le accesso a Internet non es confirmate. Le recognition pote faller.</string>
+    <string name="akou_recording_elapsed">Registrante · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Cercante un ligamine al canto…</string>
+    <string name="akou_share_search_fallback">Ligamine al canto indisponibile. Compartiente un ligamine de recerca in su loco.</string>
+    <string name="akou_share_unavailable">Nulle application pote compartir iste ligamine.</string>
+    <string name="akou_favorite">Favorito</string>
+    <string name="akou_favorites">Favoritos (%1$d)</string>
     </resources>

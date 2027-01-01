@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.screenrec
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.Role
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -30,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -62,7 +62,6 @@ import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.net.toFile
 import androidx.core.content.ContextCompat
@@ -236,29 +235,29 @@ fun ScreenRecorderScreen() {
                                 .shadow(20.dp, CircleShape, ambientColor = recordingColor, spotColor = recordingColor)
                                 .clip(CircleShape)
                                 .background(Brush.verticalGradient(listOf(Color(0xFFFF7A6E), Color(0xFFE53935))))
-                                .clickable(onClickLabel = stringResource(I18nR.string.screenrec_start), onClick = ::start),
+                                .clickable(onClickLabel = stringResource(I18nR.string.screenrec_start), role = Role.Button, onClick = ::start),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(painterResource(BaseR.drawable.ic_glyph_screen_recorder), contentDescription = stringResource(I18nR.string.screenrec_start), tint = Color.White, modifier = Modifier.size(40.dp))
                         }
                         TelosDotMatrixText(
                             text = stringResource(I18nR.string.screenrec_start).uppercase(java.util.Locale.getDefault()),
-                            fontSize = 12.sp,
+                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
                             color = accentCyan,
                             modifier = Modifier.padding(top = 10.dp)
                         )
                     }
                     ScreenRecStatus.Countdown -> {
-                        TelosDotMatrixText(state.countdown.toString(), fontSize = 64.sp, color = accentCyan)
+                        TelosDotMatrixText(state.countdown.toString(), fontSize = MaterialTheme.typography.displayLarge.fontSize, color = accentCyan)
                         TextButton(onClick = { ScreenRecorderService.stop(context) }) { Text(stringResource(I18nR.string.voice_cancel)) }
                     }
                     ScreenRecStatus.Recording, ScreenRecStatus.Paused -> {
                         TelosDotMatrixText(
                             text = stringResource(if (state.status == ScreenRecStatus.Paused) I18nR.string.screenrec_paused else I18nR.string.screenrec_recording).uppercase(),
-                            fontSize = 11.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             color = if (state.status == ScreenRecStatus.Paused) accentOrange else recordingColor,
                         )
-                        Text(formatRecordingDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
+                        Text(formatRecordingDuration(state.elapsedMs), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { ScreenRecorderService.togglePause(context) },
@@ -272,9 +271,9 @@ fun ScreenRecorderScreen() {
                             }
                             Box(
                                 Modifier.size(72.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFFFF7A6E), Color(0xFFE53935))))
-                                    .clickable(onClickLabel = stringResource(I18nR.string.voice_stop)) { ScreenRecorderService.stop(context) },
+                                    .clickable(onClickLabel = stringResource(I18nR.string.voice_stop), role = Role.Button) { ScreenRecorderService.stop(context) },
                                 contentAlignment = Alignment.Center,
-                            ) { Box(Modifier.size(24.dp).clip(RoundedCornerShape(5.dp)).background(Color.White)) }
+                            ) { Box(Modifier.size(24.dp).clip(MaterialTheme.shapes.extraSmall).background(Color.White)) }
                         }
                     }
                 }

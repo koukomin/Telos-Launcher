@@ -148,11 +148,18 @@ fun TelosKeyboardSettingsScreen() {
             }
 
             PreferenceCategory(title = stringResource(I18nR.string.keyboard_settings_category)) {
+                // Canonical owner: DataStore searchBar.privateKeyboard (same key as
+                // Settings > Search > Private keyboard). No in-memory-only toggle.
+                val searchUiSettings =
+                    org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.SearchUiSettings>()
+                val privateKeyboard by searchUiSettings.privateKeyboard
+                    .collectAsStateWithLifecycle(initialValue = null)
                 SwitchPreference(
                     title = stringResource(I18nR.string.keyboard_incognito_title),
                     summary = stringResource(I18nR.string.preference_private_keyboard_summary),
-                    value = TelosKeyboardState.isIncognitoMode,
-                    onValueChanged = { TelosKeyboardState.isIncognitoMode = it },
+                    value = privateKeyboard != false,
+                    enabled = privateKeyboard != null,
+                    onValueChanged = searchUiSettings::setPrivateKeyboard,
                 )
                 
                 val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)

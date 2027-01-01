@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,12 +34,12 @@ import java.util.Date
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 
 @Composable
@@ -60,7 +59,7 @@ internal fun FitSourcesPane(
     onOpenVendor: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val neonCyan = Color(0xFF00F0FF)
+    val primaryAccent = telosAccentFor(0)
     val packages = health.metricSources.values.flatMap { it.packages }.toSet()
     val sourceLabels by produceState(emptyMap<String, String>(), packages) {
         value = withContext(Dispatchers.IO) {
@@ -76,8 +75,8 @@ internal fun FitSourcesPane(
     ) {
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = Color(0xFFFF007F)),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = telosAccentFor(2)),
+                shape = MaterialTheme.shapes.large,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -130,8 +129,8 @@ internal fun FitSourcesPane(
                 }
             } else if (installed) I18nR.string.fit_source_installed_bridge else I18nR.string.fit_source_not_installed
             Surface(
-                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = neonCyan),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = primaryAccent),
+                shape = MaterialTheme.shapes.large,
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, fontWeight = FontWeight.Bold)

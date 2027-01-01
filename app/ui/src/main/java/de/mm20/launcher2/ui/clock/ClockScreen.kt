@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.clock
 
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -17,6 +16,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -113,7 +114,7 @@ fun ClockScreen() {
         }
         val nightTimeFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
         val nightDateFormat = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy") }
-        Column(Modifier.fillMaxSize().background(Color.Black).clickable { night = false }
+        Column(Modifier.fillMaxSize().background(Color.Black).clickable(role = Role.Button) { night = false }
             .verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             ClockDigits(now.format(nightTimeFormat), Color.Red)
@@ -124,15 +125,16 @@ fun ClockScreen() {
     }
     val showBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
     val onBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
-    Scaffold(containerColor = Color.Transparent, topBar = {
-        TopAppBar(title = { TelosCyberHeading { Text(stringResource(I18nR.string.preference_screen_clockwidget)) } }, navigationIcon = {
-            if (showBack) {
-                IconButton(onClick = onBack) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
+    TelosAppScaffold(
+        title = stringResource(I18nR.string.preference_screen_clockwidget),
+        showBackButton = showBack,
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { night = true }) {
+                Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
             }
-        }, actions = { IconButton(onClick = { night = true }) {
-            Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
-        }         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent))
-    }) { padding ->
+        },
+    ) { padding ->
         val accentCyan = telosAccentFor(0)
         val accentMagenta = telosAccentFor(2)
         val accentGreen = telosAccentFor(1)
@@ -208,7 +210,7 @@ fun ClockScreen() {
             } else {
                 Column(Modifier.fillMaxSize()) {
                     if (shortHeight) {
-                        TelosDotMatrixText(now.format(timeHudFormat), fontSize = 11.sp, color = accentCyan, modifier = Modifier.padding(vertical = 4.dp))
+                        TelosDotMatrixText(now.format(timeHudFormat), fontSize = MaterialTheme.typography.labelSmall.fontSize, color = accentCyan, modifier = Modifier.padding(vertical = 4.dp))
                     } else {
                         CyberAnalogClock(now, Modifier.padding(vertical = 8.dp))
                     }
@@ -467,7 +469,7 @@ private fun AlarmTab() {
         items(alarms, key = { it.id }) { alarm ->
             Column(Modifier.fillMaxWidth().telosTechCard(borderColor = accentGreen, alpha = 0.4f).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).clickable { editing = alarm }) {
+                    Column(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button) { editing = alarm }) {
                         Text("%02d:%02d".format(alarm.hour, alarm.minute), style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Monospace)
                         Text(alarm.label.ifBlank { context.getString(I18nR.string.clock_alarm) })
                         Text(alarm.soundName.ifBlank { context.getString(I18nR.string.clock_default_sound) }, style = MaterialTheme.typography.bodySmall)

@@ -646,4 +646,24 @@
     <string name="camera_ui_af_pending">قفل فوکوس خودکار (AF) در انتظار تأیید</string>
     <string name="camera_ui_af_unfocused">فوکوس خودکار (AF) قفل است، فوکوس تأیید نشده است</string>
     <string name="camera_ui_af_hold_failed">ثابت نگه داشتن فوکوس در این دوربین ممکن نبود</string>
+    <string name="akou_retry">تلاش دوباره</string>
+    <string name="akou_history_loading">در حال بارگیری تاریخچه…</string>
+    <string name="akou_history_empty">هنوز آهنگی شناسایی نشده است. هنگام پخش موسیقی روی گوی ضربه بزنید.</string>
+    <string name="akou_history_all">همهٔ تاریخچه (%1$d)</string>
+    <string name="akou_history_search">جستجو در تاریخچه</string>
+    <string name="akou_clear_confirm">همهٔ آهنگ‌های شناسایی‌شده (%1$d) از تاریخچه حذف شوند؟ این کار قابل بازگشت نیست.</string>
+    <string name="akou_stop_listening">توقف گوش دادن</string>
+    <string name="akou_favorite">علاقه‌مندی</string>
+    <string name="akou_favorites">علاقه‌مندی‌ها (%1$d)</string>
+    <string name="akou_favorites_empty">هنوز آهنگ مورد علاقه‌ای وجود ندارد. از منوی آهنگ آن را سنجاق کنید.</string>
+    <string name="akou_pin">سنجاق کردن به علاقه‌مندی‌ها</string>
+    <string name="akou_unpin">حذف از علاقه‌مندی‌ها</string>
+    <string name="akou_deleted">از تاریخچه حذف شد</string>
+    <string name="akou_undo">واگرد</string>
+    <string name="akou_offline">اتصال اینترنت وجود ندارد. Akou برای شناسایی موسیقی به اینترنت نیاز دارد.</string>
+    <string name="akou_network_unverified">دسترسی به اینترنت تأیید نشده است. ممکن است شناسایی ناموفق باشد.</string>
+    <string name="akou_recording_elapsed">در حال ضبط · %1$d / %2$d ثانیه</string>
+    <string name="akou_resolving_share">در حال یافتن پیوند آهنگ…</string>
+    <string name="akou_share_search_fallback">پیوند آهنگ در دسترس نیست. به‌جای آن پیوند جستجو به اشتراک گذاشته می‌شود.</string>
+    <string name="akou_share_unavailable">هیچ برنامه‌ای نمی‌تواند این پیوند را به اشتراک بگذارد.</string>
     </resources>

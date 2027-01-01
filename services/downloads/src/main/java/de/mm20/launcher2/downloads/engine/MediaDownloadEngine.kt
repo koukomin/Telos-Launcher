@@ -53,62 +53,61 @@ class MediaDownloadEngine(
 
         session.update { t -> if (t.state.isActive) t.copy(media = (t.media ?: data).copy(stage = MediaStage.Starting)) else t }
 
-        val cookies = if (data.useCookies && runtime.hasCookies) {
-            File(staging, "cookies.txt").also { runtime.cookiesFile.copyTo(it, overwrite = true) }.absolutePath
-        } else null
+        // Older versions staged the authoritative cookie file here. It is an internal
+        // reserved name, never a download output; don't retain a process-death leftover.
+        withContext(Dispatchers.IO) { File(staging, "cookies.txt").delete() }
         val limit = when {
             task.speedLimitBps > 0 -> task.speedLimitBps
             settings.speedLimitKBps > 0 -> settings.speedLimitKBps * 1024L
             else -> 0L
         }
         val proxy = settings.proxyUrl
-        val env = MediaFormats.Env(
-            stagingDir = staging.absolutePath, cookiesFile = cookies, rateLimitBps = limit, proxy = proxy,
-            userAgent = task.userAgent ?: settings.userAgent.takeIf { it.isNotBlank() }, referer = task.referer, headers = task.headers,
-        )
-        val args = MediaFormats.downloadArgs(task.url, data, env)
         val tracker = MediaProgressTracker(data.expectedBytes)
         val tail = ArrayDeque<String>()
         val latest = AtomicReference<MediaProgressTracker.Snapshot?>(null)
 
-        val result = try { coroutineScope {
-            val ticker = launch {
-                var shown: MediaProgressTracker.Snapshot? = null
-                while (isActive) {
-                    delay(700)
-                    val s = latest.get()
-                    if (s != null && s !== shown) {
-                        shown = s
-                        session.update { t ->
-                            if (!t.state.isActive) t else t.copy(
-                                state = DownloadState.Downloading,
-                                downloadedBytes = s.downloaded,
-                                totalBytes = if (s.total > 0) s.total else t.totalBytes,
-                                speedBps = s.speedBps,
-                                media = (t.media ?: data).copy(stage = s.stage),
-                            )
+        val result = runtime.withCookieSnapshot(data.useCookies) { cookies ->
+            val env = MediaFormats.Env(
+                stagingDir = staging.absolutePath, cookiesFile = cookies?.absolutePath, rateLimitBps = limit, proxy = proxy,
+                userAgent = task.userAgent ?: settings.userAgent.takeIf { it.isNotBlank() }, referer = task.referer, headers = task.headers,
+            )
+            val args = MediaFormats.downloadArgs(task.url, data, env)
+            coroutineScope {
+                val ticker = launch {
+                    var shown: MediaProgressTracker.Snapshot? = null
+                    while (isActive) {
+                        delay(700)
+                        val s = latest.get()
+                        if (s != null && s !== shown) {
+                            shown = s
+                            session.update { t ->
+                                if (!t.state.isActive) t else t.copy(
+                                    state = DownloadState.Downloading,
+                                    downloadedBytes = s.downloaded,
+                                    totalBytes = if (s.total > 0) s.total else t.totalBytes,
+                                    speedBps = s.speedBps,
+                                    media = (t.media ?: data).copy(stage = s.stage),
+                                )
+                            }
                         }
                     }
                 }
-            }
-            val run = async(Dispatchers.IO) {
-                backend.run(args, pid) { line ->
-                    synchronized(tail) { tail.addLast(line); if (tail.size > 40) tail.removeFirst() }
-                    tracker.feed(line)?.let { latest.set(it) }
+                val run = async(Dispatchers.IO) {
+                    backend.run(args, pid) { line ->
+                        synchronized(tail) { tail.addLast(line); if (tail.size > 40) tail.removeFirst() }
+                        tracker.feed(line)?.let { latest.set(it) }
+                    }
+                }
+                try {
+                    run.await()
+                } catch (e: CancellationException) {
+                    // pause or remove: kill the process, the .part files stay for the next run
+                    backend.cancel(pid)
+                    throw e
+                } finally {
+                    ticker.cancel()
                 }
             }
-            try {
-                run.await()
-            } catch (e: CancellationException) {
-                // pause or remove: kill the process, the .part files stay for the next run
-                backend.cancel(pid)
-                throw e
-            } finally {
-                ticker.cancel()
-            }
-        } } finally {
-            // the staging copy of the cookies must not stay around (a failed task keeps its staging folder)
-            cookies?.let { runCatching { File(it).delete() } }
         }
 
         if (result.exitCode != 0) {

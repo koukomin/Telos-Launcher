@@ -16,6 +16,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 /// <summary>
@@ -610,6 +613,7 @@ public static class NamedSnapshotManager
         // Sanitize config before exporting (never include credential reference)
         var sanitized = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(cfg)) ?? new VmConfig();
         sanitized.StoredSecretRef = null;
+        ConfigStore.ClearSharingConfirmations(sanitized);
         WriteTextEntry(zip, "config.json", JsonSerializer.Serialize(sanitized, JsonOpts));
         WriteTextEntry(zip, "manifest.json", JsonSerializer.Serialize(new
         {
@@ -703,6 +707,15 @@ public static class NamedSnapshotManager
                         imported.EnableMicPassthrough = cfg.EnableMicPassthrough;
                         imported.EnableClipboardSync = cfg.EnableClipboardSync;
                         imported.EnableNotificationForwarding = cfg.EnableNotificationForwarding;
+                        imported.AutoBidirectionalClipboard = cfg.AutoBidirectionalClipboard;
+                        imported.UseFastSharedFolder = cfg.UseFastSharedFolder;
+                        imported.EnableSharedBridge = cfg.EnableSharedBridge;
+                        imported.SharingConsentVersion = cfg.SharingConsentVersion;
+                        imported.ClipboardSendConsent = cfg.ClipboardSendConsent;
+                        imported.ClipboardReceiveConsent = cfg.ClipboardReceiveConsent;
+                        imported.NotificationForwardingConsent = cfg.NotificationForwardingConsent;
+                        imported.SharedBridgeConsent = cfg.SharedBridgeConsent;
+                        imported.FastSharedFolderConsent = cfg.FastSharedFolderConsent;
                         imported.HostIconPackPath = cfg.HostIconPackPath;
                         using var output = new FileStream(temp, FileMode.Truncate, FileAccess.Write, FileShare.None);
                         JsonSerializer.Serialize(output, imported, JsonOpts);
@@ -757,7 +770,7 @@ public sealed record BootPrecheckResult(bool Ok, string Summary, List<string> Wa
 /// </summary>
 public static class DiskCompactAndPrecheck
 {
-    public static BootPrecheckResult RunBootPrecheck(VmConfig cfg)
+    public static BootPrecheckResult RunBootPrecheck(VmConfig cfg, bool checkAdb)
     {
         var warnings = new List<string>();
         var root = ConfigStore.ResolveDataRoot(cfg);
@@ -771,7 +784,7 @@ public static class DiskCompactAndPrecheck
         }
         catch { }
 
-        foreach (var (label, port) in new[] { ("ADB", cfg.AdbPort), ("VNC", cfg.VncPort), ("Monitor", cfg.MonitorPort) })
+        foreach (var (label, port) in checkAdb ? new[] { ("ADB", cfg.AdbPort), ("VNC", cfg.VncPort) } : new[] { ("VNC", cfg.VncPort) })
         {
             if (!IsLoopbackPortFree(port))
                 warnings.Add($"Port {port} ({label}) is already in use by another process.");
@@ -975,7 +988,7 @@ public sealed class LiveLogcatStreamer : IDisposable
 }
 
 /// <summary>
-/// Guest HTTP/HTTPS debugging proxy toggle, CA cert helper &amp; Android VPN kill-switch control.
+/// Guest HTTP/HTTPS debugging proxy toggle and CA certificate helper.
 /// </summary>
 public static class GuestProxyAndVpnHelper
 {
@@ -1008,17 +1021,7 @@ public static class GuestProxyAndVpnHelper
         return $"CA cert pushed to /sdcard/Download/{safeName}. Install via Settings → Security → Encryption & credentials.";
     }
 
-    public static async Task<string> SetVpnKillSwitchAsync(int adbPort, bool enable)
-    {
-        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        var serial = $"127.0.0.1:{adbPort}";
-        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "always_on_vpn_lockdown", enable ? "1" : "0" });
-        var tunCheck = await AdbTcpClient.SendShellAsync(adbPort, "ip link show tun0 2>/dev/null || ip link show wg0 2>/dev/null", 1500);
-        bool hasTun = !string.IsNullOrWhiteSpace(tunCheck);
-        return enable
-            ? (hasTun ? "VPN Kill-Switch ON (tunnel active, non-VPN traffic blocked)." : "VPN Kill-Switch ON (no tun0/wg0 detected yet — traffic will be blocked until VPN connects).")
-            : "VPN Kill-Switch OFF.";
-    }
+
 }
 
 // ============================================================================
@@ -1404,7 +1407,7 @@ public sealed record CommandPaletteItem(string Id, string Title, string Category
 /// </summary>
 public static class ScrcpyProHelper
 {
-    public static Process? LaunchProOverlay(VmConfig cfg, int x, int y, int width, int height)
+    public static Process? LaunchProOverlay(VmConfig cfg, int x, int y, int width, int height, Action<string>? reportFailure = null)
     {
         var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         var psi = new ProcessStartInfo { FileName = scrcpy, CreateNoWindow = true, UseShellExecute = false };
@@ -1423,7 +1426,7 @@ public static class ScrcpyProHelper
             psi.ArgumentList.Add($"--window-width={width}");
             psi.ArgumentList.Add($"--window-height={height}");
         }
-        return Process.Start(psi);
+        return VmDataSharingPolicy.StartPrivateScrcpy(psi, reportFailure);
     }
 }
 
@@ -1445,41 +1448,44 @@ public static class GuestShellHelper
     }
 }
 
-public sealed record VmFleetRow(string Name, bool Running, double SizeMb, int AdbPort, int VncPort, int MonitorPort)
+internal sealed record VmFleetRow(string Name, VmFleetOwnership Status, double SizeMb)
 {
-    public override string ToString() =>
-        $"{(Running ? "● ON " : "○ OFF")}  {Name}  ·  {SizeMb:F0} MB  ·  ADB:{AdbPort} VNC:{VncPort}";
+    internal bool Running => Status == VmFleetOwnership.OwnedRunning;
+    public override string ToString()
+    {
+        string key = Status switch
+        {
+            VmFleetOwnership.OwnedRunning => "fleet_owned_running",
+            VmFleetOwnership.MatchingProcessNotOwned => "fleet_matching_not_owned",
+            VmFleetOwnership.PendingOrUnverified => "fleet_reservation_unknown",
+            VmFleetOwnership.StaleReservation => "fleet_stale_reservation",
+            _ => "fleet_not_owned_unknown"
+        };
+        return $"{Localization.T(key)} · {Name} · {SizeMb:F0} MB";
+    }
 }
 
-/// <summary>
-/// Multi-VM Fleet Dashboard helper: probes live loopback ADB ports across all saved VM instances.
-/// </summary>
-public static class VmFleetHelper
+/// <summary>Fleet status uses an exact locally owned process or a read-only reservation observation.</summary>
+internal static class VmFleetHelper
 {
-    public static List<VmFleetRow> ListFleet(VmConfig cfg)
+    internal static List<VmFleetRow> ListFleet(VmConfig cfg, VmController controller)
     {
         var rows = new List<VmFleetRow>();
+        string root = ConfigStore.ResolveDataRoot(cfg);
+        string? ownedName = controller.OwnedFleetInstance(root);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        VmFleetOwnership Status(string name, string? cloneDisk) =>
+            VmRuntimeReservation.ObserveFleet(root, cloneDisk, string.Equals(name, ownedName, comparison));
         var mainDisk = StorageEngine.GetDiskPath(cfg);
         long mainBytes = File.Exists(mainDisk) ? new FileInfo(mainDisk).Length : 0;
-        rows.Add(new VmFleetRow("default", ProbeTcp("127.0.0.1", cfg.AdbPort), mainBytes / (1024.0 * 1024.0), cfg.AdbPort, cfg.VncPort, cfg.MonitorPort));
+        rows.Add(new VmFleetRow("default", Status("default", null), mainBytes / (1024.0 * 1024.0)));
 
         foreach (var inst in VmInstanceManager.ListInstances(cfg))
         {
             if (string.Equals(inst.Name, "default", StringComparison.OrdinalIgnoreCase)) continue;
-            rows.Add(new VmFleetRow(inst.Name, ProbeTcp("127.0.0.1", inst.AdbPort), inst.SizeBytes / (1024.0 * 1024.0), inst.AdbPort, inst.VncPort, inst.MonitorPort));
+            rows.Add(new VmFleetRow(inst.Name, Status(inst.Name, inst.DiskPath), inst.SizeBytes / (1024.0 * 1024.0)));
         }
         return rows;
-    }
-
-    private static bool ProbeTcp(string host, int port)
-    {
-        try
-        {
-            using var tcp = new TcpClient();
-            var task = tcp.ConnectAsync(host, port);
-            return task.Wait(140) && tcp.Connected;
-        }
-        catch { return false; }
     }
 }
 
@@ -1488,38 +1494,26 @@ public static class VmFleetHelper
 /// </summary>
 public sealed class ClipboardHistoryStore
 {
-    private readonly List<string> _items = new();
+    private readonly List<(string Text, bool Guest)> _items = new();
     private const int MaxItems = 20;
+    public IReadOnlyList<string> Items => _items.Select(x => x.Text).ToArray();
 
-    public IReadOnlyList<string> Items => _items;
-
-    public void Add(string? text)
+    public bool Add(string? text, bool fromGuest = false)
     {
-        var t = (text ?? string.Empty).Trim();
-        if (string.IsNullOrEmpty(t)) return;
-        _items.RemoveAll(x => string.Equals(x, t, StringComparison.Ordinal));
-        _items.Insert(0, t.Length > 500 ? t[..500] : t);
+        if (!VmDataSharingPolicy.AcceptClipboard(text)) return false;
+        string value = text!;
+        bool manual = _items.Any(x => !x.Guest && string.Equals(x.Text, value, StringComparison.Ordinal));
+        _items.RemoveAll(x => string.Equals(x.Text, value, StringComparison.Ordinal));
+        _items.Insert(0, (value, fromGuest && !manual));
         if (_items.Count > MaxItems) _items.RemoveRange(MaxItems, _items.Count - MaxItems);
+        return true;
     }
 
     public void Clear() => _items.Clear();
+    public void ClearGuestItems() => _items.RemoveAll(x => x.Guest);
 
-    public static async Task<string> SmartPasteToGuestAsync(int adbPort, string text)
-    {
-        if (string.IsNullOrEmpty(text)) return "Nothing to paste.";
-        // Allow printable ASCII only for input text safety and escape spaces/quotes
-        var safe = new StringBuilder();
-        foreach (var ch in text)
-        {
-            if (ch == ' ') safe.Append("%s");
-            else if (ch >= 33 && ch <= 126 && ch is not ('\'' or '"' or '\\' or '`' or '$' or ';' or '&' or '|' or '<' or '>' or '(' or ')'))
-                safe.Append(ch);
-        }
-        if (safe.Length == 0) return "Text contains no ASCII characters supported by ADB input text.";
-        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "input", "text", safe.ToString() });
-        return $"Typed {Math.Min(text.Length, 500)} character(s) into focused Android field.";
-    }
+    public static Task<string> SmartPasteToGuestAsync(int adbPort, string text) =>
+        GuestPowerTools.PushClipboardToGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), adbPort, text);
 }
 
 /// <summary>
@@ -1745,7 +1739,8 @@ public static class DiagnosticsRunner
             string.IsNullOrWhiteSpace(aVer) ? "Could not query adb version" : aVer));
 
         // 5. Local TCP port checks (warn if already occupied by another process)
-        foreach (var (label, port) in new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort), ("Monitor Port", cfg.MonitorPort) })
+        bool checkAdbPort = GuestNetworkPolicy.AllowsAdb(GuestNetworkPolicy.Resolve(cfg.NetworkThrottleProfile, cfg.VpnKillSwitchEnabled));
+        foreach (var (label, port) in checkAdbPort ? new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort) } : new[] { ("VNC Port", cfg.VncPort) })
         {
             bool free = IsLocalPortFree(port);
             report.Items.Add(new DiagnosticsCheckItem("Network", label, free ? "PASS" : "WARN",
@@ -1847,61 +1842,58 @@ public static class DiagnosticsRunner
 /// </summary>
 public sealed class BrowserRemoteViewServer : IDisposable
 {
-    private TcpListener? _listener;
-    private CancellationTokenSource? _cts;
-    private string _sessionToken = string.Empty;
-    private int _port;
+    private LanSessionSafety? _session;
     private readonly SemaphoreSlim _clientSlots = new(8, 8);
+    private string _activeUrl = string.Empty;
+    public bool IsRunning => _session?.IsRunning == true;
+    public string ActiveUrl => IsRunning ? _activeUrl : string.Empty;
+    internal event Action? Ended;
 
-    public bool IsRunning => _listener != null;
-    public string ActiveUrl { get; private set; } = string.Empty;
-
-    public (string Url, Avalonia.Media.Imaging.WriteableBitmap? QrBitmap) Start(int adbPort, int preferredPort = 8092)
+    internal (string Url, Avalonia.Media.Imaging.WriteableBitmap? QrBitmap) Start(LanGuestLease guest, bool lan)
     {
         Stop();
-        _sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-
-        Exception? lastErr = null;
-        for (int p = preferredPort; p < preferredPort + 8; p++)
+        if (!guest.IsReady) throw new InvalidOperationException("The selected VM is not ready.");
+        var address = LanSessionSafety.SelectAddress(lan);
+        var sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        string language = LanLocalization.LanguageCode(Localization.CurrentCode);
+        var listener = new TcpListener(address, 0);
+        try
         {
-            try
-            {
-                var l = new TcpListener(IPAddress.Any, p);
-                l.Start();
-                _listener = l;
-                _port = p;
-                break;
-            }
-            catch (Exception ex) { lastErr = ex; }
+            listener.Start();
+            var session = new LanSessionSafety(listener, guest);
+            _session = session;
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            _activeUrl = $"http://{address}:{port}/?token={sessionToken}";
+            _ = Task.Run(() => MonitorAsync(session, guest));
+            _ = Task.Run(() => AcceptLoopAsync(listener, sessionToken, session, language));
+            return (_activeUrl, TelosQrEncoder.RenderBitmap(_activeUrl, scale: 5));
         }
-        if (_listener == null)
-            throw new InvalidOperationException($"Could not bind Browser Remote View port: {lastErr?.Message}");
+        catch { listener.Stop(); Stop(); throw; }
+    }
 
-        var ip = GetBestLanIp();
-        ActiveUrl = $"http://{ip}:{_port}/?token={_sessionToken}";
-        _cts = new CancellationTokenSource();
-        var token = _cts.Token;
-        var listener = _listener;
-        string sessionToken = _sessionToken;
-        _ = Task.Run(() => AcceptLoopAsync(listener, adbPort, sessionToken, token), token);
-        return (ActiveUrl, TelosQrEncoder.RenderBitmap(ActiveUrl, scale: 5));
+    private async Task MonitorAsync(LanSessionSafety session, LanGuestLease guest)
+    {
+        await session.MonitorAsync(async ct =>
+        {
+            var run = GuestTelosInstaller.ForPort(PlatformInfo.ResolveTool(PlatformInfo.AdbName), guest.Port);
+            var result = await run(["get-state"], TimeSpan.FromSeconds(3), ct);
+            return result.ExitCode == 0 && result.Stdout.Trim() == "device";
+        });
+        Ended?.Invoke();
     }
 
     public void Stop()
     {
-        try { _cts?.Cancel(); } catch { }
-        try { _listener?.Stop(); } catch { }
-        _listener = null;
-        _cts?.Dispose();
-        _cts = null;
-        _sessionToken = string.Empty;
-        ActiveUrl = string.Empty;
+        var old = Interlocked.Exchange(ref _session, null);
+        _activeUrl = string.Empty;
+        old?.Dispose();
     }
 
     public void Dispose() => Stop();
 
-    private async Task AcceptLoopAsync(TcpListener listener, int adbPort, string sessionToken, CancellationToken ct)
+    private async Task AcceptLoopAsync(TcpListener listener, string sessionToken, LanSessionSafety session, string language)
     {
+        var ct = session.Token;
         while (!ct.IsCancellationRequested)
         {
             TcpClient? client = null;
@@ -1909,59 +1901,56 @@ public sealed class BrowserRemoteViewServer : IDisposable
             {
                 client = await listener.AcceptTcpClientAsync(ct);
                 if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
-                _ = ServeClientAsync(client, adbPort, sessionToken, ct);
+                _ = ServeClientAsync(client, sessionToken, session, language);
             }
-            catch (OperationCanceledException) { break; }
-            catch { client?.Dispose(); }
+            catch (OperationCanceledException) { client?.Dispose(); break; }
+            catch { client?.Dispose(); session.Stop(); break; }
         }
     }
 
-    private async Task ServeClientAsync(TcpClient client, int adbPort, string sessionToken, CancellationToken session)
+    private async Task ServeClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, string language)
     {
         try
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
             deadline.CancelAfter(TimeSpan.FromSeconds(20));
-            await HandleClientAsync(client, adbPort, sessionToken, deadline.Token);
+            await HandleClientAsync(client, sessionToken, session, language, deadline.Token);
         }
         catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
         finally { client.Dispose(); _clientSlots.Release(); }
     }
 
-    private async Task HandleClientAsync(TcpClient client, int adbPort, string sessionToken, CancellationToken ct)
+    private async Task HandleClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, string language, CancellationToken ct)
     {
+        session.EnsureReady();
+        string T(string key) => LanLocalization.Get(language, key);
+        int adbPort = session.Port;
         using (client)
         {
             client.ReceiveTimeout = 5000;
             client.SendTimeout = 8000;
             await using var stream = client.GetStream();
-            var buf = new byte[4096];
-            int n = await stream.ReadAsync(buf, ct);
-            if (n <= 0) return;
-
-            var req = Encoding.UTF8.GetString(buf, 0, n);
-            var firstLine = req.Split("\r\n", 2)[0];
-            var parts = firstLine.Split(' ');
-            if (parts.Length < 2) return;
-
-            var method = parts[0];
-            var rawTarget = parts[1];
-            var qIdx = rawTarget.IndexOf('?');
-            var path = qIdx >= 0 ? rawTarget[..qIdx] : rawTarget;
-            var query = qIdx >= 0 ? ParseQuery(rawTarget[(qIdx + 1)..]) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using var headerDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            headerDeadline.CancelAfter(TimeSpan.FromSeconds(5));
+            var request = await LanSessionSafety.ReadEmptyBodyRequestAsync(stream, headerDeadline.Token);
+            if (request == null) return;
+            var (method, rawTarget) = request.Value;
+            var path = rawTarget.Split('?', 2)[0];
+            if (!LanSessionSafety.TryParseQuery(rawTarget, out var query)) return;
 
             // Constant-time session token validation on every route
             if (!VmHostSafety.QueryTokenMatches(rawTarget, "token", sessionToken))
             {
-                await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Forbidden: invalid or missing session token. Scan the QR code inside Telos Android VM."), ct);
+                await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_forbidden")), ct);
                 return;
             }
 
+            session.EnsureReady();
             ct.ThrowIfCancellationRequested();
             // State-changing remote actions are explicit POST requests, never GET/prefetch.
             if ((path is "/tap" or "/key" or "/text") && method != "POST")
             {
-                await WriteResponseAsync(stream, "405 Method Not Allowed", "text/plain", Encoding.UTF8.GetBytes("Use POST for remote actions."), ct);
+                await WriteResponseAsync(stream, "405 Method Not Allowed", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_post")), ct);
                 return;
             }
             if (path == "/frame.png" && method == "GET")
@@ -1970,24 +1959,30 @@ public sealed class BrowserRemoteViewServer : IDisposable
                 if (png.Length > 0)
                     await WriteResponseAsync(stream, "200 OK", "image/png", png, ct);
                 else
-                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain", Encoding.UTF8.GetBytes("No frame"), ct);
+                {
+                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_no_frame")), ct);
+                    session.Stop();
+                }
                 return;
             }
 
             if (path == "/tap")
             {
-                int x = ParseClamped(query, "x", 0, 4096, 540);
-                int y = ParseClamped(query, "y", 0, 4096, 1200);
+                if (!TryReadRange(query, "x", 0, 4096, out int x) || !TryReadRange(query, "y", 0, 4096, out int y))
+                { await BadActionAsync(stream, ct); return; }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "tap", x.ToString(), y.ToString()], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
             if (path == "/key")
             {
-                int code = ParseClamped(query, "code", 1, 300, 4);
+                if (!TryReadRange(query, "code", 1, 300, out int code))
+                { await BadActionAsync(stream, ct); return; }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "keyevent", code.ToString()], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
@@ -1996,23 +1991,23 @@ public sealed class BrowserRemoteViewServer : IDisposable
                 string text;
                 try { text = query.TryGetValue("v", out var rawV) ? Uri.UnescapeDataString(rawV) : string.Empty; }
                 catch (UriFormatException) { text = string.Empty; }
-                var safe = new string(text.Where(c => c >= 32 && c < 127 && c is not ('\'' or '"' or ';' or '&' or '|' or '`' or '$' or '(' or ')' or '<' or '>' or '\\')).Take(160).ToArray()).Replace(" ", "%s");
-                if (string.IsNullOrEmpty(safe))
+                if (text.Length > 160 || !LanSessionSafety.TryGuestText(text, out var safe))
                 {
                     await WriteResponseAsync(stream, "400 Bad Request", "application/json", Encoding.UTF8.GetBytes("{\"ok\":false}"), ct);
                     return;
                 }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "text", VmHostSafety.AdbShellQuote(safe)], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
             if (path == "/" && method == "GET")
             {
-                var html = BuildRemoteHtml(sessionToken);
+                var html = BuildRemoteHtml(sessionToken, language);
                 await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(html), ct);
             }
-            else await WriteResponseAsync(stream, "404 Not Found", "text/plain", Encoding.UTF8.GetBytes("Not found."), ct);
+            else await WriteResponseAsync(stream, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_not_found")), ct);
         }
     }
 
@@ -2027,19 +2022,16 @@ public sealed class BrowserRemoteViewServer : IDisposable
         WriteResponseAsync(stream, ok ? "200 OK" : "503 Service Unavailable", "application/json",
             Encoding.UTF8.GetBytes(ok ? "{\"ok\":true}" : "{\"ok\":false}"), ct);
 
-    private static int ParseClamped(Dictionary<string, string> q, string key, int min, int max, int fallback) =>
-        q.TryGetValue(key, out var s) && int.TryParse(s, out var v) ? Math.Clamp(v, min, max) : fallback;
-
-    private static Dictionary<string, string> ParseQuery(string qs)
+    private static bool TryReadRange(Dictionary<string, string> q, string key, int min, int max, out int value)
     {
-        var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var pair in qs.Split('&', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var idx = pair.IndexOf('=');
-            if (idx > 0) dict[pair[..idx]] = pair[(idx + 1)..];
-        }
-        return dict;
+        value = 0;
+        return q.TryGetValue(key, out var raw) && int.TryParse(raw,
+            System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out value)
+            && value >= min && value <= max;
     }
+
+    private static Task BadActionAsync(NetworkStream stream, CancellationToken ct) =>
+        WriteResponseAsync(stream, "400 Bad Request", "application/json", Encoding.UTF8.GetBytes("{\"ok\":false}"), ct);
 
     private static async Task<byte[]> CaptureGuestPngAsync(int adbPort, CancellationToken ct)
     {
@@ -2089,48 +2081,38 @@ public sealed class BrowserRemoteViewServer : IDisposable
 
     private static async Task WriteResponseAsync(NetworkStream s, string status, string contentType, byte[] body, CancellationToken ct)
     {
-        var head = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\n\r\n";
+        var head = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\n\r\n";
         var hb = Encoding.ASCII.GetBytes(head);
         await s.WriteAsync(hb, ct);
         await s.WriteAsync(body, ct);
     }
 
-    private static string GetBestLanIp()
+    private static string BuildRemoteHtml(string token, string language)
     {
-        try
-        {
-            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
-                if (ni.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
-                foreach (var addr in ni.GetIPProperties().UnicastAddresses)
-                    if (addr.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(addr.Address))
-                        return addr.Address.ToString();
-            }
-        }
-        catch { }
-        return "127.0.0.1";
-    }
-
-    private static string BuildRemoteHtml(string token) =>
-        "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-        "<title>Telos VM Remote</title><style>body{margin:0;background:#090d16;color:#f3f4f6;font-family:system-ui,sans-serif;text-align:center}" +
+        string H(string key) => LanLocalization.Html(language, key);
+        string J(string key) => LanLocalization.Js(language, key);
+        return
+        $"<!doctype html><html lang='{language}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        $"<title>Telos Android VM · {H("lan_remote_title")}</title>" +
+        "<style>body{margin:0;background:#090d16;color:#f3f4f6;font-family:system-ui,sans-serif;text-align:center}" +
         "#bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#0f172a;border-bottom:1px solid #1f2937}" +
         "button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-size:13px}" +
         "input{background:#020617;color:#f3f4f6;border:1px solid #334155;border-radius:8px;padding:7px;width:160px}" +
         "#scr{max-width:100vw;max-height:80vh;margin:8px auto;display:block;border-radius:10px;border:1px solid #1e293b}</style></head><body>" +
-        "<div id='bar'><button onclick='k(4)'>◀ Back</button><button onclick='k(3)'>● Home</button><button onclick='k(187)'>■ Recents</button>" +
-        "<button onclick='k(85)'>⏯ Media</button><button onclick='k(25)'>🔉</button><button onclick='k(24)'>🔊</button>" +
-        "<input id='tx' placeholder='Send text...'><button onclick='st()'>Send</button></div>" +
+        $"<div id='bar'><button onclick='k(4)'>◀ {H("lan_remote_back")}</button><button onclick='k(3)'>● {H("lan_remote_home")}</button><button onclick='k(187)'>■ {H("lan_remote_recents")}</button>" +
+        $"<button onclick='k(85)'>⏯ {H("lan_remote_media")}</button><button aria-label='{H("lan_volume_down")}' title='{H("lan_volume_down")}' onclick='k(25)'>🔉</button><button aria-label='{H("lan_volume_up")}' title='{H("lan_volume_up")}' onclick='k(24)'>🔊</button>" +
+        $"<input id='tx' maxlength='160' placeholder='{H("lan_send_placeholder")}'><button onclick='st()'>{H("lan_send")}</button></div><p id='status'>{H("lan_remote_notice")}</p>" +
         "<img id='scr' alt='Telos Android VM'/>" +
-        "<script>const T='" + token + "';const img=document.getElementById('scr');let busy=false;" +
-        "function tick(){if(busy)return;busy=true;const n=new Image();n.onload=()=>{img.src=n.src;busy=false;setTimeout(tick,650)};" +
-        "n.onerror=()=>{busy=false;setTimeout(tick,1500)};n.src='/frame.png?token='+T+'&_='+Date.now()}tick();" +
-        "function k(c){fetch('/key?token='+T+'&code='+c,{method:'POST'})}" +
-        "function st(){const v=document.getElementById('tx');if(!v.value)return;fetch('/text?token='+T+'&v='+encodeURIComponent(v.value),{method:'POST'});v.value=''}" +
-        "img.addEventListener('click',e=>{if(!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
+        "<script>const T='" + token + "';const img=document.getElementById('scr');let live=true,frameUrl=null;" +
+        "function stop(){live=false;if(frameUrl)URL.revokeObjectURL(frameUrl);img.removeAttribute('src');document.getElementById('status').textContent=" + J("lan_session_ended") + ";document.querySelectorAll('button,input').forEach(e=>e.disabled=true)}" +
+        "async function tick(){if(!live)return;try{const r=await fetch('/frame.png?token='+T,{cache:'no-store'});if(!r.ok){stop();return}const next=URL.createObjectURL(await r.blob());if(!live){URL.revokeObjectURL(next);return}if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=next;img.src=next;setTimeout(tick,650)}catch{stop()}}tick();" +
+        "async function action(path){if(!live)return false;try{const r=await fetch(path,{method:'POST'});if(r.status===400){document.getElementById('status').textContent=" + J("lan_input_rejected") + ";return false}if(!r.ok){stop();return false}return true}catch{stop();return false}}" +
+        "function k(c){action('/key?token='+T+'&code='+c)}" +
+        "async function st(){const v=document.getElementById('tx');if(v.value&&await action('/text?token='+T+'&v='+encodeURIComponent(v.value)))v.value=''}" +
+        "img.addEventListener('click',e=>{if(!live||!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
         "const x=Math.round((e.clientX-r.left)*img.naturalWidth/r.width),y=Math.round((e.clientY-r.top)*img.naturalHeight/r.height);" +
-        "fetch('/tap?token='+T+'&x='+x+'&y='+y,{method:'POST'})});</script></body></html>";
+        "action('/tap?token='+T+'&x='+x+'&y='+y)});</script></body></html>";
+    }
 }
 
 /// <summary>
@@ -2147,6 +2129,7 @@ public static class DisposableSandboxManager
         Directory.CreateDirectory(dir);
         var cfg = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(baseCfg)) ?? new VmConfig();
         cfg.ActiveInstanceName = id;
+        ConfigStore.ResetSharingForNewInstance(cfg);
         cfg.IncognitoMode = true;
         cfg.VpnKillSwitchEnabled = true;
         cfg.PrivacyShutterActive = true;
@@ -2237,7 +2220,7 @@ public static class PresetProfileManager
         cfg.CpuCores = Math.Clamp(p.CpuCores, 1, Math.Max(2, Environment.ProcessorCount));
         cfg.DisplayRefreshHz = p.DisplayRefreshHz is 60 or 90 or 120 or 144 ? p.DisplayRefreshHz : 60;
         cfg.VncScaleQuality = p.VncScaleQuality is "high" or "balanced" or "fast" ? p.VncScaleQuality : "balanced";
-        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "offline" ? p.NetworkThrottleProfile : "unlimited";
+        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "restricted" or "offline" ? p.NetworkThrottleProfile : "restricted";
         cfg.PrivateDnsMode = p.PrivateDnsMode is "off" or "adguard" or "cloudflare" or "custom" ? p.PrivateDnsMode : "off";
         cfg.EcoModeEnabled = p.EcoModeEnabled;
         cfg.PrivacyShutterActive = p.PrivacyShutterActive;
@@ -2250,7 +2233,7 @@ public static class PresetProfileManager
             await AndroidQuickControlsHelper.SetAnimationScaleAsync(cfg.AdbPort, p.AnimationScale);
             await FormFactorHelper.ApplyPresetAsync(cfg.AdbPort, p.FormFactorId);
         }
-        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}).";
+        return NetText.T(NetId.PresetApplied, p.Name, cfg.RamMb, cfg.CpuCores, cfg.DisplayRefreshHz, p.FormFactorId);
     }
 
     public static void ExportPreset(TelosPresetProfile p, string filePath) =>

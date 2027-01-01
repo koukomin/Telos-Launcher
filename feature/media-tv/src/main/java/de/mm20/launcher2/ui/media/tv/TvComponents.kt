@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -95,7 +94,7 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
         modifier
             .clip(RoundedCornerShape(corner))
             .then(if (plate || darkPlate) Modifier.background(
-                if (darkPlate) Color(0xFF302C34) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                if (darkPlate) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerHighest,
             ) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -134,7 +133,7 @@ fun TvEqualizer(reduceAnimations: Boolean, modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.onPrimary
     Row(
         modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.primary)
             .padding(horizontal = 6.dp, vertical = 4.dp)
             .height(14.dp),
@@ -176,7 +175,7 @@ fun TvChannelCard(
     val offlineLabel = stringResource(I18nR.string.mrtv_tv_channel_offline)
     val optionsLabel = stringResource(I18nR.string.mrtv_tv_channel_options)
     val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val cardShape = RoundedCornerShape(10.dp)
+    val cardShape = MaterialTheme.shapes.small
     val info = LocalTvCardInfo.current
     val nowTitle = remember(info.key, channel.id) { info.nowNext(channel.id)?.current?.title }
     val offline = remember(info.badUrls, channel.id) {
@@ -225,13 +224,13 @@ fun TvChannelCard(
                     val desc = stringResource(I18nR.string.au13_tvextra_marker_description)
                     Text(
                         stringResource(I18nR.string.au13_tvextra_marker),
-                        fontSize = 11.sp,
+                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
                         maxLines = 1,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(4.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(MaterialTheme.shapes.extraSmall)
                             .background(MaterialTheme.colorScheme.secondaryContainer)
                             .padding(horizontal = 4.dp, vertical = 1.dp)
                             .semantics { contentDescription = desc },

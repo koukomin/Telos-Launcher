@@ -62,7 +62,9 @@ internal object FileThumbs {
     private val diskLock = Any()
     private var remainingBytes = 0L
     private var remainingFiles = 0
-    private val thumbnailName = Regex("""[a-f0-9]{1,8}\.jpg""")
+    // New names are 32 hex chars (SHA-256 prefix); old 1-8 char hashCode
+    // names stay matchable so the eviction sweep still counts/removes them.
+    private val thumbnailName = Regex("""([a-f0-9]{1,8}|[a-f0-9]{32})\.jpg""")
     private const val DISK_CAP_BYTES = 48L * 1024 * 1024
     /** PdfRenderer is not thread safe: only one PDF is rendered at a time */
     private val pdfLock = Any()
@@ -70,7 +72,13 @@ internal object FileThumbs {
     private val photoExts get() = PreviewCatalog.rasterExts()
 
     private fun diskDir(context: Context) = File(context.cacheDir, "file-thumbs").also { it.mkdirs() }
-    private fun diskName(key: String) = key.hashCode().toUInt().toString(16) + ".jpg"
+    // 128 bits of SHA-256: the old 32-bit hashCode name could collide and
+    // serve another file's thumbnail deterministically.
+    internal fun diskName(key: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(key.toByteArray(Charsets.UTF_8))
+            .take(16)
+            .joinToString("") { "%02x".format(it) } + ".jpg"
     private fun diskGet(context: Context, key: String): Bitmap? {
         val f = File(diskDir(context), diskName(key))
         if (!f.isFile) return null
@@ -201,8 +209,21 @@ internal object FileThumbs {
 
     // ---------------------------------------------------------------- decoders
 
+    // One shared loader: building an ImageLoader per SVG thumbnail spun up
+    // dispatcher threads/caches that were never shut down.
+    @Volatile
+    private var svgLoader: ImageLoader? = null
+
+    private fun svgImageLoader(context: Context): ImageLoader =
+        svgLoader ?: synchronized(this) {
+            svgLoader ?: ImageLoader.Builder(context.applicationContext)
+                .components { add(SvgDecoder.Factory()) }
+                .build()
+                .also { svgLoader = it }
+        }
+
     private fun svg(context: Context, file: File, req: Int): Bitmap? = runCatching {
-        val loader = ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
+        val loader = svgImageLoader(context)
         // Resolve SVG synchronously off main thread without runBlocking freezing the UI
         val request = ImageRequest.Builder(context).data(file).size(req).allowHardware(false).build()
         val result = runThumbnailWorker(5, java.util.concurrent.TimeUnit.SECONDS) {

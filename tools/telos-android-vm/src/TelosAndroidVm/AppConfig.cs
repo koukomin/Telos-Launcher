@@ -75,8 +75,17 @@ public sealed class VmConfig
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool EcoModeEnabled { get; set; } = false;
     public bool UseFastSharedFolder { get; set; } = false;
-    public bool EnableClipboardSync { get; set; } = true;
-    public bool EnableNotificationForwarding { get; set; } = true;
+    public bool EnableClipboardSync { get; set; } = false;
+    public bool EnableSharedBridge { get; set; } = false;
+    // Versioned, per-feature confirmation. Missing markers on old profiles
+    // retain the requested preference but cannot authorize data transfer.
+    public int SharingConsentVersion { get; set; }
+    public bool? ClipboardSendConsent { get; set; }
+    public bool? ClipboardReceiveConsent { get; set; }
+    public bool? NotificationForwardingConsent { get; set; }
+    public bool? SharedBridgeConsent { get; set; }
+    public bool? FastSharedFolderConsent { get; set; }
+    public bool EnableNotificationForwarding { get; set; } = false;
     public bool EnableArmTranslation { get; set; } = true;
     public string DeviceSpoofProfile { get; set; } = "default"; // "default" | "pixel9" | "rog8" | "tabs9"
     public string PrivateDnsMode { get; set; } = "off"; // "off" | "adguard" | "cloudflare" | "custom"
@@ -89,20 +98,20 @@ public sealed class VmConfig
     // Portable Auto-Tune (Default ON), Warm-Boot, Incognito, Battery Auto-Pilot & Safety Snapshots
     public bool PortableAutoTune { get; set; } = true;
     public string LastHostFingerprint { get; set; } = string.Empty;
-    public bool WarmBootEnabled { get; set; } = true;
+    public bool WarmBootEnabled { get; set; } = false; // legacy preference retained, runtime temporarily cold-only
     public bool IncognitoMode { get; set; } = false;
     public bool LaptopAutoPilot { get; set; } = true;
     public bool EnableAppAutoProfiles { get; set; } = true;
-    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = true;
+    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = false; // legacy preference retained, no automatic RAM snapshots
 
     // Ultimate Speed & Next-Gen Features
     public bool EnableVncZlib { get; set; } = true;
     public bool EnableZeroCopyMemfd { get; set; } = false;
     public bool AutoGuestTrimOnStop { get; set; } = true;
-    public bool AutoBidirectionalClipboard { get; set; } = true;
+    public bool AutoBidirectionalClipboard { get; set; } = false;
     public bool EnableBalloonReclaim { get; set; } = true;
     public bool ShowLivePerfHud { get; set; } = false;
-    public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
+    public string NetworkThrottleProfile { get; set; } = "unlimited"; // Internet, restricted or offline; old 4g/3g aliases are retained
     public bool InputSyncBroadcast { get; set; } = false;
 
     // Perfection Pack
@@ -111,7 +120,7 @@ public sealed class VmConfig
     public bool PrivacyShutterActive { get; set; } = false;
     public bool AutoMuteOnHostCall { get; set; } = false;
     public bool GamepadBridgeEnabled { get; set; } = false;
-    public bool VpnKillSwitchEnabled { get; set; } = false;
+    public bool VpnKillSwitchEnabled { get; set; } = false; // Legacy saved isolation request, not VPN-aware lockdown.
     public string GuestHttpProxy { get; set; } = string.Empty;
 }
 
@@ -145,6 +154,33 @@ public static class ConfigStore
         IsPortableFlagPresent || string.Equals(config?.InstallMode, "portable", StringComparison.OrdinalIgnoreCase)
             ? AppBaseDir
             : DefaultInstalledDataRoot();
+
+    public static void BeginSharingConsentReview(VmConfig config)
+    {
+        if (config.SharingConsentVersion == VmDataSharingPolicy.ConsentVersion) return;
+        ClearSharingConfirmations(config);
+        config.SharingConsentVersion = VmDataSharingPolicy.ConsentVersion;
+    }
+
+    internal static void ClearSharingConfirmations(VmConfig config)
+    {
+        config.SharingConsentVersion = 0;
+        config.ClipboardSendConsent = null;
+        config.ClipboardReceiveConsent = null;
+        config.NotificationForwardingConsent = null;
+        config.SharedBridgeConsent = null;
+        config.FastSharedFolderConsent = null;
+    }
+
+    internal static void ResetSharingForNewInstance(VmConfig config)
+    {
+        config.EnableClipboardSync = false;
+        config.AutoBidirectionalClipboard = false;
+        config.EnableNotificationForwarding = false;
+        config.EnableSharedBridge = false;
+        config.UseFastSharedFolder = false;
+        ClearSharingConfirmations(config);
+    }
 
     public static string ConfigPath()
     {
@@ -205,6 +241,7 @@ public static class ConfigStore
         {
             cfg.AdbPort = instance.AdbPort; cfg.VncPort = instance.VncPort; cfg.MonitorPort = instance.MonitorPort;
             cfg.CurrentTelosVersionConfirmed = false;
+            ResetSharingForNewInstance(cfg);
         }
         cfg.ActiveInstanceName = instance.Name;
         cfg.InstallMode = mode;
@@ -328,8 +365,8 @@ public static class ConfigStore
         cfg.CustomPrivateDnsHost ??= string.Empty;
         cfg.LastHostFingerprint ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
-        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "offline"))
-            cfg.NetworkThrottleProfile = "unlimited";
+        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "restricted" or "offline"))
+            cfg.NetworkThrottleProfile = "restricted";
         if (cfg.VncScaleQuality is not ("high" or "balanced" or "fast"))
             cfg.VncScaleQuality = "high";
         cfg.GuestHttpProxy ??= string.Empty;

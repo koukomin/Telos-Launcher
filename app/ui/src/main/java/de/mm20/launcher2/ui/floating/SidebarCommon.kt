@@ -10,6 +10,7 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -441,7 +442,7 @@ internal fun FavoriteIcon(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(onClick = onClick),
+                .clickable(role = Role.Button, onClick = onClick),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -524,7 +525,7 @@ internal fun FileDockOverlay(
                     indication = null,
                     onClick = {},
                 ),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
             shadowElevation = 8.dp,
         ) {
@@ -560,7 +561,7 @@ internal fun FileDockOverlay(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
+                                    .clickable(role = Role.Button) {
                                         when (dockItem) {
                                             is FileDockItem.TextItem -> {
                                                 coroutineScope.launch {
@@ -640,7 +641,7 @@ internal fun FileDockOverlay(
 internal fun SidebarWideButton(icon: Int, label: Int, highlighted: Boolean = false, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
         modifier = Modifier
             .fillMaxWidth()
@@ -654,7 +655,7 @@ internal fun SidebarWideButton(icon: Int, label: Int, highlighted: Boolean = fal
             Icon(
                 painterResource(icon),
                 contentDescription = null,
-                tint = if (highlighted) MaterialTheme.colorScheme.primary else Color(0xFF3D8BFF),
+                tint = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.size(28.dp),
             )
             Text(
@@ -674,8 +675,8 @@ internal fun SidebarTile(label: String, onClick: () -> Unit, icon: @Composable (
     Column(
         modifier = Modifier
             .width(sidebarCell())
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -735,7 +736,7 @@ internal fun SidebarSheet(title: String, onDismiss: () -> Unit, content: @Compos
                     indication = null,
                     onClick = {},
                 ),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
             shadowElevation = 8.dp,
         ) {
@@ -812,7 +813,7 @@ internal fun RecentFilesOverlay(onOpened: () -> Unit, onDismiss: () -> Unit) {
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .clickable(role = Role.Button) {
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(file.uri, file.mimeType)
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)

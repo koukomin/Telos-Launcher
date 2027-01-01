@@ -30,7 +30,7 @@ Configure the app drawer presentation in **Settings > Search & Apps > Drawer Ani
 
 - **Classic Slide**: Standard smooth Material 3 slide-up animation.
 - **Cyber-Matrix Reveal**: Holographic laser scanline sweep (`TelosScanlineOverlay`) and pixel de-fragmentation with `TelosDotMatrix` headers.
-- **Holo-Portal Expansion**: Spatial holographic radial lens expansion (`TelosHoloGlow` + `TelosRadialGauge`) with 3D tilt parallax (`TelosTiltParallax`).
+- **Holo-Portal Expansion**: The interactive preview scales and fades the drawer frame into view, using a violet gradient, glowing border, and holographic status header.
 - **Command Deck HUD**: Tactical Cyber-HUD with live animated CPU/RAM telemetry gauges (`CyberGauges`), Dot-Matrix headers, and `TelosTechBorder` cards.
 
 ::: tip Live Demo Preview

@@ -31,7 +31,7 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosRadialGauge
 import de.mm20.launcher2.ui.component.telosTechCard
 import java.text.NumberFormat
@@ -134,7 +134,7 @@ internal fun FitOverview(
             Text(dateLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (journalError) item("journal-error") {
-            FitSummaryCard(I18nR.string.pdft_error_title, TelosCyber.NeonOrange) {
+            FitSummaryCard(I18nR.string.pdft_error_title, telosAccentFor(3)) {
                 OutlinedButton(onClick = onRetry) { Text(stringResource(I18nR.string.dl_retry)) }
             }
         } else if (!localReady) item("journal-loading") {
@@ -159,7 +159,7 @@ internal fun FitOverview(
             if (card in layout.hidden) continue
             when (card) {
                 FitTodayCard.Activity -> item("activity") {
-                    FitSummaryCard(I18nR.string.fit_steps_motion, TelosCyber.NeonGreen) {
+                    FitSummaryCard(I18nR.string.fit_steps_motion, telosAccentFor(1)) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.Center) {
                             val gaugeDescription = stringResource(
                                 I18nR.string.fit_progress_description,
@@ -171,7 +171,7 @@ internal fun FitOverview(
                                 progress = fitProgress(displaySteps, goals.stepGoal),
                                 valueText = displaySteps?.let(numbers::format) ?: "—",
                                 labelText = stringResource(I18nR.string.fit_steps_short),
-                                accentColor = TelosCyber.NeonGreen, size = 116.dp,
+                                accentColor = telosAccentFor(1), size = 116.dp,
                                 modifier = Modifier.clearAndSetSemantics {
                                     contentDescription = gaugeDescription
                                 },
@@ -209,7 +209,7 @@ internal fun FitOverview(
                     }
                 }
                 FitTodayCard.Food -> if (localReady) item("food") {
-                        FitSummaryCard(I18nR.string.fit_nutrition, TelosCyber.NeonOrange) {
+                        FitSummaryCard(I18nR.string.fit_nutrition, telosAccentFor(3)) {
                             Text((knownCalories?.let(::energy) ?: "—") + " / " + energy(goals.calories), style = MaterialTheme.typography.titleLarge)
                             if (!complete) FitCalorieUncertainty(coverage, meals.size)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -219,7 +219,7 @@ internal fun FitOverview(
                         }
                     }
                 FitTodayCard.Water -> if (localReady) item("water") {
-                        FitSummaryCard(I18nR.string.fit_water, TelosCyber.NeonCyan) {
+                        FitSummaryCard(I18nR.string.fit_water, telosAccentFor(0)) {
                             Text("${numbers.format(water)} / ${numbers.format(waterGoal)} ml", style = MaterialTheme.typography.titleLarge)
                             val waterDescription = stringResource(
                                 I18nR.string.fit_progress_description,
@@ -254,7 +254,7 @@ internal fun FitOverview(
                         }
                     }
                 FitTodayCard.Sleep -> item("sleep") {
-                    FitSummaryCard(I18nR.string.au_music_sleep, TelosCyber.NeonCyan) {
+                    FitSummaryCard(I18nR.string.au_music_sleep, telosAccentFor(0)) {
                         Text(
                             health.day.sleepHours?.takeIf { it.isFinite() && it >= 0f }
                                 ?.let { fitMinutesText(kotlin.math.round(it * 60f).toLong()) } ?: "—",
@@ -298,7 +298,7 @@ internal fun FitOverview(
                     }
                 }
                 FitTodayCard.Body -> item("body") {
-                    FitSummaryCard(I18nR.string.fit_weight, TelosCyber.NeonOrange) {
+                    FitSummaryCard(I18nR.string.fit_weight, telosAccentFor(3)) {
                         FitSummaryValue(I18nR.string.fit_weight, weight?.takeIf { it.isFinite() && it > 0f }?.let { decimals.format(it) + " kg" })
                         // The snapshot value is BPM_AVG for the day, not a live reading.
                         FitSummaryValue(I18nR.string.fit_heart_rate_average, health.day.heartRateBpm?.takeIf { it > 0 }?.let { numbers.format(it) + " bpm" })
@@ -353,13 +353,13 @@ internal fun FitOverview(
                     }
                 }
                 FitTodayCard.Medications -> if (localReady) item("medications") {
-                    FitSummaryCard(I18nR.string.fit_medication_title, TelosCyber.NeonMagenta) {
+                    FitSummaryCard(I18nR.string.fit_medication_title, telosAccentFor(2)) {
                         FilledTonalButton(onClick = onMedications) { Text(stringResource(I18nR.string.fit_medication_title)) }
                     }
                 }
                 FitTodayCard.Cycle -> if (cycle != null) item("cycle") { cycle() }
                 FitTodayCard.Sources -> item("sources") {
-                    FitSummaryCard(I18nR.string.fit_sources_tab, TelosCyber.NeonCyan) {
+                    FitSummaryCard(I18nR.string.fit_sources_tab, telosAccentFor(0)) {
                         val status = when (health.connection) {
                             FitConnection.Connected -> I18nR.string.fit_health_connected
                             FitConnection.Checking -> null

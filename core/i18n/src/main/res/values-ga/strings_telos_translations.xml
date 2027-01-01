@@ -814,4 +814,24 @@
     <string name="camera_ui_af_pending">Glas AF ag fanacht le deimhniú</string>
     <string name="camera_ui_af_unfocused">AF glasáilte, fócas gan deimhniú</string>
     <string name="camera_ui_af_hold_failed">Níorbh fhéidir an fócas a choinneáil ar an gceamara seo</string>
+    <string name="akou_retry">Bain triail eile as</string>
+    <string name="akou_history_loading">An stair á lódáil…</string>
+    <string name="akou_history_empty">Níor aithníodh aon amhrán fós. Tapáil an ciorcal agus ceol á sheinm.</string>
+    <string name="akou_history_all">An stair ar fad (%1$d)</string>
+    <string name="akou_history_search">Cuardaigh an stair</string>
+    <string name="akou_clear_confirm">An mbainfear na %1$d amhrán a aithníodh den stair? Ní féidir é seo a chealú.</string>
+    <string name="akou_stop_listening">Stop ag éisteacht</string>
+    <string name="akou_favorite">Ceanán</string>
+    <string name="akou_favorites">Ceanáin (%1$d)</string>
+    <string name="akou_favorites_empty">Níl aon cheanán ann fós. Pionnáil amhrán trína roghchlár.</string>
+    <string name="akou_pin">Pionnáil le ceanáin</string>
+    <string name="akou_unpin">Bain de na ceanáin</string>
+    <string name="akou_deleted">Baineadh den stair é</string>
+    <string name="akou_undo">Cealaigh</string>
+    <string name="akou_offline">Níl nasc idirlín ann. Tá idirlíon ag teastáil ó Akou chun ceol a aithint.</string>
+    <string name="akou_network_unverified">Níor deimhníodh rochtain ar an idirlíon. D’fhéadfadh teip a bheith ar an aithint.</string>
+    <string name="akou_recording_elapsed">Ag taifeadadh · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Nasc an amhráin á lorg…</string>
+    <string name="akou_share_search_fallback">Níl nasc an amhráin ar fáil. Tá nasc cuardaigh á chomhroinnt ina ionad.</string>
+    <string name="akou_share_unavailable">Ní féidir le haon aip an nasc seo a chomhroinnt.</string>
     </resources>

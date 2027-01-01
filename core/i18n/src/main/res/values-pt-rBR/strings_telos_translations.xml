@@ -1169,4 +1169,15 @@
     <string name="camera_ui_af_pending">Bloqueio de AF aguardando confirmação</string>
     <string name="camera_ui_af_unfocused">AF bloqueado, foco não confirmado</string>
     <string name="camera_ui_af_hold_failed">Não foi possível manter o foco nesta câmera</string>
+    <string name="akou_history_loading">Carregando o histórico…</string>
+    <string name="akou_history_empty">Ainda não há músicas reconhecidas. Toque na esfera enquanto a música estiver tocando.</string>
+    <string name="akou_clear_confirm">Remover todas as %1$d músicas reconhecidas do histórico? Esta ação não pode ser desfeita.</string>
+    <string name="akou_favorites_empty">Ainda não há favoritos. Fixe uma música pelo menu dela.</string>
+    <string name="akou_undo">Desfazer</string>
+    <string name="akou_offline">Sem conexão com a internet. O Akou precisa de internet para identificar músicas.</string>
+    <string name="akou_network_unverified">O acesso à internet não foi confirmado. O reconhecimento pode falhar.</string>
+    <string name="akou_recording_elapsed">Gravando · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Procurando o link da música…</string>
+    <string name="akou_share_search_fallback">Link da música indisponível. Um link de pesquisa será compartilhado.</string>
+    <string name="akou_share_unavailable">Nenhum app pode compartilhar este link.</string>
 </resources>

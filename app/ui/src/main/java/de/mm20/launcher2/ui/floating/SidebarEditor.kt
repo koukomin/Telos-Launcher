@@ -5,6 +5,7 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.search.GreekFold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -152,7 +153,7 @@ internal fun SidebarEditor(
                     }
                 }
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = Color.White.copy(alpha = 0.16f),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 ) {
@@ -240,7 +241,7 @@ internal fun SidebarEditor(
 
         Surface(
             onClick = onDone,
-            shape = RoundedCornerShape(50),
+            shape = CircleShape,
             color = Color.White.copy(alpha = 0.22f),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp).width(220.dp),
         ) {
@@ -281,7 +282,7 @@ private fun AddableTile(added: Boolean, onAdd: () -> Unit, content: @Composable 
     Box(
         Modifier
             .alpha(if (added) 0.4f else 1f)
-            .clickable(enabled = !added, onClick = onAdd),
+            .clickable(enabled = !added, role = Role.Button, onClick = onAdd),
         contentAlignment = Alignment.TopCenter,
     ) {
         content()
@@ -328,7 +329,7 @@ private fun EditorCard(
             .padding(end = 8.dp)
             .width(sidebarCell() * columns + 24.dp)
             .fillMaxHeight(),
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
         border = androidx.compose.foundation.BorderStroke(2.dp, Color.White.copy(alpha = 0.6f)),
     ) {
@@ -378,14 +379,16 @@ private fun RemovableTile(onRemove: () -> Unit, content: @Composable () -> Unit)
         Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 2.dp, end = 4.dp)
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable(onClick = onRemove),
+                .size(48.dp)
+                .clickable(role = Role.Button, onClick = onRemove),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(width = 12.dp, height = 2.dp).background(Color.Black))
+            Box(
+                Modifier.size(24.dp).clip(CircleShape).background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(width = 12.dp, height = 2.dp).background(Color.Black))
+            }
         }
     }
 }

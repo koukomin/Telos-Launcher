@@ -124,7 +124,7 @@ fun YouTubeMusicPlayerContent(
         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
             AsyncImage(entry.thumbnail, null, contentScale = ContentScale.Crop,
                 modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)
-                    .clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
+                    .clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer))
         }
     }
     val controls: @Composable () -> Unit = {

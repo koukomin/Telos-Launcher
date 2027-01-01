@@ -12,6 +12,11 @@ internal static class Program
     private static int passed;
     public static async Task Main(string[] args)
     {
+        if (args.Length >= 2 && args[0] == "--host-probe-fixture")
+        {
+            await HostToolProbeTests.RunFixtureMain(args);
+            return;
+        }
         string work = Path.Combine(Path.GetTempPath(), $"telos-update-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(work);
         try
@@ -33,14 +38,32 @@ internal static class Program
             await Run("atomic copy preserves existing data on failure", () => HostSafetyTests.AtomicCopy(work));
             await Run("exclusive primary and concurrent distinct clone leases", () => HostSafetyTests.Leases(work));
             await Run("primary mutation excludes clone creation and refuses existing thin clones", () => HostSafetyTests.ProtectedPrimaryMutation(work));
+            await Run("persistent vault runtime reservations block uncertain/orphaned sessions", () => HostSafetyTests.RuntimeReservations(work));
+            await Run("graceful stop is bounded and does not kill on timeout", HostSafetyTests.GracefulShutdown);
+            await Run("Fleet exact ownership, unrelated sockets, read-only stale reservation and all host locale labels", () => HostSafetyTests.FleetOwnership(work));
             await Run("VNC writes never silently succeed on lock/socket timeout or cancellation", HostSafetyTests.VncWrites);
             await Run("LAN pairing exact opaque query tokens and complete bounded non-overwriting uploads", () => HostSafetyTests.LanHandoff(work));
+            await Run("LAN guest-bound session expiry, offline revocation and local bind", LanSessionTests.SessionLifetime);
+            await Run("LAN bounded HTTP request and explicitly reviewable payloads", LanSessionTests.RequestSafety);
+            await Run("LAN localization covers every host language and safe browser encoding", LanSessionTests.Localizations);
             await Run("addon digest metadata and actual APK install confirmation", HostSafetyTests.AddonMetadata);
             await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
             await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);
             await Run("system image downloader rejects HTML, wrong digest, empty and canceled content", () => HostSafetyTests.ImageDownload(work));
-            await Run("QEMU monitor waits for prompt, reports errors and cancels ended sessions", HostSafetyTests.Monitor);
+            await Run("QMP process pipe validates replies, errors, IDs and session cancellation", HostSafetyTests.Monitor);
+            await Run("VNC password authentication refuses None and matches independent DES vector", HostSafetyTests.VncPassword);
             await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
+            await Run("bounded host help probes drain both pipes, check exit and terminate only owned fixture", () => HostToolProbeTests.ProcessFixtures(work));
+            await Run("exact QEMU device and property tokens, truthful embedded 2D selection", HostToolProbeTests.HelpAndGraphics);
+            await Run("graphics capability and configured-device text covers all desktop languages", HostToolProbeTests.LocalizationCoverage);
+            await Run("QEMU network modes, legacy choices, ADB and physical USB boundaries", GuestNetworkPolicyTests.Modes);
+            await Run("Guest network active versus pending start policy", GuestNetworkPolicyTests.ActiveVsPending);
+            await Run("guest network messages cover all desktop languages and formats", GuestNetworkPolicyTests.LocalizedMessages);
+            await Run("physical key release ownership and focus/session loss", VncInputPolicyTests.PhysicalKeys);
+            await Run("RFB Unicode scalars, controls and CRLF mapping", VncInputPolicyTests.TextScalars);
+            await Run("explicit versioned sharing consent, clipboard and redacted notification caps", DataSharingTests.ConsentAndText);
+            await Run("automatic file bridge caps, cancellation and synthetic non-overwriting ADB transfers", () => DataSharingTests.Bridge(work));
+            await Run("all ten host languages contain the complete data-sharing consent vocabulary", DataSharingTests.LocalizationCoverage);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));
             Console.WriteLine($"{passed} host update regression groups passed; no Android installation or emulator used.");

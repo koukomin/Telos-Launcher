@@ -1030,4 +1030,24 @@
     <string name="camera_ui_af_pending">Čaká sa na potvrdenie uzamknutia automatického zaostrovania (AF)</string>
     <string name="camera_ui_af_unfocused">Automatické zaostrovanie (AF) uzamknuté, zaostrenie nepotvrdené</string>
     <string name="camera_ui_af_hold_failed">Na tomto fotoaparáte sa nepodarilo udržať zaostrenie</string>
+    <string name="akou_retry">Skúsiť znova</string>
+    <string name="akou_history_loading">Načítava sa história…</string>
+    <string name="akou_history_empty">Zatiaľ žiadne rozpoznané skladby. Ťuknite na guľu, keď hrá hudba.</string>
+    <string name="akou_history_all">Celá história (%1$d)</string>
+    <string name="akou_history_search">Hľadať v histórii</string>
+    <string name="akou_clear_confirm">Odstrániť všetky rozpoznané skladby z histórie (%1$d)? Túto akciu nemožno vrátiť späť.</string>
+    <string name="akou_stop_listening">Zastaviť počúvanie</string>
+    <string name="akou_favorite">Obľúbená</string>
+    <string name="akou_favorites">Obľúbené (%1$d)</string>
+    <string name="akou_favorites_empty">Zatiaľ žiadne obľúbené skladby. Pripnite skladbu pomocou jej ponuky.</string>
+    <string name="akou_pin">Pripnúť medzi obľúbené</string>
+    <string name="akou_unpin">Odstrániť z obľúbených</string>
+    <string name="akou_deleted">Odstránené z histórie</string>
+    <string name="akou_undo">Vrátiť späť</string>
+    <string name="akou_offline">Chýba internetové pripojenie. Akou potrebuje internet na rozpoznávanie hudby.</string>
+    <string name="akou_network_unverified">Prístup na internet nie je potvrdený. Rozpoznávanie môže zlyhať.</string>
+    <string name="akou_recording_elapsed">Nahrávanie · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Vyhľadáva sa odkaz na skladbu…</string>
+    <string name="akou_share_search_fallback">Odkaz na skladbu nie je dostupný. Namiesto neho sa zdieľa odkaz na vyhľadávanie.</string>
+    <string name="akou_share_unavailable">Žiadna aplikácia nedokáže zdieľať tento odkaz.</string>
     </resources>
