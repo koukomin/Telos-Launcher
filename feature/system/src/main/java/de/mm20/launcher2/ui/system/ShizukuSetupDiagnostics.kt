@@ -38,7 +38,6 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.freeze.ShizukuBootManager
 import de.mm20.launcher2.freeze.ShizukuSystemStatus
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +66,7 @@ internal fun ShizukuSetupDiagnosticsDialog(onDismiss: () -> Unit) {
     AlertDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.settings_shizuku_dialog_title))  } },
+        title = { Text(stringResource(I18nR.string.settings_shizuku_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
