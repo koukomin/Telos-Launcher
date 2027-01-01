@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Versiya tarixçəsi</string>
+    <string name="store_history_read_only">Mənbə tarixçəsi yalnız oxumaq üçündür. Telos əvvəlki APK fayllarını quraşdırma üçün yoxlamayıb. Buraxılışı açmaq tətbiqi quraşdırmır və əvvəlki versiyaya qaytarmır.</string>
+    <string name="store_history_pinned">Tətbiqin versiyası sabitlənib; avtomatik yeniləmələr dayandırılıb.</string>
+    <string name="store_history_skipped">Buraxılmış versiya: %1$s</string>
+    <string name="store_history_loading">Versiya tarixçəsi yüklənir…</string>
+    <string name="store_history_unsupported">Versiya tarixçəsi hazırda yalnız GitHub mənbələri üçün mövcuddur. Bu mənbənin dəstəklənən tarixçə siyahısı yoxdur.</string>
+    <string name="store_history_stale">Yeniləmək mümkün olmadı. Əvvəllər əldə edilmiş tarixçə göstərilir.</string>
+    <string name="store_history_scope">İlkin buraxılış ayarını nəzərə almaqla GitHub-da son 30 buraxılış qeydinə qədər. APK uyğunluğu cari filtrlərə əsaslanır.</string>
+    <string name="store_history_fetched">Əldə edilib: %1$s</string>
+    <string name="store_history_cached">Keşlənib: %1$s</string>
+    <string name="store_history_empty">Cari ayarlara uyğun dərc edilmiş buraxılış yoxdur.</string>
+    <string name="store_history_more">GitHub-da əlavə buraxılışlar ola bilər.</string>
+    <string name="store_history_refresh">Tarixçəni yenilə</string>
+    <string name="store_history_prerelease">İlkin buraxılış</string>
+    <string name="store_history_no_asset">Cari mənbə və cihaz filtrlərinə uyğun APK fayl adı yoxdur.</string>
+    <string name="store_history_asset">Uyğun APK fayl adı: %1$s</string>
+    <string name="store_history_digest">Mənbənin bildirdiyi SHA-256 (yoxlanılmayıb): %1$s</string>
+    <string name="store_history_open_release">Mənbədə buraxılışı aç</string>
+    <string name="store_history_access">GitHub girişi rədd edib və ya sorğu həddinə çatıb. Giriş tokeninizi yoxlayın və ya sonra yenidən cəhd edin.</string>
+    <string name="store_history_not_accessible">Buraxılış tarixçəsinə daxil olmaq mümkün olmadı. Repozitoriyanın URL ünvanını və icazələri yoxlayın.</string>
+    <string name="store_history_invalid_filter">APK fayl adı filtri düzgün müntəzəm ifadə deyil.</string>
+    <string name="store_history_error">Versiya tarixçəsini yükləmək mümkün olmadı. Yenidən cəhd edin.</string>
+    <string name="store_discover_curated">Seçilmiş kolleksiyalar</string>
+    <string name="store_discover_offline_hint">Tətbiq adları və mənbələri oflayn mövcuddur. Buraxılış məlumatları izlənən tətbiqlərin saxlanmış yoxlamalarından götürülüb və köhnəlmiş ola bilər.</string>
+    <string name="store_discover_recent">Son buraxılışlar (30 gün)</string>
+    <string name="store_discover_recent_hint">Mənbədən saxlanmış dərc tarixlərinə əsaslanır. Dərc tarixi məlum olmayan və uğurlu yoxlaması olmayan tətbiqlər daxil edilmir. Saxlanmış məlumat köhnəlmiş ola bilər.</string>
+    <string name="store_discover_recent_empty">Son 30 gündə dərc edilmiş saxlanmış buraxılış yoxdur.</string>
+    <string name="store_discover_cached_version">Saxlanmış buraxılış: %1$s</string>
+    <string name="store_discover_published">Dərc edilib: %1$s</string>
+    <string name="store_discover_cached_checked">Son uğurlu yoxlama: %1$s</string>
+    <string name="store_discover_uncached">Saxlanmış buraxılış məlumatı yoxdur</string>
+</resources>

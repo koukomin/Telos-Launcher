@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Stair na leaganacha</string>
+    <string name="store_history_read_only">Stair na foinse atá inléite amháin. Níor fhíoraigh Telos comhaid APK ó leaganacha roimhe seo lena suiteáil. Ní shuiteálann oscailt eisiúna aip ná ní fhilleann sé ar sheanleagan í.</string>
+    <string name="store_history_pinned">Tá an aip pionnáilte ar leagan ar leith; tá nuashonruithe uathoibríocha ar sos.</string>
+    <string name="store_history_skipped">Leagan a scipeáladh: %1$s</string>
+    <string name="store_history_loading">Stair na leaganacha á lódáil…</string>
+    <string name="store_history_unsupported">Faoi láthair níl stair na leaganacha ar fáil ach d’fhoinsí GitHub. Níl liosta staire tacaithe ag an bhfoinse seo.</string>
+    <string name="store_history_stale">Níorbh fhéidir athnuachan a dhéanamh. Taispeántar an stair a fuarthas roimhe seo.</string>
+    <string name="store_history_scope">Suas le 30 taifead eisiúna le déanaí ó GitHub, de réir shocrú na réamheisiúintí. Meaitseáiltear comhaid APK leis na scagairí reatha.</string>
+    <string name="store_history_fetched">Faighte: %1$s</string>
+    <string name="store_history_cached">Curtha sa taisce: %1$s</string>
+    <string name="store_history_empty">Níl aon eisiúint fhoilsithe ag teacht leis na socruithe reatha.</string>
+    <string name="store_history_more">D’fhéadfadh tuilleadh eisiúintí a bheith ar fáil ar GitHub.</string>
+    <string name="store_history_refresh">Athnuaigh an stair</string>
+    <string name="store_history_prerelease">Réamheisiúint</string>
+    <string name="store_history_no_asset">Níl aon ainm comhaid APK ag teacht le scagairí reatha na foinse agus an ghléis.</string>
+    <string name="store_history_asset">Ainm comhaid APK comhoiriúnach: %1$s</string>
+    <string name="store_history_digest">SHA-256 arna thuairisciú ag an bhfoinse (gan fíorú): %1$s</string>
+    <string name="store_history_open_release">Oscail an eisiúint ag an bhfoinse</string>
+    <string name="store_history_access">Dhiúltaigh GitHub rochtain nó bhain sé a theorainn iarratas amach. Seiceáil do chomhartha rochtana nó bain triail eile as ar ball.</string>
+    <string name="store_history_not_accessible">Níorbh fhéidir teacht ar stair na n-eisiúintí. Seiceáil URL an stóir agus na ceadanna.</string>
+    <string name="store_history_invalid_filter">Ní slonn rialta bailí é scagaire ainm comhaid APK.</string>
+    <string name="store_history_error">Níorbh fhéidir stair na leaganacha a lódáil. Bain triail eile as.</string>
+    <string name="store_discover_curated">Bailiúcháin roghnaithe</string>
+    <string name="store_discover_offline_hint">Tá ainmneacha agus foinsí aipeanna ar fáil as líne. Tagann sonraí eisiúna ó sheiceálacha sábháilte ar aipeanna atá á rianú agus d’fhéadfadh siad a bheith as dáta.</string>
+    <string name="store_discover_recent">Eisiúintí le déanaí (30 lá)</string>
+    <string name="store_discover_recent_hint">Bunaithe ar dhátaí foilsithe a sábháladh ó na foinsí. Ní áirítear aipeanna nach bhfuil dáta foilsithe aitheanta agus seiceáil rathúil acu. D’fhéadfadh an fhaisnéis shábháilte a bheith as dáta.</string>
+    <string name="store_discover_recent_empty">Níl aon eisiúint shábháilte a foilsíodh le 30 lá anuas.</string>
+    <string name="store_discover_cached_version">Eisiúint shábháilte: %1$s</string>
+    <string name="store_discover_published">Foilsithe: %1$s</string>
+    <string name="store_discover_cached_checked">Seiceáil rathúil dheireanach: %1$s</string>
+    <string name="store_discover_uncached">Níl aon fhaisnéis eisiúna sábháilte</string>
+</resources>

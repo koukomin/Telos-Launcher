@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">سجل الإصدارات</string>
+    <string name="store_history_read_only">سجل المصدر للقراءة فقط. لم يتحقق Telos من ملفات APK التاريخية للتثبيت. فتح إصدار لا يثبّت تطبيقًا ولا يعيده إلى إصدار سابق.</string>
+    <string name="store_history_pinned">التطبيق مثبّت على إصدار محدد؛ التحديثات التلقائية متوقفة مؤقتًا.</string>
+    <string name="store_history_skipped">الإصدار المتخطّى: %1$s</string>
+    <string name="store_history_loading">جارٍ تحميل سجل الإصدارات…</string>
+    <string name="store_history_unsupported">يتوفر سجل الإصدارات حاليًا لمصادر GitHub فقط. لا توجد قائمة سجل مدعومة لهذا المصدر.</string>
+    <string name="store_history_stale">تعذّر التحديث. يتم عرض السجل الذي جُلب سابقًا.</string>
+    <string name="store_history_scope">حتى 30 سجل إصدار حديثًا من GitHub، مع مراعاة إعداد الإصدارات التمهيدية. تُطابق ملفات APK حسب عوامل التصفية الحالية.</string>
+    <string name="store_history_fetched">تم الجلب في %1$s</string>
+    <string name="store_history_cached">تم التخزين المؤقت في %1$s</string>
+    <string name="store_history_empty">لا توجد إصدارات منشورة تطابق الإعدادات الحالية.</string>
+    <string name="store_history_more">قد تتوفر إصدارات أخرى على GitHub.</string>
+    <string name="store_history_refresh">تحديث السجل</string>
+    <string name="store_history_prerelease">إصدار تمهيدي</string>
+    <string name="store_history_no_asset">لا يوجد اسم ملف APK يطابق عوامل تصفية المصدر والجهاز الحالية.</string>
+    <string name="store_history_asset">اسم ملف APK المطابق: %1$s</string>
+    <string name="store_history_digest">قيمة SHA-256 المبلّغ عنها من المصدر (غير متحقَّق منها): %1$s</string>
+    <string name="store_history_open_release">فتح الإصدار في المصدر</string>
+    <string name="store_history_access">رفض GitHub الوصول أو بلغ حد الطلبات. تحقق من رمز الوصول الخاص بك أو حاول لاحقًا.</string>
+    <string name="store_history_not_accessible">تعذّر الوصول إلى سجل الإصدارات. تحقق من عنوان URL للمستودع والأذونات.</string>
+    <string name="store_history_invalid_filter">عامل تصفية اسم ملف APK ليس تعبيرًا نمطيًا صالحًا.</string>
+    <string name="store_history_error">تعذّر تحميل سجل الإصدارات. حاول مجددًا.</string>
+    <string name="store_discover_curated">مجموعات مختارة</string>
+    <string name="store_discover_offline_hint">تتوفر أسماء التطبيقات ومصادرها دون اتصال بالإنترنت. تأتي تفاصيل الإصدارات من عمليات التحقق المحفوظة للتطبيقات المتابَعة وقد تكون قديمة.</string>
+    <string name="store_discover_recent">الإصدارات الحديثة (30 يومًا)</string>
+    <string name="store_discover_recent_hint">استنادًا إلى تواريخ النشر المحفوظة من المصدر. لا تُدرج التطبيقات التي لا يُعرف تاريخ نشرها أو لم يتم التحقق منها بنجاح. قد تكون المعلومات المحفوظة قديمة.</string>
+    <string name="store_discover_recent_empty">لا توجد إصدارات محفوظة منشورة خلال آخر 30 يومًا.</string>
+    <string name="store_discover_cached_version">الإصدار المحفوظ: %1$s</string>
+    <string name="store_discover_published">تاريخ النشر: %1$s</string>
+    <string name="store_discover_cached_checked">آخر تحقق ناجح: %1$s</string>
+    <string name="store_discover_uncached">لا توجد معلومات إصدار محفوظة</string>
+</resources>

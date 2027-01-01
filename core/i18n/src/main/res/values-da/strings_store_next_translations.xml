@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Versionshistorik</string>
+    <string name="store_history_read_only">Kildens historik er skrivebeskyttet. Telos har ikke verificeret tidligere APK-filer til installation. Åbning af en udgivelse installerer ikke en app og ruller den ikke tilbage.</string>
+    <string name="store_history_pinned">Appen er fastholdt på en version; automatiske opdateringer er sat på pause.</string>
+    <string name="store_history_skipped">Sprunget version over: %1$s</string>
+    <string name="store_history_loading">Indlæser versionshistorik…</string>
+    <string name="store_history_unsupported">Versionshistorik er i øjeblikket kun tilgængelig for GitHub-kilder. Denne kilde har ingen understøttet historikoversigt.</string>
+    <string name="store_history_stale">Kunne ikke opdatere. Viser tidligere hentet historik.</string>
+    <string name="store_history_scope">Op til 30 nylige GitHub-udgivelser med respekt for indstillingen for forhåndsudgivelser. APK-match følger de aktuelle filtre.</string>
+    <string name="store_history_fetched">Hentet: %1$s</string>
+    <string name="store_history_cached">Gemt i cache: %1$s</string>
+    <string name="store_history_empty">Ingen offentliggjorte udgivelser matcher de aktuelle indstillinger.</string>
+    <string name="store_history_more">Der kan være flere udgivelser på GitHub.</string>
+    <string name="store_history_refresh">Opdater historik</string>
+    <string name="store_history_prerelease">Forhåndsudgivelse</string>
+    <string name="store_history_no_asset">Intet APK-filnavn matcher de aktuelle kilde- og enhedsfiltre.</string>
+    <string name="store_history_asset">Matchende APK-filnavn: %1$s</string>
+    <string name="store_history_digest">SHA-256 angivet af kilden (ikke verificeret): %1$s</string>
+    <string name="store_history_open_release">Åbn udgivelsen hos kilden</string>
+    <string name="store_history_access">GitHub afviste adgangen eller nåede grænsen for forespørgsler. Kontrollér dit adgangstoken, eller prøv igen senere.</string>
+    <string name="store_history_not_accessible">Der kunne ikke opnås adgang til udgivelseshistorikken. Kontrollér repository-URL og tilladelser.</string>
+    <string name="store_history_invalid_filter">Filteret for APK-filnavne er ikke et gyldigt regulært udtryk.</string>
+    <string name="store_history_error">Kunne ikke indlæse versionshistorik. Prøv igen.</string>
+    <string name="store_discover_curated">Udvalgte samlinger</string>
+    <string name="store_discover_offline_hint">Appnavne og kilder er tilgængelige offline. Udgivelsesoplysninger kommer fra gemte kontroller af fulgte apps og kan være forældede.</string>
+    <string name="store_discover_recent">Seneste udgivelser (30 dage)</string>
+    <string name="store_discover_recent_hint">Baseret på gemte udgivelsesdatoer fra kilderne. Apps uden kendt udgivelsesdato og vellykket kontrol medtages ikke. Gemte oplysninger kan være forældede.</string>
+    <string name="store_discover_recent_empty">Ingen gemte udgivelser offentliggjort inden for de sidste 30 dage.</string>
+    <string name="store_discover_cached_version">Gemt udgivelse: %1$s</string>
+    <string name="store_discover_published">Udgivet: %1$s</string>
+    <string name="store_discover_cached_checked">Seneste vellykkede kontrol: %1$s</string>
+    <string name="store_discover_uncached">Ingen gemte udgivelsesoplysninger</string>
+</resources>

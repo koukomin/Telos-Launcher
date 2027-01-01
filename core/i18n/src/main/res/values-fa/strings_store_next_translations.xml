@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">تاریخچهٔ نسخه‌ها</string>
+    <string name="store_history_read_only">تاریخچهٔ منبع فقط خواندنی است. Telos فایل‌های APK نسخه‌های قبلی را برای نصب بررسی و تأیید نکرده است. باز کردن یک انتشار، برنامه را نصب نمی‌کند و به نسخهٔ قبلی بازنمی‌گرداند.</string>
+    <string name="store_history_pinned">نسخهٔ برنامه ثابت شده است؛ به‌روزرسانی‌های خودکار موقتاً متوقف شده‌اند.</string>
+    <string name="store_history_skipped">نسخهٔ ردشده: %1$s</string>
+    <string name="store_history_loading">در حال بارگیری تاریخچهٔ نسخه‌ها…</string>
+    <string name="store_history_unsupported">تاریخچهٔ نسخه‌ها در حال حاضر فقط برای منابع GitHub در دسترس است. این منبع فهرست تاریخچهٔ پشتیبانی‌شده‌ای ندارد.</string>
+    <string name="store_history_stale">تازه‌سازی ممکن نبود. تاریخچهٔ دریافت‌شدهٔ قبلی نمایش داده می‌شود.</string>
+    <string name="store_history_scope">حداکثر ۳۰ رکورد انتشار اخیر GitHub با رعایت تنظیم انتشار پیش‌نهایی. فایل‌های APK بر اساس فیلترهای فعلی تطبیق داده می‌شوند.</string>
+    <string name="store_history_fetched">زمان دریافت: %1$s</string>
+    <string name="store_history_cached">زمان ذخیره در حافظهٔ نهان: %1$s</string>
+    <string name="store_history_empty">هیچ انتشار منتشرشده‌ای با تنظیمات فعلی مطابقت ندارد.</string>
+    <string name="store_history_more">ممکن است انتشارهای بیشتری در GitHub موجود باشد.</string>
+    <string name="store_history_refresh">تازه‌سازی تاریخچه</string>
+    <string name="store_history_prerelease">انتشار پیش‌نهایی</string>
+    <string name="store_history_no_asset">هیچ نام فایل APK با فیلترهای فعلی منبع و دستگاه مطابقت ندارد.</string>
+    <string name="store_history_asset">نام فایل APK منطبق: %1$s</string>
+    <string name="store_history_digest">مقدار SHA-256 اعلام‌شده توسط منبع (تأیید نشده): %1$s</string>
+    <string name="store_history_open_release">باز کردن انتشار در منبع</string>
+    <string name="store_history_access">GitHub دسترسی را رد کرده یا به سقف درخواست‌ها رسیده است. توکن دسترسی خود را بررسی کنید یا بعداً دوباره تلاش کنید.</string>
+    <string name="store_history_not_accessible">دسترسی به تاریخچهٔ انتشار ممکن نبود. نشانی URL مخزن و مجوزها را بررسی کنید.</string>
+    <string name="store_history_invalid_filter">فیلتر نام فایل APK یک عبارت منظم معتبر نیست.</string>
+    <string name="store_history_error">بارگیری تاریخچهٔ نسخه‌ها ممکن نبود. دوباره تلاش کنید.</string>
+    <string name="store_discover_curated">مجموعه‌های برگزیده</string>
+    <string name="store_discover_offline_hint">نام برنامه‌ها و منابع به‌صورت آفلاین در دسترس‌اند. جزئیات انتشار از بررسی‌های ذخیره‌شدهٔ برنامه‌های تحت پیگیری به دست می‌آیند و ممکن است قدیمی باشند.</string>
+    <string name="store_discover_recent">انتشارهای اخیر (۳۰ روز)</string>
+    <string name="store_discover_recent_hint">بر اساس تاریخ‌های انتشار ذخیره‌شده از منابع. برنامه‌های بدون تاریخ انتشار مشخص و بررسی موفق در فهرست قرار نمی‌گیرند. اطلاعات ذخیره‌شده ممکن است قدیمی باشند.</string>
+    <string name="store_discover_recent_empty">هیچ انتشار ذخیره‌شده‌ای در ۳۰ روز گذشته منتشر نشده است.</string>
+    <string name="store_discover_cached_version">انتشار ذخیره‌شده: %1$s</string>
+    <string name="store_discover_published">تاریخ انتشار: %1$s</string>
+    <string name="store_discover_cached_checked">آخرین بررسی موفق: %1$s</string>
+    <string name="store_discover_uncached">اطلاعات ذخیره‌شده‌ای دربارهٔ انتشار وجود ندارد</string>
+</resources>

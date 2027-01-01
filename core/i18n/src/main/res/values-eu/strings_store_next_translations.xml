@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Bertsioen historia</string>
+    <string name="store_history_read_only">Iturburuaren irakurtzeko soilik den historia. Telosek ez ditu aurreko APK fitxategiak instalatzeko egiaztatu. Argitalpen bat irekitzeak ez du aplikaziorik instalatzen, ezta aurreko bertsiora itzultzen ere.</string>
+    <string name="store_history_pinned">Aplikazioa bertsio bati ainguratuta dago; eguneratze automatikoak pausatuta daude.</string>
+    <string name="store_history_skipped">Saltatutako bertsioa: %1$s</string>
+    <string name="store_history_loading">Bertsioen historia kargatzen…</string>
+    <string name="store_history_unsupported">Bertsioen historia GitHubeko iturburuetarako soilik dago erabilgarri une honetan. Iturburu honek ez du onartutako historia-zerrendarik.</string>
+    <string name="store_history_stale">Ezin izan da freskatu. Aurretik eskuratutako historia erakusten ari da.</string>
+    <string name="store_history_scope">GitHubeko azken 30 argitalpen-erregistro gehienez, aurreargitalpenen ezarpena errespetatuz. APKen bat-etortzeak uneko iragazkietan oinarritzen dira.</string>
+    <string name="store_history_fetched">Eskuratuta: %1$s</string>
+    <string name="store_history_cached">Cachean gordeta: %1$s</string>
+    <string name="store_history_empty">Ez dago uneko ezarpenekin bat datorren argitalpenik.</string>
+    <string name="store_history_more">Baliteke GitHuben argitalpen gehiago eskuragarri egotea.</string>
+    <string name="store_history_refresh">Freskatu historia</string>
+    <string name="store_history_prerelease">Aurreargitalpena</string>
+    <string name="store_history_no_asset">Ez dago uneko iturburu- eta gailu-iragazkiekin bat datorren APK fitxategi-izenik.</string>
+    <string name="store_history_asset">Bat datorren APK fitxategi-izena: %1$s</string>
+    <string name="store_history_digest">Iturburuak emandako SHA-256 balioa (egiaztatu gabea): %1$s</string>
+    <string name="store_history_open_release">Ireki argitalpena iturburuan</string>
+    <string name="store_history_access">GitHubek sarbidea ukatu du edo eskaera-mugara iritsi da. Egiaztatu sarbide-tokena edo saiatu berriro geroago.</string>
+    <string name="store_history_not_accessible">Ezin izan da argitalpenen historia eskuratu. Egiaztatu biltegiaren URLa eta baimenak.</string>
+    <string name="store_history_invalid_filter">APK fitxategi-izenen iragazkia ez da baliozko adierazpen erregular bat.</string>
+    <string name="store_history_error">Ezin izan da bertsioen historia kargatu. Saiatu berriro.</string>
+    <string name="store_discover_curated">Hautatutako bildumak</string>
+    <string name="store_discover_offline_hint">Aplikazioen izenak eta iturburuak konexiorik gabe eskuragarri daude. Argitalpenen xehetasunak jarraipenean dauden aplikazioen gordetako egiaztapenetatik datoz, eta baliteke zaharkituta egotea.</string>
+    <string name="store_discover_recent">Azken argitalpenak (30 egun)</string>
+    <string name="store_discover_recent_hint">Iturburuetatik gordetako argitaratze-datetan oinarritzen da. Ez dira sartzen argitaratze-data ezagunik eta egiaztapen arrakastatsurik ez duten aplikazioak. Gordetako informazioa zaharkituta egon daiteke.</string>
+    <string name="store_discover_recent_empty">Ez dago azken 30 egunetan argitaratutako gordetako argitalpenik.</string>
+    <string name="store_discover_cached_version">Gordetako argitalpena: %1$s</string>
+    <string name="store_discover_published">Argitaratuta: %1$s</string>
+    <string name="store_discover_cached_checked">Azken egiaztapen arrakastatsua: %1$s</string>
+    <string name="store_discover_uncached">Ez dago argitalpenei buruzko informazio gordetarik</string>
+</resources>
