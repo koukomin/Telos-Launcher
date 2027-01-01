@@ -23,6 +23,8 @@ public sealed class EmbeddedVncClient : IDisposable
 {
     private TcpClient? _tcp;
     private NetworkStream? _stream;
+    // Published only after this exact RFB stream has authenticated and passed peer checks.
+    private NetworkStream? _authenticatedKeyStream;
     private CancellationTokenSource? _cts;
     private Task? _loopTask;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
@@ -59,8 +61,16 @@ public sealed class EmbeddedVncClient : IDisposable
     public event Action<WriteableBitmap?>? FramebufferUpdated;
     public event Action<bool, string>? ConnectionChanged;
     public event Action<string>? ServerClipboardReceived;
+    // The RFB message must still be drained to preserve framing, but decoding
+    // and publication require an affirmative, current host consent predicate.
+    public Func<bool>? AcceptServerClipboard { get; set; }
+    private bool ClipboardAllowed()
+    {
+        try { return AcceptServerClipboard?.Invoke() == true; }
+        catch { return false; }
+    }
 
-    public async Task ConnectAsync(string host, int port, TimeSpan timeout, CancellationToken ct = default)
+    public async Task ConnectAsync(string host, int port, string password, Func<int, CancellationToken, Task> verifyPeer, TimeSpan timeout, CancellationToken ct = default)
     {
         await _connectGate.WaitAsync(ct);
         try
@@ -94,9 +104,13 @@ public sealed class EmbeddedVncClient : IDisposable
                     _stream = stream;
                     // The deadline applies to connection AND the entire handshake, including
                     // a peer that accepts TCP and never sends an RFB greeting.
-                    await PerformHandshakeAsync(stream, deadline.Token);
+                    if (client.Client.LocalEndPoint is not System.Net.IPEndPoint local)
+                        throw new IOException("VNC client has no local endpoint.");
+                    await PerformHandshakeAsync(stream, password, () => verifyPeer(local.Port, deadline.Token), deadline.Token);
+                    await verifyPeer(local.Port, deadline.Token);
                     deadline.Token.ThrowIfCancellationRequested();
                     if (!ReferenceEquals(_cts, session)) throw new OperationCanceledException(session.Token);
+                    Volatile.Write(ref _authenticatedKeyStream, stream);
                     IsConnected = true;
                     ConnectionChanged?.Invoke(true, "Connected");
                     _loopTask = Task.Run(() => ReceiveLoopAsync(stream, session.Token), session.Token);
@@ -124,6 +138,7 @@ public sealed class EmbeddedVncClient : IDisposable
 
     public void Disconnect()
     {
+        Interlocked.Exchange(ref _authenticatedKeyStream, null);
         IsConnected = false;
         try { _cts?.Cancel(); } catch { }
         try { _zlibStream?.Dispose(); } catch { }
@@ -162,36 +177,47 @@ public sealed class EmbeddedVncClient : IDisposable
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyEventAsync(uint keysym, bool down)
+    // Opaque identity for the exact authenticated stream. A stale input event
+    // must not select whatever connection happens to be current after an await.
+    public object? CaptureKeySession()
     {
-        var s = _stream;
-        if (s == null || !IsConnected || keysym == 0) return;
+        var stream = Volatile.Read(ref _authenticatedKeyStream);
+        return IsConnected && ReferenceEquals(_stream, stream) ? stream : null;
+    }
+
+    public async Task SendKeyEventAsync(object session, uint keysym, bool down)
+    {
+        if (session is not NetworkStream s || !ReferenceEquals(CaptureKeySession(), s) || keysym == 0) return;
         var msg = new byte[8];
         msg[0] = 4; // KeyEvent
         msg[1] = down ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt32BigEndian(msg.AsSpan(4, 4), keysym);
+        // SendBytesAsync writes only this captured stream, never the replacement.
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyTapAsync(uint keysym)
+    public Task SendKeyTapAsync(uint keysym)
     {
-        await SendKeyEventAsync(keysym, true);
+        var session = CaptureKeySession();
+        return session == null ? Task.CompletedTask : SendKeyTapAsync(session, keysym);
+    }
+
+    private async Task SendKeyTapAsync(object session, uint keysym)
+    {
+        await SendKeyEventAsync(session, keysym, true);
         await Task.Delay(18);
-        await SendKeyEventAsync(keysym, false);
+        await SendKeyEventAsync(session, keysym, false);
     }
 
     public async Task SendTextAsync(string text)
     {
-        foreach (var ch in text)
+        var keysyms = VncTextKeysyms.Encode(text);
+        var session = CaptureKeySession();
+        if (session == null) return;
+        foreach (var sym in keysyms)
         {
-            uint sym = ch switch
-            {
-                '\n' or '\r' => 0xFF0D,
-                '\t' => 0xFF09,
-                >= ' ' and <= '~' => ch,
-                _ => (uint)ch | 0x01000000u,
-            };
-            await SendKeyTapAsync(sym);
+            if (!ReferenceEquals(CaptureKeySession(), session)) break;
+            await SendKeyTapAsync(session, sym);
         }
     }
 
@@ -211,22 +237,26 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private void FailStream(NetworkStream s, string reason)
     {
+        Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
         bool current = ReferenceEquals(_stream, s);
         if (current) IsConnected = false;
         try { s.Dispose(); } catch { }
         if (current && ReferenceEquals(_stream, s)) ConnectionChanged?.Invoke(false, reason);
     }
 
-    private async Task PerformHandshakeAsync(NetworkStream s, CancellationToken ct)
+    private async Task PerformHandshakeAsync(NetworkStream s, string password, Func<Task> verifyPeer, CancellationToken ct)
     {
         // 1. ProtocolVersion
         var ver = new byte[12];
         await s.ReadExactlyAsync(ver, ct);
         if (!ver.SequenceEqual(Encoding.ASCII.GetBytes("RFB 003.008\n")))
             throw new IOException("Unsupported VNC protocol greeting.");
+        // The exact QEMU process must report our accepted TCP connection
+        // before any password response or application data is sent.
+        await verifyPeer();
         await s.WriteAsync(Encoding.ASCII.GetBytes("RFB 003.008\n"), ct);
 
-        // 2. Security types (QEMU localhost VNC uses None = 1)
+        // 2. Security types: require the per-process password
         var nTypesBuf = new byte[1];
         await s.ReadExactlyAsync(nTypesBuf, ct);
         int nTypes = nTypesBuf[0];
@@ -242,9 +272,7 @@ public sealed class EmbeddedVncClient : IDisposable
         }
         var types = new byte[nTypes];
         await s.ReadExactlyAsync(types, ct);
-        if (!types.Contains((byte)1))
-            throw new IOException("VNC server did not offer SecurityType=None on localhost.");
-        await s.WriteAsync(new byte[] { 1 }, ct);
+        await VmHostSafety.AuthenticateVncAsync(s, types, password, ct);
 
         // 3. SecurityResult
         var secRes = new byte[4];
@@ -517,17 +545,37 @@ public sealed class EmbeddedVncClient : IDisposable
                         int len = (int)payloadLength;
                         if (len > 0)
                         {
-                            var textBuf = ArrayPool<byte>.Shared.Rent(len);
-                            try
+                            if (VmDataSharingPolicy.ShouldDecodeClipboard(len, ClipboardAllowed()))
                             {
-                                await s.ReadExactlyAsync(textBuf.AsMemory(0, len), ct);
-                                var text = Encoding.Latin1.GetString(textBuf, 0, len);
-                                if (!string.IsNullOrWhiteSpace(text))
-                                    ServerClipboardReceived?.Invoke(text);
+                                var textBuf = ArrayPool<byte>.Shared.Rent(len);
+                                try
+                                {
+                                    await s.ReadExactlyAsync(textBuf.AsMemory(0, len), ct);
+                                    if (ClipboardAllowed())
+                                    {
+                                        var text = Encoding.Latin1.GetString(textBuf, 0, len);
+                                        if (VmDataSharingPolicy.AcceptClipboard(text))
+                                            ServerClipboardReceived?.Invoke(text);
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(textBuf, clearArray: true); }
                             }
-                            finally
+                            else
                             {
-                                ArrayPool<byte>.Shared.Return(textBuf);
+                                // No clipboard allocation proportional to the
+                                // incoming frame and no decoding while denied.
+                                var discard = ArrayPool<byte>.Shared.Rent(Math.Min(len, 4096));
+                                try
+                                {
+                                    int remaining = len;
+                                    while (remaining > 0)
+                                    {
+                                        int count = Math.Min(remaining, 4096);
+                                        await s.ReadExactlyAsync(discard.AsMemory(0, count), ct);
+                                        remaining -= count;
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(discard, clearArray: true); }
                             }
                         }
                         break;
@@ -547,6 +595,7 @@ public sealed class EmbeddedVncClient : IDisposable
         }
         finally
         {
+            Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
             if (ReferenceEquals(_stream, s)) IsConnected = false;
             try { s.Dispose(); } catch { }
         }

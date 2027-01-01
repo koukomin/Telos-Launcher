@@ -9,15 +9,24 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public partial class MainWindow : Window
 {
     private VmConfig _cfg;
     private readonly VmController _vm = new();
+    private readonly VncPressedKeys<(PhysicalKey Physical, Key Logical)> _displayKeys = new();
     private TelosUpdateInfo? _pendingTelosUpdate;
     private AndroidUpdateInfo? _pendingAndroidUpdate;
     private bool _isInitializing = true;
+    private bool _syncingGuestNetworkUi;
+    private string? _networkDefaultStatus;
     private bool _isFullscreen;
     private bool _hoveringToolbar;
     private bool _helperBannerDismissed;
@@ -30,6 +39,7 @@ public partial class MainWindow : Window
     private string? _startupOpenUri;
     private bool _startupLaunchHandled;
     private bool _allowCloseExit;
+    private bool _closingInProgress;
     private TrayIcon? _trayIcon;
     private List<GuestAndroidApp> _guestApps = new();
     private List<HostUsbDevice> _hostUsbDevices = new();
@@ -39,6 +49,8 @@ public partial class MainWindow : Window
     private DateTime _lastMacroEventUtc = DateTime.UtcNow;
     private readonly TelosQrHandoffServer _qrServer = new();
     private readonly BrowserRemoteViewServer _remoteViewServer = new();
+    private Func<string> _qrStatusText = () => Localization.T("lan_stopped");
+    private Func<string> _remoteStatusText = () => Localization.T("lan_stopped");
     private DateTime _lastRamGuardUtc = DateTime.MinValue;
     private readonly InputSyncBroadcaster _inputSync = new();
     private DispatcherTimer? _hudTimer;
@@ -47,6 +59,9 @@ public partial class MainWindow : Window
     private double _savedWinHeight = 740;
     private string _hudFixTag = string.Empty;
     private string _lastGuestClip = string.Empty;
+    private int _clipboardReceiveBusy;
+    private int _clipboardEpoch;
+    private long _lastClipboardAt;
     private readonly GamepadBridge _gamepadBridge = new();
     private readonly HostAudioFocusWatcher _audioFocus = new();
     private readonly LiveLogcatStreamer _logcatStreamer = new();
@@ -74,6 +89,8 @@ public partial class MainWindow : Window
     public MainWindow(string? startupPackage, bool? startupWindowed, string? installApkPath = null, string? openUri = null, string? instanceName = null)
     {
         InitializeComponent();
+        VmDisplayHost.LostFocus += async (_, _) => await ReleaseDisplayKeysAsync();
+        Deactivated += async (_, _) => await ReleaseDisplayKeysAsync();
         _startupPackage = startupPackage;
         _startupWindowed = startupWindowed;
         _startupInstallApk = installApkPath;
@@ -90,9 +107,27 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
 
         _vm.Log += msg => Dispatcher.UIThread.Post(() => AppendLog(msg));
-        _vm.StateChanged += running => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(running));
+        _vm.StateChanged += running =>
+        {
+            Interlocked.Increment(ref _clipboardEpoch);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!running)
+                {
+                    StopLanServices("lan_vm_stopped");
+                    _lastGuestClip = "";
+                    _clipHistory.ClearGuestItems();
+                    RefreshClipHistoryUi();
+                }
+                UpdateVmStatusUi(_vm.IsRunning);
+            });
+        };
         _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
-        _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
+        _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() =>
+        {
+            if (!_vm.AdbReady) StopLanServices("lan_adb_unavailable");
+            UpdateVmStatusUi(_vm.IsRunning);
+        });
         _vm.AppAutoProfileTriggered += profile => Dispatcher.UIThread.Post(async () =>
         {
             if (profile.RefreshHz is 60 or 90 or 120 or 144)
@@ -116,6 +151,7 @@ public partial class MainWindow : Window
         });
         _vm.GuestPostBootReady += () => Dispatcher.UIThread.Post(async () =>
         {
+            if (!_vm.AdbReady) return;
             RefreshHostAppLinksCount();
             if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupInstallApk))
             {
@@ -146,6 +182,7 @@ public partial class MainWindow : Window
         });
         _vm.Vnc.ConnectionChanged += (connected, msg) => Dispatcher.UIThread.Post(() =>
         {
+            _displayKeys.Synchronize(_vm.Vnc.CaptureKeySession());
             if (connected)
             {
                 VmDisplayEmptyOverlay.IsVisible = false;
@@ -172,54 +209,67 @@ public partial class MainWindow : Window
             ? "Android System OS (ARM64 Native)"
             : "Android System OS (BlissOS x86_64)";
 
-        _vm.Vnc.ServerClipboardReceived += text => Dispatcher.UIThread.Post(async () =>
+        _vm.Vnc.AcceptServerClipboard = CanReceiveGuestClipboard;
+        _vm.Vnc.ServerClipboardReceived += text =>
         {
-            if (!_cfg.AutoBidirectionalClipboard || string.IsNullOrWhiteSpace(text) || text == _lastGuestClip) return;
-            _lastGuestClip = text;
-            _clipHistory.Add(text);
-            RefreshClipHistoryUi();
-            try
+            if (!CanReceiveGuestClipboard() || !VmDataSharingPolicy.AcceptClipboard(text)) return;
+            if (Interlocked.CompareExchange(ref _clipboardReceiveBusy, 1, 0) != 0) return;
+            if (Environment.TickCount64 - Volatile.Read(ref _lastClipboardAt) < 1000)
             {
-                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-                if (clip != null) await clip.SetTextAsync(text);
+                Interlocked.Exchange(ref _clipboardReceiveBusy, 0);
+                return;
             }
-            catch { }
-        });
-
-        _qrServer.PayloadReceived += (kind, value) => Dispatcher.UIThread.Post(async () =>
-        {
-            if (kind == "text")
+            Interlocked.Exchange(ref _lastClipboardAt, Environment.TickCount64);
+            int epoch = Volatile.Read(ref _clipboardEpoch);
+            Dispatcher.UIThread.Post(async () =>
             {
-                QrPairingStatusText.Text = $"Received text/link: {(value.Length > 60 ? value[..60] + "…" : value)}";
                 try
                 {
+                    if (epoch != Volatile.Read(ref _clipboardEpoch) || !CanReceiveGuestClipboard() || text == _lastGuestClip) return;
+                    _lastGuestClip = text;
+                    _clipHistory.Add(text, fromGuest: true);
+                    RefreshClipHistoryUi();
                     var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-                    if (clip != null) await clip.SetTextAsync(value);
+                    if (clip != null && CanReceiveGuestClipboard())
+                        await clip.SetTextAsync(text);
                 }
                 catch { }
-                if (_vm.AdbReady)
-                {
-                    if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                        AppendLog(await GuestPowerTools.OpenUriOnGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, value));
-                    else
-                        AppendLog(await GuestPowerTools.PushClipboardToGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), _cfg.AdbPort, value));
-                }
-            }
-            else if (kind == "file")
+                finally { Interlocked.Exchange(ref _clipboardReceiveBusy, 0); }
+            });
+        };
+
+        _qrServer.ReviewPayload = (kind, value, guest, ct) =>
+        {
+            var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int dispatchState = 0;
+            // Cancellation before dispatch closes the pending request. If the
+            // review already started, wait for its cancellation-aware cleanup
+            // before deleting the private incoming file.
+            var registration = ct.Register(() =>
             {
-                QrPairingStatusText.Text = $"Received file: {Path.GetFileName(value)}";
-                AppendLog($"QR Handoff received: {value}");
-                if (value.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                if (Interlocked.CompareExchange(ref dispatchState, 2, 0) == 0)
+                    completed.TrySetCanceled(ct);
+            });
+            Dispatcher.UIThread.Post(async () =>
+            {
+                if (Interlocked.CompareExchange(ref dispatchState, 1, 0) != 0) return;
+                try { completed.TrySetResult(await ReviewLanPayloadAsync(kind, value, guest, ct)); }
+                catch (OperationCanceledException) { completed.TrySetCanceled(ct); }
+                catch
                 {
-                    // Receipt over an unencrypted LAN link is not installation consent.
-                    // Keep the complete APK for local review and the explicit Install APK action.
-                    AppendLog(ApkPreflightScanner.Inspect(value).ToSummaryLine());
-                    QrPairingStatusText.Text = $"APK received: {Path.GetFileName(value)}. Review and use Install APK to install it.";
-                    return;
+                    if (_qrServer.IsRunning) SetQrStatus(() => Localization.T("lan_handoff_failed"));
+                    completed.TrySetResult(false);
                 }
-                if (_vm.IsRunning && _vm.AdbReady)
-                    await _vm.PushFileToAndroidAsync(_cfg, value);
-            }
+            });
+            return AwaitReviewAsync(completed.Task, registration);
+        };
+        _qrServer.Ended += () => Dispatcher.UIThread.Post(() =>
+        {
+            if (!_qrServer.IsRunning) ResetQrPairing("lan_pairing_expired");
+        });
+        _remoteViewServer.Ended += () => Dispatcher.UIThread.Post(() =>
+        {
+            if (!_remoteViewServer.IsRunning) ResetRemoteView("lan_remote_expired");
         });
 
         _inputSync.SyncCommandReceived += cmd => Dispatcher.UIThread.Post(async () =>
@@ -386,9 +436,13 @@ public partial class MainWindow : Window
             var quitItem = new NativeMenuItem("Stop VM & Quit");
             quitItem.Click += async (_, _) =>
             {
-                _allowCloseExit = true;
-                if (_vm.IsRunning) await _vm.StopAsync(_cfg);
-                Close();
+                try
+                {
+                    if ((_vm.IsRunning || _vm.IsTransitioning) && !await StopWithConfirmationAsync()) return;
+                    _allowCloseExit = true;
+                    Close();
+                }
+                catch (Exception ex) { AppendLog(ex.Message); }
             };
             menu.Items.Add(openItem);
             menu.Items.Add(displayItem);
@@ -429,6 +483,17 @@ public partial class MainWindow : Window
     private void ApplyLocalization()
     {
         Title = Localization.T("app_title");
+        QrHandoffTitle.Text = Localization.T("lan_qr_title");
+        QrHandoffHint.Text = Localization.T("lan_qr_web_notice");
+        BtnToggleQrServer.Content = Localization.T(_qrServer.IsRunning ? "lan_stop_qr" : "lan_start_qr");
+        BtnCopyQrUrl.Content = Localization.T("lan_copy_url");
+        RemoteViewTitle.Text = Localization.T("lan_remote_title");
+        RemoteViewHint.Text = Localization.T("lan_remote_notice") + " " + Localization.T("lan_remote_notice_suffix");
+        BtnToggleRemoteView.Content = Localization.T(_remoteViewServer.IsRunning ? "lan_stop_remote" : "lan_start_remote");
+        BtnCopyRemoteViewUrl.Content = Localization.T("lan_copy_url");
+        QrPairingStatusText.Text = _qrStatusText();
+        RemoteViewUrlText.Text = _remoteStatusText();
+
         NavHomeBtn.Content = Localization.T("nav_home");
         NavDisplayBtn.Content = Localization.T("nav_display");
         NavUpdatesBtn.Content = Localization.T("nav_updates");
@@ -437,6 +502,14 @@ public partial class MainWindow : Window
         NavStudioBtn.Content = Localization.T("nav_studio");
         StudioTitleText.Text = Localization.T("studio_title");
         StudioSubText.Text = Localization.T("studio_sub");
+        StudioFastSharedCheck.Content = new TextBlock { Text = Localization.T("p5_fast"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioNotifCheck.Content = new TextBlock { Text = Localization.T("p5_notif"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioClipCheck.Content = new TextBlock { Text = Localization.T("p5_manual"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioShareBridgeCheck.Content = new TextBlock { Text = Localization.T("p5_bridge"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioSharingWarningText.Text = Localization.T("p5_warning");
+        BtnPushClipboard.Content = Localization.T("p5_type_btn");
+        StudioBiClipCheck.Content = new TextBlock { Text = Localization.T("p5_receive"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        UpdateSharingReviewUi();
         TbRecordBtn.Content = _vm.IsRecording ? "Stop REC" : Localization.T("tb_record");
         NavModeBtn.Content = Localization.T("nav_mode");
         NavSettingsBtn.Content = Localization.T("nav_settings");
@@ -540,6 +613,7 @@ public partial class MainWindow : Window
         LblAdbPortText.Text = Localization.T("lbl_adb_port");
         LblVncPortText.Text = Localization.T("lbl_vnc_port");
         LblMonPortText.Text = Localization.T("lbl_mon_port");
+        SettingsMonPortBox.IsEnabled = false;
         LblSharedFolderText.Text = Localization.T("lbl_shared_folder");
         BtnSettingsOpenShared.Content = Localization.T("btn_open");
         BtnSaveSettings.Content = Localization.T("btn_save_settings");
@@ -617,10 +691,39 @@ public partial class MainWindow : Window
         }
         AdvEnableAudioCheck.Content = Localization.T("chk_enable_audio");
         AdvEnableGpuCheck.Content = Localization.T("chk_enable_gpu");
+        GpuBackendTitleText.Text = GpuText.T(GpuId.BackendTitle);
+        foreach (var item in StudioGpuCombo.Items.OfType<ComboBoxItem>())
+        {
+            item.Content = item.Tag switch
+            {
+                "auto" => GpuText.T(GpuId.AutoMode),
+                "virtio-2d" => GpuText.T(GpuId.TwoDMode),
+                "virgl" => GpuText.T(GpuId.VirglMode),
+                "venus" => GpuText.T(GpuId.VenusMode),
+                _ => item.Content
+            };
+        }
         BtnApplyTweaks.Content = Localization.T("btn_apply_tweaks");
 
         UpdateVariantComboLabels(AdvVariantCombo);
         UpdateVariantComboLabels(WizVariantCombo);
+
+        GuestNetworkModeTitleText.Text = NetText.T(NetId.ModeTitle);
+        GuestNetworkIsolationNoteText.Text = NetText.T(NetId.IsolationNote);
+        GuestNetworkVpnNoteText.Text = NetText.T(NetId.VpnNote);
+        GuestNetworkSandboxNoteText.Text = NetText.T(NetId.SandboxNote);
+        BtnToggleNetBlock.Content = NetText.T(NetId.BackgroundButton);
+        foreach (var item in NetThrottleCombo.Items.OfType<ComboBoxItem>())
+        {
+            if (item.Tag is string profile)
+                item.Content = GuestNetworkPolicy.Describe(GuestNetworkPolicy.Resolve(profile, legacyIsolation: false));
+        }
+        // Keep the result of an already performed action rather than replacing it with a generic description.
+        var newDefaultStatus = NetText.T(NetId.BackgroundDefault);
+        if (string.IsNullOrEmpty(NetRuleStatusText.Text) || NetRuleStatusText.Text == _networkDefaultStatus)
+            NetRuleStatusText.Text = newDefaultStatus;
+        _networkDefaultStatus = newDefaultStatus;
+        if (_hostUsbDevices.Count > 0) RenderUsbDevicesList();
 
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
@@ -685,7 +788,7 @@ public partial class MainWindow : Window
         SettingsCpuBox.Text = _cfg.CpuCores.ToString();
         SettingsAdbPortBox.Text = _cfg.AdbPort.ToString();
         SettingsVncPortBox.Text = _cfg.VncPort.ToString();
-        SettingsMonPortBox.Text = _cfg.MonitorPort.ToString();
+        SettingsMonPortBox.Text = "—";
         SettingsSharedFolderBox.Text = _cfg.SharedFolderPath;
         SettingsFsPosCombo.SelectedIndex = string.Equals(_cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         SettingsFsAutoHideCheck.IsChecked = _cfg.FullscreenToolbarAutoHide;
@@ -757,26 +860,34 @@ public partial class MainWindow : Window
         SyncComboTag(StudioBackupCombo, _cfg.AutoBackupIntervalHours.ToString());
         StudioCustomDnsBox.Text = _cfg.CustomPrivateDnsHost;
         StudioMicCheck.IsChecked = _cfg.EnableMicPassthrough;
-        StudioFastSharedCheck.IsChecked = _cfg.UseFastSharedFolder;
+        StudioFastSharedCheck.IsChecked = IsSharingConfirmed(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent);
         StudioMinToTrayCheck.IsChecked = _cfg.MinimizeToTrayOnClose;
         StudioEcoModeCheck.IsChecked = _cfg.EcoModeEnabled;
-        StudioNotifCheck.IsChecked = _cfg.EnableNotificationForwarding;
-        StudioClipCheck.IsChecked = _cfg.EnableClipboardSync;
+        StudioNotifCheck.IsChecked = IsSharingConfirmed(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent);
+        StudioClipCheck.IsChecked = IsSharingConfirmed(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent);
+        StudioShareBridgeCheck.IsChecked = IsSharingConfirmed(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent);
+        UpdateSharingReviewUi();
         StudioKeymapperCheck.IsChecked = _cfg.EnableKeymapper;
         HomePortableAutoTuneCheck.IsChecked = _cfg.PortableAutoTune;
-        StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled;
+        StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled; // show retained legacy preference only
+        StudioWarmBootCheck.IsEnabled = false;
+        StudioWarmBootCheck.Content = Localization.T("warm_snapshot_unavailable");
+        ToolTip.SetTip(StudioWarmBootCheck, Localization.T("ram_snapshot_unavailable"));
         StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
         StudioLaptopAutoPilotCheck.IsChecked = _cfg.LaptopAutoPilot;
         StudioAppAutoProfileCheck.IsChecked = _cfg.EnableAppAutoProfiles;
         StudioSafetySnapCheck.IsChecked = _cfg.AutoSafetySnapshotBeforeUpdate;
+        StudioSafetySnapCheck.IsEnabled = false;
+        StudioSafetySnapCheck.Content = Localization.T("safety_snapshot_unavailable");
+        ToolTip.SetTip(StudioSafetySnapCheck, Localization.T("preupdate_snapshot_skipped"));
         StudioZlibCheck.IsChecked = _cfg.EnableVncZlib;
         StudioMemfdCheck.IsChecked = _cfg.EnableZeroCopyMemfd;
         StudioTrimOnStopCheck.IsChecked = _cfg.AutoGuestTrimOnStop;
-        StudioBiClipCheck.IsChecked = _cfg.AutoBidirectionalClipboard;
+        StudioBiClipCheck.IsChecked = IsSharingConfirmed(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent);
         StudioBalloonCheck.IsChecked = _cfg.EnableBalloonReclaim;
         StudioInputSyncCheck.IsChecked = _cfg.InputSyncBroadcast;
         DisplayPerfHud.IsVisible = _cfg.ShowLivePerfHud;
-        SyncComboTag(NetThrottleCombo, _cfg.NetworkThrottleProfile);
+        RefreshGuestNetworkUi();
         var pwr = LaptopAutoPilot.Probe();
         ProPowerStatusText.Text = $"Power: {pwr.Detail}  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L";
 
@@ -788,7 +899,6 @@ public partial class MainWindow : Window
         PerfAutoResizeCheck.IsChecked = _cfg.DynamicAutoResize;
         PerfAutoMuteCallCheck.IsChecked = _cfg.AutoMuteOnHostCall;
         PerfGamepadBridgeCheck.IsChecked = _cfg.GamepadBridgeEnabled;
-        PerfVpnKillSwitchCheck.IsChecked = _cfg.VpnKillSwitchEnabled;
         ProxyHostPortBox.Text = _cfg.GuestHttpProxy;
         SyncComboTag(PerfScaleQualityCombo, _cfg.VncScaleQuality);
         ApplyScaleQuality(_cfg.VncScaleQuality);
@@ -867,8 +977,10 @@ public partial class MainWindow : Window
             ? Localization.T("status_paused")
             : (running ? Localization.T("status_running") : Localization.T("status_stopped"));
         VmAccelLabel.Text = running
-            ? $"Accel: {_vm.ActiveAccel}" + (_vm.AdbReady ? " · ADB ✓" : " · Booting")
-            : $"Accel: {PlatformInfo.AccelCandidates[0]}";
+            ? $"Accel: {_vm.ActiveAccel}" + (_vm.ActiveGuestNetworkMode == GuestNetworkMode.Offline
+                ? " · " + NetText.T(NetId.AdbOffline) : (_vm.AdbReady ? " · ADB ✓" : " · Booting"))
+            : GpuText.T(GpuId.NoActiveAccel);
+        RefreshGuestNetworkUi();
 
         StartStopBtn.Content = running ? Localization.T("btn_stop_vm") : Localization.T("btn_start_vm");
         StartStopBtn.Classes.Clear();
@@ -1193,24 +1305,37 @@ public partial class MainWindow : Window
                 return;
             }
         }
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Press(session, DisplayKeyIdentity(e),
+            EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, true);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, true);
         }
     }
 
+    private static (PhysicalKey, Key) DisplayKeyIdentity(KeyEventArgs e) =>
+        (e.PhysicalKey, e.PhysicalKey == PhysicalKey.None ? e.Key : Key.None);
+
     private async void VmScreen_KeyUp(object? sender, KeyEventArgs e)
     {
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Release(session, DisplayKeyIdentity(e));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, false);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, false);
         }
+    }
+
+    private async Task ReleaseDisplayKeysAsync()
+    {
+        var session = _vm.Vnc.CaptureKeySession();
+        var symbols = _displayKeys.Drain(session);
+        if (session == null) return;
+        foreach (var symbol in symbols)
+            await _vm.Vnc.SendKeyEventAsync(session, symbol, false);
     }
 
     private async void Window_KeyDown(object? sender, KeyEventArgs e)
@@ -1541,8 +1666,7 @@ public partial class MainWindow : Window
             {
                 AppendLog("Stopping Android VM safely...");
                 if (_isFullscreen) ToggleFullscreen();
-                await _vm.StopAsync(_cfg);
-                RefreshStorageStats();
+                if (await StopWithConfirmationAsync()) RefreshStorageStats();
             }
             else
             {
@@ -1613,10 +1737,26 @@ public partial class MainWindow : Window
             }
             else
             {
-                var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
-                Directory.CreateDirectory(destDir);
-                File.Copy(localPath, Path.Combine(destDir, Path.GetFileName(localPath)), overwrite: true);
-                AppendLog($"Queued for Android boot -> TelosShared/ToAndroid/{Path.GetFileName(localPath)}");
+                if (!VmDataSharingPolicy.Automatic(_cfg.SharingConsentVersion, _cfg.EnableSharedBridge,
+                    _cfg.SharedBridgeConsent, _cfg.IncognitoMode))
+                {
+                    AppendLog(Localization.T("p5_drop_stopped"));
+                    continue;
+                }
+                if (!VmDataSharingPolicy.SafeLocalFile(localPath))
+                {
+                    AppendLog(Localization.T("p5_unsafe_limit"));
+                    continue;
+                }
+                try
+                {
+                    var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
+                    if (!VmDataSharingPolicy.SafeLocalDirectory(destDir)) throw new IOException(Localization.T("p5_unsafe_dir"));
+                    Directory.CreateDirectory(destDir);
+                    await VmDataBridge.QueueLocalFileAsync(localPath, Path.Combine(destDir, Path.GetFileName(localPath)));
+                    AppendLog(Localization.T("p5_queue_copy"));
+                }
+                catch { AppendLog(Localization.T("p5_queue_fail")); }
             }
         }
     }
@@ -2365,16 +2505,20 @@ public partial class MainWindow : Window
     private void RefreshUsbDevicesList()
     {
         _hostUsbDevices = UsbPassthroughManager.EnumerateDevices();
+        RenderUsbDevicesList();
+    }
+
+    private void RenderUsbDevicesList()
+    {
+        var selected = (UsbDevicesList.SelectedItem as ListBoxItem)?.Tag as string;
         UsbDevicesList.Items.Clear();
         var attached = new HashSet<string>(_cfg.UsbPassthroughDevices ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var dev in _hostUsbDevices)
         {
-            var badge = attached.Contains(dev.Id) ? "[PASS] " : "";
-            UsbDevicesList.Items.Add(new ListBoxItem
-            {
-                Content = $"{badge}{dev.DisplayLabel}",
-                Tag = dev.Id
-            });
+            var badge = attached.Contains(dev.Id) ? NetText.T(NetId.SavedBadge) + " " : "";
+            var row = new ListBoxItem { Content = $"{badge}{dev.DisplayLabel}", Tag = dev.Id };
+            UsbDevicesList.Items.Add(row);
+            if (string.Equals(selected, dev.Id, StringComparison.OrdinalIgnoreCase)) UsbDevicesList.SelectedItem = row;
         }
         if (_hostUsbDevices.Count == 0)
             UsbDevicesList.Items.Add(new ListBoxItem { Content = "No USB devices detected on host.", Tag = "" });
@@ -2401,15 +2545,21 @@ public partial class MainWindow : Window
         {
             _cfg.UsbPassthroughDevices.RemoveAt(idx);
             ConfigStore.Save(_cfg);
-            if (_vm.IsRunning) await _vm.DetachUsbDeviceAsync(norm);
+            if (_vm.IsRunning && GuestNetworkPolicy.AllowsPhysicalUsb(_vm.ActiveGuestNetworkMode))
+                await _vm.DetachUsbDeviceAsync(norm);
             AppendLog($"Removed USB passthrough for {norm}.");
         }
         else
         {
             _cfg.UsbPassthroughDevices.Add(norm);
             ConfigStore.Save(_cfg);
-            if (_vm.IsRunning) await _vm.AttachUsbDeviceAsync(norm);
-            AppendLog($"Enabled USB passthrough for {norm} (live hot-plug attempted if VM is running).");
+            if (_vm.IsRunning && GuestNetworkPolicy.AllowsPhysicalUsb(_vm.ActiveGuestNetworkMode))
+            {
+                await _vm.AttachUsbDeviceAsync(norm);
+                AppendLog(NetText.T(NetId.UsbLive, norm));
+            }
+            else
+                AppendLog(NetText.T(NetId.UsbSavedInternet, norm));
         }
         RefreshUsbDevicesList();
     }
@@ -2481,17 +2631,79 @@ public partial class MainWindow : Window
         AppendLog($"Auto-Tune applied: {_cfg.RamMb} MB RAM, {_cfg.CpuCores} cores, '{_cfg.PerformanceProfile}'.");
     }
 
+    private bool IsSharingConfirmed(bool requested, bool? consent) =>
+        VmDataSharingPolicy.Confirmed(_cfg.SharingConsentVersion, requested, consent);
+
+    private bool CanReceiveGuestClipboard() =>
+        _vm.IsRunning && _vm.AdbReady && _vm.Vnc.IsConnected &&
+        VmDataSharingPolicy.Automatic(_cfg.SharingConsentVersion, _cfg.AutoBidirectionalClipboard,
+            _cfg.ClipboardReceiveConsent, _cfg.IncognitoMode || _vm.IsIncognitoActive);
+
+    private bool CanManuallyTypeClipboard() => IsSharingConfirmed(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent);
+
+    private void UpdateSharingReviewUi()
+    {
+        bool NeedsReview(bool requested, bool? consent) =>
+            VmDataSharingPolicy.NeedsReview(_cfg.SharingConsentVersion, requested, consent);
+        var legacy = new List<string>();
+        if (NeedsReview(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent)) legacy.Add(Localization.T("p5_review_notif"));
+        if (NeedsReview(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent)) legacy.Add(Localization.T("p5_review_manual"));
+        if (NeedsReview(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent)) legacy.Add(Localization.T("p5_review_receive"));
+        if (NeedsReview(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent)) legacy.Add(Localization.T("p5_review_fast"));
+        if (NeedsReview(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent)) legacy.Add(Localization.T("p5_review_bridge"));
+        StudioSharingReviewText.Text = legacy.Count == 0
+            ? Localization.T("p5_review_none")
+            : string.Format(Localization.T("p5_review_legacy"), string.Join(", ", legacy));
+    }
+
     private void StudioPolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
         _cfg.MinimizeToTrayOnClose = StudioMinToTrayCheck.IsChecked == true;
         _cfg.EcoModeEnabled = StudioEcoModeCheck.IsChecked == true;
         _cfg.EnableMicPassthrough = StudioMicCheck.IsChecked == true;
-        _cfg.UseFastSharedFolder = StudioFastSharedCheck.IsChecked == true;
-        _cfg.EnableNotificationForwarding = StudioNotifCheck.IsChecked == true;
-        _cfg.EnableClipboardSync = StudioClipCheck.IsChecked == true;
         _cfg.EnableKeymapper = StudioKeymapperCheck.IsChecked == true;
+        // Never reinterpret legacy defaults or unrelated checkbox clicks as consent.
+        if (ReferenceEquals(sender, StudioFastSharedCheck))
+        {
+            if (_vm.IsRunning || _vm.IsTransitioning)
+            {
+                StudioFastSharedCheck.IsChecked = IsSharingConfirmed(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent);
+                AppendLog(Localization.T("p5_stop_9p"));
+                return;
+            }
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.UseFastSharedFolder = StudioFastSharedCheck.IsChecked == true;
+            _cfg.FastSharedFolderConsent = _cfg.UseFastSharedFolder;
+        }
+        else if (ReferenceEquals(sender, StudioNotifCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableNotificationForwarding = StudioNotifCheck.IsChecked == true;
+            _cfg.NotificationForwardingConsent = _cfg.EnableNotificationForwarding;
+        }
+        else if (ReferenceEquals(sender, StudioClipCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableClipboardSync = StudioClipCheck.IsChecked == true;
+            _cfg.ClipboardSendConsent = _cfg.EnableClipboardSync;
+        }
+        else if (ReferenceEquals(sender, StudioShareBridgeCheck))
+        {
+            bool enabled = StudioShareBridgeCheck.IsChecked == true;
+            if (enabled && (_vm.IsRunning || _vm.IsTransitioning))
+            {
+                StudioShareBridgeCheck.IsChecked = IsSharingConfirmed(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent);
+                AppendLog(Localization.T("p5_stop_enable"));
+                return;
+            }
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableSharedBridge = enabled;
+            _cfg.SharedBridgeConsent = enabled;
+        }
+        _vm.RevokeAutomaticSharingIfDisabled(_cfg);
         ConfigStore.Save(_cfg);
+        UpdateSharingReviewUi();
     }
 
     private void StudioGpuAudio_Changed(object? sender, SelectionChangedEventArgs e)
@@ -2502,13 +2714,22 @@ public partial class MainWindow : Window
         ConfigStore.Save(_cfg);
     }
 
-    private void ProbeGpuCam_Click(object? sender, RoutedEventArgs e)
+    private async void ProbeGpuCam_Click(object? sender, RoutedEventArgs e)
     {
-        var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
-        var gpu = GpuAudioEngine.ProbeGraphics(qemu);
-        var cam = GpuAudioEngine.CheckVirtualCameraBridge();
-        GpuCamProbeText.Text = $"{gpu.Summary}\n{cam}";
-        AppendLog($"GPU Probe: {gpu.RecommendedMode} | {gpu.Summary}");
+        BtnProbeGpuCam.IsEnabled = false;
+        try
+        {
+            var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
+            var (gpu, cam) = await Task.Run(() =>
+                (GpuAudioEngine.ProbeGraphics(qemu), GpuAudioEngine.CheckVirtualCameraBridge()));
+            GpuCamProbeText.Text = $"{gpu.Summary}\n{cam}";
+            AppendLog(GpuText.T(GpuId.ProbeLog, gpu.Summary));
+        }
+        catch
+        {
+            GpuCamProbeText.Text = GpuText.T(GpuId.ProbeUnknown);
+        }
+        finally { BtnProbeGpuCam.IsEnabled = true; }
     }
 
     private async void ApplyDisplayPreset_Click(object? sender, RoutedEventArgs e)
@@ -2535,10 +2756,12 @@ public partial class MainWindow : Window
 
     private async void PushClipboard_Click(object? sender, RoutedEventArgs e)
     {
+        if (!CanManuallyTypeClipboard()) { AppendLog(Localization.T("p5_enable_manual")); return; }
         if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
         var clip = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clip == null) return;
         var txt = await clip.GetTextAsync() ?? string.Empty;
+        if (!CanManuallyTypeClipboard() || !_vm.AdbReady) return;
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
         AppendLog(await GuestPowerTools.PushClipboardToGuestAsync(adb, _cfg.AdbPort, txt));
     }
@@ -2797,11 +3020,20 @@ public partial class MainWindow : Window
     private void ProEnginePolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        _cfg.WarmBootEnabled = StudioWarmBootCheck.IsChecked == true;
-        _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
+        // Preserve the saved legacy warm/safety preferences while RAM
+        // snapshot functionality remains explicitly unavailable.
+        if (ReferenceEquals(sender, StudioIncognitoCheck))
+        {
+            if (_vm.IsRunning || _vm.IsTransitioning)
+            {
+                StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
+                AppendLog(Localization.T("p5_stop_incognito"));
+                return;
+            }
+            _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
+        }
         _cfg.LaptopAutoPilot = StudioLaptopAutoPilotCheck.IsChecked == true;
         _cfg.EnableAppAutoProfiles = StudioAppAutoProfileCheck.IsChecked == true;
-        _cfg.AutoSafetySnapshotBeforeUpdate = StudioSafetySnapCheck.IsChecked == true;
         ConfigStore.Save(_cfg);
     }
 
@@ -2884,7 +3116,7 @@ public partial class MainWindow : Window
         BtnConfirmFullWipe.IsEnabled = false;
         try
         {
-            if (_vm.IsRunning || _vm.IsTransitioning) await _vm.StopAsync(_cfg);
+            if ((_vm.IsRunning || _vm.IsTransitioning) && !await StopWithConfirmationAsync()) return;
             var (_, summary) = FullUninstallHelper.WipeAllData(_cfg, WipeIncludeSharedCheck.IsChecked == true);
             FullWipeStatusText.Text = summary;
             AppendLog(summary);
@@ -3002,7 +3234,20 @@ public partial class MainWindow : Window
         _cfg.EnableVncZlib = StudioZlibCheck.IsChecked == true;
         _cfg.EnableZeroCopyMemfd = StudioMemfdCheck.IsChecked == true;
         _cfg.AutoGuestTrimOnStop = StudioTrimOnStopCheck.IsChecked == true;
-        _cfg.AutoBidirectionalClipboard = StudioBiClipCheck.IsChecked == true;
+        if (ReferenceEquals(sender, StudioBiClipCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.AutoBidirectionalClipboard = StudioBiClipCheck.IsChecked == true;
+            _cfg.ClipboardReceiveConsent = _cfg.AutoBidirectionalClipboard;
+            Interlocked.Increment(ref _clipboardEpoch);
+            if (!_cfg.AutoBidirectionalClipboard)
+            {
+                _lastGuestClip = "";
+                _clipHistory.ClearGuestItems();
+                RefreshClipHistoryUi();
+            }
+            UpdateSharingReviewUi();
+        }
         _cfg.EnableBalloonReclaim = StudioBalloonCheck.IsChecked == true;
         _cfg.InputSyncBroadcast = StudioInputSyncCheck.IsChecked == true;
         if (_cfg.InputSyncBroadcast)
@@ -3023,41 +3268,241 @@ public partial class MainWindow : Window
     private void TileSideBySide_Click(object? sender, RoutedEventArgs e) => AppendLog(MultiWindowTiler.TileWindows(grid2x2: false));
     private void TileGrid2x2_Click(object? sender, RoutedEventArgs e) => AppendLog(MultiWindowTiler.TileWindows(grid2x2: true));
 
-    private void ToggleQrHandoff_Click(object? sender, RoutedEventArgs e)
+    private static async Task<bool> AwaitReviewAsync(Task<bool> result, CancellationTokenRegistration registration)
     {
-        if (_qrServer.IsRunning)
+        using (registration) return await result;
+    }
+
+    private async Task<string?> ChooseLanActionAsync(string title, string message, string? detail,
+        IReadOnlyList<(string Key, string Label)> choices, CancellationToken ct = default)
+    {
+        if (ct.IsCancellationRequested || !IsVisible) return null;
+        var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 };
+        panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
+        if (detail != null)
+            panel.Children.Add(new TextBox { Text = detail, IsReadOnly = true, AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap, MaxHeight = 240 });
+        var buttons = new WrapPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(buttons);
+        var dialog = new Window
         {
-            _qrServer.Stop();
-            BtnToggleQrServer.Content = "Start QR Pairing";
-            BtnCopyQrUrl.IsEnabled = false;
-            QrCodeFrame.IsVisible = false;
-            QrPairingStatusText.Text = "Server stopped.";
-            return;
+            Title = title, Width = 560, SizeToContent = SizeToContent.Height, CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = panel,
+        };
+        foreach (var choice in choices)
+        {
+            var button = new Button { Content = choice.Label, Margin = new Thickness(0, 0, 8, 8) };
+            button.Click += (_, _) => dialog.Close(choice.Key);
+            buttons.Children.Add(button);
         }
+        var cancel = new Button { Content = Localization.T("lan_cancel"), Margin = new Thickness(0, 0, 8, 8) };
+        cancel.Click += (_, _) => dialog.Close();
+        buttons.Children.Add(cancel);
+        using var reg = ct.Register(() => Dispatcher.UIThread.Post(() =>
+        {
+            if (dialog.IsVisible) dialog.Close();
+        }));
+        ct.ThrowIfCancellationRequested();
+        return await dialog.ShowDialog<string?>(this);
+    }
+
+    private Task<string?> ChooseLanExposureAsync(bool remote) => ChooseLanActionAsync(
+        Localization.T(remote ? "lan_remote_title" : "lan_qr_title"),
+        Localization.T("lan_notice") + " " + Localization.T(remote ? "lan_remote_notice_suffix" : "lan_qr_notice_suffix"),
+        null, [("local", Localization.T("lan_local_only")), ("lan", Localization.T("lan_share"))]);
+
+    private void SetQrStatus(Func<string> text)
+    {
+        _qrStatusText = text;
+        QrPairingStatusText.Text = text();
+    }
+
+    private void SetRemoteStatus(Func<string> text)
+    {
+        _remoteStatusText = text;
+        RemoteViewUrlText.Text = text();
+    }
+
+    private void ResetQrPairing(string statusKey)
+    {
+        _qrServer.Stop();
+        BtnToggleQrServer.Content = Localization.T("lan_start_qr");
+        BtnCopyQrUrl.IsEnabled = false;
+        QrCodeFrame.IsVisible = false;
+        QrCodeImage.Source = null;
+        SetQrStatus(() => Localization.T(statusKey));
+    }
+
+    private void ResetRemoteView(string statusKey)
+    {
+        _remoteViewServer.Stop();
+        BtnToggleRemoteView.Content = Localization.T("lan_start_remote");
+        SetRemoteStatus(() => Localization.T(statusKey));
+        RemoteViewQrImage.Source = null;
+    }
+
+    private void StopLanServices(string reason)
+    {
+        ResetQrPairing(reason);
+        ResetRemoteView(reason);
+    }
+
+    private async Task<bool> ReviewLanPayloadAsync(string kind, string value, LanGuestLease guest, CancellationToken ct)
+    {
+        if (ct.IsCancellationRequested || !guest.IsReady || !IsVisible) return false;
+        string? choice;
+        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+        var run = GuestTelosInstaller.ForPort(adb, guest.Port);
+        if (kind == "text")
+        {
+            var choices = new List<(string, string)> { ("copy", Localization.T("lan_copy_host")) };
+            bool web = LanSessionSafety.TryWebUri(value, out var uri);
+            if (web)
+                choices.Add(("open", Localization.T("lan_open_android")));
+            else if (LanSessionSafety.TryGuestText(value, out _))
+                choices.Add(("type", Localization.T("lan_type_android")));
+            var warning = web
+                ? (Localization.T("lan_destination_host") + " ") + uri!.IdnHost +
+                    (uri.Scheme == "http" ? ("\n" + Localization.T("lan_http_warning")) : "")
+                : Localization.T("lan_review_text");
+            choice = await ChooseLanActionAsync(Localization.T("lan_qr_title"), warning, value, choices, ct);
+            ct.ThrowIfCancellationRequested();
+            if (!guest.IsReady || choice == null) return false;
+            if (choice == "copy")
+            {
+                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                if (clip == null) return false;
+                await clip.SetTextAsync(value);
+            }
+            else if (choice == "open" && web)
+            {
+                var result = await run(["shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
+                    VmHostSafety.AdbShellQuote(value)], TimeSpan.FromSeconds(15), ct);
+                if (result.ExitCode != 0 || !result.Stdout.Split('\n', StringSplitOptions.TrimEntries).Contains("Status: ok") ||
+                    result.Stderr.Contains("Error", StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            else if (choice == "type" && LanSessionSafety.TryGuestText(value, out var encoded))
+            {
+                var result = await run(["shell", "input", "text", VmHostSafety.AdbShellQuote(encoded)], TimeSpan.FromSeconds(15), ct);
+                if (result.ExitCode != 0) return false;
+            }
+            else return false;
+            SetQrStatus(() => Localization.T("lan_text_done"));
+            return true;
+        }
+
+        if (kind != "file" || !File.Exists(value)) return false;
+        var name = Path.GetFileName(value);
+        if (!VmHostSafety.IsSafeSharedName(name)) return false;
+        bool apk = name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase);
+        var id = Guid.NewGuid().ToString("N");
+        string acceptedDirectory = Path.Combine(ConfigStore.ResolveDataRoot(_cfg), "handoff", "accepted", id);
+        var guestDir = "/sdcard/Download/TelosShared/" + id;
+        var fileChoices = new List<(string, string)>
+        {
+            ("save", apk ? Localization.T("lan_keep_apk")
+                : Localization.T("lan_keep_host"))
+        };
+        if (!apk) fileChoices.Add(("transfer", Localization.T("lan_send_android")));
+        choice = await ChooseLanActionAsync(Localization.T("lan_qr_title"),
+            apk ? Localization.T("lan_apk_notice")
+                : Localization.T("lan_review_file"),
+            $"{name} ({new FileInfo(value).Length.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo(Localization.CurrentCode))} {Localization.T("lan_bytes")})\n{Localization.T("lan_host")} {acceptedDirectory}" +
+                (apk ? "" : $"\n{Localization.T("lan_android")} {guestDir}"), fileChoices, ct);
+        ct.ThrowIfCancellationRequested();
+        if (!guest.IsReady || choice == null) return false;
+        if (choice == "save")
+        {
+            var destination = Path.Combine(acceptedDirectory, name);
+            await VmHostSafety.AtomicCopyAsync(value, destination, overwrite: false, ct);
+            SetQrStatus(() => Localization.T("lan_saved_host") + " " + destination);
+            if (apk)
+            {
+                bool scanConfirmed = true;
+                try { AppendLog(await Task.Run(() => ApkPreflightScanner.Inspect(destination).ToSummaryLine(), ct)); }
+                catch { scanConfirmed = false; }
+                SetQrStatus(() => Localization.T("lan_saved_host") + " " + destination +
+                    (scanConfirmed ? "" : "\n" + Localization.T("lan_apk_scan_unknown")) + "\n" +
+                    Localization.T("lan_apk_explicit"));
+            }
+        }
+        else if (choice == "transfer" && !apk)
+        {
+            var mkdir = await run(["shell", "mkdir", "-p", guestDir], TimeSpan.FromSeconds(15), ct);
+            if (mkdir.ExitCode != 0 || !guest.IsReady) return false;
+            string partial = guestDir + (name.Equals(".incoming.part", StringComparison.OrdinalIgnoreCase)
+                ? "/.incoming-file.part" : "/.incoming.part"), final = guestDir + "/" + name;
+            bool published = false;
+            try
+            {
+                var result = await run(["push", value, partial], TimeSpan.FromMinutes(2), ct);
+                if (result.ExitCode != 0 || !guest.IsReady) return false;
+                ct.ThrowIfCancellationRequested();
+                var publish = await run(["shell", "mv", VmHostSafety.AdbShellQuote(partial), VmHostSafety.AdbShellQuote(final)],
+                    TimeSpan.FromSeconds(15), ct);
+                if (publish.ExitCode != 0 || !guest.IsReady) return false;
+                published = true;
+                SetQrStatus(() => Localization.T("lan_transferred") + " " + final);
+            }
+            finally
+            {
+                if (!published)
+                {
+                    bool cleaned = false;
+                    // Only the generated staging filename in this captured guest.
+                    // Never clean up via a replacement VM or after request cancellation.
+                    if (!ct.IsCancellationRequested && guest.IsReady)
+                    {
+                        try
+                        {
+                            var cleanup = await run(["shell", "rm", "-f", VmHostSafety.AdbShellQuote(partial)],
+                                TimeSpan.FromSeconds(5), ct);
+                            cleaned = cleanup.ExitCode == 0;
+                        }
+                        catch { }
+                    }
+                    if (_qrServer.IsRunning)
+                        SetQrStatus(() => cleaned
+                            ? Localization.T("lan_partial_cleaned")
+                            : Localization.T("lan_partial_remain") + " " + partial);
+                }
+            }
+        }
+        else return false;
+        return true;
+    }
+
+    private async void ToggleQrHandoff_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_qrServer.IsRunning) { ResetQrPairing("lan_stopped"); return; }
+        var guest = _vm.CaptureLanGuest();
+        if (guest == null) { ResetQrPairing("lan_start_wait"); return; }
+        BtnToggleQrServer.IsEnabled = false;
         try
         {
-            var (url, qrBmp) = _qrServer.Start(_cfg);
+            var choice = await ChooseLanExposureAsync(remote: false);
+            if (choice == null || !guest.IsReady) return;
+            var (_, qrBmp) = _qrServer.Start(guest, choice == "lan");
             QrCodeImage.Source = qrBmp;
             QrCodeFrame.IsVisible = qrBmp != null;
-            BtnToggleQrServer.Content = "Stop QR Pairing";
+            BtnToggleQrServer.Content = Localization.T("lan_stop_qr");
             BtnCopyQrUrl.IsEnabled = true;
-            QrPairingStatusText.Text = $"Scan QR or open: {url}";
-            AppendLog($"QR Instant Handoff active: {url}");
+            SetQrStatus(() => Localization.T("lan_active_status") + " · " + _qrServer.PairingUrl);
+            AppendLog(Localization.T("lan_qr_started"));
         }
-        catch (Exception ex)
-        {
-            QrPairingStatusText.Text = $"Could not start QR server: {ex.Message}";
-        }
+        catch { ResetQrPairing("lan_qr_start_fail"); }
+        finally { BtnToggleQrServer.IsEnabled = true; }
     }
 
     private async void CopyQrUrl_Click(object? sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrEmpty(_qrServer.PairingUrl)) return;
+        var url = _qrServer.PairingUrl;
+        if (string.IsNullOrEmpty(url)) return;
         try
         {
             var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-            if (clip != null) await clip.SetTextAsync(_qrServer.PairingUrl);
-            AppendLog("Copied QR Handoff URL to clipboard.");
+            if (clip != null) await clip.SetTextAsync(url);
         }
         catch { }
     }
@@ -3076,10 +3521,7 @@ public partial class MainWindow : Window
                 await _vm.PushFileToAndroidAsync(_cfg, apkPath);
             else
             {
-                var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
-                Directory.CreateDirectory(destDir);
-                File.Copy(apkPath, Path.Combine(destDir, Path.GetFileName(apkPath)), overwrite: true);
-                AppendLog($"Queued {entry.Name} for automatic install on next VM boot.");
+                AppendLog(string.Format(Localization.T("p5_downloaded"), entry.Name, apkPath));
             }
         }
         catch (Exception ex)
@@ -3092,23 +3534,26 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void NetThrottle_Changed(object? sender, SelectionChangedEventArgs e)
+    private void RefreshGuestNetworkUi()
     {
-        if (_isInitializing) return;
+        var requested = GuestNetworkPolicy.Resolve(_cfg.NetworkThrottleProfile, _cfg.VpnKillSwitchEnabled);
+        _syncingGuestNetworkUi = true;
+        try { SyncComboTag(NetThrottleCombo, GuestNetworkPolicy.ProfileId(requested)); }
+        finally { _syncingGuestNetworkUi = false; }
+        GuestNetworkModeStatusText.Text = GuestNetworkPolicy.Status(requested, _vm.ActiveGuestNetworkMode);
+    }
+
+    private void NetThrottle_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _syncingGuestNetworkUi) return;
         if (NetThrottleCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string prof)
         {
-            _cfg.NetworkThrottleProfile = prof;
+            var requested = GuestNetworkPolicy.Resolve(prof, legacyIsolation: false);
+            _cfg.NetworkThrottleProfile = GuestNetworkPolicy.ProfileId(requested);
+            _cfg.VpnKillSwitchEnabled = requested == GuestNetworkMode.Isolated;
             ConfigStore.Save(_cfg);
-            if (_vm.AdbReady)
-            {
-                var msg = await PerAppNetworkControl.ApplyThrottleProfileAsync(_cfg.AdbPort, prof);
-                NetRuleStatusText.Text = msg;
-                AppendLog(msg);
-            }
-            else
-            {
-                NetRuleStatusText.Text = $"Network preset saved: {prof}";
-            }
+            RefreshGuestNetworkUi();
+            AppendLog(GuestNetworkPolicy.Status(requested, _vm.ActiveGuestNetworkMode));
         }
     }
 
@@ -3134,7 +3579,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            NetRuleStatusText.Text = $"Saved rule for {pkg}: {(newRule.Blocked ? "restricted" : "allowed")}.";
+            NetRuleStatusText.Text = NetText.T(newRule.Blocked ? NetId.BackgroundSavedRestrict : NetId.BackgroundSavedRemove, pkg);
         }
     }
 
@@ -3223,13 +3668,12 @@ public partial class MainWindow : Window
         AppendLog(msg);
     }
 
-    private async void PerfectionPolicy_Changed(object? sender, RoutedEventArgs e)
+    private void PerfectionPolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
         _cfg.DynamicAutoResize = PerfAutoResizeCheck.IsChecked == true;
         _cfg.AutoMuteOnHostCall = PerfAutoMuteCallCheck.IsChecked == true;
         _cfg.GamepadBridgeEnabled = PerfGamepadBridgeCheck.IsChecked == true;
-        _cfg.VpnKillSwitchEnabled = PerfVpnKillSwitchCheck.IsChecked == true;
         ConfigStore.Save(_cfg);
 
         _audioFocus.Enabled = _cfg.AutoMuteOnHostCall;
@@ -3238,8 +3682,6 @@ public partial class MainWindow : Window
         else
             _gamepadBridge.Stop();
 
-        if (_vm.AdbReady)
-            PerfStatusText.Text = await GuestProxyAndVpnHelper.SetVpnKillSwitchAsync(_cfg.AdbPort, _cfg.VpnKillSwitchEnabled);
     }
 
     private void PerfScaleQuality_Changed(object? sender, SelectionChangedEventArgs e)
@@ -3552,9 +3994,10 @@ public partial class MainWindow : Window
             var topLeft = VmDisplayHost.PointToScreen(new Point(0, 0));
             int w = (int)Math.Round(VmDisplayHost.Bounds.Width * RenderScaling);
             int h = (int)Math.Round(VmDisplayHost.Bounds.Height * RenderScaling);
-            _scrcpyProProc = ScrcpyProHelper.LaunchProOverlay(_cfg, topLeft.X, topLeft.Y, w, h);
+            _scrcpyProProc = ScrcpyProHelper.LaunchProOverlay(_cfg, topLeft.X, topLeft.Y, w, h,
+                msg => Dispatcher.UIThread.Post(() => AppendLog(msg)));
             TbScrcpyProBtn.Content = "Stop H.264";
-            PerfStatusText.Text = "Launched low-latency borderless H.264 Pro stream over display.";
+            PerfStatusText.Text = Localization.T("p5_pro_requested");
         }
         catch (Exception ex) { PerfStatusText.Text = $"H.264 Pro error: {ex.Message}"; }
     }
@@ -3929,10 +4372,10 @@ public partial class MainWindow : Window
 
     private void FleetRefresh_Click(object? sender, RoutedEventArgs e)
     {
-        var rows = VmFleetHelper.ListFleet(_cfg);
+        var rows = VmFleetHelper.ListFleet(_cfg, _vm);
         FleetListBox.Items.Clear();
         foreach (var r in rows) FleetListBox.Items.Add(r);
-        FleetBatchStatusText.Text = $"Fleet: {rows.Count} VM(s), {rows.Count(r => r.Running)} running.";
+        FleetBatchStatusText.Text = string.Format(Localization.T("fleet_summary"), rows.Count, rows.Count(r => r.Running), rows.Count(r => !r.Running));
     }
 
     private void FleetLaunch_Click(object? sender, RoutedEventArgs e)
@@ -3981,20 +4424,17 @@ public partial class MainWindow : Window
     {
         var clip = TopLevel.GetTopLevel(this)?.Clipboard;
         var text = clip != null ? await clip.GetTextAsync() : null;
-        if (!string.IsNullOrWhiteSpace(text))
+        if (_clipHistory.Add(text))
         {
-            _clipHistory.Add(text);
             RefreshClipHistoryUi();
             ClipHistStatusText.Text = "Captured current host clipboard.";
         }
-        else
-        {
-            ClipHistStatusText.Text = "Host clipboard is empty.";
-        }
+        else ClipHistStatusText.Text = Localization.T("p5_clip_empty");
     }
 
     private async void ClipHistPaste_Click(object? sender, RoutedEventArgs e)
     {
+        if (!CanManuallyTypeClipboard()) { ClipHistStatusText.Text = Localization.T("p5_enable_manual"); return; }
         if (!_vm.AdbReady) { ClipHistStatusText.Text = "Start VM first."; return; }
         if (ClipHistoryList.SelectedItem is not string text) { ClipHistStatusText.Text = "Select an item to paste."; return; }
         ClipHistStatusText.Text = await ClipboardHistoryStore.SmartPasteToGuestAsync(_cfg.AdbPort, text);
@@ -4062,36 +4502,36 @@ public partial class MainWindow : Window
     private void ShellClear_Click(object? sender, RoutedEventArgs e) => ShellOutputBox.Text = string.Empty;
 
     // --- Super Pack Handlers ---
-    private void ToggleRemoteView_Click(object? sender, RoutedEventArgs e)
+    private async void ToggleRemoteView_Click(object? sender, RoutedEventArgs e)
     {
-        if (_remoteViewServer.IsRunning)
-        {
-            _remoteViewServer.Stop();
-            BtnToggleRemoteView.Content = "Start Remote View";
-            RemoteViewUrlText.Text = "Stopped.";
-            RemoteViewQrImage.Source = null;
-            return;
-        }
+        if (_remoteViewServer.IsRunning) { ResetRemoteView("lan_stopped"); return; }
+        var guest = _vm.CaptureLanGuest();
+        if (guest == null) { ResetRemoteView("lan_start_wait"); return; }
+        BtnToggleRemoteView.IsEnabled = false;
         try
         {
-            var (url, qrBmp) = _remoteViewServer.Start(_cfg.AdbPort);
-            BtnToggleRemoteView.Content = "Stop Remote View";
-            RemoteViewUrlText.Text = url;
+            var choice = await ChooseLanExposureAsync(remote: true);
+            if (choice == null || !guest.IsReady) return;
+            var (_, qrBmp) = _remoteViewServer.Start(guest, choice == "lan");
+            BtnToggleRemoteView.Content = Localization.T("lan_stop_remote");
+            SetRemoteStatus(() => Localization.T("lan_active_status") + " · " + _remoteViewServer.ActiveUrl);
             RemoteViewQrImage.Source = qrBmp;
-            AppendLog($"Browser Remote View live (token protected): {url}");
+            AppendLog(Localization.T("lan_remote_started"));
         }
-        catch (Exception ex)
-        {
-            RemoteViewUrlText.Text = $"Error: {ex.Message}";
-        }
+        catch { ResetRemoteView("lan_remote_start_fail"); }
+        finally { BtnToggleRemoteView.IsEnabled = true; }
     }
 
     private async void CopyRemoteViewUrl_Click(object? sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrEmpty(_remoteViewServer.ActiveUrl)) return;
-        var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-        if (clip != null) await clip.SetTextAsync(_remoteViewServer.ActiveUrl);
-        AppendLog("Browser Remote View URL copied to clipboard.");
+        var url = _remoteViewServer.ActiveUrl;
+        if (string.IsNullOrEmpty(url)) return;
+        try
+        {
+            var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clip != null) await clip.SetTextAsync(url);
+        }
+        catch { }
     }
 
     private void CreateSandbox_Click(object? sender, RoutedEventArgs e)
@@ -4099,7 +4539,7 @@ public partial class MainWindow : Window
         try
         {
             var (id, dir) = DisposableSandboxManager.CreateEphemeralConfig(_cfg);
-            SandboxStatusText.Text = $"Created disposable sandbox '{id}' (Incognito + AdGuard DNS + Kill-Switch) → {dir}";
+            SandboxStatusText.Text = NetText.T(NetId.SandboxCreated, id, dir);
             AppendLog(SandboxStatusText.Text);
         }
         catch (Exception ex)
@@ -4238,11 +4678,49 @@ public partial class MainWindow : Window
         QaLabStatusText.Text = await QaTestingLab.CaptureAndCompareScreenshotAsync(_cfg, saveAsBaseline: false);
     }
 
+    private async Task<bool> StopWithConfirmationAsync()
+    {
+        StopLanServices("lan_vm_stopped");
+        try { await _vm.StopAsync(_cfg); return true; }
+        catch (VmShutdownTimeoutException ex)
+        {
+            AppendLog(ex.Message);
+            if (!IsVisible) { Show(); WindowState = WindowState.Normal; Activate(); }
+            var dialog = new Window
+            {
+                Title = Localization.T("shutdown_force_title"),
+                Width = 480, SizeToContent = SizeToContent.Height, CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            var keep = new Button { Content = Localization.T("shutdown_keep_running"), IsDefault = true, IsCancel = true };
+            var force = new Button { Content = Localization.T("shutdown_force_confirm") };
+            keep.Click += (_, _) => dialog.Close(false);
+            force.Click += (_, _) => dialog.Close(true);
+            dialog.Content = new StackPanel
+            {
+                Margin = new Thickness(20), Spacing = 16,
+                Children =
+                {
+                    new TextBlock { Text = Localization.T("shutdown_force_body"), TextWrapping = TextWrapping.Wrap },
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Right,
+                        Children = { keep, force }
+                    }
+                }
+            };
+            if (!await dialog.ShowDialog<bool>(this)) return false;
+            await _vm.StopAsync(_cfg, forceAfterTimeout: true);
+            return true;
+        }
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
         {
             e.Cancel = true;
+            StopLanServices("lan_hidden");
             Hide();
             _vm.SetIdleMode(true);
             if (_cfg.EnableBalloonReclaim)
@@ -4250,6 +4728,23 @@ public partial class MainWindow : Window
             if (_cfg.EcoModeEnabled && !_vm.IsPaused)
                 await _vm.PauseOrResumeAsync();
             GuestPowerTools.ShowHostToast("Telos Android VM", _cfg.EcoModeEnabled ? "Running in Tray (Eco Paused)." : "Running in System Tray — app shortcuts open instantly.");
+            return;
+        }
+        if (_vm.IsRunning || _vm.IsTransitioning)
+        {
+            e.Cancel = true; // do not dispose a live VM while shutdown is pending
+            if (_closingInProgress) return;
+            _closingInProgress = true;
+            try
+            {
+                if (await StopWithConfirmationAsync())
+                {
+                    _allowCloseExit = true;
+                    Close();
+                }
+            }
+            catch (Exception ex) { AppendLog(ex.Message); }
+            finally { _closingInProgress = false; }
             return;
         }
         _autoHideTimer?.Stop();

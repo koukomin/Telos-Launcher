@@ -3,6 +3,12 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed class VmController : IDisposable
@@ -15,13 +21,19 @@ public sealed class VmController : IDisposable
     private Task? _bootTask;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private IDisposable? _vaultLease;
+    private VmRuntimeReservation? _runtimeReservation;
+    private Process? _forceStopEligibleProcess;
     private volatile bool _transitioning;
     private volatile bool _disposed;
     private int _runningAdbPort;
+    private int _runningVncPort;
+    private string? _runningVncPassword;
+    private string? _runningInstanceName;
+    private string? _runningDataRoot;
+    private GuestNetworkMode _activeGuestNetworkMode = GuestNetworkMode.Offline;
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
     private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
-    private FileSystemWatcher? _toAndroidWatcher;
     private bool _isLandscape = true;
 
     public EmbeddedVncClient Vnc { get; } = new();
@@ -31,12 +43,37 @@ public sealed class VmController : IDisposable
     public bool IsTransitioning => _transitioning;
     public bool IsPaused { get; private set; }
     public bool AdbReady { get; private set; }
+    internal GuestNetworkMode? ActiveGuestNetworkMode => IsRunning ? _activeGuestNetworkMode : null;
+
+    // Only the locally owned live Process.Start result is eligible for
+    // "running" in Fleet. No arbitrary TCP probes or mutable config identity.
+    internal string? OwnedFleetInstance(string dataRoot)
+    {
+        var process = _qemu;
+        string? root = _runningDataRoot, name = _runningInstanceName;
+        if (process == null || root == null || name == null || _runtimeReservation == null ||
+            !root.Equals(Path.GetFullPath(dataRoot), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ||
+            !ReferenceEquals(process, _qemu) || !IsAlive(process))
+            return null;
+        return name;
+    }
+
+    internal LanGuestLease? CaptureLanGuest()
+    {
+        var process = _qemu;
+        var port = _runningAdbPort;
+        var ending = _bootCts?.Token ?? CancellationToken.None;
+        bool Current() => process != null && ReferenceEquals(process, _qemu) &&
+            port == _runningAdbPort && IsRunning && AdbReady && !IsTransitioning;
+        return port > 0 && Current() ? new LanGuestLease(port, ending, Current) : null;
+    }
+
     public string ActiveAccel { get; private set; } = "auto";
 
     private readonly List<Process> _appWindows = new();
     private Process? _recorder;
     private string? _lastRecordingPath;
-    private readonly HashSet<string> _seenNotifs = new(StringComparer.Ordinal);
+    private CancellationTokenSource? _notificationReadCts;
     private CancellationTokenSource? _notifCts;
     private CancellationTokenSource? _macroCts;
     private string? _incognitoOverlayPath;
@@ -45,7 +82,7 @@ public sealed class VmController : IDisposable
     private volatile bool _windowHiddenOrIdle;
 
     public bool IsRecording => _recorder != null && !_recorder.HasExited;
-    public string ActiveGpuMode { get; private set; } = "virtio-2d";
+    public string ConfiguredGpuMode { get; private set; } = "virtio-2d";
     public bool IsIncognitoActive => !string.IsNullOrEmpty(_incognitoOverlayPath);
     private readonly Stopwatch _bootWatch = new();
     public long LastBootMs { get; private set; }
@@ -97,8 +134,13 @@ public sealed class VmController : IDisposable
             _transitioning = true;
             if (IsRunning)
             {
-                if (!Vnc.IsConnected)
-                    await Vnc.ConnectAsync("127.0.0.1", cfg.VncPort, TimeSpan.FromSeconds(8));
+                if (!Vnc.IsConnected && _runningVncPassword is string password)
+                {
+                    await Monitor.VerifyVncListenerAsync(_runningVncPort, CancellationToken.None);
+                    await Vnc.ConnectAsync("127.0.0.1", _runningVncPort, password,
+                        (client, token) => Monitor.VerifyVncListenerAsync(_runningVncPort, token, client), TimeSpan.FromSeconds(8));
+                    if (!IsRunning) Vnc.Disconnect();
+                }
                 return;
             }
             if (_qemu is { } previous) await CleanupExitedAsync(previous);
@@ -127,12 +169,16 @@ public sealed class VmController : IDisposable
     private async Task StartCoreAsync(VmConfig cfg, string passphrase,
         IProgress<(double Percent, string Status)>? dlProgress, CancellationToken ct)
     {
-        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true);
+        // Snapshot the policy before any async startup work; UI edits are for the next process.
+        var guestNetworkMode = GuestNetworkPolicy.Resolve(cfg.NetworkThrottleProfile, cfg.VpnKillSwitchEnabled);
+        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true, checkAdbAvailability: GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
         ct.ThrowIfCancellationRequested();
         var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
 
-        bool clone = !string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase);
+        string sessionDataRoot = Path.GetFullPath(ConfigStore.ResolveDataRoot(cfg));
+        string sessionInstance = cfg.ActiveInstanceName;
+        bool clone = !string.Equals(sessionInstance, "default", StringComparison.OrdinalIgnoreCase);
         var disk = StorageEngine.GetActiveDiskPath(cfg);
         if (!File.Exists(disk))
         {
@@ -140,7 +186,7 @@ public sealed class VmController : IDisposable
             await StorageEngine.CreateVaultAsync(cfg, passphrase, new Progress<string>(m => Log?.Invoke(m)));
         }
         ct.ThrowIfCancellationRequested();
-        _vaultLease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg), clone ? disk : null);
+        _vaultLease = VmHostSafety.AcquireVaultLease(sessionDataRoot, clone ? disk : null);
         var diskStats = StorageEngine.GetStats(cfg);
         if (!diskStats.MetadataVerified)
             throw new InvalidDataException("The selected qcow2 vault metadata could not be verified.");
@@ -182,20 +228,20 @@ public sealed class VmController : IDisposable
         }
 
         ct.ThrowIfCancellationRequested();
-        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true);
-        var precheck = DiskCompactAndPrecheck.RunBootPrecheck(cfg);
+        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true, checkAdbAvailability: GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
+        var precheck = DiskCompactAndPrecheck.RunBootPrecheck(cfg, GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
         if (!precheck.Ok)
             Log?.Invoke($"⚠ Boot pre-check warning: {precheck.Summary}");
         else
             Log?.Invoke(precheck.Summary);
 
-        Monitor.Port = cfg.MonitorPort;
         Vnc.EnableZlibCompression = cfg.EnableVncZlib;
         ActiveAccel = ProbeAccel(qemu);
         var vncDisplay = Math.Clamp(cfg.VncPort - 5900, 0, 99);
         Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) · accel={ActiveAccel} · VNC=127.0.0.1:{cfg.VncPort} (zlib={cfg.EnableVncZlib})");
 
         string? secretFile = null;
+        string? vncSecretFile = null;
         try
         {
             var sb = new StringBuilder();
@@ -203,8 +249,11 @@ public sealed class VmController : IDisposable
             var isLowRam = string.Equals(cfg.PerformanceProfile, "low-ram", StringComparison.OrdinalIgnoreCase);
             var hasHwAccel = !ActiveAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase);
 
-            var (vgaArgs, gpuMode) = GpuAudioEngine.BuildGraphicsArgs(cfg, qemu);
-            ActiveGpuMode = gpuMode;
+            var graphics = GpuAudioEngine.BuildGraphicsArgs(cfg);
+            string vgaArgs = graphics.Args;
+            ConfiguredGpuMode = graphics.DeviceMode;
+            if (graphics.Deferred3d != null)
+                Log?.Invoke(GpuText.T(GpuId.FallbackNotice, graphics.Deferred3d, graphics.DeviceMode));
             var audioArgs = GpuAudioEngine.BuildAudioArgs(cfg, qemu);
 
             if (PlatformInfo.IsArm64)
@@ -245,7 +294,9 @@ public sealed class VmController : IDisposable
 
             // Static USB Passthrough (e.g., UVC webcam for Telos Camera)
             var usbList = cfg.UsbPassthroughDevices ?? new List<string>();
-            foreach (var rawId in usbList)
+            if (!GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) && usbList.Count > 0)
+                Log?.Invoke(NetText.T(NetId.UsbRetained));
+            foreach (var rawId in GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) ? usbList : Enumerable.Empty<string>())
             {
                 if (UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
                 {
@@ -254,9 +305,13 @@ public sealed class VmController : IDisposable
                 }
             }
 
-            // Built-in loopback display (VNC) + loopback control monitor
-            sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay} ");
-            sb.Append($"-monitor tcp:127.0.0.1:{cfg.MonitorPort},server,nowait ");
+            // No TCP monitor: QMP is carried on this exact process's inherited
+            // stdin/stdout pipes. Guest serial remains explicitly disabled.
+            string vncPassword = VmHostSafety.NewVncPassword();
+            vncSecretFile = VmHostSafety.CreateSecretFile(vncPassword);
+            sb.Append($"-object secret,id=telosvnc,file=\"{VmHostSafety.QemuQuotedPath(vncSecretFile)}\" ");
+            sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay},password-secret=telosvnc ");
+            sb.Append("-monitor none -qmp stdio ");
 
             // The chosen instance was validated and leased; never silently open the primary disk.
             var activeDisk = disk;
@@ -310,8 +365,8 @@ public sealed class VmController : IDisposable
                 sb.Append("-boot order=c ");
             }
 
-            sb.Append($"-netdev user,id=net0,hostfwd=tcp:127.0.0.1:{cfg.AdbPort}-:5555 ");
-            sb.Append("-device virtio-net-pci,netdev=net0 -device virtio-serial-pci -serial null -no-reboot");
+            sb.Append(GuestNetworkPolicy.BuildQemuArgs(guestNetworkMode, cfg.AdbPort));
+            sb.Append("-device virtio-serial-pci -serial null -no-reboot");
 
             var psi = new ProcessStartInfo
             {
@@ -319,6 +374,7 @@ public sealed class VmController : IDisposable
                 Arguments = sb.ToString(),
                 CreateNoWindow = true,
                 UseShellExecute = false,
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
@@ -327,16 +383,30 @@ public sealed class VmController : IDisposable
 
             ct.ThrowIfCancellationRequested();
             _bootWatch.Restart();
+            // The on-disk crash guard exists BEFORE launching QEMU, so a
+            // host crash during Process.Start cannot look like an unused vault.
+            _runtimeReservation = VmRuntimeReservation.Create(sessionDataRoot, clone ? disk : null, activeDisk);
             var process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
+            _activeGuestNetworkMode = guestNetworkMode;
             _qemu = process;
-            _runningAdbPort = cfg.AdbPort;
+            _runtimeReservation.RecordProcess(process);
+            _runningDataRoot = sessionDataRoot;
+            _runningInstanceName = sessionInstance;
+            _runningAdbPort = GuestNetworkPolicy.AllowsAdb(guestNetworkMode) ? cfg.AdbPort : 0;
+            Log?.Invoke(NetText.T(NetId.NetworkLog, GuestNetworkPolicy.Describe(guestNetworkMode)));
             // Redirected pipes must be drained for the lifetime of the exact process, or
             // sufficiently verbose QEMU can block forever on its full stdout/stderr pipe.
-            _stdoutDrain = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
+            _runningVncPort = cfg.VncPort;
+            _runningVncPassword = vncPassword;
+            _stdoutDrain = Monitor.AttachPipes(process.StandardInput.BaseStream, process.StandardOutput.BaseStream);
             _stderrDrain = DrainTailAsync(process.StandardError);
             process.Exited += (_, _) => _ = HandleProcessExitAsync(process);
             process.EnableRaisingEvents = true;
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited during startup.");
+            await Monitor.InitializeAsync(ct);
+            await Monitor.VerifyVncListenerAsync(_runningVncPort, ct);
+            if (!ReferenceEquals(process, _qemu) || !IsAlive(process))
+                throw new InvalidOperationException("QEMU exited before the private control session was verified.");
 
             IsPaused = false;
             AdbReady = false;
@@ -345,26 +415,14 @@ public sealed class VmController : IDisposable
             AdbStateChanged?.Invoke(false);
 
             // Immediately attach the built-in display so the user sees BIOS / Bliss OS menu / installer / Android live!
-            await Vnc.ConnectAsync("127.0.0.1", cfg.VncPort, TimeSpan.FromSeconds(18), ct);
+            await Vnc.ConnectAsync("127.0.0.1", _runningVncPort, vncPassword,
+                (client, token) => Monitor.VerifyVncListenerAsync(_runningVncPort, token, client), TimeSpan.FromSeconds(18), ct);
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited before the display connected.");
             Log?.Invoke(Vnc.IsConnected ? "Built-in VM display connected." : "Display unavailable; Android boot continues. Use reconnect to retry.");
 
-            // Optional Warm-Boot instant resume from saved telos-warm state
-            if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
-            {
-                try
-                {
-                    var snaps = await ListSnapshotsAsync();
-                    if (snaps.Any(s => string.Equals(s.Tag, "telos-warm", StringComparison.OrdinalIgnoreCase)))
-                    {
-                        var res = await Monitor.LoadSnapshotAsync("telos-warm");
-                        Log?.Invoke(QemuMonitorClient.IsError(res)
-                            ? "Warm-Boot skipped; booting cold."
-                            : "Warm-Boot resumed instant state ('telos-warm')!");
-                    }
-                }
-                catch { }
-            }
+            // Legacy RAM snapshots lack verified encryption/compatibility receipts.
+            // No network mode permits automatic resume until that is proven.
+            if (cfg.WarmBootEnabled) Log?.Invoke(Localization.T("ram_snapshot_unavailable"));
 
             // Give QEMU a moment to read the LUKS key file before wiping it on exit
             await Task.Delay(1200, ct);
@@ -373,10 +431,21 @@ public sealed class VmController : IDisposable
         finally
         {
             StorageEngine.WipeSecretFile(secretFile);
+            VmHostSafety.WipeSecretFile(vncSecretFile);
+        }
+
+        // Offline has no virtual NIC or ADB listener. The built-in display and
+        // process controls still work; do not probe unrelated host ports.
+        ct.ThrowIfCancellationRequested();
+        if (!GuestNetworkPolicy.AllowsAdb(guestNetworkMode))
+        {
+            _bootWatch.Stop();
+            LastBootMs = 0;
+            Log?.Invoke(NetText.T(NetId.OfflineBoot));
+            return;
         }
 
         // Wait for Android ADB + auto-install Telos in background without blocking the live screen
-        ct.ThrowIfCancellationRequested();
         _bootCts?.Cancel();
         _bootCts?.Dispose();
         _bootCts = new CancellationTokenSource();
@@ -419,7 +488,8 @@ public sealed class VmController : IDisposable
 
             ct.ThrowIfCancellationRequested();
             StartSharedBridge(adb, cfg);
-            if (cfg.EnableNotificationForwarding) StartNotificationForwarder(adb, cfg);
+            // This loop also drives the independent auto-profile and battery controls.
+            StartNotificationForwarder(adb, cfg);
             if (cfg.EnableHostAppShortcuts)
             {
                 try
@@ -434,7 +504,7 @@ public sealed class VmController : IDisposable
                 catch (Exception ex) { Log?.Invoke($"App shortcut sync note: {ex.Message}"); }
             }
             ct.ThrowIfCancellationRequested();
-            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, gpu={ActiveGpuMode}, accel={ActiveAccel}).");
+            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, accel={ActiveAccel}). " + GpuText.T(GpuId.ConfiguredDevice, ConfiguredGpuMode));
             GuestPostBootReady?.Invoke();
         }
         catch (OperationCanceledException) { }
@@ -585,7 +655,7 @@ public sealed class VmController : IDisposable
             Vnc.CurrentKbps,
             Vnc.ActiveEncoding,
             ActiveAccel,
-            ActiveGpuMode,
+            ConfiguredGpuMode,
             cfg.RamMb,
             pwr.OnBattery,
             IsPaused,
@@ -631,17 +701,11 @@ public sealed class VmController : IDisposable
         return true;
     }
 
-    public async Task<string> SaveSnapshotAsync(string tag = "telos-quick")
-    {
-        if (!IsRunning) return "VM not running.";
-        return await Monitor.SaveSnapshotAsync(tag);
-    }
+    public Task<string> SaveSnapshotAsync(string tag = "telos-quick") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
-    public async Task<string> LoadSnapshotAsync(string tag = "telos-quick")
-    {
-        if (!IsRunning) return "VM not running.";
-        return await Monitor.LoadSnapshotAsync(tag);
-    }
+    public Task<string> LoadSnapshotAsync(string tag = "telos-quick") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
     public async Task<string> DeleteSnapshotAsync(string tag)
     {
@@ -649,29 +713,17 @@ public sealed class VmController : IDisposable
         return await Monitor.SendCommandAsync($"delvm {SanitizeSnapTag(tag)}", 10_000);
     }
 
-    public async Task<string> SaveNamedSnapshotWithThumbAsync(VmConfig cfg, string tag, string note = "")
-    {
-        if (!IsRunning) return "VM not running.";
-        var safe = NamedSnapshotManager.SanitizeTag(tag);
-        var res = await Monitor.SaveSnapshotAsync(safe);
-        if (QemuMonitorClient.IsError(res)) return res;
-        var png = Vnc.CapturePngFrame();
-        NamedSnapshotManager.SaveMetaAndThumb(cfg, safe, png, note);
-        return $"Saved snapshot '{safe}' with thumbnail.";
-    }
+    public Task<string> SaveNamedSnapshotWithThumbAsync(VmConfig cfg, string tag, string note = "") =>
+        Task.FromResult("ERROR: " + Localization.T("ram_snapshot_unavailable"));
 
     public bool IsVncStale(TimeSpan threshold) =>
         IsRunning && !IsPaused && Vnc.IsConnected && (DateTime.UtcNow - Vnc.LastFrameUtc) > threshold;
 
-    public async Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
+    public Task SavePreUpdateSafetySnapshotAsync(VmConfig cfg)
     {
-        if (!cfg.AutoSafetySnapshotBeforeUpdate || !IsRunning) return;
-        try
-        {
-            var res = await Monitor.SaveSnapshotAsync("telos-pre-update");
-            Log?.Invoke(QemuMonitorClient.IsError(res) ? $"Safety snapshot not confirmed: {res.Trim()}" : "Safety snapshot 'telos-pre-update' confirmed.");
-        }
-        catch (Exception ex) { Log?.Invoke($"Safety snapshot note: {ex.Message}"); }
+        if (cfg.AutoSafetySnapshotBeforeUpdate && IsRunning)
+            Log?.Invoke(Localization.T("preupdate_snapshot_skipped"));
+        return Task.CompletedTask;
     }
 
     public async Task<List<VmSnapshotInfo>> ListSnapshotsAsync()
@@ -711,8 +763,8 @@ public sealed class VmController : IDisposable
             psi.ArgumentList.Add("--no-window");
             psi.ArgumentList.Add("--record");
             psi.ArgumentList.Add(_lastRecordingPath);
-            _recorder = Process.Start(psi);
-            return $"Recording to TelosShared/Recordings/{Path.GetFileName(_lastRecordingPath)}...";
+            _recorder = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
+            return string.Format(Localization.T("p5_record_requested"), Path.GetFileName(_lastRecordingPath));
         }
         catch (Exception ex) { return $"Could not start recording: {ex.Message}"; }
     }
@@ -736,22 +788,41 @@ public sealed class VmController : IDisposable
         try { _notifCts?.Cancel(); } catch { }
         _notifCts = new CancellationTokenSource();
         var ct = _notifCts.Token;
+        int port = _runningAdbPort;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var order = new Queue<string>();
         _ = Task.Run(async () =>
         {
-            while (!ct.IsCancellationRequested && IsRunning && AdbReady)
+            while (!ct.IsCancellationRequested && IsRunning && AdbReady && port == _runningAdbPort)
             {
                 try
                 {
-                    if (cfg.EnableNotificationForwarding && !_windowHiddenOrIdle)
+                    if (CanForwardNotifications(cfg) && !_windowHiddenOrIdle && !IsPaused)
                     {
-                        var items = await GuestPowerTools.PollNotificationsAsync(adb, cfg.AdbPort);
-                        ct.ThrowIfCancellationRequested();
-                        foreach (var (key, title, text) in items)
+                        using var poll = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        Interlocked.Exchange(ref _notificationReadCts, poll);
+                        try
                         {
-                            if (_seenNotifs.Add(key))
-                                GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                            if (CanForwardNotifications(cfg))
+                            {
+                                var items = await GuestPowerTools.PollNotificationsAsync(adb, port, poll.Token);
+                                poll.Token.ThrowIfCancellationRequested();
+                                int forwarded = 0;
+                                foreach (var (key, title, text) in items)
+                                {
+                                    if (!CanForwardNotifications(cfg) || port != _runningAdbPort || forwarded >= 4) break;
+                                    poll.Token.ThrowIfCancellationRequested();
+                                    if (!seen.Add(key)) continue;
+                                    order.Enqueue(key);
+                                    while (order.Count > 256) seen.Remove(order.Dequeue());
+                                    GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                                    forwarded++;
+                                }
+                            }
                         }
-                        if (_seenNotifs.Count > 200) _seenNotifs.Clear();
+                        catch (OperationCanceledException) { }
+                        catch (Exception) { } // unsupported or oversized redacted dump; never partially forward
+                        finally { Interlocked.CompareExchange(ref _notificationReadCts, null, poll); }
                     }
 
                     // Per-App Auto-Profile Engine (uses pure loopback ADB TCP client to avoid fork storms)
@@ -822,6 +893,11 @@ public sealed class VmController : IDisposable
 
     public void LaunchScrcpyWindow(VmConfig cfg, string? scrcpyPath = null)
     {
+        if (!IsRunning || !AdbReady || cfg.AdbPort != _runningAdbPort)
+        {
+            Log?.Invoke(NetText.T(NetId.ScrcpyUnavailable));
+            return;
+        }
         if (_scrcpy != null && !_scrcpy.HasExited) return;
         var scrcpy = scrcpyPath ?? PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         try
@@ -848,7 +924,7 @@ public sealed class VmController : IDisposable
             }
             var dir = Path.GetDirectoryName(scrcpy);
             if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
-            _scrcpy = Process.Start(psi);
+            _scrcpy = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
         }
         catch (Exception ex)
         {
@@ -860,6 +936,8 @@ public sealed class VmController : IDisposable
     public async Task<string> AttachUsbDeviceAsync(string rawId)
     {
         if (!IsRunning) return "VM not running (saved for next boot).";
+        if (!GuestNetworkPolicy.AllowsPhysicalUsb(ActiveGuestNetworkMode))
+            return NetText.T(NetId.UsbDisabled);
         if (!UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
             return "Invalid USB VID:PID.";
         var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);
@@ -1123,11 +1201,11 @@ public sealed class VmController : IDisposable
                     }
                     var dir = Path.GetDirectoryName(scrcpy);
                     if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
-                    var proc = Process.Start(psi);
+                    var proc = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
                     if (proc != null)
                     {
                         lock (_appWindows) { _appWindows.RemoveAll(p => p.HasExited); _appWindows.Add(proc); }
-                        Log?.Invoke($"Launched {packageName} in its own windowed desktop display (scrcpy).");
+                        Log?.Invoke(string.Format(Localization.T("p5_app_requested"), packageName));
                         return;
                     }
                 }
@@ -1194,7 +1272,7 @@ public sealed class VmController : IDisposable
         }
     }
 
-    public async Task StopAsync(VmConfig cfg)
+    public async Task StopAsync(VmConfig cfg, bool forceAfterTimeout = false)
     {
         try { _startCts?.Cancel(); } catch { }
         await _lifecycleGate.WaitAsync();
@@ -1203,43 +1281,78 @@ public sealed class VmController : IDisposable
             _transitioning = true;
             if (_qemu is not { } process) { ReleaseVaultAndOverlay(); return; }
             if (!IsAlive(process)) { await CleanupExitedAsync(process); return; }
+            if (forceAfterTimeout)
+            {
+                if (!ReferenceEquals(process, _forceStopEligibleProcess))
+                    throw new InvalidOperationException("No force-stop confirmation is pending for this VM session.");
+                Log?.Invoke("Forced stop confirmed: terminating the owned QEMU process. Unsaved guest data may be lost.");
+                await TerminateOwnedAsync(process);
+                if (IsAlive(process))
+                    throw new InvalidOperationException("QEMU is still running; the vault remains locked. Try stopping it again.");
+                await CleanupExitedAsync(process);
+                return;
+            }
+            _forceStopEligibleProcess = null;
             bool guestWasReady = AdbReady;
             StopBackgroundTasks();
             AdbReady = false;
-            Vnc.Disconnect();
+            // Keep the display connected during graceful shutdown and while
+            // waiting for an owner's decision after timeout.
+            AdbStateChanged?.Invoke(false);
             await JoinBootSetupAsync();
-            if (_scrcpy is { } scrcpy) StopAuxiliaryProcess(scrcpy);
+            if (_scrcpy is { } scrcpy)
+            {
+                _scrcpy = null; // a timed-out graceful stop may leave the VM running
+                StopAuxiliaryProcess(scrcpy);
+            }
             if (guestWasReady && IsAlive(process))
             {
                 if (cfg.AutoGuestTrimOnStop && !cfg.IncognitoMode)
                 {
-                    try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort)); } catch { }
-                }
-                if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
-                {
-                    try
-                    {
-                        var result = await Monitor.SaveSnapshotAsync("telos-warm");
-                        Log?.Invoke(QemuMonitorClient.IsError(result)
-                            ? "Warm-Boot save was not confirmed." : "Warm-Boot save requested.");
-                    }
-                    catch { }
+                    using var trimDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort, trimDeadline.Token)); } catch { }
                 }
             }
             if (IsAlive(process))
             {
-                try { await Monitor.PowerDownAsync(); } catch { }
-                if (guestWasReady)
+                Log?.Invoke("Requesting Android shutdown; waiting up to 45 seconds. No forced stop without confirmation.");
+                bool closed = await VmShutdownPolicy.WaitForGracefulExitAsync(async token =>
                 {
-                    var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-                    try { await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{_runningAdbPort}", "shell", "reboot", "-p"]); } catch { }
+                    if (IsPaused)
+                    {
+                        try
+                        {
+                            await Monitor.ResumeAsync();
+                            if (await Monitor.GetPausedStateAsync() == false)
+                            {
+                                IsPaused = false;
+                                PausedChanged?.Invoke(false);
+                                Vnc.SetPausedIdle(_windowHiddenOrIdle);
+                            }
+                        }
+                        catch { }
+                    }
+                    if (guestWasReady && _runningAdbPort > 0 && IsAlive(process))
+                    {
+                        using var request = CancellationTokenSource.CreateLinkedTokenSource(token);
+                        request.CancelAfter(TimeSpan.FromSeconds(10));
+                        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                        try { await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{_runningAdbPort}", "shell", "reboot", "-p"], request.Token); }
+                        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+                    }
+                    if (IsAlive(process))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try { await Monitor.PowerDownAsync(); } catch { }
+                    }
+                }, token => process.WaitForExitAsync(token), () => IsAlive(process), TimeSpan.FromSeconds(45));
+                if (!closed)
+                {
+                    _forceStopEligibleProcess = process;
+                    Log?.Invoke("Guest shutdown timed out. VM remains running; no forced stop was performed.");
+                    throw new VmShutdownTimeoutException();
                 }
-                using var grace = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                try { await process.WaitForExitAsync(grace.Token); } catch (OperationCanceledException) { }
-                await TerminateOwnedAsync(process);
             }
-            if (IsAlive(process))
-                throw new InvalidOperationException("QEMU is still running; the vault remains locked. Try stopping it again.");
             await CleanupExitedAsync(process);
         }
         finally
@@ -1306,8 +1419,17 @@ public sealed class VmController : IDisposable
         catch { }
         _stdoutDrain = null;
         _stderrDrain = null;
+        // The exact child has exited; only its own reservation may be cleared.
+        try { _runtimeReservation?.ClearAfterConfirmedExit(); }
+        catch (Exception ex) { Log?.Invoke($"VM reservation retained: {ex.Message}"); }
+        _runtimeReservation = null;
+        _forceStopEligibleProcess = null;
         _qemu = null;
         _runningAdbPort = 0;
+        _runningVncPort = 0;
+        _runningVncPassword = null;
+        _runningDataRoot = null;
+        _runningInstanceName = null;
         process.Dispose();
         ReleaseVaultAndOverlay();
         IsPaused = false;
@@ -1325,6 +1447,9 @@ public sealed class VmController : IDisposable
             IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
             _incognitoOverlayPath = null;
         }
+        // A pending reservation from a failed launch is retained: Process.Start
+        // may have been interrupted before establishing a process identity.
+        _runtimeReservation = null;
         _vaultLease?.Dispose();
         _vaultLease = null;
     }
@@ -1332,7 +1457,7 @@ public sealed class VmController : IDisposable
     private static async Task TerminateOwnedAsync(Process process)
     {
         if (!IsAlive(process)) return;
-        try { process.Kill(entireProcessTree: true); } catch { }
+        try { process.Kill(); } catch { } // exact owned QEMU, never a PID/name scan
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
         try { await process.WaitForExitAsync(deadline.Token); } catch { }
     }
@@ -1358,95 +1483,135 @@ public sealed class VmController : IDisposable
         return tail.ToString();
     }
 
+    private bool CanForwardNotifications(VmConfig cfg) =>
+        VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion, cfg.EnableNotificationForwarding,
+            cfg.NotificationForwardingConsent, cfg.IncognitoMode || IsIncognitoActive);
+
+    private bool CanShareFiles(VmConfig cfg) =>
+        VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion, cfg.EnableSharedBridge,
+            cfg.SharedBridgeConsent, cfg.IncognitoMode || IsIncognitoActive);
+
+    public void RevokeAutomaticSharingIfDisabled(VmConfig cfg)
+    {
+        if (!CanShareFiles(cfg)) StopSharedBridge();
+        if (!CanForwardNotifications(cfg))
+            try { Volatile.Read(ref _notificationReadCts)?.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
     private void StartSharedBridge(string adb, VmConfig cfg)
     {
         StopSharedBridge();
+        if (!CanShareFiles(cfg)) return;
         var toAndroid = Path.Combine(cfg.SharedFolderPath, "ToAndroid");
         var fromAndroid = Path.Combine(cfg.SharedFolderPath, "FromAndroid");
-        Directory.CreateDirectory(toAndroid);
-        Directory.CreateDirectory(fromAndroid);
-
-        _bridgeCts = new CancellationTokenSource();
-        var ct = _bridgeCts.Token;
+        var owner = new CancellationTokenSource();
+        _bridgeCts = owner;
+        var ct = owner.Token;
         int port = _runningAdbPort;
-        var pulledFiles = new HashSet<string>(StringComparer.Ordinal);
-        var run = GuestTelosInstaller.ForPort(adb, port);
-
-        _toAndroidWatcher = new FileSystemWatcher(toAndroid)
-        {
-            NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite,
-            EnableRaisingEvents = true
-        };
-        _toAndroidWatcher.Created += (_, e) => _ = Task.Run(async () =>
-        {
-            try
-            {
-                if (await VmHostSafety.WaitForStableFileAsync(e.FullPath, ct))
-                    await PushFileToAndroidAsync(cfg, e.FullPath, ct);
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) { if (!ct.IsCancellationRequested) Log?.Invoke($"Shared-file transfer failed: {SafeUpdateError(ex)}"); }
-        }, ct);
-
+        var budget = new VmDataSharingPolicy.TransferBudget();
+        var attemptedPush = new HashSet<string>(StringComparer.Ordinal);
+        var attemptedPull = new HashSet<string>(StringComparer.Ordinal);
+        bool Allowed() => !ct.IsCancellationRequested && IsRunning && AdbReady &&
+            port == _runningAdbPort && CanShareFiles(cfg);
         _ = Task.Run(async () =>
         {
             try
             {
-                var mkdir = await run(["shell", "mkdir", "-p", "/sdcard/Download/ToWindows", "/sdcard/Download/TelosShared"],
-                    TimeSpan.FromSeconds(15), ct);
-                if (mkdir.ExitCode != 0) throw new IOException("Could not prepare the Android shared folders.");
-                while (!ct.IsCancellationRequested && IsRunning && port == _runningAdbPort)
+                if (!Allowed()) return;
+                if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
+                    throw new IOException(Localization.T("p5_auto_symlink"));
+                Directory.CreateDirectory(toAndroid);
+                Directory.CreateDirectory(fromAndroid);
+                await VmDataBridge.CaptureTextAsync(adb, port,
+                    ["shell", "mkdir -p /sdcard/Download/ToWindows /sdcard/Download/TelosShared"], 4096, ct);
+
+                // One sequential poller, rather than a new unbounded task for every
+                // filesystem event. Source files are never deleted or installed.
+                while (Allowed() && budget.CanTransfer)
                 {
                     if (!_windowHiddenOrIdle && !IsPaused)
                     {
-                        try
+                        if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
+                            throw new IOException(Localization.T("p5_auto_dir_changed"));
+                        foreach (var source in Directory.EnumerateFiles(toAndroid).Take(VmDataSharingPolicy.MaxListingItems))
                         {
-                            var listing = await run(["shell", "ls", "-1", "/sdcard/Download/ToWindows"], TimeSpan.FromSeconds(15), ct);
-                            if (listing.ExitCode == 0)
+                            if (!Allowed() || !budget.CanTransfer) break;
+                            if (!attemptedPush.Add(source)) continue;
+                            long limit = budget.Limit;
+                            try
                             {
-                                foreach (var name in listing.Stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                                if (!VmDataSharingPolicy.SafeLocalFile(source) ||
+                                    !await VmHostSafety.WaitForStableFileAsync(source, ct))
                                 {
-                                    ct.ThrowIfCancellationRequested();
-                                    if (!VmHostSafety.IsSafeSharedName(name) || pulledFiles.Contains(name)) continue;
+                                    budget.Charge(0);
+                                    Log?.Invoke(Localization.T("p5_skip_host"));
+                                    continue;
+                                }
+                                if (!Allowed()) break;
+                                var bytes = await VmDataBridge.PushAsync(adb, port, source, limit, ct);
+                                budget.Charge(bytes);
+                                Log?.Invoke(Localization.T("p5_copied_host"));
+                            }
+                            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                            catch (Exception)
+                            {
+                                budget.Charge(limit);
+                                Log?.Invoke(Localization.T("p5_host_fail"));
+                            }
+                        }
+
+                        if (Allowed() && budget.CanTransfer)
+                        {
+                            string listing;
+                            try
+                            {
+                                listing = await VmDataBridge.CaptureTextAsync(adb, port,
+                                    ["shell", "ls -1 /sdcard/Download/ToWindows"], VmDataSharingPolicy.MaxListingBytes, ct);
+                            }
+                            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                            catch { listing = ""; budget.Charge(0); }
+                            foreach (var name in VmDataBridge.Names(listing))
+                            {
+                                if (!Allowed() || !budget.CanTransfer) break;
+                                if (!attemptedPull.Add(name)) continue;
+                                long limit = budget.Limit;
+                                try
+                                {
                                     var dest = Path.Combine(fromAndroid, name);
-                                    if (File.Exists(dest))
-                                    {
-                                        pulledFiles.Add(name);
-                                        Log?.Invoke($"Skipped Android file with an existing host name: {name}");
-                                        continue;
-                                    }
-                                    var temporary = VmHostSafety.TemporarySibling(dest);
-                                    try
-                                    {
-                                        var result = await run(["pull", "/sdcard/Download/ToWindows/" + name, temporary],
-                                            TimeSpan.FromMinutes(5), ct);
-                                        ct.ThrowIfCancellationRequested();
-                                        if (result.ExitCode != 0 || !File.Exists(temporary)) continue;
-                                        File.Move(temporary, dest, overwrite: false);
-                                        pulledFiles.Add(name);
-                                        Log?.Invoke($"Received from Android -> TelosShared/FromAndroid/{name}");
-                                    }
-                                    finally { VmHostSafety.TryDelete(temporary); }
+                                    if (File.Exists(dest) || Directory.Exists(dest)) { budget.Charge(0); continue; }
+                                    var bytes = await VmDataBridge.PullAsync(adb, port, fromAndroid, name, limit, ct);
+                                    budget.Charge(bytes);
+                                    Log?.Invoke(Localization.T("p5_received_guest"));
+                                }
+                                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                                catch (Exception)
+                                {
+                                    budget.Charge(limit);
+                                    Log?.Invoke(Localization.T("p5_guest_fail"));
                                 }
                             }
                         }
-                        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                        catch (Exception ex) { Log?.Invoke($"Shared-folder polling failed: {SafeUpdateError(ex)}"); }
                     }
-                    await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct);
+                    if (Allowed() && budget.CanTransfer)
+                        await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct);
                 }
+                if (Allowed() && !budget.CanTransfer)
+                    Log?.Invoke(Localization.T("p5_session_limit"));
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { if (!ct.IsCancellationRequested) Log?.Invoke($"Shared-folder bridge stopped: {SafeUpdateError(ex)}"); }
-        }, ct);
+            catch (Exception) { if (Allowed()) Log?.Invoke(Localization.T("p5_bridge_stopped")); }
+            finally
+            {
+                Interlocked.CompareExchange(ref _bridgeCts, null, owner);
+                owner.Dispose();
+            }
+        });
     }
 
     private void StopSharedBridge()
     {
-        try { _bridgeCts?.Cancel(); } catch { }
-        try { _toAndroidWatcher?.Dispose(); } catch { }
-        _toAndroidWatcher = null;
-        _bridgeCts = null;
+        var owner = Interlocked.Exchange(ref _bridgeCts, null);
+        try { owner?.Cancel(); } catch (ObjectDisposedException) { }
     }
 
     private void StopBackgroundTasks()
@@ -1641,20 +1806,9 @@ public sealed class VmController : IDisposable
         // acceleration is supported. Ask QEMU for its actual compiled options.
         try
         {
-            var start = new ProcessStartInfo
-            {
-                FileName = qemu, CreateNoWindow = true, UseShellExecute = false,
-                RedirectStandardOutput = true, RedirectStandardError = true
-            };
-            start.ArgumentList.Add("-accel");
-            start.ArgumentList.Add("help");
-            using var p = Process.Start(start);
-            if (p == null) return "tcg";
-            var stdout = p.StandardOutput.ReadToEndAsync();
-            var stderr = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(6000)) { try { p.Kill(true); } catch { } return "tcg"; }
-            if (!Task.WaitAll([stdout, stderr], 2000)) return "tcg";
-            string listed = stdout.Result + "\n" + stderr.Result;
+            var result = HostToolProbe.Run(qemu, ["-accel", "help"], TimeSpan.FromSeconds(6));
+            if (!result.Succeeded) return "tcg";
+            string listed = result.Combined;
             foreach (var accel in PlatformInfo.AccelCandidates)
             {
                 if (!VmHostSafety.AcceleratorListed(listed, accel)) continue;
@@ -1766,7 +1920,9 @@ public sealed class VmController : IDisposable
         var process = _qemu;
         if (process != null)
         {
-            try { if (!process.HasExited) process.Kill(true); } catch { }
+            // Window close must complete graceful/confirmed force stop before
+            // Dispose. Abrupt host disposal cannot safely guess consent.
+            if (IsAlive(process)) Log?.Invoke("VM still running on host disposal; persistent vault reservation retained.");
             _ = HandleProcessExitAsync(process);
         }
         else if (!_transitioning) ReleaseVaultAndOverlay();
