@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -29,6 +30,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -51,6 +53,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -147,11 +152,16 @@ fun AppDetailsScreen(itemId: String) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(item.packageName, item.displayName, 64, item.installedVersionCode, item.source)
+                // Play-level hero: large icon, clear hierarchy, no neon chrome.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Box(Modifier.padding(8.dp)) {
+                            AppIcon(item.packageName, item.displayName, 72, item.installedVersionCode, item.source)
+                        }
+                    }
                     Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(item.displayName, style = MaterialTheme.typography.titleLarge)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(item.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             if (item.packageName == "unknown.package") stringResource(I18nR.string.hf_store_package_unknown) else item.packageName,
                             style = MaterialTheme.typography.bodySmall,
@@ -195,8 +205,9 @@ fun AppDetailsScreen(itemId: String) {
                                     contentDescription = stringResource(I18nR.string.cfit_store_screenshot_desc, item.displayName, index + 1),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
-                                        .height(220.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .width(168.dp)
+                                        .aspectRatio(9f / 16f)
+                                        .clip(RoundedCornerShape(16.dp))
                                         .clickable {
                                             context.startActivity(
                                                 TelosActivityIntents.photoViewer(context, listOf(url), 0)
@@ -209,14 +220,51 @@ fun AppDetailsScreen(itemId: String) {
                 }
             }
             item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StoreActionButton(row, installStates[item.id] ?: StoreInstallUiState.Idle) { viewModel.onAppActionClicked(item) }
-                    OutlinedButton(onClick = { viewModel.checkOne(item) }, enabled = !checking && row.options.checkForUpdates) {
-                        if (checking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text(stringResource(I18nR.string.hc_check_now))
+                // Stats row (only real data; no fake ratings/downloads).
+                val stats = listOfNotNull(
+                    item.latestRelease?.size?.let { formatBytes(it) to stringResource(I18nR.string.hf_store_size) },
+                    item.latestRelease?.version?.let { "v$it" to stringResource(I18nR.string.hf_store_latest) },
+                    item.installedVersionName?.let { "v$it" to stringResource(I18nR.string.hf_store_installed) },
+                    item.latestRelease?.publishedAt?.let {
+                        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) to stringResource(I18nR.string.hf_store_published)
+                    },
+                )
+                if (stats.isNotEmpty()) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            stats.take(4).forEachIndexed { index, (value, label) ->
+                                if (index > 0) {
+                                    VerticalDivider(Modifier.height(36.dp))
+                                }
+                                Column(
+                                    Modifier.weight(1f).semantics { contentDescription = "$label: $value" },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
                     }
                 }
             }
-            item { StoreTransferProgress(item.id) }
+            // Sticky primary action stays reachable while scrolling long changelogs.
+            stickyHeader {
+                Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StoreActionButton(row, installStates[item.id] ?: StoreInstallUiState.Idle) { viewModel.onAppActionClicked(item) }
+                            OutlinedButton(onClick = { viewModel.checkOne(item) }, enabled = !checking && row.options.checkForUpdates) {
+                                if (checking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text(stringResource(I18nR.string.hc_check_now))
+                            }
+                        }
+                        StoreTransferProgress(item.id)
+                    }
+                }
+            }
             item {
                 Card(stringResource(I18nR.string.hf_store_versions)) {
                     InfoLine(stringResource(I18nR.string.hf_store_installed), item.installedVersionName?.let { "v$it" } ?: if (item.installedVersionCode != null) stringResource(I18nR.string.hf_store_version_code, item.installedVersionCode.toString()) else stringResource(I18nR.string.hf_store_not_installed))
@@ -239,11 +287,17 @@ fun AppDetailsScreen(itemId: String) {
             }
             item.latestRelease?.changelog?.takeIf { it.isNotBlank() }?.let { changelog ->
                 item {
+                    var expanded by remember(item.id, changelog) { mutableStateOf(false) }
                     Card(stringResource(I18nR.string.hf_store_changelog)) {
                         de.mm20.launcher2.ui.component.markdown.MarkdownText(
-                            text = changelog.take(4000),
+                            text = if (expanded) changelog else changelog.take(4000),
                             onTextChange = {}, // Read-only viewer
                         )
+                        if (changelog.length > 4000) {
+                            TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(0.dp)) {
+                                Text(stringResource(if (expanded) I18nR.string.hc_close else I18nR.string.telos_link_router_expand))
+                            }
+                        }
                     }
                 }
             }
@@ -423,8 +477,8 @@ private fun hasPrerelease(s: AppSource) = s is AppSource.GitHub || s is AppSourc
 
 @Composable
 private fun Card(title: String, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
             content()
         }
@@ -433,9 +487,33 @@ private fun Card(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun InfoLine(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value)
+    // Root cause of the vertical-letters bug: the unweighted value Text measured
+    // at its full intrinsic width first, squeezing the weighted label to ~1 char.
+    // Both sides now share the row; long values wrap on the right, never crush
+    // the label. Stack when the value is very long (source paths/URLs).
+    if (value.length > 42) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                label,
+                Modifier.weight(0.42f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                value,
+                Modifier.weight(0.58f),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.End,
+            )
+        }
     }
 }
 
