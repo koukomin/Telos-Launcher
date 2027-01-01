@@ -681,17 +681,4 @@
     <string name="flashlight_active_strobe">Stroboskopet är på</string>
     <string name="flashlight_active_morse">Morsekoden spelas upp</string>
     <string name="flashlight_active_siren">Sirenen är på</string>
-    <string name="preference_theme_style">Temastil</string>
-    <string name="preference_theme_style_calm_summary">Varma neutrala toner, en accentfärg och mjuka former</string>
-    <string name="preference_theme_style_mono_summary">Svart, vitt och en signalfärg</string>
-    <string name="preference_theme_style_liquid_summary">Navigering och verktygsfält med glaseffekt</string>
-    <string name="preference_theme_style_legacy_summary">Den klassiska cyberstilen, inklusive anpassade teman</string>
-    <string name="preference_theme_accent">Accentfärg</string>
-    <string name="preference_theme_accent_dynamic">Från bakgrundsbilden</string>
-    <string name="preference_theme_accent_static">Fast färg</string>
-    <string name="preference_theme_dark_variant">Mörka ytor</string>
-    <string name="preference_theme_dark_soft">Mjukt mörkt</string>
-    <string name="preference_theme_dark_oled">OLED-svart</string>
-    <string name="preference_theme_glass">Glaseffekter</string>
-    <string name="preference_theme_glass_summary">Oskärpa i flytande fält ovanpå bakgrundsbilden</string>
 </resources>

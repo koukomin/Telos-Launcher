@@ -1025,7 +1025,4 @@
     <string name="flashlight_screen_brightness">Brilho da tela</string>
     <string name="flashlight_mode_strobe_desc">Piscar em uma frequência definida</string>
     <string name="flashlight_active_morse">Transmitindo Morse</string>
-    <string name="preference_theme_style_legacy_summary">O visual cibernético clássico, incluindo temas personalizados</string>
-    <string name="preference_theme_accent_dynamic">Do papel de parede</string>
-    <string name="preference_theme_glass_summary">Barras flutuantes desfocadas sobre o papel de parede</string>
 </resources>

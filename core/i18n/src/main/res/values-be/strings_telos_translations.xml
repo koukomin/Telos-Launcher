@@ -468,17 +468,4 @@
     <string name="flashlight_active_strobe">Страбаскоп уключаны</string>
     <string name="flashlight_active_morse">Перадаецца код Морзэ</string>
     <string name="flashlight_active_siren">Сірэна ўключана</string>
-    <string name="preference_theme_style">Стыль тэмы</string>
-    <string name="preference_theme_style_calm_summary">Цёплыя нейтральныя адценні, адзін акцэнтны колер, мяккія формы</string>
-    <string name="preference_theme_style_mono_summary">Чорны, белы і адзін сігнальны колер</string>
-    <string name="preference_theme_style_liquid_summary">Шкляная навігацыя і панэлі інструментаў</string>
-    <string name="preference_theme_style_legacy_summary">Класічны кіберстыль з карыстальніцкімі тэмамі</string>
-    <string name="preference_theme_accent">Акцэнтны колер</string>
-    <string name="preference_theme_accent_dynamic">Са шпалер</string>
-    <string name="preference_theme_accent_static">Фіксаваны колер</string>
-    <string name="preference_theme_dark_variant">Цёмныя паверхні</string>
-    <string name="preference_theme_dark_soft">Мяккая цёмная тэма</string>
-    <string name="preference_theme_dark_oled">Чорны OLED</string>
-    <string name="preference_theme_glass">Шкляныя эфекты</string>
-    <string name="preference_theme_glass_summary">Размытыя плаваючыя панэлі паверх шпалер</string>
     </resources>

@@ -596,17 +596,4 @@
     <string name="flashlight_active_strobe">频闪已开启</string>
     <string name="flashlight_active_morse">正在播放摩尔斯电码</string>
     <string name="flashlight_active_siren">警报已开启</string>
-    <string name="preference_theme_style">主题风格</string>
-    <string name="preference_theme_style_calm_summary">暖色调的中性色、一种强调色和柔和的形状</string>
-    <string name="preference_theme_style_mono_summary">黑色、白色和一种信号色</string>
-    <string name="preference_theme_style_liquid_summary">玻璃质感的导航栏和工具栏</string>
-    <string name="preference_theme_style_legacy_summary">经典赛博风格，包含自定义主题</string>
-    <string name="preference_theme_accent">强调色</string>
-    <string name="preference_theme_accent_dynamic">来自壁纸</string>
-    <string name="preference_theme_accent_static">固定颜色</string>
-    <string name="preference_theme_dark_variant">深色表面</string>
-    <string name="preference_theme_dark_soft">柔和深色</string>
-    <string name="preference_theme_dark_oled">OLED 纯黑</string>
-    <string name="preference_theme_glass">玻璃效果</string>
-    <string name="preference_theme_glass_summary">悬浮在壁纸上的模糊背景栏</string>
     </resources>

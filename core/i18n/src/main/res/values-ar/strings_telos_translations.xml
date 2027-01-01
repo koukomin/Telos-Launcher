@@ -598,17 +598,4 @@
     <string name="flashlight_active_strobe">الوميض المتكرر قيد التشغيل</string>
     <string name="flashlight_active_morse">جارٍ إرسال مورس</string>
     <string name="flashlight_active_siren">صفارة الطوارئ قيد التشغيل</string>
-    <string name="preference_theme_style">نمط السمة</string>
-    <string name="preference_theme_style_calm_summary">ألوان حيادية دافئة، ولون تمييز واحد، وأشكال ناعمة</string>
-    <string name="preference_theme_style_mono_summary">أسود وأبيض ولون إشارة واحد</string>
-    <string name="preference_theme_style_liquid_summary">تنقل وأشرطة أدوات بتأثير زجاجي</string>
-    <string name="preference_theme_style_legacy_summary">المظهر السيبراني الكلاسيكي، بما في ذلك السمات المخصصة</string>
-    <string name="preference_theme_accent">لون التمييز</string>
-    <string name="preference_theme_accent_dynamic">من خلفية الشاشة</string>
-    <string name="preference_theme_accent_static">لون ثابت</string>
-    <string name="preference_theme_dark_variant">أسطح داكنة</string>
-    <string name="preference_theme_dark_soft">داكن ناعم</string>
-    <string name="preference_theme_dark_oled">أسود OLED</string>
-    <string name="preference_theme_glass">تأثيرات الزجاج</string>
-    <string name="preference_theme_glass_summary">أشرطة عائمة مموهة فوق خلفية الشاشة</string>
     </resources>

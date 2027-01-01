@@ -1035,17 +1035,4 @@
     <string name="flashlight_active_strobe">Stroboscoop is aan</string>
     <string name="flashlight_active_morse">Morse wordt uitgezonden</string>
     <string name="flashlight_active_siren">Sirene is aan</string>
-    <string name="preference_theme_style">Themastijl</string>
-    <string name="preference_theme_style_calm_summary">Warme neutrale tinten, één accentkleur en zachte vormen</string>
-    <string name="preference_theme_style_mono_summary">Zwart, wit en één signaalkleur</string>
-    <string name="preference_theme_style_liquid_summary">Navigatie en werkbalken met glaseffect</string>
-    <string name="preference_theme_style_legacy_summary">De klassieke cyberlook, inclusief aangepaste thema’s</string>
-    <string name="preference_theme_accent">Accentkleur</string>
-    <string name="preference_theme_accent_dynamic">Uit de achtergrond</string>
-    <string name="preference_theme_accent_static">Vaste kleur</string>
-    <string name="preference_theme_dark_variant">Donkere oppervlakken</string>
-    <string name="preference_theme_dark_soft">Zacht donker</string>
-    <string name="preference_theme_dark_oled">OLED-zwart</string>
-    <string name="preference_theme_glass">Glaseffecten</string>
-    <string name="preference_theme_glass_summary">Vervaagde zwevende balken over je achtergrond</string>
     </resources>

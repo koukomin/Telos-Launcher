@@ -647,17 +647,4 @@
     <string name="flashlight_active_strobe">스트로브 켜짐</string>
     <string name="flashlight_active_morse">모스 부호 재생 중</string>
     <string name="flashlight_active_siren">사이렌 켜짐</string>
-    <string name="preference_theme_style">테마 스타일</string>
-    <string name="preference_theme_style_calm_summary">따뜻한 중성색, 한 가지 강조 색상, 부드러운 형태</string>
-    <string name="preference_theme_style_mono_summary">검정, 흰색, 한 가지 신호 색상</string>
-    <string name="preference_theme_style_liquid_summary">유리 스타일 탐색 표시줄 및 도구 모음</string>
-    <string name="preference_theme_style_legacy_summary">사용자 지정 테마를 포함한 클래식 사이버 디자인</string>
-    <string name="preference_theme_accent">강조 색상</string>
-    <string name="preference_theme_accent_dynamic">배경화면에서 가져오기</string>
-    <string name="preference_theme_accent_static">고정 색상</string>
-    <string name="preference_theme_dark_variant">어두운 표면</string>
-    <string name="preference_theme_dark_soft">부드러운 다크</string>
-    <string name="preference_theme_dark_oled">OLED 검정</string>
-    <string name="preference_theme_glass">유리 효과</string>
-    <string name="preference_theme_glass_summary">배경화면 위에 떠 있는 흐림 효과 적용 표시줄</string>
     </resources>

@@ -217,17 +217,4 @@
     <string name="flashlight_active_strobe">Stroboskopo aktivas</string>
     <string name="flashlight_active_morse">Morso ludiĝas</string>
     <string name="flashlight_active_siren">Sireno aktivas</string>
-    <string name="preference_theme_style">Temstilo</string>
-    <string name="preference_theme_style_calm_summary">Varmaj neŭtralaj koloroj, unu akcenta koloro, molaj formoj</string>
-    <string name="preference_theme_style_mono_summary">Nigra, blanka kaj unu signala koloro</string>
-    <string name="preference_theme_style_liquid_summary">Vitreca navigado kaj ilobretoj</string>
-    <string name="preference_theme_style_legacy_summary">La klasika kibera aspekto, inkluzive de propraj temoj</string>
-    <string name="preference_theme_accent">Akcenta koloro</string>
-    <string name="preference_theme_accent_dynamic">El la tapeto</string>
-    <string name="preference_theme_accent_static">Fiksa koloro</string>
-    <string name="preference_theme_dark_variant">Malhelaj surfacoj</string>
-    <string name="preference_theme_dark_soft">Milda malhelo</string>
-    <string name="preference_theme_dark_oled">OLED-nigro</string>
-    <string name="preference_theme_glass">Vitraj efikoj</string>
-    <string name="preference_theme_glass_summary">Malklaraj flosantaj bretoj super via tapeto</string>
     </resources>

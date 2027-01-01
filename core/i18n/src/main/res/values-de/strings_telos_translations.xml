@@ -1025,17 +1025,4 @@
     <string name="flashlight_active_strobe">Stroboskop ist eingeschaltet</string>
     <string name="flashlight_active_morse">Morsezeichen werden ausgegeben</string>
     <string name="flashlight_active_siren">Sirene ist eingeschaltet</string>
-    <string name="preference_theme_style">Designstil</string>
-    <string name="preference_theme_style_calm_summary">Warme Neutraltöne, eine Akzentfarbe, weiche Formen</string>
-    <string name="preference_theme_style_mono_summary">Schwarz, Weiß und eine Signalfarbe</string>
-    <string name="preference_theme_style_liquid_summary">Navigation und Symbolleisten in Glasoptik</string>
-    <string name="preference_theme_style_legacy_summary">Der klassische Cyber-Look, einschließlich benutzerdefinierter Designs</string>
-    <string name="preference_theme_accent">Akzentfarbe</string>
-    <string name="preference_theme_accent_dynamic">Aus dem Hintergrundbild</string>
-    <string name="preference_theme_accent_static">Feste Farbe</string>
-    <string name="preference_theme_dark_variant">Dunkle Oberflächen</string>
-    <string name="preference_theme_dark_soft">Sanftes Dunkel</string>
-    <string name="preference_theme_dark_oled">OLED-Schwarz</string>
-    <string name="preference_theme_glass">Glaseffekte</string>
-    <string name="preference_theme_glass_summary">Unscharfe, schwebende Leisten über dem Hintergrundbild</string>
     </resources>

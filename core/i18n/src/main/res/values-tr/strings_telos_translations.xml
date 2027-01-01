@@ -593,17 +593,4 @@
     <string name="flashlight_active_strobe">Yanıp sönme etkin</string>
     <string name="flashlight_active_morse">Mors kodu gönderiliyor</string>
     <string name="flashlight_active_siren">Siren açık</string>
-    <string name="preference_theme_style">Tema stili</string>
-    <string name="preference_theme_style_calm_summary">Sıcak nötr tonlar, tek vurgu rengi, yumuşak şekiller</string>
-    <string name="preference_theme_style_mono_summary">Siyah, beyaz ve tek bir sinyal rengi</string>
-    <string name="preference_theme_style_liquid_summary">Gezinme ve araç çubuklarında cam görünümü</string>
-    <string name="preference_theme_style_legacy_summary">Özel temalar dahil klasik siber görünüm</string>
-    <string name="preference_theme_accent">Vurgu rengi</string>
-    <string name="preference_theme_accent_dynamic">Duvar kâğıdından</string>
-    <string name="preference_theme_accent_static">Sabit renk</string>
-    <string name="preference_theme_dark_variant">Koyu yüzeyler</string>
-    <string name="preference_theme_dark_soft">Yumuşak koyu</string>
-    <string name="preference_theme_dark_oled">OLED siyahı</string>
-    <string name="preference_theme_glass">Cam efektleri</string>
-    <string name="preference_theme_glass_summary">Duvar kâğıdının üzerinde bulanık, yüzen çubuklar</string>
     </resources>

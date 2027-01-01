@@ -346,17 +346,4 @@
     <string name="flashlight_active_strobe">چشمک‌زن روشن است</string>
     <string name="flashlight_active_morse">مورس در حال ارسال است</string>
     <string name="flashlight_active_siren">آژیر روشن است</string>
-    <string name="preference_theme_style">سبک پوسته</string>
-    <string name="preference_theme_style_calm_summary">رنگ‌های خنثی گرم، یک رنگ تأکیدی و شکل‌های نرم</string>
-    <string name="preference_theme_style_mono_summary">سیاه، سفید و یک رنگ نشانگر</string>
-    <string name="preference_theme_style_liquid_summary">ناوبری و نوار ابزار با جلوهٔ شیشه‌ای</string>
-    <string name="preference_theme_style_legacy_summary">ظاهر سایبری کلاسیک، همراه با پوسته‌های سفارشی</string>
-    <string name="preference_theme_accent">رنگ تأکیدی</string>
-    <string name="preference_theme_accent_dynamic">از تصویر زمینه</string>
-    <string name="preference_theme_accent_static">رنگ ثابت</string>
-    <string name="preference_theme_dark_variant">سطوح تیره</string>
-    <string name="preference_theme_dark_soft">تیرهٔ ملایم</string>
-    <string name="preference_theme_dark_oled">سیاه OLED</string>
-    <string name="preference_theme_glass">جلوه‌های شیشه‌ای</string>
-    <string name="preference_theme_glass_summary">نوارهای شناور و محو روی تصویر زمینه</string>
     </resources>

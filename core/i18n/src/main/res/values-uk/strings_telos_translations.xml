@@ -671,17 +671,4 @@
     <string name="flashlight_active_strobe">Стробоскоп увімкнено</string>
     <string name="flashlight_active_morse">Передається сигнал коду Морзе</string>
     <string name="flashlight_active_siren">Сирену увімкнено</string>
-    <string name="preference_theme_style">Стиль теми</string>
-    <string name="preference_theme_style_calm_summary">Теплі нейтральні відтінки, один акцентний колір і м’які форми</string>
-    <string name="preference_theme_style_mono_summary">Чорний, білий та один сигнальний колір</string>
-    <string name="preference_theme_style_liquid_summary">Навігація та панелі інструментів з ефектом скла</string>
-    <string name="preference_theme_style_legacy_summary">Класичний кіберстиль, включно з користувацькими темами</string>
-    <string name="preference_theme_accent">Акцентний колір</string>
-    <string name="preference_theme_accent_dynamic">Зі шпалер</string>
-    <string name="preference_theme_accent_static">Фіксований колір</string>
-    <string name="preference_theme_dark_variant">Темні поверхні</string>
-    <string name="preference_theme_dark_soft">М’яка темна тема</string>
-    <string name="preference_theme_dark_oled">Чорний OLED</string>
-    <string name="preference_theme_glass">Ефекти скла</string>
-    <string name="preference_theme_glass_summary">Розмиті плаваючі панелі поверх шпалер</string>
 </resources>

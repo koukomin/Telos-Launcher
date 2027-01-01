@@ -614,17 +614,4 @@
     <string name="flashlight_active_strobe">Strobelyset er på</string>
     <string name="flashlight_active_morse">Morsekode spilles av</string>
     <string name="flashlight_active_siren">Sirenen er på</string>
-    <string name="preference_theme_style">Temastil</string>
-    <string name="preference_theme_style_calm_summary">Varme nøytrale farger, én aksentfarge og myke former</string>
-    <string name="preference_theme_style_mono_summary">Svart, hvitt og én signalfarge</string>
-    <string name="preference_theme_style_liquid_summary">Navigasjon og verktøylinjer med glasseffekt</string>
-    <string name="preference_theme_style_legacy_summary">Det klassiske cyberutseendet, inkludert egendefinerte temaer</string>
-    <string name="preference_theme_accent">Aksentfarge</string>
-    <string name="preference_theme_accent_dynamic">Fra bakgrunnsbildet</string>
-    <string name="preference_theme_accent_static">Fast farge</string>
-    <string name="preference_theme_dark_variant">Mørke flater</string>
-    <string name="preference_theme_dark_soft">Mykt mørkt</string>
-    <string name="preference_theme_dark_oled">OLED-svart</string>
-    <string name="preference_theme_glass">Glasseffekter</string>
-    <string name="preference_theme_glass_summary">Flytende felt med uskarphet over bakgrunnsbildet</string>
     </resources>

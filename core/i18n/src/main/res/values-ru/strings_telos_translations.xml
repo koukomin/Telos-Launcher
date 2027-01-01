@@ -601,17 +601,4 @@
     <string name="flashlight_active_strobe">Стробоскоп включён</string>
     <string name="flashlight_active_morse">Передаётся сигнал азбуки Морзе</string>
     <string name="flashlight_active_siren">Сирена включена</string>
-    <string name="preference_theme_style">Стиль темы</string>
-    <string name="preference_theme_style_calm_summary">Тёплые нейтральные оттенки, один акцентный цвет и мягкие формы</string>
-    <string name="preference_theme_style_mono_summary">Чёрный, белый и один сигнальный цвет</string>
-    <string name="preference_theme_style_liquid_summary">Навигация и панели инструментов с эффектом стекла</string>
-    <string name="preference_theme_style_legacy_summary">Классический киберстиль, включая пользовательские темы</string>
-    <string name="preference_theme_accent">Акцентный цвет</string>
-    <string name="preference_theme_accent_dynamic">На основе обоев</string>
-    <string name="preference_theme_accent_static">Фиксированный цвет</string>
-    <string name="preference_theme_dark_variant">Тёмные поверхности</string>
-    <string name="preference_theme_dark_soft">Мягкая тёмная тема</string>
-    <string name="preference_theme_dark_oled">Чёрный OLED</string>
-    <string name="preference_theme_glass">Эффекты стекла</string>
-    <string name="preference_theme_glass_summary">Размытые плавающие панели поверх обоев</string>
     </resources>

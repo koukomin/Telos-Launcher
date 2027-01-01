@@ -1030,17 +1030,4 @@
     <string name="flashlight_active_strobe">Estroboscopio activado</string>
     <string name="flashlight_active_morse">Transmitiendo Morse</string>
     <string name="flashlight_active_siren">Sirena activada</string>
-    <string name="preference_theme_style">Estilo del tema</string>
-    <string name="preference_theme_style_calm_summary">Tonos neutros cálidos, un color de acento y formas suaves</string>
-    <string name="preference_theme_style_mono_summary">Blanco, negro y un color de señalización</string>
-    <string name="preference_theme_style_liquid_summary">Navegación y barras de herramientas con efecto cristal</string>
-    <string name="preference_theme_style_legacy_summary">El estilo cibernético clásico, incluidos los temas personalizados</string>
-    <string name="preference_theme_accent">Color de acento</string>
-    <string name="preference_theme_accent_dynamic">Del fondo de pantalla</string>
-    <string name="preference_theme_accent_static">Color fijo</string>
-    <string name="preference_theme_dark_variant">Superficies oscuras</string>
-    <string name="preference_theme_dark_soft">Oscuro suave</string>
-    <string name="preference_theme_dark_oled">Negro OLED</string>
-    <string name="preference_theme_glass">Efectos de cristal</string>
-    <string name="preference_theme_glass_summary">Barras flotantes difuminadas sobre el fondo de pantalla</string>
 </resources>

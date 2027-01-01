@@ -209,17 +209,4 @@
     <string name="flashlight_active_strobe">Le stroboscopio es active</string>
     <string name="flashlight_active_morse">Morse es in reproduction</string>
     <string name="flashlight_active_siren">Le sirena es active</string>
-    <string name="preference_theme_style">Stilo del thema</string>
-    <string name="preference_theme_style_calm_summary">Tonos neutre calide, un color de accentuation, formas molle</string>
-    <string name="preference_theme_style_mono_summary">Nigre, blanc e un color de signal</string>
-    <string name="preference_theme_style_liquid_summary">Navigation e barras de instrumentos vitree</string>
-    <string name="preference_theme_style_legacy_summary">Le aspecto cyber classic, themas personalisate includite</string>
-    <string name="preference_theme_accent">Color de accentuation</string>
-    <string name="preference_theme_accent_dynamic">Del fundo de schermo</string>
-    <string name="preference_theme_accent_static">Color fixe</string>
-    <string name="preference_theme_dark_variant">Superficies obscur</string>
-    <string name="preference_theme_dark_soft">Obscuritate suave</string>
-    <string name="preference_theme_dark_oled">Nigre OLED</string>
-    <string name="preference_theme_glass">Effectos de vitro</string>
-    <string name="preference_theme_glass_summary">Barras flottante e nebulose super le fundo de schermo</string>
     </resources>

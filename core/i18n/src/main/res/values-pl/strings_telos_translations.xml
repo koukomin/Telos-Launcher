@@ -637,17 +637,4 @@
     <string name="flashlight_active_strobe">Stroboskop jest włączony</string>
     <string name="flashlight_active_morse">Trwa nadawanie kodem Morse’a</string>
     <string name="flashlight_active_siren">Syrena jest włączona</string>
-    <string name="preference_theme_style">Styl motywu</string>
-    <string name="preference_theme_style_calm_summary">Ciepłe neutralne odcienie, jeden kolor akcentu i łagodne kształty</string>
-    <string name="preference_theme_style_mono_summary">Czerń, biel i jeden kolor sygnałowy</string>
-    <string name="preference_theme_style_liquid_summary">Nawigacja i paski narzędzi z efektem szkła</string>
-    <string name="preference_theme_style_legacy_summary">Klasyczny cybernetyczny wygląd, także z własnymi motywami</string>
-    <string name="preference_theme_accent">Kolor akcentu</string>
-    <string name="preference_theme_accent_dynamic">Z tapety</string>
-    <string name="preference_theme_accent_static">Stały kolor</string>
-    <string name="preference_theme_dark_variant">Ciemne powierzchnie</string>
-    <string name="preference_theme_dark_soft">Łagodny ciemny motyw</string>
-    <string name="preference_theme_dark_oled">Czerń OLED</string>
-    <string name="preference_theme_glass">Efekty szkła</string>
-    <string name="preference_theme_glass_summary">Rozmyte pływające paski nad tapetą</string>
     </resources>

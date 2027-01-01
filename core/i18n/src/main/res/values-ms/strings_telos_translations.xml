@@ -210,17 +210,4 @@
     <string name="flashlight_active_strobe">Lampu strob dihidupkan</string>
     <string name="flashlight_active_morse">Isyarat Morse sedang dimainkan</string>
     <string name="flashlight_active_siren">Siren dihidupkan</string>
-    <string name="preference_theme_style">Gaya tema</string>
-    <string name="preference_theme_style_calm_summary">Warna neutral hangat, satu warna aksen dan bentuk lembut</string>
-    <string name="preference_theme_style_mono_summary">Hitam, putih dan satu warna isyarat</string>
-    <string name="preference_theme_style_liquid_summary">Navigasi dan bar alat bergaya kaca</string>
-    <string name="preference_theme_style_legacy_summary">Rupa siber klasik, termasuk tema tersuai</string>
-    <string name="preference_theme_accent">Warna aksen</string>
-    <string name="preference_theme_accent_dynamic">Daripada kertas dinding</string>
-    <string name="preference_theme_accent_static">Warna tetap</string>
-    <string name="preference_theme_dark_variant">Permukaan gelap</string>
-    <string name="preference_theme_dark_soft">Gelap lembut</string>
-    <string name="preference_theme_dark_oled">Hitam OLED</string>
-    <string name="preference_theme_glass">Kesan kaca</string>
-    <string name="preference_theme_glass_summary">Bar terapung dengan kesan kabur di atas kertas dinding</string>
     </resources>

@@ -593,17 +593,4 @@
     <string name="flashlight_active_strobe">Stroboskop je zapnutý</string>
     <string name="flashlight_active_morse">Vysílá se signál Morseovou abecedou</string>
     <string name="flashlight_active_siren">Siréna je zapnutá</string>
-    <string name="preference_theme_style">Styl motivu</string>
-    <string name="preference_theme_style_calm_summary">Teplé neutrální tóny, jedna zvýrazňovací barva a měkké tvary</string>
-    <string name="preference_theme_style_mono_summary">Černá, bílá a jedna signální barva</string>
-    <string name="preference_theme_style_liquid_summary">Skleněná navigace a panely nástrojů</string>
-    <string name="preference_theme_style_legacy_summary">Klasický kybernetický vzhled včetně vlastních motivů</string>
-    <string name="preference_theme_accent">Barva zvýraznění</string>
-    <string name="preference_theme_accent_dynamic">Z tapety</string>
-    <string name="preference_theme_accent_static">Pevná barva</string>
-    <string name="preference_theme_dark_variant">Tmavé plochy</string>
-    <string name="preference_theme_dark_soft">Jemný tmavý motiv</string>
-    <string name="preference_theme_dark_oled">Černá OLED</string>
-    <string name="preference_theme_glass">Skleněné efekty</string>
-    <string name="preference_theme_glass_summary">Rozostřené plovoucí panely nad tapetou</string>
     </resources>

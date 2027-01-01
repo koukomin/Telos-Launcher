@@ -648,17 +648,4 @@
     <string name="flashlight_active_strobe">Lumina intermitentă este activă</string>
     <string name="flashlight_active_morse">Codul Morse este transmis</string>
     <string name="flashlight_active_siren">Sirena este pornită</string>
-    <string name="preference_theme_style">Stilul temei</string>
-    <string name="preference_theme_style_calm_summary">Tonuri neutre calde, o culoare de accent, forme moi</string>
-    <string name="preference_theme_style_mono_summary">Negru, alb și o culoare de semnalizare</string>
-    <string name="preference_theme_style_liquid_summary">Navigare și bare de instrumente cu efect de sticlă</string>
-    <string name="preference_theme_style_legacy_summary">Aspectul cibernetic clasic, inclusiv temele personalizate</string>
-    <string name="preference_theme_accent">Culoare de accent</string>
-    <string name="preference_theme_accent_dynamic">Din imaginea de fundal</string>
-    <string name="preference_theme_accent_static">Culoare fixă</string>
-    <string name="preference_theme_dark_variant">Suprafețe întunecate</string>
-    <string name="preference_theme_dark_soft">Întunecat discret</string>
-    <string name="preference_theme_dark_oled">Negru OLED</string>
-    <string name="preference_theme_glass">Efecte de sticlă</string>
-    <string name="preference_theme_glass_summary">Bare plutitoare estompate peste imaginea de fundal</string>
 </resources>

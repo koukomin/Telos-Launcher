@@ -645,17 +645,4 @@
     <string name="flashlight_active_strobe">Stroboskopas įjungtas</string>
     <string name="flashlight_active_morse">Atkuriamas Morzės kodas</string>
     <string name="flashlight_active_siren">Sirena įjungta</string>
-    <string name="preference_theme_style">Temos stilius</string>
-    <string name="preference_theme_style_calm_summary">Šilti neutralūs atspalviai, viena akcento spalva ir švelnios formos</string>
-    <string name="preference_theme_style_mono_summary">Juoda, balta ir viena signalinė spalva</string>
-    <string name="preference_theme_style_liquid_summary">Stiklo efekto navigacija ir įrankių juostos</string>
-    <string name="preference_theme_style_legacy_summary">Klasikinė kibernetinė išvaizda, įskaitant pasirinktines temas</string>
-    <string name="preference_theme_accent">Akcento spalva</string>
-    <string name="preference_theme_accent_dynamic">Iš fono paveikslėlio</string>
-    <string name="preference_theme_accent_static">Fiksuota spalva</string>
-    <string name="preference_theme_dark_variant">Tamsūs paviršiai</string>
-    <string name="preference_theme_dark_soft">Švelniai tamsi</string>
-    <string name="preference_theme_dark_oled">OLED juoda</string>
-    <string name="preference_theme_glass">Stiklo efektai</string>
-    <string name="preference_theme_glass_summary">Sulietos plaukiojančios juostos virš fono paveikslėlio</string>
 </resources>

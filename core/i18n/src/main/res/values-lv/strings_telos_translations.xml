@@ -730,17 +730,4 @@
     <string name="flashlight_active_strobe">Stroboskops ir ieslēgts</string>
     <string name="flashlight_active_morse">Tiek atskaņots Morzes kods</string>
     <string name="flashlight_active_siren">Sirēna ir ieslēgta</string>
-    <string name="preference_theme_style">Motīva stils</string>
-    <string name="preference_theme_style_calm_summary">Silti neitrālie toņi, viena akcenta krāsa un maigas formas</string>
-    <string name="preference_theme_style_mono_summary">Melns, balts un viena signālkrāsa</string>
-    <string name="preference_theme_style_liquid_summary">Navigācija un rīkjoslas ar stikla efektu</string>
-    <string name="preference_theme_style_legacy_summary">Klasiskais kiberstils, tostarp pielāgoti motīvi</string>
-    <string name="preference_theme_accent">Akcenta krāsa</string>
-    <string name="preference_theme_accent_dynamic">No fona attēla</string>
-    <string name="preference_theme_accent_static">Fiksēta krāsa</string>
-    <string name="preference_theme_dark_variant">Tumšas virsmas</string>
-    <string name="preference_theme_dark_soft">Maigi tumšs</string>
-    <string name="preference_theme_dark_oled">OLED melns</string>
-    <string name="preference_theme_glass">Stikla efekti</string>
-    <string name="preference_theme_glass_summary">Izpludinātas peldošās joslas virs fona attēla</string>
 </resources>

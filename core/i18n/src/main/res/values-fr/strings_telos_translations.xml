@@ -1024,17 +1024,4 @@
     <string name="flashlight_active_strobe">Stroboscope activé</string>
     <string name="flashlight_active_morse">Émission en morse</string>
     <string name="flashlight_active_siren">Sirène activée</string>
-    <string name="preference_theme_style">Style du thème</string>
-    <string name="preference_theme_style_calm_summary">Tons neutres chauds, une couleur d’accentuation et des formes douces</string>
-    <string name="preference_theme_style_mono_summary">Noir, blanc et une couleur de signalisation</string>
-    <string name="preference_theme_style_liquid_summary">Navigation et barres d’outils en verre</string>
-    <string name="preference_theme_style_legacy_summary">Le style cyber classique, avec les thèmes personnalisés</string>
-    <string name="preference_theme_accent">Couleur d’accentuation</string>
-    <string name="preference_theme_accent_dynamic">À partir du fond d’écran</string>
-    <string name="preference_theme_accent_static">Couleur fixe</string>
-    <string name="preference_theme_dark_variant">Surfaces sombres</string>
-    <string name="preference_theme_dark_soft">Sombre doux</string>
-    <string name="preference_theme_dark_oled">Noir OLED</string>
-    <string name="preference_theme_glass">Effets de verre</string>
-    <string name="preference_theme_glass_summary">Barres flottantes floutées sur votre fond d’écran</string>
 </resources>
