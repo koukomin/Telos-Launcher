@@ -699,4 +699,17 @@
     <string name="telos_shizuku_started_text">Strežnik Telos Shizuku teče.</string>
     <string name="telos_sync_app_label">Sinhronizacija</string>
     <string name="telos_sync_engine_cloud">Oblak</string>
+    <string name="preference_theme_style">Slog teme</string>
+    <string name="preference_theme_style_calm_summary">Topli nevtralni odtenki, ena poudarna barva in mehke oblike</string>
+    <string name="preference_theme_style_mono_summary">Črna, bela in ena signalna barva</string>
+    <string name="preference_theme_style_liquid_summary">Steklena navigacija in orodne vrstice</string>
+    <string name="preference_theme_style_legacy_summary">Klasičen kibernetski videz, vključno s temami po meri</string>
+    <string name="preference_theme_accent">Poudarna barva</string>
+    <string name="preference_theme_accent_dynamic">Iz ozadja</string>
+    <string name="preference_theme_accent_static">Fiksna barva</string>
+    <string name="preference_theme_dark_variant">Temne površine</string>
+    <string name="preference_theme_dark_soft">Nežna temna tema</string>
+    <string name="preference_theme_dark_oled">Črna OLED</string>
+    <string name="preference_theme_glass">Stekleni učinki</string>
+    <string name="preference_theme_glass_summary">Zamegljene plavajoče vrstice nad ozadjem</string>
     </resources>

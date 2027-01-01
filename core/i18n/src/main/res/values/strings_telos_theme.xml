@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Theme engine (TelosThemeStyle) strings. TODO before merge: translate into all
-     values-* locales per .artifacts/agents/ui.md (EN + EL provided in this batch). -->
+<!-- Theme engine (TelosThemeStyle) strings. -->
 <resources>
     <string name="preference_theme_style">Theme style</string>
     <string name="preference_theme_style_calm">Calm Expressive</string>

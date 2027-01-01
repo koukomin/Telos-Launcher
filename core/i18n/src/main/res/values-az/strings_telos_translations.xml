@@ -307,4 +307,17 @@
     <string name="telos_shizuku_started_text">Telos Shizuku serveri işləyir.</string>
     <string name="telos_sync_app_label">Sinxron</string>
     <string name="telos_sync_engine_cloud">Bulud</string>
+    <string name="preference_theme_style">Mövzu üslubu</string>
+    <string name="preference_theme_style_calm_summary">İsti neytral rənglər, bir vurğu rəngi, yumşaq formalar</string>
+    <string name="preference_theme_style_mono_summary">Qara, ağ və bir siqnal rəngi</string>
+    <string name="preference_theme_style_liquid_summary">Şüşə görünüşlü naviqasiya və alət panelləri</string>
+    <string name="preference_theme_style_legacy_summary">Klassik kiber görünüş, fərdi mövzular daxil olmaqla</string>
+    <string name="preference_theme_accent">Vurğu rəngi</string>
+    <string name="preference_theme_accent_dynamic">Divar kağızından</string>
+    <string name="preference_theme_accent_static">Sabit rəng</string>
+    <string name="preference_theme_dark_variant">Tünd səthlər</string>
+    <string name="preference_theme_dark_soft">Yumşaq tünd</string>
+    <string name="preference_theme_dark_oled">OLED qara</string>
+    <string name="preference_theme_glass">Şüşə effektləri</string>
+    <string name="preference_theme_glass_summary">Divar kağızının üzərində bulanıq üzən panellər</string>
     </resources>

@@ -484,4 +484,17 @@
     <string name="telos_shizuku_started_text">Is-server Telos Shizuku qed jaħdem.</string>
     <string name="telos_sync_app_label">Sinkronizza</string>
     <string name="telos_sync_engine_cloud">Sħaba</string>
+    <string name="preference_theme_style">Stil tat-tema</string>
+    <string name="preference_theme_style_calm_summary">Toni newtrali sħan, kulur wieħed ta’ aċċent, forom rotob</string>
+    <string name="preference_theme_style_mono_summary">Iswed, abjad u kulur wieħed tas-sinjal</string>
+    <string name="preference_theme_style_liquid_summary">Navigazzjoni u bars tal-għodod tal-ħġieġ</string>
+    <string name="preference_theme_style_legacy_summary">Id-dehra ċibernetika klassika, inklużi temi personalizzati</string>
+    <string name="preference_theme_accent">Kulur ta’ aċċent</string>
+    <string name="preference_theme_accent_dynamic">Mill-isfond tal-iskrin</string>
+    <string name="preference_theme_accent_static">Kulur fiss</string>
+    <string name="preference_theme_dark_variant">Uċuħ skuri</string>
+    <string name="preference_theme_dark_soft">Skur artab</string>
+    <string name="preference_theme_dark_oled">Iswed OLED</string>
+    <string name="preference_theme_glass">Effetti tal-ħġieġ</string>
+    <string name="preference_theme_glass_summary">Bars li jżommu f’wiċċ l-iskrin u jkunu mċajpra fuq l-isfond</string>
     </resources>

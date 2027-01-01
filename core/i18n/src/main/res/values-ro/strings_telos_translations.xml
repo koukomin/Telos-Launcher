@@ -614,4 +614,17 @@
     <string name="quick_event_title">Eveniment rapid (limbaj natural)</string>
     <string name="tag_no_items_message">Niciun element nu este atribuit acestei etichete. Dacă continuați, eticheta va fi ștearsă</string>
     <string name="typo_preview_long">Vând jumătate de copcă, zeci de bivoli și un oxigen 1234790</string>
+    <string name="preference_theme_style">Stilul temei</string>
+    <string name="preference_theme_style_calm_summary">Tonuri neutre calde, o culoare de accent, forme moi</string>
+    <string name="preference_theme_style_mono_summary">Negru, alb și o culoare de semnalizare</string>
+    <string name="preference_theme_style_liquid_summary">Navigare și bare de instrumente cu efect de sticlă</string>
+    <string name="preference_theme_style_legacy_summary">Aspectul cibernetic clasic, inclusiv temele personalizate</string>
+    <string name="preference_theme_accent">Culoare de accent</string>
+    <string name="preference_theme_accent_dynamic">Din imaginea de fundal</string>
+    <string name="preference_theme_accent_static">Culoare fixă</string>
+    <string name="preference_theme_dark_variant">Suprafețe întunecate</string>
+    <string name="preference_theme_dark_soft">Întunecat discret</string>
+    <string name="preference_theme_dark_oled">Negru OLED</string>
+    <string name="preference_theme_glass">Efecte de sticlă</string>
+    <string name="preference_theme_glass_summary">Bare plutitoare estompate peste imaginea de fundal</string>
 </resources>

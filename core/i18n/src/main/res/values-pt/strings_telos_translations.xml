@@ -1015,4 +1015,17 @@
     <string name="backup_group_fit_summary">Passos, sono, treinos e registos biométricos</string>
     <string name="preference_password_protection_summary">Pedir autenticação para abrir esta app</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="preference_theme_style">Estilo do tema</string>
+    <string name="preference_theme_style_calm_summary">Tons neutros quentes, uma cor de destaque e formas suaves</string>
+    <string name="preference_theme_style_mono_summary">Preto, branco e uma cor de sinalização</string>
+    <string name="preference_theme_style_liquid_summary">Navegação e barras de ferramentas com efeito de vidro</string>
+    <string name="preference_theme_style_legacy_summary">O aspeto cibernético clássico, incluindo temas personalizados</string>
+    <string name="preference_theme_accent">Cor de destaque</string>
+    <string name="preference_theme_accent_dynamic">A partir do fundo</string>
+    <string name="preference_theme_accent_static">Cor fixa</string>
+    <string name="preference_theme_dark_variant">Superfícies escuras</string>
+    <string name="preference_theme_dark_soft">Escuro suave</string>
+    <string name="preference_theme_dark_oled">Preto OLED</string>
+    <string name="preference_theme_glass">Efeitos de vidro</string>
+    <string name="preference_theme_glass_summary">Barras flutuantes desfocadas sobre o fundo</string>
 </resources>

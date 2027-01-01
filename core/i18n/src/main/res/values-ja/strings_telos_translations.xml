@@ -630,4 +630,17 @@
     <string name="telos_shizuku_started_text">Telos Shizuku サーバーが実行中です。</string>
     <string name="telos_sync_app_label">同期</string>
     <string name="telos_sync_engine_cloud">クラウド</string>
+    <string name="preference_theme_style">テーマスタイル</string>
+    <string name="preference_theme_style_calm_summary">温かみのあるニュートラルカラー、1 色のアクセント、柔らかな形状</string>
+    <string name="preference_theme_style_mono_summary">黒、白、1 色のシグナルカラー</string>
+    <string name="preference_theme_style_liquid_summary">ガラス調のナビゲーションとツールバー</string>
+    <string name="preference_theme_style_legacy_summary">定番のサイバー調デザイン（カスタムテーマも含む）</string>
+    <string name="preference_theme_accent">アクセントカラー</string>
+    <string name="preference_theme_accent_dynamic">壁紙から取得</string>
+    <string name="preference_theme_accent_static">固定色</string>
+    <string name="preference_theme_dark_variant">ダークなサーフェス</string>
+    <string name="preference_theme_dark_soft">ソフトダーク</string>
+    <string name="preference_theme_dark_oled">OLED ブラック</string>
+    <string name="preference_theme_glass">ガラス効果</string>
+    <string name="preference_theme_glass_summary">壁紙の上に浮かぶぼかし付きバー</string>
     </resources>

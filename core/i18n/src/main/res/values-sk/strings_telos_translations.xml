@@ -698,4 +698,17 @@
     <string name="telos_shizuku_started_title">Shizuku spustené</string>
     <string name="telos_shizuku_started_text">Server Telos Shizuku beží.</string>
     <string name="telos_sync_app_label">Synchronizácia</string>
+    <string name="preference_theme_style">Štýl motívu</string>
+    <string name="preference_theme_style_calm_summary">Teplé neutrálne tóny, jedna akcentová farba a jemné tvary</string>
+    <string name="preference_theme_style_mono_summary">Čierna, biela a jedna signálna farba</string>
+    <string name="preference_theme_style_liquid_summary">Sklenená navigácia a panely nástrojov</string>
+    <string name="preference_theme_style_legacy_summary">Klasický kybernetický vzhľad vrátane vlastných motívov</string>
+    <string name="preference_theme_accent">Akcentová farba</string>
+    <string name="preference_theme_accent_dynamic">Z tapety</string>
+    <string name="preference_theme_accent_static">Pevná farba</string>
+    <string name="preference_theme_dark_variant">Tmavé plochy</string>
+    <string name="preference_theme_dark_soft">Jemný tmavý motív</string>
+    <string name="preference_theme_dark_oled">Čierna OLED</string>
+    <string name="preference_theme_glass">Sklenené efekty</string>
+    <string name="preference_theme_glass_summary">Rozostrené plávajúce panely nad tapetou</string>
     </resources>

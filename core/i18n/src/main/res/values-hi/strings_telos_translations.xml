@@ -442,4 +442,17 @@
     <string name="telos_shizuku_started_text">Telos Shizuku सर्वर चल रहा है।</string>
     <string name="telos_sync_app_label">सिंक</string>
     <string name="telos_sync_engine_cloud">क्लाउड</string>
+    <string name="preference_theme_style">थीम की शैली</string>
+    <string name="preference_theme_style_calm_summary">गर्म तटस्थ रंग, एक एक्सेंट रंग और मुलायम आकृतियाँ</string>
+    <string name="preference_theme_style_mono_summary">काला, सफ़ेद और एक संकेत रंग</string>
+    <string name="preference_theme_style_liquid_summary">काँच जैसे नेविगेशन और टूलबार</string>
+    <string name="preference_theme_style_legacy_summary">कस्टम थीम सहित क्लासिक साइबर रूप</string>
+    <string name="preference_theme_accent">एक्सेंट रंग</string>
+    <string name="preference_theme_accent_dynamic">वॉलपेपर से</string>
+    <string name="preference_theme_accent_static">निश्चित रंग</string>
+    <string name="preference_theme_dark_variant">गहरे रंग की सतहें</string>
+    <string name="preference_theme_dark_soft">मुलायम गहरा रंग</string>
+    <string name="preference_theme_dark_oled">OLED काला</string>
+    <string name="preference_theme_glass">काँच जैसे प्रभाव</string>
+    <string name="preference_theme_glass_summary">वॉलपेपर के ऊपर धुँधली तैरती पट्टियाँ</string>
     </resources>

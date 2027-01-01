@@ -699,4 +699,17 @@
     <string name="telos_shizuku_started_text">Poslužitelj Telos Shizuku radi.</string>
     <string name="telos_sync_app_label">Sinkronizacija</string>
     <string name="telos_sync_engine_cloud">Oblak</string>
+    <string name="preference_theme_style">Stil teme</string>
+    <string name="preference_theme_style_calm_summary">Topli neutralni tonovi, jedna naglasna boja i meki oblici</string>
+    <string name="preference_theme_style_mono_summary">Crna, bijela i jedna signalna boja</string>
+    <string name="preference_theme_style_liquid_summary">Staklena navigacija i alatne trake</string>
+    <string name="preference_theme_style_legacy_summary">Klasičan kibernetički izgled, uključujući prilagođene teme</string>
+    <string name="preference_theme_accent">Naglasna boja</string>
+    <string name="preference_theme_accent_dynamic">Iz pozadine</string>
+    <string name="preference_theme_accent_static">Fiksna boja</string>
+    <string name="preference_theme_dark_variant">Tamne površine</string>
+    <string name="preference_theme_dark_soft">Blaga tamna tema</string>
+    <string name="preference_theme_dark_oled">OLED crna</string>
+    <string name="preference_theme_glass">Stakleni efekti</string>
+    <string name="preference_theme_glass_summary">Zamućene plutajuće trake iznad pozadine</string>
     </resources>

@@ -170,4 +170,17 @@
     <string name="tsync_capability_history">Lịch sử phiên bản là tùy chọn và phải được kích hoạt cho công việc này. Khôi phục tập tin yêu cầu quyền ghi và giữ lại các bản sao.</string>
     <string name="tsync_capability_comparison">Nếu cả hai dịch vụ không cung cấp cùng một tổng kiểm tra, việc so sánh tệp có thể sử dụng kích thước hoặc thời gian sửa đổi.</string>
     <string name="telos_sync_app_label">Sync</string>
+    <string name="preference_theme_style">Kiểu giao diện</string>
+    <string name="preference_theme_style_calm_summary">Tông màu trung tính ấm, một màu nhấn và hình dạng mềm mại</string>
+    <string name="preference_theme_style_mono_summary">Đen, trắng và một màu tín hiệu</string>
+    <string name="preference_theme_style_liquid_summary">Thanh điều hướng và thanh công cụ kiểu kính</string>
+    <string name="preference_theme_style_legacy_summary">Phong cách cyber cổ điển, bao gồm cả giao diện tùy chỉnh</string>
+    <string name="preference_theme_accent">Màu nhấn</string>
+    <string name="preference_theme_accent_dynamic">Từ hình nền</string>
+    <string name="preference_theme_accent_static">Màu cố định</string>
+    <string name="preference_theme_dark_variant">Bề mặt tối</string>
+    <string name="preference_theme_dark_soft">Tối dịu</string>
+    <string name="preference_theme_dark_oled">Đen OLED</string>
+    <string name="preference_theme_glass">Hiệu ứng kính</string>
+    <string name="preference_theme_glass_summary">Các thanh nổi làm mờ nền phía trên hình nền</string>
     </resources>

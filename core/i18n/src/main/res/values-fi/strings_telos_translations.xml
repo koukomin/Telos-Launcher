@@ -615,4 +615,17 @@
     <string name="telos_sync_app_label">Synkronointi</string>
     <string name="telos_sync_engine_cloud">Pilvi</string>
     <string name="hc_high_volume_warning_text">Äänen vahvistaminen yli 100 % voi vääristää ääntä tai vahingoittaa kaiutinta. Telos ei vastaa laitteistovaurioista. Käytä omalla vastuulla.</string>
+    <string name="preference_theme_style">Teeman tyyli</string>
+    <string name="preference_theme_style_calm_summary">Lämpimät neutraalit sävyt, yksi korostusväri ja pehmeät muodot</string>
+    <string name="preference_theme_style_mono_summary">Musta, valkoinen ja yksi signaaliväri</string>
+    <string name="preference_theme_style_liquid_summary">Lasimainen navigointi ja työkalurivit</string>
+    <string name="preference_theme_style_legacy_summary">Klassinen kyberilme, myös mukautetut teemat</string>
+    <string name="preference_theme_accent">Korostusväri</string>
+    <string name="preference_theme_accent_dynamic">Taustakuvasta</string>
+    <string name="preference_theme_accent_static">Kiinteä väri</string>
+    <string name="preference_theme_dark_variant">Tummat pinnat</string>
+    <string name="preference_theme_dark_soft">Pehmeän tumma</string>
+    <string name="preference_theme_dark_oled">OLED-musta</string>
+    <string name="preference_theme_glass">Lasitehosteet</string>
+    <string name="preference_theme_glass_summary">Sumennetut, kelluvat palkit taustakuvan päällä</string>
 </resources>

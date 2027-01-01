@@ -484,4 +484,17 @@
     <string name="telos_shizuku_started_text">Tá freastalaí Telos Shizuku ag rith.</string>
     <string name="telos_sync_app_label">Sioncronú</string>
     <string name="telos_sync_engine_cloud">Néal</string>
+    <string name="preference_theme_style">Stíl an téama</string>
+    <string name="preference_theme_style_calm_summary">Dathanna neodracha teo, aon dath aibhsithe amháin, cruthanna boga</string>
+    <string name="preference_theme_style_mono_summary">Dubh, bán agus aon dath comharthaíochta amháin</string>
+    <string name="preference_theme_style_liquid_summary">Nascleanúint agus barraí uirlisí gloine</string>
+    <string name="preference_theme_style_legacy_summary">An chuma chibear chlasaiceach, téamaí saincheaptha san áireamh</string>
+    <string name="preference_theme_accent">Dath aibhsithe</string>
+    <string name="preference_theme_accent_dynamic">Ón gcúlbhrat</string>
+    <string name="preference_theme_accent_static">Dath seasta</string>
+    <string name="preference_theme_dark_variant">Dromchlaí dorcha</string>
+    <string name="preference_theme_dark_soft">Dorcha bog</string>
+    <string name="preference_theme_dark_oled">Dubh OLED</string>
+    <string name="preference_theme_glass">Éifeachtaí gloine</string>
+    <string name="preference_theme_glass_summary">Barraí ar snámh doiléire os cionn do chúlbhrat</string>
     </resources>

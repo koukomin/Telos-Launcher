@@ -1015,4 +1015,7 @@
     <string name="preference_drawer_search_start">Colocar a pesquisa do tablet na borda inicial</string>
     <string name="preference_drawer_search_start_summary">Se desligado, usa a borda final. A borda segue a direção do idioma.</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="preference_theme_style_legacy_summary">O visual cibernético clássico, incluindo temas personalizados</string>
+    <string name="preference_theme_accent_dynamic">Do papel de parede</string>
+    <string name="preference_theme_glass_summary">Barras flutuantes desfocadas sobre o papel de parede</string>
 </resources>

@@ -695,4 +695,17 @@
     <string name="telos_sync_app_label">Sinhronizācija</string>
     <string name="telos_sync_engine_cloud">Mākonis</string>
     <string name="hc_high_volume_warning_text">Skaļuma palielināšana virs 100% var izkropļot skaņu vai sabojāt skaļruni. Telos nav atbildīgs par aparatūras bojājumiem. Izmantojiet uz savu risku.</string>
+    <string name="preference_theme_style">Motīva stils</string>
+    <string name="preference_theme_style_calm_summary">Silti neitrālie toņi, viena akcenta krāsa un maigas formas</string>
+    <string name="preference_theme_style_mono_summary">Melns, balts un viena signālkrāsa</string>
+    <string name="preference_theme_style_liquid_summary">Navigācija un rīkjoslas ar stikla efektu</string>
+    <string name="preference_theme_style_legacy_summary">Klasiskais kiberstils, tostarp pielāgoti motīvi</string>
+    <string name="preference_theme_accent">Akcenta krāsa</string>
+    <string name="preference_theme_accent_dynamic">No fona attēla</string>
+    <string name="preference_theme_accent_static">Fiksēta krāsa</string>
+    <string name="preference_theme_dark_variant">Tumšas virsmas</string>
+    <string name="preference_theme_dark_soft">Maigi tumšs</string>
+    <string name="preference_theme_dark_oled">OLED melns</string>
+    <string name="preference_theme_glass">Stikla efekti</string>
+    <string name="preference_theme_glass_summary">Izpludinātas peldošās joslas virs fona attēla</string>
 </resources>

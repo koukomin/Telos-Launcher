@@ -579,4 +579,17 @@
     <string name="telos_shizuku_started_text">Telos Shizuku-serveren kører.</string>
     <string name="telos_sync_app_label">Synk</string>
     <string name="hc_high_volume_warning_text">Forstærkning over 100 % kan forvrænge lyden eller beskadige højttaleren. Telos er ikke ansvarlig for hardwareskader. Brug på eget ansvar.</string>
+    <string name="preference_theme_style">Temastil</string>
+    <string name="preference_theme_style_calm_summary">Varme neutrale farver, én accentfarve og bløde former</string>
+    <string name="preference_theme_style_mono_summary">Sort, hvid og én signalfarve</string>
+    <string name="preference_theme_style_liquid_summary">Navigation og værktøjslinjer med glaseffekt</string>
+    <string name="preference_theme_style_legacy_summary">Det klassiske cyberlook, inklusive tilpassede temaer</string>
+    <string name="preference_theme_accent">Accentfarve</string>
+    <string name="preference_theme_accent_dynamic">Fra baggrunden</string>
+    <string name="preference_theme_accent_static">Fast farve</string>
+    <string name="preference_theme_dark_variant">Mørke flader</string>
+    <string name="preference_theme_dark_soft">Blødt mørk</string>
+    <string name="preference_theme_dark_oled">OLED-sort</string>
+    <string name="preference_theme_glass">Glaseffekter</string>
+    <string name="preference_theme_glass_summary">Slørede, flydende bjælker over dit baggrundsbillede</string>
 </resources>

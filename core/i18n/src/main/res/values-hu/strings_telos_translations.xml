@@ -567,4 +567,17 @@
     <string name="telos_shizuku_started_text">A Telos Shizuku-kiszolgáló fut.</string>
     <string name="telos_sync_app_label">Szinkron</string>
     <string name="telos_sync_engine_cloud">Felhő</string>
+    <string name="preference_theme_style">Témastílus</string>
+    <string name="preference_theme_style_calm_summary">Meleg semleges színek, egy kiemelőszín, lágy formák</string>
+    <string name="preference_theme_style_mono_summary">Fekete, fehér és egy jelzőszín</string>
+    <string name="preference_theme_style_liquid_summary">Üveghatású navigációs és eszköztárak</string>
+    <string name="preference_theme_style_legacy_summary">A klasszikus kibermegjelenés, az egyéni témákkal együtt</string>
+    <string name="preference_theme_accent">Kiemelőszín</string>
+    <string name="preference_theme_accent_dynamic">A háttérképből</string>
+    <string name="preference_theme_accent_static">Rögzített szín</string>
+    <string name="preference_theme_dark_variant">Sötét felületek</string>
+    <string name="preference_theme_dark_soft">Lágy sötét</string>
+    <string name="preference_theme_dark_oled">OLED-fekete</string>
+    <string name="preference_theme_glass">Üveghatások</string>
+    <string name="preference_theme_glass_summary">Elmosott, lebegő sávok a háttérkép fölött</string>
     </resources>

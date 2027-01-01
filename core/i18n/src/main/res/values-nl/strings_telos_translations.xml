@@ -1002,4 +1002,17 @@
     <string name="telos_os_trash_unavailable">Geen systeemprullenbak gevonden op dit apparaat</string>
     <string name="art_optimizer_profile_diag_details_fmt">APK-baseline: %1$s • Cloud .dm: %2$s • ref: %3$d B • huidig: %4$d B</string>
     <string name="preference_password_protection_summary">Verificatie vragen om deze app te openen</string>
+    <string name="preference_theme_style">Themastijl</string>
+    <string name="preference_theme_style_calm_summary">Warme neutrale tinten, één accentkleur en zachte vormen</string>
+    <string name="preference_theme_style_mono_summary">Zwart, wit en één signaalkleur</string>
+    <string name="preference_theme_style_liquid_summary">Navigatie en werkbalken met glaseffect</string>
+    <string name="preference_theme_style_legacy_summary">De klassieke cyberlook, inclusief aangepaste thema’s</string>
+    <string name="preference_theme_accent">Accentkleur</string>
+    <string name="preference_theme_accent_dynamic">Uit de achtergrond</string>
+    <string name="preference_theme_accent_static">Vaste kleur</string>
+    <string name="preference_theme_dark_variant">Donkere oppervlakken</string>
+    <string name="preference_theme_dark_soft">Zacht donker</string>
+    <string name="preference_theme_dark_oled">OLED-zwart</string>
+    <string name="preference_theme_glass">Glaseffecten</string>
+    <string name="preference_theme_glass_summary">Vervaagde zwevende balken over je achtergrond</string>
     </resources>

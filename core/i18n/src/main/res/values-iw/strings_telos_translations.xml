@@ -182,4 +182,17 @@
     <string name="telos_shizuku_started_text">שרת Telos Shizuku פועל.</string>
     <string name="telos_sync_app_label">סנכרון</string>
     <string name="telos_sync_engine_cloud">ענן</string>
+    <string name="preference_theme_style">סגנון העיצוב</string>
+    <string name="preference_theme_style_calm_summary">גוונים ניטרליים חמים, צבע הדגשה אחד וצורות רכות</string>
+    <string name="preference_theme_style_mono_summary">שחור, לבן וצבע איתות אחד</string>
+    <string name="preference_theme_style_liquid_summary">ניווט וסרגלי כלים במראה זכוכית</string>
+    <string name="preference_theme_style_legacy_summary">המראה הקיברנטי הקלאסי, כולל ערכות עיצוב מותאמות אישית</string>
+    <string name="preference_theme_accent">צבע הדגשה</string>
+    <string name="preference_theme_accent_dynamic">מתמונת הרקע</string>
+    <string name="preference_theme_accent_static">צבע קבוע</string>
+    <string name="preference_theme_dark_variant">משטחים כהים</string>
+    <string name="preference_theme_dark_soft">כהה רך</string>
+    <string name="preference_theme_dark_oled">שחור OLED</string>
+    <string name="preference_theme_glass">אפקטי זכוכית</string>
+    <string name="preference_theme_glass_summary">סרגלים צפים ומטושטשים מעל תמונת הרקע</string>
     </resources>

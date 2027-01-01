@@ -585,4 +585,17 @@
     <string name="telos_sync_app_label">Sünkroon</string>
     <string name="telos_sync_engine_cloud">Pilv</string>
     <string name="hc_high_volume_warning_text">Helitugevuse tõstmine üle 100% võib heli moonutada või kõlarit kahjustada. Telos ei vastuta riistvarakahjustuste eest. Kasutage omal vastutusel.</string>
+    <string name="preference_theme_style">Teema stiil</string>
+    <string name="preference_theme_style_calm_summary">Soojad neutraalsed toonid, üks aktsentvärv ja pehmed vormid</string>
+    <string name="preference_theme_style_mono_summary">Must, valge ja üks signaalvärv</string>
+    <string name="preference_theme_style_liquid_summary">Klaasiefektiga navigeerimine ja tööriistaribad</string>
+    <string name="preference_theme_style_legacy_summary">Klassikaline küberilme koos kohandatud teemadega</string>
+    <string name="preference_theme_accent">Aktsentvärv</string>
+    <string name="preference_theme_accent_dynamic">Taustapildilt</string>
+    <string name="preference_theme_accent_static">Fikseeritud värv</string>
+    <string name="preference_theme_dark_variant">Tumedad pinnad</string>
+    <string name="preference_theme_dark_soft">Pehme tume</string>
+    <string name="preference_theme_dark_oled">OLED-must</string>
+    <string name="preference_theme_glass">Klaasiefektid</string>
+    <string name="preference_theme_glass_summary">Hägustatud hõljuvad ribad taustapildi peal</string>
 </resources>
