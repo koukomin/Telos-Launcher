@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Oxutma və köçürmələr zamanı mobil datanı aktiv saxla</string>
+    <string name="battery_protect_active_data_summary">Telos endirmələri, səs oxutması və ya mobil şəbəkə trafiki aşkarlananda mobil datanı aktiv saxlayır. Datanı söndürməzdən əvvəl 30 saniyə fəaliyyətsizliyi gözləyir. Yoxlanılması mümkün olmayan fəaliyyət zamanı data aktiv qalır; bəzi xarici yayımlar aşkarlanmaya bilər.</string>
+    <string name="battery_weather_owned_data_summary">Məkanı təxminən 45 saniyə aktiv edir. Mobil data yalnız Telos cari ekran-söndürülmüş sessiyada onu söndürmüşsə, müvəqqəti bərpa olunur.</string>
+    <string name="battery_sync_owned_data_summary">Hesab sinxronizasiyasını tələb edir. Mobil data yalnız Telos cari ekran-söndürülmüş sessiyada onu söndürmüşsə, müvəqqəti bərpa olunur.</string>
+</resources>
