@@ -46,7 +46,6 @@ import de.mm20.launcher2.ui.component.preferences.MainSwitchPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
 import de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.calendarsearch.CalendarProviderSettingsRoute
@@ -115,10 +114,6 @@ fun PluginSettingsScreen(pluginId: String) {
     )
 
     val enabledLocationSearchPlugins by viewModel.enabledLocationSearchPlugins.collectAsStateWithLifecycle(
-        null
-    )
-
-    val enabledCalendarSearchPlugins by viewModel.enabledCalendarSearchPlugins.collectAsStateWithLifecycle(
         null
     )
 
@@ -333,9 +328,9 @@ fun PluginSettingsScreen(pluginId: String) {
                                             })
                                         }
                                     PluginStatusPreference(state, context) {
-                                        PreferenceWithSwitch(
+                                        Preference(
                                             title = plugin.plugin.label,
-                                            enabled = enabledCalendarSearchPlugins != null && state is PluginState.Ready,
+                                            enabled = state is PluginState.Ready && plugin.plugin.enabled,
                                             summary = (state as? PluginState.SetupRequired)?.message
                                                 ?: if (selectedCalendars != null && calendarLists != null) {
                                                     pluralStringResource(
@@ -345,15 +340,6 @@ fun PluginSettingsScreen(pluginId: String) {
                                                     )
                                                 } else (state as? PluginState.Ready)?.text
                                                     ?: plugin.plugin.description,
-                                            switchValue = enabledCalendarSearchPlugins?.contains(
-                                                plugin.plugin.authority
-                                            ) == true && state is PluginState.Ready,
-                                            onSwitchChanged = {
-                                                viewModel.setCalendarSearchPluginEnabled(
-                                                    plugin.plugin.authority,
-                                                    it
-                                                )
-                                            },
                                             iconPadding = false,
                                             onClick = {
                                                 backStack.add(
