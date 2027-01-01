@@ -509,17 +509,17 @@ fun KeyboardCandidateStrip(
                 // leave no divider, ripple or semantics in the empty slot.
                 Spacer(Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics {})
             } else {
-                val description = when {
-                    candidate.isTop -> stringResource(I18nR.string.kbg_a_suggestion_top, candidate.word)
-                    candidate.isVerbatim -> stringResource(I18nR.string.kbg_a_suggestion_verbatim, candidate.word)
-                    else -> candidate.word
+                val candidateState = when {
+                    candidate.isTop -> stringResource(I18nR.string.kbg_a_suggestion_top)
+                    candidate.isVerbatim -> stringResource(I18nR.string.kbg_a_suggestion_verbatim)
+                    else -> null
                 }
                 Box(
                     modifier = Modifier.weight(1f).fillMaxHeight()
                         .clip(RoundedCornerShape(8.dp))
                         .semantics(mergeDescendants = true) {
                             role = Role.Button
-                            contentDescription = description
+                            candidateState?.let { stateDescription = it }
                         }
                         .combinedClickable(
                             onClickLabel = useLabel,

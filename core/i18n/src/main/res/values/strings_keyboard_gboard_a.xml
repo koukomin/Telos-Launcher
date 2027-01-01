@@ -7,8 +7,8 @@
     <string name="kbg_a_settings">Keyboard settings</string>
     <string name="kbg_a_state_on">On</string>
     <string name="kbg_a_state_off">Off</string>
-    <string name="kbg_a_suggestion_top">Top suggestion, %1$s</string>
-    <string name="kbg_a_suggestion_verbatim">Keep what you typed, %1$s</string>
+    <string name="kbg_a_suggestion_top">Top suggestion</string>
+    <string name="kbg_a_suggestion_verbatim">Keep what you typed</string>
     <string name="kbg_a_suggestion_use">Use suggestion</string>
     <string name="kbg_a_suggestion_remove">Remove suggestion</string>
     <string name="kbg_a_incognito_active">Incognito mode is on. Suggestions and learning are off.</string>

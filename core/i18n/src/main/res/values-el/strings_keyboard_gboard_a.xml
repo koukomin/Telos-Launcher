@@ -7,8 +7,8 @@
     <string name="kbg_a_settings">Ρυθμίσεις πληκτρολογίου</string>
     <string name="kbg_a_state_on">Ενεργό</string>
     <string name="kbg_a_state_off">Ανενεργό</string>
-    <string name="kbg_a_suggestion_top">Κορυφαία πρόταση, %1$s</string>
-    <string name="kbg_a_suggestion_verbatim">Διατήρηση όσων έγραψες, %1$s</string>
+    <string name="kbg_a_suggestion_top">Κορυφαία πρόταση</string>
+    <string name="kbg_a_suggestion_verbatim">Διατήρηση όσων έγραψες</string>
     <string name="kbg_a_suggestion_use">Χρήση πρότασης</string>
     <string name="kbg_a_suggestion_remove">Αφαίρεση πρότασης</string>
     <string name="kbg_a_incognito_active">Η λειτουργία ανώνυμης πληκτρολόγησης είναι ενεργή. Οι προτάσεις και η εκμάθηση είναι ανενεργές.</string>
