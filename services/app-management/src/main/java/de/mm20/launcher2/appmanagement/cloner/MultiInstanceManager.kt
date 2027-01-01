@@ -1,31 +1,47 @@
 package de.mm20.launcher2.appmanagement.cloner
 
 import android.content.Context
+import de.mm20.launcher2.ktx.TelosShellEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class MultiInstanceManager(private val context: Context) {
 
+    // Shizuku first: it is the only engine that can create/remove clones, so
+    // its rows win de-duplication over the read-only OEM listing of the
+    // same profile. BlackBox stays last and unavailable until it is a real
+    // engine; it must never be presented as working virtualization.
     private val engines = listOf(
-        OemCloneEngine(),
         ShizukuCloneEngine(),
+        OemCloneEngine(),
         BlackBoxCloneEngine()
     )
+
+    init {
+        TelosShellEngine.init(context)
+    }
 
     suspend fun getClonedInstances(): List<CloneInstance> = withContext(Dispatchers.IO) {
         val allClones = mutableListOf<CloneInstance>()
         for (engine in engines) {
             if (engine.isAvailable) {
-                allClones.addAll(engine.getClonedInstances(context))
+                // One failing engine (locked profile, OEM quirk, dead
+                // Shizuku binder) must not hide every other clone or crash
+                // the screen that launched this call without a try/catch.
+                runCatching { engine.getClonedInstances(context) }
+                    .getOrDefault(emptyList())
+                    .let(allClones::addAll)
             }
         }
-        allClones
+        CloneLogic.dedupe(allClones)
     }
 
     suspend fun createClone(packageName: String): Boolean = withContext(Dispatchers.IO) {
+        if (!CloneLogic.isValidPackageName(packageName)) return@withContext false
         for (engine in engines) {
             if (engine.isAvailable) {
-                val success = engine.createClone(context, packageName)
+                val success = runCatching { engine.createClone(context, packageName) }
+                    .getOrDefault(false)
                 if (success) return@withContext true
             }
         }
@@ -33,18 +49,22 @@ class MultiInstanceManager(private val context: Context) {
     }
 
     suspend fun removeClone(instance: CloneInstance): Boolean = withContext(Dispatchers.IO) {
+        if (!CloneLogic.isValidCloneUserId(instance.userId)) return@withContext false
         for (engine in engines) {
             if (engine.engineName == instance.engineName) {
-                return@withContext engine.removeClone(context, instance.packageName, instance.userId)
+                return@withContext runCatching {
+                    engine.removeClone(context, instance.packageName, instance.userId)
+                }.getOrDefault(false)
             }
         }
         false
     }
 
     fun launchClone(instance: CloneInstance) {
+        if (!CloneLogic.isValidCloneUserId(instance.userId)) return
         for (engine in engines) {
             if (engine.engineName == instance.engineName) {
-                engine.launchClone(context, instance.packageName, instance.userId)
+                runCatching { engine.launchClone(context, instance.packageName, instance.userId) }
                 return
             }
         }

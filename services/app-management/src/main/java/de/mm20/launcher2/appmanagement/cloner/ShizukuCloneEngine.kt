@@ -1,38 +1,50 @@
 package de.mm20.launcher2.appmanagement.cloner
 
 import android.content.Context
-import android.os.UserHandle
 import android.content.pm.LauncherApps
+import android.os.Process
 import de.mm20.launcher2.ktx.TelosShellEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * Clone profile engine backed by a privileged shell (Shizuku uid 2000 or
+ * root fallback inside [TelosShellEngine]).
+ *
+ * INVARIANT: every privileged call is an argument vector, never a shell
+ * string built from a package name, and writes are never replayed after a
+ * failed/missing Shizuku response (`retryAfterFailure = false`, same
+ * contract as WorkProfileInstall).
+ */
 class ShizukuCloneEngine : CloneEngine {
     override val engineName = "Shizuku Engine"
 
+    // Availability is probed per call: listing must not trigger a root
+    // prompt, while an explicit create/remove tap may.
     override val isAvailable: Boolean = true
 
-    override suspend fun getClonedInstances(context: Context): List<CloneInstance> = withContext(Dispatchers.IO) {
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val clones = mutableListOf<CloneInstance>()
-
-        val result = TelosShellEngine.execResult("pm list users")
-        if (result.isSuccess) {
-            val cloneUserIds = mutableListOf<Int>()
-            val lines = result.stdout.lines()
-            for (line in lines) {
-                if (line.contains("LauncherClone")) {
-                    val idStr = line.substringAfter("{").substringBefore(":")
-                    val id = idStr.toIntOrNull()
-                    if (id != null) {
-                        cloneUserIds.add(id)
-                    }
-                }
+    override suspend fun getClonedInstances(context: Context): List<CloneInstance> =
+        withContext(Dispatchers.IO) {
+            TelosShellEngine.init(context)
+            if (!TelosShellEngine.isShizukuAvailable(context) &&
+                !TelosShellEngine.isRootAvailableCached()
+            ) {
+                return@withContext emptyList()
             }
+            val launcherApps =
+                context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+                    ?: return@withContext emptyList()
+            val result = TelosShellEngine.execArgsResult(
+                arrayOf("pm", "list", "users"),
+                retryAfterFailure = false,
+            )
+            if (!result.isSuccess) return@withContext emptyList()
 
-            for (userId in cloneUserIds) {
-                val profile = getUserHandle(userId)
-                val apps = launcherApps.getActivityList(null, profile)
+            val clones = mutableListOf<CloneInstance>()
+            for (userId in CloneLogic.parseCloneUserIds(result.stdout)) {
+                val profile = launcherApps.profileHandleForUserId(userId) ?: continue
+                val apps = runCatching { launcherApps.getActivityList(null, profile) }
+                    .getOrDefault(emptyList())
                 for (app in apps) {
                     clones.add(
                         CloneInstance(
@@ -44,60 +56,89 @@ class ShizukuCloneEngine : CloneEngine {
                     )
                 }
             }
+            clones
         }
-        clones
-    }
 
-    override suspend fun createClone(context: Context, packageName: String): Boolean = withContext(Dispatchers.IO) {
-        val listResult = TelosShellEngine.execResult("pm list users")
-        var cloneUserId = -1
-        if (listResult.isSuccess) {
-            val lines = listResult.stdout.lines()
-            for (line in lines) {
-                if (line.contains("LauncherClone")) {
-                    cloneUserId = line.substringAfter("{").substringBefore(":").toIntOrNull() ?: -1
-                    break
-                }
+    override suspend fun createClone(context: Context, packageName: String): Boolean =
+        withContext(Dispatchers.IO) {
+            if (!CloneLogic.isValidPackageName(packageName) ||
+                !TelosShellEngine.isValidPackageName(packageName)
+            ) {
+                return@withContext false
             }
+            TelosShellEngine.init(context)
+
+            val listResult = TelosShellEngine.execArgsResult(
+                arrayOf("pm", "list", "users"),
+                retryAfterFailure = false,
+            )
+            var cloneUserId = if (listResult.isSuccess) {
+                CloneLogic.parseCloneUserIds(listResult.stdout).firstOrNull() ?: -1
+            } else {
+                -1
+            }
+
+            if (cloneUserId == -1) {
+                // No `--managed` fallback: that silently creates a work
+                // profile with different isolation/policy semantics. If the
+                // CLONE profile type is unsupported, fail truthfully.
+                val createResult = TelosShellEngine.execArgsResult(
+                    arrayOf(
+                        "pm", "create-user",
+                        "--profileOf", Process.myUserHandle().hashCode().toString(),
+                        "--user-type", "android.os.usertype.profile.CLONE",
+                        CloneLogic.CLONE_PROFILE_NAME,
+                    ),
+                    retryAfterFailure = false,
+                )
+                if (!createResult.isSuccess) return@withContext false
+                cloneUserId = CloneLogic.parseCreatedUserId(createResult.stdout) ?: -1
+            }
+            if (!CloneLogic.isValidCloneUserId(cloneUserId)) return@withContext false
+
+            TelosShellEngine.execArgsResult(
+                arrayOf("am", "start-user", cloneUserId.toString()),
+                retryAfterFailure = false,
+            )
+
+            val installResult = TelosShellEngine.execArgsResult(
+                arrayOf(
+                    "pm", "install-existing",
+                    "--user", cloneUserId.toString(),
+                    packageName,
+                ),
+                retryAfterFailure = false,
+            )
+            installResult.isSuccess &&
+                installResult.stdout.contains("installed for user", ignoreCase = true)
         }
 
-        if (cloneUserId == -1) {
-            val createCmd = "pm create-user --profileOf 0 --user-type android.os.usertype.profile.CLONE \"LauncherClone\" || pm create-user --profileOf 0 --managed \"LauncherClone\""
-            val createResult = TelosShellEngine.execResult(createCmd)
-            if (!createResult.isSuccess) return@withContext false
-
-            val match = Regex("""Success: created user id (\d+)""").find(createResult.stdout)
-            cloneUserId = match?.groupValues?.get(1)?.toIntOrNull() ?: -1
+    override suspend fun removeClone(context: Context, packageName: String, userId: Int): Boolean =
+        withContext(Dispatchers.IO) {
+            if (!CloneLogic.isValidCloneUserId(userId) ||
+                !CloneLogic.isValidPackageName(packageName) ||
+                !TelosShellEngine.isValidPackageName(packageName)
+            ) {
+                return@withContext false
+            }
+            TelosShellEngine.init(context)
+            val result = TelosShellEngine.execArgsResult(
+                arrayOf("pm", "uninstall", "--user", userId.toString(), packageName),
+                retryAfterFailure = false,
+            )
+            // `pm uninstall` has printed `Failure [...]` with a zero exit
+            // code on some Android versions; require the success marker.
+            result.isSuccess && result.stdout.contains("Success", ignoreCase = true)
         }
-
-        if (cloneUserId == -1) return@withContext false
-
-        TelosShellEngine.execResult("am start-user $cloneUserId")
-
-        val installResult = TelosShellEngine.execResult("pm install-existing --user $cloneUserId $packageName")
-        installResult.isSuccess && installResult.stdout.contains("installed", ignoreCase = true)
-    }
-
-    override suspend fun removeClone(context: Context, packageName: String, userId: Int): Boolean = withContext(Dispatchers.IO) {
-        val result = TelosShellEngine.execResult("pm uninstall --user $userId $packageName")
-        result.isSuccess
-    }
 
     override fun launchClone(context: Context, packageName: String, userId: Int) {
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val profile = getUserHandle(userId)
-        val intent = launcherApps.getActivityList(packageName, profile).firstOrNull()?.componentName
-        if (intent != null) {
-            launcherApps.startMainActivity(intent, profile, null, null)
-        }
-    }
-
-    private fun getUserHandle(userId: Int): UserHandle {
-        val userHandleClass = UserHandle::class.java
-        return try {
-            userHandleClass.getConstructor(Int::class.java).newInstance(userId)
-        } catch (e: Exception) {
-            android.os.Process.myUserHandle()
-        }
+        val launcherApps =
+            context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return
+        // No handle, no launch: never fall back to the personal instance.
+        val profile = launcherApps.profileHandleForUserId(userId) ?: return
+        val component = runCatching {
+            launcherApps.getActivityList(packageName, profile).firstOrNull()?.componentName
+        }.getOrNull() ?: return
+        launcherApps.startMainActivity(component, profile, null, null)
     }
 }

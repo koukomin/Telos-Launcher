@@ -1,19 +1,23 @@
 package de.mm20.launcher2.appmanagement.shizuku
 
-import android.util.Log
 import de.mm20.launcher2.ktx.TelosShellEngine
 
 /**
- * Shizuku+ SU Bridge (Root Compatibility Hub):
- * Allows non-rooted apps that rely on root access (`su` subshell calls)
- * to execute shell commands via Telos Shizuku+.
+ * Privileged-shell bridge for callers that used to shell out to `su`.
+ *
+ * This is not root by itself: [TelosShellEngine] runs as Shizuku's shell
+ * uid (2000) when Shizuku is available and only falls back to a real `su`
+ * process when one is granted. Callers must not assume uid 0.
  */
 object TelosSuBridge {
-    private const val TAG = "TelosSuBridge"
 
-    /** Executes a `su` command via Shizuku shell engine */
+    /**
+     * Executes [command] via the privileged shell engine and returns stdout.
+     *
+     * INVARIANT: the command is never logged; it may contain tokens, paths
+     * or other user data and logcat is readable by other privileged tools.
+     */
     suspend fun execSuCommand(command: String, timeoutMs: Long = 30_000L): String {
-        Log.i(TAG, "Executing SU bridge command via Shizuku: $command")
         val result = TelosShellEngine.execResult(command, timeoutMs = timeoutMs)
         return result.stdout
     }
