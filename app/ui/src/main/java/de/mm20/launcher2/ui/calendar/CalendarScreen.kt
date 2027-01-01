@@ -20,12 +20,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -393,7 +394,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                     title = month.atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy")).replaceFirstChar { it.uppercase() },
                     status = stringResource(if (agenda) I18nR.string.cal_view_agenda else I18nR.string.cal_view_month),
                     statusColor = if (agenda) telosAccentFor(3) else telosAccentFor(0),
-                    modifier = Modifier.weight(1f).clickable { pickMonth = true },
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { pickMonth = true },
                 )
                 IconButton(onClick = { vm.go(month.plusMonths(1)) }) { Icon(painterResource(BaseR.drawable.chevron_forward_24px), stringResource(I18nR.string.cal_next)) }
                 IconButton(onClick = { vm.selected.value = LocalDate.now(); vm.go(YearMonth.now()) }) { Icon(painterResource(BaseR.drawable.today_24px), stringResource(I18nR.string.cal_today)) }
@@ -601,11 +602,11 @@ private fun MonthGrid(month: YearMonth, selected: LocalDate, events: List<CalEve
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 44.dp)
+                            .heightIn(min = 48.dp)
                             .padding(1.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .background(if (day == selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .clickable { onSelect(day) },
+                            .selectable(selected = day == selected, role = Role.RadioButton) { onSelect(day) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -640,8 +641,8 @@ private fun EventRow(ev: CalEvent, editable: Boolean, onClick: () -> Unit) {
     val tf = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val zone = ZoneId.systemDefault()
     Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-        .clickable(enabled = editable, onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(2.dp)).background(Color(ev.color)))
+        .clickable(enabled = editable, role = Role.Button, onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(4.dp).height(40.dp).clip(MaterialTheme.shapes.extraSmall).background(Color(ev.color)))
         Column(Modifier.padding(start = 12.dp)) {
             Text(ev.title.ifBlank { stringResource(I18nR.string.cal_no_title) }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (ev.allDay) stringResource(I18nR.string.cal_all_day) else "${Instant.ofEpochMilli(ev.begin).atZone(zone).format(tf)} – ${Instant.ofEpochMilli(ev.end).atZone(zone).format(tf)}",

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -106,14 +105,14 @@ fun ArtTintedMiniPlayer(
     val tint by rememberArtworkTint(artUrl, MaterialTheme.colorScheme.surfaceContainerHigh, reduceAnimations)
     val bg = tint.darkened(0.45f).copy(alpha = 0.92f)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = bg,
         contentColor = Color.White,
         shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ArtOrNote(artUrl, Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)))
+            ArtOrNote(artUrl, Modifier.size(44.dp).clip(MaterialTheme.shapes.small))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(artist, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)

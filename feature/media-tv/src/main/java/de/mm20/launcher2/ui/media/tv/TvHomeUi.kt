@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -186,7 +185,7 @@ fun TvHeroCard(
 ) {
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val tint = tvTint(channel)
-    val shape = RoundedCornerShape(24.dp)
+    val shape = MaterialTheme.shapes.large
     Box(
         modifier
             .fillMaxWidth()
@@ -280,11 +279,11 @@ fun TvSkeleton(reduceAnimations: Boolean, modifier: Modifier = Modifier) {
     }
     val color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha)
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(24.dp)).background(color))
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large).background(color))
         for (r in 0 until 2) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (c in 0 until 3) {
-                    Box(Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(20.dp)).background(color))
+                    Box(Modifier.weight(1f).height(96.dp).clip(MaterialTheme.shapes.large).background(color))
                 }
             }
         }
@@ -325,7 +324,7 @@ fun TvStarHint(modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,

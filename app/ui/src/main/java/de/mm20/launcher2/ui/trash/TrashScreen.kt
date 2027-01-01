@@ -16,7 +16,8 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.cos
 import kotlin.math.sin
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.comms.files.DiskCleaner
 import de.mm20.launcher2.comms.files.DiskCleanerWorker
 import de.mm20.launcher2.comms.files.TelosTrash
@@ -197,7 +197,7 @@ fun TrashScreen() {
                                 Text(stringResource(I18nR.string.telos_trash_title))
                                 TelosDotMatrixText(
                                     stringResource(if (junk.isNotEmpty()) I18nR.string.trash_hero_ready else I18nR.string.trash_hero_bin),
-                                    fontSize = 9.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -283,7 +283,7 @@ fun TrashScreen() {
                             Modifier
                                 .fillMaxWidth()
                                 .telosTechCard(borderColor = MaterialTheme.colorScheme.primary, alpha = 0.35f)
-                                .clickable { selected[kind] = !on }
+                                .toggleable(value = on, role = Role.Checkbox) { selected[kind] = it }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -497,7 +497,7 @@ private fun TrashActionRow(
         if (status.isNotBlank()) {
             TelosDotMatrixText(
                 text = status.uppercase(),
-                fontSize = 11.sp,
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                 color = telosAccentFor(0),
             )
         }
@@ -525,7 +525,7 @@ private fun HeroCard(
         )
         Text(
             formatBytes(readyBytes),
-            fontSize = 40.sp,
+            style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.Light,
             modifier = Modifier.padding(top = 4.dp),
         )
