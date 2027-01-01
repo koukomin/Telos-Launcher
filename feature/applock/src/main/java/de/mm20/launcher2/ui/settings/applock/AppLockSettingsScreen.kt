@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.AppLockDetectionMode
 import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
@@ -31,11 +30,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import kotlinx.serialization.Serializable
 import androidx.appcompat.app.AppCompatActivity
-
-@Serializable
-data object AppLockSettingsRoute : NavKey
 
 /**
  * Master toggle, unlock method, the two detection permissions, and a link to

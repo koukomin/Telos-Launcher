@@ -15,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -25,10 +24,6 @@ import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.ui.common.TelosActivityIntents
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-import kotlinx.serialization.Serializable
-
-@Serializable
-data object DhizukuSettingsRoute : NavKey
 
 @Composable
 fun DhizukuSettingsScreen() {
