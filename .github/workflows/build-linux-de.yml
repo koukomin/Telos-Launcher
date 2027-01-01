@@ -114,9 +114,9 @@ jobs:
           fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          path: release-artifacts
-          pattern: telos-linux-de-*
-          merge-multiple: false
+          # A single artifact is extracted directly into path, not a named subdirectory.
+          name: telos-linux-de-2.0.${{ github.run_number }}
+          path: release-artifacts/telos-linux-de-2.0.${{ github.run_number }}
       - name: Stage exact inventory and publish independent release
         run: |
           set -euo pipefail
