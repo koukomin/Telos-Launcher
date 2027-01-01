@@ -20,6 +20,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -565,7 +566,13 @@ fun AkouScreen() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(I18nR.string.akou_provider_disclosure))
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().toggleable(value = autoListen, enabled = preferencesLoaded, role = Role.Switch) {
+                            autoListen = it
+                            prefs.edit().putBoolean("auto_listen", it).apply()
+                        }.padding(vertical = 4.dp),
+                    ) {
                         Switch(
                             checked = autoListen,
                     enabled = preferencesLoaded,
@@ -579,7 +586,13 @@ fun AkouScreen() {
                             Modifier.weight(1f).padding(start = 12.dp),
                         )
                     }
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().toggleable(value = showDisclosure, role = Role.Checkbox) {
+                            showDisclosure = it
+                            prefs.edit().putBoolean("show_disclosure", it).apply()
+                        }.padding(vertical = 4.dp),
+                    ) {
                         Checkbox(
                             checked = showDisclosure,
                             onCheckedChange = {
