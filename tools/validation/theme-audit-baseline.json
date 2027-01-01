@@ -1753,19 +1753,14 @@
       "raw_scaffold": 1
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/settings/tweaks/TweaksSettingsScreen.kt": {
-      "neon_ref": 1,
       "cyber_chrome": 1
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/AppHardeningSheets.kt": {
-      "neon_ref": 17,
-      "cyber_chrome": 27,
-      "hardcoded_shape": 4
+      "cyber_chrome": 27
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/FreezeDeskGrid.kt": {
-      "neon_ref": 13,
       "cyber_chrome": 16,
-      "named_color": 2,
-      "hardcoded_shape": 1
+      "named_color": 2
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/GraphicsApiPreferences.kt": {
       "cyber_chrome": 2
@@ -1774,25 +1769,18 @@
       "cyber_chrome": 2
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppDetailsScreen.kt": {
-      "neon_ref": 12,
-      "cyber_chrome": 17,
-      "hardcoded_shape": 2
+      "cyber_chrome": 17
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppOpsScreen.kt": {
-      "neon_ref": 1,
       "cyber_chrome": 2
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppsTab.kt": {
-      "neon_ref": 27,
-      "cyber_chrome": 32,
-      "hardcoded_shape": 3
+      "cyber_chrome": 32
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemDashboardScreen.kt": {
-      "neon_ref": 31,
       "cyber_chrome": 39
     },
     "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemWatchdogTab.kt": {
-      "neon_ref": 3,
       "cyber_chrome": 6,
       "dot_matrix": 2
     },
