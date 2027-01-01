@@ -216,6 +216,23 @@ import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
 open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.SettingsThemeHost {
 
     private var initialRoute by mutableStateOf<NavKey?>(null)
+    // Transient only: never serialize a quick action into navigation history.
+    private var fitQuickRequest by mutableStateOf<Pair<String, de.mm20.launcher2.ui.fit.FitQuickAction>?>(null)
+
+    private fun consumeFitEntry(source: Intent, route: NavKey?, fresh: Boolean): NavKey? {
+        val action = de.mm20.launcher2.ui.fit.FitQuickAction.fromEntry(
+            source.getStringExtra(de.mm20.launcher2.ui.fit.FitQuickAction.EXTRA),
+            fresh = fresh,
+            fromHistory = source.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0,
+        )
+        // Also remove any stale extra on a restored activity.
+        source.removeExtra(de.mm20.launcher2.ui.fit.FitQuickAction.EXTRA)
+        fitQuickRequest = null
+        if (!fresh || route !is de.mm20.launcher2.ui.fit.FitDashboardRoute || action == null) return route
+        val id = java.util.UUID.randomUUID().toString()
+        fitQuickRequest = id to action
+        return route.copy(requestId = id)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -242,7 +259,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB),
             allowDialerLandscape = false,
         )
-        val newRoute = resolveSettingsStartRoute(intent)
+        val newRoute = consumeFitEntry(intent, resolveSettingsStartRoute(intent), savedInstanceState == null)
         // Only apply the deep link on a fresh start; after rotation the restored back stack must be kept.
         initialRoute = if (savedInstanceState == null) newRoute else null
 
@@ -558,8 +575,15 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             entry<de.mm20.launcher2.ui.keepass.KeePassDashboardRoute> {
                 de.mm20.launcher2.ui.keepass.KeePassDashboardScreen()
             }
-            entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> {
-                de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode, it.diaryDay)
+            entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> { route ->
+                val request = fitQuickRequest?.takeIf { it.first == route.requestId }
+                de.mm20.launcher2.ui.fit.FitDashboardScreen(
+                    route.barcode, route.diaryDay,
+                    quickAction = request?.second,
+                    onQuickActionConsumed = {
+                        if (fitQuickRequest?.first == request?.first) fitQuickRequest = null
+                    },
+                )
             }
             entry<de.mm20.launcher2.ui.fit.FitScanRoute> { route ->
                 val navigation = LocalBackStack.current
@@ -933,7 +957,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB),
             allowDialerLandscape = false,
         )
-        val newRoute = resolveSettingsStartRoute(intent)
+        val newRoute = consumeFitEntry(intent, resolveSettingsStartRoute(intent), fresh = true)
         initialRoute = newRoute
     }
 

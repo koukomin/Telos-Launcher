@@ -18,8 +18,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
@@ -67,8 +70,19 @@ internal fun FitStrengthProgress(repository: FitJournalRepository, onDismiss: ()
                                 FilterChip(metric == i, { metric = i }, { Text(stringResource(label)) })
                             }
                         }
-                        points.maxOfOrNull(::value)?.let { FitSummaryValue(I18nR.string.fit_record, FitServing.display(it)) }
-                        FitBars(points.take(12).asReversed().map(::value))
+                        val unitSuffix = when (metric) { 0 -> ""; 1 -> " kg"; else -> " kg" }
+                        points.maxOfOrNull(::value)?.let {
+                            FitSummaryValue(I18nR.string.fit_record, FitServing.display(it) + unitSuffix)
+                        }
+                        val barValues = points.take(12).asReversed().map(::value)
+                        FitBars(
+                            barValues,
+                            stringResource(
+                                I18nR.string.fit_chart_summary,
+                                stringResource(metricLabel),
+                                barValues.joinToString(", ") { FitServing.display(it) + unitSuffix },
+                            ),
+                        )
                         Text(stringResource(metricLabel))
                     }
                     item {
@@ -82,7 +96,7 @@ internal fun FitStrengthProgress(repository: FitJournalRepository, onDismiss: ()
                             Text(stringResource(I18nR.string.fit_compare), style = MaterialTheme.typography.titleMedium)
                             // A comparison uses sessions of the same routine title and the same movement.
                             listOf(firstSession, second).forEach { session ->
-                                val p = points.first { it.id == session.id }
+                                val p = points.firstOrNull { it.id == session.id } ?: return@forEach
                                 Text("${session.title} · ${session.day}: ${FitServing.display(value(p))}")
                             }
                         }
@@ -100,17 +114,20 @@ internal fun FitStrengthProgress(repository: FitJournalRepository, onDismiss: ()
 }
 
 @Composable
-private fun FitBars(values: List<Double?>) {
+private fun FitBars(values: List<Double?>, description: String) {
     val accent = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().height(66.dp)) {
+    Canvas(
+        Modifier.fillMaxWidth().height(66.dp)
+            .clearAndSetSemantics { contentDescription = description }
+    ) {
         if (values.isEmpty()) return@Canvas
-        val max = (values.filterNotNull().maxOrNull() ?: 0.0).coerceAtLeast(1.0)
+        val max = (values.filterNotNull().filter { it.isFinite() }.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
         val step = size.width / values.size
         drawLine(line, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
         values.forEachIndexed { index, v ->
-            if (v != null) {
-                val height = (size.height * (v / max).toFloat()).coerceAtLeast(2f)
+            if (v != null && v.isFinite()) {
+                val height = (size.height * (v.coerceAtLeast(0.0) / max).toFloat()).coerceAtLeast(2f)
                 drawRect(accent, Offset(step * (index + 0.2f), size.height - height), Size(step * 0.6f, height))
             }
         }
@@ -175,6 +192,22 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
     }
     val label = listOf(I18nR.string.fit_steps, I18nR.string.fit_calories, I18nR.string.au_music_sleep, I18nR.string.fit_training)
     val unit = when (metric) { 0 -> ""; 1 -> FitEnergy.unitLabel(goals.useKj); 2 -> "h"; else -> "min" }
+    val locale = LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+    val dayFormat = remember(locale) {
+        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+            .withLocale(locale)
+    }
+    val chipFormat = remember(locale) {
+        java.time.format.DateTimeFormatter.ofPattern("EEE d", locale)
+    }
+    // Steps/energy averages are whole numbers; 3 fraction digits implied
+    // precision the source data does not have.
+    fun formatValue(v: Double): String {
+        val format = java.text.NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = if (metric == 2) 1 else 0
+        }
+        return (format.format(v) + " " + unit).trim()
+    }
     val active = signals.takeLast(7)
     val previous = signals.take(7)
     val goal = goals.stepGoal.toDouble().takeIf { metric == 0 }
@@ -211,23 +244,41 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                             }
                         }
                     }
-                    FitBars(active)
+                    FitBars(
+                        active,
+                        stringResource(
+                            I18nR.string.fit_chart_summary,
+                            stringResource(label[metric]),
+                            active.joinToString(", ") { it?.let(::formatValue) ?: "—" },
+                        ),
+                    )
                     listOf(previous, active).forEachIndexed { i, samples ->
                         val (mean, logged) = FitWeek.average(samples)
                         val week = if (i == 0) dates.take(7) else dates.takeLast(7)
-                        Text("${week.first()} – ${week.last()}", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            week.first().format(dayFormat) + " – " + week.last().format(dayFormat),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
                         Text(stringResource(I18nR.string.fit_trend_coverage, logged, 7))
-                        Text(stringResource(I18nR.string.fit_daily_average, mean?.let { FitServing.display(it) + " " + unit } ?: "—"))
+                        Text(stringResource(I18nR.string.fit_daily_average, mean?.let(::formatValue) ?: "—"))
                     }
-                    if (goal != null) FitSummaryValue(I18nR.string.fit_goals, "${active.count { it != null && it >= goal }} / ${active.count { it != null }}")
+                    if (goal != null) Text(stringResource(
+                        I18nR.string.fit_weekly_goal_days,
+                        "${active.count { it != null && it >= goal }} / ${active.count { it != null }}",
+                    ))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        dates.takeLast(7).forEach { d -> FilterChip(day == d.toString(), { day = d.toString() }, { Text(d.toString().takeLast(5)) }) }
+                        dates.takeLast(7).forEach { d ->
+                            FilterChip(day == d.toString(), { day = d.toString() }, { Text(d.format(chipFormat)) })
+                        }
                     }
                 }
                 item {
                     val i = dates.indexOfFirst { it.toString() == day }
-                    Text(day, style = MaterialTheme.typography.titleMedium)
-                    FitSummaryValue(label[metric], signals.getOrNull(i)?.let { FitServing.display(it) + " " + unit })
+                    Text(
+                        runCatching { LocalDate.parse(day).format(dayFormat) }.getOrDefault(day),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    FitSummaryValue(label[metric], signals.getOrNull(i)?.let(::formatValue))
                     if (metric == 1) meals[day].orEmpty().forEach { Text(it.name) }
                     if (metric == 3 && workoutSource == 0) localWorkouts[day].orEmpty().forEach { Text(it.name) }
                     if (metric == 3 && workoutSource == 1 && canReadWorkouts) {
