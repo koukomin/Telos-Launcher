@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Nukopijuota išplėtimo failų: %1$d iš %2$d. Likusius failus reikia tvarkyti atskirai.</string>
+</resources>

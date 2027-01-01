@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Скапіявана файлаў пашырэння: %1$d з %2$d. Астатнія файлы трэба апрацаваць асобна.</string>
+</resources>

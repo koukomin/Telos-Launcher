@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Zkopírované rozšiřující soubory: %1$d z %2$d. Zbývající soubory je nutné zpracovat samostatně.</string>
+</resources>
