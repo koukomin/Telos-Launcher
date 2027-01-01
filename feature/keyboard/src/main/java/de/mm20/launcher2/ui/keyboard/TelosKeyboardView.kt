@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
@@ -312,25 +313,24 @@ private fun OneHandedControls(side: OneHandedSide, onExpand: () -> Unit, onSwitc
 
 @Composable
 private fun KeyPreviewBubble(text: String, modifier: Modifier) {
+    // Surface installs a pointer-input handler even without an onClick. A
+    // preview floats over other keys, so it must be paint-only and let those
+    // keys receive real touch events while the preview is still visible.
+    val shape = RoundedCornerShape(16.dp)
     Box(
-        modifier = modifier.size(54.dp).clearAndSetSemantics {},
+        modifier = modifier
+            .size(54.dp)
+            .shadow(6.dp, shape)
+            .background(MaterialTheme.colorScheme.primaryContainer, shape)
+            .clearAndSetSemantics {},
         contentAlignment = Alignment.Center
     ) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 6.dp,
-            modifier = Modifier.size(54.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = text,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
+        Text(
+            text = text,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 
     val nonce = TelosKeyboardState.activeKeyPreviewNonce
