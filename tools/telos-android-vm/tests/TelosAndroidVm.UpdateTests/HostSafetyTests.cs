@@ -201,53 +201,140 @@ internal static class HostSafetyTests
             await VmImageDownload.FetchAsync(client, url, path, digest, null);
         Check(File.ReadAllBytes(path).SequenceEqual(content));
     }
+    internal static async Task VncPassword()
+    {
+        string password = VmHostSafety.NewVncPassword();
+        Check(password.Length == 8);
+        using var rejected = new VncAuthenticationFixture();
+        await RejectAsync(() => VmHostSafety.AuthenticateVncAsync(rejected, new byte[] { 1 }, password, CancellationToken.None));
+        Check(rejected.Sent.Length == 0);
+        using var accepted = new VncAuthenticationFixture();
+        await VmHostSafety.AuthenticateVncAsync(accepted, new byte[] { 1, 2 }, "password", CancellationToken.None);
+        // Independent OpenSSL DES-ECB fixture for RFB reversed-bit key.
+        Check(Convert.ToHexString(accepted.Sent.ToArray()) == "02B866924125C8EEBB9DEBC1DB61C538E2");
+        using var cancelled = new VncAuthenticationFixture();
+        await RejectAsync(() => VmHostSafety.AuthenticateVncAsync(cancelled, new byte[] { 2 }, "password", new CancellationToken(true)));
+    }
+
+    private sealed class VncAuthenticationFixture : Stream
+    {
+        private readonly MemoryStream _challenge = new(Enumerable.Range(0, 16).Select(i => (byte)i).ToArray());
+        internal readonly MemoryStream Sent = new();
+        public override bool CanRead => true;
+        public override bool CanWrite => true;
+        public override bool CanSeek => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => _challenge.Read(buffer, offset, count);
+        public override void Write(byte[] buffer, int offset, int count) => Sent.Write(buffer, offset, count);
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) => _challenge.ReadAsync(buffer, ct);
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => Sent.WriteAsync(buffer, ct);
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing) { if (disposing) { Sent.Dispose(); _challenge.Dispose(); } base.Dispose(disposing); }
+    }
+
     internal static async Task Monitor()
     {
-        static async Task Write(System.Net.Sockets.NetworkStream stream, string text) =>
-            await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes(text));
+        // Loopback socket pairs are test fixtures only; the production client
+        // receives the exact QEMU process's private stdin/stdout streams.
+        static async Task Write(Stream stream, string text) => await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(text));
+        static async Task<long> ReadRequest(StreamReader reader, string execute, string? hmp = null)
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse((await reader.ReadLineAsync())!);
+            var request = doc.RootElement;
+            Check(request.GetProperty("execute").GetString() == execute);
+            if (hmp != null) Check(request.GetProperty("arguments").GetProperty("command-line").GetString() == hmp);
+            return request.GetProperty("id").GetInt64();
+        }
+        static async Task Greet(Stream stream, StreamReader reader)
+        {
+            await Write(stream, "{\"QMP\":");
+            await Write(stream, "{\"version\":{},\"capabilities\":[]}}\r\n");
+            long id = await ReadRequest(reader, "qmp_capabilities");
+            await Write(stream, "{\"return\":{},\"id\":" + id + "}\r\n");
+        }
         using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
         listener.Start();
         int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
-        var monitor = new QemuMonitorClient { Port = port };
+        var monitor = new QemuMonitorClient();
+        using var client = new System.Net.Sockets.TcpClient();
+        await client.ConnectAsync(System.Net.IPAddress.Loopback, port);
+        using var peer = await listener.AcceptTcpClientAsync();
+        using var stream = peer.GetStream();
+        using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        Task pump = monitor.AttachPipes(client.GetStream(), client.GetStream());
         var service = Task.Run(async () =>
         {
-            using var peer = await listener.AcceptTcpClientAsync();
-            using var stream = peer.GetStream();
-            await Write(stream, "QEMU monitor fixture\r\n(qe");
-            // Fragmentation and a response taking longer than the old 450ms wait.
-            await Write(stream, "mu) ");
-            using var reader = new StreamReader(stream, System.Text.Encoding.ASCII, leaveOpen: true);
-            Check(await reader.ReadLineAsync() == "info status");
+            await Greet(stream, reader);
+            long id = await ReadRequest(reader, "query-vnc");
+            await Write(stream, "{\"event\":\"VNC_CONNECTED\"}\n{\"return\":{\"enabled\":true,\"host\":\"127.0.0.1\",\"service\":\"5900\",\"auth\":\"vnc\",\"clients\":[{\"host\":\"127.0.0.1\",\"service\":\"51001\"}]},\"id\":" + id + "}\n");
+            id = await ReadRequest(reader, "human-monitor-command", "info status");
             await Task.Delay(750);
-            await Write(stream, "info status\r\nVM status: paused\r\n(qemu) ");
+            await Write(stream, "{\"return\":\"VM status: paused\\r\\n\",\"id\":" + id + "}\r\n");
+            id = await ReadRequest(reader, "human-monitor-command", "stop");
+            await Write(stream, "{\"error\":{\"class\":\"GenericError\",\"desc\":\"fixture\"},\"id\":" + id + "}\n");
+            id = await ReadRequest(reader, "human-monitor-command", "cont");
+            await Write(stream, "{\"return\":\"\",\"id\":" + (id + 1) + "}\n"); // wrong ID disables session
         });
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("stop")));
+        await monitor.InitializeAsync(CancellationToken.None);
+        await monitor.VerifyVncListenerAsync(5900, CancellationToken.None, 51001);
         Check(await monitor.GetPausedStateAsync() == true);
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("stop")));
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("cont")));
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("cont")));
         await service;
+        monitor.EndSession();
+        peer.Close();
+        await pump.WaitAsync(TimeSpan.FromSeconds(2));
+        using var valid = System.Text.Json.JsonDocument.Parse("{\"enabled\":true,\"host\":\"127.0.0.1\",\"service\":\"5900\",\"auth\":\"vnc\",\"clients\":[{\"host\":\"127.0.0.1\",\"service\":\"51001\"}]}");
+        Check(QemuMonitorClient.IsExpectedVncListener(valid.RootElement, 5900));
+        Check(!QemuMonitorClient.IsExpectedVncListener(valid.RootElement, 5901));
+        Check(QemuMonitorClient.IsExpectedVncClient(valid.RootElement, 51001));
+        Check(!QemuMonitorClient.IsExpectedVncClient(valid.RootElement, 51002));
+        using var insecure = System.Text.Json.JsonDocument.Parse("{\"enabled\":true,\"host\":\"127.0.0.1\",\"service\":\"5900\",\"auth\":\"none\"}");
+        Check(!QemuMonitorClient.IsExpectedVncListener(insecure.RootElement, 5900));
         Check(QemuMonitorClient.ParsePausedState("VM status: running") == false);
         Check(QemuMonitorClient.ParsePausedState("ERROR: paused") == null);
-        Check(QemuMonitorClient.IsError(QemuMonitorClient.NormalizeReply("savevm test", "savevm test\r\nDevice does not support snapshots\r\n(qemu) ")));
-        Check(QemuMonitorClient.NormalizeReply("stop", "stop\r\n(qemu) ") == "OK");
+        Check(QemuMonitorClient.IsError(QemuMonitorClient.NormalizeReply("savevm test", "Device does not support snapshots")));
+        Check(QemuMonitorClient.NormalizeReply("stop", "") == "OK");
 
-        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var stalled = Task.Run(async () =>
+        foreach (string outcome in new[] { "cancel", "timeout", "malformed" })
         {
-            using var peer = await listener.AcceptTcpClientAsync();
-            using var stream = peer.GetStream();
-            await Write(stream, "(qemu) ");
-            using var reader = new StreamReader(stream, System.Text.Encoding.ASCII, leaveOpen: true);
-            Check(await reader.ReadLineAsync() == "info status");
-            started.SetResult();
-            await Task.Delay(1000);
-        });
-        var request = monitor.SendCommandAsync("info status", 10_000);
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
-        var queued = monitor.SendCommandAsync("stop", 10_000);
-        monitor.EndSession();
-        Check(QemuMonitorClient.IsError(await request));
-        Check(QemuMonitorClient.IsError(await queued));
-        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("cont")));
-        await stalled;
+            using var connection = new System.Net.Sockets.TcpClient();
+            await connection.ConnectAsync(System.Net.IPAddress.Loopback, port);
+            using var fake = await listener.AcceptTcpClientAsync();
+            using var fixture = fake.GetStream();
+            using var fixtureReader = new StreamReader(fixture, System.Text.Encoding.UTF8, leaveOpen: true);
+            Task read = monitor.AttachPipes(connection.GetStream(), connection.GetStream());
+            var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var stalled = Task.Run(async () =>
+            {
+                await Greet(fixture, fixtureReader);
+                await ReadRequest(fixtureReader, "human-monitor-command", "info status");
+                started.SetResult();
+                if (outcome == "malformed") await Write(fixture, "{invalid json}\n");
+            });
+            await monitor.InitializeAsync(CancellationToken.None);
+            var request = monitor.SendCommandAsync("info status", outcome == "timeout" ? 150 : 10_000);
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            if (outcome == "cancel")
+            {
+                var queued = monitor.SendCommandAsync("stop", 10_000);
+                monitor.EndSession();
+                Check(QemuMonitorClient.IsError(await queued));
+            }
+            Check(QemuMonitorClient.IsError(await request));
+            Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("cont")));
+            await stalled;
+            monitor.EndSession();
+            fake.Close();
+            await read.WaitAsync(TimeSpan.FromSeconds(2));
+        }
     }
+
     internal static Task QemuArgs()
     {
         Check(VmHostSafety.QemuQuotedPath("/path/a,b.iso") == "/path/a,,b.iso");

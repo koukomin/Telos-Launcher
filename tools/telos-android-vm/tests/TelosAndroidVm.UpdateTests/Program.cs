@@ -39,7 +39,8 @@ internal static class Program
             await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
             await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);
             await Run("system image downloader rejects HTML, wrong digest, empty and canceled content", () => HostSafetyTests.ImageDownload(work));
-            await Run("QEMU monitor waits for prompt, reports errors and cancels ended sessions", HostSafetyTests.Monitor);
+            await Run("QMP process pipe validates replies, errors, IDs and session cancellation", HostSafetyTests.Monitor);
+            await Run("VNC password authentication refuses None and matches independent DES vector", HostSafetyTests.VncPassword);
             await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));

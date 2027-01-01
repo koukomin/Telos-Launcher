@@ -18,6 +18,8 @@ public sealed class VmController : IDisposable
     private volatile bool _transitioning;
     private volatile bool _disposed;
     private int _runningAdbPort;
+    private int _runningVncPort;
+    private string? _runningVncPassword;
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
     private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
@@ -97,8 +99,13 @@ public sealed class VmController : IDisposable
             _transitioning = true;
             if (IsRunning)
             {
-                if (!Vnc.IsConnected)
-                    await Vnc.ConnectAsync("127.0.0.1", cfg.VncPort, TimeSpan.FromSeconds(8));
+                if (!Vnc.IsConnected && _runningVncPassword is string password)
+                {
+                    await Monitor.VerifyVncListenerAsync(_runningVncPort, CancellationToken.None);
+                    await Vnc.ConnectAsync("127.0.0.1", _runningVncPort, password,
+                        (client, token) => Monitor.VerifyVncListenerAsync(_runningVncPort, token, client), TimeSpan.FromSeconds(8));
+                    if (!IsRunning) Vnc.Disconnect();
+                }
                 return;
             }
             if (_qemu is { } previous) await CleanupExitedAsync(previous);
@@ -189,13 +196,13 @@ public sealed class VmController : IDisposable
         else
             Log?.Invoke(precheck.Summary);
 
-        Monitor.Port = cfg.MonitorPort;
         Vnc.EnableZlibCompression = cfg.EnableVncZlib;
         ActiveAccel = ProbeAccel(qemu);
         var vncDisplay = Math.Clamp(cfg.VncPort - 5900, 0, 99);
         Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) · accel={ActiveAccel} · VNC=127.0.0.1:{cfg.VncPort} (zlib={cfg.EnableVncZlib})");
 
         string? secretFile = null;
+        string? vncSecretFile = null;
         try
         {
             var sb = new StringBuilder();
@@ -254,9 +261,13 @@ public sealed class VmController : IDisposable
                 }
             }
 
-            // Built-in loopback display (VNC) + loopback control monitor
-            sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay} ");
-            sb.Append($"-monitor tcp:127.0.0.1:{cfg.MonitorPort},server,nowait ");
+            // No TCP monitor: QMP is carried on this exact process's inherited
+            // stdin/stdout pipes. Guest serial remains explicitly disabled.
+            string vncPassword = VmHostSafety.NewVncPassword();
+            vncSecretFile = VmHostSafety.CreateSecretFile(vncPassword);
+            sb.Append($"-object secret,id=telosvnc,file=\"{VmHostSafety.QemuQuotedPath(vncSecretFile)}\" ");
+            sb.Append($"-display none -vnc 127.0.0.1:{vncDisplay},password-secret=telosvnc ");
+            sb.Append("-monitor none -qmp stdio ");
 
             // The chosen instance was validated and leased; never silently open the primary disk.
             var activeDisk = disk;
@@ -319,6 +330,7 @@ public sealed class VmController : IDisposable
                 Arguments = sb.ToString(),
                 CreateNoWindow = true,
                 UseShellExecute = false,
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
@@ -332,11 +344,17 @@ public sealed class VmController : IDisposable
             _runningAdbPort = cfg.AdbPort;
             // Redirected pipes must be drained for the lifetime of the exact process, or
             // sufficiently verbose QEMU can block forever on its full stdout/stderr pipe.
-            _stdoutDrain = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
+            _runningVncPort = cfg.VncPort;
+            _runningVncPassword = vncPassword;
+            _stdoutDrain = Monitor.AttachPipes(process.StandardInput.BaseStream, process.StandardOutput.BaseStream);
             _stderrDrain = DrainTailAsync(process.StandardError);
             process.Exited += (_, _) => _ = HandleProcessExitAsync(process);
             process.EnableRaisingEvents = true;
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited during startup.");
+            await Monitor.InitializeAsync(ct);
+            await Monitor.VerifyVncListenerAsync(_runningVncPort, ct);
+            if (!ReferenceEquals(process, _qemu) || !IsAlive(process))
+                throw new InvalidOperationException("QEMU exited before the private control session was verified.");
 
             IsPaused = false;
             AdbReady = false;
@@ -345,7 +363,8 @@ public sealed class VmController : IDisposable
             AdbStateChanged?.Invoke(false);
 
             // Immediately attach the built-in display so the user sees BIOS / Bliss OS menu / installer / Android live!
-            await Vnc.ConnectAsync("127.0.0.1", cfg.VncPort, TimeSpan.FromSeconds(18), ct);
+            await Vnc.ConnectAsync("127.0.0.1", _runningVncPort, vncPassword,
+                (client, token) => Monitor.VerifyVncListenerAsync(_runningVncPort, token, client), TimeSpan.FromSeconds(18), ct);
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited before the display connected.");
             Log?.Invoke(Vnc.IsConnected ? "Built-in VM display connected." : "Display unavailable; Android boot continues. Use reconnect to retry.");
 
@@ -373,6 +392,7 @@ public sealed class VmController : IDisposable
         finally
         {
             StorageEngine.WipeSecretFile(secretFile);
+            VmHostSafety.WipeSecretFile(vncSecretFile);
         }
 
         // Wait for Android ADB + auto-install Telos in background without blocking the live screen
@@ -1308,6 +1328,8 @@ public sealed class VmController : IDisposable
         _stderrDrain = null;
         _qemu = null;
         _runningAdbPort = 0;
+        _runningVncPort = 0;
+        _runningVncPassword = null;
         process.Dispose();
         ReleaseVaultAndOverlay();
         IsPaused = false;

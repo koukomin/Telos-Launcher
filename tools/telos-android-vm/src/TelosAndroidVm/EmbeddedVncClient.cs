@@ -60,7 +60,7 @@ public sealed class EmbeddedVncClient : IDisposable
     public event Action<bool, string>? ConnectionChanged;
     public event Action<string>? ServerClipboardReceived;
 
-    public async Task ConnectAsync(string host, int port, TimeSpan timeout, CancellationToken ct = default)
+    public async Task ConnectAsync(string host, int port, string password, Func<int, CancellationToken, Task> verifyPeer, TimeSpan timeout, CancellationToken ct = default)
     {
         await _connectGate.WaitAsync(ct);
         try
@@ -94,7 +94,10 @@ public sealed class EmbeddedVncClient : IDisposable
                     _stream = stream;
                     // The deadline applies to connection AND the entire handshake, including
                     // a peer that accepts TCP and never sends an RFB greeting.
-                    await PerformHandshakeAsync(stream, deadline.Token);
+                    if (client.Client.LocalEndPoint is not System.Net.IPEndPoint local)
+                        throw new IOException("VNC client has no local endpoint.");
+                    await PerformHandshakeAsync(stream, password, () => verifyPeer(local.Port, deadline.Token), deadline.Token);
+                    await verifyPeer(local.Port, deadline.Token);
                     deadline.Token.ThrowIfCancellationRequested();
                     if (!ReferenceEquals(_cts, session)) throw new OperationCanceledException(session.Token);
                     IsConnected = true;
@@ -217,16 +220,19 @@ public sealed class EmbeddedVncClient : IDisposable
         if (current && ReferenceEquals(_stream, s)) ConnectionChanged?.Invoke(false, reason);
     }
 
-    private async Task PerformHandshakeAsync(NetworkStream s, CancellationToken ct)
+    private async Task PerformHandshakeAsync(NetworkStream s, string password, Func<Task> verifyPeer, CancellationToken ct)
     {
         // 1. ProtocolVersion
         var ver = new byte[12];
         await s.ReadExactlyAsync(ver, ct);
         if (!ver.SequenceEqual(Encoding.ASCII.GetBytes("RFB 003.008\n")))
             throw new IOException("Unsupported VNC protocol greeting.");
+        // The exact QEMU process must report our accepted TCP connection
+        // before any password response or application data is sent.
+        await verifyPeer();
         await s.WriteAsync(Encoding.ASCII.GetBytes("RFB 003.008\n"), ct);
 
-        // 2. Security types (QEMU localhost VNC uses None = 1)
+        // 2. Security types: require the per-process password
         var nTypesBuf = new byte[1];
         await s.ReadExactlyAsync(nTypesBuf, ct);
         int nTypes = nTypesBuf[0];
@@ -242,9 +248,7 @@ public sealed class EmbeddedVncClient : IDisposable
         }
         var types = new byte[nTypes];
         await s.ReadExactlyAsync(types, ct);
-        if (!types.Contains((byte)1))
-            throw new IOException("VNC server did not offer SecurityType=None on localhost.");
-        await s.WriteAsync(new byte[] { 1 }, ct);
+        await VmHostSafety.AuthenticateVncAsync(s, types, password, ct);
 
         // 3. SecurityResult
         var secRes = new byte[4];

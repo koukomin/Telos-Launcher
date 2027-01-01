@@ -8,6 +8,52 @@ namespace Telos.AndroidVm;
 /// <summary>File and loopback guards shared by the VM and offline vault maintenance.</summary>
 internal static class VmHostSafety
 {
+    internal static string NewVncPassword()
+    {
+        const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        while (true)
+        {
+            string password = string.Concat(Enumerable.Range(0, 8).Select(_ => alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]));
+            byte[] key = RfbDesKey(password);
+            try { if (!DES.IsWeakKey(key) && !DES.IsSemiWeakKey(key)) return password; }
+            finally { CryptographicOperations.ZeroMemory(key); }
+        }
+    }
+
+    private static byte[] RfbDesKey(string password)
+    {
+        if (password.Length != 8 || password.Any(c => c < 33 || c > 126))
+            throw new InvalidDataException("A fresh eight-character VNC password is required.");
+        return password.Select(c =>
+        {
+            int value = c, reversed = 0;
+            for (int bit = 0; bit < 8; bit++) { reversed = (reversed << 1) | (value & 1); value >>= 1; }
+            return (byte)reversed;
+        }).ToArray();
+    }
+
+    internal static async Task AuthenticateVncAsync(Stream stream, IReadOnlyCollection<byte> securityTypes,
+        string password, CancellationToken ct)
+    {
+        // RFB SecurityType=2 authenticates the client to QEMU. Never select
+        // None, even if a different local service offers it. Not encryption
+        // or server authentication; keep VNC bound to loopback.
+        if (!securityTypes.Contains((byte)2)) throw new IOException("VNC server did not offer password authentication.");
+        byte[] key = RfbDesKey(password);
+        byte[] challenge = new byte[16];
+        try
+        {
+            await stream.WriteAsync(new byte[] { 2 }, ct);
+            await stream.ReadExactlyAsync(challenge, ct);
+            using var des = DES.Create();
+            des.Key = key;
+            byte[] response = des.EncryptEcb(challenge, PaddingMode.None);
+            try { await stream.WriteAsync(response, ct); }
+            finally { CryptographicOperations.ZeroMemory(response); }
+        }
+        finally { CryptographicOperations.ZeroMemory(key); CryptographicOperations.ZeroMemory(challenge); }
+    }
+
     internal static string? ReadPublishedAddonDigest(System.Text.Json.JsonElement asset)
     {
         if (!asset.TryGetProperty("digest", out var digest) || digest.ValueKind == System.Text.Json.JsonValueKind.Null)
@@ -261,7 +307,8 @@ internal static class VmHostSafety
         var listeners = new List<TcpListener>();
         try
         {
-            foreach (int port in new[] { adb, vnc, monitor })
+            // Monitor uses private inherited pipes; no monitor TCP socket is opened.
+            foreach (int port in new[] { adb, vnc })
             {
                 var listener = new TcpListener(IPAddress.Loopback, port);
                 listeners.Add(listener);

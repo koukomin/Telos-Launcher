@@ -1745,7 +1745,7 @@ public static class DiagnosticsRunner
             string.IsNullOrWhiteSpace(aVer) ? "Could not query adb version" : aVer));
 
         // 5. Local TCP port checks (warn if already occupied by another process)
-        foreach (var (label, port) in new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort), ("Monitor Port", cfg.MonitorPort) })
+        foreach (var (label, port) in new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort) })
         {
             bool free = IsLocalPortFree(port);
             report.Items.Add(new DiagnosticsCheckItem("Network", label, free ? "PASS" : "WARN",

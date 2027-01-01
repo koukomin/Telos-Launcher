@@ -540,6 +540,7 @@ public partial class MainWindow : Window
         LblAdbPortText.Text = Localization.T("lbl_adb_port");
         LblVncPortText.Text = Localization.T("lbl_vnc_port");
         LblMonPortText.Text = Localization.T("lbl_mon_port");
+        SettingsMonPortBox.IsEnabled = false;
         LblSharedFolderText.Text = Localization.T("lbl_shared_folder");
         BtnSettingsOpenShared.Content = Localization.T("btn_open");
         BtnSaveSettings.Content = Localization.T("btn_save_settings");
@@ -685,7 +686,7 @@ public partial class MainWindow : Window
         SettingsCpuBox.Text = _cfg.CpuCores.ToString();
         SettingsAdbPortBox.Text = _cfg.AdbPort.ToString();
         SettingsVncPortBox.Text = _cfg.VncPort.ToString();
-        SettingsMonPortBox.Text = _cfg.MonitorPort.ToString();
+        SettingsMonPortBox.Text = "—";
         SettingsSharedFolderBox.Text = _cfg.SharedFolderPath;
         SettingsFsPosCombo.SelectedIndex = string.Equals(_cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         SettingsFsAutoHideCheck.IsChecked = _cfg.FullscreenToolbarAutoHide;
