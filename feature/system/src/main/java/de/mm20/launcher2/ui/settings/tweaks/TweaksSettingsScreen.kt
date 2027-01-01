@@ -34,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.appmanagement.tweaks.DeviceTweak
 import de.mm20.launcher2.ui.component.Banner
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosFeatureCard
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -204,7 +205,7 @@ fun TweaksSettingsScreen() {
                                         else -> ""
                                     },
                                     icon = BaseR.drawable.settings_24px,
-                                    accent = de.mm20.launcher2.ui.component.TelosCyber.NeonOrange,
+                                    accent = telosAccentFor(3),
                                     checked = on,
                                     checkedEnabled = supported && state.hasPrivilegedBackend && !pending,
                                     onCheckedChange = { vm.toggle(row.tweak, it) },

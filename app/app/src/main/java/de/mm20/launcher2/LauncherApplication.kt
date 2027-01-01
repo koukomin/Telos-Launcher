@@ -109,6 +109,10 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         // The video player's own process needs none of the launcher
         if (ProcessInfo.init(this)) return
 
+        // Process-scoped observer; widget colour IPC stays off Main and the
+        // isolated media process never starts a duplicate observer.
+        launch(Dispatchers.IO) { de.mm20.launcher2.ui.observeCommsWidgetTheme(this@LauncherApplication) }
+
         // Crash guard: blame a crash on the media app that was open, so that an app that keeps
         // crashing gets switched off instead of taking the launcher down again and again.
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()

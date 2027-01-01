@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">Gaya tema</string>
+    <string name="preference_theme_style_calm_summary">Warna netral hangat, satu warna aksen, dan bentuk lembut</string>
+    <string name="preference_theme_style_mono_summary">Hitam, putih, dan satu warna sinyal</string>
+    <string name="preference_theme_style_liquid_summary">Navigasi dan bilah alat bergaya kaca</string>
+    <string name="preference_theme_style_legacy_summary">Tampilan siber klasik, termasuk tema kustom</string>
+    <string name="preference_theme_accent">Warna aksen</string>
+    <string name="preference_theme_accent_dynamic">Dari wallpaper</string>
+    <string name="preference_theme_accent_static">Warna tetap</string>
+    <string name="preference_theme_dark_variant">Permukaan gelap</string>
+    <string name="preference_theme_dark_soft">Gelap lembut</string>
+    <string name="preference_theme_dark_oled">Hitam OLED</string>
+    <string name="preference_theme_glass">Efek kaca</string>
+    <string name="preference_theme_glass_summary">Bilah mengambang dengan efek buram di atas wallpaper</string>
+</resources>

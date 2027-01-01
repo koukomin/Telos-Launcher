@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.app.Activity
 import android.app.AlertDialog
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.theme.TelosThemeSnapshot
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
 
@@ -25,7 +26,9 @@ class TelosShizukuRequestPermissionActivity : Activity() {
             return
         }
         val label = runCatching { ai.loadLabel(packageManager).toString() }.getOrDefault(ai.packageName)
-        AlertDialog.Builder(this)
+        // No ui-common dep in this module: platform dialog painted from the
+        // sync theme snapshot (dark flag + surface/accent colours).
+        val dialog = AlertDialog.Builder(this, TelosThemeSnapshot.dialogThemeRes(this))
             .setTitle(I18nR.string.telos_shizuku_perm_title)
             .setMessage(getString(I18nR.string.telos_shizuku_perm_body, label))
             .setPositiveButton(I18nR.string.security_hub_allow) { _, _ ->
@@ -41,6 +44,7 @@ class TelosShizukuRequestPermissionActivity : Activity() {
                 reply(uid, pid, requestCode, allowed = false, onetime = true)
             }
             .show()
+        TelosThemeSnapshot.applyToDialog(dialog)
     }
 
     private fun applicationInfoExtra(): ApplicationInfo? {

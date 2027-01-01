@@ -9,7 +9,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
+import de.mm20.launcher2.ui.component.TelosSurfaceTokens
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.res.stringResource
@@ -49,11 +51,11 @@ fun DesktopPairingScreen() {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TelosCyberSectionLabel(stringResource(I18nR.string.desktop_lan_pair_android_title), accent = TelosCyber.NeonGreen)
+        TelosCyberSectionLabel(stringResource(I18nR.string.desktop_lan_pair_android_title), accent = telosAccentFor(1))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .telosTechSurface(borderColor = TelosCyber.NeonGreen)
+                .telosTechSurface(borderColor = telosAccentFor(1), shape = MaterialTheme.shapes.large)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -140,7 +142,11 @@ fun DesktopPairingScreen() {
             if (paired) {
                 Text(
                     stringResource(I18nR.string.desktop_lan_pair_paired),
-                    color = TelosCyber.NeonGreen,
+                    color = readableTechTextColor(
+                        TelosSurfaceTokens.cardOpaque(),
+                        telosAccentFor(1),
+                        MaterialTheme.colorScheme.onSurface,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

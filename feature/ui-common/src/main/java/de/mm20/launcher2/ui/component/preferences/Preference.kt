@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 
 @Composable
@@ -34,6 +34,7 @@ fun Preference(
     toggleValue: Boolean? = null,
     toggleRole: Role = Role.Switch,
 ) {
+    val borderAccent = telosAccentFor(0)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val stacked =
             controls != null &&
@@ -60,7 +61,7 @@ fun Preference(
             Column(
                 Modifier.fillMaxWidth()
                     .telosTechCard(
-                        borderColor = TelosCyber.NeonCyan,
+                        borderColor = borderAccent,
                         shape = MaterialTheme.shapes.small,
                         borderWidth = 0.8.dp,
                         alpha = if (enabled) 0.32f else 0.12f,

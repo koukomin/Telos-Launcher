@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.component.virtualAppElevated
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -226,7 +226,7 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan.copy(alpha = 0.5f), shape = RoundedCornerShape(20.dp))
+            .telosTechSurface(borderColor = telosAccentFor(0).copy(alpha = 0.5f), shape = MaterialTheme.shapes.large)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -240,7 +240,7 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
         ) {
             workspace.tabs.forEachIndexed { index, tab ->
                 val selected = tab.id == if (workspace.activeRight && workspace.dual) workspace.right else workspace.left
-                val accent = TelosCyber.accentFor(index)
+                val accent = telosAccentFor(index)
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(UiRadius.Medium))
@@ -350,7 +350,7 @@ private fun FilesPane(tab: FilesTab, active: Boolean, onActivate: () -> Unit, mo
     } }
     Box(
         modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(MaterialTheme.shapes.extraLarge)
             .dragAndDropTarget(::accepts, target)
             .pointerInput(onActivate) {
                 awaitPointerEventScope {

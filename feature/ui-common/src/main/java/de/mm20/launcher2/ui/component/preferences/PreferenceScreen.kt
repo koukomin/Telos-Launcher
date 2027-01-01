@@ -7,17 +7,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -25,12 +20,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -45,13 +37,11 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropColumn
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropListState
 import de.mm20.launcher2.ui.component.frostedGlass
-import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner
 import de.mm20.launcher2.ui.component.scaffold.TelosAdaptiveTopBarRow
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton
 import de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack
-import de.mm20.launcher2.ui.component.virtualAppElevated
-import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSettingsPane
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 
@@ -132,56 +122,48 @@ fun PreferenceScreen(
         return
     }
 
-    val blur = rememberVirtualAppBlur()
-    val bar = virtualAppElevated()
+    // Standalone: delegate chrome to the canonical scaffold so the top bar
+    // follows the selected theme style / host surface (glass only when the
+    // style's glass scope covers chrome and the surface is not Opaque),
+    // instead of this screen's own always-frosted Scaffold + top bar.
+    val canShowBack = rememberCanShowTelosBackButton()
+    val navigateBack = rememberTelosNavigateBack()
+    val showBack = onBack != null || canShowBack
+    val resolvedOnBack = onBack ?: navigateBack
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compactHeight = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
         val gutter = AdaptiveLayoutPolicy.contentGutter(maxWidth.value).dp
         val direction = LocalLayoutDirection.current
 
-        Scaffold(
-            topBar = {
-                PreferenceScreenTopBar(
-                    modifier = Modifier
-                        .virtualAppGlass(blur, bar)
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(
-                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                            )
-                        ),
-                    title = title,
-                    actions = topBarActions,
-                    helpUrl = helpUrl,
-                    onBack = onBack,
-                    compactHeight = compactHeight,
-                )
+        TelosAppScaffold(
+            titleContent = title,
+            showBackButton = showBack,
+            onBack = resolvedOnBack,
+            actions = {
+                PreferenceHelpAction(helpUrl)
+                topBarActions()
             },
             bottomBar = bottomBar,
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets.safeDrawing,
         ) { insets ->
-            CompositionLocalProvider(LocalTelosChromeOwner provides true) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .consumeWindowInsets(insets)
-                        .imePadding()
-                        .frostedGlass(
-                            virtualAppSettingsPane(),
-                            fallbackColor = MaterialTheme.colorScheme.surface,
-                        ),
-                    state = lazyColumnState,
-                    content = content,
-                    verticalArrangement = verticalArrangement,
-                    contentPadding = PaddingValues(
-                        top = insets.calculateTopPadding() + 12.dp,
-                        bottom = insets.calculateBottomPadding() + 12.dp,
-                        start = insets.calculateStartPadding(direction) + gutter,
-                        end = insets.calculateEndPadding(direction) + gutter,
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .consumeWindowInsets(insets)
+                    .imePadding()
+                    .frostedGlass(
+                        virtualAppSettingsPane(),
+                        fallbackColor = MaterialTheme.colorScheme.surface,
                     ),
-                )
-            }
+                state = lazyColumnState,
+                content = content,
+                verticalArrangement = verticalArrangement,
+                contentPadding = PaddingValues(
+                    top = insets.calculateTopPadding() + 12.dp,
+                    bottom = insets.calculateBottomPadding() + 12.dp,
+                    start = insets.calculateStartPadding(direction) + gutter,
+                    end = insets.calculateEndPadding(direction) + gutter,
+                ),
+            )
         }
     }
 }
@@ -218,103 +200,68 @@ fun DragAndDropPreferenceScreen(
         return
     }
 
-    val blur = rememberVirtualAppBlur()
-    val bar = virtualAppElevated()
+    val showBack = rememberCanShowTelosBackButton()
+    val resolvedOnBack = rememberTelosNavigateBack()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compactHeight = AdaptiveLayoutPolicy.isCompactHeight(maxHeight.value)
         val gutter = AdaptiveLayoutPolicy.contentGutter(maxWidth.value).dp
         val direction = LocalLayoutDirection.current
 
-        Scaffold(
-            topBar = {
-                PreferenceScreenTopBar(
-                    modifier = Modifier
-                        .virtualAppGlass(blur, bar)
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(
-                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                            )
-                        ),
-                    title = title,
-                    actions = topBarActions,
-                    helpUrl = helpUrl,
-                    compactHeight = compactHeight,
-                )
+        TelosAppScaffold(
+            titleContent = title,
+            showBackButton = showBack,
+            onBack = resolvedOnBack,
+            actions = {
+                PreferenceHelpAction(helpUrl)
+                topBarActions()
             },
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets.safeDrawing,
         ) { insets ->
-            CompositionLocalProvider(LocalTelosChromeOwner provides true) {
-                LazyDragAndDropColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .consumeWindowInsets(insets)
-                        .imePadding()
-                        .frostedGlass(
-                            virtualAppSettingsPane(),
-                            fallbackColor = MaterialTheme.colorScheme.surface,
-                        ),
-                    state = lazyColumnState,
-                    content = content,
-                    verticalArrangement = verticalArrangement,
-                    contentPadding = PaddingValues(
-                        top = insets.calculateTopPadding() + 12.dp,
-                        bottom = insets.calculateBottomPadding() + 12.dp,
-                        start = insets.calculateStartPadding(direction) + gutter,
-                        end = insets.calculateEndPadding(direction) + gutter,
+            LazyDragAndDropColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .consumeWindowInsets(insets)
+                    .imePadding()
+                    .frostedGlass(
+                        virtualAppSettingsPane(),
+                        fallbackColor = MaterialTheme.colorScheme.surface,
                     ),
-                    bidirectionalDrag = false,
-                )
-            }
+                state = lazyColumnState,
+                content = content,
+                verticalArrangement = verticalArrangement,
+                contentPadding = PaddingValues(
+                    top = insets.calculateTopPadding() + 12.dp,
+                    bottom = insets.calculateBottomPadding() + 12.dp,
+                    start = insets.calculateStartPadding(direction) + gutter,
+                    end = insets.calculateEndPadding(direction) + gutter,
+                ),
+                bidirectionalDrag = false,
+            )
         }
     }
 }
 
+/** Help (Custom Tab) action shared by the preference-screen top bars. */
 @Composable
-private fun PreferenceScreenTopBar(
-    modifier: Modifier = Modifier,
-    title: @Composable () -> Unit = {},
-    actions: @Composable RowScope.() -> Unit = {},
-    helpUrl: String? = null,
-    onBack: (() -> Unit)? = null,
-    compactHeight: Boolean = false,
-) {
+private fun PreferenceHelpAction(helpUrl: String?) {
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
-    val showBack = onBack != null || rememberCanShowTelosBackButton()
-    val resolvedOnBack = onBack ?: rememberTelosNavigateBack()
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        TelosAdaptiveTopBarRow(
-            title = null,
-            titleContent = title,
-            compactHeight = compactHeight,
-            showBackButton = showBack,
-            onBack = resolvedOnBack,
-            actions = {
-                if (helpUrl != null) {
-                    IconButton(
-                        onClick = {
-                            CustomTabsIntent.Builder()
-                                .setDefaultColorSchemeParams(
-                                    CustomTabColorSchemeParams.Builder()
-                                        .setToolbarColor(colorScheme.primaryContainer.toArgb())
-                                        .setSecondaryToolbarColor(colorScheme.secondaryContainer.toArgb())
-                                        .build()
-                                )
-                                .build()
-                                .launchUrl(context, helpUrl.toUri())
-                        }
-                    ) {
-                        Icon(
-                            painter = painterResource(BaseR.drawable.help_24px),
-                            contentDescription = stringResource(I18nR.string.help),
-                        )
-                    }
-                }
-                actions()
-            },
+    if (helpUrl == null) return
+    IconButton(
+        onClick = {
+            CustomTabsIntent.Builder()
+                .setDefaultColorSchemeParams(
+                    CustomTabColorSchemeParams.Builder()
+                        .setToolbarColor(colorScheme.primaryContainer.toArgb())
+                        .setSecondaryToolbarColor(colorScheme.secondaryContainer.toArgb())
+                        .build()
+                )
+                .build()
+                .launchUrl(context, helpUrl.toUri())
+        }
+    ) {
+        Icon(
+            painter = painterResource(BaseR.drawable.help_24px),
+            contentDescription = stringResource(I18nR.string.help),
         )
     }
 }

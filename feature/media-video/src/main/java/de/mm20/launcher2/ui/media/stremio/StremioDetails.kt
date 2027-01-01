@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.media.stremio
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -172,7 +173,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
         }
     }
     val selectedVideoId = vm.streams.collectAsStateWithLifecycle().value?.videoId
-    val accent = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
+    val accent = telosAccentFor(0)
     val episodes = remember(meta, season) { meta.videos.filter { (it.season ?: 1) == season }.sortedBy { it.episode ?: 0 } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         episodes.forEach { v ->
@@ -180,10 +181,10 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(if (isSelected) accent.copy(alpha = 0.16f) else Color.Transparent)
                     .then(
-                        if (isSelected) Modifier.border(1.5.dp, accent, RoundedCornerShape(12.dp))
+                        if (isSelected) Modifier.border(1.5.dp, accent, MaterialTheme.shapes.medium)
                         else Modifier
                     )
                     .clickable { vm.showStreams(meta, v, sheet = false) }
@@ -253,7 +254,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
 
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, modifier = Modifier.size(20.dp))
+            Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = telosAccentFor(0), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             TelosCyberHeading { Text(stringResource(I18nR.string.au22_stremio_inline_streams)) }
         }
@@ -300,11 +301,11 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                                 if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            borderColor = if (key == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(12.dp),
+                            borderColor = if (key == state.lastUsed) telosAccentFor(0) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            shape = MaterialTheme.shapes.medium,
                             borderWidth = 1.dp,
                             alpha = 0.5f,
                         )
@@ -327,7 +328,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                                                 text = "100% ✓",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen,
+                                                color = telosAccentFor(1),
                                             )
                                         }
                                         else -> {
@@ -346,7 +347,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                                         }
                                     }
                                 }
-                                Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, modifier = Modifier.size(18.dp))
+                                Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = telosAccentFor(0), modifier = Modifier.size(18.dp))
                             }
                             StreamMetaBadgesRow(parsed)
                             if (cacheStatus is PreCacheStatus.Downloading) {
@@ -378,11 +379,11 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
 @Composable
 private fun StreamMetaBadgesRow(meta: ParsedStreamMeta) {
     val badges = buildList {
-        meta.resolution?.let { add(it to de.mm20.launcher2.ui.component.TelosCyber.NeonCyan) }
+        meta.resolution?.let { add(it to telosAccentFor(0)) }
         if (meta.dolbyVision) add("DV" to Color(0xFF7B5BF5))
         if (meta.hdr) add("HDR" to Color(0xFFFFB300))
-        if (meta.cached) add("⚡" to de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
-        meta.seeders?.let { add("👤 $it" to de.mm20.launcher2.ui.component.TelosCyber.NeonGreen) }
+        if (meta.cached) add("⚡" to telosAccentFor(1))
+        meta.seeders?.let { add("👤 $it" to telosAccentFor(1)) }
         meta.sizeLabel?.let { add("💾 $it" to Color(0xFF90CAF9)) }
     }
     if (badges.isEmpty()) return
@@ -450,7 +451,7 @@ fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
 private fun StreamRow(s: StreamItem, last: Boolean, title: String, onClick: () -> Unit) {
     val supported = s.kind != StreamItem.Kind.Unsupported
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

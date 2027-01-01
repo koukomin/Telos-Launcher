@@ -22,7 +22,7 @@ import de.mm20.launcher2.appmanagement.art.OptimizationBucket
 import de.mm20.launcher2.appmanagement.art.StartupAuditReport
 import android.os.Process
 import de.mm20.launcher2.freeze.AppControlHistory
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
 import de.mm20.launcher2.ui.component.tabularNumbers
@@ -81,7 +81,7 @@ internal fun DexOptimizationTabContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .telosTechCard(borderColor = TelosCyber.NeonCyan)
+                        .telosTechCard(borderColor = telosAccentFor(0))
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -93,7 +93,7 @@ internal fun DexOptimizationTabContent(
                         progress = pct,
                         valueText = "${(pct * 100).toInt()}%",
                         labelText = stringResource(I18nR.string.apps_dex_optimized_label),
-                        accentColor = TelosCyber.NeonCyan,
+                        accentColor = telosAccentFor(0),
                         modifier = Modifier.size(110.dp)
                     )
 
@@ -112,13 +112,12 @@ internal fun DexOptimizationTabContent(
                         Button(
                             onClick = onOptimize,
                             enabled = !isScanning && !isRunning,
-                            colors = ButtonDefaults.buttonColors(containerColor = TelosCyber.NeonCyan)
+                            colors = ButtonDefaults.buttonColors(containerColor = telosAccentFor(0), contentColor = MaterialTheme.colorScheme.onPrimary)
                         ) {
                             Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(I18nR.string.apps_dex_speed_profile),
-                                color = Color.Black,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -148,7 +147,7 @@ internal fun DexOptimizationTabContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .telosTechCard(borderColor = if (isUpToDate) TelosCyber.NeonGreen else TelosCyber.NeonOrange, alpha = 0.4f)
+                            .telosTechCard(borderColor = if (isUpToDate) telosAccentFor(1) else telosAccentFor(3), alpha = 0.4f)
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -159,7 +158,7 @@ internal fun DexOptimizationTabContent(
                             TelosDotMatrixText(
                                 text = if (isUpToDate) "DEXOPT: ${app.currentFilter.uppercase()} [VERIFIED]" else "DEXOPT: ${app.currentFilter.uppercase()} [NEEDS OPTIMIZATION]",
                                 fontSize = 10.sp,
-                                color = if (isUpToDate) TelosCyber.NeonGreen else TelosCyber.NeonOrange
+                                color = if (isUpToDate) telosAccentFor(1) else telosAccentFor(3)
                             )
                         }
 
@@ -170,7 +169,7 @@ internal fun DexOptimizationTabContent(
                             Icon(
                                 painter = painterResource(BaseR.drawable.play_arrow_24px),
                                 contentDescription = stringResource(I18nR.string.apps_batch_optimize),
-                                tint = TelosCyber.NeonCyan
+                                tint = telosAccentFor(0)
                             )
                         }
                     }

@@ -121,7 +121,8 @@ import de.mm20.launcher2.ui.media.docs.office.WriteResult
 import de.mm20.launcher2.ui.media.docs.pdf.PdfTool
 import de.mm20.launcher2.ui.media.docs.pdf.PdfTools
 import de.mm20.launcher2.services.files.pdf.printViewerPdf
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSurface
@@ -185,7 +186,7 @@ class DocumentViewerActivity : BaseActivity() {
         }
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     if (uris.size > 1) {
                         val pagerState = rememberPagerState(initialPage = startIndex) { uris.size }
                         var pagerLocked by remember { mutableStateOf(false) }

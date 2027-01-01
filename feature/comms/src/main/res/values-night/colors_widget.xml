@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calm Expressive dark defaults; see values/colors_widget.xml. -->
+<resources>
+    <color name="telos_widget_surface">#101413</color>
+    <color name="telos_widget_on_surface">#DFE4E1</color>
+    <color name="telos_widget_on_surface_variant">#BEC9C4</color>
+</resources>

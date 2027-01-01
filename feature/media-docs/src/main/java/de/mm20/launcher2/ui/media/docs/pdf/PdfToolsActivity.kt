@@ -87,7 +87,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +121,7 @@ class PdfToolsActivity : BaseActivity() {
         }
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     PdfToolsApp(vm, onFinish = { finish() })
                 }
             }

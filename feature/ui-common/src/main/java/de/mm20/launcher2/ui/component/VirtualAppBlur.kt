@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import de.mm20.launcher2.ui.theme.LocalOnWallpaper
+import de.mm20.launcher2.ui.theme.LocalTelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppSurface
 import de.mm20.launcher2.ui.theme.transparency.transparency
 
 /** Compatibility token for screen chrome; all pixels come from the shared provider. */
@@ -33,7 +35,9 @@ val LocalVirtualAppBlur = staticCompositionLocalOf<VirtualAppBlur?> { null }
     )
 
 @Composable fun VirtualAppWindow(content: @Composable () -> Unit) {
-    if (LocalGlassSurface.current) content() else {
+    if (LocalGlassSurface.current ||
+        LocalTelosAppSurface.current == TelosAppSurface.Opaque
+    ) content() else {
         val pageEffects = rememberVirtualAppPageEffects()
         if (pageEffects) {
             androidx.compose.animation.AnimatedVisibility(
@@ -55,7 +59,10 @@ fun Modifier.virtualAppGlass(blur: VirtualAppBlur, color: Color): Modifier = fro
 
 /** A single backing, including standalone and inline apps; nested wrappers do not add opacity. */
 @Composable fun VirtualAppTheme(content: @Composable () -> Unit) {
-    if (LocalGlassSurface.current) { content(); return }
+    // An Opaque host already provided the backing; never glass over it.
+    if (LocalGlassSurface.current ||
+        LocalTelosAppSurface.current == TelosAppSurface.Opaque
+    ) { content(); return }
     val token = rememberVirtualAppBlur()
     val base = MaterialTheme.colorScheme
     val alpha = MaterialTheme.transparency.background.coerceIn(0.88f, 1f)

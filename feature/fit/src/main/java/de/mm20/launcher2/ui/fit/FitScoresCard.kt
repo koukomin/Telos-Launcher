@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.services.health.FitHealthState
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import java.text.NumberFormat
 import java.time.LocalDate
 import kotlin.math.roundToLong
@@ -107,7 +107,7 @@ internal fun FitScoresCard(
         history.weightByDay, day, goals.weightGoalKg.toDouble().takeIf { it > 0.0 },
     )
 
-    FitSummaryCard(I18nR.string.fit_score_title, TelosCyber.NeonGreen) {
+    FitSummaryCard(I18nR.string.fit_score_title, telosAccentFor(1)) {
         if (energy == null) {
             Text(
                 stringResource(I18nR.string.fit_energy_score_no_data),

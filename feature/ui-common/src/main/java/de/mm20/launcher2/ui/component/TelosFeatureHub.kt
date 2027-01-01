@@ -47,13 +47,15 @@ fun TelosFeatureCard(
     modifier: Modifier = Modifier,
     summary: String? = null,
     icon: Int? = null,
-    accent: Color = TelosCyber.NeonCyan,
+    // Null = style default accent (legacy cyan in the legacy style, theme primary otherwise).
+    accent: Color? = null,
     checked: Boolean? = null,
     checkedEnabled: Boolean = true,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val resolvedAccent = accent ?: telosAccentFor(0)
     val isToggle = checked != null && onCheckedChange != null
     val contentAlpha = if (isToggle && !checkedEnabled) 0.38f else 1f
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -75,7 +77,7 @@ fun TelosFeatureCard(
             Modifier
                 .fillMaxWidth()
                 .telosTechCard(
-                    borderColor = accent.copy(alpha = if (isToggle && !checkedEnabled) 0.35f else 0.85f),
+                    borderColor = resolvedAccent.copy(alpha = if (isToggle && !checkedEnabled) 0.35f else 0.85f),
                     shape = RoundedCornerShape(UiRadius.Large),
                     backgroundColor = scheme.surfaceContainerLow,
                 )
@@ -92,7 +94,7 @@ fun TelosFeatureCard(
                         Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(UiRadius.Medium))
-                            .background(accent.copy(alpha = 0.22f))
+                            .background(resolvedAccent.copy(alpha = 0.22f))
                             .alpha(contentAlpha),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -100,8 +102,8 @@ fun TelosFeatureCard(
                             painterResource(icon),
                             contentDescription = null,
                             tint = readableTechTextColor(
-                                accent.copy(alpha = 0.22f).compositeOver(scheme.surfaceContainerLow),
-                                accent,
+                                resolvedAccent.copy(alpha = 0.22f).compositeOver(scheme.surfaceContainerLow),
+                                resolvedAccent,
                                 scheme.primary,
                             ),
                             modifier = Modifier.size(26.dp),
@@ -163,7 +165,8 @@ fun TelosFeatureSection(
     title: String,
     features: List<TelosHubFeature>,
     query: String,
-    accent: Color = TelosCyber.NeonCyan,
+    // Null = style default; TelosCyberSectionLabel resolves it (index-0 accent).
+    accent: Color? = null,
 ) {
     val q = query.trim()
     val visible = remember(features, q) {
@@ -204,11 +207,14 @@ fun TelosDeviceHero(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val borderAccent = telosAccentFor(0)
+    val ramAccent = telosAccentFor(1)
+    val batteryAccent = telosAccentFor(3)
     Column(
         modifier
             .fillMaxWidth()
             .telosTechCard(
-                borderColor = TelosCyber.NeonCyan,
+                borderColor = borderAccent,
                 shape = RoundedCornerShape(UiRadius.Large),
                 backgroundColor = scheme.surfaceContainerLow,
             )
@@ -229,9 +235,9 @@ fun TelosDeviceHero(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            ramLine?.let { HeroChip(it, TelosCyber.NeonGreen) }
-            storageLine?.let { HeroChip(it, TelosCyber.NeonCyan) }
-            batteryLine?.let { HeroChip(it, TelosCyber.NeonOrange) }
+            ramLine?.let { HeroChip(it, ramAccent) }
+            storageLine?.let { HeroChip(it, borderAccent) }
+            batteryLine?.let { HeroChip(it, batteryAccent) }
         }
     }
 }

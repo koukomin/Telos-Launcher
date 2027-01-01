@@ -44,7 +44,8 @@ import de.mm20.launcher2.applock.AppLockManager
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.settings.SettingsActivity
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -139,7 +140,7 @@ class AppLockOverlayService : Service(), SavedStateRegistryOwner {
 
         view.setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Transparent) {
                     AppLockOverlayContent(
                         appLabel = appLabel,
                         onUnlockTapped = {

@@ -10,7 +10,6 @@ import android.provider.Settings
 import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import de.mm20.launcher2.comms.gestures.CallGestureTracker
 import de.mm20.launcher2.comms.telephony.CallNotification
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
@@ -18,7 +17,9 @@ import de.mm20.launcher2.comms.telephony.TelosCallSession
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.first
@@ -46,7 +47,7 @@ class CallActivity : BaseActivity(), SensorEventListener {
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
         if (!TelosCallSession.ui.value.hasCall) {
             finish()
             return
@@ -75,7 +76,7 @@ class CallActivity : BaseActivity(), SensorEventListener {
             inCallNotes = snap.inCallNotes
             setContent {
                 ProvideCompositionLocals {
-                    LauncherTheme {
+                    TelosAppTheme(surface = TelosAppSurface.Opaque) {
                         CallScreen(onTerminationBounds = { terminationBounds = it }, onFinished = {
                             CallNotification.cancel(this@CallActivity)
                             finish()

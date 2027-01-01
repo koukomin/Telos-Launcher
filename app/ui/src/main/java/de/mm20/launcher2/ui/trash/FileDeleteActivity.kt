@@ -5,7 +5,8 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 /** Notification delete actions ask the same trash/permanent question as the app screens. */
 class FileDeleteActivity : ComponentActivity() {
@@ -13,7 +14,7 @@ class FileDeleteActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val uri = intent.getStringExtra(EXTRA_URI)?.let(Uri::parse) ?: return finish()
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Transparent) {
                 UriDeleteDialog(uri, onDeleted = {
                     if (intent.hasExtra(EXTRA_NOTIFICATION_ID)) getSystemService(NotificationManager::class.java).cancel(intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0))
                     finish()

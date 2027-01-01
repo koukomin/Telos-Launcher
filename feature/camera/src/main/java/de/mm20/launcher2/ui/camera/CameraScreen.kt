@@ -92,6 +92,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
+/**
+ * Fixed chrome colours for an arbitrary camera preview, not wallpaper/theme colours.
+ * Keep the same white ink, black scrim and amber emphasis for status/control readability.
+ */
+private object CameraPreviewOverlayPalette {
+    val ink = Color.White
+    val backing = Color.Black
+    val attention = Color(0xFFFFC047)
+}
+
 @Serializable data object CameraRoute : NavKey
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -706,10 +716,10 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                             ) {
                                 if (histogram && camera.analysisAvailable && bins.isNotEmpty()) {
                                     Canvas(Modifier.size(128.dp, 56.dp)
-                                        .background(Color.Black.copy(alpha = .5f))
+                                        .background(CameraPreviewOverlayPalette.backing.copy(alpha = .5f))
                                         .semantics { contentDescription = histogramLabel }) {
                                         bins.forEachIndexed { index, height ->
-                                            drawRect(Color.White.copy(alpha = .8f),
+                                            drawRect(CameraPreviewOverlayPalette.ink.copy(alpha = .8f),
                                                 Offset(index * size.width / bins.size, size.height * (1f - height)),
                                                 Size(size.width / bins.size, size.height * height))
                                         }
@@ -717,17 +727,17 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                 }
                                 clippingLabel?.let { label ->
                                     Text(
-                                        stringResource(label), color = Color(0xFFFFC047),
+                                        stringResource(label), color = CameraPreviewOverlayPalette.attention,
                                         style = MaterialTheme.typography.labelMedium,
-                                        modifier = Modifier.background(Color.Black.copy(alpha = .76f), RoundedCornerShape(8.dp))
+                                        modifier = Modifier.background(CameraPreviewOverlayPalette.backing.copy(alpha = .76f), RoundedCornerShape(UiRadius.Small))
                                             .padding(horizontal = 8.dp, vertical = 4.dp),
                                     )
                                 }
                                 lockLabels.forEach { label ->
                                     Text(
-                                        stringResource(label), color = Color.White,
+                                        stringResource(label), color = CameraPreviewOverlayPalette.ink,
                                         style = MaterialTheme.typography.labelMedium,
-                                        modifier = Modifier.background(Color.Black.copy(alpha = .76f), RoundedCornerShape(8.dp))
+                                        modifier = Modifier.background(CameraPreviewOverlayPalette.backing.copy(alpha = .76f), RoundedCornerShape(UiRadius.Small))
                                             .padding(horizontal = 8.dp, vertical = 4.dp),
                                     )
                                 }
@@ -743,15 +753,15 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                         )
                     }
                     if (countdown > 0) Text(countdown.toString(), Modifier.align(Alignment.Center), style = MaterialTheme.typography.displayLarge, color = Color.White)
-                    message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()).background(Color.Black.copy(alpha = .64f), RoundedCornerShape(UiRadius.Medium)).padding(horizontal = UiSpacing.Medium, vertical = UiSpacing.Small), style = MaterialTheme.typography.bodyMedium, color = Color.White) }
+                    message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()).background(CameraPreviewOverlayPalette.backing.copy(alpha = .64f), RoundedCornerShape(UiRadius.Medium)).padding(horizontal = UiSpacing.Medium, vertical = UiSpacing.Small), style = MaterialTheme.typography.bodyMedium, color = CameraPreviewOverlayPalette.ink) }
                     if (!ready && message == null) CircularProgressIndicator(Modifier.align(Alignment.Center))
                     if (exportingVideo) Column(
-                        Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = .64f), RoundedCornerShape(UiRadius.Medium)).padding(UiSpacing.Content),
+                        Modifier.align(Alignment.Center).background(CameraPreviewOverlayPalette.backing.copy(alpha = .64f), RoundedCornerShape(UiRadius.Medium)).padding(UiSpacing.Content),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CircularProgressIndicator()
-                        Text(stringResource(I18nR.string.au_viewer_saving), color = Color.White)
+                        Text(stringResource(I18nR.string.au_viewer_saving), color = CameraPreviewOverlayPalette.ink)
                     }
                 }
             }
@@ -845,7 +855,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                         onClick = action, enabled = !recording && !busy,
                                         shape = RoundedCornerShape(UiRadius.Pill),
                                         // Selected mode must read at a glance over the preview, not by text colour alone.
-                                        color = if (selected) Color(0xFFFFC047) else Color.White.copy(alpha = .14f),
+                                        color = if (selected) CameraPreviewOverlayPalette.attention else CameraPreviewOverlayPalette.ink.copy(alpha = .14f),
                                         contentColor = if (selected) Color.Black else Color.White,
                                         modifier = Modifier.heightIn(min = UiSpacing.TouchTarget)
                                             .semantics { selectedSemantics = selected; contentDescription = description },
@@ -963,7 +973,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                             onClick = { evOpen = !evOpen },
                                             shape = RoundedCornerShape(UiRadius.Pill),
                                             color = Color.Black.copy(alpha = 0.42f),
-                                            contentColor = if (kotlin.math.abs(ev) > 0.05f) Color(0xFFFFC047) else Color.White,
+                                            contentColor = if (kotlin.math.abs(ev) > 0.05f) CameraPreviewOverlayPalette.attention else CameraPreviewOverlayPalette.ink,
                                             modifier = Modifier.heightIn(min = 36.dp)
                                                 .semantics { selectedSemantics = evOpen },
                                         ) {

@@ -42,7 +42,7 @@ internal sealed record TelosReleaseAsset(Version Version, string Tag, string Nam
     long Size, string? Digest, Uri? ChecksumsUrl);
 
 internal sealed record TelosReleaseSelection(TelosReleaseAsset? AndroidApk, Version? NewestAndroid,
-    TelosReleaseAsset? Desktop, Uri? PrebuiltBaseUrl, bool DesktopDiscoveryIncomplete = false);
+    TelosReleaseAsset? Desktop, TelosReleaseAsset? PrebuiltBaseAsset, bool DesktopDiscoveryIncomplete = false);
 
 /// <summary>Unauthenticated, bounded discovery and downloads from the one official repository.</summary>
 internal sealed class TelosReleaseClient(HttpClient client)
@@ -86,7 +86,7 @@ internal sealed class TelosReleaseClient(HttpClient client)
         string apkName = ApkName(abi);
         TelosReleaseAsset? android = null;
         Version? newestAndroid = null;
-        Uri? prebuilt = null;
+        TelosReleaseAsset? prebuilt = null;
 
         void AcceptAndroid(JsonElement item)
         {
@@ -102,7 +102,7 @@ internal sealed class TelosReleaseClient(HttpClient client)
                 android = apk;
                 string guest = abi == "arm64-v8a" ? "arm64" : "x86_64";
                 prebuilt = FindAsset(item, tag!, version, n => n == $"android-base-{guest}.qcow2",
-                    long.MaxValue)?.Url;
+                    MaxDesktopBytes);
             }
         }
 

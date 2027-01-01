@@ -143,6 +143,7 @@ internal static class GuestTelosInstaller
         if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port));
         return async (args, timeout, ct) =>
         {
+            ct.ThrowIfCancellationRequested();
             var psi = new ProcessStartInfo
             {
                 FileName = adbPath, CreateNoWindow = true, UseShellExecute = false,

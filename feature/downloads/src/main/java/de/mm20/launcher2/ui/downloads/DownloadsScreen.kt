@@ -85,7 +85,7 @@ import de.mm20.launcher2.downloads.logic.BlockReason
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.MediaFrame
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.SearchEmptyState
@@ -293,7 +293,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                             label = stringResource(labelRes) + if (count > 0) " $count" else "",
                             selected = filter == f,
                             badge = count.takeIf { it > 0 }?.toString(),
-                            accent = TelosCyber.accentFor(idx),
+                            accent = telosAccentFor(idx),
                             onClick = { filterHistory.select(f) },
                         )
                     } + de.mm20.launcher2.ui.component.TelosHudAction(
@@ -407,7 +407,7 @@ private fun BlockBanner(reason: BlockReason) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -423,7 +423,7 @@ private fun ClipboardBanner(link: String, onAdd: () -> Unit, onDismiss: () -> Un
     Surface(
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -448,13 +448,13 @@ private fun SpeedHeader(tasks: List<DownloadTask>) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .telosTechSurface(borderColor = TelosCyber.NeonGreen, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+            .telosTechSurface(borderColor = telosAccentFor(1), shape = MaterialTheme.shapes.large)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TelosCyberSectionLabel(
             pluralStringResource(I18nR.plurals.dl_header_active, active.size, active.size) + " · " + Formatting.speed(speed),
-            accent = TelosCyber.NeonGreen,
+            accent = telosAccentFor(1),
         )
     }
 }
@@ -506,7 +506,7 @@ private fun SwipeableTaskCard(task: DownloadTask, manager: DownloadManager, onOp
         backgroundContent = {
             val toEnd = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
             Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))
+                Modifier.fillMaxSize().clip(MaterialTheme.shapes.largeIncreased)
                     .background(if (toEnd) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer)
                     .padding(horizontal = 24.dp),
                 contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd,
@@ -538,13 +538,13 @@ private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails
     var menu by remember { mutableStateOf(false) }
     val failed = task.state == DownloadState.Failed
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onOpenDetails),
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.largeIncreased).clickable(onClick = onOpenDetails),
     ) {
         Row(Modifier.padding(if (compact) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.size(44.dp).clip(MaterialTheme.shapes.medium)
                     .background(if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {

@@ -21,7 +21,8 @@ import de.mm20.launcher2.appmanagement.TelosShareGuard
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -43,7 +44,7 @@ class TelosShareGuardActivity : ComponentActivity(), KoinComponent {
 
             withContext(Dispatchers.Main) {
                 setContent {
-                    LauncherTheme {
+                    TelosAppTheme(surface = TelosAppSurface.Transparent) {
                         ShareGuardSheet(
                             isModified = isModified,
                             cleanText = cleanText,
