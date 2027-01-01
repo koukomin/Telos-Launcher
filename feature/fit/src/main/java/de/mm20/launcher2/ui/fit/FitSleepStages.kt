@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.services.health.FitSleepStage
 import de.mm20.launcher2.i18n.R as I18nR
@@ -22,7 +24,15 @@ internal fun FitSleepStageDialog(stages: Map<FitSleepStage, Duration>, onDismiss
         title = { Text(stringResource(I18nR.string.fit_sleep_stages)) },
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Text(stringResource(I18nR.string.fit_facts_known), style = MaterialTheme.typography.bodySmall) }
+                item {
+                    Text(
+                        stringResource(
+                            if (stages.isEmpty()) I18nR.string.fit_no_sleep_data
+                            else I18nR.string.fit_sleep_stage_note
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 FitSleepStage.entries.forEach { stage ->
                     val label = when (stage) {
                         FitSleepStage.Awake -> I18nR.string.fit_sleep_awake
@@ -32,11 +42,25 @@ internal fun FitSleepStageDialog(stages: Map<FitSleepStage, Duration>, onDismiss
                     }
                     item {
                         val duration = stages[stage]
-                        FitSummaryValue(label, duration?.let { "${it.toMinutes()} min" })
-                        if (duration != null) LinearProgressIndicator(
-                            progress = { (duration.seconds.toDouble() / totalSeconds).toFloat().coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        val share = duration?.let {
+                            kotlin.math.round(it.seconds.toDouble() / totalSeconds * 100).toInt()
+                        }
+                        // h/min + share of reported stage time; raw "90 min" and
+                        // truncated sub-minute stages were hard to read.
+                        FitSummaryValue(label, duration?.let { fitMinutesText(it.toMinutes()) + " · $share%" })
+                        if (duration != null) {
+                            val description = stringResource(
+                                I18nR.string.fit_progress_description,
+                                stringResource(label),
+                                fitMinutesText(duration.toMinutes()), "$share%",
+                            )
+                            LinearProgressIndicator(
+                                progress = { (duration.seconds.toDouble() / totalSeconds).toFloat().coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().semantics {
+                                    contentDescription = description
+                                },
+                            )
+                        }
                     }
                 }
             }

@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -114,6 +117,9 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
     var elapsed by remember { mutableLongStateOf(0L) }
     var finished by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start, seconds) {
+        // elapsedRealtime resets on reboot; a restored start in the future
+        // would otherwise stall the timer until the clock catches up.
+        if (start > SystemClock.elapsedRealtime()) { start = 0L; elapsed = 0L }
         while (start > 0) {
             elapsed = (SystemClock.elapsedRealtime() - start).coerceAtLeast(0)
             if (elapsed >= seconds * 1000) { start = 0L; finished = true; break }
@@ -141,7 +147,10 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                     }) { Text(whenText) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(I18nR.string.web_app_shortcut_enable_notifications), Modifier.weight(1f))
-                        Switch(reminder, onCheckedChange = {
+                        val reminderLabel = stringResource(I18nR.string.web_app_shortcut_enable_notifications)
+                        Switch(reminder, modifier = Modifier.semantics {
+                            contentDescription = reminderLabel
+                        }, onCheckedChange = {
                             if (it && !FitBedtime.canNotify(context) && Build.VERSION.SDK_INT >= 33) {
                                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
@@ -151,7 +160,17 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                             }
                         })
                     }
-                    if (permissionDenied) Text(stringResource(I18nR.string.permission_grant), color = MaterialTheme.colorScheme.error)
+                    if (permissionDenied) {
+                        Text(stringResource(I18nR.string.permission_grant), color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                )
+                            }
+                        }) { Text(stringResource(I18nR.string.fit_open_notification_settings)) }
+                    }
                 }
                 item {
                     HorizontalDivider()
@@ -161,17 +180,20 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                             FilterChip(seconds == value, { seconds = value; finished = false }, { Text("${value / 60} min") }, enabled = !active)
                         }
                     }
-                    Canvas(Modifier.fillMaxWidth().height(112.dp)) {
-                        drawCircle(accent.copy(alpha = .15f), size.minDimension * .46f)
-                        drawCircle(accent, size.minDimension * (.18f + .24f * progress))
-                    }
-                    Text(stringResource(when {
+                    val phaseText = stringResource(when {
                         finished -> I18nR.string.action_done
                         !active -> I18nR.string.fit_breathing
                         inhale -> I18nR.string.fit_inhale
                         else -> I18nR.string.fit_exhale
-                    }) + " · " + FitGpsMath.displayTime((seconds - elapsed.takeIf { active || finished }.orZero() / 1000).coerceAtLeast(0)),
-                        style = MaterialTheme.typography.titleMedium)
+                    }) + " · " + FitGpsMath.displayTime((seconds - elapsed.takeIf { active || finished }.orZero() / 1000).coerceAtLeast(0))
+                    Canvas(
+                        Modifier.fillMaxWidth().height(112.dp)
+                            .clearAndSetSemantics { contentDescription = phaseText }
+                    ) {
+                        drawCircle(accent.copy(alpha = .15f), size.minDimension * .46f)
+                        drawCircle(accent, size.minDimension * (.18f + .24f * progress))
+                    }
+                    Text(phaseText, style = MaterialTheme.typography.titleMedium)
                     Button(onClick = {
                         if (active) { start = 0L; elapsed = 0 }
                         else { elapsed = 0; finished = false; start = SystemClock.elapsedRealtime() }

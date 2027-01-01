@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -116,8 +120,10 @@ internal fun FitOverview(
     val (layout, changeLayout) = rememberFitTodayLayout()
     var customize by rememberSaveable { mutableStateOf(false) }
     if (customize) FitTodaySettings(layout, changeLayout, onDismiss = { customize = false })
+    Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        // Cap the column on landscape/tablet widths instead of stretching cards.
+        modifier = Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -145,25 +151,45 @@ internal fun FitOverview(
                 FitTodayCard.Activity -> item("activity") {
                     FitSummaryCard(I18nR.string.fit_steps_motion, TelosCyber.NeonGreen) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.Center) {
+                            val gaugeDescription = stringResource(
+                                I18nR.string.fit_progress_description,
+                                stringResource(I18nR.string.fit_steps),
+                                displaySteps?.let(numbers::format) ?: "—",
+                                numbers.format(goals.stepGoal),
+                            )
                             TelosRadialGauge(
                                 progress = fitProgress(displaySteps, goals.stepGoal),
                                 valueText = displaySteps?.let(numbers::format) ?: "—",
                                 labelText = stringResource(I18nR.string.fit_steps_short),
                                 accentColor = TelosCyber.NeonGreen, size = 116.dp,
+                                modifier = Modifier.clearAndSetSemantics {
+                                    contentDescription = gaugeDescription
+                                },
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
                                     (displaySteps?.let(numbers::format) ?: "—") + " / " + numbers.format(goals.stepGoal),
                                     style = MaterialTheme.typography.titleLarge,
                                 )
+                                // Steps are max(sensor, Health Connect) in the ViewModel,
+                                // so equality cannot prove the source. Show progress to
+                                // the goal instead of a possibly false attribution.
                                 if (displaySteps != null) Text(
-                                    stringResource(if (health.day.steps == steps.toLong()) I18nR.string.fit_source_health_connect else I18nR.string.fit_hardware_sensor),
+                                    if (displaySteps >= goals.stepGoal && goals.stepGoal > 0)
+                                        stringResource(I18nR.string.fit_steps_goal_reached)
+                                    else stringResource(
+                                        I18nR.string.fit_steps_remaining,
+                                        numbers.format((goals.stepGoal - displaySteps).coerceAtLeast(0)),
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                FitSummaryValue(I18nR.string.fit_distance, health.day.distanceMeters?.let { decimals.format(it / 1000.0) + " km" })
-                                FitSummaryValue(I18nR.string.fit_active_time, health.day.exerciseMinutes?.let { numbers.format(it) + " min" })
+                                FitSummaryValue(I18nR.string.fit_distance, health.day.distanceMeters
+                                    ?.takeIf { it.isFinite() && it >= 0 }
+                                    ?.let { if (it < 1000.0) numbers.format(it.toLong()) + " m" else decimals.format(it / 1000.0) + " km" })
+                                FitSummaryValue(I18nR.string.fit_active_time, health.day.exerciseMinutes?.let { fitMinutesText(it) })
                                 // Local sessions may already be in Health Connect; never add them to its total.
-                                if (exercises.isNotEmpty()) FitSummaryValue(I18nR.string.fit_training, numbers.format(exercises.sumOf { it.minutes }) + " min")
+                                if (exercises.isNotEmpty()) FitSummaryValue(I18nR.string.fit_training, fitMinutesText(exercises.sumOf { it.minutes.toLong() }))
                                 FitSummaryValue(I18nR.string.fit_calories, health.day.caloriesKcal?.let {
                                     numbers.format(FitEnergy.toDisplay(it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), goals.useKj)) + " " + FitEnergy.unitLabel(goals.useKj)
                                 })
@@ -185,7 +211,17 @@ internal fun FitOverview(
                 FitTodayCard.Water -> if (localReady) item("water") {
                         FitSummaryCard(I18nR.string.fit_water, TelosCyber.NeonCyan) {
                             Text("${numbers.format(water)} / ${numbers.format(waterGoal)} ml", style = MaterialTheme.typography.titleLarge)
-                            LinearProgressIndicator(progress = { fitProgress(water, waterGoal) }, modifier = Modifier.fillMaxWidth())
+                            val waterDescription = stringResource(
+                                I18nR.string.fit_progress_description,
+                                stringResource(I18nR.string.fit_water),
+                                numbers.format(water) + " ml", numbers.format(waterGoal) + " ml",
+                            )
+                            LinearProgressIndicator(
+                                progress = { fitProgress(water, waterGoal) },
+                                modifier = Modifier.fillMaxWidth().semantics {
+                                    contentDescription = waterDescription
+                                },
+                            )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilledTonalButton(onClick = { onWater(250) }) { Text("+250 ml") }
                                 FilledTonalButton(onClick = { onWater(500) }) { Text("+500 ml") }
@@ -195,7 +231,16 @@ internal fun FitOverview(
                     }
                 FitTodayCard.Sleep -> item("sleep") {
                     FitSummaryCard(I18nR.string.au_music_sleep, TelosCyber.NeonCyan) {
-                        Text(health.day.sleepHours?.let { decimals.format(it) + " h" } ?: "—", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            health.day.sleepHours?.takeIf { it.isFinite() && it >= 0f }
+                                ?.let { fitMinutesText(kotlin.math.round(it * 60f).toLong()) } ?: "—",
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        if (health.day.sleepHours == null) Text(
+                            stringResource(I18nR.string.fit_no_sleep_data),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (health.day.sleepStages != null) TextButton(onClick = onOpenSleep) { Text(stringResource(I18nR.string.dl_details)) }
                             TextButton(onClick = { onOpenTrends(FitTrendMetric.Sleep) }) { Text(stringResource(I18nR.string.fit_trends)) }
@@ -205,14 +250,23 @@ internal fun FitOverview(
                 }
                 FitTodayCard.Body -> item("body") {
                     FitSummaryCard(I18nR.string.fit_weight, TelosCyber.NeonOrange) {
-                        FitSummaryValue(I18nR.string.fit_weight, weight?.let { decimals.format(it) + " kg" })
-                        FitSummaryValue(I18nR.string.fit_heart_rate, health.day.heartRateBpm?.let { numbers.format(it) + " bpm" })
+                        FitSummaryValue(I18nR.string.fit_weight, weight?.takeIf { it.isFinite() && it > 0f }?.let { decimals.format(it) + " kg" })
+                        // The snapshot value is BPM_AVG for the day, not a live reading.
+                        FitSummaryValue(I18nR.string.fit_heart_rate_average, health.day.heartRateBpm?.takeIf { it > 0 }?.let { numbers.format(it) + " bpm" })
+                        if (weight == null && health.day.heartRateBpm == null && health.day.bodyFatPercent == null) Text(
+                            stringResource(I18nR.string.fit_no_body_data),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         health.day.bodyFatPercent?.let { fat ->
                             val measured = health.day.bodyFatAt?.atZone(ZoneId.systemDefault())?.toLocalDate()
                                 ?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
                             FitSummaryValue(I18nR.string.fit_body_fat, listOfNotNull(decimals.format(fat) + "%", measured).joinToString(" · "))
                         }
-                        if (weight != null && height != null && height > 0f && weight > 0f) {
+                        // Sanity bounds only: a mistyped height (e.g. metres in a cm
+                        // field) must not produce an absurd BMI category.
+                        if (weight != null && height != null && weight.isFinite() && height.isFinite() &&
+                            weight in 20f..500f && height in 50f..250f) {
                             val bmi = weight / ((height / 100f) * (height / 100f))
                             val category = when {
                                 bmi < 18.5f -> I18nR.string.fit_bmi_underweight
@@ -221,6 +275,11 @@ internal fun FitOverview(
                                 else -> I18nR.string.fit_bmi_obese
                             }
                             FitSummaryValue(I18nR.string.fit_bmi_title, decimals.format(bmi) + " · " + stringResource(category))
+                            Text(
+                                stringResource(I18nR.string.fit_bmi_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         TextButton(onClick = { onOpenTrends(FitTrendMetric.Weight) }) { Text(stringResource(I18nR.string.fit_trends)) }
                     }
@@ -250,6 +309,7 @@ internal fun FitOverview(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -265,7 +325,10 @@ internal fun FitSummaryCard(
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(title), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             content()
         }
     }
@@ -273,8 +336,18 @@ internal fun FitSummaryCard(
 
 @Composable
 internal fun FitSummaryValue(@StringRes label: Int, value: String?) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+    // Read label and value as one item instead of two separate stops.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center,
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+    ) {
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value ?: "—", style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+/** "45 min" / "1 h 30 min" instead of decimal hours or raw minute totals. */
+internal fun fitMinutesText(totalMinutes: Long): String {
+    val minutes = totalMinutes.coerceAtLeast(0L)
+    return if (minutes < 60L) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }

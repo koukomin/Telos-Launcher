@@ -18,19 +18,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import de.mm20.launcher2.services.health.HealthPermissions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import kotlinx.serialization.Serializable
@@ -120,9 +119,6 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
         }
     }
 
-    val neonGreen = Color(0xFF00E676)
-    val neonCyan = Color(0xFF00F0FF)
-    val neonOrange = Color(0xFFFF9100)
 
     de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold(
         title = stringResource(I18nR.string.fit_title),
@@ -163,6 +159,11 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
 
         if (showWellness) FitWellnessDialog { showWellness = false }
         if (showWeek && diaryLoaded) FitWeeklyReview(repository, health, goals) { showWeek = false }
+        // If a refresh drops the stages while the dialog is requested, clear the
+        // request instead of letting the dialog pop up on a later refresh.
+        LaunchedEffect(showSleep, health.day.sleepStages) {
+            if (showSleep && health.day.sleepStages == null) showSleep = false
+        }
         if (showSleep) {
             health.day.sleepStages?.let { FitSleepStageDialog(it) { showSleep = false } }
         }
@@ -235,7 +236,7 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
                         onOpenSteps = { trendMetric = FitTrendMetric.Steps; tabHistory.select(FitTab.Trends) },
                     )
                 } else {
-                    FitNutritionPane(viewModel, repository, barcode, diaryDay, neonCyan, neonGreen, neonOrange,
+                    FitNutritionPane(viewModel, repository, barcode, diaryDay, TelosCyber.NeonCyan, TelosCyber.NeonGreen, TelosCyber.NeonOrange,
                         onOpenActivity = { tabHistory.select(FitTab.Activity) }) {
                         scope.launch { snackbar.showSnackbar(journalError) }
                     }
@@ -254,24 +255,27 @@ private fun CycleTrackerCard(
         Button(onClick = onLogPeriodStart) { Text(stringResource(I18nR.string.fit_log_period)) }
         return
     }
-    val millisPerDay = 86400000L
-    val now = System.currentTimeMillis()
-    val daysSinceStart = Math.max(1, ((now - lastPeriodDateMillis) / millisPerDay).toInt() + 1)
-    val currentDayInCycle = ((daysSinceStart - 1) % cycleLengthDays) + 1
-
+    // Guard against a corrupt/future stored value: cycleLengthDays == 0 would
+    // crash on the modulo, and a future start must not read as day 1.
+    val cycleLength = cycleLengthDays.coerceIn(15, 60)
+    val elapsedDays = ((System.currentTimeMillis() - lastPeriodDateMillis) / 86_400_000L)
+        .coerceAtLeast(0L)
+    val (currentDayInCycle, daysUntilNext) = fitCycleDay(elapsedDays, cycleLength)
+    // Phase boundaries scale with the user's cycle length (ovulation is
+    // estimated ~14 days before the next period) instead of assuming 28 days.
+    // These are estimates, labelled as such; never a fertility claim.
+    val ovulationDay = (cycleLength - 14).coerceAtLeast(6)
     val phase = when {
-        currentDayInCycle in 1..5 -> "Menstrual Phase 🩸"
-        currentDayInCycle in 6..12 -> "Follicular Phase 🌿"
-        currentDayInCycle in 13..16 -> "Ovulation Window 🌸"
-        else -> "Luteal Phase 🍂"
+        currentDayInCycle in 1..5 -> I18nR.string.fit_cycle_phase_menstrual
+        currentDayInCycle < ovulationDay - 2 -> I18nR.string.fit_cycle_phase_follicular
+        currentDayInCycle <= ovulationDay + 1 -> I18nR.string.fit_cycle_phase_ovulation
+        else -> I18nR.string.fit_cycle_phase_luteal
     }
-
-    val daysUntilNext = cycleLengthDays - currentDayInCycle
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .telosTechCard(borderColor = Color(0xFFFF007F)),
+            .telosTechCard(borderColor = TelosCyber.NeonMagenta),
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -281,25 +285,53 @@ private fun CycleTrackerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(stringResource(I18nR.string.fit_cycle_tracker), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(stringResource(I18nR.string.fit_cycle_day, currentDayInCycle, cycleLengthDays), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF007F))
+                Text(
+                    stringResource(I18nR.string.fit_cycle_day, currentDayInCycle, cycleLength),
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    // Theme token, not neon pink: pink on a light surface is ~3.9:1.
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
 
             Spacer(Modifier.height(8.dp))
 
-            Text(stringResource(I18nR.string.fit_phase, phase), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(I18nR.string.fit_phase, stringResource(phase)),
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             Spacer(Modifier.height(2.dp))
-            Text(stringResource(I18nR.string.fit_predicted_period, daysUntilNext), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                if (daysUntilNext == 1) stringResource(I18nR.string.fit_predicted_period_tomorrow)
+                else stringResource(I18nR.string.fit_predicted_period, daysUntilNext),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                stringResource(I18nR.string.fit_cycle_estimate_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             Spacer(Modifier.height(12.dp))
 
-            Button(
-                onClick = onLogPeriodStart,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF007F)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(I18nR.string.fit_log_period), color = Color.White, fontSize = 11.sp)
+            // Default button colours keep the label at theme contrast in both modes.
+            Button(onClick = onLogPeriodStart, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(I18nR.string.fit_log_period))
             }
         }
     }
 }
 
+
+/**
+ * Day within the current cycle (1-based) and whole days until the next
+ * predicted start. On the last day of a cycle the next start is tomorrow
+ * (1), and on day 1 it is a full cycle away.
+ */
+internal fun fitCycleDay(elapsedDays: Long, cycleLengthDays: Int): Pair<Int, Int> {
+    val length = cycleLengthDays.coerceAtLeast(1)
+    val day = (elapsedDays.coerceAtLeast(0L) % length).toInt() + 1
+    return day to (length - day + 1)
+}
