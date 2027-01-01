@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="akou_retry">Retry</string>
+    <string name="akou_history_loading">Loading history…</string>
+    <string name="akou_history_empty">No recognized songs yet. Tap the orb while music is playing.</string>
+    <string name="akou_history_all">All history (%1$d)</string>
+    <string name="akou_history_search">Search history</string>
+    <string name="akou_delete_confirm">Remove “%1$s” by %2$s from history?</string>
+    <string name="akou_clear_confirm">Remove all %1$d recognized songs from history? This cannot be undone.</string>
+    <string name="akou_stop_listening">Stop listening</string>
+</resources>

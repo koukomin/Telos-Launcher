@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,17 +51,32 @@ internal fun DrawerAlphabetBar(
         }) {
             Icon(painterResource(BaseR.drawable.sort_24px), contentDescription = stringResource(I18nR.string.drawer_alphabet_index))
         }
-        if (expanded) {
+        if (expanded && letters.isEmpty()) {
+            Text(
+                text = stringResource(I18nR.string.all2_drawer_no_letters),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+        } else if (expanded) {
             LazyRow(modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)) {
                 items(letters, key = { it.label }) { letter ->
                     val confirmation = stringResource(I18nR.string.drawer_selected_letter, letter.label)
-                    TextButton(onClick = { selectedLetter = letter.label; onLetter(letter) },
+                    val isCurrent = letter.label == currentInitial
+                    TextButton(
+                        onClick = { selectedLetter = letter.label; onLetter(letter) },
+                        colors = if (isCurrent) ButtonDefaults.textButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) else ButtonDefaults.textButtonColors(),
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics {
+                            if (isCurrent) selected = true
                             if (selectedLetter == letter.label) {
                                 stateDescription = confirmation
                                 liveRegion = LiveRegionMode.Polite
                             }
-                        }) {
+                        },
+                    ) {
                         Text(letter.label)
                     }
                 }

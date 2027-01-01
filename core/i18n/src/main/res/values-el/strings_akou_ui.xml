@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="akou_retry">Δοκίμασε ξανά</string>
+    <string name="akou_history_loading">Φόρτωση ιστορικού…</string>
+    <string name="akou_history_empty">Δεν υπάρχουν αναγνωρισμένα τραγούδια ακόμα. Πάτα την σφαίρα ενώ παίζει μουσική.</string>
+    <string name="akou_history_all">Όλο το ιστορικό (%1$d)</string>
+    <string name="akou_history_search">Αναζήτηση ιστορικού</string>
+    <string name="akou_delete_confirm">Αφαίρεση του «%1$s» από %2$s από το ιστορικό;</string>
+    <string name="akou_clear_confirm">Αφαίρεση και των %1$d αναγνωρισμένων τραγουδιών από το ιστορικό; Δεν αναιρείται.</string>
+    <string name="akou_stop_listening">Διακοπή ακρόασης</string>
+</resources>

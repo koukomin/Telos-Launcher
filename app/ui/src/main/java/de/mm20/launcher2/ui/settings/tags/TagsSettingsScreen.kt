@@ -12,6 +12,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,16 @@ fun TagsSettingsScreen() {
         title = stringResource(I18nR.string.preference_screen_tags),
         helpUrl = "https://koukomin.github.io/Telos-Launcher/docs/user-guide/concepts/tags"
     ) {
+        if (tags.isEmpty()) {
+            item {
+                Text(
+                    text = stringResource(I18nR.string.all2_tags_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            }
+        }
         item {
             PreferenceCategory {
                 for (tag in tags) {
@@ -144,14 +155,28 @@ fun TagsSettingsScreen() {
                     onClick = {
                         viewModel.autoCategorizeApps(context)
                     }) {
-                    Icon(
-                        painterResource(BaseR.drawable.auto_awesome_24dp),
-                        null,
-                        modifier = Modifier
-                            .padding(end = ButtonDefaults.IconSpacing)
-                            .size(ButtonDefaults.IconSize)
+                    if (autoCategorizing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .padding(end = ButtonDefaults.IconSpacing)
+                                .size(ButtonDefaults.IconSize),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Icon(
+                            painterResource(BaseR.drawable.auto_awesome_24dp),
+                            null,
+                            modifier = Modifier
+                                .padding(end = ButtonDefaults.IconSpacing)
+                                .size(ButtonDefaults.IconSize)
+                        )
+                    }
+                    Text(
+                        stringResource(
+                            if (autoCategorizing) I18nR.string.all2_tags_auto_categorizing
+                            else I18nR.string.tags_auto_categorize
+                        )
                     )
-                    Text(stringResource(I18nR.string.tags_auto_categorize))
                 }
             }
         }
@@ -175,10 +200,13 @@ fun TagsSettingsScreen() {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteTag(deleting)
-                    tagToDelete = null
-                }) {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteTag(deleting)
+                        tagToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
                     Text(stringResource(I18nR.string.menu_delete))
                 }
             },

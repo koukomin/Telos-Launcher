@@ -63,6 +63,12 @@ object CalcEngine {
     }
 
     private class Parser(source: String, private val degrees: Boolean) {
+        // Pasted/typed input must never overflow the stack via deep nesting or long unary chains.
+        private var depth = 0
+        private fun <T> nested(block: () -> T): T {
+            if (++depth > MAX_DEPTH) throw CalcException("Too deeply nested")
+            try { return block() } finally { depth-- }
+        }
         private val s = source
             .replace('×', '*').replace('÷', '/').replace('−', '-').replace('–', '-')
             .replace(',', '.').replace("\\s".toRegex(), "")
@@ -70,6 +76,7 @@ object CalcEngine {
 
         fun parse(): Double {
             if (s.isEmpty()) throw CalcException("Empty")
+            if (s.length > MAX_LENGTH) throw CalcException("Too long")
             val (value, _) = expression()
             if (pos != s.length) throw CalcException("Unexpected '${s[pos]}'")
             return value
@@ -122,16 +129,18 @@ object CalcEngine {
 
         private fun startsOperand(c: Char) = c.isDigit() || c == '.' || c == '(' || c == 'π' || c == '√' || c.isLetter()
 
-        private fun unary(): Pair<Double, Boolean> {
-            if (accept('-')) { val (v, p) = unary(); return -v to p }
-            if (accept('+')) return unary()
-            return power()
+        private fun unary(): Pair<Double, Boolean> = nested {
+            when {
+                accept('-') -> { val (v, p) = unary(); -v to p }
+                accept('+') -> unary()
+                else -> power()
+            }
         }
 
         private fun power(): Pair<Double, Boolean> {
             val (base, pct) = postfix()
             if (accept('^')) {
-                val (exponent, _) = unary()
+                val (exponent, _) = nested { unary() }
                 return base.pow(exponent) to false
             }
             return base to pct
@@ -156,7 +165,7 @@ object CalcEngine {
                 c.isDigit() || c == '.' -> number()
                 c == '(' -> {
                     pos++
-                    val (v, _) = expression()
+                    val (v, _) = nested { expression() }
                     accept(')') // a missing bracket at the end is tolerated
                     v
                 }
@@ -170,7 +179,7 @@ object CalcEngine {
         private fun operandOfFunction(): Double {
             if (peek() == '(') {
                 pos++
-                val (v, _) = expression()
+                val (v, _) = nested { expression() }
                 accept(')')
                 return v
             }
@@ -203,7 +212,9 @@ object CalcEngine {
             return when (name) {
                 "sin" -> snapZero(sin(rad))
                 "cos" -> snapZero(cos(rad))
-                "tan" -> snapZero(tan(rad))
+                // tan is undefined at odd multiples of a quarter turn; the raw value there is
+                // huge floating-point noise (tan(90°) = 1.6E16), not a result.
+                "tan" -> if (abs(cos(rad)) < 1e-14) throw CalcException("tan undefined") else snapZero(tan(rad))
                 "asin" -> asin(arg).let { if (degrees) Math.toDegrees(it) else it }
                 "acos" -> acos(arg).let { if (degrees) Math.toDegrees(it) else it }
                 "atan" -> atan(arg).let { if (degrees) Math.toDegrees(it) else it }
@@ -223,6 +234,11 @@ object CalcEngine {
 
         /** sin(180°) is 1.2E-16 in floating point, but 0 for the user */
         private fun snapZero(v: Double) = if (abs(v) < 1e-14) 0.0 else v
+
+        private companion object {
+            const val MAX_DEPTH = 64
+            const val MAX_LENGTH = 500
+        }
 
         private fun factorial(x: Double): Double {
             if (x < 0 || x != Math.floor(x) || x > 170) throw CalcException("Factorial")

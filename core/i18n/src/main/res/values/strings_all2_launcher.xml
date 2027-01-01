@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all2_loading">Loading…</string>
+    <string name="all2_retry">Retry</string>
+    <string name="all2_calc_clear_history_confirm">All saved calculations will be deleted. This cannot be undone.</string>
+    <string name="all2_calc_units_unavailable">This converter is not available right now.</string>
+    <string name="all2_calc_vat_rate_invalid">Enter a VAT rate between 0 and 1000.</string>
+    <string name="all2_weather_noaa_nws">NOAA · National Weather Service advisories</string>
+    <string name="all2_weather_noaa_nhc">NOAA · National Hurricane Center</string>
+    <string name="all2_weather_nws_title">National Weather Service advisories</string>
+    <string name="all2_weather_advisories_failed">Could not load advisories. Check your connection and try again.</string>
+    <string name="all2_weather_breezy_missing">Breezy Weather is not installed, so its location settings cannot be opened.</string>
+    <string name="all2_notification_permission_denied">Notification permission was denied, so this was turned off.</string>
+    <string name="all2_weather_daily_time_summary">Daily forecast notification time</string>
+    <string name="all2_weather_clear_data">Clear weather data</string>
+    <string name="all2_weather_clear_data_summary">Remove weather data from database</string>
+    <string name="all2_weather_clear_data_confirm">Cached weather data will be deleted and downloaded again when needed.</string>
+    <string name="all2_weather_location_not_set">Not set</string>
+    <string name="all2_voice_search_unavailable">Voice search is not available on this device.</string>
+    <string name="all2_filters_active">Some search filters are active</string>
+    <string name="all2_filters_inactive">No search filters are active</string>
+    <string name="all2_drawer_no_letters">No sections</string>
+    <string name="all2_tags_empty">No tags yet. Create a tag or let Telos categorize your apps automatically.</string>
+    <string name="all2_tags_auto_categorizing">Categorizing…</string>
+    <string name="all2_hidden_items_empty">Nothing is hidden. Items you hide from search will be listed here.</string>
+</resources>

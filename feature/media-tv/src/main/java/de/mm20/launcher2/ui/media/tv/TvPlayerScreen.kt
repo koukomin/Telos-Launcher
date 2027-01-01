@@ -13,6 +13,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -263,7 +267,8 @@ fun TvPlayerDialog(
                 val showStatus = error != null || reconnecting || recovering || (buffering && !playing)
                 if (showStatus) {
                     Column(
-                        Modifier.align(Alignment.Center).padding(32.dp),
+                        Modifier.align(Alignment.Center).padding(32.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -377,7 +382,12 @@ fun TvPlayerDialog(
                                         style = MaterialTheme.typography.bodyMedium,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.fillMaxWidth().clickable { epgSheet = nowProg },
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable(
+                                                onClickLabel = stringResource(I18nR.string.mrtv_tv_programme_details),
+                                                role = Role.Button,
+                                            ) { epgSheet = nowProg }
+                                            .padding(vertical = 6.dp),
                                     )
                                     val span = (nowProg.stop - nowProg.start).coerceAtLeast(1L)
                                     val done = ((System.currentTimeMillis() - nowProg.start).toFloat() / span).coerceIn(0f, 1f)
@@ -385,7 +395,7 @@ fun TvPlayerDialog(
                                         progress = { done },
                                         modifier = Modifier.fillMaxWidth().height(3.dp),
                                         color = Color.White,
-                                        trackColor = Color(0x44FFFFFF),
+                                        trackColor = Color(0x66FFFFFF),
                                     )
                                 }
                                 if (nextProg != null) {
@@ -396,7 +406,12 @@ fun TvPlayerDialog(
                                         ),
                                         color = Color(0xCCFFFFFF),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.fillMaxWidth().clickable { epgSheet = nextProg },
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable(
+                                                onClickLabel = stringResource(I18nR.string.mrtv_tv_programme_details),
+                                                role = Role.Button,
+                                            ) { epgSheet = nextProg }
+                                            .padding(vertical = 6.dp),
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )

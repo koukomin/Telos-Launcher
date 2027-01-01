@@ -222,6 +222,9 @@ private fun MineCell(state: MinerGameState, index: Int, size: Dp) {
         MinerCellState.Number -> stringResource(R.string.task_c_miner_cell_number, count)
     }
     val flagLabel = stringResource(R.string.task_c_miner_toggle_flag)
+    val positionLabel = stringResource(
+        R.string.cfit_cell_position, index / MINE_GRID + 1, index % MINE_GRID + 1,
+    )
     val cellShape = RoundedCornerShape(size * 0.14f)
 
     Box(
@@ -237,7 +240,7 @@ private fun MineCell(state: MinerGameState, index: Int, size: Dp) {
                 }
             )
             .semantics {
-                contentDescription = cellLabel
+                contentDescription = cellLabel + ". " + positionLabel
                 role = Role.Button
                 onLongClick(label = flagLabel) { state.toggleFlag(index); true }
             }
