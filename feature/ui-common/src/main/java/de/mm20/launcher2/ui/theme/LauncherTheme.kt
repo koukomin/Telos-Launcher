@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import de.mm20.launcher2.preferences.ColorScheme as ColorSchemePref
@@ -194,6 +196,25 @@ fun LauncherTheme(
                 window.isNavigationBarContrastEnforced = false
             }
         }
+    }
+
+    // Publish the resolved scheme for non-Compose hosts (widgets, raw-View
+    // overlays, platform dialogs, notification accents) via the sync snapshot.
+    val snapshotContext = LocalContext.current
+    SideEffect {
+        de.mm20.launcher2.theme.TelosThemeSnapshot.write(
+            snapshotContext,
+            de.mm20.launcher2.theme.TelosThemeColors(
+                dark = darkTheme,
+                accent = colorScheme.primary.toArgb(),
+                onAccent = colorScheme.onPrimary.toArgb(),
+                surface = colorScheme.surface.toArgb(),
+                onSurface = colorScheme.onSurface.toArgb(),
+                onSurfaceVariant = colorScheme.onSurfaceVariant.toArgb(),
+                surfaceContainerHigh = colorScheme.surfaceContainerHigh.toArgb(),
+                outline = colorScheme.outline.toArgb(),
+            ),
+        )
     }
 
     CompositionLocalProvider(
