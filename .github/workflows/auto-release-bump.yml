@@ -9,6 +9,22 @@ on:
       - 'fastlane/**'
       - 'version.properties'
       - '.artifacts/**'
+      - 'tools/telos-android-vm/**'
+      - 'tools/windows-android-vm/**'
+      - 'tools/telos-linux-de/**'
+      - '.github/workflows/build-desktop-vm.yml'
+      - '.github/workflows/build-windows-vm.yml'
+      - '.github/workflows/build-linux-de.yml'
+      - 'global.json'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'tools/global.json'
+      - 'tools/Directory.Build.*'
+      - 'tools/Directory.Packages.props'
+      - 'tools/NuGet.Config'
+      - 'tools/nuget.config'
   workflow_dispatch:
 
 concurrency:
@@ -21,13 +37,15 @@ permissions:
 
 jobs:
   bump:
-    if: github.repository == 'koukomin/Telos-Launcher' && github.actor != 'dependabot[bot]'
+    if: github.repository == 'koukomin/Telos-Launcher' && github.ref == 'refs/heads/main' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # A queued bump must start from the current main, not a stale push SHA.
+          ref: main
           token: ${{ secrets.RELEASE_PAT || github.token }}
       - name: Check if already bumped
         id: check
@@ -60,10 +78,19 @@ jobs:
           git add version.properties fastlane/metadata/android/*/changelogs/*.txt
           git commit -m "chore(release): bump to v${NEW_VERSION}"
           git tag "v${NEW_VERSION}"
-          git push origin main --tags
+          # Do not push unrelated local tags or leave a tag behind if main fails.
+          git push --atomic origin main "refs/tags/v${NEW_VERSION}"
       - name: Trigger build-release
         if: steps.check.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PAT || github.token }}
+          RELEASE_PAT_CONFIGURED: ${{ secrets.RELEASE_PAT != '' }}
         run: |
-          gh workflow run build-release.yml --ref "v${NEW_VERSION}"
+          set -euo pipefail
+          if [ "$RELEASE_PAT_CONFIGURED" = true ]; then
+            # The PAT push triggers the canonical tag workflow automatically.
+            echo "Tag push will start the release workflow."
+          else
+            # GITHUB_TOKEN pushes do not trigger workflows; dispatch once.
+            gh workflow run build-release.yml --ref "v${NEW_VERSION}"
+          fi

@@ -664,7 +664,8 @@ public partial class MainWindow : Window
         }
 
         HomeModeText.Text = Capitalize(_cfg.InstallMode);
-        HomeTelosVerText.Text = _cfg.CurrentTelosVersion == "0.0.0" ? "Latest" : $"v{_cfg.CurrentTelosVersion}";
+        HomeTelosVerText.Text = !_cfg.CurrentTelosVersionConfirmed ? "Not confirmed"
+            : _cfg.CurrentTelosVersion == "0.0.0" ? "Not installed" : $"v{_cfg.CurrentTelosVersion}";
         HomeAndroidVerText.Text = _cfg.CurrentAndroidVersion;
         HomeTelosAutoText.Text = _cfg.AutoUpdateTelos ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
         HomeTelosAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateTelos ? "#10B981" : "#9CA3AF");
@@ -820,7 +821,8 @@ public partial class MainWindow : Window
         StepBootStatus.Text = _cfg.BootFromInstalledDiskOnly ? "✓ Disk Only" : "ISO + Built-in Screen";
         StepBootStatus.Foreground = SolidColorBrush.Parse(_cfg.BootFromInstalledDiskOnly ? "#10B981" : "#38BDF8");
 
-        StepTelosStatus.Text = apkOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_auto_on_start");
+        StepTelosStatus.Text = apkOk ? "Cached APK · verified again before installation"
+            : _cfg.AutoUpdateTelos ? Localization.T("step_auto_on_start") : "Automatic update disabled";
         StepTelosStatus.Foreground = SolidColorBrush.Parse(apkOk ? "#10B981" : "#38BDF8");
 
         QuickDownloadAndroidBtn.IsVisible = !imgOk;
@@ -1639,35 +1641,48 @@ public partial class MainWindow : Window
             var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
             _pendingTelosUpdate = info;
             InstallTelosBtn.IsEnabled = !string.IsNullOrEmpty(info.ApkUrl);
-            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(info.DesktopAssetUrl);
-            TelosUpdateStatusText.Text = info.Available
-                ? $"Update available: v{info.LatestVersion} ({PlatformInfo.PreferredApkAssetName})"
-                : $"Up to date (latest: v{info.LatestVersion})";
+            InstallDesktopUpdateBtn.IsEnabled = info.DesktopUpdateAvailable && !string.IsNullOrEmpty(info.DesktopAssetSha256);
+            TelosUpdateStatusText.Text = info.ApkUrl == null
+                ? $"No published compatible {PlatformInfo.PreferredApkAssetName} found."
+                : info.Available
+                    ? $"Compatible update: v{info.LatestVersion} ({PlatformInfo.PreferredApkAssetName})"
+                    : $"Latest compatible APK: v{info.LatestVersion}; guest last confirmed: {HomeTelosVerText.Text}.";
+            if (info.NewestAndroidVersion != null && info.NewestAndroidVersion != info.LatestVersion)
+                TelosUpdateStatusText.Text += $" Newest published Android v{info.NewestAndroidVersion} lacks this compatible APK.";
 
             var runningVer = UpdateEngine.GetRunningAppVersion();
             if (!string.IsNullOrEmpty(info.DesktopAssetName))
             {
                 var sizeMb = info.DesktopAssetSize > 0 ? $" ({info.DesktopAssetSize / (1024.0 * 1024.0):F1} MB)" : string.Empty;
-                var hashTag = !string.IsNullOrWhiteSpace(info.DesktopAssetSha256) ? " · SHA-256 verified" : string.Empty;
-                DesktopUpdateStatusText.Text = info.DesktopUpdateAvailable
-                    ? $"Desktop VM update: v{runningVer} → v{info.LatestVersion} · {info.DesktopAssetName}{sizeMb}{hashTag}"
-                    : $"Desktop VM v{runningVer} matches release v{info.LatestVersion} ({info.DesktopAssetName}{sizeMb}).";
+                DesktopUpdateStatusText.Text = string.IsNullOrWhiteSpace(info.DesktopAssetSha256)
+                    ? $"Desktop package v{info.DesktopLatestVersion} has no verified checksum; installation disabled."
+                    : info.DesktopUpdateAvailable
+                        ? $"Desktop VM update: v{runningVer} → v{info.DesktopLatestVersion} · {info.DesktopAssetName}{sizeMb}"
+                        : $"Desktop VM v{runningVer} · Known host release v{info.DesktopLatestVersion}.";
+                if (info.DesktopDiscoveryIncomplete)
+                    DesktopUpdateStatusText.Text += " Host discovery incomplete; newer packages may exist.";
             }
             else
             {
-                DesktopUpdateStatusText.Text = $"Desktop VM v{runningVer} · No {PlatformInfo.HostRid} asset found on v{info.LatestVersion}.";
+                DesktopUpdateStatusText.Text = info.DesktopDiscoveryIncomplete
+                    ? $"Desktop VM v{runningVer} · Host release discovery incomplete; try again."
+                    : $"Desktop VM v{runningVer} · No independent {PlatformInfo.HostRid} package found.";
             }
         }
         catch (Exception ex)
         {
-            TelosUpdateStatusText.Text = $"Check failed: {ex.Message}";
+            TelosUpdateStatusText.Text = $"Check failed: {VmController.SafeUpdateError(ex)}";
             DesktopUpdateStatusText.Text = "Could not check Desktop VM update.";
+            _pendingTelosUpdate = null;
+            InstallTelosBtn.IsEnabled = false;
+            InstallDesktopUpdateBtn.IsEnabled = false;
         }
     }
 
     private async void InstallDesktopUpdate_Click(object? sender, RoutedEventArgs e)
     {
-        if (_pendingTelosUpdate == null || string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetUrl)) return;
+        if (_pendingTelosUpdate == null || !_pendingTelosUpdate.DesktopUpdateAvailable ||
+            string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetSha256)) return;
         InstallDesktopUpdateBtn.IsEnabled = false;
         UpdateProgressCard.IsVisible = true;
         try
@@ -1684,13 +1699,14 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            DesktopUpdateStatusText.Text = $"Desktop update failed: {ex.Message}";
-            AppendLog($"Desktop update error: {ex.Message}");
+            DesktopUpdateStatusText.Text = $"Desktop update failed: {VmController.SafeUpdateError(ex)}";
+            AppendLog($"Desktop update error: {VmController.SafeUpdateError(ex)}");
         }
         finally
         {
             UpdateProgressCard.IsVisible = false;
-            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(_pendingTelosUpdate?.DesktopAssetUrl);
+            InstallDesktopUpdateBtn.IsEnabled = _pendingTelosUpdate?.DesktopUpdateAvailable == true &&
+                !string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetSha256);
         }
     }
 
@@ -1754,31 +1770,33 @@ public partial class MainWindow : Window
 
     private async void InstallTelosUpdate_Click(object? sender, RoutedEventArgs e)
     {
-        if (_pendingTelosUpdate?.ApkUrl == null) return;
+        var selected = _pendingTelosUpdate;
+        if (selected?.AndroidApk == null) return;
+        InstallTelosBtn.IsEnabled = false;
         UpdateProgressCard.IsVisible = true;
         try
         {
-            var dest = Path.Combine(ConfigStore.ResolveDataRoot(_cfg), "updates", PlatformInfo.PreferredApkAssetName);
             var progress = new Progress<(double Percent, string Status)>(p =>
             {
                 UpdateProgressBar.Value = p.Percent;
                 UpdateProgressLabel.Text = p.Status;
                 UpdateProgressPct.Text = $"{p.Percent:F0}%";
             });
-            await UpdateEngine.DownloadFileWithProgressAsync(_pendingTelosUpdate.ApkUrl, dest, null, progress);
-            if (_vm.IsRunning && _vm.AdbReady) await _vm.PushFileToAndroidAsync(_cfg, dest);
-            _cfg.CurrentTelosVersion = _pendingTelosUpdate.LatestVersion;
-            ConfigStore.Save(_cfg);
+            var status = await _vm.InstallTelosUpdateAsync(_cfg, selected, progress);
             ApplyConfigToUi();
-            AppendLog($"Telos ({PlatformInfo.PreferredApkAssetName}) updated to v{_cfg.CurrentTelosVersion}.");
+            TelosUpdateStatusText.Text = status;
+            AppendLog(status);
         }
         catch (Exception ex)
         {
-            AppendLog($"Telos update error: {ex.Message}");
+            string failure = VmController.SafeUpdateError(ex);
+            TelosUpdateStatusText.Text = $"Telos update not confirmed: {failure}";
+            AppendLog($"Telos update not confirmed: {failure}");
         }
         finally
         {
             UpdateProgressCard.IsVisible = false;
+            InstallTelosBtn.IsEnabled = _pendingTelosUpdate?.AndroidApk != null;
         }
     }
 
