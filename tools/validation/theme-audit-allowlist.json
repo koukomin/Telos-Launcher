@@ -61,5 +61,33 @@
       "neon_ref"
     ],
     "reason": "Weather icon palette definitions: the user-selectable Vivid/Neon icon packs are literal colour data by design (Default/Themed packs are already theme-derived and harmonised), so the literals belong in this definition file."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/cursor/TelosCursorEngine.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Persisted SWEET_DARK_NEON cursor preset and explicit showNeonGlow setting; the selectable cursor retains its chosen appearance, independent of global theme. Only the preset/control identifier references are exempt; palette literals and all other categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeRepository.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Reads/writes the persisted cursor_preset enum name and cursor_glow boolean in telos_desktop_theme; showNeonGlow describes this stored user setting. Keep its existing identifiers and behavior for compatibility; all other audit categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeSettingsWindow.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Existing user-selectable cursor glow controls and their localized cfit_desktop_theme_neon labels mirror the persisted cursor_glow setting; do not rename or remove that preference. All other audit categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/WindowDecorationTheme.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "KlassyNeonOutline is the explicit selectable KLASSY_NEON_OUTLINE window decoration preset, stored by enum name as wm_preset; keep its name and intentional preset semantics. All other audit categories remain gated."
   }
 ]

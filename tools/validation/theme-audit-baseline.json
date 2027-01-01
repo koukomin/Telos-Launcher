@@ -1122,14 +1122,9 @@
     },
     "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/cursor/TelosCursorEngine.kt": {
       "hex_color": 23,
-      "neon_ref": 2,
       "named_color": 2
     },
-    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeRepository.kt": {
-      "neon_ref": 2
-    },
     "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeSettingsWindow.kt": {
-      "neon_ref": 5,
       "hardcoded_shape": 1
     },
     "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/TelosWindowFrame.kt": {
@@ -1138,7 +1133,6 @@
       "hardcoded_shape": 2
     },
     "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/WindowDecorationTheme.kt": {
-      "neon_ref": 2,
       "named_color": 1
     },
     "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/AddMediaSheet.kt": {
