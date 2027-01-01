@@ -19,7 +19,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -58,7 +58,7 @@ fun LauncherSearchBar(
     val focusRequester = remember { FocusRequester() }
 
     val searchVM: SearchVM = viewModel()
-    val voiceEnabled by searchVM.searchBarVoice.collectAsState(true)
+    val voiceEnabled by searchVM.searchBarVoice.collectAsStateWithLifecycle(true)
     val speechLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -71,8 +71,8 @@ fun LauncherSearchBar(
     }
     val readabilityUiSettings = org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.UiSettings>()
     val searchBarColors by remember { readabilityUiSettings.searchBarColor }
-        .collectAsState(de.mm20.launcher2.preferences.SearchBarColors.Auto)
-    val hiddenItemsButtonEnabled by searchVM.hiddenResultsButton.collectAsState(false)
+        .collectAsStateWithLifecycle(de.mm20.launcher2.preferences.SearchBarColors.Auto)
+    val hiddenItemsButtonEnabled by searchVM.hiddenResultsButton.collectAsStateWithLifecycle(false)
     val hiddenItems = searchVM.hiddenResults
 
     val sheetManager = LocalBottomSheetManager.current

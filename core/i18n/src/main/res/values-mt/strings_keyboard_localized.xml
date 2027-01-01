@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Editjar tat-test / vleġeġ tal-kerser</string>
+    <string name="keyboard_panel_clipboard_title">📋 Maniġer tal-klippbord Telos</string>
+    <string name="keyboard_panel_paste_image">Tektek biex tippejstja l-immaġni</string>
+    <string name="keyboard_stt_listening">Qed jisma’…</string>
+    <string name="keyboard_stt_ready">Status: lest (installat)</string>
+    <string name="keyboard_stt_downloading_pct">Tniżżil: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verifika tal-integrità tal-mudell…</string>
+    <string name="keyboard_stt_error">Żball: %1$s</string>
+    <string name="keyboard_stt_size">Daqs: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Tniżżil tal-mudell ta’ rikonoxximent tad-diskors għal %1$s…</string>
+    <string name="keyboard_stt_models_title">Ittajpjar bil-vuċi offline u mudelli</string>
+    <string name="more_a_media_space_error">⚠️ %1$s iltaqa’ ma’ problema temporanja</string>
+</resources>

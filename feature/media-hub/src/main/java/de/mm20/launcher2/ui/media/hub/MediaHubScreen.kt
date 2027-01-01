@@ -81,7 +81,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import de.mm20.launcher2.ui.component.frostedGlass
 import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
@@ -182,7 +181,7 @@ fun MediaHubScreen(
     // in the Store only removes their icons (they are hidden by default), never the space itself
     // order: the user's (long press and drag in the pill), spaces missing from it keep the default order
     val orderFlow = remember(settings) { settings.mediaHubOrder }
-    val savedOrder by orderFlow.collectAsState(emptyList())
+    val savedOrder by orderFlow.collectAsStateWithLifecycle(emptyList())
     val available: List<MediaSpace> = remember(savedOrder) {
         val byId = MediaSpace.entries.associateBy { it.id }
         val chosen = savedOrder.mapNotNull { byId[it] }.distinct()
@@ -263,7 +262,7 @@ fun MediaHubScreen(
     val performanceSettings: PerformanceSettings = koinInject()
     // the getter builds a new flow on every call: remember it, or the collection restarts on each recomposition
     val reduceFlow = remember(performanceSettings) { performanceSettings.reduceAnimations }
-    val reduceAnimations by reduceFlow.collectAsState(false)
+    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(false)
 
     val musicNow by musicVm.nowPlaying.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
@@ -280,7 +279,7 @@ fun MediaHubScreen(
         label = "mediaHubAccent",
     )
     val uiSettings: UiSettings = koinInject()
-    val blurRadius by uiSettings.drawerBackgroundBlur.collectAsState(32)
+    val blurRadius by uiSettings.drawerBackgroundBlur.collectAsStateWithLifecycle(32)
     val t = MaterialTheme.transparency
     val hazeState = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
     var userShowBar by rememberSaveable { mutableStateOf(true) }

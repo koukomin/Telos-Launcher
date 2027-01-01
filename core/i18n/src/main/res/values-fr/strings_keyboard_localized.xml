@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Édition de texte / touches du curseur</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gestionnaire de presse-papiers Telos</string>
+    <string name="keyboard_panel_paste_image">Touchez pour coller l’image</string>
+    <string name="keyboard_stt_listening">Écoute…</string>
+    <string name="keyboard_stt_ready">État : prêt (installé)</string>
+    <string name="keyboard_stt_downloading_pct">Téléchargement : %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Vérification de l’intégrité du modèle…</string>
+    <string name="keyboard_stt_error">Erreur : %1$s</string>
+    <string name="keyboard_stt_size">Taille : ~40 Mo</string>
+    <string name="keyboard_stt_download_language">Téléchargement du modèle de reconnaissance vocale pour %1$s…</string>
+    <string name="keyboard_stt_models_title">Saisie vocale hors connexion et modèles</string>
+    <string name="more_a_media_space_error">⚠️ %1$s a rencontré un problème temporaire</string>
+</resources>

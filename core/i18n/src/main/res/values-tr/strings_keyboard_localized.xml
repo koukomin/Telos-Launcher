@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Metin düzenleme / imleç tuşları</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos pano yöneticisi</string>
+    <string name="keyboard_panel_paste_image">Resmi yapıştırmak için dokunun</string>
+    <string name="keyboard_stt_listening">Dinleniyor…</string>
+    <string name="keyboard_stt_ready">Durum: hazır (yüklü)</string>
+    <string name="keyboard_stt_downloading_pct">İndiriliyor: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Model bütünlüğü doğrulanıyor…</string>
+    <string name="keyboard_stt_error">Hata: %1$s</string>
+    <string name="keyboard_stt_size">Boyut: ~40 MB</string>
+    <string name="keyboard_stt_download_language">%1$s için konuşma tanıma modeli indiriliyor…</string>
+    <string name="keyboard_stt_models_title">Çevrimdışı sesle yazma ve modeller</string>
+    <string name="more_a_media_space_error">⚠️ %1$s geçici bir sorunla karşılaştı</string>
+</resources>

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
@@ -478,9 +479,8 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                     0 -> if (upNext.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(I18nR.string.au10_music_queue_empty), color = soft) }
                     } else LazyColumn(Modifier.fillMaxSize()) {
-                        items(upNext.size) { i ->
-                            val q = upNext[i]
-                            Column(Modifier.fillMaxWidth().clickable { viewModel.playQueueIndex(q.index) }.padding(vertical = 8.dp)) {
+                        items(upNext, key = { it.index }) { q ->
+                            Column(Modifier.fillMaxWidth().clickable(onClickLabel = q.title, role = Role.Button) { viewModel.playQueueIndex(q.index) }.padding(vertical = 8.dp)) {
                                 Text(q.title, style = MaterialTheme.typography.bodyLarge, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(q.artist, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -490,9 +490,8 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                     else -> if (related.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(I18nR.string.au10_music_queue_empty), color = soft) }
                     } else LazyColumn(Modifier.fillMaxSize()) {
-                        items(related.size) { i ->
-                            val r = related[i]
-                            Row(Modifier.fillMaxWidth().clickable { viewModel.play(related, i) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        itemsIndexed(related, key = { _, r -> r.id }) { i, r ->
+                            Row(Modifier.fillMaxWidth().clickable(onClickLabel = r.title, role = Role.Button) { viewModel.play(related, i) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Cover(r, Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)))
                                 Column(Modifier.padding(start = 12.dp)) {
                                     Text(r.title, style = MaterialTheme.typography.bodyLarge, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)

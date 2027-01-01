@@ -231,7 +231,7 @@ fun MessagesScreen(
         try { roleLauncher.launch(if (roleSettingsFallback) SmsRole.settingsIntent() else SmsRole.requestIntent(context)) }
         catch (_: Exception) {
             roleSettingsFallback = true
-            try { roleLauncher.launch(SmsRole.settingsIntent()) } catch (_: Exception) { }
+            try { roleLauncher.launch(SmsRole.settingsIntent()) } catch (_: Exception) { android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_LONG).show() }
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {

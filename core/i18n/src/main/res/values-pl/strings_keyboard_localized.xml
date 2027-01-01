@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Edycja tekstu / klawisze kursora</string>
+    <string name="keyboard_panel_clipboard_title">📋 Menedżer schowka Telos</string>
+    <string name="keyboard_panel_paste_image">Dotknij, aby wkleić obraz</string>
+    <string name="keyboard_stt_listening">Nasłuchiwanie…</string>
+    <string name="keyboard_stt_ready">Stan: gotowy (zainstalowany)</string>
+    <string name="keyboard_stt_downloading_pct">Pobieranie: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Sprawdzanie integralności modelu…</string>
+    <string name="keyboard_stt_error">Błąd: %1$s</string>
+    <string name="keyboard_stt_size">Rozmiar: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Pobieranie modelu rozpoznawania mowy dla %1$s…</string>
+    <string name="keyboard_stt_models_title">Pisanie głosowe offline i modele</string>
+    <string name="more_a_media_space_error">⚠️ W %1$s wystąpił tymczasowy problem</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -81,11 +82,11 @@ fun MediaCrossSearch(
     val stremio: StremioClient = koinInject()
     val youtube: YouTubeRepository = koinInject()
     val radio: RadioRepository = koinInject()
-    val enabled by remember(locks) { locks.enabled }.collectAsState(initial = null)
-    val tabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsState(initial = null)
-    val apps by remember(locks) { locks.lockedVirtualApps }.collectAsState(initial = null)
-    val notice by addonStore.noticeAccepted.collectAsState()
-    val addons by addonStore.addons.collectAsState()
+    val enabled by remember(locks) { locks.enabled }.collectAsStateWithLifecycle(initialValue = null)
+    val tabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsStateWithLifecycle(initialValue = null)
+    val apps by remember(locks) { locks.lockedVirtualApps }.collectAsStateWithLifecycle(initialValue = null)
+    val notice by addonStore.noticeAccepted.collectAsStateWithLifecycle()
+    val addons by addonStore.addons.collectAsStateWithLifecycle()
 
     fun allowed(tab: String, app: String): Boolean {
         return canUseMediaSource(enabled, tabs, apps, tab, app)
@@ -94,9 +95,9 @@ fun MediaCrossSearch(
     val videoAllowed = allowed("media_video", "telos_video_app")
     val radioAllowed = allowed("media_radio", "telos_radio_app")
     val tvAllowed = allowed("media_tv", "telos_tv_app")
-    val tvAccepted by tvVm.disclaimerShown.collectAsState()
-    val tvHome by tvVm.home.collectAsState()
-    val favorites by remember(radio) { radio.observeFavorites().catch { emit(emptyList()) } }.collectAsState(initial = emptyList())
+    val tvAccepted by tvVm.disclaimerShown.collectAsStateWithLifecycle()
+    val tvHome by tvVm.home.collectAsStateWithLifecycle()
+    val favorites by remember(radio) { radio.observeFavorites().catch { emit(emptyList()) } }.collectAsStateWithLifecycle(initialValue = emptyList())
     val stremioAllowed = allowed("media_stremio", "telos_stremio_app") && notice
     val youtubeAllowed = allowed("media_youtube", "telos_youtube_app")
     val youtubeMusicAllowed = allowed("media_youtube_music", "telos_youtube_music_app")

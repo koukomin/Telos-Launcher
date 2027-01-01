@@ -45,12 +45,23 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
     val languages by vm.languages.collectAsState()
     var languagePicker by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<String?>(null) }
+    var pendingRemovePage by remember { mutableStateOf<Pair<String, Int>?>(null) }
     val images = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.addImages(it) }
     val destination = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { vm.saveExport(it) }
     LaunchedEffect(export) { if (export != null) destination.launch("Telos-scan.pdf") }
     var previousSaved by remember { mutableIntStateOf(saved) }
     LaunchedEffect(saved) { if (saved > previousSaved) Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show(); previousSaved = saved }
 
+    pendingRemovePage?.let { (pageId, pageIndex) ->
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { pendingRemovePage = null },
+            title = { Text(stringResource(I18nR.string.pdft_remove)) },
+            text = { Text(stringResource(I18nR.string.hc_page_number, pageIndex + 1)) },
+            confirmButton = { TextButton(enabled = !busy, onClick = { pendingRemovePage = null; vm.remove(pageId) }) { Text(stringResource(I18nR.string.pdft_remove), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { pendingRemovePage = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
+    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides hostDensity) {
         Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
@@ -102,7 +113,7 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
                                     Text(stringResource(I18nR.string.hc_page_number, index + 1), Modifier.weight(1f))
                                     IconButton(onClick = { vm.move(page.id, -1) }, enabled = index > 0 && !busy) { Icon(painterResource(BaseR.drawable.keyboard_arrow_up_24px), stringResource(I18nR.string.pdft_move_up)) }
                                     IconButton(onClick = { vm.move(page.id, 1) }, enabled = index < pages.lastIndex && !busy) { Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), stringResource(I18nR.string.pdft_move_down)) }
-                                    IconButton(onClick = { vm.remove(page.id) }, enabled = !busy) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.pdft_remove)) }
+                                    IconButton(onClick = { pendingRemovePage = page.id to index }, enabled = !busy) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.pdft_remove)) }
                                 }
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(onClick = { onRetake(page.id) }, enabled = !busy) {

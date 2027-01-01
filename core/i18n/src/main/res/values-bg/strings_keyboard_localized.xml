@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Редактиране на текст / стрелки за курсора</string>
+    <string name="keyboard_panel_clipboard_title">📋 Мениджър на клипборда Telos</string>
+    <string name="keyboard_panel_paste_image">Докоснете за поставяне на изображението</string>
+    <string name="keyboard_stt_listening">Слушане…</string>
+    <string name="keyboard_stt_ready">Състояние: готово (инсталирано)</string>
+    <string name="keyboard_stt_downloading_pct">Изтегляне: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Проверка на целостта на модела…</string>
+    <string name="keyboard_stt_error">Грешка: %1$s</string>
+    <string name="keyboard_stt_size">Размер: ~40 МБ</string>
+    <string name="keyboard_stt_download_language">Изтегля се модел за разпознаване на реч за %1$s…</string>
+    <string name="keyboard_stt_models_title">Офлайн гласово въвеждане и модели</string>
+    <string name="more_a_media_space_error">⚠️ %1$s срещна временен проблем</string>
+</resources>

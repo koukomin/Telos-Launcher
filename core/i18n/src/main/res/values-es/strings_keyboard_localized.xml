@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Edición de texto / flechas del cursor</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gestor del portapapeles Telos</string>
+    <string name="keyboard_panel_paste_image">Toca para pegar la imagen</string>
+    <string name="keyboard_stt_listening">Escuchando…</string>
+    <string name="keyboard_stt_ready">Estado: listo (instalado)</string>
+    <string name="keyboard_stt_downloading_pct">Descargando: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verificando la integridad del modelo…</string>
+    <string name="keyboard_stt_error">Error: %1$s</string>
+    <string name="keyboard_stt_size">Tamaño: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Descargando el modelo de reconocimiento de voz para %1$s…</string>
+    <string name="keyboard_stt_models_title">Dictado sin conexión y modelos</string>
+    <string name="more_a_media_space_error">⚠️ %1$s ha encontrado un problema temporal</string>
+</resources>

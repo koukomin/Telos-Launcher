@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +104,7 @@ enum class HomeChip { Movies, Series, Other, Recent, Unwatched, Folders, Year, R
 /** A translucent gradient from [tint] at the top to nothing, behind a header. Animated unless animations are reduced. */
 @Composable
 fun TintedHeader(tint: Color?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     val base = MaterialTheme.colorScheme.surface
     val target = (tint ?: MaterialTheme.colorScheme.primaryContainer).copy(alpha = if (tint != null) 0.55f else 0.25f)
     val color by animateColorAsState(target, if (reduce) snap() else tween(500), label = "videoTint")
