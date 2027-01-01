@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Zamrzni zdaj</string>
+    <string name="freeze_ready_notification_channel">Pripravljeno za zamrznitev</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aplikacija pripravljena za zamrznitev</item>
+        <item quantity="two">%1$d aplikaciji pripravljeni za zamrznitev</item>
+        <item quantity="few">%1$d aplikacije pripravljene za zamrznitev</item>
+        <item quantity="other">%1$d aplikacij pripravljenih za zamrznitev</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Zamrzni prek Island</string>
+    <string name="freeze_island_notification_title">Tapnite za zamrznitev aplikacij</string>
+    <string name="freeze_island_notification_text">Število aplikacij, pripravljenih za zamrznitev v Island: %d. Android aplikacijam preprečuje, da bi to same izvedle v ozadju, zato je potreben dotik.</string>
+</resources>
