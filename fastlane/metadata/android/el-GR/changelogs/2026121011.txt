@@ -1,0 +1,4 @@
+- test(ui-common): include Robolectric for shortcut URI regression tests
+- fix(security): verify supported network and medication broadcast actions
+- fix(security): validate external Google shortcut content providers
+- fix(security): restrict photo session access to existing private cache entries

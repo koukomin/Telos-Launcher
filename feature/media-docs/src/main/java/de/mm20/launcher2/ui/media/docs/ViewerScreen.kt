@@ -303,6 +303,9 @@ private fun hasFilesAccess(context: Context): Boolean =
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 private fun openDocument(context: Context, uri: Uri, name: String, siblings: List<Uri> = emptyList()): Boolean {
+    if (GoogleShortcuts.isShortcut(name)) {
+        return GoogleShortcuts.openSelectedShortcut(context, uri, DocumentTypes.ext(name))
+    }
     return runCatching {
         val category = DocCategory.of(DocumentTypes.ext(name))
         val intent = if (category == DocCategory.Videos) {

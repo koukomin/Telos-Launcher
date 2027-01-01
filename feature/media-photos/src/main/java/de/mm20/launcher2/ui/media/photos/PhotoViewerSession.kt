@@ -45,7 +45,11 @@ object PhotoViewerSession {
     /** Call off the main thread. Missing or evicted cache falls back to the bounded Intent window. */
     fun load(context: Context, token: String?): Selection? = runCatching {
         if (token == null) return null
-        val source = file(context, token)
+        // Resolve an existing cache entry, not a path constructed from Intent data.
+        if (runCatching { UUID.fromString(token).toString() == token }.getOrDefault(false).not()) return null
+        val folder = dir(context).canonicalFile
+        val source = folder.listFiles()?.firstOrNull { it.name == "$token.json" } ?: return null
+        if (source.canonicalFile != source.absoluteFile || source.parentFile != folder) return null
         if (!source.isFile || source.length() > MAX_BYTES) return null
         if (source.lastModified() < System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000) {
             source.delete()
