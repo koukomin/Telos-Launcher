@@ -238,13 +238,36 @@ class KeyboardImeTest {
                             .any(line::contains)
                     }
                     .joinToString("\n")
+            // Diagnostics are for this synthetic test editor only. Keep the
+            // real physical tap assertion, but distinguish absent predictions
+            // from accessibility/layout omissions in the next CI failure.
+            fun imeLabels(root: android.view.accessibility.AccessibilityNodeInfo?): String {
+                val nodes = java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo>()
+                root?.let(nodes::add)
+                val labels = mutableListOf<String>()
+                var visited = 0
+                while (nodes.isNotEmpty() && visited++ < 128) {
+                    val node = nodes.removeFirst()
+                    if (node.isVisibleToUser) {
+                        val label = node.contentDescription?.toString() ?: node.text?.toString()
+                        if (!label.isNullOrBlank()) labels += label
+                    }
+                    for (index in 0 until node.childCount) node.getChild(index)?.let(nodes::add)
+                }
+                return labels.joinToString(" | ")
+            }
             val windows =
                 automation.windows.joinToString("\n") { window ->
                     val root = window.root
-                    "window type=${window.type} title=${window.title} children=${root?.childCount} alpha=${findKey(root, "α")} q=${findKey(root, "q")}"
+                    val labels = if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) imeLabels(root) else ""
+                    "window type=${window.type} title=${window.title} children=${root?.childCount} alpha=${findKey(root, "α")} q=${findKey(root, "q")} labels=$labels"
                 }
+            var predictions = ""
+            instrumentation.runOnMainSync {
+                predictions = "mode=${TelosKeyboardState.keyboardMode} private=${TelosKeyboardState.privateMode} suggestionsEnabled=${TelosKeyboardAppearance.suggestionsEnabled} buffer=${TelosKeyboardBuffer.currentWordBuffer} candidates=${TelosKeyboardBuffer.activeSuggestions.toList()}"
+            }
             throw AssertionError(
-                "${failure.message}\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
+                "${failure.message}\nPredictions: $predictions\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
                 failure,
             )
         } finally {

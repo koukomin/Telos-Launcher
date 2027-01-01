@@ -65,4 +65,30 @@ class KeyboardTouchTest {
         compose.onNodeWithText("1").performTouchInput { click() }
         compose.runOnIdle { assertEquals("αq1", typed.toString()) }
     }
+
+    @Test
+    fun candidateStripExposesFullWordAndAcceptsTapAndLongPress() {
+        var selected: String? = null
+        var removed: String? = null
+        compose.setContent {
+            MaterialTheme {
+                KeyboardCandidateStrip(
+                    suggestions = listOf("καλημέρα", "καλησπέρα", "καληνύχτα"),
+                    typedWord = "καλ",
+                    onRemoveSuggestion = { removed = it },
+                    onSelectWord = { selected = it },
+                )
+            }
+        }
+        compose.onAllNodesWithContentDescription("καλημέρα").assertCountEquals(1)
+        val top = compose.onNodeWithContentDescription("καλημέρα")
+        top.assertIsDisplayed().assertHasClickAction()
+        top.performTouchInput { click() }
+        compose.runOnIdle { assertEquals("καλημέρα", selected) }
+        top.performTouchInput { longClick() }
+        compose.runOnIdle {
+            assertEquals("καλημέρα", removed)
+            assertEquals("καλημέρα", selected)
+        }
+    }
 }

@@ -57,4 +57,25 @@ class KeyboardPrivacyTest {
             TelosSystemSuggestions.extra = old
         }
     }
+
+    @Test
+    fun greekPrefixStillPutsCommonCompletionFirst() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("telos_keyboard_hidden_suggestions", Context.MODE_PRIVATE)
+        val old = TelosSystemSuggestions.extra
+        try {
+            prefs.edit().clear().commit()
+            TelosKeyboardDictionary.loadHiddenSuggestions(context)
+            TelosSystemSuggestions.extra = { _, _ -> emptyList() }
+            TelosKeyboardBuffer.clear()
+            for (letter in "καλ") TelosKeyboardBuffer.appendChar(letter.toString(), KeyboardLanguage.Greek)
+            assertEquals("καλ", TelosKeyboardBuffer.currentWordBuffer)
+            assertEquals("καλημέρα", TelosKeyboardBuffer.activeSuggestions.first())
+        } finally {
+            TelosKeyboardBuffer.clear()
+            prefs.edit().clear().commit()
+            TelosKeyboardDictionary.loadHiddenSuggestions(context)
+            TelosSystemSuggestions.extra = old
+        }
+    }
 }

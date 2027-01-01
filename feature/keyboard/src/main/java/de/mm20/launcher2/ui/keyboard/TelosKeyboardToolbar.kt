@@ -517,11 +517,14 @@ fun KeyboardCandidateStrip(
                 Box(
                     modifier = Modifier.weight(1f).fillMaxHeight()
                         .clip(RoundedCornerShape(8.dp))
+                        // Expose one canonical accessibility label for the whole
+                        // hit target, not a merged/possibly ellipsized child Text.
                         .semantics(mergeDescendants = true) {
-                            role = Role.Button
+                            contentDescription = candidate.word
                             candidateState?.let { stateDescription = it }
                         }
                         .combinedClickable(
+                            role = Role.Button,
                             onClickLabel = useLabel,
                             onLongClickLabel = if (onRemoveSuggestion != null && !candidate.isVerbatim) {
                                 removeLabel
@@ -536,6 +539,8 @@ fun KeyboardCandidateStrip(
                 ) {
                     Text(
                         text = candidate.word,
+                        // The button already speaks the complete candidate.
+                        modifier = Modifier.clearAndSetSemantics {},
                         fontSize = 15.sp,
                         fontWeight = if (candidate.isTop) FontWeight.Bold else FontWeight.Normal,
                         color = if (candidate.isTop) {
