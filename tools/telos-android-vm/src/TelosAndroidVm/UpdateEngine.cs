@@ -13,6 +13,11 @@ public sealed class TelosUpdateInfo
     public bool DesktopUpdateAvailable { get; set; }
     public string LatestVersion { get; set; } = string.Empty;
     public string? ApkUrl { get; set; }
+    public string? NewestAndroidVersion { get; set; }
+    public string? DesktopLatestVersion { get; set; }
+    public bool DesktopDiscoveryIncomplete { get; set; }
+    internal TelosReleaseAsset? AndroidApk { get; set; }
+    internal TelosReleaseAsset? DesktopAsset { get; set; }
     public string? DesktopAssetUrl { get; set; }
     public string? DesktopAssetName { get; set; }
     public string? DesktopAssetSha256 { get; set; }
@@ -37,8 +42,6 @@ public sealed class AndroidUpdateInfo
 
 public static class UpdateEngine
 {
-    private const string TelosReleasesLatestApi = "https://api.github.com/repos/koukomin/Telos-Launcher/releases/latest";
-
     public static string GetRunningAppVersion()
     {
         try
@@ -61,90 +64,42 @@ public static class UpdateEngine
 
     public static async Task<TelosUpdateInfo> CheckTelosUpdateAsync(VmConfig cfg)
     {
-        using var client = CreateClient(TimeSpan.FromSeconds(20));
-        var json = await client.GetStringAsync(TelosReleasesLatestApi);
-        using var doc = JsonDocument.Parse(json);
-        var root = doc.RootElement;
-        var tag = root.GetProperty("tag_name").GetString() ?? "v0.0.0";
-        var latestVer = tag.TrimStart('v', 'V');
-        var preferredApk = PlatformInfo.PreferredApkAssetName;
-        var ridPrefix = $"telos-android-vm-{PlatformInfo.HostRid}-";
-        var altWinPrefix = PlatformInfo.IsWindows ? $"telos-android-vm-win-{PlatformInfo.ArchKey}-" : string.Empty;
-        var preferredExt = PlatformInfo.IsWindows ? "-setup.exe" : PlatformInfo.IsMacOS ? ".dmg" : ".AppImage";
-        var runningVer = GetRunningAppVersion();
-
+        using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromSeconds(30));
+        var releaseClient = new TelosReleaseClient(http);
+        string abi = PlatformInfo.IsArm64 ? "arm64-v8a" : "x86_64";
+        var selection = await releaseClient.FindAsync(abi, PlatformInfo.HostRid);
+        var android = selection.AndroidApk;
+        var desktop = selection.Desktop;
+        bool currentKnown = TelosReleaseVersion.TryParseVersion(cfg.CurrentTelosVersion, out var current) &&
+            cfg.CurrentTelosVersionConfirmed;
+        bool hostKnown = TelosReleaseVersion.TryParseVersion(GetRunningAppVersion(), out var running);
         var info = new TelosUpdateInfo
         {
-            LatestVersion = latestVer,
-            Available = CompareVersions(latestVer, cfg.CurrentTelosVersion) > 0,
-            DesktopUpdateAvailable = runningVer != "0.0.0" && CompareVersions(latestVer, runningVer) > 0,
-            ReleaseUrl = root.TryGetProperty("html_url", out var urlEl)
-                ? (urlEl.GetString() ?? "https://github.com/koukomin/Telos-Launcher/releases")
-                : "https://github.com/koukomin/Telos-Launcher/releases"
+            LatestVersion = android?.Version.ToString(3) ?? "—",
+            NewestAndroidVersion = selection.NewestAndroid?.ToString(3),
+            AndroidApk = android,
+            ApkUrl = android?.Url.AbsoluteUri,
+            Available = android != null && (!currentKnown || android.Version > current),
+            ReleaseUrl = android == null ? TelosReleaseClient.WebRoot : $"{TelosReleaseClient.WebRoot}/tag/{android.Tag}",
+            DesktopLatestVersion = desktop?.Version.ToString(3),
+            DesktopDiscoveryIncomplete = selection.DesktopDiscoveryIncomplete,
+            DesktopAsset = desktop,
+            DesktopAssetUrl = desktop?.Url.AbsoluteUri,
+            DesktopAssetName = desktop?.Name,
+            DesktopAssetSize = desktop?.Size ?? 0,
+            DesktopUpdateAvailable = desktop != null && (!hostKnown || TelosReleaseVersion.IsDesktopUpdate(running, desktop.Version)),
+            ChecksumsUrl = desktop?.ChecksumsUrl?.AbsoluteUri,
+            PrebuiltBaseUrl = selection.PrebuiltBaseUrl?.AbsoluteUri,
         };
-
-        if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+        if (desktop != null)
         {
-            foreach (var asset in assets.EnumerateArray())
+            try { info.DesktopAssetSha256 = await releaseClient.ResolveSha256Async(desktop); }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
             {
-                var name = asset.GetProperty("name").GetString() ?? string.Empty;
-                var dl = asset.GetProperty("browser_download_url").GetString();
-                var size = asset.TryGetProperty("size", out var szEl) && szEl.TryGetInt64(out var szVal) ? szVal : 0L;
-                string? digestSha = null;
-                if (asset.TryGetProperty("digest", out var dgEl) && dgEl.ValueKind == JsonValueKind.String)
-                {
-                    var dg = dgEl.GetString() ?? string.Empty;
-                    if (dg.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                        digestSha = dg["sha256:".Length..].Trim();
-                }
-
-                if (name.Equals(preferredApk, StringComparison.OrdinalIgnoreCase))
-                    info.ApkUrl = dl;
-                else if (info.ApkUrl == null && name.Equals("telos-arm64-v8a.apk", StringComparison.OrdinalIgnoreCase) && PlatformInfo.IsArm64)
-                    info.ApkUrl = dl;
-                else if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase))
-                    info.ChecksumsUrl = dl;
-                else if (name.Equals($"android-base-{PlatformInfo.GuestArch}.qcow2", StringComparison.OrdinalIgnoreCase))
-                    info.PrebuiltBaseUrl = dl;
-                else if (name.StartsWith(ridPrefix, StringComparison.OrdinalIgnoreCase) ||
-                         (!string.IsNullOrEmpty(altWinPrefix) && name.StartsWith(altWinPrefix, StringComparison.OrdinalIgnoreCase)))
-                {
-                    bool isPreferred = name.EndsWith(preferredExt, StringComparison.OrdinalIgnoreCase);
-                    if (info.DesktopAssetUrl == null || isPreferred)
-                    {
-                        info.DesktopAssetUrl = dl;
-                        info.DesktopAssetName = name;
-                        info.DesktopAssetSha256 = digestSha;
-                        info.DesktopAssetSize = size;
-                    }
-                }
+                // Missing or conflicting integrity metadata never enables a host installer.
+                info.DesktopUpdateAvailable = false;
             }
         }
-
-        // If asset digest wasn't returned by the API, attempt to resolve SHA-256 from SHA256SUMS.txt
-        if (!string.IsNullOrEmpty(info.DesktopAssetName) &&
-            string.IsNullOrWhiteSpace(info.DesktopAssetSha256) &&
-            !string.IsNullOrEmpty(info.ChecksumsUrl))
-        {
-            try
-            {
-                var sums = await client.GetStringAsync(info.ChecksumsUrl);
-                foreach (var line in sums.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                    if (parts.Length >= 2 && parts[^1].TrimStart('*').EndsWith(info.DesktopAssetName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (parts[0].Length == 64) info.DesktopAssetSha256 = parts[0].ToLowerInvariant();
-                        break;
-                    }
-                }
-            }
-            catch { }
-        }
-
-        if (!info.DesktopUpdateAvailable && !string.IsNullOrEmpty(info.DesktopAssetUrl))
-            info.DesktopUpdateAvailable = runningVer == "0.0.0" && info.Available;
-
         return info;
     }
 
@@ -153,15 +108,24 @@ public static class UpdateEngine
         IProgress<(double Percent, string Status)> progress,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(info.DesktopAssetUrl) || string.IsNullOrWhiteSpace(info.DesktopAssetName))
-            throw new InvalidOperationException("No matching desktop installer asset found in the latest release.");
+        var asset = info.DesktopAsset;
+        if (asset == null || !info.DesktopUpdateAvailable ||
+            !TelosReleaseVersion.IsSha256(info.DesktopAssetSha256))
+            throw new InvalidOperationException("No newer desktop package with verified release checksum is available.");
 
-        var updateDir = Path.Combine(Path.GetTempPath(), "TelosAndroidVmUpdater");
+        var updateDir = Path.Combine(Path.GetTempPath(), "TelosAndroidVmUpdater", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(updateDir);
-        var safeFileName = Path.GetFileName(info.DesktopAssetName);
+        var safeFileName = Path.GetFileName(asset.Name);
         var destPath = Path.Combine(updateDir, safeFileName);
-
-        await DownloadFileWithProgressAsync(info.DesktopAssetUrl, destPath, info.DesktopAssetSha256, progress, ct);
+        var temporary = destPath + ".partial";
+        using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromHours(2));
+        try
+        {
+            await new TelosReleaseClient(http).DownloadToTemporaryAsync(asset, info.DesktopAssetSha256!, temporary, progress, ct);
+            File.Move(temporary, destPath);
+        }
+        finally { try { if (File.Exists(temporary)) File.Delete(temporary); } catch { } }
+        progress.Report((100, "Desktop package checksum validated."));
 
         if (PlatformInfo.IsWindows)
         {

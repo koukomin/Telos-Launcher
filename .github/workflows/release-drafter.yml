@@ -6,7 +6,8 @@ on:
       - main
 
 permissions:
-  contents: write
+  # Generate release notes only; never race the complete-release publisher.
+  contents: read
   pull-requests: read
 
 concurrency:
@@ -14,11 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  update_release_draft:
+  preview_release_notes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+      - name: Preview release notes without mutating drafts
+        id: preview
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           config-name: release-drafter.yml
+          dry-run: 'true'
+          publish: 'false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Show proposed release notes
+        env:
+          NOTES: ${{ steps.preview.outputs.body }}
+        run: printf '%s\n' "$NOTES" >> "$GITHUB_STEP_SUMMARY"

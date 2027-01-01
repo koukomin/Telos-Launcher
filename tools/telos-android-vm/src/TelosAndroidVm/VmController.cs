@@ -11,6 +11,7 @@ public sealed class VmController : IDisposable
     private Process? _scrcpy;
     private CancellationTokenSource? _bridgeCts;
     private CancellationTokenSource? _bootCts;
+    private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
     private FileSystemWatcher? _toAndroidWatcher;
     private readonly HashSet<string> _pulledFiles = new(StringComparer.OrdinalIgnoreCase);
     private bool _isLandscape = true;
@@ -68,18 +69,15 @@ public sealed class VmController : IDisposable
 
     public bool HasSystemImage(VmConfig cfg) => File.Exists(GetSystemImagePath(cfg));
 
+    // Setup indication only. The installer always verifies the cached file.
     public string? FindLocalTelosApk(VmConfig cfg)
     {
-        var apkName = PlatformInfo.PreferredApkAssetName;
-        var candidates = new[]
-        {
-            Path.Combine(ConfigStore.ResolveDataRoot(cfg), "updates", apkName),
-            Path.Combine(ConfigStore.AppBaseDir, apkName),
-            Path.Combine(ConfigStore.AppBaseDir, "telos-arm64-v8a.apk"),
-            Path.Combine(ConfigStore.AppBaseDir, "telos-x86_64.apk"),
-        };
-        return candidates.FirstOrDefault(File.Exists);
+        try { return TelosGuestApkCache.CachedCandidatePath(ConfigStore.ResolveDataRoot(cfg), PreferredGuestAbi); }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
     }
+
+    private static string PreferredGuestAbi => PlatformInfo.IsArm64 ? "arm64-v8a" : "x86_64";
 
     public async Task StartAsync(VmConfig cfg, string passphrase, IProgress<(double Percent, string Status)>? dlProgress = null)
     {
@@ -353,7 +351,7 @@ public sealed class VmController : IDisposable
             Log?.Invoke($"Android ADB connected in {LastBootMs / 1000.0:F1}s! Preparing Telos Launcher & TelosShared bridge...");
 
             await SavePreUpdateSafetySnapshotAsync(cfg);
-            await EnsureAndSideloadTelosApkAsync(adb, cfg);
+            await EnsureAndSideloadTelosApkAsync(adb, cfg, ct);
             await EnsureAndSideloadAddonsAsync(adb, cfg);
             await ApplyGuestGamingTweaksAsync(cfg);
 
@@ -1176,40 +1174,172 @@ public sealed class VmController : IDisposable
         StopSharedBridge();
     }
 
-    private async Task EnsureAndSideloadTelosApkAsync(string adb, VmConfig cfg)
+    private async Task EnsureAndSideloadTelosApkAsync(string adb, VmConfig cfg, CancellationToken ct)
     {
-        var apk = FindLocalTelosApk(cfg);
-        if (apk == null && cfg.AutoUpdateTelos)
+        await _telosUpdateGate.WaitAsync(ct);
+        try
         {
-            try
+            string root = ConfigStore.ResolveDataRoot(cfg), abi = PreferredGuestAbi;
+            var run = GuestTelosInstaller.ForPort(adb, cfg.AdbPort);
+            var guest = await GuestTelosInstaller.ProbeAsync(run, abi, ct);
+            string confirmed = guest.Installed?.Version ?? "0.0.0";
+            if (!cfg.CurrentTelosVersionConfirmed || cfg.CurrentTelosVersion != confirmed)
             {
-                var info = await UpdateEngine.CheckTelosUpdateAsync(cfg);
-                if (!string.IsNullOrEmpty(info.ApkUrl))
+                cfg.CurrentTelosVersion = confirmed;
+                cfg.CurrentTelosVersionConfirmed = true;
+                ConfigStore.Save(cfg);
+            }
+
+            var pending = await TelosGuestApkCache.ResolvePendingAsync(root, abi, cfg.PendingTelosVersion,
+                cfg.PendingTelosSha256, ct);
+            TelosGuestApkCache.CachedApk? apk = pending;
+            if (!cfg.AutoUpdateTelos)
+            {
+                if (pending == null)
                 {
-                    var dest = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "updates", PlatformInfo.PreferredApkAssetName);
-                    Log?.Invoke($"Auto-downloading Telos Launcher v{info.LatestVersion}...");
-                    await UpdateEngine.DownloadFileWithProgressAsync(
-                        info.ApkUrl,
-                        dest,
-                        null,
-                        new Progress<(double, string)>(p => { if (p.Item1 % 20 < 1) Log?.Invoke(p.Item2); }));
-                    cfg.CurrentTelosVersion = info.LatestVersion;
-                    ConfigStore.Save(cfg);
-                    apk = dest;
+                    Log?.Invoke(cfg.PendingTelosVersion == null
+                        ? "Automatic Telos download/install disabled. Existing guest left untouched."
+                        : "Queued Telos APK was unavailable or failed verification. Use manual update to try again.");
+                    return;
+                }
+                Log?.Invoke($"Installing previously requested, verified cached Telos v{pending.Identity.Version}.");
+            }
+            else
+            {
+                try
+                {
+                    using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromMinutes(15));
+                    var client = new TelosReleaseClient(http);
+                    var selection = await client.FindAsync(abi, hostRid: null, ct);
+                    var asset = selection.AndroidApk;
+                    if (asset == null) throw new InvalidDataException("No published stable release contains this guest's APK.");
+                    if (selection.NewestAndroid != null && selection.NewestAndroid > asset.Version)
+                        Log?.Invoke($"Newest Android release v{selection.NewestAndroid} lacks a compatible {abi} APK; newest compatible is v{asset.Version}.");
+                    if (pending != null && TelosReleaseVersion.TryParseVersion(pending.Identity.Version, out var requested) &&
+                        requested > asset.Version)
+                    {
+                        Log?.Invoke($"Keeping explicitly requested verified Telos v{requested} rather than fetching older compatible v{asset.Version}.");
+                        apk = pending;
+                    }
+                    else if (guest.Installed != null &&
+                        TelosReleaseVersion.TryParseVersion(guest.Installed.Version, out var installed) && installed >= asset.Version)
+                    {
+                        Log?.Invoke($"Guest already has Telos v{guest.Installed.Version}; latest compatible v{asset.Version}. No APK downloaded or reinstalled.");
+                        ClearSatisfiedPending(cfg, guest.Installed.Version);
+                        ConfigStore.Save(cfg);
+                        return;
+                    }
+                    else
+                    {
+                        Log?.Invoke($"Checking/downloading published Telos v{asset.Version} ({abi})...");
+                        apk = await TelosGuestApkCache.GetVerifiedAsync(root, abi, asset, client,
+                            new Progress<(double, string)>(p => { if (p.Item1 % 20 < 1 || p.Item1 >= 95) Log?.Invoke(p.Item2); }), ct);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    Log?.Invoke($"Could not obtain current compatible Telos release ({SafeUpdateError(ex)}).");
+                    apk = await TelosGuestApkCache.LastVerifiedAsync(root, abi, message => Log?.Invoke(message), ct) ?? apk;
+                    if (apk != null)
+                        Log?.Invoke($"Falling back to last verified compatible cached Telos v{apk.Identity.Version}; downgrades remain forbidden.");
                 }
             }
-            catch (Exception ex)
-            {
-                Log?.Invoke($"Could not auto-download Telos APK: {ex.Message}");
-            }
-        }
 
-        if (apk == null) return;
-        Log?.Invoke($"Installing/updating Telos Launcher ({Path.GetFileName(apk)})...");
-        await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} install -r \"{apk}\"");
-        await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell cmd package set-home-activity com.dimitris.telos/de.mm20.launcher2.ui.launcher.LauncherActivity");
-        await RunAdbAsync(adb, $"-s 127.0.0.1:{cfg.AdbPort} shell input keyevent 3");
+            if (apk == null)
+            {
+                Log?.Invoke("No verified compatible Telos APK available. Guest continues unchanged; retry manual update when online.");
+                return;
+            }
+            var result = await GuestTelosInstaller.InstallAsync(run, abi, apk, message => Log?.Invoke(message), ct);
+            RecordConfirmedTelos(cfg, result, root, abi, apk.Path);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            // A failed Telos download or install must not stop Android or its
+            // bridge. Keep the existing package and permit a manual retry.
+            Log?.Invoke($"Telos update not confirmed: {SafeUpdateError(ex)}");
+        }
+        finally { _telosUpdateGate.Release(); }
     }
+
+    /// <summary>User clicked the update control (explicit consent), possibly while the VM is stopped.</summary>
+    public async Task<string> InstallTelosUpdateAsync(VmConfig cfg, TelosUpdateInfo info,
+        IProgress<(double Percent, string Status)> progress, CancellationToken ct = default)
+    {
+        var asset = info.AndroidApk ?? throw new InvalidOperationException("No compatible official Android APK is selected.");
+        await _telosUpdateGate.WaitAsync(ct);
+        try
+        {
+            string abi = PreferredGuestAbi, root = ConfigStore.ResolveDataRoot(cfg);
+            if (IsRunning && AdbReady)
+            {
+                var readyGuest = await GuestTelosInstaller.ProbeAsync(
+                    GuestTelosInstaller.ForPort(PlatformInfo.ResolveTool(PlatformInfo.AdbName), cfg.AdbPort), abi, ct);
+                if (readyGuest.Installed != null &&
+                    TelosReleaseVersion.TryParseVersion(readyGuest.Installed.Version, out var installed) && installed >= asset.Version)
+                {
+                    cfg.CurrentTelosVersion = readyGuest.Installed.Version;
+                    cfg.CurrentTelosVersionConfirmed = true;
+                    ClearSatisfiedPending(cfg, cfg.CurrentTelosVersion);
+                    ConfigStore.Save(cfg);
+                    return $"Guest already has Telos v{cfg.CurrentTelosVersion}; not downloading or replacing it with v{asset.Version}.";
+                }
+            }
+            using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromMinutes(15));
+            var apk = await TelosGuestApkCache.GetVerifiedAsync(root, abi, asset,
+                new TelosReleaseClient(http), progress, ct);
+            if (!IsRunning || !AdbReady)
+            {
+                cfg.PendingTelosVersion = apk.Identity.Version;
+                cfg.PendingTelosSha256 = apk.Identity.Sha256;
+                ConfigStore.Save(cfg);
+                return $"Verified Telos v{apk.Identity.Version} downloaded. It is queued for installation when Android is ready; not installed yet.";
+            }
+            var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+            await SavePreUpdateSafetySnapshotAsync(cfg);
+            var result = await GuestTelosInstaller.InstallAsync(GuestTelosInstaller.ForPort(adb, cfg.AdbPort),
+                abi, apk, message => Log?.Invoke(message), ct);
+            RecordConfirmedTelos(cfg, result, root, abi, apk.Path);
+            return result.Status;
+        }
+        finally { _telosUpdateGate.Release(); }
+    }
+
+    private static void ClearSatisfiedPending(VmConfig cfg, string version)
+    {
+        if (TelosReleaseVersion.TryParseVersion(cfg.PendingTelosVersion, out var pending) &&
+            TelosReleaseVersion.TryParseVersion(version, out var installed) && installed >= pending)
+        {
+            cfg.PendingTelosVersion = null;
+            cfg.PendingTelosSha256 = null;
+        }
+    }
+
+    private static void RecordConfirmedTelos(VmConfig cfg, GuestTelosInstaller.InstallResult result,
+        string dataRoot, string abi, string activePath)
+    {
+        cfg.CurrentTelosVersion = result.Version; // actual guest package, never merely downloaded
+        cfg.CurrentTelosVersionConfirmed = true;
+        ClearSatisfiedPending(cfg, result.Version);
+        ConfigStore.Save(cfg);
+        if (result.InstalledNow)
+        {
+            try { TelosGuestApkCache.PruneAfterInstall(dataRoot, abi, activePath); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    internal static string SafeUpdateError(Exception ex) => ex switch
+    {
+        HttpRequestException http when http.StatusCode != null => $"GitHub HTTP {(int)http.StatusCode.Value}",
+        HttpRequestException => "network request failed",
+        TaskCanceledException or TimeoutException => "operation timed out",
+        InvalidDataException => ex.Message,
+        InvalidOperationException => ex.Message,
+        _ => ex.GetType().Name,
+    };
 
     private static string ProbeAccel(string qemu)
     {
