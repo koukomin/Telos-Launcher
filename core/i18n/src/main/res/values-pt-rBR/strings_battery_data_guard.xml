@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Manter dados móveis ligados durante a reprodução e as transferências</string>
+    <string name="battery_protect_active_data_summary">Mantém os dados móveis ligados enquanto são detectados downloads do Telos, reprodução de áudio ou tráfego na rede móvel. Aguarda 30 segundos sem atividade antes de desligar os dados. Se não for possível verificar a atividade, os dados permanecem ligados; algumas transmissões de outros apps podem não ser detectadas.</string>
+    <string name="battery_weather_owned_data_summary">Ativa a localização por cerca de 45 segundos. Os dados móveis só são reativados temporariamente se o Telos os tiver desligado durante este período com a tela desligada.</string>
+    <string name="battery_sync_owned_data_summary">Solicita a sincronização das contas. Os dados móveis só são reativados temporariamente se o Telos os tiver desligado durante este período com a tela desligada.</string>
+</resources>

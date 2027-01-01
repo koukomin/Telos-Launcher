@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Coinnigh sonraí móibíleacha ar siúl le linn athsheinm agus aistrithe</string>
+    <string name="battery_protect_active_data_summary">Coinníonn sé sonraí móibíleacha ar siúl nuair a bhraitear íoslódálacha Telos, athsheinm fuaime nó trácht ar an líonra móibíleach. Fanann sé 30 soicind gan ghníomhaíocht sula múchtar na sonraí. Mura féidir gníomhaíocht a sheiceáil, fanann na sonraí ar siúl; d’fhéadfadh sé nach mbraithfí roinnt sruthanna seachtracha.</string>
+    <string name="battery_weather_owned_data_summary">Cuireann sé suíomh ar siúl ar feadh thart ar 45 soicind. Ní athchumasaítear sonraí móibíleacha go sealadach ach amháin má mhúch Telos iad le linn na tréimhse reatha agus an scáileán múchta.</string>
+    <string name="battery_sync_owned_data_summary">Iarrann sé sioncrónú cuntais. Ní athchumasaítear sonraí móibíleacha go sealadach ach amháin má mhúch Telos iad le linn na tréimhse reatha agus an scáileán múchta.</string>
+</resources>

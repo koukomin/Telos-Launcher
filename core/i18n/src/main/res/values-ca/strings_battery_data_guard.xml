@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mantén les dades mòbils activades durant la reproducció i les transferències</string>
+    <string name="battery_protect_active_data_summary">Manté les dades mòbils activades quan detecta baixades de Telos, reproducció d’àudio o trànsit de xarxa mòbil. Espera 30 segons sense activitat abans de desactivar les dades. Si no es pot comprovar l’activitat, les dades es mantenen activades; alguns fluxos externs poden passar desapercebuts.</string>
+    <string name="battery_weather_owned_data_summary">Activa la ubicació durant uns 45 segons. Les dades mòbils només es restableixen temporalment si Telos les ha desactivat durant la sessió actual amb la pantalla apagada.</string>
+    <string name="battery_sync_owned_data_summary">Sol·licita la sincronització del compte. Les dades mòbils només es restableixen temporalment si Telos les ha desactivat durant la sessió actual amb la pantalla apagada.</string>
+</resources>

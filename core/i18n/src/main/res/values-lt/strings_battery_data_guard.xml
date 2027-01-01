@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Atkuriant mediją ir perduodant duomenis palikti mobiliuosius duomenis įjungtus</string>
+    <string name="battery_protect_active_data_summary">Mobilieji duomenys lieka įjungti, kol aptinkami „Telos“ atsisiuntimai, garso atkūrimas arba mobiliojo tinklo srautas. Prieš išjungiant duomenis laukiama 30 sekundžių be veiklos. Jei veiklos neįmanoma patikrinti, duomenys lieka įjungti; kai kurie kitų programų srautai gali būti neaptikti.</string>
+    <string name="battery_weather_owned_data_summary">Vietos nustatymas įjungiamas maždaug 45 sekundėms. Mobilieji duomenys laikinai vėl įjungiami tik jei „Telos“ juos išjungė per šį išjungto ekrano laikotarpį.</string>
+    <string name="battery_sync_owned_data_summary">Prašoma sinchronizuoti paskyras. Mobilieji duomenys laikinai vėl įjungiami tik jei „Telos“ juos išjungė per šį išjungto ekrano laikotarpį.</string>
+</resources>
