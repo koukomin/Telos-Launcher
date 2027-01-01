@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -34,6 +36,7 @@ data class SttModelState(
 
 class OfflineSttModelManager(private val context: Context) {
 
+    private val activeDownloads = ConcurrentHashMap.newKeySet<String>()
     private val _modelStates = MutableStateFlow<Map<String, SttModelState>>(emptyMap())
     val modelStates: StateFlow<Map<String, SttModelState>> = _modelStates.asStateFlow()
 
@@ -46,7 +49,7 @@ class OfflineSttModelManager(private val context: Context) {
         )
 
         fun getModelInfo(langCode: String): SttLanguageModel? {
-            val baseLang = langCode.split("-")[0].lowercase()
+            val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
             val displayName = Locale.forLanguageTag(langCode).getDisplayName(Locale.getDefault()).ifBlank { langCode }
 
             // Map to lightweight Vosk small model URLs
@@ -90,7 +93,7 @@ class OfflineSttModelManager(private val context: Context) {
     }
 
     fun getModelDir(langCode: String): File {
-        val baseLang = langCode.split("-")[0].lowercase()
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
         return File(context.filesDir, "stt_models/$baseLang")
     }
 
@@ -102,7 +105,7 @@ class OfflineSttModelManager(private val context: Context) {
     }
 
     suspend fun downloadModel(langCode: String, onProgress: ((Float) -> Unit)? = null): Result<File> = withContext(Dispatchers.IO) {
-        val baseLang = langCode.split("-")[0].lowercase()
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
         val info = getModelInfo(langCode)
         if (info == null) {
             val err = "Unsupported language model: $langCode"
@@ -112,6 +115,11 @@ class OfflineSttModelManager(private val context: Context) {
         val targetDir = getModelDir(langCode)
         val tmpZip = File(context.filesDir, "stt_models/tmp_${baseLang}.zip")
 
+        // The IME and settings can request the same model simultaneously.
+        // Never allow two operations sharing its temporary files.
+        if (!activeDownloads.add(baseLang)) {
+            return@withContext Result.failure(IllegalStateException("Model operation already running"))
+        }
         try {
             updateState(langCode, SttModelStatus.Downloading, 0f)
             targetDir.parentFile?.mkdirs()
@@ -208,19 +216,27 @@ class OfflineSttModelManager(private val context: Context) {
             tmpZip.delete()
             updateState(langCode, SttModelStatus.Error, 0f, e.localizedMessage)
             Result.failure(e)
+        } finally {
+            activeDownloads.remove(baseLang)
         }
     }
 
     fun deleteModel(langCode: String): Boolean {
-        val dir = getModelDir(langCode)
-        val deleted = dir.deleteRecursively()
-        updateState(langCode, SttModelStatus.NotInstalled, 0f)
-        return deleted
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        if (!activeDownloads.add(baseLang)) return false
+        return try {
+            val deleted = getModelDir(langCode).deleteRecursively()
+            if (deleted) updateState(langCode, SttModelStatus.NotInstalled, 0f)
+            deleted
+        } finally {
+            activeDownloads.remove(baseLang)
+        }
     }
 
     private fun updateState(langCode: String, status: SttModelStatus, progress: Float, error: String? = null) {
-        val currentMap = _modelStates.value.toMutableMap()
-        currentMap[langCode] = SttModelState(status, progress, langCode, error)
-        _modelStates.value = currentMap
+        val baseLang = langCode.substringBefore("-").lowercase(Locale.ROOT)
+        _modelStates.update { current ->
+            current + (baseLang to SttModelState(status, progress, baseLang, error))
+        }
     }
 }

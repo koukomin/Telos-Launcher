@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_settings_stt_title">Offline speech recognition on device</string>
+    <string name="kbui_settings_stt_summary">Download language models for offline dictation without increasing the base APK size.</string>
+    <string name="kbui_settings_stt_search">Search %1$d supported languages</string>
+    <string name="kbui_settings_stt_language">%1$s (%2$s)</string>
+    <string name="kbui_settings_stt_estimated_size">Estimated size: ~%1$s MB</string>
+    <string name="kbui_settings_stt_delete_failed">Could not delete the speech model. Try again when it is idle.</string>
+    <string name="kbui_settings_color_cyan">Cyan</string>
+    <string name="kbui_settings_color_green">Green</string>
+    <string name="kbui_settings_color_pink">Pink</string>
+    <string name="kbui_settings_color_orange">Orange</string>
+    <string name="kbui_settings_color_white">White</string>
+    <string name="kbui_settings_color_blue">Blue</string>
+    <string name="kbui_settings_color_red">Red</string>
+    <string name="kbui_settings_color_violet">Violet</string>
+    <string name="kbui_settings_dp">%1$s dp</string>
+    <string name="kbui_settings_sp">%1$s sp</string>
+    <string name="kbui_settings_borders">Show key borders</string>
+    <string name="kbui_settings_borders_summary">Draw outlines around individual keys like classic keyboards.</string>
+    <string name="kbui_settings_number_row">Show number row</string>
+    <string name="kbui_settings_number_row_summary">Display a dedicated 1–0 number row above the keyboard.</string>
+    <string name="kbui_settings_symbol_hints">Show symbol hints</string>
+    <string name="kbui_settings_symbol_hints_summary">Show secondary number and symbol labels on key corners.</string>
+</resources>
