@@ -72,7 +72,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -212,7 +214,8 @@ fun TvScreen() {
                 onShowCountries = { showCountries = true },
             )
             load == TvLoad.Failed -> Column(
-                Modifier.fillMaxSize().padding(32.dp),
+                Modifier.fillMaxSize().padding(32.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -249,8 +252,11 @@ fun TvScreen() {
             containerColor = virtualAppPopup(),
             onDismissRequest = { deleteTarget = null },
             title = { TelosCyberHeading {  Text(ch.name, maxLines = 2, overflow = TextOverflow.Ellipsis)  } },
+            text = { Text(stringResource(I18nR.string.mrtv_tv_delete_body)) },
             confirmButton = {
-                TextButton(onClick = { vm.deleteCustom(ch.id); deleteTarget = null }) { Text(stringResource(I18nR.string.hc_delete)) }
+                TextButton(onClick = { vm.deleteCustom(ch.id); deleteTarget = null }) {
+                    Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error)
+                }
             },
             dismissButton = {
                 TextButton(onClick = { deleteTarget = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
@@ -669,6 +675,7 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
     val extraPlaylists by vm.extraPlaylistsEnabled.collectAsStateWithLifecycle()
     val epgOn by vm.epgEnabled.collectAsStateWithLifecycle()
     var search by rememberSaveable { mutableStateOf("") }
+    var confirmClear by remember { mutableStateOf(false) }
     val shown = remember(countries, search) {
         val q = search.trim()
         (if (q.isEmpty()) countries else countries.filter { it.name.contains(q, ignoreCase = true) || it.code.equals(q, ignoreCase = true) })
@@ -678,6 +685,22 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
         (languages.sortedByDescending { it.channelCount }.take(40) + languages.filter { it.code in selectedLangs }).distinctBy { it.code }
     }
 
+    if (confirmClear) {
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(I18nR.string.mrtv_tv_clear_title)) },
+            text = { Text(stringResource(I18nR.string.mrtv_tv_clear_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.setCountries(emptyList()); vm.setLanguages(emptyList()); confirmClear = false
+                }) { Text(stringResource(I18nR.string.au12_tvui_clear), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
+    }
     TelosBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -694,7 +717,7 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
                     )
                 }
                 if (selected.isNotEmpty() || selectedLangs.isNotEmpty()) {
-                    TextButton(onClick = { vm.setCountries(emptyList()); vm.setLanguages(emptyList()) }) {
+                    TextButton(onClick = { confirmClear = true }) {
                         Text(stringResource(I18nR.string.au12_tvui_clear))
                     }
                 }
