@@ -39,26 +39,20 @@
       "hardcoded_shape": 1
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/apps/VirtualAppsManagerScreen.kt": {
-      "neon_ref": 1,
-      "cyber_chrome": 4
+      "cyber_chrome": 2
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/backup/AutoBackupSetupSheet.kt": {
-      "neon_ref": 1,
-      "cyber_chrome": 4,
-      "hardcoded_shape": 2
+      "cyber_chrome": 2
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/backup/TelosBackupScreen.kt": {
-      "neon_ref": 3,
-      "cyber_chrome": 6,
-      "hardcoded_shape": 1
+      "cyber_chrome": 2
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/calendar/CalendarBackup.kt": {
       "argb_int": 1
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/calendar/CalendarScreen.kt": {
       "argb_int": 1,
-      "neon_ref": 2,
-      "cyber_chrome": 10,
+      "cyber_chrome": 7,
       "raw_scaffold": 1
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/clock/ClockScreen.kt": {
@@ -136,9 +130,7 @@
       "hardcoded_shape": 1
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/help/HelpDashboardScreen.kt": {
-      "neon_ref": 5,
-      "cyber_chrome": 14,
-      "hardcoded_shape": 2
+      "cyber_chrome": 7
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/help/HelpIntroHost.kt": {
       "cyber_chrome": 2

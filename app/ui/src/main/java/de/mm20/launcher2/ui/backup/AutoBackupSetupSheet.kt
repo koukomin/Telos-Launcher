@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,7 +20,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.backup.AutoSnapshotManager
 import de.mm20.launcher2.ui.common.RestoreBackupSheet
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -86,7 +85,7 @@ fun AutoBackupSetupSheet(
             OutlinedButton(
                 onClick = { restoreLauncher.launch(arrayOf("*/*")) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
                 Text(stringResource(I18nR.string.preference_restore))
             }
@@ -95,9 +94,9 @@ fun AutoBackupSetupSheet(
             OutlinedButton(
                 onClick = { safLauncher.launch(null) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.medium
             ) {
-                Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = TelosCyber.NeonCyan)
+                Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = telosAccentFor(0))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     selectedTreeUri?.lastPathSegment ?: stringResource(I18nR.string.auto_backup_configure_folder),
