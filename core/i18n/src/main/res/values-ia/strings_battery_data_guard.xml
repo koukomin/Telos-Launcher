@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mantener le datos mobile active durante reproduction e transferentias</string>
+    <string name="battery_protect_active_data_summary">Mantene le datos mobile active quando discargamentos de Telos, reproduction de audio o traffico del rete mobile es detegite. Attende 30 secundas sin activitate ante disactivar le datos. Si le activitate non pote esser verificate, le datos remane active; alcun fluxos externe pote passar inadvertite.</string>
+    <string name="battery_weather_owned_data_summary">Activa le localisator pro circa 45 secundas. Le datos mobile es restabilite temporarimente solmente si Telos los ha disactivate durante le periodo actual con le schermo disactivate.</string>
+    <string name="battery_sync_owned_data_summary">Requesta le synchronisation del conto. Le datos mobile es restabilite temporarimente solmente si Telos los ha disactivate durante le periodo actual con le schermo disactivate.</string>
+</resources>

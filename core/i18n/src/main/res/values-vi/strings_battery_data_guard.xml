@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Giữ dữ liệu di động bật trong khi phát và truyền dữ liệu</string>
+    <string name="battery_protect_active_data_summary">Giữ dữ liệu di động bật khi phát hiện lượt tải xuống của Telos, phát âm thanh hoặc lưu lượng mạng di động. Chờ 30 giây không có hoạt động trước khi tắt dữ liệu. Nếu không thể kiểm tra hoạt động, dữ liệu vẫn được bật; một số luồng phát từ ứng dụng khác có thể không được phát hiện.</string>
+    <string name="battery_weather_owned_data_summary">Bật vị trí trong khoảng 45 giây. Dữ liệu di động chỉ được bật lại tạm thời nếu Telos đã tắt dữ liệu trong khoảng thời gian tắt màn hình hiện tại.</string>
+    <string name="battery_sync_owned_data_summary">Yêu cầu đồng bộ hóa tài khoản. Dữ liệu di động chỉ được bật lại tạm thời nếu Telos đã tắt dữ liệu trong khoảng thời gian tắt màn hình hiện tại.</string>
+</resources>
