@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">الألوان العادية</string>
+    <string name="magnifier_filter_inverted">الألوان المعكوسة</string>
+    <string name="magnifier_filter_monochrome">أحادي اللون</string>
+    <string name="magnifier_filter_yellow_on_black">أصفر على أسود</string>
+    <string name="magnifier_filter_blue_on_yellow">أزرق على أصفر</string>
+</resources>

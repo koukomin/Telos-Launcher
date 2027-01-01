@@ -50,7 +50,12 @@ fun RadioAppearance(values: RadioSettings.Values, content: @Composable () -> Uni
         surfaceContainer = colors.surfaceContainer,
     ) else colors
     CompositionLocalProvider(LocalRadioUiSettings provides values, LocalContentColor provides scheme.onSurface) {
-        MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, content = content)
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes,
+            content = content,
+        )
     }
 }
 

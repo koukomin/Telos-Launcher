@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -25,13 +24,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.telosAccentFor
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.atan2
 
 /**
  * Lightweight live horizon level bar driven by the device accelerometer.
- * Turns OnePlus-style gold (#F5B841) when the device is level within ±2 degrees.
+ * Turns the theme warning accent (LegacyNeon orange) when level within ±2 degrees.
  */
 @Composable
 internal fun CameraLevelIndicator(modifier: Modifier = Modifier) {
@@ -58,6 +58,7 @@ internal fun CameraLevelIndicator(modifier: Modifier = Modifier) {
         }
     }
 
+    val levelColor = telosAccentFor(3)
     val isLevel = abs(angleDeg) <= 2f || abs(abs(angleDeg) - 90f) <= 2f || abs(abs(angleDeg) - 180f) <= 2f
     val levelLabel = stringResource(I18nR.string.camera_ui_level)
     val levelState = stringResource(
@@ -69,8 +70,8 @@ internal fun CameraLevelIndicator(modifier: Modifier = Modifier) {
             .width(84.dp)
             .height(2.dp)
             .background(
-                color = if (isLevel) Color(0xFFF5B841) else Color.White.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(1.dp),
+                color = if (isLevel) levelColor else Color.White.copy(alpha = 0.45f),
+                shape = androidx.compose.foundation.shape.CircleShape,
             )
     )
 }

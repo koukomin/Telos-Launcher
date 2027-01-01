@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Cores normais</string>
+    <string name="magnifier_filter_inverted">Cores invertidas</string>
+    <string name="magnifier_filter_monochrome">Monocromático</string>
+    <string name="magnifier_filter_yellow_on_black">Amarelo sobre preto</string>
+    <string name="magnifier_filter_blue_on_yellow">Azul sobre amarelo</string>
+</resources>

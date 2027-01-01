@@ -21,4 +21,22 @@
     <string name="camera_ui_level">Horizon level</string>
     <string name="camera_ui_levelled">Level</string>
     <string name="camera_ui_not_levelled">Not level</string>
+    <string name="camera_ui_pro_presets">Pro presets</string>
+    <string name="camera_ui_pro_presets_hint">Save exposure, white balance and focus for this lens. Replace an existing slot to update it.</string>
+    <string name="camera_ui_preset_save">Save preset %1$d</string>
+    <string name="camera_ui_preset_replace">Replace preset %1$d</string>
+    <string name="camera_ui_preset_load">Load preset %1$d</string>
+    <string name="camera_ui_clipping_warning">Preview exposure warning</string>
+    <string name="camera_ui_clipping_hint">Warns when substantial preview areas are near black or white. Preview luminance, not RAW clipping.</string>
+    <string name="camera_ui_clipping_both">Preview: shadows and highlights near clipping</string>
+    <string name="camera_ui_clipping_shadows">Preview: shadows near clipping</string>
+    <string name="camera_ui_clipping_highlights">Preview: highlights near clipping</string>
+    <string name="camera_ui_ae_locked">AE locked</string>
+    <string name="camera_ui_ae_pending">AE lock awaiting confirmation</string>
+    <string name="camera_ui_af_hold">Hold autofocus</string>
+    <string name="camera_ui_af_hold_hint">Holds focus at the last tapped point, or the centre. Unlock to tap-focus again.</string>
+    <string name="camera_ui_af_locked">AF locked</string>
+    <string name="camera_ui_af_pending">AF lock awaiting confirmation</string>
+    <string name="camera_ui_af_unfocused">AF locked, focus not confirmed</string>
+    <string name="camera_ui_af_hold_failed">Could not hold focus on this camera</string>
 </resources>

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -49,7 +48,6 @@ import de.mm20.launcher2.downloads.TorrentFile
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.SeedRules
 
-val TASK_SHAPE = RoundedCornerShape(20.dp)
 
 /** Priorities the user can choose in the UI; libtorrent has 0 to 7 */
 enum class FilePriority(val value: Int, val label: Int) {
@@ -152,14 +150,14 @@ fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () 
     val d = task.torrent
     val failed = task.state == DownloadState.Failed
     Surface(
-        shape = TASK_SHAPE,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().clip(TASK_SHAPE).clickable(role = Role.Button, onClick = onOpenDetails),
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.largeIncreased).clickable(role = Role.Button, onClick = onOpenDetails),
     ) {
         Column(Modifier.padding(if (compact) 8.dp else 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.size(44.dp).clip(MaterialTheme.shapes.large)
                         .background(if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {

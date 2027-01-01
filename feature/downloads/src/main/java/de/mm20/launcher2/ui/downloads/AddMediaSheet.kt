@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -139,7 +138,7 @@ fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismiss: () ->
             Text(stringResource(I18nR.string.dl_m_title), style = MaterialTheme.typography.titleLarge)
 
             if (!runtime.isAvailable) {
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(I18nR.string.dl_m_missing_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
                         Text(stringResource(I18nR.string.dl_m_missing_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
@@ -171,7 +170,7 @@ fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismiss: () ->
                     if (i.thumbnail.isNotBlank()) {
                         AsyncImage(
                             model = i.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 120.dp, height = 68.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(width = 120.dp, height = 68.dp).clip(MaterialTheme.shapes.medium),
                         )
                         Spacer(Modifier.width(12.dp))
                     }
@@ -391,7 +390,7 @@ fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -
                             leadingIcon = {
                                 val model = app.iconUri ?: app.faviconUrl
                                 if (model != null) {
-                                    AsyncImage(model = model, contentDescription = null, modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)))
+                                    AsyncImage(model = model, contentDescription = null, modifier = Modifier.size(24.dp).clip(MaterialTheme.shapes.small))
                                 } else {
                                     Icon(painterResource(BaseR.drawable.language_24px), contentDescription = null, modifier = Modifier.size(24.dp))
                                 }

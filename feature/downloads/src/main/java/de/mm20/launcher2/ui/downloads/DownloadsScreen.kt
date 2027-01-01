@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -467,7 +466,7 @@ private fun EmptyState(title: Int, text: Int) {
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(96.dp).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+            Modifier.size(96.dp).clip(MaterialTheme.shapes.extraExtraLarge).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painterResource(BaseR.drawable.download_24px), null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)

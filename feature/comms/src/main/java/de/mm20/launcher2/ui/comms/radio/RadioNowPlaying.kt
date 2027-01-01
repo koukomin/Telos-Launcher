@@ -33,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -66,7 +65,11 @@ import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.radio.RadioRecorder
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.comms.RadioViewModel
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import de.mm20.launcher2.ui.component.telosTechSurface
 import org.koin.compose.koinInject
 
@@ -74,7 +77,7 @@ import org.koin.compose.koinInject
 @Composable
 fun RadioRowsSkeleton(reduce: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        repeat(4) { MediaShimmerBox(Modifier.fillMaxWidth().aspectRatio(5f), reduce, RoundedCornerShape(20.dp)) }
+        repeat(4) { MediaShimmerBox(Modifier.fillMaxWidth().aspectRatio(5f), reduce, MaterialTheme.shapes.largeIncreased) }
     }
 }
 
@@ -115,13 +118,13 @@ fun RadioNowPlayingBar(stations: List<RadioStation>, onOpen: () -> Unit, modifie
         exit = if (reduce) fadeOut(tween(0)) else slideOutVertically { it } + fadeOut(),
         modifier = modifier,
     ) {
-        val barShape = RoundedCornerShape(24.dp)
+        val barShape = MaterialTheme.shapes.extraLarge
         Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp)
                 .telosTechSurface(
-                    borderColor = if (isPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
+                    borderColor = if (isPlaying) telosAccentFor(1) else telosAccentFor(0),
                     shape = barShape,
                 )
                 .clip(barShape)
@@ -132,7 +135,7 @@ fun RadioNowPlayingBar(stations: List<RadioStation>, onOpen: () -> Unit, modifie
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (station != null) RadioLogo(station, Modifier.size(56.dp), corner = 12.dp, pad = 6.dp)
-            else Box(Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+            else Box(Modifier.size(56.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
                 Icon(painterResource(BaseR.drawable.radio_24px), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {
@@ -209,7 +212,7 @@ fun RadioNowPlayingSheet(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, Color(0xFF0B0B0D))))) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, Color.Black)))) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -233,7 +236,7 @@ fun RadioNowPlayingSheet(
                     RadioLogo(station, Modifier.widthIn(max = 340.dp).fillMaxWidth(0.92f).aspectRatio(1f), corner = 10.dp, pad = 28.dp)
                 } else {
                     Box(
-                        Modifier.widthIn(max = 340.dp).fillMaxWidth(0.92f).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
+                        Modifier.widthIn(max = 340.dp).fillMaxWidth(0.92f).aspectRatio(1f).clip(MaterialTheme.shapes.medium)
                             .background(Color.White.copy(alpha = 0.10f)),
                         contentAlignment = Alignment.Center,
                     ) { Icon(painterResource(BaseR.drawable.radio_24px), null, Modifier.size(72.dp), tint = soft) }
@@ -259,7 +262,7 @@ fun RadioNowPlayingSheet(
                     @Composable
                     fun chip(icon: Int, label: String, tint: Color, onClick: () -> Unit) {
                         Row(
-                            Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick)
+                            Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -278,7 +281,7 @@ fun RadioNowPlayingSheet(
                     ) { player.toggleRecording(context)?.let { Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show() } }
                     Box {
                         chip(BaseR.drawable.timer_24px, stringResource(I18nR.string.hc_sleep_timer), if (sleepEndsAt > 0) MaterialTheme.colorScheme.primary else white) { sleepMenu = true }
-                        TelosDropdownMenu(expanded = sleepMenu, onDismissRequest = { sleepMenu = false }, shape = RoundedCornerShape(20.dp)) {
+                        TelosDropdownMenu(expanded = sleepMenu, onDismissRequest = { sleepMenu = false }, shape = MaterialTheme.shapes.largeIncreased) {
                             listOf(15, 30, 45, 60, 90).forEach { minutes ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(I18nR.string.hc_stop_playback_in_minutes, minutes)) },
@@ -307,13 +310,16 @@ fun RadioNowPlayingSheet(
                     IconButton(onClick = { player.skipStation(-1, skipList) }, enabled = skipList.size > 1, modifier = Modifier.size(56.dp)) {
                         Icon(painterResource(BaseR.drawable.skip_previous_24px), stringResource(I18nR.string.hc_previous), Modifier.size(32.dp), tint = if (skipList.size > 1) white else soft)
                     }
+                    val playPauseLabel = stringResource(if (playWhenReady) I18nR.string.au_radio_pause else I18nR.string.hc_play)
                     Box(
-                        Modifier.size(72.dp).clip(CircleShape).background(white).clickable { player.togglePlayPause() },
+                        Modifier.size(72.dp).clip(CircleShape).background(white)
+                            .semantics(mergeDescendants = true) { contentDescription = playPauseLabel }
+                            .clickable(role = Role.Button) { player.togglePlayPause() },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painterResource(if (playWhenReady) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
-                            stringResource(if (playWhenReady) I18nR.string.au_radio_pause else I18nR.string.hc_play),
+                            null,
                             Modifier.size(40.dp), tint = Color.Black,
                         )
                         if (loading && playWhenReady) {
