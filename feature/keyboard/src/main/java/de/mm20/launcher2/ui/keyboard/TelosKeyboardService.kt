@@ -17,6 +17,8 @@ import android.speech.SpeechRecognizer
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -104,6 +106,40 @@ class TelosKeyboardService :
     private var lastSuggestion: KeyboardWordEdit? = null
 
     private var composeView: ComposeView? = null
+    private var pendingTopStripAccessibilityRefresh: Runnable? = null
+
+    /**
+     * A focused IME's virtual accessibility nodes can remain cached when Compose
+     * replaces the toolbar with candidates without changing its measured size.
+     * Invalidate the actual Compose accessibility subtree after the next frame,
+     * not the editor or all windows. Do not send the words or any other text.
+     */
+    private fun scheduleTopStripAccessibilityRefresh(host: ComposeView) {
+        if (composeView !== host || !host.isAttachedToWindow || !host.isShown) return
+        val accessibility = getSystemService(AccessibilityManager::class.java) ?: return
+        if (!accessibility.isEnabled || pendingTopStripAccessibilityRefresh != null) return
+        val refresh = Runnable {
+            pendingTopStripAccessibilityRefresh = null
+            if (composeView !== host || !host.isAttachedToWindow || !host.isShown ||
+                !accessibility.isEnabled ||
+                !mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)
+            ) return@Runnable
+            // The public child View hosts Compose's virtual accessibility nodes;
+            // sending the subtree event from there also refreshes client caches.
+            val accessibilityRoot = host.getChildAt(0) ?: return@Runnable
+            @Suppress("DEPRECATION")
+            val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+            event.contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
+            accessibilityRoot.sendAccessibilityEventUnchecked(event)
+        }
+        pendingTopStripAccessibilityRefresh = refresh
+        host.postOnAnimation(refresh)
+    }
+
+    private fun cancelTopStripAccessibilityRefresh() {
+        pendingTopStripAccessibilityRefresh?.let { composeView?.removeCallbacks(it) }
+        pendingTopStripAccessibilityRefresh = null
+    }
     private var floatingKeyboard by mutableStateOf(false)
     private var floatingBounds: androidx.compose.ui.geometry.Rect? = null
 
@@ -206,6 +242,7 @@ class TelosKeyboardService :
         KeyboardImeDiagnostics.topStrip = null
         // The window recomposer looks up owners from the IME decor, not only its input view.
         window?.window?.decorView?.let(::installViewOwners)
+        cancelTopStripAccessibilityRefresh()
         composeView?.let { old ->
             old.disposeComposition()
             (old.parent as? ViewGroup)?.removeView(old)
@@ -239,6 +276,7 @@ class TelosKeyboardService :
                         onFloatingChange = ::updateFloatingKeyboard,
                         onFloatingBounds = ::updateFloatingBounds,
                         onTopStripLayout = { KeyboardImeDiagnostics.topStrip = it },
+                        onTopStripAccessibilityChanged = { scheduleTopStripAccessibilityRefresh(host) },
                         onOpenKeyboardSettings = {
                             runCatching {
                                 startActivity(de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppIntent(
@@ -434,6 +472,7 @@ class TelosKeyboardService :
     }
 
     override fun onWindowHidden() {
+        cancelTopStripAccessibilityRefresh()
         updateFloatingKeyboard(false)
         stopEditorObservers()
         clearCredentialFocus()
@@ -444,6 +483,7 @@ class TelosKeyboardService :
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        cancelTopStripAccessibilityRefresh()
         stopEditorObservers()
         clearEditorState()
         clearCredentialFocus()
@@ -965,6 +1005,7 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        cancelTopStripAccessibilityRefresh()
         TelosKeyboardState.onIncognitoChanged = null
         updateFloatingKeyboard(false)
         stopEditorObservers()

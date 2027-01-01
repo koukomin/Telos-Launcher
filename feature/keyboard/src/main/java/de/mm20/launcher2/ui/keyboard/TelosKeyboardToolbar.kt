@@ -449,8 +449,6 @@ fun KeyboardRoundTool(
     }
 }
 
-private data class Candidate(val word: String, val isTop: Boolean, val isVerbatim: Boolean)
-
 /**
  * Three-candidate strip in Gboard order: alternative, top suggestion
  * (centre, bold — the autocorrect candidate once the service applies it on
@@ -470,26 +468,7 @@ fun KeyboardCandidateStrip(
 ) {
     if (suggestions.isEmpty()) return
 
-    val top = suggestions.first()
-    val typed = typedWord?.takeIf { it.isNotBlank() }
-    val showVerbatim = typed != null &&
-        typed.length >= 3 &&
-        !top.equals(typed, ignoreCase = true) &&
-        !top.startsWith(typed, ignoreCase = true) &&
-        suggestions.none { it.equals(typed, ignoreCase = true) }
-    val visible: List<Candidate?> = if (showVerbatim) {
-        listOf(
-            Candidate(typed, isTop = false, isVerbatim = true),
-            Candidate(top, isTop = true, isVerbatim = false),
-            suggestions.getOrNull(1)?.let { Candidate(it, isTop = false, isVerbatim = false) },
-        )
-    } else {
-        listOf(
-            suggestions.getOrNull(1)?.let { Candidate(it, isTop = false, isVerbatim = false) },
-            Candidate(top, isTop = true, isVerbatim = false),
-            suggestions.getOrNull(2)?.let { Candidate(it, isTop = false, isVerbatim = false) },
-        )
-    }
+    val visible = visibleKeyboardCandidates(suggestions, typedWord)
 
     val useLabel = stringResource(I18nR.string.kbg_a_suggestion_use)
     val removeLabel = stringResource(I18nR.string.kbg_a_suggestion_remove)

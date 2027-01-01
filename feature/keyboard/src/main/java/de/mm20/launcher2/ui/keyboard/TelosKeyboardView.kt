@@ -74,6 +74,7 @@ fun TelosKeyboardView(
     onFloatingChange: ((Boolean) -> Unit)? = null,
     onFloatingBounds: ((Rect) -> Unit)? = null,
     onTopStripLayout: ((KeyboardTopStripLayout) -> Unit)? = null,
+    onTopStripAccessibilityChanged: (() -> Unit)? = null,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -110,6 +111,17 @@ fun TelosKeyboardView(
                 state.isListeningVoice -> "voice"
                 showTools -> "tools"
                 else -> "candidates"
+            }
+            // The accessibility tree must be invalidated when the real strip
+            // switches between tools and candidates (or the visible words
+            // change). Ignore suggestions beyond the three displayed slots.
+            // Private mode never supplies a candidate signature.
+            val visibleCandidates = if (stripContent == "candidates") {
+                visibleKeyboardCandidates(suggestions, typedWord)
+            } else emptyList()
+            val notifyAccessibility by rememberUpdatedState(onTopStripAccessibilityChanged)
+            LaunchedEffect(stripContent, state.privateMode, visibleCandidates) {
+                notifyAccessibility?.invoke()
             }
             var stripBounds by remember { mutableStateOf(Rect.Zero) }
             SideEffect {

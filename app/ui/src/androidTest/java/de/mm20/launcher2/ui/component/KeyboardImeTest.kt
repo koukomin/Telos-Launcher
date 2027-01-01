@@ -46,6 +46,11 @@ class KeyboardImeTest {
             var visited = 0
             while (nodes.isNotEmpty() && visited++ < 512) {
                 val node = nodes.removeFirst()
+                // AccessibilityNodeInfo is a snapshot; refresh the actual virtual
+                // node before querying its labels/children instead of reusing
+                // the previous toolbar's cached hierarchy. A removed node must
+                // not remain a valid tap target.
+                if (!node.refresh()) continue
                 if (
                     node.text?.toString() == label || node.contentDescription?.toString() == label
                 ) {
