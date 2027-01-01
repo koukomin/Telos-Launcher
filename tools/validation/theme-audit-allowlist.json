@@ -1,32 +1,65 @@
 [
   {
     "glob": "libs/**",
-    "categories": ["raw_scaffold", "raw_material_theme", "window_flag_scatter"],
+    "categories": [
+      "raw_scaffold",
+      "raw_material_theme",
+      "window_flag_scatter"
+    ],
     "reason": "Standalone/forked library modules (nextcloud, owncloud, appops-next): no dependency on feature/ui-common, so TelosAppTheme/TelosAppScaffold are unavailable; brand/embedded themes are intentional."
   },
   {
     "glob": "tools/telos-linux-de/**",
-    "categories": ["raw_material_theme"],
+    "categories": [
+      "raw_material_theme"
+    ],
     "reason": "Native Linux desktop companion: owns its theme root, not an Android Telos app host."
   },
   {
     "glob": "ui-kmp/**/TelosSharedTheme.kt",
-    "categories": ["raw_material_theme"],
+    "categories": [
+      "raw_material_theme"
+    ],
     "reason": "Shared KMP theme definition: the MaterialTheme root other hosts consume."
   },
   {
     "glob": "app/ui/**/launcher/SharedLauncherActivity.kt",
-    "categories": ["raw_material_theme", "window_flag_scatter"],
+    "categories": [
+      "raw_material_theme",
+      "window_flag_scatter"
+    ],
     "reason": "Launcher home window itself (not a Telos app host): owns wallpaper/edge-to-edge setup, and its safe-mode branch must render even when the theme repository is broken."
   },
   {
     "glob": "feature/media-video/**/IsolatedVideoPlayerActivity.kt",
-    "categories": ["raw_material_theme"],
+    "categories": [
+      "raw_material_theme"
+    ],
     "reason": "Isolated :player process with no launcher/Koin theme graph around it; deliberate plain dark scheme."
   },
   {
     "glob": "**/*Preview*.kt",
-    "categories": ["raw_material_theme"],
+    "categories": [
+      "raw_material_theme"
+    ],
     "reason": "Compose previews need a standalone MaterialTheme root."
+  },
+  {
+    "glob": "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/DrawerStylePreview.kt",
+    "categories": [
+      "hex_color",
+      "neon_ref",
+      "dot_matrix"
+    ],
+    "reason": "Preview palette: renders each user-selectable DrawerStyle (incl. CyberMatrix/Holo/TacHud) as it will actually look, so its literal colours and dot-matrix signature must not follow the current theme. Shape/font-size literals stay gated and must still migrate."
+  },
+  {
+    "glob": "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/weather/WeatherIconColors.kt",
+    "categories": [
+      "hex_color",
+      "argb_int",
+      "neon_ref"
+    ],
+    "reason": "Weather icon palette definitions: the user-selectable Vivid/Neon icon packs are literal colour data by design (Default/Themed packs are already theme-derived and harmonised), so the literals belong in this definition file."
   }
 ]
