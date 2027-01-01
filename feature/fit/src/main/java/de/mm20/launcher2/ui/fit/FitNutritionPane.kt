@@ -110,22 +110,35 @@ internal fun FitNutritionPane(
     var exerciseEditing by rememberSaveable { mutableStateOf<String?>(null) }
     var showPersonalFoods by rememberSaveable { mutableStateOf(false) }
     var showBackup by rememberSaveable { mutableStateOf(false) }
+    var showPhotoMeal by rememberSaveable { mutableStateOf(false) }
+    var showCsv by rememberSaveable { mutableStateOf(false) }
     var showGoals by remember { mutableStateOf(false) }
     var showBio by remember { mutableStateOf(false) }
     var showQuick by remember { mutableStateOf(false) }
     var addCategory by rememberSaveable { mutableStateOf(FitFoodDiary.defaultCategory(java.time.LocalTime.now().hour)) }
     var quickCategory by rememberSaveable { mutableStateOf(FitFoodDiary.defaultCategory(java.time.LocalTime.now().hour)) }
     var showDescribe by rememberSaveable { mutableStateOf(false) }
-    var showFastWarn by remember { mutableStateOf(false) }
     var editPortion by rememberSaveable { mutableStateOf(false) }
     var recipeEditor by rememberSaveable { mutableStateOf<String?>(null) }
     var recipeLog by rememberSaveable { mutableStateOf<String?>(null) }
+    var recipeCollections by remember(context) {
+        mutableStateOf(FitRecipeCollectionsStore.load(context))
+    }
+    // null = all, "" = favorites, otherwise a collection name.
+    var recipeFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var recipeCollectionTarget by rememberSaveable { mutableStateOf<String?>(null) }
+    fun updateRecipeCollections(next: FitYazio.RecipeCollections) {
+        recipeCollections = next
+        FitRecipeCollectionsStore.save(context, next)
+        if (recipeFilter != null && recipeFilter != "" && recipeFilter !in next.collections) {
+            recipeFilter = null
+        }
+    }
     var showInsights by rememberSaveable { mutableStateOf(false) }
     val useKj = goals.useKj
     fun energy(kcal: Int) = "${FitEnergy.toDisplay(kcal, useKj)} ${FitEnergy.unitLabel(useKj)}"
     val loggedDays = dailyCalories.keys
     val streak = remember(loggedDays, today) { FitEnergy.streak(loggedDays, today) }
-    val fastingStart by viewModel.fastingStart.collectAsStateWithLifecycle()
     val dozen by viewModel.dozen.collectAsStateWithLifecycle()
     val bios by viewModel.bios.collectAsStateWithLifecycle()
 
@@ -163,6 +176,7 @@ internal fun FitNutritionPane(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(onClick = { showFood = true }) { Text(stringResource(I18nR.string.fit_add_food)) }
                         FilledTonalButton(onClick = { backStack.add(FitScanRoute(viewDay)) }) { Text(stringResource(I18nR.string.fit_scan_barcode)) }
+                        FilledTonalButton(onClick = { showPhotoMeal = true }) { Text(stringResource(I18nR.string.fit_photo_meal)) }
                         FilledTonalButton(onClick = onOpenActivity) { Text(stringResource(I18nR.string.fit_training)) }
                         TextButton(onClick = { showMoreActions = !showMoreActions }) { Text(stringResource(I18nR.string.action_more_actions)) }
                         if (showMoreActions) {
@@ -408,8 +422,26 @@ internal fun FitNutritionPane(
                     Text(stringResource(I18nR.string.fit_save_recipe))
                 }
             }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = recipeFilter == null, onClick = { recipeFilter = null },
+                    label = { Text(stringResource(I18nR.string.fit_yazio_recipes_all)) },
+                    modifier = Modifier.heightIn(min = 48.dp))
+                FilterChip(selected = recipeFilter == "", onClick = { recipeFilter = "" },
+                    label = { Text(stringResource(I18nR.string.fit_yazio_recipes_favorites)) },
+                    modifier = Modifier.heightIn(min = 48.dp))
+                recipeCollections.collections.keys.sorted().forEach { name ->
+                    FilterChip(selected = recipeFilter == name, onClick = { recipeFilter = name },
+                        label = { Text(name) }, modifier = Modifier.heightIn(min = 48.dp))
+                }
+            }
+            if (FitYazio.filterRecipes(recipes, recipeCollections, recipeFilter).isEmpty() &&
+                recipes.isNotEmpty()) Text(
+                stringResource(I18nR.string.fit_yazio_recipes_none_in_filter),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        items(recipes, key = { "recipe:${it.id}" }) { recipe ->
+        items(FitYazio.filterRecipes(recipes, recipeCollections, recipeFilter),
+            key = { "recipe:${it.id}" }) { recipe ->
             Surface(
                 modifier = Modifier.fillMaxWidth().clickable(
                     role = androidx.compose.ui.semantics.Role.Button,
@@ -432,6 +464,39 @@ internal fun FitNutritionPane(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    val recipeRating = remember(recipe) { FitYazio.rating(recipe) }
+                    if (recipeRating != null) {
+                        val band = ratingBandLabel(recipeRating.band)
+                        val ratingDescription = stringResource(
+                            I18nR.string.fit_yazio_rating_description, recipeRating.score, band)
+                        Text(
+                            stringResource(I18nR.string.fit_yazio_rating_value, recipeRating.score, band),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.semantics { contentDescription = ratingDescription },
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val isFavorite = recipe.id in recipeCollections.favoriteIds
+                        val favoriteLabel = stringResource(
+                            if (isFavorite) I18nR.string.fit_yazio_recipe_favorite_remove
+                            else I18nR.string.fit_yazio_recipe_favorite_add, recipe.name)
+                        TextButton(
+                            onClick = {
+                                updateRecipeCollections(recipeCollections.toggleFavorite(recipe.id))
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .semantics { contentDescription = favoriteLabel },
+                        ) {
+                            Text(
+                                if (isFavorite) "★" else "☆",
+                                modifier = Modifier.clearAndSetSemantics {},
+                            )
+                        }
+                        TextButton(
+                            onClick = { recipeCollectionTarget = recipe.id },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text(stringResource(I18nR.string.fit_yazio_recipe_collections)) }
+                    }
                 }
             }
         }
@@ -446,6 +511,7 @@ internal fun FitNutritionPane(
                     ))
                 }
                 TextButton(onClick = { showBackup = true }) { Text(stringResource(I18nR.string.preference_screen_backup)) }
+                TextButton(onClick = { showCsv = true }) { Text(stringResource(I18nR.string.fit_csv_title)) }
                 TextButton(onClick = { showInsights = !showInsights }) { Text(stringResource(I18nR.string.hc_more)) }
                 TextButton(onClick = {
                     scope.launch {
@@ -488,13 +554,8 @@ internal fun FitNutritionPane(
                         ) { Text("+", modifier = Modifier.clearAndSetSemantics {}) }
                     }
                 }
+                FitFastingCard(viewModel)
                 FlowRow {
-                    TextButton(onClick = {
-                        if (fastingStart == 0L) showFastWarn = true else viewModel.toggleFasting(context)
-                    }) {
-                        Text(if (fastingStart == 0L) stringResource(I18nR.string.fit_fast_start)
-                        else stringResource(I18nR.string.fit_fast_elapsed, fitFastingElapsedHours(fastingStart, System.currentTimeMillis())))
-                    }
                     TextButton(onClick = { showBio = true }) { Text(stringResource(I18nR.string.fit_biometrics)) }
                 }
             }
@@ -565,7 +626,15 @@ internal fun FitNutritionPane(
             onSave = { viewModel.addExercise(it, context); showExercise = false },
         )
     }
-    if (showPlanner) FitMealPlanner(repository, viewDay, foods, { showPlanner = false }) { action ->
+    recipes.firstOrNull { it.id == recipeCollectionTarget }?.let { recipe ->
+        FitRecipeCollectionDialog(
+            recipe = recipe,
+            state = recipeCollections,
+            onChange = { updateRecipeCollections(it) },
+            onDismiss = { recipeCollectionTarget = null },
+        )
+    }
+    if (showPlanner) FitMealPlanner(repository, viewDay, foods, goals, { showPlanner = false }) { action ->
         action.added.firstOrNull()?.let { viewDay = it.day }
         showPlanner = false
         viewModel.showUndo(action)
@@ -577,6 +646,12 @@ internal fun FitNutritionPane(
         onRestoreGoals = { viewModel.setGoals(it, context) },
         onRestoreHistory = { viewModel.restoreHistory(context, it) },
     )
+    if (showPhotoMeal) FitPhotoMealDialog(
+        day = viewDay,
+        onDismiss = { showPhotoMeal = false },
+        onLog = { viewModel.addMeal(it, context); showPhotoMeal = false },
+    )
+    if (showCsv) FitCsvDialog(repository = repository, onDismiss = { showCsv = false })
     if (showGoals) {
         GoalsDialog(
             goals = goals,
@@ -603,22 +678,6 @@ internal fun FitNutritionPane(
             initialCategory = quickCategory,
             onDismiss = { showQuick = false },
             onSave = { meal -> viewModel.addMeal(meal.copy(day = viewDay), context); showQuick = false },
-        )
-    }
-    if (showFastWarn) {
-        AlertDialog(
-            onDismissRequest = { showFastWarn = false },
-            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-            title = { Text(stringResource(I18nR.string.fit_fast_warning_title)) },
-            text = { Text(stringResource(I18nR.string.fit_fast_warning_body)) },
-            confirmButton = {
-                TextButton(onClick = { showFastWarn = false; viewModel.toggleFasting(context) }) {
-                    Text(stringResource(I18nR.string.fit_fast_start))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showFastWarn = false }) { Text(stringResource(I18nR.string.fit_fast_not_for_me)) }
-            },
         )
     }
     if (showBio) {
@@ -870,6 +929,40 @@ private fun GoalsDialog(goals: FitGoals, weightKg: Float?, heightCm: Float?, onD
                 if (weightKg != null && heightCm != null) TextButton(onClick = { cal = FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity).toString() }) {
                     Text(stringResource(I18nR.string.fit_suggest_calories))
                 }
+                Text(stringResource(I18nR.string.fit_yazio_goal_presets),
+                    style = MaterialTheme.typography.titleSmall)
+                val tdee = if (weightKg != null && heightCm != null) {
+                    FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity)
+                } else null
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FitYazio.GoalPreset.entries.forEach { preset ->
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                val presetGoals = FitYazio.presetGoals(
+                                    tdee ?: goals.calories, preset, weightKg)
+                                cal = presetGoals.calories.toString()
+                                protein = presetGoals.protein.toString()
+                                carbs = presetGoals.carbs.toString()
+                                fat = presetGoals.fat.toString()
+                            },
+                            label = {
+                                Text(stringResource(when (preset) {
+                                    FitYazio.GoalPreset.Lose -> I18nR.string.fit_yazio_preset_lose
+                                    FitYazio.GoalPreset.Maintain -> I18nR.string.fit_yazio_preset_maintain
+                                    FitYazio.GoalPreset.Gain -> I18nR.string.fit_yazio_preset_gain
+                                }))
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
+                Text(
+                    if (tdee != null) stringResource(I18nR.string.fit_yazio_preset_note_tdee, tdee)
+                    else stringResource(I18nR.string.fit_yazio_preset_note_goal),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         confirmButton = {

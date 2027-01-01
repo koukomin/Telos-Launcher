@@ -216,7 +216,7 @@ internal fun FitBackupDialog(
                 encryptDestination = uri.toString()
             } else {
                 val optedIn = includeHistory
-                launchSafAction { writeBackup(uri, null, optedIn); exported = true }
+                launchSafAction { writeBackup(uri, null, optedIn); FitExportStatus.record(context); exported = true }
             }
         }
     }
@@ -294,6 +294,7 @@ internal fun FitBackupDialog(
                                     if (destination != null) {
                                         writeBackup(android.net.Uri.parse(destination), password, history)
                                         encryptDestination = null
+                                        FitExportStatus.record(context)
                                         exported = true
                                     } else if (locked != null) {
                                         val parsed = withContext(Dispatchers.Default) {

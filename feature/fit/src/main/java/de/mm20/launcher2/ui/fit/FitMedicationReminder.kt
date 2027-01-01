@@ -121,6 +121,7 @@ class FitReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Explicit broadcasts are not constrained by the receiver's manifest filters.
         if (intent.action != FitMedicationReminder.ACTION &&
+            intent.action != FitFastingReminder.ACTION &&
             intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_TIME_CHANGED &&
             intent.action != Intent.ACTION_TIMEZONE_CHANGED &&
@@ -130,6 +131,8 @@ class FitReminderReceiver : BroadcastReceiver() {
         Thread {
             try {
                 runCatching { FitMedicationReminder.schedule(context.applicationContext, FitMedicationReminder.isDelivery(intent)) }
+                // Fasting shares this receiver so no new manifest entry is needed.
+                runCatching { FitFastingReminder.schedule(context.applicationContext, FitFastingReminder.isDelivery(intent)) }
             } finally { pending.finish() }
         }.start()
     }

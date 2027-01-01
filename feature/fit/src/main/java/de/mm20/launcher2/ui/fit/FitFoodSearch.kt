@@ -49,6 +49,12 @@ internal fun CatalogSearchDialog(
     var retry by remember { mutableIntStateOf(0) }
     var forceNext by remember { mutableStateOf(false) }
     val terms = query.trim()
+    // A checksum-valid GTIN (typed with spaces/hyphens or scanned) is looked
+    // up as a barcode; a GTIN-shaped code with a bad check digit is flagged
+    // instead of being sent to the catalog as a product lookup.
+    val barcode = FitBarcodeInput.normalize(terms)
+    val badBarcode = FitBarcodeInput.hasBadChecksum(terms)
+    val searchTerms = barcode ?: terms
     val custom = selected == "custom"
     val repository = remember(context) { FitJournalRepository.get(context) }
     val saved by remember(repository) { repository.observeLibrary() }
@@ -65,23 +71,23 @@ internal fun CatalogSearchDialog(
     }
     var editingPersonal by rememberSaveable { mutableStateOf(false) }
     val personalMatch = !supplements && terms.isNotEmpty() &&
-        personal.any { it.catalogId == terms || it.name.equals(terms, ignoreCase = true) }
-    var online by remember(terms, supplements, locale, retry, personalMatch) {
-        mutableStateOf(CatalogResult(searching = terms.length >= 2 && !personalMatch))
+        personal.any { it.catalogId == searchTerms || it.name.equals(terms, ignoreCase = true) }
+    var online by remember(searchTerms, supplements, locale, retry, personalMatch) {
+        mutableStateOf(CatalogResult(searching = searchTerms.length >= 2 && !personalMatch && !badBarcode))
     }
     val local = remember(library, terms) {
         FitFoodMatching.meals(library, terms)
             .distinctBy { it.catalogId ?: FitFoodMatching.normalize(it.name) }.take(12)
     }
-    LaunchedEffect(terms, supplements, locale, retry, personalMatch) {
+    LaunchedEffect(searchTerms, supplements, locale, retry, personalMatch) {
         val force = forceNext
         forceNext = false
-        if (terms.length >= 2 && (!personalMatch || force)) {
+        if (searchTerms.length >= 2 && !badBarcode && (!personalMatch || force)) {
             online = CatalogResult(searching = true)
             delay(500)
-            OpenFoodFactsApi.matches(terms, supplements, locale, forceRefresh = force).collect { result ->
+            OpenFoodFactsApi.matches(searchTerms, supplements, locale, forceRefresh = force).collect { result ->
                 online = result.copy(products = result.products.sortedBy {
-                    FitFoodMatching.score(it.displayName(), terms) ?: 5
+                    FitFoodMatching.score(it.displayName(), searchTerms) ?: 5
                 })
                 if (!result.searching && result.products.isNotEmpty()) {
                     cached = FitCatalogCache.save(context.applicationContext, supplements, result.products, result.checkedAt)
@@ -190,7 +196,10 @@ internal fun CatalogSearchDialog(
                     if (terms.length == 1) {
                         item { Text(stringResource(I18nR.string.fit_search_min_chars)) }
                     }
-                    if (!online.searching && !online.failed && terms.length >= 2 && online.products.isEmpty() && local.isEmpty()) {
+                    if (badBarcode) {
+                        item { Text(stringResource(I18nR.string.fit_barcode_invalid), color = MaterialTheme.colorScheme.error) }
+                    }
+                    if (!online.searching && !online.failed && !badBarcode && terms.length >= 2 && online.products.isEmpty() && local.isEmpty()) {
                         item { Text(stringResource(I18nR.string.fit_catalog_empty)) }
                     }
                 } else {
@@ -334,6 +343,8 @@ internal fun NutritionFactList(facts: Map<String, Float>, coverage: Map<String, 
             NutrientTargets.adult.associate { it.id to it.unit } + FitNutritionFacts.extraUnits
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Single food/recipe portion only: a day total is not a food rating.
+        if (entryCount == 0 && facts.isNotEmpty()) FitFoodRatingCard(facts)
         Text(stringResource(I18nR.string.fit_facts_known), style = MaterialTheme.typography.bodySmall)
         if (facts.isEmpty()) {
             Text("—", modifier = Modifier.padding(vertical = 8.dp))

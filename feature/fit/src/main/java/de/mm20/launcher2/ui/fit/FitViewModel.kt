@@ -79,6 +79,15 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _fastingStart = MutableStateFlow(0L)
     val fastingStart: StateFlow<Long> = _fastingStart.asStateFlow()
 
+    private val _fastingConfig = MutableStateFlow(FitFastingConfig())
+    internal val fastingConfig: StateFlow<FitFastingConfig> = _fastingConfig.asStateFlow()
+
+    private val _fastingSession = MutableStateFlow<FitFastingSession?>(null)
+    internal val fastingSession: StateFlow<FitFastingSession?> = _fastingSession.asStateFlow()
+
+    private val _fastingHistory = MutableStateFlow<List<FitFastingRecord>>(emptyList())
+    internal val fastingHistory: StateFlow<List<FitFastingRecord>> = _fastingHistory.asStateFlow()
+
     private val _dozen = MutableStateFlow<Map<String, Int>>(emptyMap())
     val dozen: StateFlow<Map<String, Int>> = _dozen.asStateFlow()
 
@@ -355,10 +364,46 @@ class FitViewModel : ViewModel(), SensorEventListener {
         if (asCsv) FitDiary.exportCsv(meals) else FitDiary.exportJson(meals, repository.exercisesForExport())
     }
 
+    /** Kept for existing callers; delegates to the Batch D session store. */
     fun toggleFasting(context: Context? = null) {
-        val next = if (_fastingStart.value == 0L) System.currentTimeMillis() else 0L
-        _fastingStart.value = next
-        context?.let { FitDiary.setFastingStart(it, next) }
+        if (context == null) {
+            _fastingStart.value = if (_fastingStart.value == 0L) System.currentTimeMillis() else 0L
+            return
+        }
+        if (_fastingSession.value == null) startFasting(context) else endFasting(context)
+    }
+
+    internal fun setFastingConfig(context: Context, config: FitFastingConfig) {
+        val clean = config.sanitized()
+        _fastingConfig.value = clean
+        FitFastingStore.saveConfig(context, clean)
+        runCatching { FitFastingReminder.schedule(context.applicationContext) }
+    }
+
+    internal fun startFasting(context: Context, nowMillis: Long = System.currentTimeMillis()) {
+        if (_fastingSession.value != null) return
+        val session = FitFastingStore.start(context, _fastingConfig.value, nowMillis)
+        _fastingSession.value = session
+        _fastingStart.value = session.startMillis
+        runCatching { FitFastingReminder.schedule(context.applicationContext) }
+    }
+
+    internal fun endFasting(context: Context, nowMillis: Long = System.currentTimeMillis()) {
+        val session = _fastingSession.value ?: return
+        _fastingHistory.value = FitFastingStore.end(context, session, nowMillis)
+        _fastingSession.value = null
+        _fastingStart.value = 0L
+        runCatching { FitFastingReminder.schedule(context.applicationContext) }
+    }
+
+    internal fun adjustFastingStart(context: Context, deltaMillis: Long) {
+        val session = _fastingSession.value ?: return
+        val moved = FitFastingStore.adjustStart(
+            context, session, deltaMillis, System.currentTimeMillis(),
+        )
+        _fastingSession.value = moved
+        _fastingStart.value = moved.startMillis
+        runCatching { FitFastingReminder.schedule(context.applicationContext) }
     }
 
     fun saveBio(entry: BioEntry, context: Context? = null) {
@@ -377,6 +422,10 @@ class FitViewModel : ViewModel(), SensorEventListener {
             publishSteps()
         }
         _fastingStart.value = FitDiary.fastingStart(context)
+        _fastingConfig.value = FitFastingStore.loadConfig(context)
+        _fastingSession.value = FitFastingStore.loadSession(context)
+        _fastingHistory.value = FitFastingStore.loadHistory(context)
+        runCatching { FitFastingReminder.schedule(context) }
         _dozen.value = FitDozen.load(context, FitDiary.today())
         _medications.value = FitDiary.loadMedications(context)
         _medHistory.value = FitDiary.loadMedEvents(context)

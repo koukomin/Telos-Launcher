@@ -345,6 +345,15 @@ class FitJournalRepository internal constructor(
         dao.put(row)
     }
 
+    /** Batch insert for copied days/weeks: validated first, written together. */
+    internal suspend fun savePlans(plans: List<FitPlannedMeal>) = withContext(Dispatchers.IO) {
+        if (plans.isEmpty()) return@withContext
+        prepare()
+        val rows = plans.map { planRow(it) }
+        rows.forEach { FitPlanningCodec.decodePlan(it.payload) }
+        dao.put(*rows.toTypedArray())
+    }
+
     suspend fun removePlan(id: String) = withContext(Dispatchers.IO) {
         prepare()
         dao.remove(PLAN, id)
