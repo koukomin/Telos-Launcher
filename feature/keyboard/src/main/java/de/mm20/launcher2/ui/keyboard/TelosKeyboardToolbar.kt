@@ -570,13 +570,13 @@ private fun oneHandedImageVector(): ImageVector =
             // Keyboard outline.
             moveTo(4f, 7f)
             lineTo(14f, 7f)
-            quadraticBezierTo(16f, 7f, 16f, 9f)
+            quadTo(16f, 7f, 16f, 9f)
             lineTo(16f, 15f)
-            quadraticBezierTo(16f, 17f, 14f, 17f)
+            quadTo(16f, 17f, 14f, 17f)
             lineTo(4f, 17f)
-            quadraticBezierTo(2f, 17f, 2f, 15f)
+            quadTo(2f, 17f, 2f, 15f)
             lineTo(2f, 9f)
-            quadraticBezierTo(2f, 7f, 4f, 7f)
+            quadTo(2f, 7f, 4f, 7f)
             close()
             // Expand chevron.
             moveTo(18.5f, 9f)

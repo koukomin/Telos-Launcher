@@ -23,7 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.changedToUpOrCanceled
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -495,7 +495,10 @@ private fun BackspaceKey(
                             var up = false
                             while (!up) {
                                 val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                // Android cancellation and competing pointer handlers mark changes
+                                // consumed. Check before consuming this event ourselves.
+                                if (change.isConsumed) break
                                 val dx = change.position.x - down.position.x
                                 if (dx < -swipeThresholdPx) {
                                     if (!swiping) {
@@ -512,10 +515,10 @@ private fun BackspaceKey(
                                         }
                                     }
                                 }
-                                if (change.changedToUpOrCanceled()) {
+                                if (change.changedToUpIgnoreConsumed()) {
                                     change.consume()
                                     up = true
-                                    if (!change.isCanceled && !repeated && !swiping) {
+                                    if (!repeated && !swiping) {
                                         guarded { latestVibrate(); latestBackspace() }
                                     }
                                 } else if (swiping) {
@@ -821,9 +824,10 @@ fun KeyboardKey(
                             while (result == null) {
                                 val event = awaitPointerEvent()
                                 val change = event.changes
-                                    .firstOrNull { it.id == down.id } ?: continue
+                                    .firstOrNull { it.id == down.id }
                                 result = when {
-                                    change.changedToUpOrCanceled() -> change to false
+                                    change == null || change.isConsumed -> null to true
+                                    change.changedToUpIgnoreConsumed() -> change to false
                                     (change.position - down.position).getDistance() >
                                         viewConfiguration.touchSlop -> null to true
                                     else -> null
@@ -838,7 +842,7 @@ fun KeyboardKey(
                         when {
                             upChange != null -> {
                                 val up = upChange
-                                if (!up.isCanceled &&
+                                if (!up.isConsumed &&
                                     up.position.x in 0f..size.width.toFloat() &&
                                     up.position.y in 0f..size.height.toFloat()
                                 ) {
@@ -867,7 +871,8 @@ fun KeyboardKey(
                                 while (!done) {
                                     val event = awaitPointerEvent()
                                     val change = event.changes
-                                        .firstOrNull { it.id == down.id } ?: continue
+                                        .firstOrNull { it.id == down.id } ?: break
+                                    if (change.isConsumed) break
                                     val dx = change.position.x - down.position.x
                                     val dy = change.position.y - down.position.y
                                     val index = (dx / chipWidthPx).roundToInt()
@@ -876,11 +881,11 @@ fun KeyboardKey(
                                         selectedAlternate = index
                                         latestFeedback()
                                     }
-                                    if (change.changedToUpOrCanceled()) {
+                                    if (change.changedToUpIgnoreConsumed()) {
                                         change.consume()
                                         // Sliding well above/below the strip aborts,
                                         // like Gboard.
-                                        if (!change.isCanceled && dy > -140.dp.toPx() &&
+                                        if (dy > -140.dp.toPx() &&
                                             dy < 90.dp.toPx()
                                         ) {
                                             committed = stripItems[selectedAlternate]
@@ -912,7 +917,7 @@ fun KeyboardKey(
                             else -> {
                                 // Held with nothing to show: still a tap on release.
                                 val up = waitForUpOrCancellationCompat(down.id)
-                                if (up != null && !up.isCanceled) {
+                                if (up != null) {
                                     showPreview()
                                     latestClick()
                                 } else {
@@ -976,8 +981,9 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope
 ): androidx.compose.ui.input.pointer.PointerInputChange? {
     while (true) {
         val event = awaitPointerEvent()
-        val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
-        if (change.changedToUpOrCanceled()) {
+        val change = event.changes.firstOrNull { it.id == pointerId } ?: return null
+        if (change.isConsumed) return null
+        if (change.changedToUpIgnoreConsumed()) {
             if (consumeUp) change.consume()
             return change
         }

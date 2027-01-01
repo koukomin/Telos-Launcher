@@ -233,10 +233,13 @@ fun TelosKeyboardView(
                                 (if (TelosKeyboardAppearance.showNumberRow) {
                                     TelosKeyboardAppearance.scaledKeyHeightDp().dp + KeyboardChrome.verticalSpacing
                                 } else 0.dp),
-                        ) { emoji ->
-                            onVibrate()
-                            onKeyTap(emoji)
-                        }
+                            onSelectEmoji = { emoji ->
+                                onVibrate()
+                                onKeyTap(emoji)
+                            },
+                            onBackspace = { onVibrate(); onBackspace() },
+                            onSpace = { onVibrate(); onSpace() },
+                        )
                     KeyboardMode.Clipboard ->
                         ClipboardPanel(
                             items = if (state.privateMode) emptyList() else state.clipboardItems,
