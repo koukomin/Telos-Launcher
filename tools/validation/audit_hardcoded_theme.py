@@ -7,34 +7,55 @@ hardcoded occurrence (new file, or a higher count in an existing file) fails.
 
 Usage:
   # Report (Markdown + JSON + CSV into --out-dir, summary on stdout)
-  python3 audit_hardcoded_theme.py --root <repo> --out-dir reports
+  python3 tools/validation/audit_hardcoded_theme.py --root . --out-dir reports
 
   # Create/refresh the baseline AFTER a migration batch lands (review the diff!)
-  python3 audit_hardcoded_theme.py --root <repo> --write-baseline baseline.json
+  python3 tools/validation/audit_hardcoded_theme.py --root . \
+      --write-baseline tools/validation/theme-audit-baseline.json
 
-  # CI gate: fail on any increase vs baseline (new hardcoded = red)
-  python3 audit_hardcoded_theme.py --root <repo> --check-baseline baseline.json
+  # CI gate: fail on any increase vs the wired baseline (new hardcoded = red).
+  # With no FILE argument, --check-baseline uses the baseline shipped next to
+  # this script (theme-audit-baseline.json); the allowlist likewise defaults
+  # to theme-audit-allowlist.json next to this script when present.
+  python3 tools/validation/audit_hardcoded_theme.py --root . --check-baseline
 
   # CI gate on added lines only (needs a git checkout; --base defaults to HEAD~1)
-  python3 audit_hardcoded_theme.py --root <repo> --check-added-lines --base origin/main
+  python3 tools/validation/audit_hardcoded_theme.py --root . \
+      --check-added-lines --base origin/main
 
   # Strict: fail on ANY gated occurrence outside the allowlist (end-state goal)
-  python3 audit_hardcoded_theme.py --root <repo> --strict
+  python3 tools/validation/audit_hardcoded_theme.py --root . --strict
 
 Exit codes: 0 ok, 1 gate violation, 2 usage/io error.
 
 Categories
-  GATED (ratchet/strict): hex_color, neon_ref, named_color, hardcoded_shape,
-                          hardcoded_font_size
+  GATED (ratchet/strict): hex_color, argb_int, neon_ref, cyber_chrome,
+                          named_color, hardcoded_shape, hardcoded_font_size,
+                          raw_scaffold (raw Material Scaffold( instead of
+                            TelosAppScaffold/PreferenceScreen),
+                          raw_material_theme (MaterialTheme(/MaterialExpressiveTheme(
+                            outside the theme host; use TelosAppTheme),
+                          window_flag_scatter (FLAG_SHOW_WALLPAPER, translucent
+                            flags, setBackgroundDrawable, enableEdgeToEdge,
+                            decor-fits / bar-appearance / bar-colour pokes
+                            outside enableTelosWindow/LauncherTheme),
+                          neon_default_param (accent: Color = TelosCyber.Neon*
+                            typed defaults baking neon into callers),
+                          dot_matrix (TelosDotMatrixText/DotMatrix outside the
+                            LegacyNeon-gated scaffold subtitle),
+                          xml_hex_color (#RRGGBB literals in res/*.xml layouts,
+                            drawables and themes; values/colors*.xml token
+                            definitions are allowlisted)
   INFO only (legitimate in layout code, tracked for adoption trends):
                           dp_literal, sp_literal, alpha_copy, brush_gradient,
                           theme_color_scheme, theme_shapes, theme_typography,
                           ui_spacing
 
-Allowlist: JSON file (see allowlist.json) with path globs + categories + a
-mandatory human reason. Allowlisted occurrences are still COUNTED and shown
-separately; they just do not fail the gate. Theme-definition files are
-allowlisted by default (tokens must be defined *somewhere*).
+Allowlist: theme-audit-allowlist.json next to this script (or --allowlist)
+with path globs + categories + a mandatory human reason. Allowlisted
+occurrences are still COUNTED and shown separately; they just do not fail
+the gate. Theme-definition files are allowlisted by default (tokens must be
+defined *somewhere*).
 """
 from __future__ import annotations
 
@@ -80,6 +101,32 @@ PATTERNS: dict[str, re.Pattern] = {
         r"\b(?:RoundedCornerShape|CutCornerShape)\s*\(\s*[0-9]"
     ),
     "hardcoded_font_size": re.compile(r"\bfontSize\s*=\s*[0-9]"),
+    # Raw Material Scaffold( instead of TelosAppScaffold / PreferenceScreen.
+    # \b keeps TelosAppScaffold( from matching.
+    "raw_scaffold": re.compile(r"\bScaffold\s*(?:\(|\{)"),
+    # Scoped MaterialTheme( / MaterialExpressiveTheme( outside the canonical
+    # host (TelosAppTheme -> LauncherTheme). MaterialTheme.colorScheme etc.
+    # do not match (no paren directly after the name).
+    "raw_material_theme": re.compile(
+        r"\b(?:MaterialTheme|MaterialExpressiveTheme)\s*(?:\(|\{)"),
+    # Window setup scattered in hosts instead of enableTelosWindow(surface) /
+    # LauncherTheme's status-bar policy.
+    "window_flag_scatter": re.compile(
+        r"\b(?:FLAG_SHOW_WALLPAPER|FLAG_TRANSLUCENT_STATUS|"
+        r"FLAG_TRANSLUCENT_NAVIGATION|setBackgroundDrawable|enableEdgeToEdge|"
+        r"setDecorFitsSystemWindows|isAppearanceLightStatusBars|"
+        r"isAppearanceLightNavigationBars|isStatusBarContrastEnforced|"
+        r"isNavigationBarContrastEnforced|statusBarColor|navigationBarColor)\b"),
+    # Neon baked into a typed parameter/property default:
+    # `accent: Color = TelosCyber.NeonCyan`. Callers that pass nothing get
+    # neon in every style; defaults must resolve from
+    # LocalTelosTheme/MaterialTheme instead. (Named-argument call sites like
+    # `tint = NeonCyan` are neon_ref, not defaults, and do not match.)
+    "neon_default_param": re.compile(
+        r":\s*[A-Za-z0-9_.<>? ]+?=\s*(?:TelosCyber\.)?Neon[A-Za-z]*\b"),
+    # Dot-matrix type is a LegacyNeon signature; outside the style-gated
+    # scaffold subtitle it leaks the neon look into Calm/Monochrome/Liquid.
+    "dot_matrix": re.compile(r"\b[A-Za-z]*DotMatrix[A-Za-z]*\b"),
     # ---- informational / adoption metrics ----
     "dp_literal": re.compile(r"\b[0-9]+(?:\.[0-9]+)?\.dp\b"),
     "sp_literal": re.compile(r"\b[0-9]+(?:\.[0-9]+)?\.sp\b"),
@@ -91,8 +138,14 @@ PATTERNS: dict[str, re.Pattern] = {
     "ui_spacing": re.compile(r"\bUi(?:Spacing|Radius|Motion)\."),
 }
 
+# Hex literals in Android resources: android:background="#FF000000",
+# fillColor="#00F0FF", windowBackground items, ... Counted only in res/*.xml.
+XML_HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{3,8}\b")
+
 GATED = ["hex_color", "argb_int", "neon_ref", "cyber_chrome",
-         "named_color", "hardcoded_shape", "hardcoded_font_size"]
+         "named_color", "hardcoded_shape", "hardcoded_font_size",
+         "raw_scaffold", "raw_material_theme", "window_flag_scatter",
+         "neon_default_param", "dot_matrix", "xml_hex_color"]
 
 # Files where literal colours ARE the product (token definitions, user-facing
 # palettes). Still counted; never gated. Keep this list short and justified.
@@ -107,6 +160,17 @@ DEFAULT_ALLOWLIST = [
      "reason": "Border effect definition (NeonStops); theme-driven in migration."},
     {"glob": "data/themes/**", "categories": ["*"],
      "reason": "User theme data / built-in theme definitions."},
+    {"glob": "*/component/scaffold/TelosAppScaffold.kt",
+     "categories": ["raw_scaffold", "dot_matrix"],
+     "reason": "Canonical scaffold: owns the one raw Scaffold; its dot-matrix "
+               "subtitle is LegacyNeon-gated."},
+    {"glob": "*/component/VirtualAppBlur.kt",
+     "categories": ["raw_material_theme"],
+     "reason": "VirtualAppTheme re-provides the derived (alpha-cleared) "
+               "scheme from the host theme; not a new theme root."},
+    {"glob": "**/res/values*/colors*.xml", "categories": ["xml_hex_color"],
+     "reason": "Colour token definitions: literals belong here, layouts and "
+               "drawables must reference @color/... instead."},
     {"glob": "**/src/test/**", "categories": ["*"], "reason": "Tests."},
     {"glob": "**/src/androidTest/**", "categories": ["*"], "reason": "Tests."},
     {"glob": "baselineprofile/**", "categories": ["*"], "reason": "Baseline profile."},
@@ -163,7 +227,9 @@ def strip_comments_and_strings(line: str) -> str:
 def scan(root: Path, rules: list[dict]) -> dict:
     per_file: dict[str, Counter] = {}
     hex_values: Counter = Counter()
-    for path in sorted(root.rglob("*.kt")):
+    sources = sorted(root.rglob("*.kt")) + sorted(
+        p for p in root.rglob("*.xml") if "/res/" in p.as_posix())
+    for path in sources:
         rel = path.relative_to(root).as_posix()
         if any(part in SKIP_DIRS for part in path.parts):
             continue
@@ -171,9 +237,19 @@ def scan(root: Path, rules: list[dict]) -> dict:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        counts: Counter = Counter()
+        if path.suffix == ".xml":
+            # Resource hex literals live inside attribute strings, so the
+            # Kotlin string/comment stripping must not run here.
+            text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+            n = len(XML_HEX_COLOR.findall(text))
+            if n:
+                counts["xml_hex_color"] += n
+            if counts:
+                per_file[rel] = counts
+            continue
         # Remove block comments (non-nested approximation is fine for audit).
         text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-        counts: Counter = Counter()
         for raw in text.splitlines():
             line = strip_comments_and_strings(raw)
             if not line.strip():
@@ -223,7 +299,7 @@ def baseline_dict(per_file: dict[str, Counter], rules: list[dict]) -> dict:
                 if per_file[rel].get(c) and not is_allowlisted(rel, c, rules)}
         if cats:
             out[rel] = cats
-    return {"version": 1, "gated_categories": GATED, "files": out}
+    return {"version": 2, "gated_categories": GATED, "files": out}
 
 
 def check_baseline(per_file, rules, baseline_path: Path) -> list[str]:
@@ -243,7 +319,8 @@ def check_baseline(per_file, rules, baseline_path: Path) -> list[str]:
 
 def check_added_lines(root: Path, base_ref: str, rules: list[dict]) -> list[str]:
     diff = subprocess.run(
-        ["git", "-C", str(root), "diff", "--unified=0", f"{base_ref}...HEAD", "--", "*.kt"],
+        ["git", "-C", str(root), "diff", "--unified=0", f"{base_ref}...HEAD",
+         "--", "*.kt", "*.xml"],
         capture_output=True, text=True)
     if diff.returncode != 0:
         sys.exit(f"git diff failed (is --root a git checkout?): {diff.stderr.strip()}")
@@ -252,8 +329,16 @@ def check_added_lines(root: Path, base_ref: str, rules: list[dict]) -> list[str]
         if line.startswith("+++ b/"):
             current_file = line[6:]
         elif line.startswith("+") and not line.startswith("+++") and current_file:
+            if current_file.endswith(".xml"):
+                if "/res/" in current_file and XML_HEX_COLOR.search(line[1:]) \
+                        and not is_allowlisted(current_file, "xml_hex_color", rules):
+                    violations.append(
+                        f"{current_file}: added xml_hex_color: {line[1:].strip()[:120]}")
+                continue
             code = strip_comments_and_strings(line[1:])
             for cat in GATED:
+                if cat == "xml_hex_color":
+                    continue
                 if PATTERNS[cat].search(code) and not is_allowlisted(current_file, cat, rules):
                     violations.append(f"{current_file}: added {cat}: {line[1:].strip()[:120]}")
     return violations
@@ -263,7 +348,9 @@ def write_reports(summary: dict, out_dir: Path, root: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     by_feature, totals = summary["by_feature"], summary["totals"]
     cols = ["hex_color", "neon_ref", "cyber_chrome", "named_color",
-            "hardcoded_shape", "hardcoded_font_size", "theme_color_scheme",
+            "hardcoded_shape", "hardcoded_font_size", "raw_scaffold",
+            "raw_material_theme", "window_flag_scatter", "neon_default_param",
+            "dot_matrix", "xml_hex_color", "theme_color_scheme",
             "theme_shapes", "dp_literal"]
     rows = []
     for feat in sorted(by_feature, key=lambda f: -sum(by_feature[f][c] for c in GATED)):
@@ -319,9 +406,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=".", help="repo root to scan")
     ap.add_argument("--out-dir", help="write audit.md/.json + per-feature.csv here")
-    ap.add_argument("--allowlist", help="extra allowlist JSON (see allowlist.json)")
+    ap.add_argument("--allowlist",
+                    help="extra allowlist JSON (default: theme-audit-allowlist.json "
+                         "next to this script, when present)")
     ap.add_argument("--write-baseline", metavar="FILE")
-    ap.add_argument("--check-baseline", metavar="FILE")
+    ap.add_argument("--check-baseline", metavar="FILE", nargs="?", const="",
+                    help="ratchet gate vs FILE (default: theme-audit-baseline.json "
+                         "next to this script)")
     ap.add_argument("--check-added-lines", action="store_true")
     ap.add_argument("--base", default="HEAD~1", help="base ref for --check-added-lines")
     ap.add_argument("--strict", action="store_true",
@@ -332,12 +423,15 @@ def main() -> int:
     if not root.is_dir():
         print(f"error: --root {root} is not a directory", file=sys.stderr)
         return 2
-    rules = load_allowlist(Path(args.allowlist) if args.allowlist else None)
+    script_dir = Path(__file__).resolve().parent
+    allowlist_path = Path(args.allowlist) if args.allowlist else (
+        script_dir / "theme-audit-allowlist.json")
+    rules = load_allowlist(allowlist_path if allowlist_path.exists() else None)
     result = scan(root, rules)
     summary = summarise(result, rules)
 
     print(f"scanned root: {root}")
-    for cat in PATTERNS:
+    for cat in list(PATTERNS) + ["xml_hex_color"]:
         if summary["totals"][cat]:
             print(f"  {cat:22s} raw={summary['totals'][cat]:6d}"
                   + (f"  gated={summary['gated'][cat]:6d}  allowlisted={summary['allowlisted'][cat]}"
@@ -357,8 +451,14 @@ def main() -> int:
               f"({len(baseline_dict(result['per_file'], rules)['files'])} files)")
 
     violations: list[str] = []
-    if args.check_baseline:
-        violations += check_baseline(result["per_file"], rules, Path(args.check_baseline))
+    if args.check_baseline is not None:
+        baseline_path = Path(args.check_baseline) if args.check_baseline else (
+            script_dir / "theme-audit-baseline.json")
+        if not baseline_path.exists():
+            print(f"error: baseline {baseline_path} does not exist; create it with "
+                  f"--write-baseline after reviewing the counts", file=sys.stderr)
+            return 2
+        violations += check_baseline(result["per_file"], rules, baseline_path)
     if args.check_added_lines:
         violations += check_added_lines(root, args.base, rules)
     if args.strict:
@@ -374,7 +474,7 @@ def main() -> int:
         if len(violations) > 100:
             print(f"  ... and {len(violations) - 100} more", file=sys.stderr)
         return 1
-    if args.check_baseline or args.check_added_lines or args.strict:
+    if args.check_baseline is not None or args.check_added_lines or args.strict:
         print("gate: OK (no new hardcoded)")
     return 0
 

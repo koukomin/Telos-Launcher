@@ -8,7 +8,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.IBinder
 import android.view.Gravity
@@ -33,10 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,9 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
@@ -66,7 +60,11 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.theme.TelosThemeSnapshot
 import de.mm20.launcher2.ui.settings.SettingsActivity
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.TelosStatusBarPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -152,6 +150,11 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
         composeView = view
 
         view.setContent {
+            // Overlay window: no backing of its own, bars belong to the app below.
+            TelosAppTheme(
+                surface = TelosAppSurface.Transparent,
+                statusBar = TelosStatusBarPolicy.Inherit,
+            ) {
             DynamicIslandPill(
                 contentProvider = contentProvider,
                 musicService = musicService,
@@ -161,6 +164,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
                     }
                 },
             )
+            }
         }
 
         wm.addView(view, buildLayoutParams())
@@ -215,6 +219,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
             .setContentText(getString(I18nR.string.dynamic_island_notification_text))
             .setContentIntent(openSettings)
             .setOngoing(true)
+            .setColor(TelosThemeSnapshot.read(this).accent)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .build()
     }
@@ -232,18 +237,6 @@ private fun DynamicIslandPill(
     musicService: MusicService,
     onTimerCancel: (IslandContent) -> Unit,
 ) {
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    val isSystemDark = (configuration.uiMode and
-        Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-
-    val colorScheme = when {
-        isAtLeastApiLevel(31) && isSystemDark -> dynamicDarkColorScheme(context)
-        isAtLeastApiLevel(31) -> dynamicLightColorScheme(context)
-        isSystemDark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-
     val content by contentProvider.content.collectAsState(null)
     var expanded by remember { mutableStateOf(false) }
 
@@ -259,9 +252,8 @@ private fun DynamicIslandPill(
 
     if (content == null && lastContent == null) return
 
-    MaterialTheme(colorScheme = colorScheme) {
-        AnimatedVisibility(
-            visible = content != null,
+    AnimatedVisibility(
+        visible = content != null,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
@@ -276,8 +268,10 @@ private fun DynamicIslandPill(
                             indication = null,
                         ) { expanded = !expanded },
                     shape = RoundedCornerShape(50),
-                    color = Color.Black,
-                    contentColor = Color.White,
+                    // Inverse surface keeps the island pill identity in every
+                    // style (dark pill on light theme, light pill on dark).
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
                 ) {
                     if (!expanded) {
                         CollapsedPill(currentToRender)
@@ -287,7 +281,6 @@ private fun DynamicIslandPill(
                 }
             }
         }
-    }
 }
 
 @Composable
@@ -368,7 +361,7 @@ private fun ExpandedPill(
                                 }
                         }
                     }) {
-                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = LocalContentColor.current)
                     }
                 }
             }
@@ -379,17 +372,17 @@ private fun ExpandedPill(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { musicService.previous() }) {
-                        Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = null, tint = Color.White)
+                        Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = null, tint = LocalContentColor.current)
                     }
                     IconButton(onClick = { musicService.togglePause() }) {
                         Icon(
                             painterResource(if (content.playing) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = LocalContentColor.current,
                         )
                     }
                     IconButton(onClick = { musicService.next() }) {
-                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = null, tint = Color.White)
+                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = null, tint = LocalContentColor.current)
                     }
                 }
             }
@@ -401,7 +394,7 @@ private fun ExpandedPill(
                         horizontalArrangement = Arrangement.End,
                     ) {
                         IconButton(onClick = onTimerCancel) {
-                            Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                            Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = LocalContentColor.current)
                         }
                     }
                 }

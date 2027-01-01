@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,9 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.fakecall.FakeCallScheduler
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import kotlinx.coroutines.delay
 
 class FakeCallActivity : BaseActivity() {
@@ -52,10 +53,10 @@ class FakeCallActivity : BaseActivity() {
         )
         val name = intent.getStringExtra(FakeCallScheduler.EXTRA_NAME) ?: getString(I18nR.string.comms_incoming_call)
         val number = intent.getStringExtra(FakeCallScheduler.EXTRA_NUMBER).orEmpty()
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     FakeCallScreen(
                         name = name,
                         number = number,

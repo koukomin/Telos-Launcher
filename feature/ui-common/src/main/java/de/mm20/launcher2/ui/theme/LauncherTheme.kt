@@ -8,12 +8,15 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import de.mm20.launcher2.preferences.ColorScheme as ColorSchemePref
@@ -39,12 +42,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flatMapLatest
 import org.koin.compose.koinInject
 
-/** Settings hosts opt into the glass-backed virtual-app theme. */
+/** Legacy marker: hosts now declare their surface via [TelosAppTheme] /
+ * [TelosAppSurfaceHost]; LauncherTheme no longer wraps content based on it. */
+@Deprecated("Use TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) instead")
 interface SettingsThemeHost
 
 @Composable
 fun LauncherTheme(
     wallpaperGlass: Boolean = true,
+    statusBar: TelosStatusBarPolicy = TelosStatusBarPolicy.Auto,
     loadingContent: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -177,7 +183,7 @@ fun LauncherTheme(
     val view = androidx.compose.ui.platform.LocalView.current
     val window = (view.context as? android.app.Activity)?.window
 
-    if (!view.isInEditMode && window != null) {
+    if (statusBar == TelosStatusBarPolicy.Auto && !view.isInEditMode && window != null) {
         androidx.compose.runtime.SideEffect {
             androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
             val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, view)
@@ -191,6 +197,25 @@ fun LauncherTheme(
                 window.isNavigationBarContrastEnforced = false
             }
         }
+    }
+
+    // Publish the resolved scheme for non-Compose hosts (widgets, raw-View
+    // overlays, platform dialogs, notification accents) via the sync snapshot.
+    val snapshotContext = LocalContext.current
+    SideEffect {
+        de.mm20.launcher2.theme.TelosThemeSnapshot.write(
+            snapshotContext,
+            de.mm20.launcher2.theme.TelosThemeColors(
+                dark = darkTheme,
+                accent = colorScheme.primary.toArgb(),
+                onAccent = colorScheme.onPrimary.toArgb(),
+                surface = colorScheme.surface.toArgb(),
+                onSurface = colorScheme.onSurface.toArgb(),
+                onSurfaceVariant = colorScheme.onSurfaceVariant.toArgb(),
+                surfaceContainerHigh = colorScheme.surfaceContainerHigh.toArgb(),
+                outline = colorScheme.outline.toArgb(),
+            ),
+        )
     }
 
     CompositionLocalProvider(
@@ -220,14 +245,11 @@ fun LauncherTheme(
                 CompositionLocalProvider(
                     LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                     content = {
-                        val context = androidx.compose.ui.platform.LocalContext.current
                         if (wallpaperGlass) {
+                            // Backdrop only: the app-surface backing is owned by
+                            // TelosAppTheme/TelosAppSurfaceHost, exactly once.
                             de.mm20.launcher2.ui.component.FrostedGlassProvider {
-                                if (context is SettingsThemeHost) {
-                                    de.mm20.launcher2.ui.component.VirtualAppTheme(
-                                        content = content
-                                    )
-                                } else content()
+                                content()
                             }
                         } else content()
                     },

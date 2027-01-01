@@ -63,7 +63,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,7 +90,7 @@ class ScreenshotEditorActivity : ComponentActivity() {
         }
         val path = partialFile?.path
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Opaque) {
                 ScreenshotEditor(uri = uri, path = path, partial = partial, onClose = { finish() })
             }
         }
