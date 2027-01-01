@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_b_cancel">Ακύρωση</string>
+
+    <!-- Network scan / ping -->
+    <string name="netui_b_scan_avg_latency">Μέσος όρος %1$d ms</string>
+    <string name="netui_b_scan_latency_ms">%1$d ms</string>
+    <string name="netui_b_scan_mac">MAC: %1$s</string>
+    <string name="netui_b_scan_mac_vendor">MAC: %1$s (%2$s)</string>
+    <string name="netui_b_scan_chart_description">Γράφημα καθυστέρησης για %1$d συσκευές. Μέσος όρος %2$d ms, ταχύτερη %3$d ms, αργότερη %4$d ms.</string>
+    <string name="netui_b_scan_empty">Δεν βρέθηκαν συσκευές. Έλεγξε ότι είσαι συνδεδεμένος σε Wi-Fi και σάρωσε ξανά.</string>
+    <string name="netui_b_scan_failed">Η σάρωση υποδικτύου απέτυχε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="netui_b_scan_stopped">Η σάρωση σταμάτησε. Οι συσκευές που βρέθηκαν μέχρι τώρα εμφανίζονται παρακάτω.</string>
+    <plurals name="netui_b_scan_completed">
+        <item quantity="one">Η σάρωση ολοκληρώθηκε. Βρέθηκε %d συσκευή.</item>
+        <item quantity="other">Η σάρωση ολοκληρώθηκε. Βρέθηκαν %d συσκευές.</item>
+    </plurals>
+    <string name="netui_b_scan_wifi_title">Quintz: προτίμηση ζώνης Wi-Fi &amp; κλείδωμα BSSID</string>
+    <string name="netui_b_scan_wifi_summary">Προτίμησε ραδιόφωνα 5 GHz / 6 GHz ή κλείδωσε τη σύνδεση σε συγκεκριμένο BSSID σημείου πρόσβασης.</string>
+    <string name="netui_b_scan_prefer_5ghz">Προτίμηση 5 GHz</string>
+    <string name="netui_b_scan_prefer_6ghz">Προτίμηση 6 GHz</string>
+    <string name="netui_b_scan_wifi_applied">Ζητήθηκε προτίμηση ζώνης: %1$s</string>
+    <string name="netui_b_scan_wifi_failed">Δεν ήταν δυνατός ο ορισμός προτίμησης ζώνης Wi-Fi.</string>
+    <string name="netui_b_ping_running">Γίνεται ping…</string>
+    <string name="netui_b_ping_failed_generic">Το ping απέτυχε. Έλεγξε τον στόχο και τη σύνδεσή σου και δοκίμασε ξανά.</string>
+
+    <!-- Network settings -->
+    <string name="netui_b_settings_open_failed">Αυτή η οθόνη ρυθμίσεων Android δεν είναι διαθέσιμη σε αυτή τη συσκευή.</string>
+    <string name="netui_b_settings_restart_title">Επανεκκίνηση του Telos Network;</string>
+    <string name="netui_b_settings_restart_message">Η σύνδεση θα διακοπεί για λίγο όσο το Telos Network επανεκκινείται και εφαρμόζει τις τρέχουσες ρυθμίσεις.</string>
+    <string name="netui_b_settings_restart_confirm">Επανεκκίνηση</string>
+    <string name="netui_b_settings_restart_requested">Ζητήθηκε επανεκκίνηση. Οι τρέχουσες ρυθμίσεις εφαρμόζονται όταν το Telos Network επανασυνδεθεί.</string>
+    <string name="netui_b_settings_mtu_value">%1$d byte</string>
+    <plurals name="netui_b_settings_log_max_value">
+        <item quantity="one">%d καταχώριση</item>
+        <item quantity="other">%d καταχωρίσεις</item>
+    </plurals>
+    <plurals name="netui_b_settings_log_days_value">
+        <item quantity="one">%d ημέρα</item>
+        <item quantity="other">%d ημέρες</item>
+    </plurals>
+
+    <!-- DNS -->
+    <string name="netui_b_dns_empty">Δεν υπάρχουν ακόμη διαθέσιμοι διακομιστές DNS. Πρόσθεσε έναν προσαρμοσμένο διακομιστή παρακάτω.</string>
+    <plurals name="netui_b_dns_results_count">
+        <item quantity="one">%d διακομιστής DNS ταιριάζει με την αναζήτησή σου.</item>
+        <item quantity="other">%d διακομιστές DNS ταιριάζουν με την αναζήτησή σου.</item>
+    </plurals>
+    <string name="netui_b_dns_use_server">Χρήση του %1$s</string>
+    <string name="netui_b_dns_selected_server">Επιλεγμένος: %1$s</string>
+    <string name="netui_b_dns_confirm_title">Αλλαγή διακομιστή DNS;</string>
+    <string name="netui_b_dns_confirm_message">Να χρησιμοποιηθεί ο %1$s (%2$s) για DNS όσο λειτουργεί το Telos Network;</string>
+    <string name="netui_b_dns_confirm_address">Διεύθυνση: %1$s</string>
+    <string name="netui_b_dns_confirm_use">Χρήση διακομιστή</string>
+    <string name="netui_b_dns_remove_selected_note">Αυτός είναι ο τρέχων επιλεγμένος διακομιστής. Μετά τη διαγραφή θα χρησιμοποιηθεί άλλος διακομιστής.</string>
+    <string name="netui_b_dns_name_required">Δώσε ένα όνομα για αυτόν τον διακομιστή.</string>
+    <string name="netui_b_dns_saving">Αποθήκευση…</string>
+</resources>

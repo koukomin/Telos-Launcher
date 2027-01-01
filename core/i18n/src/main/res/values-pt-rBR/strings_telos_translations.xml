@@ -1,5 +1,65 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="netui_a_stop_body">O túnel VPN será desconectado e o tráfego não será mais filtrado nem roteado pelo Telos.</string>
+    <string name="netui_a_stats_loading">Carregando estatísticas de tráfego…</string>
+    <string name="netui_a_stats_empty">Ainda não foi registrado tráfego neste período.</string>
+    <string name="netui_a_stats_search">Pesquisar aplicativos</string>
+    <string name="netui_a_stats_search_empty">Nenhum aplicativo corresponde à sua pesquisa.</string>
+    <string name="netui_a_traffic_graph_desc">Gráfico de tráfego em tempo real. Download %1$s, upload %2$s.</string>
+    <string name="netui_a_traffic_graph_empty">Gráfico de tráfego em tempo real. Ainda não há amostras.</string>
+    <string name="netui_a_sparkline_desc">Gráfico de velocidade. Pico de download %1$s Mbps, pico de upload %2$s Mbps.</string>
+    <string name="netui_a_server_search_empty">Nenhum servidor corresponde à sua pesquisa.</string>
+    <string name="netui_b_scan_empty">Nenhum dispositivo encontrado. Verifique se está conectado ao Wi-Fi e escaneie novamente.</string>
+    <string name="netui_b_scan_failed">Falha na varredura da sub-rede. Verifique a conexão e tente novamente.</string>
+    <string name="netui_b_scan_stopped">Varredura interrompida. Os dispositivos encontrados até agora são exibidos abaixo.</string>
+    <plurals name="netui_b_scan_completed">
+        <item quantity="one">Varredura concluída. %d dispositivo encontrado.</item>
+        <item quantity="other">Varredura concluída. %d dispositivos encontrados.</item>
+    </plurals>
+    <string name="netui_b_scan_wifi_summary">Prefira rádios de 5 GHz ou 6 GHz ou fixe a conexão ao BSSID de um ponto de acesso específico.</string>
+    <string name="netui_b_scan_wifi_applied">Preferência de banda solicitada: %1$s</string>
+    <string name="netui_b_ping_running">Executando ping…</string>
+    <string name="netui_b_ping_failed_generic">Falha no ping. Verifique o destino e a conexão e tente novamente.</string>
+    <string name="netui_b_settings_open_failed">Esta tela de configurações do Android não está disponível neste dispositivo.</string>
+    <string name="netui_b_settings_restart_message">A conexão será interrompida brevemente enquanto o Telos Network reinicia e aplica as configurações atuais.</string>
+    <string name="netui_b_settings_restart_requested">Reinicialização solicitada. As configurações atuais serão aplicadas quando o Telos Network se reconectar.</string>
+    <plurals name="netui_b_settings_log_max_value">
+        <item quantity="one">%d entrada</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
+    <plurals name="netui_b_settings_log_days_value">
+        <item quantity="one">%d dia</item>
+        <item quantity="other">%d dias</item>
+    </plurals>
+    <plurals name="netui_b_dns_results_count">
+        <item quantity="one">%d servidor DNS corresponde à pesquisa.</item>
+        <item quantity="other">%d servidores DNS correspondem à pesquisa.</item>
+    </plurals>
+    <string name="netui_b_dns_use_server">Usar %1$s</string>
+    <string name="netui_b_dns_confirm_message">Usar %1$s (%2$s) para DNS enquanto o Telos Network estiver ativo?</string>
+    <string name="netui_b_dns_confirm_use">Usar servidor</string>
+    <string name="netui_b_dns_remove_selected_note">Este é o servidor selecionado atualmente. Outro servidor será usado após a remoção.</string>
+    <string name="netui_b_dns_name_required">Insira um nome para este servidor.</string>
+    <string name="netui_b_dns_saving">Salvando…</string>
+    <string name="netui_c_loading">Carregando…</string>
+    <string name="netui_c_no_results">Nenhum resultado corresponde à sua pesquisa ou aos filtros.</string>
+    <string name="netui_c_nextdns_key_hint">Não será exibida novamente após a conexão.</string>
+    <string name="netui_c_nextdns_browser_error">Não foi possível abrir o navegador. Acesse %1$s manualmente.</string>
+    <string name="netui_c_nextdns_forget_body">Isso remove as credenciais do NextDNS salvas neste dispositivo. Seu perfil do NextDNS não será excluído.</string>
+    <string name="netui_c_autoconnect_loading">Carregando a tela de login do NextDNS…</string>
+    <string name="netui_c_autoconnect_error">Não foi possível carregar a página do NextDNS. Verifique a conexão e tente novamente.</string>
+    <string name="netui_c_email_invalid">Insira um endereço de e-mail válido.</string>
+    <string name="netui_c_ts_loading">Carregando o status do Tailscale…</string>
+    <string name="netui_c_ts_load_error">Não foi possível ler o status do Tailscale.</string>
+    <string name="netui_c_ts_no_peers">Nenhum par para exibir.</string>
+    <string name="netui_c_ts_disconnect_title">Desconectar o Tailscale?</string>
+    <string name="netui_c_ts_disconnect_body">Os pares não poderão mais ser acessados pelo Tailscale até que você se reconecte.</string>
+    <string name="netui_c_wg_dns_placeholder">ex.: 45.90.28.0 (NextDNS)</string>
+    <string name="netui_c_wg_dns_invalid">Insira um endereço IP ou nome de host válido.</string>
+    <string name="netui_c_wg_clipboard_confirm_body">Esta configuração contém uma chave privada. Importe-a somente se tiver copiado de uma fonte confiável. Se já existir um túnel com o mesmo nome, verifique o resultado após a importação.</string>
+    <string name="netui_c_grid_bypass_title">Ignorar o firewall?</string>
+    <string name="netui_c_grid_bypass_body">Este aplicativo ignorará as regras do firewall. Continue somente se confiar nele.</string>
+    <string name="netui_c_grid_exclude_body">O tráfego deste aplicativo passará fora da VPN e não estará protegido por ela.</string>
     <string name="widget_name_battery">Battery</string>
     <string name="battery_widget_not_charging">Not charging</string>
     <string name="widget_name_network">Network</string>

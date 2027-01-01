@@ -30,6 +30,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.tabularNumbers
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.layout.UiSpacing
+import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
@@ -44,7 +50,16 @@ fun SpeedTestGauge(mbps: Double?, readout: String, accent: Color) {
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 220f),
         label = "speed_gauge_sweep",
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+    val gaugeDescription = if (mbps == null) {
+        stringResource(I18nR.string.netui_a_gauge_idle)
+    } else {
+        stringResource(I18nR.string.netui_a_gauge_desc, readout)
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = gaugeDescription },
+    ) {
         Box(Modifier.widthIn(max = 320.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Canvas(Modifier.fillMaxWidth().aspectRatio(1.9f)) {
                 val stroke = 10.dp.toPx()
@@ -88,7 +103,7 @@ fun SpeedTestGauge(mbps: Double?, readout: String, accent: Color) {
             }
         }
         Row(
-            Modifier.widthIn(max = 320.dp).fillMaxWidth().padding(horizontal = 8.dp),
+            Modifier.widthIn(max = 320.dp).fillMaxWidth().padding(horizontal = UiSpacing.Small),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("0", style = MaterialTheme.typography.labelSmall.tabularNumbers(), color = track)
@@ -118,7 +133,15 @@ fun SpeedTestSparklineGraph(
         uploadSamples.maxOrNull() ?: 1f,
         1f,
     )
-    Canvas(modifier = modifier.fillMaxWidth().height(92.dp)) {
+    val sparklineDescription = stringResource(
+        I18nR.string.netui_a_sparkline_desc,
+        String.format(Locale.getDefault(), "%.1f", downloadSamples.maxOrNull() ?: 0f),
+        String.format(Locale.getDefault(), "%.1f", uploadSamples.maxOrNull() ?: 0f),
+    )
+    Canvas(
+        modifier = modifier.fillMaxWidth().height(92.dp)
+            .semantics { contentDescription = sparklineDescription }
+    ) {
         val w = size.width
         val h = size.height
         for (i in 1..2) {

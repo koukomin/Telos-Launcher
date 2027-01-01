@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -28,13 +29,13 @@ enum class NetworkSection { Home, Stats, Logs, Apps, Settings }
 @Composable
 fun NetworkNavigationBar(selected: NetworkSection) {
     val backStack = LocalBackStack.current
-    val entries = listOf(
+    val entries = remember { listOf(
         Triple(NetworkSection.Home, I18nR.string.net_hub_title, de.mm20.launcher2.base.R.drawable.ic_glyph_network),
         Triple(NetworkSection.Stats, I18nR.string.netstats_title, de.mm20.launcher2.base.R.drawable.bar_chart_24px),
         Triple(NetworkSection.Logs, I18nR.string.net_hub_logs, de.mm20.launcher2.base.R.drawable.manage_search_24px),
         Triple(NetworkSection.Apps, I18nR.string.netfw_l_apps, de.mm20.launcher2.base.R.drawable.apps_24px),
         Triple(NetworkSection.Settings, I18nR.string.net_hub_settings, de.mm20.launcher2.base.R.drawable.settings_24px),
-    )
+    ) }
     BoxWithConstraints(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
         val density = LocalDensity.current
         val fontScale = density.fontScale

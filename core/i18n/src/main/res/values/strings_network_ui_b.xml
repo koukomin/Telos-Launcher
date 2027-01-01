@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_b_cancel">Cancel</string>
+
+    <!-- Network scan / ping -->
+    <string name="netui_b_scan_avg_latency">Average %1$d ms</string>
+    <string name="netui_b_scan_latency_ms">%1$d ms</string>
+    <string name="netui_b_scan_mac">MAC: %1$s</string>
+    <string name="netui_b_scan_mac_vendor">MAC: %1$s (%2$s)</string>
+    <string name="netui_b_scan_chart_description">Latency chart for %1$d devices. Average %2$d ms, fastest %3$d ms, slowest %4$d ms.</string>
+    <string name="netui_b_scan_empty">No devices found. Check that you are connected to Wi-Fi and scan again.</string>
+    <string name="netui_b_scan_failed">Subnet scan failed. Check your connection and try again.</string>
+    <string name="netui_b_scan_stopped">Scan stopped. Any devices found so far are shown below.</string>
+    <plurals name="netui_b_scan_completed">
+        <item quantity="one">Scan complete. %d device found.</item>
+        <item quantity="other">Scan complete. %d devices found.</item>
+    </plurals>
+    <string name="netui_b_scan_wifi_title">Quintz Wi-Fi band steering &amp; BSSID pinning</string>
+    <string name="netui_b_scan_wifi_summary">Prefer 5 GHz / 6 GHz radios or pin the connection to a specific access point BSSID.</string>
+    <string name="netui_b_scan_prefer_5ghz">Prefer 5 GHz</string>
+    <string name="netui_b_scan_prefer_6ghz">Prefer 6 GHz</string>
+    <string name="netui_b_scan_wifi_applied">Band preference requested: %1$s</string>
+    <string name="netui_b_scan_wifi_failed">Could not set the Wi-Fi band preference.</string>
+    <string name="netui_b_ping_running">Pinging…</string>
+    <string name="netui_b_ping_failed_generic">Ping failed. Check the target and your connection, then try again.</string>
+
+    <!-- Network settings -->
+    <string name="netui_b_settings_open_failed">This Android settings screen is not available on this device.</string>
+    <string name="netui_b_settings_restart_title">Restart Telos Network?</string>
+    <string name="netui_b_settings_restart_message">The connection will drop briefly while Telos Network restarts and applies the current settings.</string>
+    <string name="netui_b_settings_restart_confirm">Restart</string>
+    <string name="netui_b_settings_restart_requested">Restart requested. The current settings apply when Telos Network reconnects.</string>
+    <string name="netui_b_settings_mtu_value">%1$d bytes</string>
+    <plurals name="netui_b_settings_log_max_value">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <plurals name="netui_b_settings_log_days_value">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- DNS -->
+    <string name="netui_b_dns_empty">No DNS servers are available yet. Add a custom server below.</string>
+    <plurals name="netui_b_dns_results_count">
+        <item quantity="one">%d DNS server matches your search.</item>
+        <item quantity="other">%d DNS servers match your search.</item>
+    </plurals>
+    <string name="netui_b_dns_use_server">Use %1$s</string>
+    <string name="netui_b_dns_selected_server">Selected: %1$s</string>
+    <string name="netui_b_dns_confirm_title">Change DNS server?</string>
+    <string name="netui_b_dns_confirm_message">Use %1$s (%2$s) for DNS while Telos Network is running?</string>
+    <string name="netui_b_dns_confirm_address">Address: %1$s</string>
+    <string name="netui_b_dns_confirm_use">Use server</string>
+    <string name="netui_b_dns_remove_selected_note">This is the currently selected server. Another server will be used after removal.</string>
+    <string name="netui_b_dns_name_required">Enter a name for this server.</string>
+    <string name="netui_b_dns_saving">Saving…</string>
+</resources>

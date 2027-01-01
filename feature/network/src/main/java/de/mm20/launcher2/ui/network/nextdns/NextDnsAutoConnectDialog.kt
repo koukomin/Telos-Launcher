@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.network.nextdns
 
 import android.annotation.SuppressLint
 import android.webkit.CookieManager
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -34,9 +35,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -63,10 +70,10 @@ fun NextDnsAutoConnectDialog(
     onDismiss: () -> Unit,
 ) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
-    var currentUrl by remember { mutableStateOf("https://my.nextdns.io/account") }
     var capturedProfileId by remember { mutableStateOf<String?>(null) }
     var capturedDone by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var pageError by remember { mutableStateOf(false) }
     var credentialsSubmitted by remember { mutableStateOf(false) }
 
     fun scanDom(view: WebView) {
@@ -161,6 +168,7 @@ fun NextDnsAutoConnectDialog(
                             text = stringResource(I18nR.string.nd_autoconnect_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics { heading() },
                         )
                         Text(
                             text = stringResource(I18nR.string.nd_autoconnect_hint),
@@ -174,6 +182,36 @@ fun NextDnsAutoConnectDialog(
                 }
                 if (loading) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text(
+                        text = stringResource(I18nR.string.netui_c_autoconnect_loading),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+                if (pageError) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(I18nR.string.netui_c_autoconnect_error),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f)
+                                .semantics { liveRegion = LiveRegionMode.Assertive },
+                        )
+                        TextButton(
+                            onClick = {
+                                pageError = false
+                                loading = true
+                                webViewRef?.reload()
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text(stringResource(I18nR.string.netui_c_retry)) }
+                    }
                 }
                 AndroidView(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -189,10 +227,28 @@ fun NextDnsAutoConnectDialog(
                                     return !NextDnsAutoExtractor.isAllowedNextDnsHost(target)
                                 }
 
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?,
+                                ) {
+                                    // Main-frame failures only; subresource errors
+                                    // must not blank a working sign-in page. The
+                                    // failing URL is never shown or logged.
+                                    if (request?.isForMainFrame == true) {
+                                        loading = false
+                                        pageError = true
+                                    }
+                                }
+
+                                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                                    loading = true
+                                    pageError = false
+                                }
+
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     loading = false
                                     val u = url.orEmpty()
-                                    currentUrl = u
                                     NextDnsAutoExtractor.extractProfileIdFromUrl(u)?.let { capturedProfileId = it }
                                     if (view != null) {
                                         tryAutoFillLogin(view, u)
@@ -225,6 +281,8 @@ fun NextDnsPasswordLoginDialog(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    val emailValid = email.contains("@") && email.substringAfter("@").contains(".")
     AlertDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
@@ -241,7 +299,11 @@ fun NextDnsPasswordLoginDialog(
                     onValueChange = { email = it.trim() },
                     label = { Text(stringResource(I18nR.string.nd_login_email)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    isError = email.isNotEmpty() && !emailValid,
+                    supportingText = if (email.isNotEmpty() && !emailValid) {
+                        { Text(stringResource(I18nR.string.netui_c_email_invalid)) }
+                    } else null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -249,23 +311,42 @@ fun NextDnsPasswordLoginDialog(
                     onValueChange = { password = it },
                     label = { Text(stringResource(I18nR.string.nd_login_password)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    visualTransformation = if (passwordVisible) VisualTransformation.None
+                    else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Text(
+                                stringResource(
+                                    if (passwordVisible) I18nR.string.netui_c_hide
+                                    else I18nR.string.netui_c_show,
+                                ),
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
         confirmButton = {
             Button(
-                enabled = email.contains("@") && password.isNotBlank(),
-                onClick = { onSubmit(email, password) },
-                modifier = Modifier.heightIn(min = 44.dp),
+                enabled = emailValid && password.isNotBlank(),
+                onClick = {
+                    val submitted = password
+                    password = ""
+                    passwordVisible = false
+                    onSubmit(email, submitted)
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(stringResource(I18nR.string.nd_connect))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = { password = ""; onDismiss() },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Text(stringResource(I18nR.string.hc_cancel))
             }
         },
