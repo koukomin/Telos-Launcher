@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">טשטוש רקע מגירת היישומים</string>
+    <string name="preference_drawer_background_color">צבע רקע מגירת היישומים</string>
+    <string name="preference_drawer_background_opacity">אטימות רקע מגירת היישומים</string>
+</resources>

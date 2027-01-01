@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">アプリドロワーの背景のぼかし</string>
+    <string name="preference_drawer_background_color">アプリドロワーの背景色</string>
+    <string name="preference_drawer_background_opacity">アプリドロワーの背景の不透明度</string>
+</resources>

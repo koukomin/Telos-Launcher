@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Zamućenje pozadine ladice aplikacija</string>
+    <string name="preference_drawer_background_color">Boja pozadine ladice aplikacija</string>
+    <string name="preference_drawer_background_opacity">Neprozirnost pozadine ladice aplikacija</string>
+</resources>

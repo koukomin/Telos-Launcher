@@ -28,7 +28,7 @@ import java.util.UUID
 @Serializable(with = LauncherSettingsDataKSerializer::class)
 @ConsistentCopyVisibility
 data class LauncherSettingsData internal constructor(
-    val schemaVersion: Int = 14,
+    val schemaVersion: Int = 15,
 
     val ui: UiGroup = UiGroup(),
     val wallpaper: WallpaperGroup = WallpaperGroup(),

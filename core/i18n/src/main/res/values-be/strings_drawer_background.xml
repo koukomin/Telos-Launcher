@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Размыццё фону меню праграм</string>
+    <string name="preference_drawer_background_color">Колер фону меню праграм</string>
+    <string name="preference_drawer_background_opacity">Непразрыстасць фону меню праграм</string>
+</resources>

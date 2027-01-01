@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Keburaman latar belakang laci aplikasi</string>
+    <string name="preference_drawer_background_color">Warna latar belakang laci aplikasi</string>
+    <string name="preference_drawer_background_opacity">Opasitas latar belakang laci aplikasi</string>
+</resources>
