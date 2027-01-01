@@ -61,7 +61,8 @@ class HtmlFetcher(private val httpClient: HttpClient = HttpClient()) : SourceFet
         val assets = links.map { ReleaseAsset(it.substringBefore('?').substringAfterLast('/').ifBlank { "app.apk" }.let { n -> if (n.endsWith(".apk", true)) n else "$n.apk" }, it) }
         val newest = assets.maxWithOrNull { a, b -> compareVersionLists(versionNumbers(a.name), versionNumbers(b.name)) }!!
         val sameVersion = assets.filter { compareVersionLists(versionNumbers(it.name), versionNumbers(newest.name)) == 0 }
-        val asset = ApkPicker.pick(sameVersion, null) ?: sameVersion.first()
+        val asset = ApkPicker.pick(sameVersion, null)
+            ?: throw StoreFetchException("No compatible APK found in the latest version on this page")
         return ReleaseArtifact(
             version = versionNumbers(asset.name).takeIf { it.isNotEmpty() }?.joinToString(".") ?: "unknown",
             versionCode = null,
