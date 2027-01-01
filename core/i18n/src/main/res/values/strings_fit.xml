@@ -277,7 +277,7 @@
     <string name="fit_yazio_preset_lose">Lose</string>
     <string name="fit_yazio_preset_maintain">Maintain</string>
     <string name="fit_yazio_preset_gain">Gain</string>
-    <string name="fit_yazio_preset_note_tdee">Based on your estimated daily burn (TDEE) of %1$d kcal: lose −500, maintain ±0, gain +300 kcal, never below 1200. Protein follows your weight; fat is 25% of calories and carbs take the rest. You can still edit every value.</string>
+    <string name="fit_yazio_preset_note_tdee">Based on your estimated daily burn (TDEE) of %1$d kcal: lose −500, maintain ±0, gain +300 kcal, never below 1200. Protein follows your weight; fat is 25%% of calories and carbs take the rest. You can still edit every value.</string>
     <string name="fit_yazio_preset_note_goal">No weight/height yet, so presets start from your current calorie goal: lose −500, maintain ±0, gain +300 kcal, never below 1200. Protein is 30% of calories when losing, 25% otherwise; fat is 25% and carbs take the rest.</string>
     <string name="fit_yazio_plan_day_summary">Planned %1$s of %2$s · %3$s left</string>
     <string name="fit_yazio_plan_day_over">Planned %1$s of %2$s · %3$s over goal</string>
