@@ -165,6 +165,13 @@ fun SystemBatteryTab(onOpenShizuku: (() -> Unit)? = null) {
                     enabled = subEnabled,
                 )
                 SwitchPreference(
+                    title = stringResource(I18nR.string.battery_protect_active_data),
+                    summary = stringResource(I18nR.string.battery_protect_active_data_summary) + notAppliedSuffix,
+                    value = group.batteryProtectActiveData,
+                    onValueChanged = { settings.update { g -> g.copy(batteryProtectActiveData = it) } },
+                    enabled = subEnabled && group.batteryScreenOffData,
+                )
+                SwitchPreference(
                     title = stringResource(I18nR.string.battery_mic),
                     summary = stringResource(I18nR.string.battery_mic_summary) + notAppliedSuffix,
                     value = group.batteryScreenOffMic,
@@ -237,14 +244,14 @@ fun SystemBatteryTab(onOpenShizuku: (() -> Unit)? = null) {
             PreferenceCategory(title = stringResource(I18nR.string.battery_schedulers)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.battery_weather_wake),
-                    summary = stringResource(I18nR.string.battery_weather_wake_summary) + notAppliedSuffix,
+                    summary = stringResource(I18nR.string.battery_weather_owned_data_summary) + notAppliedSuffix,
                     value = group.batteryWeatherWakeMinutes > 0,
                     onValueChanged = { on -> settings.update { g -> g.copy(batteryWeatherWakeMinutes = if (on) 60 else 0) } },
                     enabled = subEnabled,
                 )
                 SwitchPreference(
                     title = stringResource(I18nR.string.battery_sync_wake),
-                    summary = stringResource(I18nR.string.battery_sync_wake_summary) + notAppliedSuffix,
+                    summary = stringResource(I18nR.string.battery_sync_owned_data_summary) + notAppliedSuffix,
                     value = group.batterySyncWakeMinutes > 0,
                     onValueChanged = { on -> settings.update { g -> g.copy(batterySyncWakeMinutes = if (on) 60 else 0) } },
                     enabled = subEnabled,

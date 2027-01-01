@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Menține datele mobile active în timpul redării și transferurilor</string>
+    <string name="battery_protect_active_data_summary">Menține datele mobile active cât timp sunt detectate descărcări Telos, redare audio sau trafic în rețeaua mobilă. Așteaptă 30 de secunde fără activitate înainte de a dezactiva datele. Dacă activitatea nu poate fi verificată, datele rămân active; unele fluxuri din alte aplicații pot să nu fie detectate.</string>
+    <string name="battery_weather_owned_data_summary">Activează localizarea timp de aproximativ 45 de secunde. Datele mobile sunt reactivate temporar numai dacă Telos le-a dezactivat în perioada curentă cu ecranul stins.</string>
+    <string name="battery_sync_owned_data_summary">Solicită sincronizarea conturilor. Datele mobile sunt reactivate temporar numai dacă Telos le-a dezactivat în perioada curentă cu ecranul stins.</string>
+</resources>
