@@ -40,7 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.fit.FitNutritionFacts
 import de.mm20.launcher2.ui.fit.FitDiary
 import de.mm20.launcher2.ui.fit.LoggedMeal
@@ -101,17 +101,17 @@ fun FitWidget(widget: FitWidget) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Text(stringResource(I18nR.string.fit_steps), style = MaterialTheme.typography.labelMedium)
-                Text("$steps", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = TelosCyber.NeonGreen)
+                Text("$steps", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = telosAccentFor(1))
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(stringResource(I18nR.string.fit_calories), style = MaterialTheme.typography.labelMedium)
-                Text("$kcal / ${goals.calories}", style = MaterialTheme.typography.titleMedium, color = TelosCyber.NeonCyan)
+                Text("$kcal / ${goals.calories}", style = MaterialTheme.typography.titleMedium, color = telosAccentFor(0))
                 Text(stringResource(I18nR.string.fit_tdee, tdee), style = MaterialTheme.typography.bodySmall)
             }
         }
         if (!caloriesComplete) Text(stringResource(I18nR.string.fit_facts_known), style = MaterialTheme.typography.bodySmall)
         if (week.size >= 2 && caloriesComplete) {
-            CalorieSparkline(week, TelosCyber.NeonCyan)
+            CalorieSparkline(week, telosAccentFor(0))
         }
         if (storageError) Text(stringResource(I18nR.string.pdft_error_title))
         Text("${stringResource(I18nR.string.fit_water)}  $water / ${goals.waterMl} ml", style = MaterialTheme.typography.bodyMedium)

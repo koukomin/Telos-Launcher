@@ -86,22 +86,62 @@ class RemoteTools(private val context: Context) {
         get() = AndroidCli.resolveBinaryPath(context)
     fun obscure(value: String): String {
         require(value.isNotEmpty() && '\n' !in value && '\r' !in value)
-        val p = ProcessBuilder(binary, "obscure", "-").start()
-        try {
-            p.outputStream.bufferedWriter().use { it.write(value) }
-            val result = p.inputStream.bufferedReader().readText().trim()
-            check(p.waitFor() == 0 && result.isNotBlank())
-            return result
-        } finally { p.destroy() }
+        val result = runBounded(listOf(binary, "obscure", "-"), stdin = value).trim()
+        check(result.isNotBlank())
+        return result
     }
     fun backends(): Map<String, String> {
-        val p = ProcessBuilder(binary, "help", "backends").start()
-        return try {
-            p.inputStream.bufferedReader().readLines().mapNotNull {
-                val match = Regex("^\\s*([a-z0-9_-]+)\\s{2,}(.+)$").matchEntire(it) ?: return@mapNotNull null
-                match.groupValues[1] to match.groupValues[2]
-            }.toMap()
-        } finally { p.destroy() }
+        return runBounded(listOf(binary, "help", "backends")).lineSequence().mapNotNull {
+            val match = Regex("^\\s*([a-z0-9_-]+)\\s{2,}(.+)$").matchEntire(it) ?: return@mapNotNull null
+            match.groupValues[1] to match.groupValues[2]
+        }.toMap()
+    }
+
+    /**
+     * Runs a short rclone command with a hard timeout, a capped stdout and a
+     * drained stderr. Previously stderr was never read (a chatty/failing
+     * rclone filled the pipe and deadlocked the saving thread forever) and
+     * there was no timeout at all. Same deadline pattern as [authorize].
+     */
+    private fun runBounded(command: List<String>, stdin: String? = null): String {
+        val p = ProcessBuilder(command).start()
+        try {
+            val stderrDrain = Thread {
+                runCatching { p.errorStream.use { s -> val b = ByteArray(8192); while (s.read(b) >= 0) { /* discard */ } } }
+            }.apply { isDaemon = true; start() }
+            if (stdin != null) {
+                p.outputStream.bufferedWriter().use { it.write(stdin) }
+            } else {
+                p.outputStream.close()
+            }
+            // Read stdout on its own thread: reading it inline would block
+            // forever on a hung process and the timeout would never fire.
+            var out = ""
+            var outFailure: Throwable? = null
+            val stdoutDrain = Thread {
+                try {
+                    out = readBoundedText(p.inputStream, MAX_PROCESS_OUTPUT_BYTES)
+                } catch (e: Throwable) {
+                    outFailure = e
+                }
+            }.apply { isDaemon = true; start() }
+            if (!p.waitFor(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                p.destroyForcibly()
+                throw IllegalStateException("rclone command timed out")
+            }
+            stdoutDrain.join(1000)
+            stderrDrain.join(1000)
+            outFailure?.let { throw it }
+            check(p.exitValue() == 0) { "rclone command failed" }
+            return out
+        } finally {
+            p.destroy()
+        }
+    }
+
+    private companion object {
+        const val PROCESS_TIMEOUT_SECONDS = 15L
+        const val MAX_PROCESS_OUTPUT_BYTES = 1024 * 1024
     }
     // Only explicit interactive authorization may bind rclone's short-lived loopback callback.
     suspend fun authorize(type: String): String = withContext(Dispatchers.IO) {
@@ -131,4 +171,17 @@ class RemoteTools(private val context: Context) {
             if (!p.waitFor(2, TimeUnit.SECONDS)) p.destroyForcibly()
         }
     }
+}
+
+/** Reads at most [maxBytes] of UTF-8 text; throws instead of buffering unbounded output. */
+internal fun readBoundedText(input: java.io.InputStream, maxBytes: Int): String {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        if (out.size() + n > maxBytes) throw IllegalStateException("rclone output too large")
+        out.write(buf, 0, n)
+    }
+    return out.toString(Charsets.UTF_8)
 }

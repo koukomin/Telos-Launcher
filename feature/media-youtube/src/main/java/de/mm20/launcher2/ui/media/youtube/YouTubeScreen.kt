@@ -8,7 +8,7 @@ import kotlin.collections.*
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -192,7 +191,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                     Icon(
                         painterResource(BaseR.drawable.settings_24px),
                         contentDescription = stringResource(I18nR.string.au_media_pip_on_leave),
-                        tint = if (pipOnLeave) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (pipOnLeave) telosAccentFor(0) else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -205,7 +204,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                             modifier = Modifier
                                 .size(9.dp)
                                 .clip(CircleShape)
-                                .background(TelosCyber.NeonGreen)
+                                .background(telosAccentFor(1))
                                 .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
                         )
                     }
@@ -343,7 +342,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                         modifier = Modifier.weight(1f),
                                         colors = SliderDefaults.colors(
                                             thumbColor = Color.White,
-                                            activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                                            activeTrackColor = Color.White,
                                             inactiveTrackColor = Color.White.copy(alpha = 0.28f),
                                         ),
                                     )
@@ -372,7 +371,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                             surfaceModifier = Modifier
                                 .fillMaxWidth()
                                 .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9f))
-                                .clip(RoundedCornerShape(if (inPip) 0.dp else 18.dp)),
+                                .clip(if (inPip) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.largeIncreased),
                         )
                     } else {
                         androidx.compose.ui.window.Dialog(
@@ -490,7 +489,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                 items(playlists.keys.toList(), key = { it }) { name ->
                                     InputChip(
                                         modifier = Modifier.heightIn(min = 36.dp),
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = MaterialTheme.shapes.medium,
                                         selected = shelf == "playlist:$name",
                                         onClick = { shelf = "playlist:$name" },
                                         label = { Text(name) },
@@ -513,7 +512,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                 Button(
                                     onClick = { vm.play(context, entries.first(), music, entries); if (!music) scope.launch { gridState.animateScrollToItem(0) } },
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(16.dp)
+                                    shape = MaterialTheme.shapes.large
                                 ) {
                                     Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null)
                                     Spacer(Modifier.width(8.dp))
@@ -868,7 +867,7 @@ fun FlowMediaCard(
 
     Surface(
         onClick = onPlay,
-        shape = RoundedCornerShape(if (music) 12.dp else 8.dp),
+        shape = if (music) MaterialTheme.shapes.medium else MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -876,11 +875,11 @@ fun FlowMediaCard(
             if (!music) {
                 AsyncImage(model = formattedThumbnail, contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.secondaryContainer))
             }
             Row(Modifier.fillMaxWidth().padding(if (music) 10.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (music) AsyncImage(model = formattedThumbnail, contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
+                    contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.secondaryContainer))
                 Column(Modifier.weight(1f).padding(horizontal = if (music) 12.dp else 0.dp)) {
                     Text(entry.title, style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -982,17 +981,17 @@ fun YouTubePlaylistChipsRow(
                 }
                 Surface(
                     onClick = { onSelectPlaylist(pl) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = androidx.compose.foundation.BorderStroke(
                         if (isSelected) 2.dp else 1.2.dp,
-                        if (isSelected) TelosCyber.NeonCyan else TelosCyber.NeonGreen.copy(alpha = 0.6f)
+                        if (isSelected) telosAccentFor(0) else telosAccentFor(1).copy(alpha = 0.6f)
                     ),
                     modifier = Modifier.width(125.dp).semantics { selected = isSelected }
                 ) {
                     Column(Modifier.padding(6.dp)) {
                         Box(
-                            Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(8.dp))
+                            Modifier.fillMaxWidth().height(90.dp).clip(MaterialTheme.shapes.small)
                                 .background(MaterialTheme.colorScheme.secondaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1054,15 +1053,15 @@ fun YouTubeMiniPlayer(vm: YouTubeViewModel, music: Boolean, onOpen: (Boolean) ->
 
     Surface(
         onClick = { if (matches && music) showPlayer = true else onOpen(item.mediaMetadata.extras?.getBoolean("audioOnly") == true) },
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, TelosCyber.NeonGreen),
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, telosAccentFor(1)),
         tonalElevation = 2.dp,
         shadowElevation = 8.dp,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(MaterialTheme.shapes.extraLarge)
     ) {
         Row(
             modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -1074,7 +1073,7 @@ fun YouTubeMiniPlayer(vm: YouTubeViewModel, music: Boolean, onOpen: (Boolean) ->
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
             )
             Column(
                 modifier = Modifier
@@ -1112,7 +1111,7 @@ fun YouTubeMiniPlayer(vm: YouTubeViewModel, music: Boolean, onOpen: (Boolean) ->
                     Icon(
                         painterResource(if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) BaseR.drawable.repeat_one_24px else BaseR.drawable.repeat_24px),
                         contentDescription = "Repeat",
-                        tint = if (repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) telosAccentFor(1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1167,7 +1166,7 @@ fun YouTubeAccountAvatar(
             )
             .border(
                 width = 1.dp,
-                color = if (loggedIn) TelosCyber.NeonGreen.copy(alpha = 0.7f)
+                color = if (loggedIn) telosAccentFor(1).copy(alpha = 0.7f)
                 else MaterialTheme.colorScheme.outline,
                 shape = CircleShape,
             )

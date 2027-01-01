@@ -14,7 +14,12 @@ object NotesImport {
 
     fun read(context: Context, uris: List<Uri>): List<Note> {
         val out = mutableListOf<Note>()
-        for (uri in uris) {
+        // Aggregate budget, not just per-file: a zip of many just-under-the-cap
+        // entries (or many shared URIs) previously retained every note string
+        // in memory at once. Import stops (partial result) at the budget.
+        val budget = ImportBudget()
+        for (uri in uris.take(MAX_URIS)) {
+            if (budget.exhausted) break
             val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: uri.lastPathSegment.orEmpty()
             val input = context.contentResolver.openInputStream(uri) ?: continue
@@ -22,17 +27,62 @@ object NotesImport {
                 if (name.endsWith(".zip", true)) {
                     ZipInputStream(it).use { zip ->
                         while (true) {
+                            if (budget.exhausted) break
                             val e = zip.nextEntry ?: break
-                            if (!e.isDirectory) readLimited(zip, MAX_FILE_BYTES)?.let { out += readFile(e.name.substringAfterLast('/'), it.toString(Charsets.UTF_8)) }
+                            if (!e.isDirectory) {
+                                val cap = minOf(MAX_FILE_BYTES.toLong(), budget.remainingBytes).toInt()
+                                readLimited(zip, cap)?.let { b ->
+                                    if (budget.tryConsume(b.size)) {
+                                        out += budget.takeNotes(
+                                            readFile(e.name.substringAfterLast('/'), b.toString(Charsets.UTF_8))
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
-                } else readLimited(it, MAX_FILE_BYTES)?.let { b -> out += readFile(name, b.toString(Charsets.UTF_8)) }
+                } else {
+                    val cap = minOf(MAX_FILE_BYTES.toLong(), budget.remainingBytes).toInt()
+                    readLimited(it, cap)?.let { b ->
+                        if (budget.tryConsume(b.size)) {
+                            out += budget.takeNotes(readFile(name, b.toString(Charsets.UTF_8)))
+                        }
+                    }
+                }
             }
         }
         return out
     }
 
     private const val MAX_FILE_BYTES = 32 * 1024 * 1024
+    internal const val MAX_TOTAL_BYTES = 128L * 1024 * 1024
+    internal const val MAX_NOTES = 10_000
+    private const val MAX_URIS = 100
+
+    /** Total bytes/notes an import may retain, across all files and zip entries. */
+    internal class ImportBudget(
+        maxBytes: Long = MAX_TOTAL_BYTES,
+        maxNotes: Int = MAX_NOTES,
+    ) {
+        var remainingBytes: Long = maxBytes
+            private set
+        var remainingNotes: Int = maxNotes
+            private set
+        val exhausted: Boolean
+            get() = remainingBytes <= 0 || remainingNotes <= 0
+
+        fun tryConsume(bytes: Int): Boolean {
+            if (bytes < 0 || bytes > remainingBytes || remainingNotes <= 0) return false
+            remainingBytes -= bytes
+            return true
+        }
+
+        fun takeNotes(notes: List<Note>): List<Note> {
+            val taken = notes.take(remainingNotes.coerceAtLeast(0))
+            remainingNotes -= taken.size
+            return taken
+        }
+    }
 
     /** All bytes of [input], or null if there are more than [max] (protects against huge files and zip bombs). */
     fun readLimited(input: java.io.InputStream, max: Int): ByteArray? {

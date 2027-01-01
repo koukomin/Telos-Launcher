@@ -33,7 +33,17 @@ data class ClipboardItem(
 )
 
 object TelosKeyboardState {
+    /**
+     * Mirror of the canonical persisted setting
+     * (`SearchUiSettings.privateKeyboard` / DataStore `searchBar.privateKeyboard`),
+     * the same key the Search settings toggle writes. Never a second backing:
+     * writers go through SearchUiSettings and this state is updated from its
+     * flow (optimistically on toggle, then confirmed by the flow), so the
+     * Search toggle, keyboard settings and the toolbar can never disagree
+     * and incognito survives a restart.
+     */
     var isIncognitoMode by mutableStateOf(false)
+        internal set
     internal var privateEditor by mutableStateOf(false)
     val privateMode: Boolean
         get() = isIncognitoMode || privateEditor

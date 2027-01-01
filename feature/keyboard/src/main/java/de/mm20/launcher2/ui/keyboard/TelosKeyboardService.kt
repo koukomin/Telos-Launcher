@@ -56,6 +56,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.theme.TelosThemePrefs
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
@@ -89,6 +90,7 @@ class TelosKeyboardService :
     private val otp: OtpDetector? by kotlin.lazy { getKoin().getOrNull() }
     private val offlineSttManager: OfflineSttModelManager by inject()
     private val offlineSpeechEngine: OfflineSpeechEngine by inject()
+    private val searchUiSettings: SearchUiSettings by inject()
     private var otpConnection: android.view.inputmethod.InputConnection? = null
     private var otpAvailable by mutableStateOf(false)
     private var otpJob: Job? = null
@@ -149,6 +151,14 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         TelosKeyboardAppearance.load(applicationContext)
+        // Canonical private-keyboard setting (DataStore searchBar.privateKeyboard,
+        // shared with Settings > Search): mirror it into the IME state so a
+        // persisted ON is honoured after restart and both toggles agree.
+        lifecycleScope.launch {
+            searchUiSettings.privateKeyboard.collect {
+                TelosKeyboardState.isIncognitoMode = it
+            }
+        }
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
         }
@@ -572,7 +582,11 @@ class TelosKeyboardService :
 
     private fun toggleIncognito() {
         lastSuggestion = null
-        TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
+        // Write the canonical persisted key; the optimistic state update keeps
+        // privateMode correct until the DataStore flow confirms the same value.
+        val next = !TelosKeyboardState.isIncognitoMode
+        TelosKeyboardState.isIncognitoMode = next
+        searchUiSettings.setPrivateKeyboard(next)
         if (TelosKeyboardState.privateMode) {
             lastObservedClipboard = emptyList()
             TelosKeyboardState.activeKeyPreview = null
