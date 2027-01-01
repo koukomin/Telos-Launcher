@@ -30,4 +30,13 @@
     <string name="camera_raw_hdr_format" translatable="false">RAW HDR</string>
     <string name="camera_n17_render" translatable="false">DNG → JPEG · N17</string>
     <string name="camera_n17_lut" translatable="false">LUT · N17</string>
+    <string name="camera_wb_title">White balance</string>
+    <string name="camera_settings_section_capture">Capture</string>
+    <string name="camera_settings_section_storage">Storage &amp; privacy</string>
+    <string name="camera_settings_section_exposure">Exposure &amp; white balance</string>
+    <string name="camera_settings_section_webcam">Webcam</string>
+    <string name="camera_settings_framing">Aspect ratio</string>
+    <string name="camera_settings_effect">Effect</string>
+    <string name="camera_settings_speed">Speed</string>
+    <string name="camera_settings_lens">Lens %1$s</string>
 </resources>

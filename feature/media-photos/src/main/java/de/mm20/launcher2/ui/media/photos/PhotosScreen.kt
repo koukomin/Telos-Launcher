@@ -42,6 +42,8 @@ import de.mm20.launcher2.ui.component.dragSelectGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -188,14 +190,27 @@ internal suspend fun openViewer(context: Context, fullList: List<PhotoItem>, ful
 
 private data class Album(val name: String, val items: List<PhotoItem>)
 
+/** Whole calendar days between [thenMillis] and [nowMillis] in the local zone; correct across month/year ends. */
+internal fun photoDayOffset(nowMillis: Long, thenMillis: Long): Long {
+    fun epochDay(millis: Long): Long {
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
+        return java.time.LocalDate.of(
+            c.get(java.util.Calendar.YEAR),
+            c.get(java.util.Calendar.MONTH) + 1,
+            c.get(java.util.Calendar.DAY_OF_MONTH),
+        ).toEpochDay()
+    }
+    return epochDay(nowMillis) - epochDay(thenMillis)
+}
+
 private fun dayLabel(context: Context, millis: Long): String {
     val now = java.util.Calendar.getInstance()
     val then = java.util.Calendar.getInstance().apply { timeInMillis = millis }
     val sameYear = now.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR)
-    val dayDiff = now.get(java.util.Calendar.DAY_OF_YEAR) - then.get(java.util.Calendar.DAY_OF_YEAR)
+    val dayDiff = photoDayOffset(now.timeInMillis, millis)
     return when {
-        sameYear && dayDiff == 0 -> context.getString(I18nR.string.hc_today)
-        sameYear && dayDiff == 1 -> context.getString(I18nR.string.au_viewer_yesterday)
+        dayDiff == 0L -> context.getString(I18nR.string.hc_today)
+        dayDiff == 1L -> context.getString(I18nR.string.au_viewer_yesterday)
         else -> java.text.SimpleDateFormat(if (sameYear) "EEE, d MMM" else "d MMM yyyy", java.util.Locale.getDefault())
             .format(java.util.Date(millis))
     }
@@ -430,9 +445,44 @@ fun PhotosScreen(
                     TextButton(onClick = { viewModel.load(context) }) { Text(stringResource(I18nR.string.hc_retry)) }
                 }
             }
-            if (hasPermission && loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (hasPermission && loading) LinearProgressIndicator(
+                Modifier.fillMaxWidth().semantics { contentDescription = context.getString(I18nR.string.mrec_photos_loading) },
+            )
             if (hasPermission && !loading && !scanFailed && query.isNotBlank() && shown.isEmpty()) {
                 de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
+            } else if (hasPermission && !loading && !scanFailed && shown.isEmpty()) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.photo_24px),
+                        contentDescription = null,
+                        modifier = Modifier.size(72.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        stringResource(if (items.isEmpty()) I18nR.string.mrec_photos_empty_title else I18nR.string.mrec_photos_filter_empty_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                    Text(
+                        stringResource(if (items.isEmpty()) I18nR.string.mrec_photos_empty_text else I18nR.string.mrec_photos_filter_empty_text),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    if (items.isNotEmpty()) {
+                        Button(
+                            onClick = { kind = MediaKind.All; album = null; tabHistory.select(0) },
+                            modifier = Modifier.padding(top = 16.dp),
+                        ) { Text(stringResource(I18nR.string.mrec_show_all)) }
+                    }
+                    TextButton(onClick = { viewModel.load(context) }) {
+                        Text(stringResource(I18nR.string.mrec_refresh))
+                    }
+                }
             } else if (!hasPermission) {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
@@ -467,7 +517,7 @@ fun PhotosScreen(
                             )
                             Text(a.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
                             Text(
-                                "${a.items.size}",
+                                stringResource(I18nR.string.au_viewer_items, a.items.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 4.dp),
@@ -532,19 +582,28 @@ fun PhotosScreen(
                                             if (on) Modifier.border(1.5.dp, TelosCyber.NeonCyan)
                                             else Modifier
                                         )
-                                        .semantics { onLongClick(action = { selected = selected + item.uri; true }) }
-                                        .clickable(onClick = {
+                                        .semantics {
+                                            this.selected = on
+                                            onLongClick(label = context.getString(I18nR.string.mrec_photo_select), action = { selected = selected + item.uri; true })
+                                        }
+                                        .clickable(
+                                            onClickLabel = context.getString(
+                                                if (selecting) I18nR.string.mrec_photo_toggle_selection else I18nR.string.mrec_photo_open,
+                                            ),
+                                            role = Role.Button,
+                                            onClick = {
                                             if (selecting) {
                                                 selected = if (on) selected - item.uri else selected + item.uri
                                             } else if (wallpaperPick && onWallpaperPicked != null) {
                                                 onWallpaperPicked(item)
                                             } else scope.launch { openViewer(context, shown, shown.indexOf(item)) }
-                                        }),
+                                            },
+                                        ),
                                 )
                                 if (item.isVideo) {
                                     Icon(
                                         painterResource(BaseR.drawable.play_arrow_24px),
-                                        contentDescription = null,
+                                        contentDescription = stringResource(I18nR.string.mrec_video_item),
                                         tint = androidx.compose.ui.graphics.Color.White,
                                         modifier = Modifier.align(Alignment.BottomStart).padding(6.dp),
                                     )

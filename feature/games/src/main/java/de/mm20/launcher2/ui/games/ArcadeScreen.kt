@@ -11,19 +11,31 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -87,12 +99,46 @@ fun ArcadeScreen(game: MiniGame) {
             )
         }
     }
+    var confirmRestart by remember(game) { mutableStateOf(false) }
+    var resumeAfterRestartCancel by remember(game) { mutableStateOf(false) }
+    fun requestRestart() {
+        if ((state.isPlaying || state.isPaused) && !state.isGameOver) {
+            // A real-time round must not keep running behind the dialog.
+            resumeAfterRestartCancel = state.isPlaying
+            if (game.realTime) state.pause()
+            confirmRestart = true
+        } else {
+            state.restart()
+        }
+    }
+    if (confirmRestart) {
+        AlertDialog(
+            onDismissRequest = {
+                confirmRestart = false
+                if (resumeAfterRestartCancel) state.resume()
+            },
+            title = { Text(stringResource(I18nR.string.cfit_games_restart_title)) },
+            text = { Text(stringResource(I18nR.string.cfit_games_restart_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmRestart = false; state.restart() }) {
+                    Text(stringResource(I18nR.string.telos_shizuku_card_restart))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmRestart = false
+                    if (resumeAfterRestartCancel) state.resume()
+                }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
+    }
     PreferenceScreen(title = { Text(stringResource(game.titleRes)) }) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = UiSpacing.Content)) {
                 Text(
                     stringResource(I18nR.string.mini_game_score, state.points.value),
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 Text(stringResource(I18nR.string.mini_game_best, state.points.best))
                 for (stat in state.stats) {
@@ -111,7 +157,7 @@ fun ArcadeScreen(game: MiniGame) {
                             Text(stringResource(if (state.isPaused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause))
                         }
                     }
-                    OutlinedButton(onClick = state::restart) {
+                    OutlinedButton(onClick = { requestRestart() }) {
                         Text(stringResource(I18nR.string.telos_shizuku_card_restart))
                     }
                 }
@@ -137,17 +183,22 @@ fun ArcadeScreen(game: MiniGame) {
                     if (state.isPaused || state.isGameOver) {
                         val action = if (state.isGameOver) state::restart else state::resume
                         val label = if (state.isGameOver) I18nR.string.au3_sysa_try_again else I18nR.string.telos_store_resume
+                        val overlayLabel = stringResource(label)
                         Box(
                             modifier = Modifier.matchParentSize()
                                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.56f))
+                                .semantics {
+                                    contentDescription = overlayLabel
+                                    role = Role.Button
+                                }
                                 .clickable(onClick = action),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = stringResource(label),
+                                text = overlayLabel,
                                 color = androidx.compose.ui.graphics.Color.White,
                                 style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.padding(UiSpacing.Content),
+                                modifier = Modifier.padding(UiSpacing.Content).clearAndSetSemantics {},
                             )
                         }
                     }

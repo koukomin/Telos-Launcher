@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_ui_flash_on">Φλας ενεργό, πάτησε για απενεργοποίηση</string>
+    <string name="camera_ui_flash_off">Φλας ανενεργό, πάτησε για ενεργοποίηση</string>
+    <string name="camera_ui_torch_on">Φακός ενεργός, πάτησε για απενεργοποίηση</string>
+    <string name="camera_ui_torch_off">Φακός ανενεργός, πάτησε για ενεργοποίηση</string>
+    <string name="camera_ui_switch_front">Αλλαγή σε μπροστινή κάμερα</string>
+    <string name="camera_ui_switch_back">Αλλαγή σε πίσω κάμερα</string>
+    <string name="camera_ui_gallery_latest">Άνοιγμα συλλογής, τελευταία φωτογραφία</string>
+    <string name="camera_ui_mode_selected">Λειτουργία %1$s, επιλεγμένη</string>
+    <string name="camera_ui_mode_switch">Λειτουργία %1$s, αλλαγή σε %2$s</string>
+    <string name="camera_ui_tools_open">Εργαλεία κάμερας, ανοιχτά, πάτησε για κλείσιμο</string>
+    <string name="camera_ui_tools_closed">Εργαλεία κάμερας, κλειστά, πάτησε για άνοιγμα</string>
+    <string name="camera_ui_timer_on">Χρονοδιακόπτης %1$d δευτερόλεπτα, πάτησε για αλλαγή</string>
+    <string name="camera_ui_timer_off">Χρονοδιακόπτης ανενεργός, πάτησε για ρύθμιση</string>
+    <string name="camera_ui_framing">Κάδρο: %1$s</string>
+    <string name="camera_ui_zoom">Ζουμ</string>
+    <string name="camera_ui_zoom_level">Ζουμ %1$s</string>
+    <string name="camera_ui_focus_point">Σημείο εστίασης</string>
+    <string name="camera_ui_focus_metering">Σημεία εστίασης και φωτομέτρησης</string>
+    <string name="camera_ui_level">Οριζόντια στάθμη</string>
+    <string name="camera_ui_levelled">Ευθυγραμμισμένο</string>
+    <string name="camera_ui_not_levelled">Μη ευθυγραμμισμένο</string>
+</resources>

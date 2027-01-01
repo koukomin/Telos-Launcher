@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
@@ -82,14 +87,14 @@ fun DesktopNotificationsTrayIcon() {
                         items(notifications, key = { it.key }) { notification ->
                             DesktopNotificationRow(
                                 notification = notification,
-                                onClick = {
+                                onClick = if (notification.contentIntent == null) null else ({
                                     try {
                                         notification.contentIntent?.sendWithBackgroundPermission(context)
                                     } catch (e: PendingIntent.CanceledException) {
                                         CrashReporter.logException(e)
                                     }
                                     expanded = false
-                                },
+                                }),
                                 onClear = { repository.cancelNotification(notification) },
                             )
                         }
@@ -103,13 +108,19 @@ fun DesktopNotificationsTrayIcon() {
 @Composable
 private fun DesktopNotificationRow(
     notification: Notification,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     onClear: () -> Unit,
 ) {
+    val title = notification.title?.takeIf { it.isNotBlank() }
+    val body = notification.text?.takeIf { it.isNotBlank() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick)
+                else Modifier
+            )
+            .heightIn(min = 48.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -124,7 +135,15 @@ private fun DesktopNotificationRow(
                 .width(8.dp)
         ) {}
         Column(modifier = Modifier.weight(1f)) {
-            notification.title?.takeIf { it.isNotBlank() }?.let { title ->
+            if (title == null && body == null) {
+                Text(
+                    text = stringResource(I18nR.string.cfit_desktop_notif_untitled),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            title?.let { title ->
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
@@ -132,7 +151,7 @@ private fun DesktopNotificationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            notification.text?.takeIf { it.isNotBlank() }?.let { body ->
+            body?.let { body ->
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodySmall,
@@ -142,11 +161,15 @@ private fun DesktopNotificationRow(
             }
         }
         if (notification.isClearable) {
-            Text(
-                text = stringResource(I18nR.string.close),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.clickable(role = Role.Button, onClick = onClear).padding(horizontal = 8.dp, vertical = 12.dp),
-            )
+            IconButton(onClick = onClear, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    painterResource(BaseR.drawable.close_24px),
+                    contentDescription = stringResource(
+                        I18nR.string.cfit_desktop_notif_dismiss,
+                        title ?: body ?: stringResource(I18nR.string.cfit_desktop_notif_untitled),
+                    ),
+                )
+            }
         }
     }
 }

@@ -15,12 +15,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +53,7 @@ fun CyberTerminalSheet(
 ) {
     if (!expanded) return
     val logs by StoreTerminalLogs.logs.collectAsStateWithLifecycle()
+    var confirmClear by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     LaunchedEffect(logs.size) {
@@ -75,7 +80,7 @@ fun CyberTerminalSheet(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "[TERMINAL_CONSOLE]",
+                        text = stringResource(I18nR.string.cfit_store_terminal_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
@@ -84,7 +89,7 @@ fun CyberTerminalSheet(
                     )
                 }
                 Row {
-                    TextButton(onClick = { StoreTerminalLogs.clear() }, enabled = logs.isNotEmpty()) {
+                    TextButton(onClick = { confirmClear = true }, enabled = logs.isNotEmpty()) {
                         Text(stringResource(I18nR.string.au23_rp_clear), color = if (logs.isEmpty()) Color(0xFF78909C) else Color(0xFFB0BEC5), fontFamily = FontFamily.Monospace)
                     }
                 }
@@ -101,7 +106,7 @@ fun CyberTerminalSheet(
             ) {
                 if (logs.isEmpty()) {
                     Text(
-                        text = "> System ready. Awaiting Store events...",
+                        text = stringResource(I18nR.string.cfit_store_terminal_empty),
                         color = Color(0xFFB0BEC5),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
@@ -124,5 +129,22 @@ fun CyberTerminalSheet(
                 }
             }
         }
+    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(I18nR.string.cfit_store_terminal_clear_title)) },
+            text = { Text(stringResource(I18nR.string.cfit_store_terminal_clear_body, logs.size)) },
+            confirmButton = {
+                TextButton(onClick = { confirmClear = false; StoreTerminalLogs.clear() }) {
+                    Text(stringResource(I18nR.string.au23_rp_clear), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) {
+                    Text(stringResource(I18nR.string.hc_cancel))
+                }
+            },
+        )
     }
 }

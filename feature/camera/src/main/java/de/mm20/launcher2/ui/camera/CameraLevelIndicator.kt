@@ -20,6 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -54,8 +59,12 @@ internal fun CameraLevelIndicator(modifier: Modifier = Modifier) {
     }
 
     val isLevel = abs(angleDeg) <= 2f || abs(abs(angleDeg) - 90f) <= 2f || abs(abs(angleDeg) - 180f) <= 2f
+    val levelLabel = stringResource(I18nR.string.camera_ui_level)
+    val levelState = stringResource(
+        if (isLevel) I18nR.string.camera_ui_levelled else I18nR.string.camera_ui_not_levelled)
     Box(
         modifier = modifier
+            .semantics { contentDescription = levelLabel; stateDescription = levelState }
             .rotate(-angleDeg)
             .width(84.dp)
             .height(2.dp)

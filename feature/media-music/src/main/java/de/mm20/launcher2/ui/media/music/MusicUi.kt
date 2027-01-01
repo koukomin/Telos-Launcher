@@ -1,6 +1,12 @@
 package de.mm20.launcher2.ui.media.music
 import de.mm20.launcher2.ui.component.MediaShimmerBox
 import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.i18n.R as I18nR
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -34,7 +40,12 @@ import androidx.compose.ui.unit.dp
 /** Skeleton of the Music home page while the library loads */
 @Composable
 fun MusicHomeSkeleton(reduce: Boolean) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val loadingLabel = stringResource(I18nR.string.mrtv_music_loading)
+    Column(
+        Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+            .semantics { contentDescription = loadingLabel; liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(4) { MediaShimmerBox(Modifier.size(width = 72.dp, height = 36.dp), reduce, RoundedCornerShape(18.dp)) }
         }
@@ -52,8 +63,12 @@ fun MusicHomeSkeleton(reduce: Boolean) {
 /** Empty state: big tinted icon, a title and an optional line */
 @Composable
 fun MusicEmptyState(title: String, modifier: Modifier = Modifier) {
-    Column(modifier.padding(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(BaseR.drawable.music_note_48px), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+    Column(
+        modifier.padding(32.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(painterResource(BaseR.drawable.music_note_48px), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f))
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }

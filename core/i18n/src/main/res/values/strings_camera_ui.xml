@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_ui_flash_on">Flash on, tap to turn off</string>
+    <string name="camera_ui_flash_off">Flash off, tap to turn on</string>
+    <string name="camera_ui_torch_on">Torch on, tap to turn off</string>
+    <string name="camera_ui_torch_off">Torch off, tap to turn on</string>
+    <string name="camera_ui_switch_front">Switch to front camera</string>
+    <string name="camera_ui_switch_back">Switch to back camera</string>
+    <string name="camera_ui_gallery_latest">Open gallery, latest photo</string>
+    <string name="camera_ui_mode_selected">%1$s mode, selected</string>
+    <string name="camera_ui_mode_switch">%1$s mode, switch to %2$s</string>
+    <string name="camera_ui_tools_open">Camera tools, expanded, tap to close</string>
+    <string name="camera_ui_tools_closed">Camera tools, collapsed, tap to open</string>
+    <string name="camera_ui_timer_on">Timer %1$d seconds, tap to change</string>
+    <string name="camera_ui_timer_off">Timer off, tap to set</string>
+    <string name="camera_ui_framing">Framing: %1$s</string>
+    <string name="camera_ui_zoom">Zoom</string>
+    <string name="camera_ui_zoom_level">Zoom %1$s</string>
+    <string name="camera_ui_focus_point">Focus point</string>
+    <string name="camera_ui_focus_metering">Focus and metering points</string>
+    <string name="camera_ui_level">Horizon level</string>
+    <string name="camera_ui_levelled">Level</string>
+    <string name="camera_ui_not_levelled">Not level</string>
+</resources>

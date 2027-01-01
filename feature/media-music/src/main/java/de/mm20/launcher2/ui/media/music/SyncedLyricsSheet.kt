@@ -2,6 +2,13 @@ package de.mm20.launcher2.ui.media.music
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,11 +45,9 @@ fun SyncedLyricsSheet(
     val listState = rememberLazyListState()
 
     val activeIndex = remember(currentPositionMs, lyrics) {
-        if (lyrics?.synced.isNullOrEmpty()) 0
-        else {
-            val idx = lyrics!!.synced.indexOfLast { it.timeMs <= currentPositionMs }
-            if (idx >= 0) idx else 0
-        }
+        MusicQueuePolicy.activeLyricsIndex(
+            lyrics?.synced?.map { it.timeMs }.orEmpty(), currentPositionMs,
+        ).coerceAtLeast(0)
     }
 
     LaunchedEffect(activeIndex) {
@@ -51,6 +56,7 @@ fun SyncedLyricsSheet(
         }
     }
 
+    val currentLineLabel = stringResource(I18nR.string.mrtv_lyrics_current)
     TelosBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -63,7 +69,7 @@ fun SyncedLyricsSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Synced Lyrics (SimpMusic Engine)",
+                text = stringResource(I18nR.string.mrtv_lyrics_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp)
@@ -72,7 +78,7 @@ fun SyncedLyricsSheet(
             if (lyrics == null || lyrics.synced.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = lyrics?.plain?.ifBlank { null } ?: "No synchronized lyrics available",
+                        text = lyrics?.plain?.ifBlank { null } ?: stringResource(I18nR.string.mrtv_lyrics_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -91,12 +97,20 @@ fun SyncedLyricsSheet(
                             text = line.text,
                             fontSize = if (isActive) 22.sp else 16.sp,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSeekTo(line.timeMs) }
-                                .padding(vertical = 4.dp)
+                                .heightIn(min = 48.dp)
+                                .semantics {
+                                    selected = isActive
+                                    if (isActive) stateDescription = currentLineLabel
+                                }
+                                .clickable(
+                                    onClickLabel = stringResource(I18nR.string.mrtv_lyrics_seek),
+                                    role = Role.Button,
+                                ) { onSeekTo(line.timeMs) }
+                                .padding(vertical = 8.dp)
                         )
                     }
                 }

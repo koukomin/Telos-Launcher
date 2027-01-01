@@ -99,6 +99,26 @@ private fun settingKeywords(titleRes: Int): String = when (titleRes) {
         "work profile private space επαγγελματικό προφίλ ιδιωτικός χώρος"
     I18nR.string.preference_screen_integrations ->
         "shizuku root accessibility ενσωματώσεις προσβασιμότητα"
+    I18nR.string.preference_screen_dynamic_island ->
+        "island notch notification δυναμικό νησί ειδοποιήσεις"
+    I18nR.string.preference_screen_floating_launcher ->
+        "floating bubble overlay πλωτό παράθυρο"
+    I18nR.string.preference_screen_web_app_shortcuts ->
+        "web app pwa browser ιστοσελίδες συντομεύσεις"
+    I18nR.string.telos_system_label ->
+        "system battery storage network σύστημα μπαταρία αποθήκευση δίκτυο"
+    I18nR.string.stealth_cloak_title ->
+        "stealth hide disguise απόκρυψη μεταμφίεση"
+    I18nR.string.preference_screen_context_profiles ->
+        "context profile location time wifi προφίλ τοποθεσία ώρα"
+    I18nR.string.preference_screen_plugins ->
+        "plugin extension πρόσθετα επεκτάσεις"
+    I18nR.string.privacy_mailboxes_title ->
+        "mail email inbox privacy αλληλογραφία εισερχόμενα ιδιωτικότητα"
+    I18nR.string.preference_screen_debug ->
+        "debug log crash report αποσφαλμάτωση καταγραφή"
+    I18nR.string.preference_screen_about ->
+        "about version license πληροφορίες έκδοση άδεια"
     else -> ""
 }
 
@@ -160,11 +180,15 @@ fun MainSettingsScreen() {
     val normalizedQuery = query.trim()
     val matchingGroups = groups.map { group ->
         group to group.items.filter { item ->
-            normalizedQuery.isBlank() ||
-                stringResource(item.titleRes).contains(normalizedQuery, ignoreCase = true) ||
-                stringResource(item.summaryRes).contains(normalizedQuery, ignoreCase = true) ||
-                stringResource(group.titleRes).contains(normalizedQuery, ignoreCase = true) ||
-                settingKeywords(item.titleRes).contains(normalizedQuery, ignoreCase = true)
+            settingsSearchMatches(
+                normalizedQuery,
+                listOf(
+                    stringResource(item.titleRes),
+                    stringResource(item.summaryRes),
+                    stringResource(group.titleRes),
+                    settingKeywords(item.titleRes),
+                ),
+            )
         }
     }
     val hasAnyMatches = matchingGroups.any { it.second.isNotEmpty() }
@@ -226,7 +250,8 @@ fun MainSettingsScreen() {
                                 title = stringResource(id = item.titleRes),
                                 summary = stringResource(id = item.summaryRes),
                                 onClick = {
-                                    backStack.add(item.route)
+                                    // Guard against double taps pushing the same screen twice.
+                                    if (backStack.lastOrNull() != item.route) backStack.add(item.route)
                                 }
                             )
                         }

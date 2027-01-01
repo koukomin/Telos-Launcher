@@ -117,4 +117,30 @@ class ArcadeScoreTest {
         assertTrue(pairs.score > 0)
         assertTrue(pairs.isFaceUp(matching))
     }
+
+    @Test
+    fun pairsMismatchCostsAStrikeAndMatchedCardsStayUp() {
+        val pairs = PairsGameState()
+        val other = pairs.cards.indices.first { pairs.cards[it] != pairs.cards[0] }
+        val strikesBefore = pairs.strikes
+        pairs.flip(0)
+        pairs.flip(other)
+        pairs.resolvePair()
+        assertEquals(strikesBefore - 1, pairs.strikes)
+        assertFalse(pairs.isFaceUp(0))
+        assertFalse(pairs.isGameOver)
+    }
+
+    @Test
+    fun minerRestartClearsFlagsAndScore() {
+        val miner = MinerGameState()
+        miner.toggleFlag(0)
+        miner.toggleFlag(1)
+        assertEquals(2, miner.flagsPlaced)
+        miner.restart()
+        assertEquals(0, miner.flagsPlaced)
+        assertEquals(0, miner.score)
+        assertFalse(miner.isGameOver)
+        assertFalse(miner.isFlagged(0))
+    }
 }

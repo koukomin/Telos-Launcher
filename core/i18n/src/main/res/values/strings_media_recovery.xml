@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mrec_refresh">Refresh</string>
+    <string name="mrec_show_all">Show all</string>
+
+    <string name="mrec_photos_loading">Loading photos</string>
+    <string name="mrec_photos_empty_title">No photos or videos yet</string>
+    <string name="mrec_photos_empty_text">Pictures and videos on this device will appear here.</string>
+    <string name="mrec_photos_filter_empty_title">Nothing matches this filter</string>
+    <string name="mrec_photos_filter_empty_text">Try showing everything, or refresh the library.</string>
+    <string name="mrec_photo_open">Open photo</string>
+    <string name="mrec_photo_select">Select photo</string>
+    <string name="mrec_photo_toggle_selection">Toggle photo selection</string>
+    <string name="mrec_video_item">Video</string>
+
+    <string name="mrec_docs_loading">Loading documents</string>
+    <string name="mrec_docs_clear_recent_title">Clear recent documents?</string>
+    <string name="mrec_docs_clear_recent_text">The recent list will be emptied. The documents themselves are not deleted.</string>
+    <string name="mrec_docs_clear_recent_confirm">Clear list</string>
+    <string name="mrec_doc_select">Select document</string>
+
+    <string name="mrec_trim_title_video">LibreCuts Video Editor</string>
+    <string name="mrec_trim_title_audio">LibreCuts Audio Editor</string>
+    <string name="mrec_trim_loading">Reading media…</string>
+    <string name="mrec_trim_duration_failed">Could not read this file\'s duration. Trimming may fail; try again or pick another file.</string>
+    <string name="mrec_trim_audio_file">Audio file</string>
+    <string name="mrec_trim_audio_duration">Audio duration: %1$s</string>
+    <string name="mrec_trim_playback_speed">Playback speed</string>
+    <string name="mrec_trim_speed_value">%1$s×</string>
+    <string name="mrec_trim_speed_option">Playback speed %1$s×</string>
+    <string name="mrec_trim_start">Start: %1$s</string>
+    <string name="mrec_trim_end">End: %1$s</string>
+    <string name="mrec_trim_range">Trim range</string>
+    <string name="mrec_trim_selected_duration">Selected clip duration: %1$s</string>
+    <string name="mrec_trim_range_invalid">Choose a longer clip: the end must be after the start.</string>
+    <string name="mrec_trim_mute">Mute audio track</string>
+    <string name="mrec_trim_mute_text">Remove background sound from the trimmed video</string>
+    <string name="mrec_trim_processing">Processing…</string>
+    <string name="mrec_trim_action">Trim and cut media</string>
+    <string name="mrec_trim_done">Clip trimmed</string>
+    <string name="mrec_trim_failed">Could not trim this media. Try a different range or file.</string>
+    <string name="mrec_trim_extract_action">Extract audio (convert to M4A)</string>
+    <string name="mrec_trim_extract_done">Audio extracted</string>
+    <string name="mrec_trim_extract_failed">Could not extract audio from this file.</string>
+    <string name="mrec_trim_share">Share clip</string>
+    <string name="mrec_trim_ringtone">Set as ringtone</string>
+    <string name="mrec_trim_ringtone_done">Ringtone set</string>
+    <string name="mrec_trim_ringtone_failed">Permission is required to set the ringtone.</string>
+</resources>
