@@ -15,7 +15,6 @@ import androidx.core.content.getSystemService
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.freeze.FreezeSettings
-import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.ResultScore
@@ -27,16 +26,13 @@ import kotlinx.collections.immutable.toImmutableList
 import de.mm20.launcher2.coroutines.TelosDispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 interface AppRepository : SearchableRepository<Application> {
@@ -65,7 +61,7 @@ internal class AppRepositoryImpl(
     private val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings,
     private val virtualAppProviders: List<VirtualAppProvider> = emptyList(),
 ) : AppRepository {
-    private val scope = CoroutineScope(TelosDispatchers.Disk + Job())
+    private val scope = CoroutineScope(TelosDispatchers.Disk + SupervisorJob())
 
     private val launcherApps: LauncherApps =
         requireNotNull(context.getSystemService<LauncherApps>()) { "LauncherApps system service unavailable" }
@@ -75,7 +71,38 @@ internal class AppRepositoryImpl(
     // All users, including OEM dual/clone profiles that stay unlocked but are not work/private.
     private val profiles = profileManager.profiles
 
-    private val mutex = Mutex()
+    // LauncherApps callbacks arrive on the main Handler. Queue their changes in that order,
+    // alongside profile snapshots, so a later remove cannot be overtaken by an earlier add.
+    // The repository is a process-lifetime singleton; its worker has the same lifetime.
+    private val inventoryEvents = OrderedInventoryEvents(scope) { error ->
+        android.util.Log.w("AppRepository", "Unable to refresh app inventory", error)
+    }
+    private var knownUsers: Set<UserHandle>? = null
+
+    private fun enqueueInventoryEvent(event: suspend () -> Unit) {
+        inventoryEvents.enqueue(event)
+    }
+
+    private fun inventoryKey(app: LauncherApp) = app.user to app.componentName
+
+    private suspend fun refreshPackages(packageNames: Set<String>, user: UserHandle) {
+        if (knownUsers?.contains(user) == false) return
+        val fresh = packageNames.flatMap { getApplications(it, user) }
+        installedApps.value = replaceInventoryRows(
+            installedApps.value,
+            matches = { it.user == user && it.componentName.packageName in packageNames },
+            fresh = fresh,
+            identity = ::inventoryKey,
+        )
+    }
+
+    private suspend fun reconcileProfiles(users: Set<UserHandle>) {
+        installedApps.value = reconcileInventoryProfiles(
+            installedApps.value, knownUsers.orEmpty(), users,
+            userOf = { it.user }, load = { getApplications(null, it) }, identity = ::inventoryKey,
+        )
+        knownUsers = users
+    }
 
     init {
         launcherApps.registerCallback(object : LauncherApps.Callback() {
@@ -84,24 +111,16 @@ internal class AppRepositoryImpl(
                 user: UserHandle,
                 replacing: Boolean
             ) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageNames.contains(it.componentName.packageName) && it.user == user }
-                        installedApps.value = apps
+                val packages = packageNames.toSet()
+                enqueueInventoryEvent {
+                    installedApps.value = installedApps.value.filterNot {
+                        it.user == user && it.componentName.packageName in packages
                     }
                 }
             }
 
             override fun onPackageChanged(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageName == it.componentName.packageName && it.user == user }
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
-                    }
-                }
+                enqueueInventoryEvent { refreshPackages(setOf(packageName), user) }
             }
 
             override fun onPackagesAvailable(
@@ -109,34 +128,18 @@ internal class AppRepositoryImpl(
                 user: UserHandle,
                 replacing: Boolean
             ) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        for (packageName in packageNames) {
-                            apps.addAll(getApplications(packageName, user))
-                        }
-                        installedApps.value = apps
-                    }
-                }
+                val packages = packageNames.toSet()
+                enqueueInventoryEvent { refreshPackages(packages, user) }
             }
 
             override fun onPackageAdded(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
-                    }
-                }
+                onPackageChanged(packageName, user)
             }
 
             override fun onPackageRemoved(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageName == it.componentName.packageName && it.user == user }
-                        installedApps.value = apps
-
+                enqueueInventoryEvent {
+                    installedApps.value = installedApps.value.filterNot {
+                        it.user == user && it.componentName.packageName == packageName
                     }
                 }
             }
@@ -150,18 +153,12 @@ internal class AppRepositoryImpl(
             }
 
             override fun onPackagesSuspended(packageNames: Array<out String>?, user: UserHandle?) {
-                packageNames ?: return
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.replaceAll {
-                            if (packageNames.contains(it.componentName.packageName) && it.user == user) {
-                                it.copy(isSuspended = true)
-                            } else {
-                                it
-                            }
-                        }
-                        installedApps.value = apps
+                val packages = packageNames?.toSet() ?: return
+                enqueueInventoryEvent {
+                    installedApps.value = installedApps.value.map {
+                        if (it.user == user && it.componentName.packageName in packages) {
+                            it.copy(isSuspended = true)
+                        } else it
                     }
                 }
             }
@@ -170,54 +167,22 @@ internal class AppRepositoryImpl(
                 packageNames: Array<out String>?,
                 user: UserHandle?
             ) {
-                packageNames ?: return
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.replaceAll {
-                            if (packageNames.contains(it.componentName.packageName) && it.user == user) {
-                                it.copy(isSuspended = false)
-                            } else {
-                                it
-                            }
-                        }
-                        installedApps.value = apps
+                val packages = packageNames?.toSet() ?: return
+                enqueueInventoryEvent {
+                    installedApps.value = installedApps.value.map {
+                        if (it.user == user && it.componentName.packageName in packages) {
+                            it.copy(isSuspended = false)
+                        } else it
                     }
                 }
             }
-
         }, Handler(Looper.getMainLooper()))
         scope.launch {
-            profiles.runningFold<List<Profile>, Pair<List<Profile>?, List<Profile>?>>(null to null) { acc, value ->
-                acc.second to value
-            }.collectLatest { (prev, curr) ->
-                if (curr == null) return@collectLatest
-                if (prev == null) {
-                    curr.forEach { addProfile(it) }
-                } else {
-                    val added = curr - prev
-                    val removed = prev - curr
-                    added.forEach { addProfile(it) }
-                    removed.forEach { removeProfile(it) }
-                }
-            }
-        }
-    }
-
-    private suspend fun addProfile(profile: Profile) {
-        mutex.withLock {
-            val apps = installedApps.value.toMutableList()
-            apps.addAll(getApplications(null, profile.userHandle))
-            installedApps.value = apps
-        }
-    }
-
-    private fun removeProfile(profile: Profile) {
-        scope.launch {
-            mutex.withLock {
-                val apps = installedApps.value.toMutableList()
-                apps.removeAll { it.user == profile.userHandle }
-                installedApps.value = apps
+            // Do not collectLatest: cancellation halfway through incremental profile adds
+            // previously advanced the previous snapshot before its rows had been applied.
+            profiles.collect { current ->
+                val users = current.map { it.userHandle }.toSet()
+                enqueueInventoryEvent { reconcileProfiles(users) }
             }
         }
     }
@@ -362,7 +327,7 @@ internal class AppRepositoryImpl(
         val virtualApps = virtualAppProviders.flatMap { it.getVirtualApps() }
         // Telos apps that were removed in the Store are left out until they are installed again
         return kotlinx.coroutines.flow.combine(installedApps, commsSettings.disabledVirtualApps) { apps, disabled ->
-            (virtualApps.filter { it.key !in disabled } + apps).toImmutableList()
+            (virtualApps.filter { it.key !in disabled } + apps).distinctBy { it.key }.toImmutableList()
         }
     }
 
@@ -370,7 +335,9 @@ internal class AppRepositoryImpl(
         val existing = installedApps.value.map { it.componentName.packageName to it.user }.toSet()
         val pm = context.packageManager
         // No profile emitted yet (or an empty list) means nothing to scan, not a crash.
-        (profiles.firstOrNull() ?: emptyList()).flatMap { profile ->
+        // PackageManager here is scoped to this process user. Never label personal
+        // packages as a work/clone/private app without a query for that user.
+        (profiles.firstOrNull() ?: emptyList()).filter { it.userHandle == Process.myUserHandle() }.flatMap { profile ->
             // MATCH_UNINSTALLED_PACKAGES is required to see packages hidden via
             // DevicePolicyManager.setApplicationHidden (the Icebox/Island freeze mechanism) -
             // without it they're excluded just like truly uninstalled packages. Filter back down
@@ -446,7 +413,9 @@ internal class AppRepositoryImpl(
                     }
 
                     val componentName = ComponentName.unflattenFromString(query)
-                    getActivityByComponentName(componentName)?.let { appResults.add(it) }
+                    getActivityByComponentName(componentName)?.let { direct ->
+                        if (appResults.none { it.key == direct.key }) appResults.add(direct)
+                    }
 
                     // Also search virtual apps
                     virtualApps.forEach { vApp ->
@@ -475,7 +444,7 @@ internal class AppRepositoryImpl(
                     }
                 }
                 appResults.sortByDescending { it.score.score }
-                appResults.toImmutableList()
+                appResults.distinctBy { it.key }.toImmutableList()
             }
         }
     }
@@ -483,7 +452,13 @@ internal class AppRepositoryImpl(
     private fun getActivityByComponentName(componentName: ComponentName?): LauncherApp? {
         componentName ?: return null
         val intent = Intent().setComponent(componentName)
-        val lai = launcherApps.resolveActivity(intent, Process.myUserHandle())
+        val lai = try {
+            launcherApps.resolveActivity(intent, Process.myUserHandle())
+        } catch (_: SecurityException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
         return lai?.let {
             LauncherApp(context, lai)
         }
