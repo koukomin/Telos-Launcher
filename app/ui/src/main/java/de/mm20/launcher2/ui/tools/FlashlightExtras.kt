@@ -48,7 +48,6 @@ internal fun FlashlightAdvancedSheet(
     val accentCyan = telosAccentFor(0)
     val accentMagenta = telosAccentFor(2)
     val accentOrange = telosAccentFor(3)
-    val accentGreen = telosAccentFor(1)
     val conversion by produceState<Pair<String, MorseCodec.Encoded>?>(null, morseText) {
         val input = morseText
         value = input to withContext(Dispatchers.IO) { MorseCodec.encode(input) }
@@ -188,6 +187,7 @@ internal suspend fun playSiren(
 
 @Composable
 internal fun MorseDecoderCard() {
+    val accentGreen = telosAccentFor(1)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
