@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ermis_title">Ερμής</string>
+    <string name="ermis_search">Αναζήτηση email</string>
+    <string name="ermis_search_in_mail">Αναζήτηση στα email</string>
+    <string name="ermis_compose">Σύνταξη</string>
+    <string name="ermis_compose_body">Σύνταξη email</string>
+    <string name="ermis_inbox">Εισερχόμενα</string>
+    <string name="ermis_starred">Με αστέρι</string>
+    <string name="ermis_primary">Κύρια</string>
+    <string name="ermis_sync">Συγχρονισμός</string>
+    <string name="ermis_no_subject">(χωρίς θέμα)</string>
+    <string name="ermis_loading">Φόρτωση…</string>
+    <string name="ermis_note">@string/hc_note</string>
+    <string name="ermis_note_hint">Προσωπική σημείωση σε αυτό το email (Gmail: αποθηκεύεται και στον φάκελο Ermis-Notes)</string>
+    <string name="ermis_note_save">Αποθήκευση σημείωσης</string>
+    <string name="ermis_to">Προς</string>
+    <string name="ermis_subject">Θέμα</string>
+    <string name="ermis_body">@string/hc_message</string>
+    <string name="ermis_send">@string/hc_send</string>
+    <string name="ermis_add_account">Προσθήκη λογαριασμού</string>
+    <string name="ermis_add_account_sum">Χρησιμοποιήστε λογαριασμό Google από microG ή Play services όταν είναι εγκατεστημένο, ή κωδικό εφαρμογής Gmail. Άλλοι πάροχοι: IMAP και SMTP με TLS. Οι κωδικοί μένουν στο Android Keystore.</string>
+    <string name="ermis_microg_sign_in">Σύνδεση με microG / Google</string>
+    <string name="ermis_use_google">Χρήση %1$s</string>
+    <string name="ermis_email">Email</string>
+    <string name="ermis_password">@string/hc_password</string>
+    <string name="ermis_connect">Σύνδεση</string>
+    <string name="ermis_attach">Συνημμένο από αυτό το τηλέφωνο</string>
+    <string name="ermis_attach_cloud">Συνημμένο από το cloud Telos Files</string>
+    <string name="ermis_cloud_empty">Δεν υπάρχουν ακόμη αποθηκεύσεις cloud ή δικτύου. Προσθέστε τες στο Telos Files.</string>
+    <string name="ermis_remove">@string/hc_remove</string>
+    <string name="ermis_large_title">Μεγάλο συνημμένο</string>
+    <string name="ermis_large_text">Το %1$s είναι %2$s. Οι διακομιστές email συχνά απορρίπτουν αρχεία πάνω από περίπου 20 MB. Μεταφόρτωση σε ιστότοπο μεταφοράς και αποστολή του συνδέσμου;</string>
+    <string name="ermis_large_transfer_sh">Μεταφόρτωση στο transfer.sh και επικόλληση συνδέσμου</string>
+    <string name="ermis_large_wetransfer">Άνοιγμα WeTransfer</string>
+    <string name="ermis_large_transfer_it">Άνοιγμα transfer.it</string>
+    <string name="ermis_large_keep">Διατήρηση ως συνημμένο</string>
+    <string name="ermis_notif_channel">@string/ermis_new_mail</string>
+    <string name="ermis_notif_title">Νέο email</string>
+    <string name="ermis_notif_text">%1$d νέα μηνύματα στο %2$s</string>
+</resources>
