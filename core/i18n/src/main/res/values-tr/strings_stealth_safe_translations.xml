@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Güvenli ayarlara erişim izni verildi. Değişiklikler açıkça seçim yapmayı gerektirir.</string>
+    <string name="stealth_cloak_safe_missing">Güvenli ayarlara erişim izni yok. Telos, Geliştirici Seçenekleri veya ADB ayarlarını değiştirmeyecek.</string>
+    <string name="stealth_cloak_safe_consent">Telos, cihaz genelindeki Geliştirici Seçenekleri, USB ADB ve kablosuz ADB ayarlarını yalnızca açıkça seçilen bir uygulama açıldığında veya kalıcı mod açıkça etkinleştirildiğinde değiştirir. Öneriler ayarları asla değiştirmez. Önceki seçimleri yeniden gözden geçirin. Bu özellik harici Shizuku uygulamasını asla otomatik olarak gizlemez.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Açıldığında uygulanır. Telos ayarları tekrar tekrar değiştirmez veya tespit edilen manuel değişikliklerin üzerine yazmaz. Kapatıldığında, önceden kaydedilen değerler yalnızca değişikliklerin kimin tarafından yapıldığı doğrulanabiliyorsa geri yüklenir.</string>
+    <string name="stealth_cloak_safe_flags">Geliştirici Seçenekleri: %1$d · USB ADB: %2$d · Kablosuz ADB: %3$d (0 = kapalı, 1 = açık, −1 = bilinmiyor)</string>
+    <string name="stealth_cloak_safe_pending">Önceki bir değişiklik veya geri yükleme doğrulanamadı. Android Geliştirici Seçeneklerini gözden geçirin; Telos hangi bayrakların etkinleştirileceğini tahmin etmeyecek.</string>
+    <string name="stealth_cloak_safe_restore">Kaydedilen değerleri geri yükle</string>
+    <string name="stealth_cloak_safe_forget">Çözümlenmemiş durumu unut (ayar değişikliği yok)</string>
+    <string name="stealth_cloak_safe_suggested">Önerilen</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d yeni öneri. Açıkça seçim yapılana kadar ayarlar değişmeden kalır.</string>
+</resources>

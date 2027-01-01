@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Přístup k zabezpečeným nastavením byl udělen. Změny vyžadují výslovný výběr.</string>
+    <string name="stealth_cloak_safe_missing">Chybí přístup k zabezpečeným nastavením. Telos nezmění možnosti pro vývojáře ani ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos mění možnosti pro vývojáře, USB ADB a bezdrátové ADB pro celé zařízení pouze při otevření výslovně vybrané aplikace nebo při výslovném zapnutí trvalého režimu. Návrhy nikdy nemění nastavení. Znovu zkontrolujte starší výběry. Tato funkce nikdy automaticky neskrývá externí Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Použije se při zapnutí. Telos nebude opakovaně měnit nastavení ani přepisovat zjištěné ruční změny. Vypnutím se obnoví dříve zaznamenané hodnoty pouze tehdy, lze-li ověřit, kdo změnu provedl.</string>
+    <string name="stealth_cloak_safe_flags">Možnosti pro vývojáře: %1$d · USB ADB: %2$d · Bezdrátové ADB: %3$d (0 = vypnuto, 1 = zapnuto, −1 = neznámé)</string>
+    <string name="stealth_cloak_safe_pending">Předchozí změnu nebo obnovení se nepodařilo ověřit. Zkontrolujte možnosti pro vývojáře v Androidu; Telos nebude odhadovat, které příznaky zapnout.</string>
+    <string name="stealth_cloak_safe_restore">Obnovit zaznamenané hodnoty</string>
+    <string name="stealth_cloak_safe_forget">Zapomenout nevyřešený stav (bez změny nastavení)</string>
+    <string name="stealth_cloak_safe_suggested">Doporučeno</string>
+    <string name="stealth_cloak_safe_suggestions">Nové návrhy: %1$d. Nastavení se nezmění, dokud nebude proveden výslovný výběr.</string>
+</resources>

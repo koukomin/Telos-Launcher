@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">セキュア設定へのアクセスが許可されました。変更には明示的な選択が必要です。</string>
+    <string name="stealth_cloak_safe_missing">セキュア設定へのアクセス権限がありません。Telos は開発者向けオプションや ADB を変更しません。</string>
+    <string name="stealth_cloak_safe_consent">Telos が端末全体の開発者向けオプション、USB ADB、ワイヤレス ADB を変更するのは、明示的に選択したアプリを開くとき、または常時モードを明示的に有効にしたときだけです。提案によって設定が変更されることはありません。以前の選択内容を再確認してください。この機能が外部の Shizuku を自動的に非表示にすることはありません。</string>
+    <string name="stealth_cloak_safe_permanent_summary">オンにした時点で適用します。Telos は設定を繰り返し変更したり、検出した手動変更を上書きしたりしません。オフにすると、自身による変更であることを確認できる場合にのみ、以前記録された値を復元します。</string>
+    <string name="stealth_cloak_safe_flags">開発者向けオプション: %1$d · USB ADB: %2$d · ワイヤレス ADB: %3$d (0 = オフ、1 = オン、−1 = 不明)</string>
+    <string name="stealth_cloak_safe_pending">以前の変更または復元を確認できませんでした。Android の開発者向けオプションを確認してください。Telos は有効にするフラグを推測しません。</string>
+    <string name="stealth_cloak_safe_restore">記録済みの値を復元</string>
+    <string name="stealth_cloak_safe_forget">未解決の状態を破棄（設定は変更しない）</string>
+    <string name="stealth_cloak_safe_suggested">提案</string>
+    <string name="stealth_cloak_safe_suggestions">新しい提案が %1$d 件あります。明示的に選択するまで設定は変更されません。</string>
+</resources>

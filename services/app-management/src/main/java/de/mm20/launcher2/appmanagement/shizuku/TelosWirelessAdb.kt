@@ -17,6 +17,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -38,11 +39,16 @@ internal object TelosWirelessAdb {
         return classicTcpPorts().any { port -> hosts.any { tcpOpen(it, port) } }
     }
 
-    suspend fun start(context: Context, prepare: String, launch: String): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun start(
+        context: Context,
+        prepare: String,
+        launch: String,
+        allowEnableWireless: Boolean,
+    ): Result<String> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < 30) return@withContext Result.failure(
             IllegalStateException("Wireless pairing requires Android 11; use computer ADB or root"),
         )
-        enableWirelessDebuggingBestEffort(context)
+        if (allowEnableWireless) enableWirelessDebuggingBestEffort(context)
         if (!connectServiceReachable(context) && !adbWifiEnabled(context)) {
             delay(400)
         }
@@ -116,33 +122,50 @@ internal object TelosWirelessAdb {
         )
     }
 
-    /** Shell UID can write `adb_wifi_enabled` while the connect service is still up. */
-    suspend fun disableWirelessDebugging(context: Context): Boolean = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT < 30) return@withContext false
+    /**
+     * Existing paired wireless ADB is a fallback only before any Shizuku command
+     * was attempted. Return true once a write might have been dispatched, even
+     * if the Wi-Fi socket closes; caller verifies local Settings and binder.
+     */
+    suspend fun disableWirelessDebugging(
+        context: Context,
+        guard: suspend () -> Boolean,
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < 30 || !guard()) return@withContext false
         val last = TelosShizukuHost.lastPort(context)
         val hosts = rememberedHosts()
         val key = TelosAdbKey(context)
-        if (last in 1..65535) {
-            for (host in hosts) {
-                if (!tcpOpen(host, last)) continue
-                val ok = runCatching {
-                    Connection(host, last, key).use { client ->
-                        client.connect()
-                        client.shell("settings put global adb_wifi_enabled 0")
-                    }
-                    true
-                }.getOrDefault(false)
-                if (ok) return@withContext true
+
+        suspend fun attempt(host: String, port: Int): Boolean? {
+            // Never change a different device discovered on the local network.
+            if (host !in rememberedHosts() || !tcpOpen(host, port)) return null
+            var dispatched = false
+            return try {
+                Connection(host, port, key).use { client ->
+                    client.connect()
+                    if (!guard()) return false
+                    dispatched = true
+                    client.shell(WirelessShutdownPolicy.GUARDED_COMMAND)
+                }
+                true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A failed shell reply may mean the Wi-Fi setting was changed.
+                // Don't try another endpoint once the command may have run.
+                if (dispatched) true else null
             }
         }
-        val endpoint = discoverMdns(context, emptySet()) ?: return@withContext false
-        runCatching {
-            Connection(endpoint.first, endpoint.second, key).use { client ->
-                client.connect()
-                client.shell("settings put global adb_wifi_enabled 0")
+
+        if (last in 1..65535) {
+            for (host in hosts) {
+                val attempted = attempt(host, last)
+                if (attempted != null) return@withContext attempted
             }
-            true
-        }.getOrDefault(false)
+        }
+        if (!guard()) return@withContext false
+        val endpoint = discoverMdns(context, emptySet()) ?: return@withContext false
+        attempt(endpoint.first, endpoint.second) ?: false
     }
 
     private fun enableWirelessDebuggingBestEffort(context: Context) {

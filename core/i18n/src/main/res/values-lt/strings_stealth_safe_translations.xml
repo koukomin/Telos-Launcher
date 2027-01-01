@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Suteikta prieiga prie saugių nustatymų. Pakeitimams būtinas aiškus pasirinkimas.</string>
+    <string name="stealth_cloak_safe_missing">Nėra prieigos prie saugių nustatymų. Telos nekeis kūrėjo parinkčių ar ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos keičia viso įrenginio kūrėjo parinktis, USB ADB ir belaidį ADB tik atidarant aiškiai pasirinktą programą arba aiškiai įjungus nuolatinį režimą. Pasiūlymai niekada nekeičia nustatymų. Dar kartą peržiūrėkite ankstesnius pasirinkimus. Ši funkcija niekada automatiškai neslepia išorinio Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Taikoma įjungus. Telos pakartotinai nekeis nustatymų ir neperrašys pastebėtų rankinių pakeitimų. Išjungus ankstesnės užfiksuotos reikšmės atkuriamos tik tuomet, kai galima patvirtinti pakeitimų kilmę.</string>
+    <string name="stealth_cloak_safe_flags">Kūrėjo parinktys: %1$d · USB ADB: %2$d · Belaidis ADB: %3$d (0 = išjungta, 1 = įjungta, −1 = nežinoma)</string>
+    <string name="stealth_cloak_safe_pending">Nepavyko patvirtinti ankstesnio pakeitimo arba atkūrimo. Peržiūrėkite Android kūrėjo parinktis; Telos nespėlios, kurias parinktis įjungti.</string>
+    <string name="stealth_cloak_safe_restore">Atkurti užfiksuotas reikšmes</string>
+    <string name="stealth_cloak_safe_forget">Pamiršti neišspręstą būseną (nekeičiant nustatymų)</string>
+    <string name="stealth_cloak_safe_suggested">Siūloma</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d naujų pasiūlymų. Nustatymai liks nepakeisti, kol aiškiai nepasirinksite.</string>
+</resources>

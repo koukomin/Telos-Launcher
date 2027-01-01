@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Доступ к защищённым настройкам предоставлен. Изменения требуют явного выбора.</string>
+    <string name="stealth_cloak_safe_missing">Нет доступа к защищённым настройкам. Telos не будет менять параметры разработчика или ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos изменяет общие для устройства параметры разработчика, USB ADB и беспроводной ADB только при открытии явно выбранного приложения или явном включении постоянного режима. Рекомендации никогда не меняют настройки. Повторно проверьте прежние выборы. Эта функция никогда автоматически не скрывает внешний Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Применяется при включении. Telos не будет многократно изменять настройки или перезаписывать обнаруженные ручные изменения. При выключении ранее записанные значения восстанавливаются только тогда, когда можно подтвердить, кем внесены изменения.</string>
+    <string name="stealth_cloak_safe_flags">Параметры разработчика: %1$d · USB ADB: %2$d · Беспроводной ADB: %3$d (0 = выкл., 1 = вкл., −1 = неизвестно)</string>
+    <string name="stealth_cloak_safe_pending">Не удалось проверить предыдущее изменение или восстановление. Проверьте параметры разработчика Android; Telos не будет угадывать, какие флаги включать.</string>
+    <string name="stealth_cloak_safe_restore">Восстановить записанные значения</string>
+    <string name="stealth_cloak_safe_forget">Забыть неразрешённое состояние (без изменения настроек)</string>
+    <string name="stealth_cloak_safe_suggested">Рекомендовано</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d новых рекомендаций. Настройки останутся неизменными до явного выбора.</string>
+</resources>

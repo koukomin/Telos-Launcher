@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Secure settings access granted. Changes require explicit selection.</string>
+    <string name="stealth_cloak_safe_missing">Secure settings access missing. Telos will not change Developer Options or ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos only changes device-wide Developer Options, USB ADB and Wireless ADB when opening an explicitly selected app or when you explicitly enable permanent mode. Suggestions never change settings. Review old selections again. External Shizuku is never automatically hidden by this feature.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Apply when turned on. Telos will not repeatedly change settings or overwrite observed manual changes. Turning this off restores previously recorded values only when ownership can be verified.</string>
+    <string name="stealth_cloak_safe_flags">Developer Options: %1$d · USB ADB: %2$d · Wireless ADB: %3$d (0 = off, 1 = on, −1 = unknown)</string>
+    <string name="stealth_cloak_safe_pending">A previous change or restore could not be verified. Review Android Developer Options; Telos will not guess which flags to enable.</string>
+    <string name="stealth_cloak_safe_restore">Restore recorded values</string>
+    <string name="stealth_cloak_safe_forget">Forget unresolved state (no settings changes)</string>
+    <string name="stealth_cloak_safe_suggested">Suggested</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d new suggestions. Settings remain unchanged until explicitly selected.</string>
+</resources>

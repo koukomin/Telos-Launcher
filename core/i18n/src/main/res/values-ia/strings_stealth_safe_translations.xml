@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Le accesso al configurationes secur ha essite concedite. Le modificationes require un selection explicite.</string>
+    <string name="stealth_cloak_safe_missing">Manca le accesso al configurationes secur. Telos non modificara le optiones de disveloppator ni ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos modifica le optiones de disveloppator, USB ADB e ADB sin filo a nivello de tote le dispositivo solmente al apertura de un application explicitemente seligite o al activation explicite del modo permanente. Le suggestiones nunquam modifica le configurationes. Revisa le selectiones anterior. Iste function nunquam occulta automaticamente Shizuku externe.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Applicate al activation. Telos non modificara repetitemente le configurationes ni superscribera modificationes manual observate. Le disactivation restaura valores registrate anteriormente solmente quando le proprietate del modificationes pote esser verificate.</string>
+    <string name="stealth_cloak_safe_flags">Optiones de disveloppator: %1$d · USB ADB: %2$d · ADB sin filo: %3$d (0 = disactivate, 1 = activate, −1 = incognite)</string>
+    <string name="stealth_cloak_safe_pending">Un modification o restauration anterior non ha potite esser verificate. Revisa le optiones de disveloppator de Android; Telos non adivinara qual bandieras activar.</string>
+    <string name="stealth_cloak_safe_restore">Restaurar valores registrate</string>
+    <string name="stealth_cloak_safe_forget">Oblidar le stato non resolvite (sin modificar configurationes)</string>
+    <string name="stealth_cloak_safe_suggested">Suggerite</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d nove suggestiones. Le configurationes remane inalterate usque al selection explicite.</string>
+</resources>

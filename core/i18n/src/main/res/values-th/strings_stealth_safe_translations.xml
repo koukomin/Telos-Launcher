@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">อนุญาตให้เข้าถึงการตั้งค่าที่ปลอดภัยแล้ว การเปลี่ยนแปลงต้องได้รับการเลือกอย่างชัดแจ้ง</string>
+    <string name="stealth_cloak_safe_missing">ไม่มีสิทธิ์เข้าถึงการตั้งค่าที่ปลอดภัย Telos จะไม่เปลี่ยนตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์หรือ ADB</string>
+    <string name="stealth_cloak_safe_consent">Telos จะเปลี่ยนตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์, USB ADB และ ADB แบบไร้สายทั้งอุปกรณ์เฉพาะเมื่อเปิดแอปที่เลือกไว้อย่างชัดแจ้ง หรือเมื่อเปิดโหมดถาวรอย่างชัดแจ้งเท่านั้น คำแนะนำจะไม่เปลี่ยนการตั้งค่า โปรดตรวจสอบการเลือกเดิมอีกครั้ง ฟีเจอร์นี้จะไม่ซ่อน Shizuku ภายนอกโดยอัตโนมัติ</string>
+    <string name="stealth_cloak_safe_permanent_summary">มีผลเมื่อเปิดใช้งาน Telos จะไม่เปลี่ยนการตั้งค่าซ้ำ ๆ หรือเขียนทับการเปลี่ยนแปลงด้วยตนเองที่ตรวจพบ การปิดจะคืนค่าที่บันทึกไว้ก่อนหน้านี้เฉพาะเมื่อยืนยันได้ว่าใครเป็นผู้เปลี่ยนแปลง</string>
+    <string name="stealth_cloak_safe_flags">ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์: %1$d · USB ADB: %2$d · ADB แบบไร้สาย: %3$d (0 = ปิด, 1 = เปิด, −1 = ไม่ทราบ)</string>
+    <string name="stealth_cloak_safe_pending">ไม่สามารถยืนยันการเปลี่ยนแปลงหรือการคืนค่าก่อนหน้าได้ โปรดตรวจสอบตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์ของ Android; Telos จะไม่เดาว่าควรเปิดแฟล็กใด</string>
+    <string name="stealth_cloak_safe_restore">คืนค่าที่บันทึกไว้</string>
+    <string name="stealth_cloak_safe_forget">ลืมสถานะที่ยังไม่ได้แก้ไข (ไม่เปลี่ยนการตั้งค่า)</string>
+    <string name="stealth_cloak_safe_suggested">แนะนำ</string>
+    <string name="stealth_cloak_safe_suggestions">คำแนะนำใหม่ %1$d รายการ การตั้งค่าจะไม่เปลี่ยนแปลงจนกว่าจะมีการเลือกอย่างชัดแจ้ง</string>
+</resources>

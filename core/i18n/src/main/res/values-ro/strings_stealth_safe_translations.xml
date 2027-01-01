@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Acces la setările securizate acordat. Modificările necesită o selecție explicită.</string>
+    <string name="stealth_cloak_safe_missing">Accesul la setările securizate lipsește. Telos nu va modifica Opțiunile pentru dezvoltatori sau ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos modifică Opțiunile pentru dezvoltatori, ADB prin USB și ADB wireless la nivelul dispozitivului numai când deschizi o aplicație selectată explicit sau activezi explicit modul permanent. Sugestiile nu modifică niciodată setările. Revizuiește din nou selecțiile vechi. Această funcție nu ascunde niciodată automat Shizuku extern.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Se aplică la activare. Telos nu va modifica repetat setările și nu va suprascrie modificările manuale observate. Dezactivarea restabilește valorile înregistrate anterior numai dacă se poate verifica cine a efectuat modificările.</string>
+    <string name="stealth_cloak_safe_flags">Opțiuni pentru dezvoltatori: %1$d · ADB prin USB: %2$d · ADB wireless: %3$d (0 = dezactivat, 1 = activat, −1 = necunoscut)</string>
+    <string name="stealth_cloak_safe_pending">O modificare sau o restabilire anterioară nu a putut fi verificată. Revizuiește Opțiunile pentru dezvoltatori din Android; Telos nu va ghici ce indicatori să activeze.</string>
+    <string name="stealth_cloak_safe_restore">Restabilește valorile înregistrate</string>
+    <string name="stealth_cloak_safe_forget">Uită starea nerezolvată (fără modificarea setărilor)</string>
+    <string name="stealth_cloak_safe_suggested">Sugerat</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d sugestii noi. Setările rămân neschimbate până la o selecție explicită.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Aliro al sekuraj agordoj estas permesita. Ŝanĝoj postulas eksplicitan elekton.</string>
+    <string name="stealth_cloak_safe_missing">Aliro al sekuraj agordoj mankas. Telos ne ŝanĝos programistajn opciojn nek ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos ŝanĝas la tutaparatajn programistajn opciojn, USB ADB kaj sendratan ADB nur kiam vi malfermas eksplicite elektitan aplikaĵon aŭ eksplicite aktivigas konstantan reĝimon. Proponoj neniam ŝanĝas agordojn. Rekontrolu antaŭajn elektojn. Ĉi tiu funkcio neniam aŭtomate kaŝas eksteran Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Aplikata ĉe aktivigo. Telos ne plurfoje ŝanĝos agordojn nek anstataŭigos observitajn manajn ŝanĝojn. Malaktivigo restarigas antaŭe registritajn valorojn nur kiam oni povas kontroli la posedon de la ŝanĝoj.</string>
+    <string name="stealth_cloak_safe_flags">Programistaj opcioj: %1$d · USB ADB: %2$d · Sendrata ADB: %3$d (0 = malŝaltita, 1 = ŝaltita, −1 = nekonata)</string>
+    <string name="stealth_cloak_safe_pending">Antaŭa ŝanĝo aŭ restarigo ne povis esti kontrolita. Reviziu la programistajn opciojn de Android; Telos ne divenos kiujn flagojn ŝalti.</string>
+    <string name="stealth_cloak_safe_restore">Restarigi registritajn valorojn</string>
+    <string name="stealth_cloak_safe_forget">Forgesi nesolvitan staton (neniu agorda ŝanĝo)</string>
+    <string name="stealth_cloak_safe_suggested">Proponita</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d novaj proponoj. Agordoj restas neŝanĝitaj ĝis eksplicita elekto.</string>
+</resources>

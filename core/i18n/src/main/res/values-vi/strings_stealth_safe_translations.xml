@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Đã cấp quyền truy cập cài đặt bảo mật. Mọi thay đổi cần được chọn rõ ràng.</string>
+    <string name="stealth_cloak_safe_missing">Thiếu quyền truy cập cài đặt bảo mật. Telos sẽ không thay đổi Tùy chọn nhà phát triển hoặc ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos chỉ thay đổi Tùy chọn nhà phát triển, USB ADB và ADB không dây trên toàn thiết bị khi bạn mở ứng dụng đã chọn rõ ràng hoặc khi bạn chủ động bật chế độ thường trực. Các đề xuất không bao giờ thay đổi cài đặt. Hãy xem lại các lựa chọn trước đây. Tính năng này không bao giờ tự động ẩn Shizuku bên ngoài.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Áp dụng khi bật. Telos sẽ không liên tục thay đổi cài đặt hoặc ghi đè các thay đổi thủ công đã phát hiện. Khi tắt, các giá trị đã ghi lại trước đó chỉ được khôi phục nếu có thể xác minh ai đã thực hiện thay đổi.</string>
+    <string name="stealth_cloak_safe_flags">Tùy chọn nhà phát triển: %1$d · USB ADB: %2$d · ADB không dây: %3$d (0 = tắt, 1 = bật, −1 = không xác định)</string>
+    <string name="stealth_cloak_safe_pending">Không thể xác minh thay đổi hoặc khôi phục trước đó. Hãy xem lại Tùy chọn nhà phát triển trên Android; Telos sẽ không đoán cờ nào cần bật.</string>
+    <string name="stealth_cloak_safe_restore">Khôi phục các giá trị đã ghi</string>
+    <string name="stealth_cloak_safe_forget">Quên trạng thái chưa được giải quyết (không thay đổi cài đặt)</string>
+    <string name="stealth_cloak_safe_suggested">Đề xuất</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d đề xuất mới. Cài đặt sẽ không thay đổi cho đến khi bạn chọn rõ ràng.</string>
+</resources>
