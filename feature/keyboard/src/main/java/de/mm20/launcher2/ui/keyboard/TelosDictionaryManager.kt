@@ -45,10 +45,8 @@ object TelosDictionaryManager {
                 i++
             }
             val sb = StringBuilder()
-            var j = 0
-            while (j < words.size) {
-                sb.append(words[j]).append("\n")
-                j++
+            for (word in words) {
+                sb.append(word).append("\n")
             }
             // Atomic publish: a partial download must not look like a valid dictionary.
             val tmp = File(file.parentFile, file.name + ".tmp")
