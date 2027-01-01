@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -154,7 +153,7 @@ fun AppDetailsScreen(itemId: String) {
             item {
                 // Play-level hero: large icon, clear hierarchy, no neon chrome.
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Box(Modifier.padding(8.dp)) {
                             AppIcon(item.packageName, item.displayName, 72, item.installedVersionCode, item.source)
                         }
@@ -207,8 +206,8 @@ fun AppDetailsScreen(itemId: String) {
                                     modifier = Modifier
                                         .width(168.dp)
                                         .aspectRatio(9f / 16f)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable {
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                             context.startActivity(
                                                 TelosActivityIntents.photoViewer(context, listOf(url), 0)
                                             )
@@ -230,7 +229,7 @@ fun AppDetailsScreen(itemId: String) {
                     },
                 )
                 if (stats.isNotEmpty()) {
-                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -380,7 +379,7 @@ fun AppDetailsScreen(itemId: String) {
                         ) {
                             items(similar, key = { it.name }) { rec ->
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     color = MaterialTheme.colorScheme.surfaceContainer,
                                     modifier = Modifier.width(160.dp).clickable(
                                         onClickLabel = stringResource(I18nR.string.cfit_store_install_app, rec.name),

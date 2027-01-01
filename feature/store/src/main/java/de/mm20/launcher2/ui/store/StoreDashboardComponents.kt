@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -61,7 +60,7 @@ fun StoreItemRow(
 
     Box {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 4.dp)
@@ -69,7 +68,7 @@ fun StoreItemRow(
                 1.dp,
                 if (row.updateAvailable) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                RoundedCornerShape(20.dp)
+                MaterialTheme.shapes.large
             )
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
     ) {
@@ -228,7 +227,7 @@ fun AppIcon(packageName: String, name: String, size: Int, installedVersion: Long
                 .crossfade(true)
                 .build(),
             contentDescription = null,
-            modifier = Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier.size(size.dp).clip(MaterialTheme.shapes.medium),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             onError = { remoteIndex++ }
         )

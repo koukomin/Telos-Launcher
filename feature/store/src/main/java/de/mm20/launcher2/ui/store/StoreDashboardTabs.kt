@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -75,6 +74,7 @@ import de.mm20.launcher2.store.catalog.TelosApps
 import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.store.parser.StoreUrlParser
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.selection.toggleable
 
 /**
  * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.
@@ -407,9 +407,9 @@ fun RecommendedTab(
             items(categoryApps, key = { "${category.name}_${it.name}" }) { app ->
                 val isTracked = StoreUrlParser.toUrl(app.source).lowercase() in tracked
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.source.projectPageUrl()))) }
                     },
                 ) {
@@ -475,10 +475,10 @@ fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) -> Unit, o
         }
         items(shownApps.distinctBy { it.key }, key = { it.key }) { app ->
             val installed = app.key !in disabled
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(Modifier.size(48.dp), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Surface(Modifier.size(48.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
                             Box(contentAlignment = Alignment.Center) {
                                 androidx.compose.foundation.Image(painterResource(app.iconRes), contentDescription = null, modifier = Modifier.size(40.dp))
                             }
@@ -707,7 +707,7 @@ fun InstalledAppsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
                     else LazyColumn(Modifier.heightIn(max = 320.dp)) {
                         itemsIndexed(list, key = { index, app -> "${app.packageName}_$index" }) { _, app ->
                             Row(
-                                Modifier.fillMaxWidth().clickable { if (app.packageName in selected) selected.remove(app.packageName) else selected.add(app.packageName) },
+                                Modifier.fillMaxWidth().toggleable(value = app.packageName in selected, role = androidx.compose.ui.semantics.Role.Checkbox) { if (app.packageName in selected) selected.remove(app.packageName) else selected.add(app.packageName) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Checkbox(checked = app.packageName in selected, onCheckedChange = { if (it) selected.add(app.packageName) else selected.remove(app.packageName) })
