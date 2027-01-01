@@ -74,18 +74,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
-import de.mm20.launcher2.ui.component.virtualAppElevated
-import de.mm20.launcher2.ui.component.virtualAppGlass
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
@@ -402,25 +397,14 @@ fun ToolFrame(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val blur = rememberVirtualAppBlur()
-    val bar = virtualAppElevated()
-    Scaffold(
-        containerColor = virtualAppSurface(),
-        topBar = {
-            TopAppBar(
-                modifier = Modifier.virtualAppGlass(blur, bar),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { TelosCyberHeading {  Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)  } },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Ico(BaseR.drawable.arrow_back_24px, description = stringResource(I18nR.string.pdft_back))
-                    }
-                },
-                actions = actions,
-            )
-        },
+    TelosAppScaffold(
+        title = title,
+        showBackButton = true,
+        onBack = onBack,
+        actions = actions,
         bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbar) },
+        containerColor = virtualAppSurface(),
         content = content,
     )
 }

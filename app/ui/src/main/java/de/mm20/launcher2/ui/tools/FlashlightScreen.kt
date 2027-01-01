@@ -40,7 +40,12 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
 import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
@@ -284,10 +289,11 @@ fun FlashlightScreen() {
         }
     }
 
-    val neonCyan = Color(0xFF00F0FF)
-    val neonGreen = Color(0xFF00E676)
-    val neonOrange = Color(0xFFFF9100)
-    val neonMagenta = Color(0xFFFF007F)
+    // Style-gated accents: neon rotation in LegacyNeon, theme tokens otherwise.
+    val accentCyan = telosAccentFor(0)
+    val accentGreen = telosAccentFor(1)
+    val accentMagenta = telosAccentFor(2)
+    val accentOrange = telosAccentFor(3)
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -321,7 +327,7 @@ fun FlashlightScreen() {
                                 if (isTorchOn || isScreenFlashOn) stringResource(I18nR.string.net_hub_state_on)
                                 else stringResource(I18nR.string.hc_off),
                                 fontSize = 9.sp,
-                                color = if (isTorchOn || isScreenFlashOn) neonGreen else neonCyan,
+                                color = if (isTorchOn || isScreenFlashOn) accentGreen else accentCyan,
                             )
                         }
                     }
@@ -379,7 +385,7 @@ fun FlashlightScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = if (shortHeight) 72.dp else 110.dp)
-                            .telosTechCard(borderColor = if (isActive) neonCyan else neonMagenta, alpha = if (isActive) 0.7f else 0.4f),
+                            .telosTechCard(borderColor = if (isActive) accentCyan else accentMagenta, alpha = if (isActive) 0.7f else 0.4f),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
@@ -394,7 +400,7 @@ fun FlashlightScreen() {
                                 valueText = "${(torchStrength.coerceIn(0f, 1f) * 100).roundToInt()}%",
                                 labelText = if (shortHeight) "" else stringResource(I18nR.string.hc_brightness),
                                 size = if (shortHeight) 84.dp else 104.dp,
-                                accentColor = neonCyan
+                                accentColor = accentCyan
                             )
                             IconButton(
                                 onClick = {
@@ -453,7 +459,7 @@ fun FlashlightScreen() {
                                 }),
                                 isSelected = targetMode == target,
                                 onClick = { stopSignals(); switchLightTarget(target) },
-                                accentColor = neonGreen
+                                accentColor = accentGreen
                             )
                         }
                     }
@@ -461,19 +467,23 @@ fun FlashlightScreen() {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .telosTechCard(borderColor = neonOrange, alpha = 0.35f)
+                                .telosTechCard(borderColor = accentOrange, alpha = 0.35f)
                                 .padding(12.dp)
                         ) {
-                            TelosDotMatrixText(stringResource(I18nR.string.app_polish_screen_light), fontSize = 10.sp, color = neonOrange)
+                            TelosDotMatrixText(stringResource(I18nR.string.app_polish_screen_light), fontSize = 10.sp, color = accentOrange)
                             Spacer(Modifier.height(8.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                items(SCREEN_COLORS) { (_, color) ->
+                                items(SCREEN_COLORS) { (name, color) ->
                                     Box(
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(48.dp)
                                             .clip(CircleShape)
                                             .background(color)
-                                            .clickable { selectedScreenColor = color },
+                                            .semantics(mergeDescendants = true) {
+                                                contentDescription = name
+                                                selected = selectedScreenColor == color
+                                            }
+                                            .clickable(role = Role.RadioButton) { selectedScreenColor = color },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (selectedScreenColor == color) {
@@ -511,11 +521,11 @@ fun FlashlightScreen() {
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .telosTechCard(borderColor = neonMagenta, alpha = 0.35f)
+                            .telosTechCard(borderColor = accentMagenta, alpha = 0.35f)
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        TelosDotMatrixText(stringResource(I18nR.string.app_polish_strobe), fontSize = 10.sp, color = neonMagenta)
+                        TelosDotMatrixText(stringResource(I18nR.string.app_polish_strobe), fontSize = 10.sp, color = accentMagenta)
                         Slider(
                             value = strobeFreqHz,
                             onValueChange = { hz ->

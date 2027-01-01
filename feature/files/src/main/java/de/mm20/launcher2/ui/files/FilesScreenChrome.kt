@@ -210,9 +210,9 @@ internal fun Breadcrumbs(vm: FilesViewModel, onGo: (String?) -> Unit) {
         crumbs.forEachIndexed { i, (label, target) ->
             val last = i == crumbs.lastIndex
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = androidx.compose.foundation.shape.CircleShape,
                 color = if (last) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !last) { onGo(target) },
+                modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(enabled = !last, role = androidx.compose.ui.semantics.Role.Button) { onGo(target) },
             ) {
                 Text(
                     label, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1,
@@ -492,7 +492,7 @@ internal fun StorageCard(v: StorageVolume, onClick: () -> Unit) {
                     Text(stringResource(I18nR.string.au_files_free_of, formatSize(v.free), formatSize(v.total)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            LinearProgressIndicator(progress = { fraction }, Modifier.fillMaxWidth().padding(top = 14.dp).height(8.dp).clip(RoundedCornerShape(4.dp)))
+            LinearProgressIndicator(progress = { fraction }, Modifier.fillMaxWidth().padding(top = 14.dp).height(8.dp).clip(MaterialTheme.shapes.extraSmall))
         }
     }
 }

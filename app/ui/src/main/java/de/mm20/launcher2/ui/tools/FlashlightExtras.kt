@@ -6,13 +6,11 @@ import android.widget.Toast
 import android.media.ToneGenerator
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -24,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import kotlinx.coroutines.*
 
@@ -46,9 +45,10 @@ internal fun FlashlightAdvancedSheet(
     onSiren: () -> Unit,
     stopSignals: () -> Unit,
 ) {
-    val neonCyan = Color(0xFF00F0FF)
-    val neonOrange = Color(0xFFFF9100)
-    val neonMagenta = Color(0xFFFF007F)
+    val accentCyan = telosAccentFor(0)
+    val accentMagenta = telosAccentFor(2)
+    val accentOrange = telosAccentFor(3)
+    val accentGreen = telosAccentFor(1)
     val conversion by produceState<Pair<String, MorseCodec.Encoded>?>(null, morseText) {
         val input = morseText
         value = input to withContext(Dispatchers.IO) { MorseCodec.encode(input) }
@@ -65,11 +65,11 @@ internal fun FlashlightAdvancedSheet(
             .testTag("flashlight-advanced"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TelosDotMatrixText(stringResource(I18nR.string.hc_more), fontSize = 11.sp, color = neonCyan)
+        TelosDotMatrixText(stringResource(I18nR.string.hc_more), fontSize = 11.sp, color = accentCyan)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .telosTechCard(borderColor = neonOrange, alpha = 0.4f)
+                .telosTechCard(borderColor = accentOrange, alpha = 0.4f)
                 .padding(12.dp)
         ) {
             Text(stringResource(I18nR.string.app_polish_strobe), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -99,7 +99,7 @@ internal fun FlashlightAdvancedSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .telosTechCard(borderColor = neonMagenta, alpha = 0.4f)
+                .telosTechCard(borderColor = accentMagenta, alpha = 0.4f)
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -125,7 +125,7 @@ internal fun FlashlightAdvancedSheet(
                         ),
                         isSelected = outputMode == mode,
                         onClick = { onOutputMode(mode) },
-                        accentColor = neonCyan,
+                        accentColor = accentCyan,
                         // Distinct from MorseDecoderCard's optical "Light" button.
                         modifier = Modifier.testTag(
                             when (mode) {
@@ -382,11 +382,11 @@ internal fun MorseDecoderCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .telosTechCard(borderColor = Color(0xFF00E676), alpha = 0.4f)
+            .telosTechCard(borderColor = accentGreen, alpha = 0.4f)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        TelosDotMatrixText(stringResource(I18nR.string.app_polish_morse), fontSize = 10.sp, color = Color(0xFF00E676))
+        TelosDotMatrixText(stringResource(I18nR.string.app_polish_morse), fontSize = 10.sp, color = accentGreen)
         Text(
             stringResource(I18nR.string.morse_language_help),
             style = MaterialTheme.typography.bodySmall,
@@ -422,7 +422,7 @@ internal fun MorseDecoderCard() {
         }
         if (decodedMorse.isNotBlank()) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.fillMaxWidth()
             ) {

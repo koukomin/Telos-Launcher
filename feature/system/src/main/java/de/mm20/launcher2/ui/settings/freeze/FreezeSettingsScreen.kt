@@ -136,7 +136,7 @@ private fun FreezeSettingsContent(section: Int, tabs: @Composable () -> Unit) {
         item { tabs() }
         item {
             androidx.compose.material3.Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.errorContainer,
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
