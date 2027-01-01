@@ -55,7 +55,7 @@ import de.mm20.launcher2.network.api.FirewallController
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.ui.component.AuthGate
 import de.mm20.launcher2.ui.component.TelosConnectedButtonGroup
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.rememberPersistentUiState
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
@@ -65,7 +65,6 @@ import de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen
 import de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM
 import de.mm20.launcher2.ui.settings.freeze.FreezeDashboardScreen
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.system.AppControlHistorySheet
@@ -81,14 +80,14 @@ private data class AppsDestination(
     val index: Int,
     val labelRes: Int,
     val iconRes: Int,
-    val accent: Color,
+    val accentIndex: Int,
 )
 
 private val AppsDestinations = listOf(
-    AppsDestination(0, I18nR.string.hc_apps, BaseR.drawable.apps_24px, TelosCyber.NeonGreen),
-    AppsDestination(1, I18nR.string.net_hub_cat_firewall, BaseR.drawable.rule_settings_24px, TelosCyber.NeonMagenta),
-    AppsDestination(2, I18nR.string.telos_apps_tab_appops, BaseR.drawable.lock_24px, TelosCyber.NeonOrange),
-    AppsDestination(3, I18nR.string.apps_nav_tools, BaseR.drawable.extension_24px, TelosCyber.NeonCyan),
+    AppsDestination(0, I18nR.string.hc_apps, BaseR.drawable.apps_24px, accentIndex = 1),
+    AppsDestination(1, I18nR.string.net_hub_cat_firewall, BaseR.drawable.rule_settings_24px, accentIndex = 2),
+    AppsDestination(2, I18nR.string.telos_apps_tab_appops, BaseR.drawable.lock_24px, accentIndex = 3),
+    AppsDestination(3, I18nR.string.apps_nav_tools, BaseR.drawable.extension_24px, accentIndex = 0),
 )
 
 @Composable
@@ -138,7 +137,7 @@ fun AppsScreen() {
         profileTabId in lockedTabs &&
         selectedProfile?.name !in unlockedProfiles
 
-    val activeAccent = AppsDestinations.getOrElse(activeTab) { AppsDestinations.first() }.accent
+    val activeAccent = telosAccentFor(AppsDestinations.getOrElse(activeTab) { AppsDestinations.first() }.accentIndex)
 
     AuthGate(
         enabled = isLocked,
@@ -155,9 +154,9 @@ fun AppsScreen() {
             actions = {
                 // Live Shizuku / Root / Device Owner health pill
                 val backendConnected = activeBackend != null
-                val pillAccent = if (backendConnected) TelosCyber.NeonGreen else TelosCyber.NeonOrange
+                val pillAccent = if (backendConnected) telosAccentFor(1) else telosAccentFor(3)
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = pillAccent.copy(alpha = 0.16f),
                     modifier = Modifier
                         .padding(end = 4.dp)
