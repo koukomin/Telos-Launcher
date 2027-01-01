@@ -1847,61 +1847,57 @@ public static class DiagnosticsRunner
 /// </summary>
 public sealed class BrowserRemoteViewServer : IDisposable
 {
-    private TcpListener? _listener;
-    private CancellationTokenSource? _cts;
-    private string _sessionToken = string.Empty;
-    private int _port;
+    private LanSessionSafety? _session;
     private readonly SemaphoreSlim _clientSlots = new(8, 8);
+    private string _activeUrl = string.Empty;
+    public bool IsRunning => _session?.IsRunning == true;
+    public string ActiveUrl => IsRunning ? _activeUrl : string.Empty;
+    internal event Action? Ended;
 
-    public bool IsRunning => _listener != null;
-    public string ActiveUrl { get; private set; } = string.Empty;
-
-    public (string Url, Avalonia.Media.Imaging.WriteableBitmap? QrBitmap) Start(int adbPort, int preferredPort = 8092)
+    internal (string Url, Avalonia.Media.Imaging.WriteableBitmap? QrBitmap) Start(LanGuestLease guest, bool lan)
     {
         Stop();
-        _sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-
-        Exception? lastErr = null;
-        for (int p = preferredPort; p < preferredPort + 8; p++)
+        if (!guest.IsReady) throw new InvalidOperationException("The selected VM is not ready.");
+        var address = LanSessionSafety.SelectAddress(lan);
+        var sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        var listener = new TcpListener(address, 0);
+        try
         {
-            try
-            {
-                var l = new TcpListener(IPAddress.Any, p);
-                l.Start();
-                _listener = l;
-                _port = p;
-                break;
-            }
-            catch (Exception ex) { lastErr = ex; }
+            listener.Start();
+            var session = new LanSessionSafety(listener, guest);
+            _session = session;
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            _activeUrl = $"http://{address}:{port}/?token={sessionToken}";
+            _ = Task.Run(() => MonitorAsync(session, guest));
+            _ = Task.Run(() => AcceptLoopAsync(listener, sessionToken, session));
+            return (_activeUrl, TelosQrEncoder.RenderBitmap(_activeUrl, scale: 5));
         }
-        if (_listener == null)
-            throw new InvalidOperationException($"Could not bind Browser Remote View port: {lastErr?.Message}");
+        catch { listener.Stop(); Stop(); throw; }
+    }
 
-        var ip = GetBestLanIp();
-        ActiveUrl = $"http://{ip}:{_port}/?token={_sessionToken}";
-        _cts = new CancellationTokenSource();
-        var token = _cts.Token;
-        var listener = _listener;
-        string sessionToken = _sessionToken;
-        _ = Task.Run(() => AcceptLoopAsync(listener, adbPort, sessionToken, token), token);
-        return (ActiveUrl, TelosQrEncoder.RenderBitmap(ActiveUrl, scale: 5));
+    private async Task MonitorAsync(LanSessionSafety session, LanGuestLease guest)
+    {
+        await session.MonitorAsync(async ct =>
+        {
+            var run = GuestTelosInstaller.ForPort(PlatformInfo.ResolveTool(PlatformInfo.AdbName), guest.Port);
+            var result = await run(["get-state"], TimeSpan.FromSeconds(3), ct);
+            return result.ExitCode == 0 && result.Stdout.Trim() == "device";
+        });
+        Ended?.Invoke();
     }
 
     public void Stop()
     {
-        try { _cts?.Cancel(); } catch { }
-        try { _listener?.Stop(); } catch { }
-        _listener = null;
-        _cts?.Dispose();
-        _cts = null;
-        _sessionToken = string.Empty;
-        ActiveUrl = string.Empty;
+        var old = Interlocked.Exchange(ref _session, null);
+        _activeUrl = string.Empty;
+        old?.Dispose();
     }
 
     public void Dispose() => Stop();
 
-    private async Task AcceptLoopAsync(TcpListener listener, int adbPort, string sessionToken, CancellationToken ct)
+    private async Task AcceptLoopAsync(TcpListener listener, string sessionToken, LanSessionSafety session)
     {
+        var ct = session.Token;
         while (!ct.IsCancellationRequested)
         {
             TcpClient? client = null;
@@ -1909,46 +1905,41 @@ public sealed class BrowserRemoteViewServer : IDisposable
             {
                 client = await listener.AcceptTcpClientAsync(ct);
                 if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
-                _ = ServeClientAsync(client, adbPort, sessionToken, ct);
+                _ = ServeClientAsync(client, sessionToken, session);
             }
-            catch (OperationCanceledException) { break; }
-            catch { client?.Dispose(); }
+            catch (OperationCanceledException) { client?.Dispose(); break; }
+            catch { client?.Dispose(); session.Stop(); break; }
         }
     }
 
-    private async Task ServeClientAsync(TcpClient client, int adbPort, string sessionToken, CancellationToken session)
+    private async Task ServeClientAsync(TcpClient client, string sessionToken, LanSessionSafety session)
     {
         try
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
             deadline.CancelAfter(TimeSpan.FromSeconds(20));
-            await HandleClientAsync(client, adbPort, sessionToken, deadline.Token);
+            await HandleClientAsync(client, sessionToken, session, deadline.Token);
         }
         catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
         finally { client.Dispose(); _clientSlots.Release(); }
     }
 
-    private async Task HandleClientAsync(TcpClient client, int adbPort, string sessionToken, CancellationToken ct)
+    private async Task HandleClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, CancellationToken ct)
     {
+        session.EnsureReady();
+        int adbPort = session.Port;
         using (client)
         {
             client.ReceiveTimeout = 5000;
             client.SendTimeout = 8000;
             await using var stream = client.GetStream();
-            var buf = new byte[4096];
-            int n = await stream.ReadAsync(buf, ct);
-            if (n <= 0) return;
-
-            var req = Encoding.UTF8.GetString(buf, 0, n);
-            var firstLine = req.Split("\r\n", 2)[0];
-            var parts = firstLine.Split(' ');
-            if (parts.Length < 2) return;
-
-            var method = parts[0];
-            var rawTarget = parts[1];
-            var qIdx = rawTarget.IndexOf('?');
-            var path = qIdx >= 0 ? rawTarget[..qIdx] : rawTarget;
-            var query = qIdx >= 0 ? ParseQuery(rawTarget[(qIdx + 1)..]) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using var headerDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            headerDeadline.CancelAfter(TimeSpan.FromSeconds(5));
+            var request = await LanSessionSafety.ReadEmptyBodyRequestAsync(stream, headerDeadline.Token);
+            if (request == null) return;
+            var (method, rawTarget) = request.Value;
+            var path = rawTarget.Split('?', 2)[0];
+            if (!LanSessionSafety.TryParseQuery(rawTarget, out var query)) return;
 
             // Constant-time session token validation on every route
             if (!VmHostSafety.QueryTokenMatches(rawTarget, "token", sessionToken))
@@ -1957,6 +1948,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
                 return;
             }
 
+            session.EnsureReady();
             ct.ThrowIfCancellationRequested();
             // State-changing remote actions are explicit POST requests, never GET/prefetch.
             if ((path is "/tap" or "/key" or "/text") && method != "POST")
@@ -1970,24 +1962,30 @@ public sealed class BrowserRemoteViewServer : IDisposable
                 if (png.Length > 0)
                     await WriteResponseAsync(stream, "200 OK", "image/png", png, ct);
                 else
-                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain", Encoding.UTF8.GetBytes("No frame"), ct);
+                {
+                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain", Encoding.UTF8.GetBytes("No frame; session closed"), ct);
+                    session.Stop();
+                }
                 return;
             }
 
             if (path == "/tap")
             {
-                int x = ParseClamped(query, "x", 0, 4096, 540);
-                int y = ParseClamped(query, "y", 0, 4096, 1200);
+                if (!TryReadRange(query, "x", 0, 4096, out int x) || !TryReadRange(query, "y", 0, 4096, out int y))
+                { await BadActionAsync(stream, ct); return; }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "tap", x.ToString(), y.ToString()], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
             if (path == "/key")
             {
-                int code = ParseClamped(query, "code", 1, 300, 4);
+                if (!TryReadRange(query, "code", 1, 300, out int code))
+                { await BadActionAsync(stream, ct); return; }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "keyevent", code.ToString()], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
@@ -1996,14 +1994,14 @@ public sealed class BrowserRemoteViewServer : IDisposable
                 string text;
                 try { text = query.TryGetValue("v", out var rawV) ? Uri.UnescapeDataString(rawV) : string.Empty; }
                 catch (UriFormatException) { text = string.Empty; }
-                var safe = new string(text.Where(c => c >= 32 && c < 127 && c is not ('\'' or '"' or ';' or '&' or '|' or '`' or '$' or '(' or ')' or '<' or '>' or '\\')).Take(160).ToArray()).Replace(" ", "%s");
-                if (string.IsNullOrEmpty(safe))
+                if (text.Length > 160 || !LanSessionSafety.TryGuestText(text, out var safe))
                 {
                     await WriteResponseAsync(stream, "400 Bad Request", "application/json", Encoding.UTF8.GetBytes("{\"ok\":false}"), ct);
                     return;
                 }
                 bool ok = await SendRemoteInputAsync(adbPort, ["shell", "input", "text", VmHostSafety.AdbShellQuote(safe)], ct);
                 await WriteActionResultAsync(stream, ok, ct);
+                if (!ok) session.Stop();
                 return;
             }
 
@@ -2027,19 +2025,16 @@ public sealed class BrowserRemoteViewServer : IDisposable
         WriteResponseAsync(stream, ok ? "200 OK" : "503 Service Unavailable", "application/json",
             Encoding.UTF8.GetBytes(ok ? "{\"ok\":true}" : "{\"ok\":false}"), ct);
 
-    private static int ParseClamped(Dictionary<string, string> q, string key, int min, int max, int fallback) =>
-        q.TryGetValue(key, out var s) && int.TryParse(s, out var v) ? Math.Clamp(v, min, max) : fallback;
-
-    private static Dictionary<string, string> ParseQuery(string qs)
+    private static bool TryReadRange(Dictionary<string, string> q, string key, int min, int max, out int value)
     {
-        var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var pair in qs.Split('&', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var idx = pair.IndexOf('=');
-            if (idx > 0) dict[pair[..idx]] = pair[(idx + 1)..];
-        }
-        return dict;
+        value = 0;
+        return q.TryGetValue(key, out var raw) && int.TryParse(raw,
+            System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out value)
+            && value >= min && value <= max;
     }
+
+    private static Task BadActionAsync(NetworkStream stream, CancellationToken ct) =>
+        WriteResponseAsync(stream, "400 Bad Request", "application/json", Encoding.UTF8.GetBytes("{\"ok\":false}"), ct);
 
     private static async Task<byte[]> CaptureGuestPngAsync(int adbPort, CancellationToken ct)
     {
@@ -2089,27 +2084,10 @@ public sealed class BrowserRemoteViewServer : IDisposable
 
     private static async Task WriteResponseAsync(NetworkStream s, string status, string contentType, byte[] body, CancellationToken ct)
     {
-        var head = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\n\r\n";
+        var head = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\n\r\n";
         var hb = Encoding.ASCII.GetBytes(head);
         await s.WriteAsync(hb, ct);
         await s.WriteAsync(body, ct);
-    }
-
-    private static string GetBestLanIp()
-    {
-        try
-        {
-            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
-                if (ni.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
-                foreach (var addr in ni.GetIPProperties().UnicastAddresses)
-                    if (addr.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(addr.Address))
-                        return addr.Address.ToString();
-            }
-        }
-        catch { }
-        return "127.0.0.1";
     }
 
     private static string BuildRemoteHtml(string token) =>
@@ -2121,16 +2099,17 @@ public sealed class BrowserRemoteViewServer : IDisposable
         "#scr{max-width:100vw;max-height:80vh;margin:8px auto;display:block;border-radius:10px;border:1px solid #1e293b}</style></head><body>" +
         "<div id='bar'><button onclick='k(4)'>◀ Back</button><button onclick='k(3)'>● Home</button><button onclick='k(187)'>■ Recents</button>" +
         "<button onclick='k(85)'>⏯ Media</button><button onclick='k(25)'>🔉</button><button onclick='k(24)'>🔊</button>" +
-        "<input id='tx' placeholder='Send text...'><button onclick='st()'>Send</button></div>" +
+        "<input id='tx' maxlength='160' placeholder='Send text...'><button onclick='st()'>Send</button></div><p id='status'>Unencrypted HTTP control. Expires after 10 minutes.</p>" +
         "<img id='scr' alt='Telos Android VM'/>" +
-        "<script>const T='" + token + "';const img=document.getElementById('scr');let busy=false;" +
-        "function tick(){if(busy)return;busy=true;const n=new Image();n.onload=()=>{img.src=n.src;busy=false;setTimeout(tick,650)};" +
-        "n.onerror=()=>{busy=false;setTimeout(tick,1500)};n.src='/frame.png?token='+T+'&_='+Date.now()}tick();" +
-        "function k(c){fetch('/key?token='+T+'&code='+c,{method:'POST'})}" +
-        "function st(){const v=document.getElementById('tx');if(!v.value)return;fetch('/text?token='+T+'&v='+encodeURIComponent(v.value),{method:'POST'});v.value=''}" +
-        "img.addEventListener('click',e=>{if(!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
+        "<script>const T='" + token + "';const img=document.getElementById('scr');let live=true,frameUrl=null;" +
+        "function stop(){live=false;if(frameUrl)URL.revokeObjectURL(frameUrl);img.removeAttribute('src');document.getElementById('status').textContent='Session ended. Start a new session on the host.';document.querySelectorAll('button,input').forEach(e=>e.disabled=true)}" +
+        "async function tick(){if(!live)return;try{const r=await fetch('/frame.png?token='+T,{cache:'no-store'});if(!r.ok){stop();return}const next=URL.createObjectURL(await r.blob());if(!live){URL.revokeObjectURL(next);return}if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=next;img.src=next;setTimeout(tick,650)}catch{stop()}}tick();" +
+        "async function action(path){if(!live)return false;try{const r=await fetch(path,{method:'POST'});if(r.status===400){document.getElementById('status').textContent='Input rejected.';return false}if(!r.ok){stop();return false}return true}catch{stop();return false}}" +
+        "function k(c){action('/key?token='+T+'&code='+c)}" +
+        "async function st(){const v=document.getElementById('tx');if(v.value&&await action('/text?token='+T+'&v='+encodeURIComponent(v.value)))v.value=''}" +
+        "img.addEventListener('click',e=>{if(!live||!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
         "const x=Math.round((e.clientX-r.left)*img.naturalWidth/r.width),y=Math.round((e.clientY-r.top)*img.naturalHeight/r.height);" +
-        "fetch('/tap?token='+T+'&x='+x+'&y='+y,{method:'POST'})});</script></body></html>";
+        "action('/tap?token='+T+'&x='+x+'&y='+y)});</script></body></html>";
 }
 
 /// <summary>

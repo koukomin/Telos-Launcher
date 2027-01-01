@@ -31,6 +31,17 @@ public sealed class VmController : IDisposable
     public bool IsTransitioning => _transitioning;
     public bool IsPaused { get; private set; }
     public bool AdbReady { get; private set; }
+
+    internal LanGuestLease? CaptureLanGuest()
+    {
+        var process = _qemu;
+        var port = _runningAdbPort;
+        var ending = _bootCts?.Token ?? CancellationToken.None;
+        bool Current() => process != null && ReferenceEquals(process, _qemu) &&
+            port == _runningAdbPort && IsRunning && AdbReady && !IsTransitioning;
+        return port > 0 && Current() ? new LanGuestLease(port, ending, Current) : null;
+    }
+
     public string ActiveAccel { get; private set; } = "auto";
 
     private readonly List<Process> _appWindows = new();
