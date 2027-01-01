@@ -1,8 +1,16 @@
 package de.mm20.launcher2.freeze
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.UiModeManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
+import android.provider.Telephony
+import android.telecom.TelecomManager
 import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.TrafficStats
@@ -34,6 +42,11 @@ internal class FreezeExclusionChecker(
     var pinnedScreenOffPackage: String? = null
 
     suspend fun isExcluded(packageName: String, confirmedTaskRemoval: Boolean = false): Boolean {
+        // Critical/default-role packages are never auto-frozen, even if the user (or an import
+        // of already-frozen apps) put them on the candidate list: freezing the default
+        // launcher/IME/dialer/SMS/browser, the active VPN or the next alarm's app breaks the
+        // device in ways the freeze list cannot undo from a lock screen.
+        if (packageName in criticalPackages()) return true
         if (settings.neverFreezeApps.first().contains(packageName)) return true // per-app override
         if (isAndroidAutoActive()) return true
 
@@ -56,6 +69,11 @@ internal class FreezeExclusionChecker(
         
         // Active Navigation Guard
         if (notifications.any { it.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0 && it.category == android.app.Notification.CATEGORY_NAVIGATION }) return true
+        // Ongoing call/alarm notifications win even over an explicit candidate opt-in.
+        if (notifications.any {
+                it.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0 &&
+                    (it.category == Notification.CATEGORY_CALL || it.category == Notification.CATEGORY_ALARM)
+            }) return true
 
         if (!confirmedTaskRemoval && settings.excludeForeground.first() && isForeground(packageName)) return true // optional rule 1
         // Screen-off clears usage "foreground"; only skip the pinned foreground app if screen is still interactive/on.
@@ -121,6 +139,66 @@ internal class FreezeExclusionChecker(
         val current = usageStatsProvider.currentForegroundPackage()
         if (current == packageName) return true
         return current == null && usageStatsProvider.lastForegroundPackage() == packageName
+    }
+
+    @Volatile
+    private var criticalCache: Pair<Long, Set<String>>? = null
+
+    /**
+     * Static core packages plus whoever currently holds a default/critical role. Cached briefly
+     * because [isExcluded] runs once per candidate; role holders change rarely, and 15s bounds
+     * how long a just-started VPN or just-set alarm can be missed.
+     */
+    private fun criticalPackages(): Set<String> {
+        val now = SystemClock.elapsedRealtime()
+        criticalCache?.let { (at, cached) -> if (now - at < 15_000L) return cached }
+        val critical = mutableSetOf(
+            "android", "com.android.systemui", "com.android.settings", "com.android.keyguard",
+            "com.android.server.telecom", "com.android.phone", "com.google.android.gms",
+            "com.android.vending", "moe.shizuku.privileged.api", "io.github.muntashirakon.dhizuku",
+            "com.android.packageinstaller", "com.google.android.packageinstaller",
+            "com.android.permissioncontroller", "com.google.android.permissioncontroller",
+            context.packageName,
+        )
+        runCatching {
+            context.packageManager.resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0,
+            )?.activityInfo?.packageName?.let { critical += it }
+        }
+        runCatching {
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+                ?.let { ComponentName.unflattenFromString(it)?.packageName }?.let { critical += it }
+        }
+        runCatching { context.getSystemService<TelecomManager>()?.defaultDialerPackage?.let { critical += it } }
+        runCatching { Telephony.Sms.getDefaultSmsPackage(context)?.let { critical += it } }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            runCatching {
+                val roles = context.getSystemService(android.app.role.RoleManager::class.java)
+                listOf(
+                    android.app.role.RoleManager.ROLE_HOME,
+                    android.app.role.RoleManager.ROLE_DIALER,
+                    android.app.role.RoleManager.ROLE_SMS,
+                    android.app.role.RoleManager.ROLE_BROWSER,
+                ).forEach { role -> roles?.getRoleHolders(role)?.let { critical += it } }
+            }
+        }
+        // The app that owns the next alarm clock must still be alive to ring it.
+        runCatching {
+            context.getSystemService<AlarmManager>()?.nextAlarmClock?.showIntent?.creatorPackage
+                ?.let { critical += it }
+        }
+        // Owner of the currently active VPN (API 31+ exposes it; below that the ongoing/FGS
+        // notification rule above is the only signal available).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+                val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+                (caps?.transportInfo as? android.net.VpnTransportInfo)?.ownerPackageName
+                    ?.let { critical += it }
+            }
+        }
+        criticalCache = now to critical
+        return critical
     }
 
     /** Rule 5 (partial): device-wide, not per-package. */

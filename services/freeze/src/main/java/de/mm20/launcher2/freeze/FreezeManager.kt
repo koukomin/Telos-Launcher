@@ -257,18 +257,24 @@ class FreezeManager internal constructor(
      * restriction. Shizuku/Root go through the same binder/shell path as [freeze] - no background
      * restriction applies to them, so they freeze immediately as normal.
      */
-    suspend fun freezeInBackground(packageNames: List<String>, userId: Int = Process.myUid() / 100000) {
-        if (packageNames.isEmpty()) return
+    /**
+     * @return packages verified frozen by this call. Empty for Island, where freezing only
+     * happens after the user taps Island's own notification, and when no backend is usable -
+     * callers must not report those as frozen.
+     */
+    suspend fun freezeInBackground(packageNames: List<String>, userId: Int = Process.myUid() / 100000): Set<String> {
+        if (packageNames.isEmpty()) return emptySet()
         if (_activeBackend.value == null) refreshBackendState()
         if (_activeBackend.value == FreezeBackendType.Island) {
             val approved = settings.systemRiskApproved.first()
             val safe = packageNames.filter { VALID_PACKAGE_NAME.matches(it) && it !in PROTECTED_PACKAGES &&
                 descriptions.allowsFreeze(it, it in approved, userId) }
             if (safe.isNotEmpty()) islandProvider.postFreezeNotification(safe)
-        } else {
-            val changed = operationMutex.withLock { applySuspended(packageNames, true, userId, respectMaintenance = true) }
-            freezeHeldCompanions(changed, userId)
+            return emptySet()
         }
+        val changed = operationMutex.withLock { applySuspended(packageNames, true, userId, respectMaintenance = true) }
+        freezeHeldCompanions(changed, userId)
+        return changed
     }
 
     /** Re-freeze temporarily thawed owned apps and explicitly configured candidates. */

@@ -12,3 +12,15 @@ internal fun screenOffFreezeDelays(
 
 internal fun screenOffPlanIsValid(interactive: Boolean, enabled: Boolean, savedBoot: Int, currentBoot: Int): Boolean =
     !interactive && enabled && savedBoot == currentBoot
+
+/** Snooze from the "ready to freeze" notification: auto triggers and the notification stay quiet until [snoozeUntilMillis]. */
+internal fun autoFreezeSnoozeActive(nowMillis: Long, snoozeUntilMillis: Long): Boolean =
+    snoozeUntilMillis > nowMillis
+
+/** Outcome of one freeze attempt, for the result notification. [frozen] is verified state, never intent. */
+internal data class FreezeAttemptResult(val attempted: Int, val frozen: Int) {
+    val failed: Int get() = (attempted - frozen).coerceAtLeast(0)
+}
+
+internal fun freezeAttemptResult(attempted: Int, frozen: Int): FreezeAttemptResult =
+    FreezeAttemptResult(attempted.coerceAtLeast(0), frozen.coerceIn(0, attempted.coerceAtLeast(0)))
