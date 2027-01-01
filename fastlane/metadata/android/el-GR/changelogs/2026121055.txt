@@ -1,0 +1,7 @@
+- i18n(ermis): localize mail and HTML safety in all supported language catalogs
+- test(ermis): make autosave retry interaction deterministic with IME open
+- test(ermis): construct cleartext review fixtures from URI components
+- fix(ermis): keep one Greek resource definition for existing strings
+- fix(ermis): scope folder actions and securely review accessible links
+- fix(ermis): link phishing protection, WebView crash fallback and privacy mailbox flash
+- feat(ermis): mailbox UI, swipe actions, s
