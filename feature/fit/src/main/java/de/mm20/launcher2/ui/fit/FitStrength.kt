@@ -24,7 +24,7 @@ internal data class FitLiftPoint(val id: String, val day: String, val bestReps: 
     val topKg: Double, val volumeKg: Double)
 
 internal object FitStrength {
-    fun key(set: FitTrainingSet): String = set.moveKey ?: "name:" + set.name.trim().lowercase(Locale.ROOT)
+    fun key(set: FitTrainingSet): String = set.moveKey?.takeIf { it.isNotBlank() } ?: "name:" + set.name.trim().lowercase(Locale.ROOT)
 
     /** A conservative session prescription. It is never an estimate of an unobserved max set. */
     fun plan(bestCleanSet: Int, lastTwoSessions: List<List<Int>> = emptyList()): FitRepPlan? {
