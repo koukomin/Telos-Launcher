@@ -5,7 +5,6 @@ import de.mm20.launcher2.services.health.FitHealthSharing
 import de.mm20.launcher2.services.health.FitShareStatus
 
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -31,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import kotlinx.serialization.Serializable
@@ -367,7 +366,7 @@ fun FitDashboardScreen(
                         onOpenSteps = { trendMetric = FitTrendMetric.Steps; tabHistory.select(FitTab.Trends) },
                     )
                 } else {
-                    FitNutritionPane(viewModel, repository, barcode, diaryDay, TelosCyber.NeonCyan, TelosCyber.NeonGreen, TelosCyber.NeonOrange,
+                    FitNutritionPane(viewModel, repository, barcode, diaryDay, telosAccentFor(0), telosAccentFor(1), telosAccentFor(3),
                         onOpenActivity = { tabHistory.select(FitTab.Activity) }) {
                         scope.launch { snackbar.showSnackbar(journalError) }
                     }
@@ -406,7 +405,7 @@ private fun CycleTrackerCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .telosTechCard(borderColor = TelosCyber.NeonMagenta),
+            .telosTechCard(borderColor = telosAccentFor(2)),
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.freeze.UadSafetyTier
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -73,11 +73,11 @@ fun FreezeDeskGrid(
                     else if (app.system) I18nR.string.netfw_filter_system
                     else I18nR.string.netfw_filter_user
                 )
-            val shape = RoundedCornerShape(20.dp)
+            val shape = MaterialTheme.shapes.large
             val borderColor = when {
-                isMultiSelected -> TelosCyber.NeonGreen
-                isHighlighted -> TelosCyber.NeonCyan
-                app.firewallBlocked -> TelosCyber.NeonMagenta
+                isMultiSelected -> telosAccentFor(1)
+                isHighlighted -> telosAccentFor(0)
+                app.firewallBlocked -> MaterialTheme.colorScheme.error
                 app.frozen -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.primary
             }
@@ -165,34 +165,34 @@ fun FreezeDeskGrid(
                                     if (app.frozen) {
                                         StatusTagChip(
                                             text = stringResource(I18nR.string.hf_freeze_frozen),
-                                            accent = TelosCyber.NeonCyan,
+                                            accent = telosAccentFor(0),
                                             iconRes = BaseR.drawable.ac_unit_24px,
                                         )
                                     }
                                     if (app.dormant && !app.frozen) {
                                         StatusTagChip(
                                             text = stringResource(I18nR.string.apps_status_dormant),
-                                            accent = TelosCyber.NeonOrange,
+                                            accent = telosAccentFor(3),
                                             iconRes = BaseR.drawable.schedule_24px,
                                         )
                                     }
                                     if (app.firewallBlocked) {
                                         StatusTagChip(
                                             text = stringResource(I18nR.string.apps_status_net_blocked),
-                                            accent = TelosCyber.NeonMagenta,
+                                            accent = telosAccentFor(2),
                                             iconRes = BaseR.drawable.wifi_off_24px,
                                         )
                                     } else if (app.firewallLimited) {
                                         StatusTagChip(
                                             text = stringResource(I18nR.string.apps_status_net_partial),
-                                            accent = TelosCyber.NeonOrange,
+                                            accent = telosAccentFor(3),
                                             iconRes = BaseR.drawable.rule_settings_24px,
                                         )
                                     }
                                     if (app.blockedHits > 0) {
                                         StatusTagChip(
                                             text = stringResource(I18nR.string.apps_firewall_blocked_hits, app.blockedHits),
-                                            accent = TelosCyber.NeonMagenta,
+                                            accent = telosAccentFor(2),
                                         )
                                     }
                                     UadSafetyBadge(app.uadTier)
@@ -220,9 +220,9 @@ fun FreezeDeskGrid(
                                             if (app.frozen) I18nR.string.freeze_hub_unfreeze else I18nR.string.freeze_widget_freeze_now
                                         ),
                                         tint = if (app.frozen) {
-                                            readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, TelosCyber.NeonGreen)
+                                            readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, telosAccentFor(1))
                                         } else {
-                                            readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, TelosCyber.NeonCyan)
+                                            readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, telosAccentFor(0))
                                         },
                                     )
                                 }
@@ -278,7 +278,7 @@ private fun FreezeDeskIcon(
             Surface(
                 modifier = Modifier.align(Alignment.TopStart),
                 shape = CircleShape,
-                color = TelosCyber.NeonGreen,
+                color = telosAccentFor(1),
                 contentColor = androidx.compose.ui.graphics.Color.Black,
             ) {
                 Icon(
@@ -312,8 +312,8 @@ private fun FreezeDeskIcon(
             Surface(
                 modifier = Modifier.align(Alignment.BottomEnd),
                 shape = CircleShape,
-                color = if (app.firewallBlocked) TelosCyber.NeonMagenta else TelosCyber.NeonOrange,
-                contentColor = androidx.compose.ui.graphics.Color.Black,
+                color = if (app.firewallBlocked) MaterialTheme.colorScheme.error else telosAccentFor(3),
+                contentColor = if (app.firewallBlocked) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface,
             ) {
                 Icon(
                     painterResource(if (app.firewallBlocked) BaseR.drawable.wifi_off_24px else BaseR.drawable.rule_settings_24px),

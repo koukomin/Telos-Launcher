@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -45,7 +44,7 @@ import de.mm20.launcher2.freeze.AppHardeningPresets
 import de.mm20.launcher2.freeze.AppPowerTools
 import de.mm20.launcher2.freeze.PrivacyAuditEntry
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.tabularNumbers
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -192,13 +191,13 @@ fun PrivacyAuditTab() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(visibleEntries, key = { it.packageName }) { item ->
-                            val shape = RoundedCornerShape(20.dp)
+                            val shape = MaterialTheme.shapes.large
                             Surface(
                                 onClick = { backStack.add(SystemAppDetailsRoute(item.packageName)) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .telosTechCard(
-                                        borderColor = TelosCyber.NeonOrange,
+                                        borderColor = telosAccentFor(3),
                                         shape = shape,
                                         alpha = 0.35f,
                                         backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -232,12 +231,12 @@ fun PrivacyAuditTab() {
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             StatusTagChip(
                                                 text = item.mode,
-                                                accent = TelosCyber.NeonOrange,
+                                                accent = telosAccentFor(3),
                                             )
                                             if (item.isSystem) {
                                                 StatusTagChip(
                                                     text = stringResource(I18nR.string.netfw_filter_system),
-                                                    accent = TelosCyber.NeonCyan,
+                                                    accent = telosAccentFor(0),
                                                 )
                                             }
                                         }

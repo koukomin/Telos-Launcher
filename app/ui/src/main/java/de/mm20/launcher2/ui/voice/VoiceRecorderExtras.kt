@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.ui.res.painterResource
@@ -224,7 +225,7 @@ internal suspend fun shareRecording(context: Context, item: RecordingItem) {
 @Composable
 internal fun RecordingPage(state: VoiceRecorderState, onPauseResume: () -> Unit, onStop: () -> Unit, onDiscard: () -> Unit) {
     val paused = state.status == VoiceStatus.Paused
-    val neonMagenta = Color(0xFFFF007F)
+    val recordingColor = MaterialTheme.colorScheme.error
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 420.dp
         Column(
@@ -243,7 +244,7 @@ internal fun RecordingPage(state: VoiceRecorderState, onPauseResume: () -> Unit,
         TelosDotMatrixText(
             formatRecordingDuration(state.elapsedMs),
             fontSize = 14.sp,
-            color = neonMagenta,
+            color = recordingColor,
             modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
         )
         Text(formatRecordingDuration(state.elapsedMs), fontSize = 64.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), maxLines = 1, softWrap = false)
@@ -273,8 +274,8 @@ internal fun RecordingPage(state: VoiceRecorderState, onPauseResume: () -> Unit,
 
 @Composable
 internal fun Waveform(amplitudes: List<Int>, modifier: Modifier) {
-    val cyan = Color(0xFF00F2FE)
-    val pink = Color(0xFFFF007F)
+    val accentCyan = telosAccentFor(0)
+    val accentMagenta = telosAccentFor(2)
     Canvas(modifier) {
         val barWidth = 5.dp.toPx()
         val gap = 3.dp.toPx()
@@ -284,7 +285,7 @@ internal fun Waveform(amplitudes: List<Int>, modifier: Modifier) {
         for (amp in visible) {
             val h = (amp / 32768f).coerceIn(0.05f, 1f) * size.height
             drawRoundRect(
-                brush = Brush.verticalGradient(listOf(pink, cyan)),
+                brush = Brush.verticalGradient(listOf(accentMagenta, accentCyan)),
                 topLeft = Offset(x, (size.height - h) / 2),
                 size = Size(barWidth, h),
                 cornerRadius = CornerRadius(barWidth / 2)

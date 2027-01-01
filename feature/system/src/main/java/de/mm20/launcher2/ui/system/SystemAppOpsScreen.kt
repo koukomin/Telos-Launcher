@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import kotlinx.serialization.Serializable
 
@@ -20,7 +20,7 @@ data class SystemAppOpsRoute(val packageName: String? = null) : NavKey
 fun SystemAppOpsScreen(packageName: String? = null) {
     TelosAppScaffold(
         title = stringResource(I18nR.string.telos_apps_tab_appops),
-        accentColor = TelosCyber.NeonOrange,
+        accentColor = telosAccentFor(3),
     ) { innerPadding ->
         if (Build.VERSION.SDK_INT >= 35) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
