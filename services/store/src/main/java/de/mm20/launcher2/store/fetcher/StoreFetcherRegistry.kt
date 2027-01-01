@@ -2,6 +2,7 @@ package de.mm20.launcher2.store.fetcher
 
 import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.model.ReleaseArtifact
+import de.mm20.launcher2.store.model.ReleaseHistoryResult
 
 /**
  * Dispatches to the right [SourceFetcher] for an [AppSource] at runtime, since callers
@@ -17,6 +18,10 @@ interface StoreFetcherRegistry {
      * install itself isn't something the launcher downloads or resolves a release for.
      */
     suspend fun fetchLatestRelease(source: AppSource): ReleaseArtifact?
+
+    /** Read-only release history; unsupported sources never fabricate version listings. */
+    suspend fun resolveReleaseHistory(source: AppSource, forceRefresh: Boolean = false): ReleaseHistoryResult =
+        ReleaseHistoryResult.Unsupported
 
     /** Like [fetchLatestRelease], but a failure carries the reason in words for the user. */
     suspend fun resolveLatestRelease(source: AppSource): Result<ReleaseArtifact> =

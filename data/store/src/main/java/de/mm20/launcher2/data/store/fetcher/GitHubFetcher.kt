@@ -3,6 +3,7 @@ package de.mm20.launcher2.data.store.fetcher
 import de.mm20.launcher2.store.fetcher.SourceFetcher
 import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.model.ReleaseArtifact
+import de.mm20.launcher2.store.model.ReleaseHistoryResult
 import io.ktor.client.HttpClient
 import org.json.JSONArray
 
@@ -16,6 +17,11 @@ class GitHubFetcher(
     private val httpClient: HttpClient = HttpClient(),
     private val token: () -> String = { "" },
 ) : SourceFetcher<AppSource.GitHub> {
+
+    private val historyFetcher = GitHubHistoryFetcher(httpClient, token)
+
+    suspend fun releaseHistory(source: AppSource.GitHub, forceRefresh: Boolean): ReleaseHistoryResult =
+        historyFetcher.load(source, forceRefresh)
 
     override suspend fun fetchLatestRelease(source: AppSource.GitHub): ReleaseArtifact? =
         runCatching { fetch(source) }.getOrNull()

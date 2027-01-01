@@ -273,6 +273,7 @@ fun AppDetailsScreen(itemId: String) {
                     item.latestRelease?.size?.let { InfoLine(stringResource(I18nR.string.hf_store_size), formatBytes(it)) }
                     item.latestRelease?.publishedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_published), DateFormat.getDateInstance().format(Date(it))) }
                     item.lastCheckedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_last_checked), DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))) }
+                    StoreVersionHistory(row, onOpenRelease = viewModel::openUrl)
                     if (row.updateAvailable) {
                         TextButton(onClick = { viewModel.setOptions(item.id) { it.copy(skippedVersion = item.latestRelease?.version) } }, contentPadding = PaddingValues(0.dp)) {
                             Text(stringResource(I18nR.string.hc_skip_this_version))

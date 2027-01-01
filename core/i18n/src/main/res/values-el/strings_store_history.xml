@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Ιστορικό εκδόσεων</string>
+    <string name="store_history_read_only">Ιστορικό πηγής μόνο για προβολή. Τα APK παλαιότερων εκδόσεων δεν έχουν επαληθευτεί για εγκατάσταση από το Telos. Το άνοιγμα μιας έκδοσης δεν εγκαθιστά εφαρμογές ούτε επαναφέρει παλαιότερη έκδοση.</string>
+    <string name="store_history_pinned">Η εφαρμογή είναι καρφιτσωμένη· οι αυτόματες ενημερώσεις έχουν τεθεί σε παύση.</string>
+    <string name="store_history_skipped">Έκδοση που παραλείπεται: %1$s</string>
+    <string name="store_history_loading">Φόρτωση ιστορικού εκδόσεων…</string>
+    <string name="store_history_unsupported">Το ιστορικό εκδόσεων διατίθεται επί του παρόντος μόνο για πηγές GitHub. Η συγκεκριμένη πηγή δεν υποστηρίζει λίστα ιστορικού.</string>
+    <string name="store_history_stale">Η ανανέωση απέτυχε. Εμφανίζεται το ιστορικό που είχε ληφθεί προηγουμένως.</string>
+    <string name="store_history_scope">Έως 30 πρόσφατες καταχωρίσεις εκδόσεων στο GitHub, σύμφωνα με τη ρύθμιση προεκδόσεων. Η αντιστοίχιση APK χρησιμοποιεί τα τρέχοντα φίλτρα.</string>
+    <string name="store_history_fetched">Ελήφθη στις %1$s</string>
+    <string name="store_history_cached">Αποθηκεύτηκε προσωρινά στις %1$s</string>
+    <string name="store_history_empty">Δεν υπάρχουν δημοσιευμένες εκδόσεις που να ταιριάζουν με τις τρέχουσες ρυθμίσεις.</string>
+    <string name="store_history_more">Ενδέχεται να υπάρχουν περισσότερες εκδόσεις στο GitHub.</string>
+    <string name="store_history_refresh">Ανανέωση ιστορικού</string>
+    <string name="store_history_prerelease">Προέκδοση</string>
+    <string name="store_history_no_asset">Κανένα όνομα APK δεν ταιριάζει με τα τρέχοντα φίλτρα πηγής και συσκευής.</string>
+    <string name="store_history_asset">Όνομα αντίστοιχου APK: %1$s</string>
+    <string name="store_history_digest">SHA-256 που αναφέρει η πηγή (μη επαληθευμένο): %1$s</string>
+    <string name="store_history_open_release">Άνοιγμα έκδοσης στην πηγή</string>
+    <string name="store_history_access">Το GitHub αρνήθηκε την πρόσβαση ή έφτασε στο όριο αιτημάτων. Έλεγξε το διακριτικό πρόσβασης ή δοκίμασε αργότερα.</string>
+    <string name="store_history_not_accessible">Δεν ήταν δυνατή η πρόσβαση στο ιστορικό εκδόσεων. Έλεγξε τη διεύθυνση του αποθετηρίου και τα δικαιώματα.</string>
+    <string name="store_history_invalid_filter">Το φίλτρο ονόματος APK δεν είναι έγκυρη κανονική έκφραση.</string>
+    <string name="store_history_error">Δεν ήταν δυνατή η φόρτωση του ιστορικού εκδόσεων. Δοκίμασε ξανά.</string>
+</resources>
