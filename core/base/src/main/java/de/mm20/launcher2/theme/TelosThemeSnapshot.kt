@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.widget.TextView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Resolved Telos theme colours (ARGB) for hosts that cannot run Compose:
@@ -31,6 +33,11 @@ data class TelosThemeColors(
 
 object TelosThemeSnapshot {
     private const val PREFS = "telos_theme_snapshot"
+
+    private val published = MutableStateFlow<TelosThemeColors?>(null)
+
+    /** Latest resolved palette in this process; equal recompositions do not emit. */
+    val updates = published.asStateFlow()
 
     // Calm Expressive defaults; keep in sync with calmLight()/calmDark() in
     // feature/ui-common TelosStyleColorSchemes.kt.
@@ -72,18 +79,24 @@ object TelosThemeSnapshot {
 
     /** No-op when unchanged, so themed windows can call this on every recomposition. */
     fun write(context: Context, colors: TelosThemeColors) {
-        if (read(context) == colors) return
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("dark", colors.dark)
-            .putInt("accent", colors.accent)
-            .putInt("onAccent", colors.onAccent)
-            .putInt("surface", colors.surface)
-            .putInt("onSurface", colors.onSurface)
-            .putInt("onSurfaceVariant", colors.onSurfaceVariant)
-            .putInt("surfaceContainerHigh", colors.surfaceContainerHigh)
-            .putInt("outline", colors.outline)
-            .apply()
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Persist the first resolution even when it happens to match the fallback:
+        // other hosts may have a different Configuration until they are recreated.
+        if (!prefs.contains("accent") || read(context) != colors) {
+            prefs.edit()
+                .putBoolean("dark", colors.dark)
+                .putInt("accent", colors.accent)
+                .putInt("onAccent", colors.onAccent)
+                .putInt("surface", colors.surface)
+                .putInt("onSurface", colors.onSurface)
+                .putInt("onSurfaceVariant", colors.onSurfaceVariant)
+                .putInt("surfaceContainerHigh", colors.surfaceContainerHigh)
+                .putInt("outline", colors.outline)
+                .apply()
+        }
+        // Publish even when the persisted palette already matched, so an existing
+        // widget can reconcile on the first themed frame after process startup.
+        published.value = colors
     }
 
     /** Platform dialog theme matching the snapshot's dark flag (for AlertDialog.Builder). */
