@@ -126,8 +126,25 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     val selectedPlaylistTracks = MutableStateFlow<Pair<String, List<YouTubeEntry>>?>(null)
     val isLoadingPlaylists = MutableStateFlow(false)
     val sessionExpired = MutableStateFlow(false)
+    /** Signed-in identity for the avatar header; cached value paints instantly. */
+    val accountInfo = MutableStateFlow<YouTubeAccountInfo?>(null)
+    val accountLoggedIn = MutableStateFlow(false)
+
+    fun refreshAccount(context: Context) {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) { YouTubeAccountManager.cachedAccountInfo(context) }
+            if (cached != null) accountInfo.value = cached
+            accountLoggedIn.value = withContext(Dispatchers.IO) { repository.isLoggedIn() }
+            if (!accountLoggedIn.value) { accountInfo.value = null; return@launch }
+            repository.fetchAccountInfo()?.let { accountInfo.value = it }
+            if (YouTubeAccountManager.isExpired(context)) {
+                sessionExpired.value = true; accountInfo.value = null; accountLoggedIn.value = false
+            }
+        }
+    }
 
     fun loadUserPlaylists(context: Context) {
+        refreshAccount(context)
         viewModelScope.launch {
             if (YouTubeAccountManager.isExpired(context)) {
                 sessionExpired.value = true

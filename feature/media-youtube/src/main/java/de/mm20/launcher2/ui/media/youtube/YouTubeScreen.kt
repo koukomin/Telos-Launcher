@@ -85,6 +85,8 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val userPlaylists by vm.userPlaylists.collectAsStateWithLifecycle(emptyList<de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary>())
     val sessionExpired by vm.sessionExpired.collectAsStateWithLifecycle()
     val loadingAccount by vm.isLoadingPlaylists.collectAsStateWithLifecycle()
+    val accountInfo by vm.accountInfo.collectAsStateWithLifecycle()
+    val accountLoggedInState by vm.accountLoggedIn.collectAsStateWithLifecycle()
 
     var shelf by rememberSaveable(music) { mutableStateOf("search") }
     var consumedLibraryRequest by rememberSaveable(music) { mutableLongStateOf(0L) }
@@ -157,9 +159,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                 searchExpanded = !searchExpanded
                 if (searchExpanded) scope.launch { gridState.animateScrollToItem(0) }
             }
-            val accountLoggedIn = remember(accountPanel) {
-                de.mm20.launcher2.comms.youtube.YouTubeAccountManager.isValid(context)
-            }
+            val accountLoggedIn = accountLoggedInState || accountInfo != null
             if (!music && !de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 var pipOnLeave by remember {
                     mutableStateOf(
@@ -188,33 +188,16 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                     )
                 }
             }
-            IconButton(onClick = { accountPanel = true }, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = { accountPanel = true }, modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.TopEnd) {
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(if (accountLoggedIn) TelosCyber.NeonGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(
-                                width = 1.dp,
-                                color = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.outline,
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(BaseR.drawable.person_24px),
-                            contentDescription = stringResource(I18nR.string.hc_account),
-                            tint = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    YouTubeAccountAvatar(info = accountInfo, loggedIn = accountLoggedIn, size = 32.dp)
                     if (accountLoggedIn) {
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(9.dp)
                                 .clip(CircleShape)
                                 .background(TelosCyber.NeonGreen)
+                                .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
                         )
                     }
                 }
@@ -709,6 +692,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             onDismiss = { loginPanel = false },
             onSuccess = {
                 loginPanel = false
+                vm.refreshAccount(context)
                 vm.reconnect(context)
                 vm.loadHome(context, music, refresh = true)
             }
@@ -725,6 +709,24 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_account))  } },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        YouTubeAccountAvatar(info = accountInfo, loggedIn = accountLoggedInState, size = 56.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                accountInfo?.name ?: stringResource(I18nR.string.hc_account),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            val subtitle = accountInfo?.handle ?: accountInfo?.email
+                            if (subtitle != null) Text(
+                                subtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                     Text(stringResource(I18nR.string.media_native_account_help), style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(
                         enabled = !registeringLinks,
@@ -741,7 +743,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                     linkStatus?.let { Text(stringResource(it)) }
 
 
-                    Button(
+                    if (!accountLoggedInState) Button(
                         onClick = { loginPanel = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -775,6 +777,8 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                 de.mm20.launcher2.comms.youtube.YouTubeAccountManager.clear(context.applicationContext)
                                 cookies.flush()
                             }
+                            vm.accountInfo.value = null
+                            vm.accountLoggedIn.value = false
                             vm.userPlaylists.value = emptyList()
                             vm.selectedPlaylistTracks.value = null
                             vm.sessionExpired.value = false
@@ -856,16 +860,25 @@ fun FlowMediaCard(
             if (!music) {
                 AsyncImage(model = formattedThumbnail, contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)))
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
             }
             Row(Modifier.fillMaxWidth().padding(if (music) 10.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (music) AsyncImage(model = formattedThumbnail, contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)))
+                    contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.secondaryContainer))
                 Column(Modifier.weight(1f).padding(horizontal = if (music) 12.dp else 0.dp)) {
                     Text(entry.title, style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Text(entry.artist, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val durationLabel = if (entry.durationSeconds > 0) {
+                        val total = entry.durationSeconds
+                        val h = total / 3600; val m = (total % 3600) / 60; val sec = total % 60
+                        if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+                    } else null
+                    Text(
+                        listOfNotNull(entry.artist.takeIf { it.isNotBlank() }, durationLabel).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                 }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
@@ -924,8 +937,8 @@ fun YouTubePlaylistChipsRow(
     if (userPlaylists.isEmpty()) return
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(I18nR.string.telos_youtube_tab_playlists), style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold)
+        Text(stringResource(I18nR.string.telos_youtube_tab_playlists), style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             items(userPlaylists, key = { it.id }) { pl ->
                 val isSelected = selectedUrl == pl.url
@@ -1099,6 +1112,61 @@ fun YouTubeMiniPlayer(vm: YouTubeViewModel, music: Boolean, onOpen: (Boolean) ->
                     Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.hc_stop))
                 }
             }
+        }
+    }
+}
+
+/**
+ * Signed-in avatar with initials fallback (brand accounts and photo-less
+ * accounts included). Coil caches the Google-hosted photo; no auth header
+ * is needed for avatar URLs.
+ */
+@Composable
+fun YouTubeAccountAvatar(
+    info: de.mm20.launcher2.comms.youtube.YouTubeAccountInfo?,
+    loggedIn: Boolean,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val description = info?.name ?: stringResource(I18nR.string.hc_account)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(
+                if (loggedIn) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHigh
+            )
+            .border(
+                width = 1.dp,
+                color = if (loggedIn) TelosCyber.NeonGreen.copy(alpha = 0.7f)
+                else MaterialTheme.colorScheme.outline,
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        val avatarUrl = info?.avatarUrl
+        if (avatarUrl != null) {
+            AsyncImage(
+                model = avatarUrl,
+                contentDescription = description,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (info != null) {
+            Text(
+                info.initials,
+                style = if (size >= 48.dp) MaterialTheme.typography.titleLarge
+                else MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        } else {
+            Icon(
+                painter = painterResource(BaseR.drawable.person_24px),
+                contentDescription = description,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(size * 0.55f),
+            )
         }
     }
 }
