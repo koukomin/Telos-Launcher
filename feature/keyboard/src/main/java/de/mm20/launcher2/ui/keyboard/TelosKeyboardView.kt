@@ -21,6 +21,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.base.R as BaseR
@@ -43,6 +48,10 @@ fun TelosKeyboardView(
     onTextEditingAction: (String) -> Unit,
     onVibrate: () -> Unit,
     credentialStrip: @Composable () -> Unit = {},
+    onDeleteClipboardItem: ((ClipboardItem) -> Unit)? = null,
+    onToggleClipboardPin: ((ClipboardItem) -> Unit)? = null,
+    hasEditor: Boolean = true,
+    hasSelection: Boolean = true,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -69,7 +78,7 @@ fun TelosKeyboardView(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().height(44.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.isListeningVoice) {
@@ -109,7 +118,12 @@ fun TelosKeyboardView(
             }
             credentialStrip()
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            var gridOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            var gridWidth by remember { mutableIntStateOf(0) }
+            Box(modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                gridOrigin = it.positionInRoot()
+                gridWidth = it.size.width
+            }) {
                 // Main Keyboard Area
                 when (state.keyboardMode) {
                     KeyboardMode.Letters -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -147,13 +161,22 @@ fun TelosKeyboardView(
                             onVibrate = onVibrate,
                         )
                     KeyboardMode.Emojis ->
-                        EmojiKeyboardGrid { emoji ->
+                        EmojiKeyboardGrid(
+                            height = TelosKeyboardAppearance.scaledKeyHeightDp().dp * 4 +
+                                KeyboardChrome.verticalSpacing * 3 +
+                                (if (TelosKeyboardAppearance.showNumberRow) {
+                                    TelosKeyboardAppearance.scaledKeyHeightDp().dp + KeyboardChrome.verticalSpacing
+                                } else 0.dp),
+                        ) { emoji ->
                             onVibrate()
                             onKeyTap(emoji)
                         }
                     KeyboardMode.Clipboard ->
                         ClipboardPanel(
-                            items = state.clipboardItems,
+                            items = if (state.privateMode) emptyList() else state.clipboardItems,
+                            onDeleteItem = onDeleteClipboardItem.takeUnless { state.privateMode },
+                            onTogglePin = onToggleClipboardPin.takeUnless { state.privateMode },
+                            isPinned = { it.isPinned },
                             onPasteItem = { item ->
                                 onVibrate()
                                 onPasteClipboardItem(item)
@@ -161,6 +184,9 @@ fun TelosKeyboardView(
                         )
                     KeyboardMode.TextEditing ->
                         TextEditingPanel(
+                            hasEditor = hasEditor,
+                            canCopyOrCut = hasSelection && !state.privateMode,
+                            canPaste = !state.privateMode && state.lastClipboardItem != null,
                             onAction = { action ->
                                 onVibrate()
                                 onTextEditingAction(action)
@@ -173,15 +199,7 @@ fun TelosKeyboardView(
                             onEnter = onEnter,
                             onVibrate = onVibrate
                         )
-                    KeyboardMode.Translate ->
-                        SymbolKeyboardGrid(
-                            isSymbols = false,
-                            onKeyTap = onKeyTap,
-                            onBackspace = onBackspace,
-                            onEnter = onEnter,
-                            onSpace = onSpace,
-                            onVibrate = onVibrate
-                        )
+
                 }
 
                 // Visual Swipe Trail Overlay
@@ -189,8 +207,16 @@ fun TelosKeyboardView(
 
                 // Floating Key Preview Bubble (Magnifier)
                 val previewText = state.activeKeyPreview
-                if (previewText != null && !state.privateMode) {
-                    KeyPreviewBubble(text = previewText)
+                val keyBounds = state.activeKeyBounds
+                if (previewText != null && keyBounds != null && !state.privateMode) {
+                    val bubblePx = with(LocalDensity.current) { 54.dp.toPx() }
+                    val x = (keyBounds.center.x - gridOrigin.x - bubblePx / 2)
+                        .coerceIn(0f, (gridWidth - bubblePx).coerceAtLeast(0f))
+                    val y = keyBounds.top - gridOrigin.y - bubblePx
+                    KeyPreviewBubble(
+                        text = previewText,
+                        modifier = Modifier.absoluteOffset { IntOffset(x.roundToInt(), y.roundToInt()) },
+                    )
                 }
             }
         }
@@ -285,12 +311,9 @@ private fun OneHandedControls(side: OneHandedSide, onExpand: () -> Unit, onSwitc
 }
 
 @Composable
-private fun KeyPreviewBubble(text: String) {
+private fun KeyPreviewBubble(text: String, modifier: Modifier) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp)
-            .clearAndSetSemantics {},
+        modifier = modifier.size(54.dp).clearAndSetSemantics {},
         contentAlignment = Alignment.Center
     ) {
         Surface(

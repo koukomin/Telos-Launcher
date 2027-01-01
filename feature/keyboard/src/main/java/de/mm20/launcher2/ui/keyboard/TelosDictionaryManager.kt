@@ -33,7 +33,10 @@ object TelosDictionaryManager {
                 readTimeout = 30_000
             }
             val content = connection.getInputStream().bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val lines = content.lines()
+            val lines = content.lineSequence().let { lines ->
+                val all = lines.dropWhile { it.isBlank() }.toList()
+                if (all.firstOrNull()?.trim()?.toIntOrNull() != null) all.drop(1) else all
+            }
             val words = java.util.LinkedHashSet<String>()
             var i = 0
             while (i < lines.size) {
@@ -44,17 +47,9 @@ object TelosDictionaryManager {
                 }
                 i++
             }
-            val sb = StringBuilder()
-            for (word in words) {
-                sb.append(word).append("\n")
-            }
-            // Atomic publish: a partial download must not look like a valid dictionary.
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(sb.toString(), Charsets.UTF_8)
-            if (!tmp.renameTo(file)) {
-                tmp.copyTo(file, overwrite = true)
-                tmp.delete()
-            }
+            val dictionary = words.joinToString(separator = "\n", postfix = "\n")
+            if (words.isEmpty()) return@runCatching
+            publishKeyboardDictionary(file, dictionary)
             TelosKeyboardDictionary.loadDownloadedDictionary(lang, file)
         }
     }
@@ -65,5 +60,37 @@ object TelosDictionaryManager {
             file.delete()
         }
         TelosKeyboardDictionary.unloadDownloadedDictionary(lang)
+    }
+}
+
+
+/** Publish only a complete sibling file. A failed rename never overwrites the last good copy. */
+internal fun publishKeyboardDictionary(
+    target: File,
+    content: String,
+    atomicMove: (File, File) -> Unit = { source, destination ->
+        java.nio.file.Files.move(
+            source.toPath(), destination.toPath(),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+        )
+    },
+    rename: (File, File) -> Boolean = File::renameTo,
+) {
+    require(content.isNotBlank())
+    val temporary = File.createTempFile("keyboard-dictionary-", ".tmp", target.absoluteFile.parentFile)
+    try {
+        java.io.FileOutputStream(temporary).use { output ->
+            output.write(content.toByteArray(Charsets.UTF_8))
+            output.fd.sync()
+        }
+        try {
+            atomicMove(temporary, target)
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            // Same-directory rename on the Android filesystems is atomic; never copy over target.
+            if (!rename(temporary, target)) throw java.io.IOException("Could not publish keyboard dictionary")
+        }
+    } finally {
+        temporary.delete()
     }
 }

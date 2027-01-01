@@ -105,6 +105,41 @@ class TelosKeyboardService :
 
     private var composeView: ComposeView? = null
 
+    private var vaultCollector: Job? = null
+    private var otpCollector: Job? = null
+    private var editorVisible by mutableStateOf(false)
+    private var hasSelection by mutableStateOf(false)
+    private val clipboardManager get() = getSystemService(ClipboardManager::class.java)
+    private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
+        if (editorVisible && !TelosKeyboardState.privateMode) updateClipboardSnippet()
+    }
+
+    private fun stopEditorObservers() {
+        vaultCollector?.cancel()
+        vaultCollector = null
+        otpCollector?.cancel()
+        otpCollector = null
+        if (editorVisible) clipboardManager?.removePrimaryClipChangedListener(clipboardListener)
+        editorVisible = false
+        hasSelection = false
+    }
+
+    private fun clearEditorState() {
+        val state = TelosKeyboardState
+        state.editorGeneration++
+        state.activeKeyPreview = null
+        state.activeKeyBounds = null
+        state.emojiSearchQuery = ""
+        state.isShifted = false
+        state.isCapsLock = false
+        lastSuggestion = null
+        lastObservedClipboard = emptyList()
+        clearClipboardPreview()
+        TelosKeyboardBuffer.clear()
+    }
+
+    private var lastObservedClipboard: List<ClipboardItem> = emptyList()
+
     override fun onCreate() {
         super.onCreate()
         // Compose + SavedStateRegistry require attach before restore; skipping this
@@ -112,11 +147,6 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performAttach()
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        lifecycleScope.launch { vault.revision.collect { refreshCredentials() } }
-        val currentOtp = otp
-        if (currentOtp != null) {
-            lifecycleScope.launch { currentOtp.revision.collectLatest { refreshOtp() } }
-        }
         TelosKeyboardAppearance.load(applicationContext)
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
@@ -173,6 +203,10 @@ class TelosKeyboardService :
                         onStartVoiceTyping = ::startVoiceTyping,
                         onTextEditingAction = ::handleTextEditingAction,
                         onVibrate = ::vibrateKey,
+                        hasEditor = editorVisible,
+                        hasSelection = hasSelection,
+                        onDeleteClipboardItem = ::deleteClipboardItem,
+                        onToggleClipboardPin = ::toggleClipboardPin,
                         credentialStrip = {
                             KeyboardVaultStrip(credentialSuggestions, ::openVault, ::commitCredential)
                             if (otpAvailable) {
@@ -216,7 +250,17 @@ class TelosKeyboardService :
         super.onStartInputView(info, restarting)
         advanceLifecycleToResumed()
         clearCredentialFocus()
+        stopEditorObservers()
         val editor = info ?: return
+        editorVisible = true
+        hasSelection = editor.initialSelStart >= 0 && editor.initialSelEnd >= 0 &&
+            editor.initialSelStart != editor.initialSelEnd
+        clipboardManager?.addPrimaryClipChangedListener(clipboardListener)
+        if (!TelosKeyboardState.privateMode) updateClipboardSnippet()
+        vaultCollector = lifecycleScope.launch { vault.revision.collect { refreshCredentials() } }
+        otpCollector = otp?.let { detector ->
+            lifecycleScope.launch { detector.revision.collectLatest { refreshOtp() } }
+        }
         val target = editor.packageName ?: return
         if (target == packageName) return
         val uid = currentInputBinding?.uid ?: return
@@ -328,7 +372,26 @@ class TelosKeyboardService :
         }
     }
 
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        hasSelection = editorVisible && newSelStart >= 0 && newSelEnd >= 0 &&
+            newSelStart != newSelEnd
+    }
+
+    override fun onWindowHidden() {
+        stopEditorObservers()
+        clearCredentialFocus()
+        stopVoiceTyping()
+        clearEditorState()
+        super.onWindowHidden()
+    }
+
     override fun onFinishInputView(finishingInput: Boolean) {
+        stopEditorObservers()
+        clearEditorState()
         clearCredentialFocus()
         stopVoiceTyping()
         super.onFinishInputView(finishingInput)
@@ -352,13 +415,12 @@ class TelosKeyboardService :
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         clearCredentialFocus()
         super.onStartInput(attribute, restarting)
-        lastSuggestion = null
+        stopEditorObservers()
+        stopVoiceTyping()
+        clearEditorState()
         TelosKeyboardState.currentLanguage = KeyboardLanguagePreferences.active(this)
         TelosKeyboardState.alphabetExtras = false
-        TelosKeyboardBuffer.clear()
-        clearClipboardPreview()
-        TelosKeyboardState.privateEditor = false
-        TelosKeyboardState.activeKeyPreview = null
+        TelosKeyboardState.privateEditor = true
         val info = attribute ?: return
         TelosKeyboardState.imeAction = info.imeOptions and EditorInfo.IME_MASK_ACTION
         TelosKeyboardState.keyboardMode =
@@ -395,17 +457,15 @@ class TelosKeyboardService :
         if (TelosKeyboardState.privateMode) {
             TelosKeyboardBuffer.clear()
             clearClipboardPreview()
-        } else {
-            updateClipboardSnippet()
         }
     }
 
     override fun onFinishInput() {
-        lastSuggestion = null
+        stopEditorObservers()
+        stopVoiceTyping()
         clearCredentialFocus()
-        TelosKeyboardBuffer.clear()
-        clearClipboardPreview()
-        TelosKeyboardState.privateEditor = false
+        clearEditorState()
+        TelosKeyboardState.privateEditor = true
         super.onFinishInput()
     }
 
@@ -504,7 +564,9 @@ class TelosKeyboardService :
         lastSuggestion = null
         TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
         if (TelosKeyboardState.privateMode) {
+            lastObservedClipboard = emptyList()
             TelosKeyboardState.activeKeyPreview = null
+            TelosKeyboardState.activeKeyBounds = null
             stopVoiceTyping()
             TelosKeyboardBuffer.clear()
             clearClipboardPreview()
@@ -653,29 +715,32 @@ class TelosKeyboardService :
     private fun handleTextEditingAction(action: String) {
         lastSuggestion = null
         TelosKeyboardBuffer.clear()
+        if (!editorVisible) return
+        if (action in setOf("copy", "cut", "paste") && TelosKeyboardState.privateMode) return
+        if (action in setOf("copy", "cut") && !hasSelection) return
         val ic = currentInputConnection ?: return
+        fun sendNavigationKey(code: Int) {
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        }
         when (action) {
-            "left" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT)).also {
-                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT))
-            }
-            "right" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)).also {
-                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT))
-            }
-            "up" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP))
-            "down" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
+            "left" -> sendNavigationKey(KeyEvent.KEYCODE_DPAD_LEFT)
+            "right" -> sendNavigationKey(KeyEvent.KEYCODE_DPAD_RIGHT)
+            "up" -> sendNavigationKey(KeyEvent.KEYCODE_DPAD_UP)
+            "down" -> sendNavigationKey(KeyEvent.KEYCODE_DPAD_DOWN)
             "select_all" -> ic.performContextMenuAction(android.R.id.selectAll)
             "copy" -> ic.performContextMenuAction(android.R.id.copy)
             "cut" -> ic.performContextMenuAction(android.R.id.cut)
             "paste" -> ic.performContextMenuAction(android.R.id.paste)
-            "home" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MOVE_HOME))
-            "end" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MOVE_END))
+            "home" -> sendNavigationKey(KeyEvent.KEYCODE_MOVE_HOME)
+            "end" -> sendNavigationKey(KeyEvent.KEYCODE_MOVE_END)
         }
     }
 
     private fun handlePasteClipboardItem(item: ClipboardItem) {
         lastSuggestion = null
         TelosKeyboardBuffer.clear()
-        if (TelosKeyboardState.privateMode) return
+        if (!editorVisible || TelosKeyboardState.privateMode) return
         val ic = currentInputConnection ?: return
         val info = currentInputEditorInfo ?: return
 
@@ -704,29 +769,59 @@ class TelosKeyboardService :
         TelosKeyboardState.clipboardItems = emptyList()
     }
 
+    private fun sameClipboardContent(left: ClipboardItem, right: ClipboardItem) =
+        left.text == right.text && left.imageUri == right.imageUri && left.mimeType == right.mimeType
+
+    private fun deleteClipboardItem(item: ClipboardItem) {
+        if (!editorVisible || TelosKeyboardState.privateMode) return
+        val state = TelosKeyboardState
+        state.clipboardItems = state.clipboardItems.filterNot { it.id == item.id }
+        if (state.lastClipboardItem?.id == item.id) {
+            state.lastClipboardItem = null
+            state.lastClipboardText = ""
+        }
+    }
+
+    private fun toggleClipboardPin(item: ClipboardItem) {
+        if (!editorVisible || TelosKeyboardState.privateMode) return
+        val state = TelosKeyboardState
+        state.clipboardItems = state.clipboardItems.map {
+            if (it.id == item.id) it.copy(isPinned = !it.isPinned) else it
+        }
+    }
+
     private fun updateClipboardSnippet() {
+        if (!editorVisible || TelosKeyboardState.privateMode) return
+        val state = TelosKeyboardState
         runCatching {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            val clip = cm?.primaryClip
-            if (clip != null && clip.itemCount > 0) {
-                val items = java.util.ArrayList<ClipboardItem>()
-                val count = clip.itemCount
-                var i = 0
-                while (i < count) {
-                    val item = clip.getItemAt(i)
-                    if (item.uri != null) {
-                        val mime = cm.primaryClipDescription?.getMimeType(0) ?: "image/png"
-                        items.add(ClipboardItem(text = item.text?.toString(), imageUri = item.uri, mimeType = mime))
-                    } else if (item.text != null && item.text.length > 0) {
-                        items.add(ClipboardItem(text = item.text.toString()))
+            val cm = clipboardManager ?: return
+            val clip = cm.primaryClip
+            val description = clip?.description
+            val sensitive = description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+            val incoming: List<ClipboardItem> = if (clip == null || sensitive) emptyList() else buildList {
+                repeat(minOf(clip.itemCount, 20)) { index ->
+                    val item = clip.getItemAt(index)
+                    val value = item.text?.toString()?.takeIf { it.isNotBlank() && it.length <= 16_384 }
+                    if (value != null || item.uri != null) {
+                        val candidate = ClipboardItem(
+                            text = value, imageUri = item.uri,
+                            mimeType = description?.getMimeType(0) ?: "image/png",
+                        )
+                        if (none { sameClipboardContent(it, candidate) }) add(candidate)
                     }
-                    i++
                 }
-                val firstItem = if (items.size > 0) items[0] else null
-                TelosKeyboardState.clipboardItems = items
-                TelosKeyboardState.lastClipboardItem = firstItem
-                TelosKeyboardState.lastClipboardText = firstItem?.text ?: ""
             }
+            if (incoming.size == lastObservedClipboard.size &&
+                incoming.zip(lastObservedClipboard).all { (left, right) -> sameClipboardContent(left, right) }
+            ) return
+            lastObservedClipboard = incoming
+            val old = state.clipboardItems
+            val latest = incoming.map { item -> old.find { sameClipboardContent(it, item) } ?: item }
+            val combined = latest + old.filterNot { item -> latest.any { it.id == item.id } }
+            // INVARIANT: Clipboard history is bounded, editor-session memory only.
+            state.clipboardItems = (combined.filter { it.isPinned } + combined.filterNot { it.isPinned }).take(20)
+            state.lastClipboardItem = latest.firstOrNull()
+            state.lastClipboardText = latest.firstOrNull()?.text.orEmpty()
         }
     }
 
@@ -750,6 +845,8 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        stopEditorObservers()
+        clearEditorState()
         stopVoiceTyping()
         offlineSpeechEngine.release()
         composeView?.disposeComposition()

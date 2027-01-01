@@ -49,7 +49,7 @@ fun KeyboardToolbar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -103,7 +103,7 @@ fun KeyboardToolbar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -309,7 +309,7 @@ fun KeyboardCandidateStrip(suggestions: List<String>, onSelectWord: (String) -> 
 
     val visible = listOf(suggestions.getOrNull(1), suggestions.first(), suggestions.getOrNull(2))
     Row(
-        modifier = Modifier.fillMaxWidth().height(44.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         visible.forEachIndexed { index, word ->

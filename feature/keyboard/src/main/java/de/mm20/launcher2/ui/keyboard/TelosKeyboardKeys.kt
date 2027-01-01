@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -36,6 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -199,11 +204,7 @@ fun LetterKeyboardGrid(
                     .weight(1.3f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
-                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
-                    .clickable {
-                        onVibrate()
-                        onBackspace()
-                    },
+                    .repeatBackspace(onVibrate, onBackspace),
                 color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -399,7 +400,8 @@ fun KeyboardKey(
 ) {
     val state = TelosKeyboardState
     val look = TelosKeyboardAppearance
-    val displayText = if (state.isShifted || state.isCapsLock) text.uppercase(state.currentLanguage.locale) else text
+    val displayText = keyboardLetterCase(text, state.isShifted || state.isCapsLock, state.currentLanguage.locale)
+    var keyBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var showAlternates by remember(text) { mutableStateOf(false) }
 
     val borderStroke = if (look.showKeyBorders) {
@@ -410,8 +412,9 @@ fun KeyboardKey(
         modifier = modifier
             .height(look.scaledKeyHeightDp().dp)
             .onGloballyPositioned { coords ->
-                if (!tracksSwipe) return@onGloballyPositioned
                 val box = coords.boundsInRoot()
+                keyBounds = box
+                if (!tracksSwipe) return@onGloballyPositioned
                 TelosKeyboardHits.remember(
                     text,
                     androidx.compose.ui.geometry.Rect(box.left, box.top, box.right, box.bottom),
@@ -426,6 +429,7 @@ fun KeyboardKey(
                 onLongClick = if (alternateLetters.isNotEmpty()) ({ showAlternates = true }) else onSecondaryAction,
                 onClick = {
                     state.activeKeyPreview = keyPreviewFor(state.privateMode, displayText)
+                    state.activeKeyBounds = keyBounds.takeUnless { state.privateMode }
                     state.activeKeyPreviewNonce++
                     onClick()
                 },
@@ -449,15 +453,13 @@ fun KeyboardKey(
                     alternateLetters.forEach { alternate ->
                         DropdownMenuItem(
                             text = {
-                                Text(if (state.isShifted || state.isCapsLock) alternate.uppercase(state.currentLanguage.locale) else alternate)
+                                Text(keyboardLetterCase(alternate, state.isShifted || state.isCapsLock, state.currentLanguage.locale))
                             },
                             onClick = {
                                 showAlternates = false
                                 // Insert what the popup showed (shifted case included).
                                 onSelectAlternate(
-                                    if (state.isShifted || state.isCapsLock) {
-                                        alternate.uppercase(state.currentLanguage.locale)
-                                    } else alternate
+                                    keyboardLetterCase(alternate, state.isShifted || state.isCapsLock, state.currentLanguage.locale)
                                 )
                             },
                         )
@@ -605,11 +607,7 @@ fun SymbolKeyboardGrid(
                     .weight(1.5f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.actionShape)
-                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
-                    .clickable {
-                        onVibrate()
-                        onBackspace()
-                    },
+                    .repeatBackspace(onVibrate, onBackspace),
                 color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) { Text("⌫", fontSize = 18.sp) }
@@ -675,11 +673,7 @@ fun NumpadGrid(
                     .weight(1f)
                     .height(look.scaledKeyHeightDp().dp)
                     .clip(KeyboardChrome.keyShape)
-                    .keySemantics(stringResource(I18nR.string.kbui_key_backspace))
-                    .clickable {
-                        onVibrate()
-                        onBackspace()
-                    },
+                    .repeatBackspace(onVibrate, onBackspace),
                 color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -701,6 +695,57 @@ fun NumpadGrid(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("↵", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                }
+            }
+        }
+    }
+}
+
+internal fun keyboardLetterCase(text: String, shifted: Boolean, locale: java.util.Locale): String =
+    if (shifted) text.uppercase(locale) else text
+
+@Composable
+private fun Modifier.repeatBackspace(vibrate: () -> Unit, backspace: () -> Unit): Modifier {
+    val state = TelosKeyboardState
+    val generation = state.editorGeneration
+    val privateMode = state.privateMode
+    val latestAction by rememberUpdatedState {
+        vibrate()
+        backspace()
+    }
+    val action: () -> Unit = {
+        if (state.editorGeneration == generation && state.privateMode == privateMode) {
+            latestAction()
+        }
+    }
+    val label = stringResource(I18nR.string.kbui_key_backspace)
+    return keySemantics(label).semantics {
+        onClick { action(); true }
+    }.pointerInput(generation, privateMode) {
+        coroutineScope {
+            awaitEachGesture {
+                awaitFirstDown().consume()
+                var repeated = false
+                val repeat = launch {
+                    delay(380)
+                    var interval = 105L
+                    while (
+                        state.editorGeneration == generation && state.privateMode == privateMode
+                    ) {
+                        repeated = true
+                        action()
+                        delay(interval)
+                        interval = (interval - 9).coerceAtLeast(35)
+                    }
+                }
+                try {
+                    val release = waitForUpOrCancellation()
+                    if (release != null) {
+                        release.consume()
+                        if (!repeated) action()
+                    }
+                } finally {
+                    repeat.cancel()
                 }
             }
         }
