@@ -153,6 +153,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     var burstHdr by remember(front, lensId, mode) { mutableStateOf(false) }
     var grid by remember { mutableStateOf(preferences.getBoolean("grid", false)) }
     var histogram by remember { mutableStateOf(false) }
+    var exposureWarnings by remember { mutableStateOf(preferences.getBoolean("preview_exposure_warnings", true)) }
     var flash by remember { mutableStateOf(false) }
     var discreet by remember { mutableStateOf(false) }
     var videoOptions by remember { mutableStateOf(CameraVideoOptions(
@@ -195,6 +196,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     var bins by remember { mutableStateOf(emptyList<Float>()) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var aeLock by remember { mutableStateOf(false) }
+    var holdAf by remember(front, mode, lensId) { mutableStateOf(false) }
+    var lastFocusPoint by remember(front, mode, lensId, windowSize) { mutableStateOf<Offset?>(null) }
     var whiteBalance by remember { mutableIntStateOf(android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO) }
     var manual by remember(front, mode, lensId) { mutableStateOf(false) }
     var focusDiopters by remember(front, mode, lensId, manual) { mutableStateOf<Float?>(null) }
@@ -223,7 +226,27 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     var detectedCode by remember { mutableStateOf<CameraCode?>(null) }
     val preview = remember { NativeCamera.createPreview(context) }
     val camera = remember(owner) { NativeCamera(context, owner) }
+    val captureLocks by camera.locks.collectAsStateWithLifecycle()
+    fun setFocusHold(enabled: Boolean) {
+        if (!enabled) {
+            holdAf = false
+            camera.releaseFocusHold()
+            return
+        }
+        if (!ready || manual || !camera.afHoldAvailable || busy || recording) return
+        val point = lastFocusPoint?.takeIf {
+            it.x in 0f..preview.width.toFloat() && it.y in 0f..preview.height.toFloat()
+        } ?: Offset(preview.width / 2f, preview.height / 2f)
+        fun failed() {
+            holdAf = false
+            camera.releaseFocusHold()
+            Toast.makeText(context, I18nR.string.camera_ui_af_hold_failed, Toast.LENGTH_SHORT).show()
+        }
+        holdAf = true
+        if (!camera.holdFocus(preview, point.x, point.y, ::failed)) failed()
+    }
     fun selectManual(enabled: Boolean) {
+        if (enabled && holdAf) setFocusHold(false)
         if (enabled && !manual) {
             camera.meter.value?.let { (sensitivity, duration) ->
                 camera.isoRange?.let { iso = it.clamp(sensitivity).toFloat() }
@@ -275,6 +298,9 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     scanTorch = false
                     currentCaptures.invalidate()
                     ready = false
+                    bins = emptyList()
+                    holdAf = false
+                    lastFocusPoint = null
                     captureJob?.cancel()
                     countdown = 0
                     webcam?.close()
@@ -320,6 +346,9 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality, automaticPhoto, lensId) {
         if (!permission || !resumed) return@LaunchedEffect
         ready = false; supported = emptySet(); zoom = 1f; exposure = 0f
+        bins = emptyList()
+        holdAf = false
+        lastFocusPoint = null
         camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo, automaticPhoto, lensId,
             onVideoSupport = {
                 videoSupport = it
@@ -341,6 +370,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
         }, onHistogram = { bins = it }, onError = { failure ->
+            holdAf = false
+            bins = emptyList()
             lensId = null
             if (mode == CameraExtensionModes.HDR || mode == CameraExtensionModes.NIGHT || mode == CameraExtensionModes.BOKEH) {
                 mode = NativeCamera.MODE_PHOTO
@@ -352,6 +383,9 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
         if (codeMode && ready && camera.hasFlashUnit()) {
             camera.setTorch(scanTorch)
         }
+    }
+    LaunchedEffect(manual, macroActive) {
+        if ((manual || macroActive) && holdAf) setFocusHold(false)
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode, focusDiopters) {
         if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock && !manual, whiteBalance, macroActive, focusDiopters)
@@ -586,12 +620,13 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                             zoom = (zoom * scale).coerceIn(range?.first ?: 1f, range?.second ?: 4f)
                             camera.zoom(zoom)
                         }
-                    }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen, manual, aeLock) {
+                    }.pointerInput(ready, activePhotoEffect, focusDiopters, toolsOpen, evOpen, manual, aeLock, holdAf, windowSize) {
                         detectTapGestures(onLongPress = { target ->
-                            if (ready && !toolsOpen && !evOpen && !manual && !aeLock && focusDiopters == null) {
+                            if (ready && !toolsOpen && !evOpen && !manual && !aeLock && !holdAf && focusDiopters == null) {
                                 val focus = marker ?: Offset(size.width / 2f, size.height / 2f)
                                 if (camera.focus(preview, focus.x, focus.y, target.x to target.y)) {
                                     marker = focus
+                                    lastFocusPoint = focus
                                     metered = target
                                 }
                             }
@@ -601,8 +636,9 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                 evOpen = false
                                 return@detectTapGestures
                             }
-                            if (ready && focusDiopters == null && camera.focus(preview, it.x, it.y)) {
+                            if (ready && !holdAf && focusDiopters == null && camera.focus(preview, it.x, it.y)) {
                                 marker = it
+                                lastFocusPoint = it
                                 metered = null
                             }
                             if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
@@ -634,11 +670,69 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                             drawLine(Color.White.copy(alpha = .5f), Offset(0f, size.height * third / 3f), Offset(size.width, size.height * third / 3f), 1.dp.toPx())
                         }
                     }
-                    val histogramLabel = stringResource(I18nR.string.camera_native_histogram)
-                    if (histogram && bins.isNotEmpty() && mode == NativeCamera.MODE_PHOTO && !discreet) Canvas(Modifier.align(Alignment.TopStart).padding(UiSpacing.Medium).size(128.dp, 56.dp)
-                            .background(Color.Black.copy(alpha = .5f))
-                            .semantics { contentDescription = histogramLabel }) {
-                        bins.forEachIndexed { index, height -> drawRect(Color.White.copy(alpha = .8f), Offset(index * size.width / bins.size, size.height * (1f - height)), Size(size.width / bins.size, size.height * height)) }
+                    if (ready && resumed && mode == NativeCamera.MODE_PHOTO && !discreet) {
+                        val histogramLabel = stringResource(I18nR.string.camera_native_histogram)
+                        val clipping = remember(bins, exposureWarnings, ready, resumed) {
+                            if (exposureWarnings && camera.analysisAvailable) cameraPreviewClipping(bins) else null
+                        }
+                        val clippingLabel = when {
+                            clipping?.shadows == true && clipping?.highlights == true -> I18nR.string.camera_ui_clipping_both
+                            clipping?.shadows == true -> I18nR.string.camera_ui_clipping_shadows
+                            clipping?.highlights == true -> I18nR.string.camera_ui_clipping_highlights
+                            else -> null
+                        }
+                        val lockLabels = buildList<Int> {
+                            if (!manual && camera.aeLockAvailable) {
+                                if (captureLocks.aeLocked == true) add(I18nR.string.camera_ui_ae_locked)
+                                else if (aeLock) add(I18nR.string.camera_ui_ae_pending)
+                            }
+                            if (!manual) {
+                                when (captureLocks.af) {
+                                    NativeCamera.FocusLock.Focused -> add(I18nR.string.camera_ui_af_locked)
+                                    NativeCamera.FocusLock.NotFocused -> add(I18nR.string.camera_ui_af_unfocused)
+                                    else -> if (holdAf) { add(I18nR.string.camera_ui_af_pending) } else Unit
+                                }
+                            }
+                        }
+                        // Preview analysis and capture-result feedback are separate:
+                        // the Y histogram cannot establish RAW/sensor saturation.
+                        if (histogram && bins.isNotEmpty() || clippingLabel != null || lockLabels.isNotEmpty()) {
+                            Column(
+                                Modifier.align(Alignment.TopStart)
+                                    .padding(start = if (landscape) 64.dp else UiSpacing.Medium,
+                                        top = if (landscape) UiSpacing.Small else 56.dp)
+                                    .widthIn(max = 200.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (histogram && camera.analysisAvailable && bins.isNotEmpty()) {
+                                    Canvas(Modifier.size(128.dp, 56.dp)
+                                        .background(Color.Black.copy(alpha = .5f))
+                                        .semantics { contentDescription = histogramLabel }) {
+                                        bins.forEachIndexed { index, height ->
+                                            drawRect(Color.White.copy(alpha = .8f),
+                                                Offset(index * size.width / bins.size, size.height * (1f - height)),
+                                                Size(size.width / bins.size, size.height * height))
+                                        }
+                                    }
+                                }
+                                clippingLabel?.let { label ->
+                                    Text(
+                                        stringResource(label), color = Color(0xFFFFC047),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        modifier = Modifier.background(Color.Black.copy(alpha = .76f), RoundedCornerShape(8.dp))
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+                                lockLabels.forEach { label ->
+                                    Text(
+                                        stringResource(label), color = Color.White,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        modifier = Modifier.background(Color.Black.copy(alpha = .76f), RoundedCornerShape(8.dp))
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (!discreet && (codeMode && ready || detectedCode != null)) Canvas(Modifier.fillMaxSize()) {
                         drawRect(
@@ -1180,7 +1274,14 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                 }
             }
             Toggle(I18nR.string.camera_grid, grid) { grid = it; preferences.edit().putBoolean("grid", it).apply() }
-            if (!codeMode && camera.analysisAvailable) Toggle(I18nR.string.camera_native_histogram, histogram) { histogram = it }
+            if (!codeMode && camera.analysisAvailable) {
+                Toggle(I18nR.string.camera_native_histogram, histogram) { histogram = it }
+                Toggle(I18nR.string.camera_ui_clipping_warning, exposureWarnings) {
+                    exposureWarnings = it
+                    preferences.edit().putBoolean("preview_exposure_warnings", it).apply()
+                }
+                CameraSettingsHint(stringResource(I18nR.string.camera_ui_clipping_hint))
+            }
             Toggle(I18nR.string.camera_discreet, discreet) { discreet = it }
             if (discreet) CameraSettingsHint(stringResource(I18nR.string.camera_native_discreet_hint))
             if (mode == NativeCamera.MODE_PHOTO && !raw && !panorama) {
@@ -1217,7 +1318,23 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                     Slider(exposure, { val index = it.roundToInt(); if (index != exposure.toInt()) { exposure = index.toFloat(); camera.exposure(index) } }, valueRange = state.exposureCompensationRange.lower.toFloat()..state.exposureCompensationRange.upper.toFloat(), enabled = !manual)
                 }
             }
-            if (!manual && camera.aeLockAvailable) Toggle(I18nR.string.camera_ae_lock, aeLock) { aeLock = it }
+            if (!manual && camera.aeLockAvailable) {
+                CameraSwitchRow(stringResource(I18nR.string.camera_ae_lock), aeLock,
+                    onCheckedChange = { aeLock = it }, enabled = ready && !busy && !recording)
+                if (ready && aeLock && mode == NativeCamera.MODE_PHOTO) CameraSettingsHint(
+                    stringResource(if (captureLocks.aeLocked == true) I18nR.string.camera_ui_ae_locked
+                        else I18nR.string.camera_ui_ae_pending))
+            }
+            if (!manual && !macroActive && ready && camera.afHoldAvailable) {
+                CameraSwitchRow(stringResource(I18nR.string.camera_ui_af_hold), holdAf,
+                    onCheckedChange = ::setFocusHold, enabled = !busy && !recording)
+                CameraSettingsHint(stringResource(when {
+                    !holdAf -> I18nR.string.camera_ui_af_hold_hint
+                    captureLocks.af == NativeCamera.FocusLock.Focused -> I18nR.string.camera_ui_af_locked
+                    captureLocks.af == NativeCamera.FocusLock.NotFocused -> I18nR.string.camera_ui_af_unfocused
+                    else -> I18nR.string.camera_ui_af_pending
+                }))
+            }
             CameraBalanceOptions(camera.awbModes, whiteBalance, onBalance = { whiteBalance = it })
             if (camera.manualAvailable) {
                 Toggle(I18nR.string.camera_native_auto, !manual) { selectManual(!it) }
@@ -1239,6 +1356,30 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
                                 CameraSettingChip(shutter == duration, { shutter = duration }, "${seconds}s")
                             }
                         }
+                    }
+                    val currentId = camera.cameraId
+                    if (ready && currentId != null && !scanMode && !panorama) {
+                        CameraProPresetControls(
+                            preferences, currentId, enabled = !busy && !recording,
+                            current = CameraProPreset(iso.roundToInt(), shutter, whiteBalance, focusDiopters),
+                            onRestore = { preset ->
+                                val sensitivity = camera.isoRange
+                                val duration = camera.exposureRange
+                                if (sensitivity != null && duration != null) {
+                                    preset.forCapabilities(
+                                        sensitivity.lower, sensitivity.upper,
+                                        duration.lower / 1_000_000f, minOf(duration.upper / 1_000_000f, 30_000f),
+                                        camera.awbModes, android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO,
+                                        camera.maxFocusDiopters,
+                                    )?.let { restored ->
+                                        iso = restored.iso.toFloat()
+                                        shutter = restored.shutterMs
+                                        whiteBalance = restored.whiteBalance
+                                        focusDiopters = restored.focusDiopters
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
             }

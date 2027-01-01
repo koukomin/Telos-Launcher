@@ -64,6 +64,8 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
     var macroAvailable = false; private set
     var awbModes: List<Int> = emptyList(); private set
     var aeLockAvailable = false; private set
+    var afHoldAvailable = false; private set
+    private var heldFocusRequest = 0
     private var extensionActive = false
     @Volatile private var closed = false
     private val binding = CameraSessionToken()
@@ -71,6 +73,24 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
     private var videoSession: Any? = null
     private var videoExport: CameraVideoExport? = null
     val meter = kotlinx.coroutines.flow.MutableStateFlow<Pair<Int, Long>?>(null)
+    // Report camera results, not just requested lock options. Null AE means
+    // this frame did not supply a state; AF may be unconfirmed or unlocked.
+    enum class FocusLock { Unreported, Unlocked, Focused, NotFocused }
+    data class CaptureLocks(val aeLocked: Boolean? = null, val af: FocusLock = FocusLock.Unreported) {
+        companion object {
+            internal fun from(ae: Int?, af: Int?): CaptureLocks = CaptureLocks(
+                aeLocked = ae?.let { it == CaptureResult.CONTROL_AE_STATE_LOCKED },
+                af = when (af) {
+                    CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED -> FocusLock.Focused
+                    CaptureResult.CONTROL_AF_STATE_NOT_FOCUSED_LOCKED -> FocusLock.NotFocused
+                    null -> FocusLock.Unreported
+                    else -> FocusLock.Unlocked
+                },
+            )
+        }
+    }
+    private val captureLocks = kotlinx.coroutines.flow.MutableStateFlow(CaptureLocks())
+    val locks: kotlinx.coroutines.flow.StateFlow<CaptureLocks> = captureLocks
     var faceAvailable = false; private set
     @Volatile var onFace: (() -> Unit)? = null
     @Volatile var onMotion: (() -> Unit)? = null
@@ -135,11 +155,18 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
                                     val now = android.os.SystemClock.elapsedRealtime()
                                     if (now < nextSample) return
                                     nextSample = now + 500L
-                                    val sensitivity = result.get(CaptureResult.SENSOR_SENSITIVITY) ?: return
-                                    val duration = result.get(CaptureResult.SENSOR_EXPOSURE_TIME) ?: return
-                                    if (sensitivity <= 0 || duration <= 0L) return
+                                    val sensitivity = result.get(CaptureResult.SENSOR_SENSITIVITY)
+                                    val duration = result.get(CaptureResult.SENSOR_EXPOSURE_TIME)
+                                    val ae = result.get(CaptureResult.CONTROL_AE_STATE)
+                                    val af = result.get(CaptureResult.CONTROL_AF_STATE)
+                                    val lockSample = CaptureLocks.from(ae, af)
                                     main.execute {
-                                        if (binding.accepts(token)) meter.value = sensitivity to duration
+                                        if (binding.accepts(token)) {
+                                            captureLocks.value = lockSample
+                                            if (sensitivity != null && duration != null && sensitivity > 0 && duration > 0L) {
+                                                meter.value = sensitivity to duration
+                                            }
+                                        }
                                     }
                                 }
                             })
@@ -291,6 +318,9 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
+                        afHoldAvailable = mode == MODE_PHOTO && !extensionActive &&
+                            CaptureRequest.CONTROL_AF_MODE_AUTO in focusModes &&
+                            (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_MAX_REGIONS_AF) ?: 0) > 0
                         isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
                         exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
                         manualAvailable = mode == MODE_PHOTO && !extensionActive &&
@@ -325,6 +355,37 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
             true
         }.getOrDefault(false)
     }
+    /** Hold only AF (AE has its own lock). Actual lock is reported by capture results. */
+    fun holdFocus(view: android.view.View, x: Float, y: Float, onFailure: () -> Unit): Boolean {
+        if (!afHoldAvailable || view.width <= 0 || view.height <= 0) return false
+        val bound = camera ?: return false
+        return runCatching {
+            val point = (view as PreviewView).meteringPointFactory.createPoint(
+                x.coerceIn(0f, view.width.toFloat()), y.coerceIn(0f, view.height.toFloat()))
+            val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF)
+                .disableAutoCancel().build()
+            if (!bound.cameraInfo.isFocusMeteringSupported(action)) return false
+            val token = binding.snapshot()
+            val request = ++heldFocusRequest
+            val future = bound.cameraControl.startFocusAndMetering(action)
+            future.addListener({
+                if (binding.accepts(token) && request == heldFocusRequest) {
+                    // A completed but unfocused result is reported separately by
+                    // CaptureResult; only a failed/cancelled request is released.
+                    runCatching { future.get() }.onFailure { onFailure() }
+                }
+            }, main)
+            true
+        }.getOrDefault(false)
+    }
+
+    /** Invalidate pending callbacks before cancelling the held focus action. */
+    fun releaseFocusHold() {
+        heldFocusRequest++
+        camera?.cameraControl?.cancelFocusAndMetering()
+        captureLocks.value = captureLocks.value.copy(af = FocusLock.Unreported)
+    }
+
     fun zoom(ratio: Float) {
         val state = camera?.cameraInfo?.zoomState?.value ?: return
         camera?.cameraControl?.setZoomRatio(ratio.coerceIn(state.minZoomRatio, state.maxZoomRatio))
@@ -633,7 +694,10 @@ class NativeCamera(private val context: Context, private val owner: LifecycleOwn
         analysisAvailable = false
         faceAvailable = false
         meter.value = null
+        captureLocks.value = CaptureLocks()
+        heldFocusRequest++
         aeLockAvailable = false
+        afHoldAvailable = false
         awbModes = emptyList()
         isoRange = null
         exposureRange = null
