@@ -695,4 +695,24 @@
     <string name="telos_sync_app_label">Sinhronizācija</string>
     <string name="telos_sync_engine_cloud">Mākonis</string>
     <string name="hc_high_volume_warning_text">Skaļuma palielināšana virs 100% var izkropļot skaņu vai sabojāt skaļruni. Telos nav atbildīgs par aparatūras bojājumiem. Izmantojiet uz savu risku.</string>
+    <string name="akou_retry">Mēģināt vēlreiz</string>
+    <string name="akou_history_loading">Notiek vēstures ielāde…</string>
+    <string name="akou_history_empty">Vēl nav atpazītu dziesmu. Pieskarieties lodei, kamēr skan mūzika.</string>
+    <string name="akou_history_all">Visa vēsture (%1$d)</string>
+    <string name="akou_history_search">Meklēt vēsturē</string>
+    <string name="akou_clear_confirm">Vai noņemt no vēstures visas atpazītās dziesmas (%1$d)? Šo darbību nevar atsaukt.</string>
+    <string name="akou_stop_listening">Pārtraukt klausīšanos</string>
+    <string name="akou_favorite">Izlases dziesma</string>
+    <string name="akou_favorites">Izlase (%1$d)</string>
+    <string name="akou_favorites_empty">Izlasē vēl nav dziesmu. Pievienojiet dziesmu izlasei, izmantojot tās izvēlni.</string>
+    <string name="akou_pin">Pievienot izlasei</string>
+    <string name="akou_unpin">Noņemt no izlases</string>
+    <string name="akou_deleted">Noņemts no vēstures</string>
+    <string name="akou_undo">Atsaukt</string>
+    <string name="akou_offline">Nav interneta savienojuma. Akou ir nepieciešams internets mūzikas atpazīšanai.</string>
+    <string name="akou_network_unverified">Interneta piekļuve nav apstiprināta. Atpazīšana var neizdoties.</string>
+    <string name="akou_recording_elapsed">Ierakstīšana · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Tiek meklēta dziesmas saite…</string>
+    <string name="akou_share_search_fallback">Dziesmas saite nav pieejama. Tās vietā kopīgo meklēšanas saiti.</string>
+    <string name="akou_share_unavailable">Neviena lietotne nevar kopīgot šo saiti.</string>
 </resources>

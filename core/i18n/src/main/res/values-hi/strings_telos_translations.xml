@@ -442,4 +442,24 @@
     <string name="telos_shizuku_started_text">Telos Shizuku सर्वर चल रहा है।</string>
     <string name="telos_sync_app_label">सिंक</string>
     <string name="telos_sync_engine_cloud">क्लाउड</string>
-    </resources>
+        <string name="akou_retry">फिर कोशिश करें</string>
+    <string name="akou_history_loading">इतिहास लोड हो रहा है…</string>
+    <string name="akou_history_empty">अभी कोई गाना पहचाना नहीं गया है। संगीत बजते समय गोल बटन पर टैप करें।</string>
+    <string name="akou_history_all">पूरा इतिहास (%1$d)</string>
+    <string name="akou_history_search">इतिहास में खोजें</string>
+    <string name="akou_clear_confirm">पहचाने गए सभी %1$d गाने इतिहास से हटाएँ? यह कार्रवाई पूर्ववत नहीं की जा सकती।</string>
+    <string name="akou_stop_listening">सुनना बंद करें</string>
+    <string name="akou_favorite">पसंदीदा</string>
+    <string name="akou_favorites">पसंदीदा गाने (%1$d)</string>
+    <string name="akou_favorites_empty">अभी कोई पसंदीदा गाना नहीं है। गाने के मेनू से उसे पिन करें।</string>
+    <string name="akou_pin">पसंदीदा में पिन करें</string>
+    <string name="akou_unpin">पसंदीदा से हटाएँ</string>
+    <string name="akou_deleted">इतिहास से हटा दिया गया</string>
+    <string name="akou_undo">पूर्ववत</string>
+    <string name="akou_offline">इंटरनेट कनेक्शन नहीं है। संगीत पहचानने के लिए Akou को इंटरनेट चाहिए।</string>
+    <string name="akou_network_unverified">इंटरनेट की उपलब्धता की पुष्टि नहीं हुई है। पहचान विफल हो सकती है।</string>
+    <string name="akou_recording_elapsed">रिकॉर्ड हो रहा है · %1$d / %2$d सेकंड</string>
+    <string name="akou_resolving_share">गाने का लिंक खोजा जा रहा है…</string>
+    <string name="akou_share_search_fallback">गाने का लिंक उपलब्ध नहीं है। इसके बजाय खोज का लिंक शेयर किया जा रहा है।</string>
+    <string name="akou_share_unavailable">कोई ऐप इस लिंक को शेयर नहीं कर सकता।</string>
+</resources>

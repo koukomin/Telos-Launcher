@@ -585,4 +585,24 @@
     <string name="telos_sync_app_label">Sünkroon</string>
     <string name="telos_sync_engine_cloud">Pilv</string>
     <string name="hc_high_volume_warning_text">Helitugevuse tõstmine üle 100% võib heli moonutada või kõlarit kahjustada. Telos ei vastuta riistvarakahjustuste eest. Kasutage omal vastutusel.</string>
+    <string name="akou_retry">Proovi uuesti</string>
+    <string name="akou_history_loading">Ajaloo laadimine…</string>
+    <string name="akou_history_empty">Tuvastatud lugusid pole veel. Puuduta kera muusika esitamise ajal.</string>
+    <string name="akou_history_all">Kogu ajalugu (%1$d)</string>
+    <string name="akou_history_search">Otsi ajaloost</string>
+    <string name="akou_clear_confirm">Kas eemaldada ajaloost kõik tuvastatud lood (%1$d)? Seda ei saa tagasi võtta.</string>
+    <string name="akou_stop_listening">Lõpeta kuulamine</string>
+    <string name="akou_favorite">Lemmik</string>
+    <string name="akou_favorites">Lemmikud (%1$d)</string>
+    <string name="akou_favorites_empty">Lemmikuid pole veel. Lisa lugu selle menüü kaudu lemmikutesse.</string>
+    <string name="akou_pin">Kinnita lemmikutesse</string>
+    <string name="akou_unpin">Eemalda lemmikutest</string>
+    <string name="akou_deleted">Ajaloost eemaldatud</string>
+    <string name="akou_undo">Võta tagasi</string>
+    <string name="akou_offline">Internetiühendus puudub. Akou vajab muusika tuvastamiseks internetti.</string>
+    <string name="akou_network_unverified">Interneti ligipääs pole kinnitatud. Tuvastamine võib ebaõnnestuda.</string>
+    <string name="akou_recording_elapsed">Salvestamine · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Loo lingi otsimine…</string>
+    <string name="akou_share_search_fallback">Loo link pole saadaval. Jagatakse selle asemel otsingulinki.</string>
+    <string name="akou_share_unavailable">Ükski rakendus ei saa seda linki jagada.</string>
 </resources>

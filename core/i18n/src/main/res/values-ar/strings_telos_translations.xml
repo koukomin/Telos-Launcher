@@ -563,4 +563,24 @@
     <string name="telos_shizuku_started_text">خادم Telos Shizuku قيد التشغيل.</string>
     <string name="telos_sync_app_label">مزامنة</string>
     <string name="telos_sync_engine_cloud">السحابة</string>
+    <string name="akou_retry">إعادة المحاولة</string>
+    <string name="akou_history_loading">جارٍ تحميل السجل…</string>
+    <string name="akou_history_empty">لا توجد أغانٍ تم التعرّف عليها بعد. اضغط على الكرة أثناء تشغيل الموسيقى.</string>
+    <string name="akou_history_all">السجل الكامل (%1$d)</string>
+    <string name="akou_history_search">البحث في السجل</string>
+    <string name="akou_clear_confirm">هل تريد إزالة جميع الأغاني التي تم التعرّف عليها (%1$d) من السجل؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="akou_stop_listening">إيقاف الاستماع</string>
+    <string name="akou_favorite">مفضلة</string>
+    <string name="akou_favorites">المفضلة (%1$d)</string>
+    <string name="akou_favorites_empty">لا توجد أغانٍ مفضلة بعد. ثبّت أغنية من قائمتها.</string>
+    <string name="akou_pin">تثبيت في المفضلة</string>
+    <string name="akou_unpin">إزالة من المفضلة</string>
+    <string name="akou_deleted">تمت الإزالة من السجل</string>
+    <string name="akou_undo">تراجع</string>
+    <string name="akou_offline">لا يوجد اتصال بالإنترنت. يحتاج Akou إلى الإنترنت للتعرّف على الموسيقى.</string>
+    <string name="akou_network_unverified">لم يتم التأكد من توفر اتصال بالإنترنت. قد يفشل التعرّف.</string>
+    <string name="akou_recording_elapsed">جارٍ التسجيل · %1$d / %2$d ث</string>
+    <string name="akou_resolving_share">جارٍ البحث عن رابط الأغنية…</string>
+    <string name="akou_share_search_fallback">رابط الأغنية غير متاح. ستتم مشاركة رابط بحث بدلاً منه.</string>
+    <string name="akou_share_unavailable">لا يوجد تطبيق يمكنه مشاركة هذا الرابط.</string>
     </resources>

@@ -170,4 +170,24 @@
     <string name="tsync_capability_history">Lịch sử phiên bản là tùy chọn và phải được kích hoạt cho công việc này. Khôi phục tập tin yêu cầu quyền ghi và giữ lại các bản sao.</string>
     <string name="tsync_capability_comparison">Nếu cả hai dịch vụ không cung cấp cùng một tổng kiểm tra, việc so sánh tệp có thể sử dụng kích thước hoặc thời gian sửa đổi.</string>
     <string name="telos_sync_app_label">Sync</string>
-    </resources>
+        <string name="akou_retry">Thử lại</string>
+    <string name="akou_history_loading">Đang tải lịch sử…</string>
+    <string name="akou_history_empty">Chưa nhận dạng được bài hát nào. Hãy chạm vào nút tròn khi nhạc đang phát.</string>
+    <string name="akou_history_all">Toàn bộ lịch sử (%1$d)</string>
+    <string name="akou_history_search">Tìm kiếm lịch sử</string>
+    <string name="akou_clear_confirm">Xóa tất cả %1$d bài hát đã nhận dạng khỏi lịch sử? Không thể hoàn tác thao tác này.</string>
+    <string name="akou_stop_listening">Dừng nghe</string>
+    <string name="akou_favorite">Yêu thích</string>
+    <string name="akou_favorites">Mục yêu thích (%1$d)</string>
+    <string name="akou_favorites_empty">Chưa có mục yêu thích. Hãy ghim bài hát bằng menu của bài hát đó.</string>
+    <string name="akou_pin">Ghim vào mục yêu thích</string>
+    <string name="akou_unpin">Xóa khỏi mục yêu thích</string>
+    <string name="akou_deleted">Đã xóa khỏi lịch sử</string>
+    <string name="akou_undo">Hoàn tác</string>
+    <string name="akou_offline">Không có kết nối Internet. Akou cần Internet để nhận dạng nhạc.</string>
+    <string name="akou_network_unverified">Chưa xác nhận được kết nối Internet. Quá trình nhận dạng có thể thất bại.</string>
+    <string name="akou_recording_elapsed">Đang ghi âm · %1$d / %2$d giây</string>
+    <string name="akou_resolving_share">Đang tìm liên kết bài hát…</string>
+    <string name="akou_share_search_fallback">Không có liên kết bài hát. Sẽ chia sẻ liên kết tìm kiếm thay thế.</string>
+    <string name="akou_share_unavailable">Không có ứng dụng nào có thể chia sẻ liên kết này.</string>
+</resources>

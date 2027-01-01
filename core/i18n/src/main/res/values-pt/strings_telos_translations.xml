@@ -1015,4 +1015,24 @@
     <string name="backup_group_fit_summary">Passos, sono, treinos e registos biométricos</string>
     <string name="preference_password_protection_summary">Pedir autenticação para abrir esta app</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="akou_retry">Tentar novamente</string>
+    <string name="akou_history_loading">A carregar o histórico…</string>
+    <string name="akou_history_empty">Ainda não há músicas reconhecidas. Toque na esfera enquanto a música toca.</string>
+    <string name="akou_history_all">Todo o histórico (%1$d)</string>
+    <string name="akou_history_search">Pesquisar no histórico</string>
+    <string name="akou_clear_confirm">Remover todas as %1$d músicas reconhecidas do histórico? Esta ação não pode ser anulada.</string>
+    <string name="akou_stop_listening">Parar de ouvir</string>
+    <string name="akou_favorite">Favorito</string>
+    <string name="akou_favorites">Favoritos (%1$d)</string>
+    <string name="akou_favorites_empty">Ainda não há favoritos. Fixe uma música através do respetivo menu.</string>
+    <string name="akou_pin">Fixar nos favoritos</string>
+    <string name="akou_unpin">Remover dos favoritos</string>
+    <string name="akou_deleted">Removida do histórico</string>
+    <string name="akou_undo">Anular</string>
+    <string name="akou_offline">Sem ligação à Internet. O Akou necessita de Internet para identificar música.</string>
+    <string name="akou_network_unverified">O acesso à Internet não está confirmado. O reconhecimento pode falhar.</string>
+    <string name="akou_recording_elapsed">A gravar · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">A procurar uma ligação para a música…</string>
+    <string name="akou_share_search_fallback">Ligação para a música indisponível. Será partilhada uma ligação de pesquisa.</string>
+    <string name="akou_share_unavailable">Nenhuma aplicação pode partilhar esta ligação.</string>
 </resources>

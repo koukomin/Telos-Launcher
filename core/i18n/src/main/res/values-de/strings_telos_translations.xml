@@ -991,4 +991,24 @@
     <string name="drawer_style_command_deck_sum">Taktisches Cyber-HUD mit Live-Telemetrieanzeigen</string>
     <string name="backup_group_fit_summary">Schritte, Schlaf, Workouts und biometrische Daten</string>
     <string name="preference_password_protection_summary">Authentifizierung verlangen, um diese App zu öffnen</string>
+    <string name="akou_retry">Erneut versuchen</string>
+    <string name="akou_history_loading">Verlauf wird geladen…</string>
+    <string name="akou_history_empty">Noch keine Songs erkannt. Tippe auf die Kugel, während Musik läuft.</string>
+    <string name="akou_history_all">Gesamter Verlauf (%1$d)</string>
+    <string name="akou_history_search">Verlauf durchsuchen</string>
+    <string name="akou_clear_confirm">Alle %1$d erkannten Songs aus dem Verlauf entfernen? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="akou_stop_listening">Zuhören beenden</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favoriten (%1$d)</string>
+    <string name="akou_favorites_empty">Noch keine Favoriten. Hefte einen Song über sein Menü an.</string>
+    <string name="akou_pin">An Favoriten anheften</string>
+    <string name="akou_unpin">Aus Favoriten entfernen</string>
+    <string name="akou_deleted">Aus dem Verlauf entfernt</string>
+    <string name="akou_undo">Rückgängig</string>
+    <string name="akou_offline">Keine Internetverbindung. Akou benötigt Internet, um Musik zu erkennen.</string>
+    <string name="akou_network_unverified">Internetzugang nicht bestätigt. Die Erkennung kann fehlschlagen.</string>
+    <string name="akou_recording_elapsed">Aufnahme · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Songlink wird gesucht…</string>
+    <string name="akou_share_search_fallback">Songlink nicht verfügbar. Stattdessen wird ein Suchlink geteilt.</string>
+    <string name="akou_share_unavailable">Keine App kann diesen Link teilen.</string>
     </resources>

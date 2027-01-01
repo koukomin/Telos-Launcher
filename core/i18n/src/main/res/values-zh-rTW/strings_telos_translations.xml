@@ -562,4 +562,24 @@
     <string name="telos_shizuku_started_text">Telos Shizuku 伺服器正在執行。</string>
     <string name="telos_sync_app_label">同步</string>
     <string name="telos_sync_engine_cloud">雲</string>
-    </resources>
+        <string name="akou_retry">重試</string>
+    <string name="akou_history_loading">正在載入紀錄…</string>
+    <string name="akou_history_empty">尚未辨識任何歌曲。播放音樂時輕觸圓形按鈕。</string>
+    <string name="akou_history_all">所有紀錄 (%1$d)</string>
+    <string name="akou_history_search">搜尋紀錄</string>
+    <string name="akou_clear_confirm">要從紀錄中移除全部 %1$d 首已辨識歌曲嗎？此操作無法復原。</string>
+    <string name="akou_stop_listening">停止聆聽</string>
+    <string name="akou_favorite">我的最愛</string>
+    <string name="akou_favorites">我的最愛 (%1$d)</string>
+    <string name="akou_favorites_empty">尚無我的最愛。請透過歌曲選單將歌曲釘選至我的最愛。</string>
+    <string name="akou_pin">釘選至我的最愛</string>
+    <string name="akou_unpin">從我的最愛移除</string>
+    <string name="akou_deleted">已從紀錄移除</string>
+    <string name="akou_undo">復原</string>
+    <string name="akou_offline">未連上網際網路。Akou 需要網路連線才能辨識音樂。</string>
+    <string name="akou_network_unverified">尚未確認網際網路連線，辨識可能失敗。</string>
+    <string name="akou_recording_elapsed">錄音中 · %1$d / %2$d 秒</string>
+    <string name="akou_resolving_share">正在尋找歌曲連結…</string>
+    <string name="akou_share_search_fallback">歌曲連結無法使用，改為分享搜尋連結。</string>
+    <string name="akou_share_unavailable">沒有應用程式可以分享此連結。</string>
+</resources>

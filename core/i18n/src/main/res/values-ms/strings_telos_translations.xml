@@ -178,4 +178,24 @@
     <string name="telos_shizuku_started_text">Pelayan Telos Shizuku sedang berjalan.</string>
     <string name="telos_sync_app_label">Segerak</string>
     <string name="telos_sync_engine_cloud">Awan</string>
-    </resources>
+        <string name="akou_retry">Cuba lagi</string>
+    <string name="akou_history_loading">Memuatkan sejarah…</string>
+    <string name="akou_history_empty">Belum ada lagu yang dikenal pasti. Ketik butang bulat semasa muzik dimainkan.</string>
+    <string name="akou_history_all">Semua sejarah (%1$d)</string>
+    <string name="akou_history_search">Cari dalam sejarah</string>
+    <string name="akou_clear_confirm">Alih keluar kesemua %1$d lagu yang dikenal pasti daripada sejarah? Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="akou_stop_listening">Berhenti mendengar</string>
+    <string name="akou_favorite">Kegemaran</string>
+    <string name="akou_favorites">Kegemaran (%1$d)</string>
+    <string name="akou_favorites_empty">Belum ada kegemaran. Sematkan lagu melalui menunya.</string>
+    <string name="akou_pin">Sematkan pada kegemaran</string>
+    <string name="akou_unpin">Alih keluar daripada kegemaran</string>
+    <string name="akou_deleted">Dialih keluar daripada sejarah</string>
+    <string name="akou_undo">Buat asal</string>
+    <string name="akou_offline">Tiada sambungan internet. Akou memerlukan internet untuk mengenal pasti muzik.</string>
+    <string name="akou_network_unverified">Akses internet belum disahkan. Pengecaman mungkin gagal.</string>
+    <string name="akou_recording_elapsed">Merakam · %1$d / %2$d saat</string>
+    <string name="akou_resolving_share">Mencari pautan lagu…</string>
+    <string name="akou_share_search_fallback">Pautan lagu tidak tersedia. Pautan carian dikongsi sebagai ganti.</string>
+    <string name="akou_share_unavailable">Tiada aplikasi yang boleh berkongsi pautan ini.</string>
+</resources>

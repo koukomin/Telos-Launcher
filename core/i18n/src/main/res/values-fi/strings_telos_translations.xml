@@ -615,4 +615,24 @@
     <string name="telos_sync_app_label">Synkronointi</string>
     <string name="telos_sync_engine_cloud">Pilvi</string>
     <string name="hc_high_volume_warning_text">Äänen vahvistaminen yli 100 % voi vääristää ääntä tai vahingoittaa kaiutinta. Telos ei vastaa laitteistovaurioista. Käytä omalla vastuulla.</string>
+    <string name="akou_retry">Yritä uudelleen</string>
+    <string name="akou_history_loading">Ladataan historiaa…</string>
+    <string name="akou_history_empty">Ei vielä tunnistettuja kappaleita. Napauta palloa musiikin soidessa.</string>
+    <string name="akou_history_all">Koko historia (%1$d)</string>
+    <string name="akou_history_search">Hae historiasta</string>
+    <string name="akou_clear_confirm">Poistetaanko historiasta kaikki tunnistetut kappaleet (%1$d)? Tätä ei voi kumota.</string>
+    <string name="akou_stop_listening">Lopeta kuuntelu</string>
+    <string name="akou_favorite">Suosikki</string>
+    <string name="akou_favorites">Suosikit (%1$d)</string>
+    <string name="akou_favorites_empty">Ei vielä suosikkeja. Kiinnitä kappale suosikkeihin sen valikosta.</string>
+    <string name="akou_pin">Kiinnitä suosikkeihin</string>
+    <string name="akou_unpin">Poista suosikeista</string>
+    <string name="akou_deleted">Poistettu historiasta</string>
+    <string name="akou_undo">Kumoa</string>
+    <string name="akou_offline">Ei internetyhteyttä. Akou tarvitsee internetyhteyden musiikin tunnistamiseen.</string>
+    <string name="akou_network_unverified">Internetyhteyttä ei ole vahvistettu. Tunnistus saattaa epäonnistua.</string>
+    <string name="akou_recording_elapsed">Tallennetaan · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Etsitään linkkiä kappaleeseen…</string>
+    <string name="akou_share_search_fallback">Kappaleen linkkiä ei ole saatavilla. Jaetaan sen sijaan hakulinkki.</string>
+    <string name="akou_share_unavailable">Mikään sovellus ei voi jakaa tätä linkkiä.</string>
 </resources>

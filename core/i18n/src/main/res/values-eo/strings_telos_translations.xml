@@ -182,4 +182,24 @@
     <string name="telos_shizuku_started_text">Telos Shizuku-servilo funkcias.</string>
     <string name="telos_sync_app_label">Sinkronigo</string>
     <string name="telos_sync_engine_cloud">Nubo</string>
+    <string name="akou_retry">Reprovi</string>
+    <string name="akou_history_loading">Ŝargante historion…</string>
+    <string name="akou_history_empty">Ankoraŭ neniu kanto rekonita. Tuŝu la cirklon dum muziko ludas.</string>
+    <string name="akou_history_all">Tuta historio (%1$d)</string>
+    <string name="akou_history_search">Serĉi en historio</string>
+    <string name="akou_clear_confirm">Ĉu forigi ĉiujn %1$d rekonitajn kantojn el la historio? Tio ne povas esti malfarita.</string>
+    <string name="akou_stop_listening">Ĉesi aŭskulti</string>
+    <string name="akou_favorite">Ŝatata</string>
+    <string name="akou_favorites">Ŝatataj (%1$d)</string>
+    <string name="akou_favorites_empty">Ankoraŭ neniu ŝatata kanto. Alpinglu kanton per ĝia menuo.</string>
+    <string name="akou_pin">Alpingli al ŝatataj</string>
+    <string name="akou_unpin">Forigi el ŝatataj</string>
+    <string name="akou_deleted">Forigita el historio</string>
+    <string name="akou_undo">Malfari</string>
+    <string name="akou_offline">Neniu interreta konekto. Akou bezonas interreton por rekoni muzikon.</string>
+    <string name="akou_network_unverified">Interreta aliro ne estas konfirmita. Rekonado eble malsukcesos.</string>
+    <string name="akou_recording_elapsed">Registrante · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Serĉante ligilon al la kanto…</string>
+    <string name="akou_share_search_fallback">Ligilo al la kanto ne disponeblas. Anstataŭe kunhavigante serĉligilon.</string>
+    <string name="akou_share_unavailable">Neniu aplikaĵo povas kunhavigi ĉi tiun ligilon.</string>
     </resources>

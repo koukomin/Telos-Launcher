@@ -1040,4 +1040,24 @@
     <string name="telos_shizuku_started_text">שרת Telos Shizuku פועל.</string>
     <string name="telos_sync_app_label">סנכרון</string>
     <string name="telos_sync_engine_cloud">ענן</string>
+    <string name="akou_retry">ניסיון חוזר</string>
+    <string name="akou_history_loading">טוען היסטוריה…</string>
+    <string name="akou_history_empty">עדיין לא זוהו שירים. יש להקיש על העיגול בזמן שמתנגנת מוזיקה.</string>
+    <string name="akou_history_all">כל ההיסטוריה (%1$d)</string>
+    <string name="akou_history_search">חיפוש בהיסטוריה</string>
+    <string name="akou_clear_confirm">להסיר מההיסטוריה את כל %1$d השירים שזוהו? לא ניתן לבטל פעולה זו.</string>
+    <string name="akou_stop_listening">הפסקת האזנה</string>
+    <string name="akou_favorite">מועדף</string>
+    <string name="akou_favorites">מועדפים (%1$d)</string>
+    <string name="akou_favorites_empty">אין עדיין מועדפים. ניתן להצמיד שיר באמצעות התפריט שלו.</string>
+    <string name="akou_pin">הצמדה למועדפים</string>
+    <string name="akou_unpin">הסרה מהמועדפים</string>
+    <string name="akou_deleted">הוסר מההיסטוריה</string>
+    <string name="akou_undo">ביטול הפעולה</string>
+    <string name="akou_offline">אין חיבור לאינטרנט. Akou זקוק לאינטרנט לזיהוי מוזיקה.</string>
+    <string name="akou_network_unverified">הגישה לאינטרנט לא אומתה. הזיהוי עלול להיכשל.</string>
+    <string name="akou_recording_elapsed">הקלטה · %1$d / %2$d שנ׳</string>
+    <string name="akou_resolving_share">מחפש קישור לשיר…</string>
+    <string name="akou_share_search_fallback">קישור לשיר אינו זמין. ישותף קישור לחיפוש במקום זאת.</string>
+    <string name="akou_share_unavailable">אין אפליקציה שיכולה לשתף את הקישור הזה.</string>
     </resources>

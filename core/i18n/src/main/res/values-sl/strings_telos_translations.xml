@@ -699,4 +699,24 @@
     <string name="telos_shizuku_started_text">Strežnik Telos Shizuku teče.</string>
     <string name="telos_sync_app_label">Sinhronizacija</string>
     <string name="telos_sync_engine_cloud">Oblak</string>
+    <string name="akou_retry">Poskusi znova</string>
+    <string name="akou_history_loading">Nalaganje zgodovine…</string>
+    <string name="akou_history_empty">Za zdaj še ni prepoznanih skladb. Tapnite kroglo, medtem ko se predvaja glasba.</string>
+    <string name="akou_history_all">Vsa zgodovina (%1$d)</string>
+    <string name="akou_history_search">Iskanje po zgodovini</string>
+    <string name="akou_clear_confirm">Odstraniti vse prepoznane skladbe iz zgodovine (%1$d)? Tega dejanja ni mogoče razveljaviti.</string>
+    <string name="akou_stop_listening">Ustavi poslušanje</string>
+    <string name="akou_favorite">Priljubljena</string>
+    <string name="akou_favorites">Priljubljene (%1$d)</string>
+    <string name="akou_favorites_empty">Za zdaj še ni priljubljenih skladb. Pripnite skladbo prek njenega menija.</string>
+    <string name="akou_pin">Pripni med priljubljene</string>
+    <string name="akou_unpin">Odstrani iz priljubljenih</string>
+    <string name="akou_deleted">Odstranjeno iz zgodovine</string>
+    <string name="akou_undo">Razveljavi</string>
+    <string name="akou_offline">Ni internetne povezave. Akou za prepoznavanje glasbe potrebuje internet.</string>
+    <string name="akou_network_unverified">Dostop do interneta ni potrjen. Prepoznavanje morda ne bo uspelo.</string>
+    <string name="akou_recording_elapsed">Snemanje · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Iskanje povezave do skladbe…</string>
+    <string name="akou_share_search_fallback">Povezava do skladbe ni na voljo. Namesto nje bo deljena povezava do iskanja.</string>
+    <string name="akou_share_unavailable">Nobena aplikacija ne more deliti te povezave.</string>
     </resources>

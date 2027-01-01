@@ -602,4 +602,24 @@
     <string name="telos_shizuku_started_text">Serwer Telos Shizuku działa.</string>
     <string name="telos_sync_app_label">Synchronizacja</string>
     <string name="telos_sync_engine_cloud">Chmura</string>
+    <string name="akou_retry">Spróbuj ponownie</string>
+    <string name="akou_history_loading">Wczytywanie historii…</string>
+    <string name="akou_history_empty">Nie rozpoznano jeszcze żadnych utworów. Dotknij kuli podczas odtwarzania muzyki.</string>
+    <string name="akou_history_all">Cała historia (%1$d)</string>
+    <string name="akou_history_search">Przeszukaj historię</string>
+    <string name="akou_clear_confirm">Usunąć wszystkie rozpoznane utwory z historii (%1$d)? Tej czynności nie można cofnąć.</string>
+    <string name="akou_stop_listening">Zatrzymaj nasłuchiwanie</string>
+    <string name="akou_favorite">Ulubiony</string>
+    <string name="akou_favorites">Ulubione (%1$d)</string>
+    <string name="akou_favorites_empty">Brak ulubionych utworów. Przypnij utwór za pomocą jego menu.</string>
+    <string name="akou_pin">Przypnij do ulubionych</string>
+    <string name="akou_unpin">Usuń z ulubionych</string>
+    <string name="akou_deleted">Usunięto z historii</string>
+    <string name="akou_undo">Cofnij</string>
+    <string name="akou_offline">Brak połączenia z internetem. Akou potrzebuje internetu do rozpoznawania muzyki.</string>
+    <string name="akou_network_unverified">Dostęp do internetu nie został potwierdzony. Rozpoznawanie może się nie powieść.</string>
+    <string name="akou_recording_elapsed">Nagrywanie · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Wyszukiwanie linku do utworu…</string>
+    <string name="akou_share_search_fallback">Link do utworu jest niedostępny. Zamiast niego udostępniany jest link do wyszukiwania.</string>
+    <string name="akou_share_unavailable">Żadna aplikacja nie może udostępnić tego linku.</string>
     </resources>

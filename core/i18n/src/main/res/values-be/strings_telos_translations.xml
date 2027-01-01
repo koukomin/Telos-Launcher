@@ -433,4 +433,24 @@
     <string name="telos_shizuku_started_text">Сервер Telos Shizuku запушчаны.</string>
     <string name="telos_sync_app_label">Сінхранізацыя</string>
     <string name="telos_sync_engine_cloud">Воблака</string>
+    <string name="akou_retry">Паўтарыць спробу</string>
+    <string name="akou_history_loading">Загрузка гісторыі…</string>
+    <string name="akou_history_empty">Пакуль няма распазнаных песень. Націсніце на сферу, калі гучыць музыка.</string>
+    <string name="akou_history_all">Уся гісторыя (%1$d)</string>
+    <string name="akou_history_search">Пошук па гісторыі</string>
+    <string name="akou_clear_confirm">Выдаліць усе распазнаныя песні з гісторыі (%1$d)? Гэта дзеянне нельга скасаваць.</string>
+    <string name="akou_stop_listening">Спыніць праслухоўванне</string>
+    <string name="akou_favorite">Абранае</string>
+    <string name="akou_favorites">Абранае (%1$d)</string>
+    <string name="akou_favorites_empty">Пакуль нічога няма ў абраным. Замацуйце песню праз яе меню.</string>
+    <string name="akou_pin">Замацаваць у абраным</string>
+    <string name="akou_unpin">Выдаліць з абранага</string>
+    <string name="akou_deleted">Выдалена з гісторыі</string>
+    <string name="akou_undo">Скасаваць</string>
+    <string name="akou_offline">Няма інтэрнэт-злучэння. Akou патрабуе доступу да інтэрнэту для распазнавання музыкі.</string>
+    <string name="akou_network_unverified">Доступ да інтэрнэту не пацверджаны. Распазнаванне можа не спрацаваць.</string>
+    <string name="akou_recording_elapsed">Запіс · %1$d / %2$d с</string>
+    <string name="akou_resolving_share">Пошук спасылкі на песню…</string>
+    <string name="akou_share_search_fallback">Спасылка на песню недаступная. Замест яе можна падзяліцца спасылкай на пошук.</string>
+    <string name="akou_share_unavailable">Няма праграмы, якая можа падзяліцца гэтай спасылкай.</string>
     </resources>

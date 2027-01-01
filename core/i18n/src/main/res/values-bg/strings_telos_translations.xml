@@ -708,4 +708,24 @@
     <string name="telos_sync_app_label">Синхронизация</string>
     <string name="telos_sync_engine_cloud">Облак</string>
     <string name="hc_high_volume_warning_text">Усилването над 100% може да изкриви звука или да повреди високоговорителя. Telos не носи отговорност за повреда на хардуера. Използвайте на свой риск.</string>
+    <string name="akou_retry">Опитайте отново</string>
+    <string name="akou_history_loading">Зареждане на историята…</string>
+    <string name="akou_history_empty">Все още няма разпознати песни. Докоснете сферата, докато звучи музика.</string>
+    <string name="akou_history_all">Цялата история (%1$d)</string>
+    <string name="akou_history_search">Търсене в историята</string>
+    <string name="akou_clear_confirm">Да се премахнат ли всички разпознати песни от историята (%1$d)? Това действие не може да бъде отменено.</string>
+    <string name="akou_stop_listening">Спиране на слушането</string>
+    <string name="akou_favorite">Любима</string>
+    <string name="akou_favorites">Любими (%1$d)</string>
+    <string name="akou_favorites_empty">Все още няма любими песни. Закачете песен чрез нейното меню.</string>
+    <string name="akou_pin">Закачи в любими</string>
+    <string name="akou_unpin">Премахни от любими</string>
+    <string name="akou_deleted">Премахнато от историята</string>
+    <string name="akou_undo">Отмени</string>
+    <string name="akou_offline">Няма интернет връзка. Akou се нуждае от интернет, за да разпознава музика.</string>
+    <string name="akou_network_unverified">Достъпът до интернет не е потвърден. Разпознаването може да е неуспешно.</string>
+    <string name="akou_recording_elapsed">Запис · %1$d / %2$d сек</string>
+    <string name="akou_resolving_share">Търсене на връзка към песента…</string>
+    <string name="akou_share_search_fallback">Връзката към песента не е налична. Вместо нея ще бъде споделена връзка за търсене.</string>
+    <string name="akou_share_unavailable">Няма приложение, което може да сподели тази връзка.</string>
 </resources>

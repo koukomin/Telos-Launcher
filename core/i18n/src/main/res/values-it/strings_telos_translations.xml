@@ -1001,4 +1001,24 @@
     <string name="backup_group_fit_summary">Passi, sonno, allenamenti e dati biometrici</string>
     <string name="preference_password_protection_summary">Richiedi autenticazione per aprire questa app</string>
     <string name="telos_cloned_apps_engine">Motore: %1$s</string>
+    <string name="akou_retry">Riprova</string>
+    <string name="akou_history_loading">Caricamento della cronologia…</string>
+    <string name="akou_history_empty">Nessun brano riconosciuto. Tocca la sfera mentre ascolti musica.</string>
+    <string name="akou_history_all">Tutta la cronologia (%1$d)</string>
+    <string name="akou_history_search">Cerca nella cronologia</string>
+    <string name="akou_clear_confirm">Rimuovere tutti i %1$d brani riconosciuti dalla cronologia? L’operazione non può essere annullata.</string>
+    <string name="akou_stop_listening">Interrompi l’ascolto</string>
+    <string name="akou_favorite">Preferito</string>
+    <string name="akou_favorites">Preferiti (%1$d)</string>
+    <string name="akou_favorites_empty">Nessun preferito. Fissa un brano tramite il suo menu.</string>
+    <string name="akou_pin">Fissa nei preferiti</string>
+    <string name="akou_unpin">Rimuovi dai preferiti</string>
+    <string name="akou_deleted">Rimosso dalla cronologia</string>
+    <string name="akou_undo">Annulla</string>
+    <string name="akou_offline">Nessuna connessione a Internet. Akou richiede Internet per riconoscere la musica.</string>
+    <string name="akou_network_unverified">L’accesso a Internet non è confermato. Il riconoscimento potrebbe non riuscire.</string>
+    <string name="akou_recording_elapsed">Registrazione · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Ricerca del link del brano…</string>
+    <string name="akou_share_search_fallback">Link del brano non disponibile. Verrà condiviso un link di ricerca.</string>
+    <string name="akou_share_unavailable">Nessuna app può condividere questo link.</string>
 </resources>

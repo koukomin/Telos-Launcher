@@ -579,4 +579,24 @@
     <string name="telos_shizuku_started_text">Telos Shizuku-serveren kører.</string>
     <string name="telos_sync_app_label">Synk</string>
     <string name="hc_high_volume_warning_text">Forstærkning over 100 % kan forvrænge lyden eller beskadige højttaleren. Telos er ikke ansvarlig for hardwareskader. Brug på eget ansvar.</string>
+    <string name="akou_retry">Prøv igen</string>
+    <string name="akou_history_loading">Indlæser historik…</string>
+    <string name="akou_history_empty">Ingen genkendte sange endnu. Tryk på kuglen, mens der spilles musik.</string>
+    <string name="akou_history_all">Hele historikken (%1$d)</string>
+    <string name="akou_history_search">Søg i historikken</string>
+    <string name="akou_clear_confirm">Fjern alle %1$d genkendte sange fra historikken? Dette kan ikke fortrydes.</string>
+    <string name="akou_stop_listening">Stop med at lytte</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favoritter (%1$d)</string>
+    <string name="akou_favorites_empty">Ingen favoritter endnu. Føj en sang til favoritter via dens menu.</string>
+    <string name="akou_pin">Føj til favoritter</string>
+    <string name="akou_unpin">Fjern fra favoritter</string>
+    <string name="akou_deleted">Fjernet fra historikken</string>
+    <string name="akou_undo">Fortryd</string>
+    <string name="akou_offline">Ingen internetforbindelse. Akou skal bruge internet for at genkende musik.</string>
+    <string name="akou_network_unverified">Internetadgang er ikke bekræftet. Genkendelse kan mislykkes.</string>
+    <string name="akou_recording_elapsed">Optager · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Finder et link til sangen…</string>
+    <string name="akou_share_search_fallback">Link til sangen er ikke tilgængeligt. Deler et søgelink i stedet.</string>
+    <string name="akou_share_unavailable">Ingen app kan dele dette link.</string>
 </resources>

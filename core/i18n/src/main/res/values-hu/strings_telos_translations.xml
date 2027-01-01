@@ -567,4 +567,24 @@
     <string name="telos_shizuku_started_text">A Telos Shizuku-kiszolgáló fut.</string>
     <string name="telos_sync_app_label">Szinkron</string>
     <string name="telos_sync_engine_cloud">Felhő</string>
+    <string name="akou_retry">Újra</string>
+    <string name="akou_history_loading">Előzmények betöltése…</string>
+    <string name="akou_history_empty">Még nincs felismert zeneszám. Koppintson a gömbre, miközben szól a zene.</string>
+    <string name="akou_history_all">Összes előzmény (%1$d)</string>
+    <string name="akou_history_search">Keresés az előzményekben</string>
+    <string name="akou_clear_confirm">Eltávolítja az összes felismert zeneszámot (%1$d) az előzményekből? Ez nem vonható vissza.</string>
+    <string name="akou_stop_listening">Hallgatás leállítása</string>
+    <string name="akou_favorite">Kedvenc</string>
+    <string name="akou_favorites">Kedvencek (%1$d)</string>
+    <string name="akou_favorites_empty">Még nincsenek kedvencek. Rögzítsen egy zeneszámot a hozzá tartozó menüből.</string>
+    <string name="akou_pin">Rögzítés a kedvencek közé</string>
+    <string name="akou_unpin">Eltávolítás a kedvencekből</string>
+    <string name="akou_deleted">Eltávolítva az előzményekből</string>
+    <string name="akou_undo">Visszavonás</string>
+    <string name="akou_offline">Nincs internetkapcsolat. Az Akou zenefelismeréséhez internetkapcsolat szükséges.</string>
+    <string name="akou_network_unverified">Az internetelérés nincs megerősítve. A felismerés sikertelen lehet.</string>
+    <string name="akou_recording_elapsed">Felvétel · %1$d / %2$d mp</string>
+    <string name="akou_resolving_share">Zeneszám hivatkozásának keresése…</string>
+    <string name="akou_share_search_fallback">A zeneszám hivatkozása nem érhető el. Helyette keresési hivatkozás kerül megosztásra.</string>
+    <string name="akou_share_unavailable">Egyetlen alkalmazás sem tudja megosztani ezt a hivatkozást.</string>
     </resources>

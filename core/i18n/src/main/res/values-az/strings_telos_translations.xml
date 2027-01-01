@@ -307,4 +307,24 @@
     <string name="telos_shizuku_started_text">Telos Shizuku serveri işləyir.</string>
     <string name="telos_sync_app_label">Sinxron</string>
     <string name="telos_sync_engine_cloud">Bulud</string>
+    <string name="akou_retry">Yenidən cəhd et</string>
+    <string name="akou_history_loading">Tarixçə yüklənir…</string>
+    <string name="akou_history_empty">Hələ tanınmış mahnı yoxdur. Musiqi səslənərkən dairəyə toxunun.</string>
+    <string name="akou_history_all">Bütün tarixçə (%1$d)</string>
+    <string name="akou_history_search">Tarixçədə axtar</string>
+    <string name="akou_clear_confirm">Tanınmış %1$d mahnının hamısı tarixçədən silinsin? Bu əməliyyatı geri qaytarmaq olmur.</string>
+    <string name="akou_stop_listening">Dinləməni dayandır</string>
+    <string name="akou_favorite">Seçilmiş</string>
+    <string name="akou_favorites">Seçilmişlər (%1$d)</string>
+    <string name="akou_favorites_empty">Hələ seçilmiş mahnı yoxdur. Mahnını öz menyusundan seçilmişlərə bərkidin.</string>
+    <string name="akou_pin">Seçilmişlərə bərkit</string>
+    <string name="akou_unpin">Seçilmişlərdən sil</string>
+    <string name="akou_deleted">Tarixçədən silindi</string>
+    <string name="akou_undo">Geri al</string>
+    <string name="akou_offline">İnternet bağlantısı yoxdur. Akou musiqini tanımaq üçün internetə ehtiyac duyur.</string>
+    <string name="akou_network_unverified">İnternetə çıxış təsdiqlənməyib. Tanıma uğursuz ola bilər.</string>
+    <string name="akou_recording_elapsed">Yazılır · %1$d / %2$d san</string>
+    <string name="akou_resolving_share">Mahnının keçidi axtarılır…</string>
+    <string name="akou_share_search_fallback">Mahnının keçidi əlçatan deyil. Əvəzində axtarış keçidi paylaşılır.</string>
+    <string name="akou_share_unavailable">Bu keçidi paylaşa bilən tətbiq yoxdur.</string>
     </resources>
