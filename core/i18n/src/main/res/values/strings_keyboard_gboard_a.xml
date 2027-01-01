@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbg_a_show_tools">Show toolbar</string>
+    <string name="kbg_a_show_suggestions">Show suggestions</string>
+    <string name="kbg_a_voice_typing">Voice typing</string>
+    <string name="kbg_a_text_editing">Text editing</string>
+    <string name="kbg_a_settings">Keyboard settings</string>
+    <string name="kbg_a_state_on">On</string>
+    <string name="kbg_a_state_off">Off</string>
+    <string name="kbg_a_suggestion_top">Top suggestion, %1$s</string>
+    <string name="kbg_a_suggestion_verbatim">Keep what you typed, %1$s</string>
+    <string name="kbg_a_suggestion_use">Use suggestion</string>
+    <string name="kbg_a_suggestion_remove">Remove suggestion</string>
+    <string name="kbg_a_incognito_active">Incognito mode is on. Suggestions and learning are off.</string>
+    <string name="kbg_a_private_field">Private field, learning is off</string>
+    <string name="kbg_a_clipboard_paste_text">Paste: %1$s</string>
+</resources>

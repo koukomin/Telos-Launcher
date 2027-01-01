@@ -20,7 +20,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -53,6 +57,12 @@ fun TelosKeyboardView(
     onToggleClipboardPin: ((ClipboardItem) -> Unit)? = null,
     hasEditor: Boolean = true,
     hasSelection: Boolean = true,
+    // Wiring (service): route to keyboard settings; null hides the toolbar
+    // settings shortcut instead of showing a dead button.
+    onOpenKeyboardSettings: (() -> Unit)? = null,
+    // Wiring (service/dictionary): long-press a suggestion to forget it;
+    // null disables the long press until a forget-word API exists.
+    onRemoveSuggestion: ((String) -> Unit)? = null,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -71,31 +81,79 @@ fun TelosKeyboardView(
                 .navigationBarsPadding()
                 .padding(start = 3.dp, end = 3.dp, top = 4.dp, bottom = 4.dp)
         ) {
-            val suggestions = if (state.keyboardMode == KeyboardMode.Letters && !state.privateMode) {
+            val suggestions = if (state.keyboardMode == KeyboardMode.Letters && TelosKeyboardAppearance.suggestionsVisible(state.privateMode)) {
                 TelosKeyboardBuffer.activeSuggestions.toList()
             } else emptyList()
-            var showTools by remember(suggestions.isEmpty(), state.keyboardMode) {
-                mutableStateOf(suggestions.isEmpty())
-            }
+            // Gboard strip behaviour: with no suggestions the strip is the
+            // toolbar (emoji/clipboard/voice shortcuts); with suggestions the
+            // apps button pins the toolbar over them until tapped back. The
+            // pin survives suggestion changes instead of resetting whenever
+            // the list empties or refills, and the strip is never blank.
+            var toolsPinned by remember(state.editorGeneration) { mutableStateOf(false) }
+            val showTools = suggestions.isEmpty() || toolsPinned
 
             Row(
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.isListeningVoice) {
-                    KeyboardToolbar(onVibrate, onToggleIncognito, onSwitchLanguage, onPasteClipboardItem, onStartVoiceTyping)
-                } else {
-                    KeyboardRoundTool(
-                        icon = if (showTools) BaseR.drawable.arrow_back_24px else BaseR.drawable.apps_24px,
-                        label = stringResource(if (showTools) I18nR.string.hc_back else I18nR.string.hc_more),
-                        selected = showTools,
-                        onClick = { onVibrate(); showTools = !showTools },
+                    KeyboardToolbar(
+                        onVibrate, onToggleIncognito, onSwitchLanguage,
+                        onPasteClipboardItem, onStartVoiceTyping,
+                        onOpenKeyboardSettings = onOpenKeyboardSettings,
                     )
+                } else {
+                    val canShowSuggestions = toolsPinned && suggestions.isNotEmpty()
+                    KeyboardRoundTool(
+                        icon = if (canShowSuggestions) BaseR.drawable.arrow_back_24px else BaseR.drawable.apps_24px,
+                        label = stringResource(
+                            if (canShowSuggestions) I18nR.string.kbg_a_show_suggestions
+                            else I18nR.string.kbg_a_show_tools
+                        ),
+                        selected = showTools,
+                        // Nothing to go back to while the strip has no
+                        // suggestions; the toolbar is already showing.
+                        enabled = suggestions.isNotEmpty(),
+                        onClick = { onVibrate(); toolsPinned = !toolsPinned },
+                    )
+                    if (state.privateMode) {
+                        // Persistent incognito badge inside the strip (the
+                        // toolbar lock can scroll out of sight, and a banner
+                        // row would shift the keys when toggled).
+                        val incognitoLabel = stringResource(I18nR.string.kbg_a_incognito_active)
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(50))
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = incognitoLabel
+                                    liveRegion = LiveRegionMode.Polite
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(BaseR.drawable.lock_24px),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                     Box(Modifier.weight(1f)) {
                         if (showTools) {
-                            KeyboardToolbar(onVibrate, onToggleIncognito, onSwitchLanguage, onPasteClipboardItem, onStartVoiceTyping)
+                            KeyboardToolbar(
+                                onVibrate, onToggleIncognito, onSwitchLanguage,
+                                onPasteClipboardItem, onStartVoiceTyping,
+                                onOpenKeyboardSettings = onOpenKeyboardSettings,
+                            )
                         } else {
-                            KeyboardCandidateStrip(suggestions) { word ->
+                            KeyboardCandidateStrip(
+                                suggestions = suggestions,
+                                typedWord = TelosKeyboardBuffer.currentWordBuffer,
+                                onRemoveSuggestion = onRemoveSuggestion?.let { remove ->
+                                    { word: String -> onVibrate(); remove(word) }
+                                },
+                            ) { word ->
                                 onVibrate()
                                 onSelectSuggestion(word)
                             }
@@ -103,19 +161,11 @@ fun TelosKeyboardView(
                     }
                     KeyboardRoundTool(
                         icon = BaseR.drawable.mic_24px,
-                        label = stringResource(I18nR.string.desktop_perm_microphone),
+                        label = stringResource(I18nR.string.kbg_a_voice_typing),
                         selected = false,
                         onClick = { onVibrate(); onStartVoiceTyping() },
                     )
                 }
-            }
-            if (state.privateMode) {
-                Text(
-                    text = stringResource(I18nR.string.keyboard_incognito_title),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                )
             }
             credentialStrip()
 
@@ -209,7 +259,7 @@ fun TelosKeyboardView(
                 // Floating Key Preview Bubble (Magnifier)
                 val previewText = state.activeKeyPreview
                 val keyBounds = state.activeKeyBounds
-                if (previewText != null && keyBounds != null && !state.privateMode) {
+                if (previewText != null && keyBounds != null && !state.privateMode && TelosKeyboardAppearance.keyPreviewEnabled) {
                     val bubblePx = with(LocalDensity.current) { 54.dp.toPx() }
                     val x = (keyBounds.center.x - gridOrigin.x - bubblePx / 2)
                         .coerceIn(0f, (gridWidth - bubblePx).coerceAtLeast(0f))
@@ -227,7 +277,7 @@ fun TelosKeyboardView(
 @Composable
 private fun GlideTypingTrailOverlay() {
     val pathColor = TelosKeyboardAppearance.accent
-    val pts = TelosGlideTyping.currentPathPoints.toList()
+    val pts = TelosGlideTyping.trailPoints()
     if (pts.size > 1) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val p = Path()

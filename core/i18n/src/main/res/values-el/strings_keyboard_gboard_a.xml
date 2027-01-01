@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbg_a_show_tools">Εμφάνιση εργαλείων</string>
+    <string name="kbg_a_show_suggestions">Εμφάνιση προτάσεων</string>
+    <string name="kbg_a_voice_typing">Φωνητική πληκτρολόγηση</string>
+    <string name="kbg_a_text_editing">Επεξεργασία κειμένου</string>
+    <string name="kbg_a_settings">Ρυθμίσεις πληκτρολογίου</string>
+    <string name="kbg_a_state_on">Ενεργό</string>
+    <string name="kbg_a_state_off">Ανενεργό</string>
+    <string name="kbg_a_suggestion_top">Κορυφαία πρόταση, %1$s</string>
+    <string name="kbg_a_suggestion_verbatim">Διατήρηση όσων έγραψες, %1$s</string>
+    <string name="kbg_a_suggestion_use">Χρήση πρότασης</string>
+    <string name="kbg_a_suggestion_remove">Αφαίρεση πρότασης</string>
+    <string name="kbg_a_incognito_active">Η λειτουργία ανώνυμης πληκτρολόγησης είναι ενεργή. Οι προτάσεις και η εκμάθηση είναι ανενεργές.</string>
+    <string name="kbg_a_private_field">Ιδιωτικό πεδίο, η εκμάθηση είναι ανενεργή</string>
+    <string name="kbg_a_clipboard_paste_text">Επικόλληση: %1$s</string>
+</resources>
