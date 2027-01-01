@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">إبقاء بيانات الهاتف مفعّلة أثناء التشغيل وعمليات النقل</string>
+    <string name="battery_protect_active_data_summary">يُبقي بيانات الهاتف مفعّلة عند رصد تنزيلات Telos أو تشغيل الصوت أو حركة بيانات شبكة الهاتف. ينتظر 30 ثانية من دون نشاط قبل إيقاف البيانات. إذا تعذّر التحقق من النشاط، تظل البيانات مفعّلة؛ وقد لا يتم رصد بعض عمليات البث الخارجية.</string>
+    <string name="battery_weather_owned_data_summary">يُفعّل الموقع لمدة 45 ثانية تقريباً. لا يستعيد بيانات الهاتف مؤقتاً إلا إذا كان Telos قد أوقفها خلال فترة إطفاء الشاشة الحالية.</string>
+    <string name="battery_sync_owned_data_summary">يطلب مزامنة الحساب. لا يستعيد بيانات الهاتف مؤقتاً إلا إذا كان Telos قد أوقفها خلال فترة إطفاء الشاشة الحالية.</string>
+</resources>

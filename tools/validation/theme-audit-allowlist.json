@@ -202,7 +202,7 @@
       "hex_color",
       "named_color"
     ],
-    "reason": "Screen-light emitted colours (SCREEN_COLORS) and black/white contrast on the fullscreen light overlay and swatch check are the light the user asked for, not chrome; chrome accents are telosAccentFor. Other categories stay gated."
+    "reason": "Screen-light emitted colours (SCREEN_COLORS) and black/white contrast on the fullscreen light overlay and swatch check are the light the user asked for, not chrome; chrome uses Material theme tokens. Other categories stay gated."
   },
   {
     "glob": "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightPowerTools.kt",

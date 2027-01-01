@@ -37,6 +37,9 @@ internal fun FitPortionFields(
             label = { Text(if (useHousehold && servingLabel != null) servingLabel else stringResource(I18nR.string.fit_serving_grams)) },
             singleLine = true,
             isError = !valid,
+            supportingText = if (!valid) {
+                { Text(stringResource(I18nR.string.fit_check_values)) }
+            } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -60,7 +63,9 @@ internal fun FitEditPortionDialog(meal: LoggedMeal, onDismiss: () -> Unit, onSav
                     Text(meal.name, style = MaterialTheme.typography.titleMedium)
                     FitPortionFields(quantity, { quantity = it }, meal.household, household, {
                         household = it
-                        quantity = if (it) "1" else FitServing.display(grams ?: meal.servingGrams)
+                        // Keep the same mass when switching units, not reset to 1.
+                        quantity = if (it) FitServing.display((grams ?: meal.servingGrams) / (meal.household?.grams ?: 1.0))
+                            else FitServing.display(grams ?: meal.servingGrams)
                     }, adjusted != null)
                 }
                 if (adjusted != null) item { NutritionFactList(FitNutritionFacts.known(adjusted)) }

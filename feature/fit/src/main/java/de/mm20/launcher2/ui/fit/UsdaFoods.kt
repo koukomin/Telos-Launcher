@@ -16,12 +16,13 @@ object UsdaFoods {
 
     internal fun decodeSearch(raw: String): List<FoodProduct> {
         val foods = JSONObject(raw).optJSONArray("foods") ?: throw IOException("Incomplete USDA response")
-        return (0 until foods.length()).mapNotNull { i ->
+        return (0 until minOf(foods.length(), 50)).mapNotNull { i ->
             val food = foods.optJSONObject(i) ?: return@mapNotNull null
-            val name = food.optString("description").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val name = food.optString("description")
+                .filter { !it.isISOControl() }.trim().takeIf(String::isNotBlank) ?: return@mapNotNull null
             val array = food.optJSONArray("foodNutrients")
             val rows = (0 until (array?.length() ?: 0)).mapNotNull { array?.optJSONObject(it) }
-                .associateBy { it.optInt("nutrientId") }
+                .groupBy { it.optInt("nutrientId") }.mapValues { it.value.first() }
             fun amount(unit: String, vararg ids: Int): Float? = ids.asSequence().firstNotNullOfOrNull { id ->
                 rows[id]?.takeIf { it.optString("unitName").uppercase(Locale.ROOT) == unit }
                     ?.optDouble("value")?.toFloat()?.takeIf { it.isFinite() && it >= 0f }

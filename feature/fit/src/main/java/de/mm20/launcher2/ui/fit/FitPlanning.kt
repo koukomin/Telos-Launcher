@@ -34,14 +34,18 @@ internal object FitPlanningCodec {
     private fun validTitle(title: String) = title.isNotBlank() && title.length <= 160
     private fun validId(id: String) = id.isNotBlank() && id.length <= 300
 
+    private fun validMoveKey(key: String?) = key == null || (key.isNotBlank() && key.length <= 64)
+
     fun validRoutine(routine: FitRoutine) = validId(routine.id) && validTitle(routine.title) &&
         routine.moves.size in 1..20 && routine.moves.all {
-            validTitle(it.name) && it.sets in 1..10 && it.reps in 1..999 && it.kg.isFinite() && it.kg in 0.0..2000.0
+            validTitle(it.name) && it.sets in 1..10 && it.reps in 1..999 && it.kg.isFinite() &&
+                it.kg in 0.0..2000.0 && validMoveKey(it.moveKey)
         }
 
     fun validTraining(workout: FitTraining) = validId(workout.id) && validTitle(workout.title) && validDate(workout.day) &&
         (workout.routineId == null || validId(workout.routineId)) && workout.sets.size in 1..200 && workout.sets.all {
-            validTitle(it.name) && it.reps in 1..999 && it.kg.isFinite() && it.kg in 0.0..2000.0
+            validTitle(it.name) && it.reps in 1..999 && it.kg.isFinite() && it.kg in 0.0..2000.0 &&
+                validMoveKey(it.moveKey)
         }
 
     fun encodeRoutine(item: FitRoutine) = json.encodeToString(FitRoutine.serializer(), item)
@@ -65,6 +69,7 @@ internal object FitPlanningCodec {
     fun decodePlan(raw: String): FitPlannedMeal {
         val row = JSONObject(raw)
         val links = row.optJSONArray("loggedIds")
+        require((links?.length() ?: 0) <= 100)
         val loggedIds = (0 until (links?.length() ?: 0)).map { links!!.getString(it) }
         val plan = FitPlannedMeal(row.getString("id"), row.getString("day"), row.getString("title"),
             row.getString("category"), meals(row), loggedIds)
@@ -84,7 +89,8 @@ internal object FitPlanningCodec {
 
     fun previousSets(workouts: List<FitTraining>, movement: String, moveKey: String? = null): List<FitTrainingSet> {
         val target = movement.trim().lowercase(Locale.ROOT)
-        return workouts.firstNotNullOfOrNull { workout ->
+        // Do not depend on caller ordering: the most recent day wins.
+        return workouts.sortedByDescending { it.day }.firstNotNullOfOrNull { workout ->
             workout.sets.filter { if (moveKey != null) it.moveKey == moveKey else it.name.trim().lowercase(Locale.ROOT) == target }.takeIf { it.isNotEmpty() }
         }.orEmpty()
     }

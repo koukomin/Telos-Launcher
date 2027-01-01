@@ -12,7 +12,8 @@ import kotlinx.coroutines.withContext
 internal object FitFoodMatching {
     private val marks = Regex("\\p{M}+")
     fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
-        .replace(marks, "").lowercase(Locale.ROOT).replace('ς', 'σ').trim()
+        .replace(marks, "").lowercase(Locale.ROOT).replace('ς', 'σ')
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     fun score(name: String, query: String): Int? {
         val n = normalize(name)
@@ -20,11 +21,15 @@ internal object FitFoodMatching {
         if (q.isEmpty()) return 3
         val fallback = OpenFoodFactsApi.englishFallback(query)?.let(::normalize)
         val translatedName = OpenFoodFactsApi.englishFallback(name)?.let(::normalize)
+        val nameTokens = n.split(' ').filter(String::isNotEmpty).toSet()
+        val queryTokens = q.split(' ').filter(String::isNotEmpty)
         return when {
             n == q -> 0
             n.startsWith(q) -> 1
             fallback != null && (n == fallback || translatedName == fallback) -> 2
-            n.contains(q) || (fallback != null && n.contains(fallback)) -> 3
+            // Word order in catalog names varies ("yogurt, Greek" vs "Greek yogurt").
+            queryTokens.isNotEmpty() && queryTokens.all { it in nameTokens } -> 3
+            n.contains(q) || (fallback != null && n.contains(fallback)) -> 4
             else -> null
         }
     }

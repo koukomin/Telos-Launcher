@@ -75,13 +75,15 @@ internal fun FitTodaySettings(layout: FitTodayLayout, onChange: (FitTodayLayout)
                             val name = stringResource(card.label)
                             Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             val visible = card !in layout.hidden
+                            val switchLabel = stringResource(I18nR.string.fit_today_show_card, name)
                             Switch(visible, onCheckedChange = { show ->
                                 onChange(layout.copy(hidden = if (show) layout.hidden - card else layout.hidden + card))
-                            }, modifier = Modifier.semantics { contentDescription = name })
+                            }, modifier = Modifier.semantics { contentDescription = switchLabel })
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             TextButton(enabled = index > 0, onClick = { onChange(layout.move(card, 0)) }) {
-                                Text(stringResource(I18nR.string.notes_pin))
+                                // This moves the card to the top; it does not pin it.
+                                Text(stringResource(I18nR.string.fit_move_top))
                             }
                             TextButton(enabled = index > 0, onClick = { onChange(layout.move(card, index - 1)) }) {
                                 Text(stringResource(I18nR.string.pdft_move_up))

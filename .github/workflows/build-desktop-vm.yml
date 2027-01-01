@@ -1,19 +1,50 @@
 name: Build Telos Desktop Android VM (All Platforms)
 
-# The Android release workflow dispatches this after publishing a verified tag.
-# Manual reruns use the same release tag; do not create or move Android releases.
+# Hosts have their own build/release lifecycle; Android APKs are fetched at runtime.
 on:
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/build-desktop-vm.yml'
       - 'tools/telos-android-vm/**'
-      - 'tools/release-shizuku-native-check*.py'
-      - 'libs/shizuku-next/**'
+      - 'assets/icons/Telos.png'
+      - 'global.json'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'tools/global.json'
+      - 'tools/Directory.Build.*'
+      - 'tools/Directory.Packages.props'
+      - 'tools/NuGet.Config'
+      - 'tools/nuget.config'
+      - 'tools/release-assets*.py'
+      - 'tools/publish-release*'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-desktop-vm.yml'
+      - '.github/workflows/build-windows-vm.yml'
+      - 'tools/telos-android-vm/**'
+      - 'assets/icons/Telos.png'
+      - 'global.json'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'nuget.config'
+      - 'tools/global.json'
+      - 'tools/Directory.Build.*'
+      - 'tools/Directory.Packages.props'
+      - 'tools/NuGet.Config'
+      - 'tools/nuget.config'
+      - 'tools/release-assets*.py'
+      - 'tools/publish-release*'
+      - 'tools/validation/check_github_security_gate.py'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: telos-desktop-vm-${{ github.ref }}
@@ -21,6 +52,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  validate-runtime-update:
+    name: Validate VM update/download policy (no guest boot)
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet run --project tools/telos-android-vm/tests/TelosAndroidVm.UpdateTests/TelosAndroidVm.UpdateTests.csproj -c Release
+
   validate-desktop:
     name: Validate Avalonia desktop compilation
     if: github.event_name == 'pull_request'
@@ -38,7 +81,7 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r linux-x64 --self-contained true
-      - run: python tools/release-shizuku-native-check-test.py
+      - run: python tools/release-assets-test.py
       - run: bash tools/telos-android-vm/scripts/test_package_linux_appimage.sh
 
   validate-windows:
@@ -78,7 +121,7 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet pillow
           python3 tools/telos-android-vm/scripts/make_icons.py assets/icons/Telos.png tools/telos-android-vm/src/TelosAndroidVm
-          VERSION="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION="2.0.$GITHUB_RUN_NUMBER"
           for ARCH in x64 arm64; do
             STAGE="$RUNNER_TEMP/macos-$ARCH-stage"
             DMG="$RUNNER_TEMP/telos-macos-$ARCH.dmg"
@@ -95,182 +138,11 @@ jobs:
             hdiutil verify "$DMG"
           done
 
-  build-x86-apk:
-    name: Build Telos x86_64 APK
-    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Confirm this Android release exists
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
-        with:
-          cache-provider: basic
-          cache-read-only: false
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-      - name: Install NDK
-        run: |
-          NDK="ndk;27.0.12077973"
-          for attempt in 1 2 3; do
-            yes | sdkmanager --install "$NDK" && exit 0
-            echo "NDK install attempt $attempt failed, retrying"
-            sleep 8
-          done
-          echo "::error::Failed to install $NDK after 3 attempts"
-          exit 1
-      - name: Prepare repository signing key
-        if: github.event_name != 'pull_request'
-        env:
-          KEYSTORE: ${{ secrets.KEYSTORE }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/keystore"
-          if [ -z "$KEYSTORE" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
-            echo "::error::All four repository signing secrets are required; refusing a different signing identity."
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/keystore/keystore.jks"
-          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "SIGNING_KEY_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
-          echo "KS_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "KS_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "KS_KEY_PASS=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
-
-      - name: Download SIP native libraries
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release download sip-libs --pattern sip-libs.tar.gz --dir "$RUNNER_TEMP"; then
-            tar -xzf "$RUNNER_TEMP/sip-libs.tar.gz" -C sip-native
-            if [ ! -f sip-native/distribution/baresip/lib/x86_64/libbaresip.a ]; then
-              echo "::notice::SIP release has no x86_64 payload; building VM APK without optional SIP engine"
-              rm -rf sip-native/distribution
-            fi
-          else
-            echo "No SIP libraries released yet, building without the SIP engine"
-          fi
-
-      - name: Build Release APK (x86_64)
-        env:
-          GRADLE_OPTS: "-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC"
-        run: >-
-          ./gradlew :app:app:assembleDefaultRelease -Ptelos.abi=x86_64
-          --no-daemon --max-workers=2 --stacktrace --console=plain
-          -Dorg.gradle.parallel=true -Pkotlin.compiler.execution.strategy=in-process
-          '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8'
-
-      - name: Verify packaged native ABIs
-        env:
-          EXPECTED_ABI: x86_64
-        run: python3 tools/release-apk-check.py
-
-      - name: Verify Shizuku payloads and 16 KB ELF alignment
-        run: python3 tools/release-shizuku-native-check.py --allow-x86-64
-
-      - name: Align and Sign APK with v1/v2/v3/v4 & 16KB Page Alignment
-        if: github.event_name != 'pull_request'
-        env:
-          EXPECTED_TAG: ${{ github.ref_name }}
-        run: |
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          ZIPALIGN="$BUILD_TOOLS/zipalign"
-          APKSIGNER="$BUILD_TOOLS/apksigner"
-
-          RAW_APK=$(ls app/app/build/outputs/apk/default/release/*.apk | head -n 1)
-          ALIGNED_APK="$RUNNER_TEMP/telos-x86_64-aligned.apk"
-          FINAL_APK="$RUNNER_TEMP/out/telos-x86_64.apk"
-
-          mkdir -p "$RUNNER_TEMP/out"
-
-          # Align native library ZIP entries to 16 KB; other entries to 4 bytes.
-          "$ZIPALIGN" -P 16 -f -v 4 "$RAW_APK" "$ALIGNED_APK"
-
-          # Sign with v1, v2, v3, and v4 (generates .idsig file alongside)
-          "$APKSIGNER" sign \
-            --ks "$RUNNER_TEMP/keystore/keystore.jks" \
-            --ks-pass "pass:$KS_PASS" \
-            --ks-key-alias "$KS_ALIAS" \
-            --key-pass "pass:$KS_KEY_PASS" \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            --v4-signing-enabled true \
-            --out "$FINAL_APK" \
-            "$ALIGNED_APK"
-
-          "$ZIPALIGN" -c -P 16 -v 4 "$FINAL_APK"
-
-          # Verify signature schemes
-          "$APKSIGNER" verify --verbose --print-certs "$FINAL_APK"
-
-          VERSION_NAME=$(sed -n 's/^versionName=//p' version.properties)
-          VERSION_CODE=$(sed -n 's/^versionCode=//p' version.properties)
-          if [ "v$VERSION_NAME" != "$EXPECTED_TAG" ]; then
-            echo "::error::APK versionName (v$VERSION_NAME) does not match release tag ($EXPECTED_TAG)"
-            exit 1
-          fi
-          BADGING=$("$BUILD_TOOLS/aapt" dump badging "$FINAL_APK")
-          [[ "$BADGING" == *"versionName='$VERSION_NAME'"* ]]
-          [[ "$BADGING" == *"versionCode='$VERSION_CODE'"* ]]
-
-      - name: Upload APK artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: telos-vm-x86_64
-          if-no-files-found: error
-          path: |
-            ${{ runner.temp }}/out/telos-x86_64.apk
-            ${{ runner.temp }}/out/telos-x86_64.apk.idsig
-
-
-  publish-x86-apk:
-    name: Attach signed x86_64 APK to existing release
-    needs: build-x86-apk
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: telos-vm-x86_64
-          path: release-assets
-      - run: |
-          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
-          gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
-
   package-desktop:
     name: Build ${{ matrix.rid }}
+    needs: validate-runtime-update
     runs-on: ${{ matrix.os }}
-    needs: build-x86-apk
-    # ARM desktop builds can complete even if the independent x86 APK fails.
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -279,60 +151,37 @@ jobs:
           - rid: win-x64
             os: windows-latest
             arch: x64
-            apk: telos-x86_64.apk
           - rid: win-arm64
             os: windows-latest
             arch: arm64
-            apk: telos-arm64-v8a.apk
           # Both DMGs can be cross-packaged on an Intel host: .NET targets the
           # explicit RID and hdiutil does not execute the target binary. This
           # avoids the unavailable macOS ARM64 hosted runner pool.
           - rid: osx-arm64
             os: macos-15-intel
             arch: arm64
-            apk: telos-arm64-v8a.apk
           - rid: osx-x64
             os: macos-15-intel
             arch: x64
-            apk: telos-x86_64.apk
           - rid: linux-x64
             os: ubuntu-latest
             arch: x64
-            apk: telos-x86_64.apk
           - rid: linux-arm64
             os: ubuntu-24.04-arm
             arch: arm64
-            apk: telos-arm64-v8a.apk
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Resolve version from published release
+      - name: Resolve independent host version
         id: ver
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Download signed x86_64 APK artifact
-        if: matrix.apk == 'telos-x86_64.apk'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: telos-vm-x86_64
-          path: tools/telos-android-vm/apk-cache
-
-      - name: Download signed ARM64 APK from this release
-        if: matrix.apk == 'telos-arm64-v8a.apk'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern telos-arm64-v8a.apk --dir tools/telos-android-vm/apk-cache
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[0-9]+$ ]]
+          test "$GITHUB_RUN_NUMBER" -lt 65535
+          echo "version=2.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python & generate Telos icons
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -363,8 +212,10 @@ jobs:
             -o tools/telos-android-vm/dist-stage
           cp tools/telos-android-vm/android.lock.json tools/telos-android-vm/dist-stage/android.lock.json
           cp tools/telos-android-vm/src/TelosAndroidVm/telos.* tools/telos-android-vm/dist-stage/
-          test -s "tools/telos-android-vm/apk-cache/${{ matrix.apk }}"
-          cp "tools/telos-android-vm/apk-cache/${{ matrix.apk }}" "tools/telos-android-vm/dist-stage/${{ matrix.apk }}"
+          if find tools/telos-android-vm/dist-stage -iname '*.apk' -o -iname '*.idsig' | grep -q .; then
+            echo '::error::Host package must not embed an Android APK or signature.'
+            exit 1
+          fi
 
       - name: Package Windows (${{ matrix.arch }}) Portable ZIP + Setup EXE
         if: startsWith(matrix.rid, 'win-')
@@ -532,29 +383,41 @@ jobs:
           path: tools/telos-android-vm/release-out/*
           if-no-files-found: error
 
-  publish-release:
-    name: Attach available desktop packages to the existing release
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    needs: package-desktop
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+  release:
+    name: Verify and publish Telos Desktop VM packages
+    needs: [package-desktop]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
+      actions: read
+      security-events: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Download successful platform packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          pattern: telos-desktop-*
-          path: all-release-assets
-          merge-multiple: true
-
-      - name: Generate SHA256SUMS.txt and upload assets to existing published release
+          fetch-depth: 0
+      - name: Require existing repository security gate
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          SECURITY_GATE_TOKEN: ${{ secrets.SECURITY_GATE_TOKEN }}
+        run: |
+          if [ -n "$SECURITY_GATE_TOKEN" ]; then
+            python3 tools/validation/check_github_security_gate.py --require-full-access
+          else
+            python3 tools/validation/check_github_security_gate.py
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: release-artifacts
+          pattern: telos-desktop-*
+          merge-multiple: false
+      - name: Stage exact inventory and publish independent release
         run: |
           set -euo pipefail
-          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
-          (cd all-release-assets && sha256sum * > SHA256SUMS.txt)
-          ls -lh all-release-assets
-          gh release upload "$TAG" all-release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          TAG="desktop-v2.0.$GITHUB_RUN_NUMBER-$GITHUB_SHA"
+          python3 tools/release-assets-test.py
+          python3 tools/release-assets.py stage "$TAG" release-artifacts release-assets
+          printf '%s\n' 'Telos Desktop VM separate distribution channel.' "Source commit: $GITHUB_SHA" 'See the [desktop setup guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/desktop-and-linux.html).' 'The VM fetches the latest verified stable Android APK at runtime; no APK is bundled.' 'Experimental desktop software: packaging success does not establish guest boot or device compatibility.' > "$RUNNER_TEMP/notes.md"
+          bash tools/publish-release.sh "$TAG" release-assets "$RUNNER_TEMP/notes.md"

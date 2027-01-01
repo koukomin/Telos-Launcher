@@ -32,6 +32,7 @@ class FitHealthRationaleActivity : ComponentActivity() {
                     Text(stringResource(I18nR.string.fit_title), style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(I18nR.string.fit_sources_intro), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(I18nR.string.fit_medical_read_only), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.fit_share_health_summary), style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { finish() }) {
                         Text(stringResource(I18nR.string.hc_close))
                     }

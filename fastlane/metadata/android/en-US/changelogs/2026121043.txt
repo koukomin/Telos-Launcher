@@ -1,0 +1,8 @@
+- chore(ci): Automated daily library & dependency check - 2027-01-01
+- docs(vm): clarify compact reclaims space without shrinking virtual quota
+- docs: reconcile independent release channels, APK variants and embedded AppOps
+- fix(files): resolve workspace tab accents through active theme
+- fix(store): resolve category chips through theme accents
+- refactor(ui): use theme tokens for shared gauges and HUD chrome
+- refactor(theme): use shared theme accents in favorite media drawer
+- chore(theme): 
