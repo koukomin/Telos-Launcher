@@ -15,6 +15,7 @@ enum class KeyboardMode {
     Clipboard,
     TextEditing,
     Numpad,
+    Layout,
 }
 
 enum class OneHandedSide {
@@ -34,6 +35,24 @@ data class ClipboardItem(
 
 object TelosKeyboardState {
     var isIncognitoMode by mutableStateOf(false)
+        private set
+    internal var onIncognitoChanged: (() -> Unit)? = null
+
+    /** Both the settings switch and IME toolbar use the same privacy boundary. */
+    fun updateIncognito(enabled: Boolean) {
+        if (isIncognitoMode == enabled) return
+        isIncognitoMode = enabled
+        if (privateMode) {
+            activeKeyPreview = null
+            activeKeyBounds = null
+            lastClipboardText = ""
+            lastClipboardItem = null
+            clipboardItems = emptyList()
+            emojiSearchQuery = ""
+            TelosKeyboardBuffer.clear()
+        }
+        onIncognitoChanged?.invoke()
+    }
     internal var privateEditor by mutableStateOf(false)
     val privateMode: Boolean
         get() = isIncognitoMode || privateEditor

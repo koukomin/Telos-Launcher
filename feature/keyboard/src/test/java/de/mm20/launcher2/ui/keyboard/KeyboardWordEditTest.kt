@@ -19,6 +19,15 @@ class KeyboardWordEditTest {
     }
 
     @Test
+    fun backwardWordDeletionHandlesWhitespaceCombiningMarksAndSurrogates() {
+        assertEquals(6, keyboardPreviousWordLength("hello world "))
+        assertEquals(3, keyboardPreviousWordLength("one  δύο"))
+        assertEquals(2, keyboardPreviousWordLength("hi 😀"))
+        assertEquals(2, keyboardPreviousWordLength("x e\u0301"))
+        assertEquals(0, keyboardPreviousWordLength(""))
+    }
+
+    @Test
     fun blankPrefixCannotReplaceAnEditorSelection() {
         assertNull(KeyboardWordEdit.suggestion("", "word"))
     }

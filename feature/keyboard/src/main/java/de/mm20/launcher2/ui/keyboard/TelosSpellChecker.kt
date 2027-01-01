@@ -55,6 +55,33 @@ object TelosKeyboardDictionary {
 
     private val downloadedWords = java.util.concurrent.ConcurrentHashMap<KeyboardLanguage, List<String>>()
     private val learnedWords = mutableMapOf<String, MutableSet<String>>()
+    private val hiddenWords = mutableMapOf<String, Set<String>>()
+    private const val HIDDEN_PREFS = "telos_keyboard_hidden_suggestions"
+
+    private fun fold(word: String, lang: KeyboardLanguage): String {
+        val lower = word.lowercase(lang.locale)
+        return if (lang == KeyboardLanguage.Greek) GreekFold.fold(lower)
+        else Normalizer.normalize(lower, Normalizer.Form.NFC)
+    }
+
+    fun loadHiddenSuggestions(context: android.content.Context) {
+        val prefs = context.getSharedPreferences(HIDDEN_PREFS, android.content.Context.MODE_PRIVATE)
+        hiddenWords.clear()
+        for (language in KeyboardLanguage.entries) {
+            hiddenWords[language.tag] = prefs.getStringSet(language.tag, emptySet()).orEmpty().toSet()
+        }
+    }
+
+    /** Hide this candidate from all Telos sources without modifying Android's shared dictionary. */
+    fun forgetSuggestion(context: android.content.Context, word: String, lang: KeyboardLanguage) {
+        val key = fold(word.trim(), lang)
+        if (key.isEmpty()) return
+        learnedWords[lang.tag]?.removeAll { fold(it, lang) == key }
+        val updated = hiddenWords[lang.tag].orEmpty() + key
+        hiddenWords[lang.tag] = updated
+        context.getSharedPreferences(HIDDEN_PREFS, android.content.Context.MODE_PRIVATE)
+            .edit().putStringSet(lang.tag, updated).apply()
+    }
 
     fun loadDownloadedDictionary(lang: KeyboardLanguage, file: File) {
         runCatching {
@@ -77,12 +104,7 @@ object TelosKeyboardDictionary {
     fun suggestions(input: String, lang: KeyboardLanguage, privateMode: Boolean = false): List<String> {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return emptyList()
-        fun fold(word: String): String {
-            val lower = word.lowercase(lang.locale)
-            return if (lang == KeyboardLanguage.Greek) GreekFold.fold(lower)
-            else Normalizer.normalize(lower, Normalizer.Form.NFC)
-        }
-        val foldedInput = fold(trimmed)
+        val foldedInput = fold(trimmed, lang)
 
         val staticPool = when (lang.locale.language) {
             "el" -> greekWords
@@ -94,16 +116,17 @@ object TelosKeyboardDictionary {
 
         val system = if (privateMode) emptyList() else TelosSystemSuggestions.current(trimmed, lang)
         val exactPrefixes = pool.filter {
-            fold(it).startsWith(foldedInput)
+            fold(it, lang).startsWith(foldedInput)
         }
 
         val fuzzyMatches = if (exactPrefixes.size < 3) {
             pool.filter {
-                fold(it).contains(foldedInput) && it !in exactPrefixes
+                fold(it, lang).contains(foldedInput) && it !in exactPrefixes
             }
         } else emptyList()
 
-        return listOf(system, exactPrefixes, fuzzyMatches).flatten().distinct().take(5)
+        return listOf(system, exactPrefixes, fuzzyMatches).flatten()
+            .filterNot { fold(it, lang) in hiddenWords[lang.tag].orEmpty() }.distinct().take(5)
     }
 
     fun learnWord(word: String, lang: KeyboardLanguage, isIncognito: Boolean) {

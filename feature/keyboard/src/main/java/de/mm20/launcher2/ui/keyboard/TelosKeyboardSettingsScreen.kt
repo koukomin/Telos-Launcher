@@ -686,7 +686,7 @@ fun TelosKeyboardSettingsScreen() {
                     title = stringResource(I18nR.string.keyboard_incognito_title),
                     summary = stringResource(I18nR.string.kbgbc_incognito_summary),
                     value = TelosKeyboardState.isIncognitoMode,
-                    onValueChanged = { TelosKeyboardState.isIncognitoMode = it },
+                    onValueChanged = TelosKeyboardState::updateIncognito,
                 )
                 
                 val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)

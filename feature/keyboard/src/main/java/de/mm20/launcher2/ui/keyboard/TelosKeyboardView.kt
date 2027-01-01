@@ -4,6 +4,11 @@ package de.mm20.launcher2.ui.keyboard
 
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,12 +68,16 @@ fun TelosKeyboardView(
     // Wiring (service/dictionary): long-press a suggestion to forget it;
     // null disables the long press until a forget-word API exists.
     onRemoveSuggestion: ((String) -> Unit)? = null,
+    onDeleteWord: (() -> Unit)? = null,
+    floating: Boolean = false,
+    onFloatingChange: ((Boolean) -> Unit)? = null,
+    onFloatingBounds: ((Rect) -> Unit)? = null,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
 
-    OneHandedContainer(
-        oneHandedSide = state.oneHandedSide,
+    val keyboardContent: @Composable () -> Unit = { OneHandedContainer(
+        oneHandedSide = if (floating) OneHandedSide.Off else state.oneHandedSide,
         onExpand = { state.oneHandedSide = OneHandedSide.Off },
         onSwitchSide = {
             state.oneHandedSide = if (state.oneHandedSide == OneHandedSide.Left) OneHandedSide.Right else OneHandedSide.Left
@@ -168,6 +177,7 @@ fun TelosKeyboardView(
                 }
             }
             credentialStrip()
+            if (state.keyboardMode == KeyboardMode.Layout) KeyboardResizeHandle()
 
             var gridOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
             var gridWidth by remember { mutableIntStateOf(0) }
@@ -187,6 +197,7 @@ fun TelosKeyboardView(
                             onSwitchLanguage = onSwitchLanguage,
                             onSelectLanguage = onSelectLanguage,
                             onPickSystemKeyboard = onPickSystemKeyboard,
+                            onDeleteWord = onDeleteWord,
                             onMoveCursor = { steps ->
                                 val direction = if (steps < 0) "left" else "right"
                                 repeat(kotlin.math.abs(steps)) { onTextEditingAction(direction) }
@@ -201,6 +212,8 @@ fun TelosKeyboardView(
                             onEnter = onEnter,
                             onSpace = onSpace,
                             onVibrate = onVibrate,
+                            onDeleteWord = onDeleteWord,
+                            onMoveCursor = { steps -> repeat(kotlin.math.abs(steps)) { onTextEditingAction(if (steps < 0) "left" else "right") } },
                         )
                     KeyboardMode.Symbols ->
                         SymbolKeyboardGrid(
@@ -210,6 +223,8 @@ fun TelosKeyboardView(
                             onEnter = onEnter,
                             onSpace = onSpace,
                             onVibrate = onVibrate,
+                            onDeleteWord = onDeleteWord,
+                            onMoveCursor = { steps -> repeat(kotlin.math.abs(steps)) { onTextEditingAction(if (steps < 0) "left" else "right") } },
                         )
                     KeyboardMode.Emojis ->
                         EmojiKeyboardGrid(
@@ -243,12 +258,21 @@ fun TelosKeyboardView(
                                 onTextEditingAction(action)
                             }
                         )
+                    KeyboardMode.Layout ->
+                        Box(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                            KeyboardLayoutPanel(
+                                floating = floating,
+                                onFloatingChange = onFloatingChange,
+                                onClose = { state.keyboardMode = KeyboardMode.Letters },
+                            )
+                        }
                     KeyboardMode.Numpad ->
                         NumpadGrid(
                             onKeyTap = onKeyTap,
                             onBackspace = onBackspace,
                             onEnter = onEnter,
-                            onVibrate = onVibrate
+                            onVibrate = onVibrate,
+                            onDeleteWord = onDeleteWord,
                         )
 
                 }
@@ -270,6 +294,54 @@ fun TelosKeyboardView(
                     )
                 }
             }
+        }
+    }
+    }
+    if (floating) {
+        FloatingKeyboardContainer(onFloatingBounds = onFloatingBounds, content = keyboardContent)
+    } else keyboardContent()
+}
+
+/** Offset within a bounded transparent IME area; only the panel is touchable. */
+@Composable
+private fun FloatingKeyboardContainer(
+    onFloatingBounds: ((Rect) -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = minOf(maxWidth * 0.84f, 440.dp)
+        val travel = (maxWidth - width).coerceAtLeast(0.dp)
+        var xFraction by remember { mutableFloatStateOf(0.5f) }
+        var yDp by remember { mutableFloatStateOf(0f) }
+        val density = LocalDensity.current
+        val travelPx = with(density) { travel.toPx() }
+        val shape = RoundedCornerShape(20.dp)
+        Column {
+            Column(
+                Modifier.width(width)
+                    .offset(x = travel * xFraction, y = yDp.dp)
+                    .shadow(8.dp, shape)
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .onGloballyPositioned { onFloatingBounds?.invoke(it.boundsInWindow()) },
+            ) {
+                val label = stringResource(I18nR.string.kbui_gboard_b_layout_floating)
+                Box(
+                    Modifier.fillMaxWidth().height(28.dp)
+                        .pointerInput(travelPx, density) {
+                            detectDragGestures { change, amount ->
+                                change.consume()
+                                if (travelPx > 0) xFraction = (xFraction + amount.x / travelPx).coerceIn(0f, 1f)
+                                yDp = (yDp + with(density) { amount.y.toDp().value }).coerceIn(0f, 96f)
+                            }
+                        }.semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(BaseR.drawable.drag_indicator_24px), contentDescription = null)
+                }
+                content()
+            }
+            Spacer(Modifier.height(96.dp))
         }
     }
 }

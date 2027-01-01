@@ -104,6 +104,21 @@ class TelosKeyboardService :
     private var lastSuggestion: KeyboardWordEdit? = null
 
     private var composeView: ComposeView? = null
+    private var floatingKeyboard by mutableStateOf(false)
+    private var floatingBounds: androidx.compose.ui.geometry.Rect? = null
+
+    private fun setFloatingKeyboard(enabled: Boolean) {
+        if (floatingKeyboard == enabled) return
+        floatingKeyboard = enabled
+        floatingBounds = null
+        window?.window?.decorView?.requestLayout()
+    }
+
+    private fun updateFloatingBounds(bounds: androidx.compose.ui.geometry.Rect) {
+        if (!floatingKeyboard || floatingBounds == bounds) return
+        floatingBounds = bounds
+        window?.window?.decorView?.requestLayout()
+    }
 
     private var vaultCollector: Job? = null
     private var otpCollector: Job? = null
@@ -148,6 +163,8 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         TelosKeyboardAppearance.load(applicationContext, applyOneHandedDefault = true)
+        TelosKeyboardDictionary.loadHiddenSuggestions(applicationContext)
+        TelosKeyboardState.onIncognitoChanged = ::applyIncognitoChange
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
         }
@@ -155,6 +172,21 @@ class TelosKeyboardService :
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
+        val floating = floatingBounds.takeIf { floatingKeyboard }
+        if (floating != null) {
+            // Leave the app full-height and pass touches outside the floating panel through.
+            val height = window?.window?.decorView?.height ?: return
+            outInsets.contentTopInsets = height
+            outInsets.visibleTopInsets = height
+            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
+            outInsets.touchableRegion.set(
+                kotlin.math.floor(floating.left).toInt(),
+                kotlin.math.floor(floating.top).toInt(),
+                kotlin.math.ceil(floating.right).toInt(),
+                kotlin.math.ceil(floating.bottom).toInt(),
+            )
+            return
+        }
         val nav =
             androidx.core.view.ViewCompat.getRootWindowInsets(window?.window?.decorView ?: return)
                 ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
@@ -199,6 +231,18 @@ class TelosKeyboardService :
                                 ?.showInputMethodPicker()
                         },
                         onSelectSuggestion = ::handleSuggestion,
+                        onRemoveSuggestion = ::removeSuggestion,
+                        onDeleteWord = ::handleDeleteWord,
+                        floating = floatingKeyboard,
+                        onFloatingChange = ::setFloatingKeyboard,
+                        onFloatingBounds = ::updateFloatingBounds,
+                        onOpenKeyboardSettings = {
+                            runCatching {
+                                startActivity(de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppIntent(
+                                    this, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_KEYBOARD,
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                        },
                         onPasteClipboardItem = ::handlePasteClipboardItem,
                         onStartVoiceTyping = ::startVoiceTyping,
                         onTextEditingAction = ::handleTextEditingAction,
@@ -382,6 +426,7 @@ class TelosKeyboardService :
     }
 
     override fun onWindowHidden() {
+        setFloatingKeyboard(false)
         stopEditorObservers()
         clearCredentialFocus()
         stopVoiceTyping()
@@ -507,6 +552,21 @@ class TelosKeyboardService :
         TelosKeyboardBuffer.backspace(TelosKeyboardState.currentLanguage)
     }
 
+    private fun handleDeleteWord() {
+        lastSuggestion = null
+        val ic = currentInputConnection ?: return
+        // Never fetch surrounding text for a private editor; fall back to normal deletion.
+        if (TelosKeyboardState.privateMode || !ic.getSelectedText(0).isNullOrEmpty()) {
+            handleBackspace()
+            return
+        }
+        val tail = ic.getTextBeforeCursor(256, 0)?.toString().orEmpty()
+        if (tail.isEmpty()) return
+        val count = keyboardPreviousWordLength(tail)
+        if (count > 0) ic.deleteSurroundingText(count, 0)
+        TelosKeyboardBuffer.clear()
+    }
+
     private fun handleEnter() {
         lastSuggestion = null
         val ic = currentInputConnection ?: return
@@ -537,7 +597,7 @@ class TelosKeyboardService :
                 TelosKeyboardDictionary.learnWord(
                     corrected, TelosKeyboardState.currentLanguage, isIncognito = false,
                 )
-                currentInputConnection?.commitText(" ", 1)
+                // KeyboardWordEdit.suggestion already includes the trailing space.
                 TelosKeyboardBuffer.clear()
                 return
             }
@@ -579,9 +639,20 @@ class TelosKeyboardService :
         TelosKeyboardBuffer.clear()
     }
 
+    private fun removeSuggestion(word: String) {
+        if (!editorVisible || TelosKeyboardState.privateMode) return
+        TelosKeyboardDictionary.forgetSuggestion(applicationContext, word, TelosKeyboardState.currentLanguage)
+        TelosKeyboardBuffer.updateSuggestions(TelosKeyboardState.currentLanguage)
+    }
+
     private fun toggleIncognito() {
+        if (!TelosKeyboardState.privateEditor) {
+            TelosKeyboardState.updateIncognito(!TelosKeyboardState.isIncognitoMode)
+        }
+    }
+
+    private fun applyIncognitoChange() {
         lastSuggestion = null
-        TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
         if (TelosKeyboardState.privateMode) {
             lastObservedClipboard = emptyList()
             TelosKeyboardState.activeKeyPreview = null
@@ -589,7 +660,7 @@ class TelosKeyboardService :
             stopVoiceTyping()
             TelosKeyboardBuffer.clear()
             clearClipboardPreview()
-        } else {
+        } else if (editorVisible) {
             updateClipboardSnippet()
         }
     }
@@ -877,6 +948,8 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        TelosKeyboardState.onIncognitoChanged = null
+        setFloatingKeyboard(false)
         stopEditorObservers()
         clearEditorState()
         stopVoiceTyping()

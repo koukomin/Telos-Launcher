@@ -240,6 +240,22 @@ fun KeyboardToolbar(
                 )
             }
 
+            val layoutOpen = state.keyboardMode == KeyboardMode.Layout
+            IconButton(
+                modifier = Modifier.selectedTool(layoutOpen).toggleState(layoutOpen),
+                onClick = {
+                    onVibrate()
+                    state.keyboardMode = if (layoutOpen) KeyboardMode.Letters else KeyboardMode.Layout
+                },
+            ) {
+                Icon(
+                    painterResource(BaseR.drawable.aspect_ratio_24px),
+                    contentDescription = stringResource(I18nR.string.kbui_gboard_b_layout_title),
+                    modifier = Modifier.size(20.dp),
+                    tint = if (layoutOpen) primaryColor else colors.onSurfaceVariant,
+                )
+            }
+
             val oneHandedOn = state.oneHandedSide != OneHandedSide.Off
             // One-Handed Mode Toggle Button. Drawn in code: the settings gear
             // used here before read as "settings", and base has no
