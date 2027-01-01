@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Serializable data object NetworkPrivacyRoute : NavKey
 @Serializable data object NetworkTorAppsRoute : NavKey
@@ -41,11 +42,11 @@ fun NetworkPrivacyScreen() {
     val settings: NetworkSettings = koinInject()
     val engine: NetworkEngine = koinInject()
     val tor: TorController = koinInject()
-    val config by settings.values.collectAsState()
-    val state by engine.state.collectAsState()
-    val status by tor.status.collectAsState()
-    val progress by tor.progress.collectAsState()
-    val torError by tor.error.collectAsState()
+    val config by settings.values.collectAsStateWithLifecycle()
+    val state by engine.state.collectAsStateWithLifecycle()
+    val status by tor.status.collectAsStateWithLifecycle()
+    val progress by tor.progress.collectAsStateWithLifecycle()
+    val torError by tor.error.collectAsStateWithLifecycle()
     val backStack = LocalBackStack.current
     PreferenceScreen(title = { Text(stringResource(I18nR.string.nt_title), Modifier.padding(horizontal = 16.dp)) }) {
         item {
@@ -89,8 +90,8 @@ fun NetworkTorAppsScreen() {
     val settings: NetworkSettings = koinInject()
     val engine: NetworkEngine = koinInject()
     val directory: AppDirectory = koinInject()
-    val config by settings.values.collectAsState()
-    val apps by directory.apps.collectAsState()
+    val config by settings.values.collectAsStateWithLifecycle()
+    val apps by directory.apps.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(apps, query) {
         apps.filter { it.hasInternet && it.appId != directory.ownAppId }
@@ -115,7 +116,7 @@ fun NetworkTorAppsScreen() {
 private fun TorGeoIpRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val geoState by de.mm20.launcher2.network.tor.TorGeoIpManager.state.collectAsState()
+    val geoState by de.mm20.launcher2.network.tor.TorGeoIpManager.state.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(Unit) {
         de.mm20.launcher2.network.tor.TorGeoIpManager.refresh(context)
     }
@@ -145,7 +146,7 @@ private fun TorGeoIpRow() {
 private fun Web3Lookup() {
     val context = LocalContext.current
     val settings: NetworkSettings = koinInject()
-    val config by settings.values.collectAsState()
+    val config by settings.values.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
     var proxy by rememberSaveable { mutableStateOf(config.web3UnstoppableProxy) }

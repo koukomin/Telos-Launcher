@@ -15,7 +15,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,11 +43,11 @@ import org.koin.compose.koinInject
 fun DownloadsSettingsScreen() {
     val context = LocalContext.current
     val store: DownloadSettings = koinInject()
-    val s by store.values.collectAsState()
+    val s by store.values.collectAsStateWithLifecycle()
     val wgController: de.mm20.launcher2.network.api.WireguardController = koinInject()
-    val wgConfigs by wgController.configs.collectAsState()
+    val wgConfigs by wgController.configs.collectAsStateWithLifecycle()
     val torrentGate: de.mm20.launcher2.downloads.TorrentProxyGate = koinInject()
-    val torrentRoute by torrentGate.route.collectAsState()
+    val torrentRoute by torrentGate.route.collectAsStateWithLifecycle()
     var editUserAgent by remember { mutableStateOf(false) }
     var editProxy by remember { mutableStateOf(false) }
     val runtime: MediaRuntime = koinInject()

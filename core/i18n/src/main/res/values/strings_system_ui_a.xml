@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">Checking…</string>
+    <string name="sysui_a_shizuku_starting">Starting Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">Shizuku could not be started. Check the setup steps below and try again.</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">Stop Shizuku?</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">Privileged features (freeze, tweaks, battery guard) will stop working until Shizuku is started again.</string>
+    <string name="sysui_a_shizuku_stop_confirm">Stop</string>
+    <string name="sysui_a_shell_confirm_title">Run privileged command?</string>
+    <string name="sysui_a_shell_confirm_body">This command runs with Shizuku/root privileges and can change system settings:\n\n%1$s</string>
+    <string name="sysui_a_shell_running">Running…</string>
+    <string name="sysui_a_shell_exit_code">Exit code: %1$d</string>
+    <string name="sysui_a_shell_truncated">Output truncated to the first %1$d characters.</string>
+    <string name="sysui_a_shell_timed_out">The command timed out.</string>
+    <string name="sysui_a_shell_empty_output">(no output)</string>
+    <string name="sysui_a_shell_failed">The command could not be run. Make sure Shizuku or root is available.</string>
+    <string name="sysui_a_battery_checking">Checking privileged access…</string>
+    <string name="sysui_a_battery_status_on">Battery guard is on and privileged access is available.</string>
+    <string name="sysui_a_battery_status_off">Battery guard is off.</string>
+    <string name="sysui_a_battery_status_no_privileged">Battery guard is on, but privileged access is missing, so its rules will not be applied.</string>
+    <string name="sysui_a_battery_not_applied">Will not be applied without Shizuku or root.</string>
+    <string name="sysui_a_battery_open_shizuku">Open Shizuku setup</string>
+    <string name="sysui_a_battery_radio_2g_warning">2G is very slow and may delay messages and calls data; some networks no longer support it.</string>
+    <string name="sysui_a_battery_data_warning">Turning mobile data off with the screen off can delay messages, mail and calls over data until you wake the device.</string>
+    <string name="sysui_a_battery_holds_gps_label">GPS holds: %1$s</string>
+    <string name="sysui_a_battery_holds_call_label">Call holds: %1$s</string>
+    <string name="sysui_a_battery_holds_none">none installed</string>
+    <string name="sysui_a_tweaks_checking">Checking privileged access…</string>
+    <string name="sysui_a_tweaks_no_backend">No privileged backend is connected. Start Shizuku or grant root, then re-check.</string>
+    <string name="sysui_a_tweaks_recheck">Re-check connection</string>
+    <string name="sysui_a_tweaks_toggle_failed">The tweak could not be applied. Check that Shizuku or root is still available.</string>
+    <string name="sysui_a_tweaks_unsupported">Not supported on this device.</string>
+    <string name="sysui_a_tweaks_pending">Applying…</string>
+</resources>

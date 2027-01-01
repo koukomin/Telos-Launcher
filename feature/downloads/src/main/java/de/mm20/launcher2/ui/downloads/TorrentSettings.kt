@@ -15,7 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +72,7 @@ fun LazyListScope.torrentSettingsItems() {
 @Composable
 private fun TorrentNetworkCategory() {
     val context = LocalContext.current
-    val c by TorrentSession.config.collectAsState()
+    val c by TorrentSession.config.collectAsStateWithLifecycle()
     var editPort by remember { mutableStateOf(false) }
     PreferenceCategory(title = stringResource(I18nR.string.dl_t_settings_title)) {
         TransferNetworkPreferences("torrent")
@@ -144,7 +144,7 @@ private fun TorrentNetworkCategory() {
 @Composable
 private fun TorrentLimitsCategory() {
     val context = LocalContext.current
-    val c by TorrentSession.config.collectAsState()
+    val c by TorrentSession.config.collectAsStateWithLifecycle()
     PreferenceCategory(title = stringResource(I18nR.string.dl_t_set_limits)) {
         ListPreference(
             title = stringResource(I18nR.string.dl_t_set_down_limit),
@@ -179,7 +179,7 @@ private fun TorrentLimitsCategory() {
 @Composable
 private fun TorrentSeedingCategory() {
     val context = LocalContext.current
-    val c by TorrentSession.config.collectAsState()
+    val c by TorrentSession.config.collectAsStateWithLifecycle()
     PreferenceCategory(title = stringResource(I18nR.string.dl_t_set_seed_defaults)) {
         SwitchPreference(
             title = stringResource(I18nR.string.dl_t_set_stop_done), summary = stringResource(I18nR.string.dl_t_set_stop_done_s),

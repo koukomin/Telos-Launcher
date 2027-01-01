@@ -11,3 +11,17 @@ This directory contains automated validation tools, security release gates, and 
 - `check-koin-graph.py`: Validates Koin dependency injection module definitions.
 - `check-diff-safety.py`: Scans git diff for anti-patterns or hardcoded secrets.
 - `security-dependencies.init.gradle`: Enforces transitive security dependency resolution rules.
+
+- `affected-unit-tests.py`: Prints the unit-test Gradle tasks for modules touched by a git
+  diff (flavor-aware: `testDefaultDebugUnitTest` for compose-convention modules,
+  `testDebugUnitTest` for flavorless libraries, `test` for JVM modules).
+  - Usage: `python3 tools/validation/affected-unit-tests.py <base-ref> [head-ref]`
+- `check-api-dependencies.py`: Reports `api(...)` declarations; `--strict` fails on uses
+  not in `api-dependencies-allowlist.txt`. Stale allowlist entries are reported.
+- `check-layering.py`: Checks module-group layering rules (core/data/services/libs/feature
+  must not depend on `app`, etc.); `--strict` fails on violations not in
+  `layering-allowlist.txt`. Stale allowlist entries are reported.
+- `check-file-sizes.py`: Reports changed (including untracked) Kotlin files over 500 lines.
+- `annotate-kotlin-errors.py`: Turns Kotlin compiler errors in a Gradle log into GitHub
+  `::error` annotations.
+- `check-github-health.py`: Summarizes the current branch's latest CI failures via `gh`.

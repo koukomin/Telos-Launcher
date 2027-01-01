@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">Comprobando…</string>
+    <string name="sysui_a_shizuku_starting">Iniciando Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">No se pudo iniciar Shizuku. Comprueba los pasos de configuración que aparecen abajo e inténtalo de nuevo.</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">¿Detener Shizuku?</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">Las funciones privilegiadas (congelación, ajustes, protección de la batería) dejarán de funcionar hasta que se vuelva a iniciar Shizuku.</string>
+    <string name="sysui_a_shizuku_stop_confirm">Detener</string>
+    <string name="sysui_a_shell_confirm_title">¿Ejecutar un comando privilegiado?</string>
+    <string name="sysui_a_shell_confirm_body">Este comando se ejecuta con privilegios de Shizuku/root y puede modificar la configuración del sistema:\n\n%1$s</string>
+    <string name="sysui_a_shell_running">Ejecutando…</string>
+    <string name="sysui_a_shell_exit_code">Código de salida: %1$d</string>
+    <string name="sysui_a_shell_truncated">Salida limitada a los primeros %1$d caracteres.</string>
+    <string name="sysui_a_shell_timed_out">Se agotó el tiempo de ejecución del comando.</string>
+    <string name="sysui_a_shell_empty_output">(sin salida)</string>
+    <string name="sysui_a_shell_failed">No se pudo ejecutar el comando. Asegúrate de que Shizuku o root esté disponible.</string>
+    <string name="sysui_a_battery_checking">Comprobando acceso privilegiado…</string>
+    <string name="sysui_a_battery_status_on">La protección de la batería está activada y hay acceso privilegiado.</string>
+    <string name="sysui_a_battery_status_off">La protección de la batería está desactivada.</string>
+    <string name="sysui_a_battery_status_no_privileged">La protección de la batería está activada, pero falta el acceso privilegiado, por lo que no se aplicarán sus reglas.</string>
+    <string name="sysui_a_battery_not_applied">No se aplicará sin Shizuku o root.</string>
+    <string name="sysui_a_battery_open_shizuku">Abrir configuración de Shizuku</string>
+    <string name="sysui_a_battery_radio_2g_warning">2G es muy lento y puede retrasar los mensajes y las llamadas por datos; algunas redes ya no lo admiten.</string>
+    <string name="sysui_a_battery_data_warning">Desactivar los datos móviles con la pantalla apagada puede retrasar los mensajes, el correo y las llamadas por datos hasta que actives el dispositivo.</string>
+    <string name="sysui_a_battery_holds_gps_label">Excepciones de GPS: %1$s</string>
+    <string name="sysui_a_battery_holds_call_label">Excepciones de llamadas: %1$s</string>
+    <string name="sysui_a_battery_holds_none">ninguna instalada</string>
+    <string name="sysui_a_tweaks_checking">Comprobando acceso privilegiado…</string>
+    <string name="sysui_a_tweaks_no_backend">No hay ningún motor privilegiado conectado. Inicia Shizuku o concede acceso root y vuelve a comprobar.</string>
+    <string name="sysui_a_tweaks_recheck">Volver a comprobar la conexión</string>
+    <string name="sysui_a_tweaks_toggle_failed">No se pudo aplicar el ajuste. Comprueba que Shizuku o root siga disponible.</string>
+    <string name="sysui_a_tweaks_unsupported">No es compatible con este dispositivo.</string>
+    <string name="sysui_a_tweaks_pending">Aplicando…</string>
+</resources>

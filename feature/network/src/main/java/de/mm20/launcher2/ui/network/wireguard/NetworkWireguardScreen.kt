@@ -42,7 +42,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,10 +89,10 @@ fun NetworkWireguardScreen() {
     val backStack = LocalBackStack.current
     val wg: WireguardController = koinInject()
     val scope = rememberCoroutineScope()
-    val configs by wg.configs.collectAsState()
-    val status by wg.status.collectAsState()
-    val stats by wg.stats.collectAsState()
-    val systemDefault by wg.systemDefault.collectAsState()
+    val configs by wg.configs.collectAsStateWithLifecycle()
+    val status by wg.status.collectAsStateWithLifecycle()
+    val stats by wg.stats.collectAsStateWithLifecycle()
+    val systemDefault by wg.systemDefault.collectAsStateWithLifecycle()
 
     var editing by remember { mutableStateOf<WireguardConfig?>(null) }
     var editingIsNew by remember { mutableStateOf(false) }
@@ -182,7 +182,7 @@ fun NetworkWireguardScreen() {
             item { de.mm20.launcher2.ui.network.NetworkRouteChooser() }
             item {
                 val localProxy: de.mm20.launcher2.network.api.WireguardLocalProxy = koinInject()
-                val localProxyState by localProxy.state.collectAsState()
+                val localProxyState by localProxy.state.collectAsStateWithLifecycle()
                 ListItem(
                     supportingContent = {
                         val text = when (val s = localProxyState) {

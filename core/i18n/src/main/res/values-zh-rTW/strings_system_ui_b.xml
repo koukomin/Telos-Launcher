@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_b_tab_home">首頁</string>
+    <string name="sysui_b_tab_tweaks">系統調整</string>
+    <string name="sysui_b_tab_security">安全性</string>
+    <string name="sysui_b_tab_shizuku">Shizuku</string>
+    <string name="sysui_b_tab_battery">電池</string>
+    <string name="sysui_b_tab_watchdog">監控</string>
+    <string name="sysui_b_shizuku_off">Shizuku 已關閉</string>
+    <string name="sysui_b_search_placeholder">搜尋系統功能</string>
+    <string name="sysui_b_processes_show_all">顯示全部 %1$d 項</string>
+    <string name="sysui_b_processes_show_less">減少顯示（%1$d）</string>
+</resources>

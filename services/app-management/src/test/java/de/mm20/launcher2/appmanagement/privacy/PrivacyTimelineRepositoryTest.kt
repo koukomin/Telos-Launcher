@@ -26,6 +26,18 @@ class PrivacyTimelineRepositoryTest {
     }
 
     @Test
+    fun unknownDurationRemainsUnknown() {
+        val event = PrivacyTimelineEvent("1", "app.example", PrivacyEventType.Camera)
+        assertEquals(null, event.durationMs)
+        assertEquals(1250L, requireNotNull(event.copy(durationMs = 1250L).durationMs))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun negativeDurationRejected() {
+        PrivacyTimelineEvent("1", "app.example", PrivacyEventType.Camera, durationMs = -1)
+    }
+
+    @Test
     fun testScreenOffFlagging() {
         val event = PrivacyTimelineEvent(
             id = "1",
