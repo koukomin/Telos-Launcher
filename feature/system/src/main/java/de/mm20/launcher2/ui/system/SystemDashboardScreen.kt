@@ -88,7 +88,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
-import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
@@ -116,13 +115,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
-import kotlinx.serialization.Serializable
 import java.io.File
 import java.text.Normalizer
 import kotlin.math.sin
-
-@Serializable
-data class SystemDashboardRoute(val tab: String = "", val requestId: Long = 0L) : NavKey
 
 fun systemTabIndex(tab: String): Int = when (tab.lowercase()) {
     "tweaks" -> 1
