@@ -82,7 +82,6 @@ fun SearchSettingsScreen() {
 
     val plugins by viewModel.plugins.collectAsStateWithLifecycle(null)
     val hasCalendarPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.Calendar } } }
-    val hasLocationPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.LocationSearch } } }
     val hasContactPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.ContactSearch } } }
     val isTasksAppInstalled by viewModel.isTasksAppInstalled.collectAsStateWithLifecycle()
 
@@ -320,27 +319,15 @@ fun SearchSettingsScreen() {
                     },
                     description = stringResource(I18nR.string.missing_permission_location_search),
                 ) {
-                    if (hasLocationPlugins != false) {
-                        Preference(
-                            title = stringResource(I18nR.string.preference_search_locations),
-                            summary = stringResource(I18nR.string.preference_search_locations_summary),
-                            icon = BaseR.drawable.location_on_24px,
-                            enabled = hasLocationPermission == true,
-                            onClick = {
-                                backStack.add(LocationsSettingsRoute)
-                            }
-                        )
-                    } else {
-                        Preference(
-                            title = stringResource(I18nR.string.preference_search_locations),
-                            summary = stringResource(I18nR.string.preference_search_locations_summary),
-                            icon = BaseR.drawable.location_on_24px,
-                            onClick = {
-                                backStack.add(LocationsSettingsRoute)
-                            },
-                            enabled = hasLocationPermission == true,
-                        )
-                    }
+                    Preference(
+                        title = stringResource(I18nR.string.preference_search_locations),
+                        summary = stringResource(I18nR.string.preference_search_locations_summary),
+                        icon = BaseR.drawable.location_on_24px,
+                        enabled = hasLocationPermission == true,
+                        onClick = {
+                            backStack.add(LocationsSettingsRoute)
+                        }
+                    )
                 }
 
                 Preference(

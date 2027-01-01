@@ -144,11 +144,6 @@ class PluginSettingsScreenVM : ViewModel(), KoinComponent {
         locationSearchSettings.setPluginEnabled(authority, enabled)
     }
 
-    val enabledCalendarSearchPlugins = calendarSearchSettings.providers
-    fun setCalendarSearchPluginEnabled(authority: String, enabled: Boolean) {
-        calendarSearchSettings.setProviderEnabled(authority, enabled)
-    }
-
     val weatherProvider = weatherSettings.providerId
     fun setWeatherProvider(providerId: String) {
         weatherSettings.setProvider(providerId)

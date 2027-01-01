@@ -17,7 +17,7 @@ import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
-import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -37,7 +37,6 @@ fun CalendarSearchSettingsScreen() {
         emptyList(),
         minActiveState = Lifecycle.State.RESUMED
     )
-    val enabledProviders by viewModel.enabledProviders.collectAsState(emptySet())
 
     PreferenceScreen(title = stringResource(I18nR.string.preference_search_calendar)) {
         item {
@@ -50,13 +49,9 @@ fun CalendarSearchSettingsScreen() {
                     },
                     description = stringResource(I18nR.string.missing_permission_calendar_search_settings),
                 ) {
-                    PreferenceWithSwitch(
+                    Preference(
                         title = stringResource(I18nR.string.preference_search_calendar),
                         summary = stringResource(I18nR.string.preference_search_local_calendar_summary),
-                        switchValue = enabledProviders.contains("local") && hasCalendarPermission == true,
-                        onSwitchChanged = {
-                            viewModel.setProviderEnabled("local", it)
-                        },
                         enabled = hasCalendarPermission == true,
                         onClick = {
                             backStack.add(CalendarProviderSettingsRoute(providerId = "local"))
@@ -71,13 +66,9 @@ fun CalendarSearchSettingsScreen() {
                         },
                         description = stringResource(I18nR.string.missing_permission_tasks_search_settings),
                     ) {
-                        PreferenceWithSwitch(
+                        Preference(
                             title = stringResource(I18nR.string.preference_search_tasks),
                             summary = stringResource(I18nR.string.preference_search_tasks_summary),
-                            switchValue = enabledProviders.contains("tasks.org") && hasTasksPermission == true,
-                            onSwitchChanged = {
-                                viewModel.setProviderEnabled("tasks.org", it)
-                            },
                             enabled = hasTasksPermission == true,
                             onClick = {
                                 backStack.add(CalendarProviderSettingsRoute(providerId = "tasks.org"))
@@ -88,16 +79,12 @@ fun CalendarSearchSettingsScreen() {
                 for (plugin in plugins) {
                     val state = plugin.state
                     SearchPluginSetupPreference(state, context) {
-                        PreferenceWithSwitch(
+                        Preference(
                             title = plugin.plugin.label,
                             enabled = state is PluginState.Ready,
                             summary = (state as? PluginState.SetupRequired)?.message
                                 ?: (state as? PluginState.Ready)?.text
                                 ?: plugin.plugin.description,
-                            switchValue = enabledProviders.contains(plugin.plugin.authority) && state is PluginState.Ready,
-                            onSwitchChanged = {
-                                viewModel.setProviderEnabled(plugin.plugin.authority, it)
-                            },
                             onClick = {
                                 backStack.add(CalendarProviderSettingsRoute(providerId = plugin.plugin.authority))
                             }
