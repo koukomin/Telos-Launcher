@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">रिपॉज़िटरी में प्रकाशित स्क्रीनशॉट</string>
+    <string name="store_fdroid_media_unavailable">स्क्रीनशॉट उपलब्ध नहीं है</string>
+    <string name="store_fdroid_media_video">प्रकाशित वीडियो खोलें</string>
+    <string name="store_fdroid_media_video_failed">कोई ऐप यह वीडियो नहीं खोल पाया।</string>
+    <string name="store_queue_title">अपडेट की कतार (%1$d)</string>
+    <string name="store_queue_process_local">स्टोर की प्रक्रिया सक्रिय रहने तक कतार चलती है। पुनः आरंभ करने के बाद अपडेट फिर से अनुरोध करें; सत्यापित आंशिक डाउनलोड जारी रखे जा सकते हैं। Android को पहले ही सौंपे गए इंस्टॉलेशन यहाँ से रद्द नहीं किए जा सकते।</string>
+    <string name="store_queue_cancel_all">लंबित अपडेट रद्द करें</string>
+    <string name="store_queue_root_manual">स्वचालित Root इंस्टॉलेशन के लिए अनुमति जाँच आवश्यक है, जिससे सुपरयुज़र अनुमति का अनुरोध दिखाई दे सकता है। मैन्युअल अपडेट करते समय Root का उपयोग करें; अधिकृत Shizuku या डिवाइस ओनर (Device Owner) पृष्ठभूमि में इंस्टॉल कर सकते हैं।</string>
+</resources>

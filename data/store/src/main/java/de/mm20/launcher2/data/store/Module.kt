@@ -39,6 +39,9 @@ val dataStoreModule = module {
     single<de.mm20.launcher2.store.icons.StoreIconResolver> {
         de.mm20.launcher2.data.store.icons.StoreIconResolverImpl(get())
     }
+    single<de.mm20.launcher2.store.media.StoreFdroidMediaProvider> {
+        de.mm20.launcher2.data.store.media.StoreFdroidMediaProviderImpl(androidContext())
+    }
     single<AppInstaller> { TelosPackageInstaller(context = androidContext(), freezeManager = get(), options = get(), autoFreeze = get()) }
     single<Downloader> { KtorDownloader(context = androidContext(), httpClient = get()) }
     single<StoreRepository> { StoreRepositoryImpl(context = androidContext()) }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Offentliggjorte skærmbilleder fra pakkearkivet</string>
+    <string name="store_fdroid_media_unavailable">Skærmbillede ikke tilgængeligt</string>
+    <string name="store_fdroid_media_video">Åbn offentliggjort video</string>
+    <string name="store_fdroid_media_video_failed">Ingen app kunne åbne denne video.</string>
+    <string name="store_queue_title">Opdateringskø (%1$d)</string>
+    <string name="store_queue_process_local">Køen kører, mens butikkens proces er aktiv. Anmod om opdateringer igen efter en genstart; verificerede delvise downloads kan genoptages. Installationer, der allerede er overdraget til Android, kan ikke annulleres her.</string>
+    <string name="store_queue_cancel_all">Annuller ventende opdateringer</string>
+    <string name="store_queue_root_manual">Automatiske Root-installationer kræver et tilladelsestjek, der kan vise en anmodning om superbrugerrettigheder. Brug Root ved en manuel opdatering; autoriseret Shizuku eller enhedsejerrollen (Device Owner) kan installere i baggrunden.</string>
+</resources>

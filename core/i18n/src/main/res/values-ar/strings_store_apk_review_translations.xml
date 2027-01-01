@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">مراجعة ملفات APK</string>
+    <string name="store_apk_review_scope">ملفات APK المحددة: %1$d</string>
+    <string name="store_apk_review_caution">يقرأ هذا الفحص ملفات APK المحلية، ولا يفحص سلوك التطبيق أو موثوقية المطوّر. تحدد بصمة SHA-256 البايتات أو الشهادة، ولا تثبت السلامة. تقتصر مقارنة الموقّعين على مستخدم Android الحالي. يتحقق Android من أهلية التثبيت، بما في ذلك سلسلة التوقيع. قد لا تتوفر البيانات الوصفية للحزم المجزأة.</string>
+    <string name="store_apk_review_file_sha">SHA-256 للملف</string>
+    <string name="store_apk_review_signer_sha">بصمات SHA-256 لشهادات التوقيع الحالية</string>
+    <string name="store_apk_review_unavailable">غير متاح</string>
+    <string name="store_apk_review_same_signers">مجموعة الموقّعين الحالية المرصودة تطابق التطبيق المثبّت.</string>
+    <string name="store_apk_review_related_signers">لوحظ سجل شهادات توقيع مرتبطة. لم يتم التحقق من أهلية التحديث.</string>
+    <string name="store_apk_review_different_signers">تختلف شهادات التوقيع الحالية؛ ولم تُرصد علاقة مباشرة في سلسلة التوقيع.</string>
+    <string name="store_apk_review_no_visible">لا يظهر تطبيق مثبّت للمقارنة لدى مستخدم Android هذا.</string>
+    <string name="store_apk_review_unverified">معلومات التوقيع أو المقارنة مع موقّعي التطبيق المثبّت غير متاحة.</string>
+    <string name="store_apk_review_manifest_unavailable">تعذرت قراءة الأذونات المطلوبة من ملف APK هذا. وهي غير معروفة، وليست صفرًا.</string>
+    <string name="store_apk_review_permissions">الأذونات المطلوبة في ملف APK هذا: %1$d</string>
+    <string name="store_apk_review_hide_permissions">إخفاء أسماء الأذونات</string>
+    <string name="store_apk_review_show_permissions">عرض جميع أسماء الأذونات</string>
+    <string name="store_apk_review_handoff_failed">لا يتوفر مثبّت حزم Android.</string>
+</resources>

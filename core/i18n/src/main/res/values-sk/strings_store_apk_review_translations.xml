@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Skontrolovať súbory APK</string>
+    <string name="store_apk_review_scope">Vybrané súbory APK: %1$d</string>
+    <string name="store_apk_review_caution">Táto kontrola číta miestne súbory APK, nehodnotí správanie aplikácie ani dôveryhodnosť vývojára. Odtlačok SHA-256 identifikuje bajty súboru alebo certifikát; nedokazuje bezpečnosť. Porovnanie podpisovateľov sa vzťahuje iba na aktuálneho používateľa Androidu. Android overuje, či je inštalácia povolená, vrátane histórie podpisov. Metadáta rozdelených APK nemusia byť dostupné.</string>
+    <string name="store_apk_review_file_sha">SHA-256 súboru</string>
+    <string name="store_apk_review_signer_sha">Odtlačky SHA-256 aktuálnych podpisových certifikátov</string>
+    <string name="store_apk_review_unavailable">Nedostupné</string>
+    <string name="store_apk_review_same_signers">Zistená množina aktuálnych podpisovateľov sa zhoduje s nainštalovanou aplikáciou.</string>
+    <string name="store_apk_review_related_signers">Bola zistená súvisiaca história podpisových certifikátov. Nebolo overené, či je aktualizácia povolená.</string>
+    <string name="store_apk_review_different_signers">Aktuálne podpisové certifikáty sa líšia; priame prepojenie v histórii podpisov nebolo zistené.</string>
+    <string name="store_apk_review_no_visible">Pre aktuálneho používateľa Androidu nie je viditeľná žiadna nainštalovaná aplikácia na porovnanie.</string>
+    <string name="store_apk_review_unverified">Informácie o podpise alebo porovnanie s podpisovateľmi nainštalovanej aplikácie nie sú dostupné.</string>
+    <string name="store_apk_review_manifest_unavailable">Nepodarilo sa prečítať povolenia požadované týmto APK. Sú neznáme, nie nulové.</string>
+    <string name="store_apk_review_permissions">Povolenia požadované týmto APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Skryť názvy povolení</string>
+    <string name="store_apk_review_show_permissions">Zobraziť všetky názvy povolení</string>
+    <string name="store_apk_review_handoff_failed">Nie je dostupný žiadny inštalátor balíkov Androidu.</string>
+</resources>

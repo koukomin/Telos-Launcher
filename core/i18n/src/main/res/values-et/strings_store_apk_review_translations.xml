@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK-failide ülevaatus</string>
+    <string name="store_apk_review_scope">Valitud APK-failid: %1$d</string>
+    <string name="store_apk_review_caution">See kontroll loeb kohalikke APK-faile, mitte rakenduse käitumist ega arendaja usaldusväärsust. SHA-256 sõrmejälg tuvastab baidid või sertifikaadi, kuid ei tõenda ohutust. Allkirjastajate võrdlus kehtib ainult praeguse Androidi kasutaja kohta. Android kontrollib installimise lubatavust, sealhulgas allkirjastamise ahelat. Tükeldatud pakettide metaandmed ei pruugi olla saadaval.</string>
+    <string name="store_apk_review_file_sha">Faili SHA-256</string>
+    <string name="store_apk_review_signer_sha">Praeguste allkirjastamissertifikaatide SHA-256 sõrmejäljed</string>
+    <string name="store_apk_review_unavailable">Pole saadaval</string>
+    <string name="store_apk_review_same_signers">Tuvastatud praegune allkirjastajate kogum ühtib installitud rakendusega.</string>
+    <string name="store_apk_review_related_signers">Tuvastati seotud allkirjastamissertifikaatide ajalugu. Värskendamise lubatavust pole kontrollitud.</string>
+    <string name="store_apk_review_different_signers">Praegused allkirjastamissertifikaadid erinevad; otsest seost allkirjastamise ahelas ei tuvastatud.</string>
+    <string name="store_apk_review_no_visible">Selle Androidi kasutaja puhul pole võrdlemiseks nähtavat installitud rakendust.</string>
+    <string name="store_apk_review_unverified">Allkirjastamise teave või installitud rakenduse allkirjastajate võrdlus pole saadaval.</string>
+    <string name="store_apk_review_manifest_unavailable">Selles APK-s taotletud õigusi ei õnnestunud lugeda. Need on teadmata, mitte null.</string>
+    <string name="store_apk_review_permissions">Selles APK-s taotletud õigused: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Peida õiguste nimed</string>
+    <string name="store_apk_review_show_permissions">Kuva kõigi õiguste nimed</string>
+    <string name="store_apk_review_handoff_failed">Ühtegi Androidi paketiinstallijat pole saadaval.</string>
+</resources>

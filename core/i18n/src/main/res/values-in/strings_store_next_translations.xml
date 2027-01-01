@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Riwayat versi</string>
+    <string name="store_history_read_only">Riwayat sumber hanya untuk dibaca. Telos belum memverifikasi APK versi sebelumnya untuk instalasi. Membuka rilis tidak akan menginstal aplikasi atau mengembalikannya ke versi sebelumnya.</string>
+    <string name="store_history_pinned">Aplikasi disematkan pada suatu versi; pembaruan otomatis dijeda.</string>
+    <string name="store_history_skipped">Versi yang dilewati: %1$s</string>
+    <string name="store_history_loading">Memuat riwayat versi…</string>
+    <string name="store_history_unsupported">Riwayat versi saat ini hanya tersedia untuk sumber GitHub. Sumber ini tidak memiliki daftar riwayat yang didukung.</string>
+    <string name="store_history_stale">Tidak dapat menyegarkan. Menampilkan riwayat yang diambil sebelumnya.</string>
+    <string name="store_history_scope">Hingga 30 catatan rilis terbaru GitHub, sesuai dengan pengaturan prarilis. APK dicocokkan berdasarkan filter saat ini.</string>
+    <string name="store_history_fetched">Diambil pada %1$s</string>
+    <string name="store_history_cached">Disimpan di cache pada %1$s</string>
+    <string name="store_history_empty">Tidak ada rilis yang diterbitkan yang sesuai dengan pengaturan saat ini.</string>
+    <string name="store_history_more">Rilis lainnya mungkin tersedia di GitHub.</string>
+    <string name="store_history_refresh">Segarkan riwayat</string>
+    <string name="store_history_prerelease">Prarilis</string>
+    <string name="store_history_no_asset">Tidak ada nama berkas APK yang sesuai dengan filter sumber dan perangkat saat ini.</string>
+    <string name="store_history_asset">Nama berkas APK yang cocok: %1$s</string>
+    <string name="store_history_digest">SHA-256 yang dilaporkan sumber (belum diverifikasi): %1$s</string>
+    <string name="store_history_open_release">Buka rilis pada sumber</string>
+    <string name="store_history_access">GitHub menolak akses atau telah mencapai batas permintaan. Periksa token akses Anda atau coba lagi nanti.</string>
+    <string name="store_history_not_accessible">Riwayat rilis tidak dapat diakses. Periksa URL repositori dan izin akses.</string>
+    <string name="store_history_invalid_filter">Filter nama berkas APK bukan ekspresi reguler yang valid.</string>
+    <string name="store_history_error">Tidak dapat memuat riwayat versi. Coba lagi.</string>
+    <string name="store_discover_curated">Koleksi pilihan</string>
+    <string name="store_discover_offline_hint">Nama dan sumber aplikasi tersedia secara luring. Detail rilis berasal dari pemeriksaan tersimpan atas aplikasi yang dipantau dan mungkin sudah kedaluwarsa.</string>
+    <string name="store_discover_recent">Rilis terbaru (30 hari)</string>
+    <string name="store_discover_recent_hint">Berdasarkan tanggal penerbitan yang tersimpan dari sumber. Aplikasi tanpa tanggal penerbitan yang diketahui dan pemeriksaan yang berhasil tidak disertakan. Informasi tersimpan mungkin sudah kedaluwarsa.</string>
+    <string name="store_discover_recent_empty">Tidak ada rilis tersimpan yang diterbitkan dalam 30 hari terakhir.</string>
+    <string name="store_discover_cached_version">Rilis tersimpan: %1$s</string>
+    <string name="store_discover_published">Diterbitkan: %1$s</string>
+    <string name="store_discover_cached_checked">Pemeriksaan terakhir yang berhasil: %1$s</string>
+    <string name="store_discover_uncached">Tidak ada informasi rilis tersimpan</string>
+</resources>

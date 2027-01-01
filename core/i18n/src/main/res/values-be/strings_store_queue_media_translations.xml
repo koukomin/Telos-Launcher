@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Апублікаваныя здымкі экрана з рэпазіторыя</string>
+    <string name="store_fdroid_media_unavailable">Здымак экрана недаступны</string>
+    <string name="store_fdroid_media_video">Адкрыць апублікаванае відэа</string>
+    <string name="store_fdroid_media_video_failed">Ніводная праграма не змагла адкрыць гэта відэа.</string>
+    <string name="store_queue_title">Чарга абнаўленняў (%1$d)</string>
+    <string name="store_queue_process_local">Чарга працуе, пакуль актыўны працэс Крамы. Пасля перазапуску зноў запытайце абнаўленні; правераныя частковыя спампоўванні можна аднавіць. Усталяванні, ужо перададзеныя Android, нельга скасаваць адсюль.</string>
+    <string name="store_queue_cancel_all">Скасаваць абнаўленні ў чарзе</string>
+    <string name="store_queue_root_manual">Аўтаматычныя ўсталяванні праз Root патрабуюць праверкі дазволаў, якая можа паказаць запыт правоў суперкарыстальніка. Выкарыстоўвайце Root пры ручным абнаўленні; аўтарызаваныя Shizuku або рэжым Уладальнік прылады (Device Owner) могуць усталёўваць у фонавым рэжыме.</string>
+</resources>

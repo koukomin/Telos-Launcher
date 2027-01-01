@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">لقطات الشاشة المنشورة في المستودع</string>
+    <string name="store_fdroid_media_unavailable">لقطة الشاشة غير متاحة</string>
+    <string name="store_fdroid_media_video">فتح الفيديو المنشور</string>
+    <string name="store_fdroid_media_video_failed">تعذّر على أي تطبيق فتح هذا الفيديو.</string>
+    <string name="store_queue_title">قائمة انتظار التحديثات (%1$d)</string>
+    <string name="store_queue_process_local">تعمل قائمة الانتظار ما دامت عملية المتجر نشطة. بعد إعادة التشغيل، اطلب التحديثات مجددًا؛ يمكن استئناف التنزيلات الجزئية التي تم التحقق منها. لا يمكن إلغاء عمليات التثبيت التي سُلّمت بالفعل إلى Android من هنا.</string>
+    <string name="store_queue_cancel_all">إلغاء التحديثات المعلّقة</string>
+    <string name="store_queue_root_manual">تتطلب عمليات التثبيت التلقائية بصلاحيات Root فحصًا للأذونات قد يعرض طلب صلاحيات المستخدم الخارق. استخدم Root عند إجراء تحديث يدوي؛ يستطيع Shizuku أو وضع مالك الجهاز (Device Owner) المصرّح لهما التثبيت في الخلفية.</string>
+</resources>

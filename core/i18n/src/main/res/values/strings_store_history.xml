@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Version history</string>
+    <string name="store_history_read_only">Read-only source history. Historical APKs have not been verified for installation by Telos. Opening a release does not install or roll back an app.</string>
+    <string name="store_history_pinned">App is pinned; automatic updates are paused.</string>
+    <string name="store_history_skipped">Skipped version: %1$s</string>
+    <string name="store_history_loading">Loading version history…</string>
+    <string name="store_history_unsupported">Version history is currently available for GitHub sources only. This source does not have a supported history listing.</string>
+    <string name="store_history_stale">Could not refresh. Showing previously fetched history.</string>
+    <string name="store_history_scope">Up to 30 recent GitHub release records, respecting the pre-release setting. APK matches use the current filters.</string>
+    <string name="store_history_fetched">Fetched at %1$s</string>
+    <string name="store_history_cached">Cached at %1$s</string>
+    <string name="store_history_empty">No published releases match the current settings.</string>
+    <string name="store_history_more">More releases may be available on GitHub.</string>
+    <string name="store_history_refresh">Refresh history</string>
+    <string name="store_history_prerelease">Pre-release</string>
+    <string name="store_history_no_asset">No APK filename matches the current source and device filters.</string>
+    <string name="store_history_asset">Matching APK filename: %1$s</string>
+    <string name="store_history_digest">Source-reported SHA-256 (not verified): %1$s</string>
+    <string name="store_history_open_release">Open source release</string>
+    <string name="store_history_access">GitHub denied access or reached its request limit. Check your token or try again later.</string>
+    <string name="store_history_not_accessible">Release history could not be accessed. Check the repository URL and permissions.</string>
+    <string name="store_history_invalid_filter">The APK filename filter is not a valid regular expression.</string>
+    <string name="store_history_error">Could not load version history. Try again.</string>
+</resources>

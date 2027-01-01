@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Capturas de schermo publicate in le repositorio</string>
+    <string name="store_fdroid_media_unavailable">Captura de schermo indisponibile</string>
+    <string name="store_fdroid_media_video">Aperir le video publicate</string>
+    <string name="store_fdroid_media_video_failed">Nulle application poteva aperir iste video.</string>
+    <string name="store_queue_title">Fila de actualisationes (%1$d)</string>
+    <string name="store_queue_process_local">Le fila functiona durante que le processo del magazin es active. Post un reinitio, requesta le actualisationes de novo; discargamentos partial verificate pote esser resumite. Installationes jam transmittite a Android non pote esser cancellate hic.</string>
+    <string name="store_queue_cancel_all">Cancellar le actualisationes pendente</string>
+    <string name="store_queue_root_manual">Installationes automatic via Root require un verification de permissiones que pote presentar un requesta de privilegios de superusator. Usa Root durante un actualisation manual; Shizuku o le modo proprietario del dispositivo (Device Owner) autorisate pote installar in le fundo.</string>
+</resources>

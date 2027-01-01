@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Історія версій</string>
+    <string name="store_history_read_only">Історія джерела доступна лише для читання. Telos не перевіряв попередні APK для встановлення. Відкриття випуску не встановлює застосунок і не повертає його до попередньої версії.</string>
+    <string name="store_history_pinned">Застосунок закріплено; автоматичні оновлення призупинено.</string>
+    <string name="store_history_skipped">Пропущена версія: %1$s</string>
+    <string name="store_history_loading">Завантаження історії версій…</string>
+    <string name="store_history_unsupported">Наразі історія версій доступна лише для джерел GitHub. Це джерело не має підтримуваного списку історії.</string>
+    <string name="store_history_stale">Не вдалося оновити. Відображається раніше отримана історія.</string>
+    <string name="store_history_scope">До 30 нещодавніх записів випусків GitHub з урахуванням налаштування попередніх випусків. Для пошуку відповідних APK використовуються поточні фільтри.</string>
+    <string name="store_history_fetched">Отримано: %1$s</string>
+    <string name="store_history_cached">Збережено в кеші: %1$s</string>
+    <string name="store_history_empty">Немає опублікованих випусків, що відповідають поточним налаштуванням.</string>
+    <string name="store_history_more">На GitHub можуть бути доступні інші випуски.</string>
+    <string name="store_history_refresh">Оновити історію</string>
+    <string name="store_history_prerelease">Попередній випуск</string>
+    <string name="store_history_no_asset">Жодна назва файлу APK не відповідає поточним фільтрам джерела та пристрою.</string>
+    <string name="store_history_asset">Відповідна назва файлу APK: %1$s</string>
+    <string name="store_history_digest">SHA-256, повідомлений джерелом (не перевірено): %1$s</string>
+    <string name="store_history_open_release">Відкрити випуск у джерелі</string>
+    <string name="store_history_access">GitHub відмовив у доступі або досяг ліміту запитів. Перевірте токен або повторіть спробу пізніше.</string>
+    <string name="store_history_not_accessible">Не вдалося отримати доступ до історії випусків. Перевірте URL репозиторію та дозволи.</string>
+    <string name="store_history_invalid_filter">Фільтр назв файлів APK не є дійсним регулярним виразом.</string>
+    <string name="store_history_error">Не вдалося завантажити історію версій. Спробуйте ще раз.</string>
+    <string name="store_discover_curated">Добірні колекції</string>
+    <string name="store_discover_offline_hint">Назви застосунків і джерела доступні офлайн. Відомості про випуски отримано зі збережених перевірок відстежуваних застосунків, і вони можуть бути застарілими.</string>
+    <string name="store_discover_recent">Нещодавні випуски (30 днів)</string>
+    <string name="store_discover_recent_hint">На основі збережених дат публікації з джерел. Застосунки без відомої дати публікації та успішної перевірки не включаються. Збережені відомості можуть бути застарілими.</string>
+    <string name="store_discover_recent_empty">Немає збережених випусків, опублікованих за останні 30 днів.</string>
+    <string name="store_discover_cached_version">Збережений випуск: %1$s</string>
+    <string name="store_discover_published">Опубліковано: %1$s</string>
+    <string name="store_discover_cached_checked">Остання успішна перевірка: %1$s</string>
+    <string name="store_discover_uncached">Немає збережених відомостей про випуск</string>
+</resources>

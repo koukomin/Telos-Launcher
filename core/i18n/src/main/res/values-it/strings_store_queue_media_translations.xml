@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Schermate pubblicate nel repository</string>
+    <string name="store_fdroid_media_unavailable">Schermata non disponibile</string>
+    <string name="store_fdroid_media_video">Apri il video pubblicato</string>
+    <string name="store_fdroid_media_video_failed">Nessuna app è riuscita ad aprire questo video.</string>
+    <string name="store_queue_title">Coda degli aggiornamenti (%1$d)</string>
+    <string name="store_queue_process_local">La coda funziona finché il processo dello Store è attivo. Dopo un riavvio, richiedi nuovamente gli aggiornamenti; i download parziali verificati possono essere ripresi. Le installazioni già affidate ad Android non possono essere annullate qui.</string>
+    <string name="store_queue_cancel_all">Annulla gli aggiornamenti in sospeso</string>
+    <string name="store_queue_root_manual">Le installazioni automatiche tramite Root richiedono un controllo delle autorizzazioni che può mostrare una richiesta di privilegi di superutente. Usa Root durante un aggiornamento manuale; Shizuku o la modalità proprietario del dispositivo (Device Owner) autorizzati possono installare in background.</string>
+</resources>

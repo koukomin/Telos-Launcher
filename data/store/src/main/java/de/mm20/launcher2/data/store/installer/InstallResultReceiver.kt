@@ -33,14 +33,25 @@ class InstallResultReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
 
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            // the system wants the user to confirm: show its dialog
-            @Suppress("DEPRECATION")
-            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            if (confirm != null) {
-                runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { Log.w(TAG, "Could not show the install confirmation", it) }
+            if (intent.getBooleanExtra(EXTRA_SILENT_ONLY, false)) {
+                // Unexpected UI requirement after a background device-owner handoff.
+                // Abandon our actual session; never launch user interaction from this queue.
+                val id = intent.getIntExtra(EXTRA_SESSION_ID, -1)
+                val abandoned = id >= 0 && runCatching {
+                    context.packageManager.packageInstaller.abandonSession(id)
+                }.onFailure { Log.w(TAG, "Could not abandon silent-only session", it) }.isSuccess
+                if (!abandoned) Log.w(TAG, "Silent-only session remains pending")
+                // Wait for the real terminal status; synthesizing one can race its callback.
+                return
+            } else {
+                @Suppress("DEPRECATION")
+                val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                if (confirm != null) {
+                    runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { Log.w(TAG, "Could not show the install confirmation", it) }
+                }
+                return
             }
-            return
         }
 
         // onReceive must return quickly and the DB write is suspending - goAsync() keeps the
@@ -98,6 +109,8 @@ class InstallResultReceiver : BroadcastReceiver() {
         private const val TAG = "InstallResultReceiver"
         const val ACTION_INSTALL_STATUS = "de.mm20.launcher2.store.INSTALL_SESSION_STATUS"
         const val EXTRA_FREEZE_TOKEN = "de.mm20.launcher2.store.EXTRA_FREEZE_TOKEN"
+        const val EXTRA_SILENT_ONLY = "de.mm20.launcher2.store.EXTRA_SILENT_ONLY"
+        const val EXTRA_SESSION_ID = "de.mm20.launcher2.store.EXTRA_SESSION_ID"
         const val EXTRA_PACKAGE_NAME = "de.mm20.launcher2.store.EXTRA_PACKAGE_NAME"
     }
 }

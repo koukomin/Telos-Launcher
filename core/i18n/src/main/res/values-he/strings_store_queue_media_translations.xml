@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">צילומי מסך שפורסמו במאגר</string>
+    <string name="store_fdroid_media_unavailable">צילום המסך אינו זמין</string>
+    <string name="store_fdroid_media_video">פתיחת סרטון שפורסם</string>
+    <string name="store_fdroid_media_video_failed">אף אפליקציה לא הצליחה לפתוח את הסרטון הזה.</string>
+    <string name="store_queue_title">תור עדכונים (%1$d)</string>
+    <string name="store_queue_process_local">התור פועל כל עוד תהליך החנות פעיל. לאחר הפעלה מחדש, יש לבקש שוב את העדכונים; ניתן לחדש הורדות חלקיות שאומתו. לא ניתן לבטל כאן התקנות שכבר הועברו ל-Android.</string>
+    <string name="store_queue_cancel_all">ביטול עדכונים ממתינים</string>
+    <string name="store_queue_root_manual">התקנות Root אוטומטיות דורשות בדיקת הרשאה שעשויה להציג בקשת הרשאות משתמש-על. יש להשתמש ב-Root בעת עדכון ידני; Shizuku או בעלי המכשיר (Device Owner) שקיבלו הרשאה יכולים להתקין ברקע.</string>
+</resources>

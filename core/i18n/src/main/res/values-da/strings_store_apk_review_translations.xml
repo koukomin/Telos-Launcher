@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Gennemgå APK-filer</string>
+    <string name="store_apk_review_scope">Valgte APK-filer: %1$d</string>
+    <string name="store_apk_review_caution">Denne kontrol læser lokale APK-filer, ikke appens adfærd eller udviklerens troværdighed. Et SHA-256-fingeraftryk identificerer bytes eller et certifikat; det beviser ikke sikkerhed. Sammenligningen af underskrivere gælder kun den aktuelle Android-bruger. Android kontrollerer, om installation er mulig, herunder signeringskæden. Metadata for opdelte pakker er muligvis ikke tilgængelige.</string>
+    <string name="store_apk_review_file_sha">Filens SHA-256</string>
+    <string name="store_apk_review_signer_sha">SHA-256-fingeraftryk for aktuelle signeringscertifikater</string>
+    <string name="store_apk_review_unavailable">Ikke tilgængelig</string>
+    <string name="store_apk_review_same_signers">Det observerede aktuelle sæt af underskrivere matcher den installerede app.</string>
+    <string name="store_apk_review_related_signers">Historik med relaterede signeringscertifikater er observeret. Muligheden for opdatering er ikke verificeret.</string>
+    <string name="store_apk_review_different_signers">De aktuelle signeringscertifikater er forskellige; ingen direkte relation i signeringskæden blev observeret.</string>
+    <string name="store_apk_review_no_visible">Ingen installeret app er synlig til sammenligning for denne Android-bruger.</string>
+    <string name="store_apk_review_unverified">Signeringsoplysninger eller sammenligning med den installerede apps underskrivere er ikke tilgængelig.</string>
+    <string name="store_apk_review_manifest_unavailable">De anmodede tilladelser kunne ikke læses fra denne APK. De er ukendte, ikke nul.</string>
+    <string name="store_apk_review_permissions">Tilladelser anmodet om i denne APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Skjul tilladelsesnavne</string>
+    <string name="store_apk_review_show_permissions">Vis alle tilladelsesnavne</string>
+    <string name="store_apk_review_handoff_failed">Ingen Android-pakkeinstallatør er tilgængelig.</string>
+</resources>

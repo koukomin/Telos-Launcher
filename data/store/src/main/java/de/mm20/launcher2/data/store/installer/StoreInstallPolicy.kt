@@ -13,10 +13,23 @@ object StoreInstallPolicy {
         }
     }
 
+    /** Root availability requires invoking su, which may display a superuser prompt. */
+    fun canInstallSilentlyInBackground(selected: String, shizukuReady: Boolean, deviceOwner: Boolean): Boolean =
+        when (selected) {
+            "shizuku" -> shizukuReady
+            "session" -> shizukuReady || deviceOwner
+            else -> false
+        }
+
     fun canInstallSilently(
         selected: String,
         shizukuReady: Boolean,
         rootReady: Boolean,
         deviceOwner: Boolean,
-    ): Boolean = shizukuReady || rootReady || (selected == "session" && deviceOwner)
+    ): Boolean = when (selected) {
+        "shizuku" -> shizukuReady
+        "root" -> rootReady
+        "session" -> shizukuReady || rootReady || deviceOwner
+        else -> false
+    }
 }

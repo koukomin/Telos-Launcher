@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APKファイルを確認</string>
+    <string name="store_apk_review_scope">選択したAPKファイル: %1$d</string>
+    <string name="store_apk_review_caution">この確認ではローカルのAPKファイルを読み取ります。アプリの動作や開発者の信頼性を調べるものではありません。SHA-256フィンガープリントはファイルの内容や証明書を識別するもので、安全性を証明するものではありません。署名の比較は現在のAndroidユーザーに限られます。インストールが可能かどうかは、署名の履歴を含めてAndroidが確認します。分割APKのメタデータを取得できない場合があります。</string>
+    <string name="store_apk_review_file_sha">ファイルのSHA-256</string>
+    <string name="store_apk_review_signer_sha">現在の署名証明書のSHA-256フィンガープリント</string>
+    <string name="store_apk_review_unavailable">取得できません</string>
+    <string name="store_apk_review_same_signers">確認できた現在の署名者の集合が、インストール済みアプリと一致しています。</string>
+    <string name="store_apk_review_related_signers">関連する署名証明書の履歴を確認しました。更新が可能かどうかは未確認です。</string>
+    <string name="store_apk_review_different_signers">現在の署名証明書が異なり、署名の履歴に直接の関連は確認できませんでした。</string>
+    <string name="store_apk_review_no_visible">現在のAndroidユーザーで比較できるインストール済みアプリが見つかりません。</string>
+    <string name="store_apk_review_unverified">署名情報またはインストール済みアプリとの署名者の比較結果を取得できません。</string>
+    <string name="store_apk_review_manifest_unavailable">このAPKから要求された権限を読み取れませんでした。権限はゼロではなく不明です。</string>
+    <string name="store_apk_review_permissions">このAPKが要求する権限: %1$d</string>
+    <string name="store_apk_review_hide_permissions">権限名を非表示</string>
+    <string name="store_apk_review_show_permissions">すべての権限名を表示</string>
+    <string name="store_apk_review_handoff_failed">利用できるAndroidパッケージインストーラがありません。</string>
+</resources>

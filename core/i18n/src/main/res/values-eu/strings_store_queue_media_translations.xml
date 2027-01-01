@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Biltegian argitaratutako pantaila-argazkiak</string>
+    <string name="store_fdroid_media_unavailable">Pantaila-argazkia ez dago erabilgarri</string>
+    <string name="store_fdroid_media_video">Ireki argitaratutako bideoa</string>
+    <string name="store_fdroid_media_video_failed">Aplikazio batek ere ezin izan du bideo hau ireki.</string>
+    <string name="store_queue_title">Eguneratze-ilara (%1$d)</string>
+    <string name="store_queue_process_local">Ilarak dendaren prozesua aktibo dagoen bitartean funtzionatzen du. Berrabiarazi ondoren, eskatu eguneratzeak berriro; egiaztatutako deskarga partzialak jarrai daitezke. Androidi dagoeneko esleitutako instalazioak ezin dira hemendik bertan behera utzi.</string>
+    <string name="store_queue_cancel_all">Utzi bertan behera zain dauden eguneratzeak</string>
+    <string name="store_queue_root_manual">Root bidezko instalazio automatikoek baimenak egiaztatzea eskatzen dute, eta supererabiltzailearen baimena eska dezakete. Erabili Root eskuzko eguneratzean; baimendutako Shizuku edo gailuaren jabe moduak (Device Owner) atzeko planoan instala dezakete.</string>
+</resources>

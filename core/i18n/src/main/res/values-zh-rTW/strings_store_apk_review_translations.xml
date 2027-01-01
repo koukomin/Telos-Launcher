@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">檢查 APK 檔案</string>
+    <string name="store_apk_review_scope">已選取的 APK 檔案：%1$d</string>
+    <string name="store_apk_review_caution">此檢查讀取本機 APK 檔案，並不評估應用程式的行為或開發者的可信度。SHA-256 指紋用於識別檔案位元組或憑證，不能證明安全性。簽署者比較僅適用於目前的 Android 使用者。Android 會檢查是否允許安裝，包括簽署憑證的傳承歷程。分割 APK 的中繼資料可能無法取得。</string>
+    <string name="store_apk_review_file_sha">檔案 SHA-256</string>
+    <string name="store_apk_review_signer_sha">目前簽署憑證的 SHA-256 指紋</string>
+    <string name="store_apk_review_unavailable">無法取得</string>
+    <string name="store_apk_review_same_signers">觀察到的目前簽署者集合與已安裝的應用程式相符。</string>
+    <string name="store_apk_review_related_signers">觀察到相關的簽署憑證歷程。尚未驗證是否允許更新。</string>
+    <string name="store_apk_review_different_signers">目前的簽署憑證不同，未觀察到直接的簽署傳承關係。</string>
+    <string name="store_apk_review_no_visible">目前的 Android 使用者沒有可見的已安裝應用程式可供比較。</string>
+    <string name="store_apk_review_unverified">無法取得簽署資訊，或無法與已安裝應用程式的簽署者進行比較。</string>
+    <string name="store_apk_review_manifest_unavailable">無法讀取此 APK 要求的權限。權限未知，並不表示權限數量為零。</string>
+    <string name="store_apk_review_permissions">此 APK 要求的權限：%1$d</string>
+    <string name="store_apk_review_hide_permissions">隱藏權限名稱</string>
+    <string name="store_apk_review_show_permissions">顯示所有權限名稱</string>
+    <string name="store_apk_review_handoff_failed">沒有可用的 Android 套件安裝程式。</string>
+</resources>

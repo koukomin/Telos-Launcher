@@ -1,6 +1,7 @@
 package de.mm20.launcher2.data.store.installer
 
 import android.content.Context
+import de.mm20.launcher2.data.store.security.ApkSecurityReport
 import de.mm20.launcher2.data.store.security.ApkSecurityScanner
 import java.io.File
 
@@ -10,7 +11,12 @@ internal object StoreInstallSecurity {
         StoreTerminalLogs.log("SECURITY", "Scanning APK $packageName...")
         val securityReport = ApkSecurityScanner.scanApk(context, apk)
         if (securityReport != null) {
-            StoreTerminalLogs.log("SECURITY", "Risk Level: ${securityReport.riskLevel.name}")
+            val result = if (securityReport.riskLevel == ApkSecurityReport.RiskLevel.CLEAN) {
+                "no listed permission flags"
+            } else securityReport.riskLevel.name
+            StoreTerminalLogs.log("SECURITY", "Permission heuristic: $result (not a safety verdict)")
+        } else {
+            StoreTerminalLogs.log("SECURITY", "APK permission metadata unavailable")
         }
     }
 

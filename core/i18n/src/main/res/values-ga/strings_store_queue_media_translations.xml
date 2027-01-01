@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Gabhálacha scáileáin a foilsíodh sa stór</string>
+    <string name="store_fdroid_media_unavailable">Níl an ghabháil scáileáin ar fáil</string>
+    <string name="store_fdroid_media_video">Oscail an físeán foilsithe</string>
+    <string name="store_fdroid_media_video_failed">Níor éirigh le haon aip an físeán seo a oscailt.</string>
+    <string name="store_queue_title">Scuaine nuashonruithe (%1$d)</string>
+    <string name="store_queue_process_local">Ritheann an scuaine fad is atá próiseas an Stórais gníomhach. Tar éis atosaithe, iarr na nuashonruithe arís; is féidir leanúint d’íoslódálacha páirteacha fíoraithe. Ní féidir suiteálacha a tugadh do Android cheana féin a chealú anseo.</string>
+    <string name="store_queue_cancel_all">Cealaigh nuashonruithe ar feitheamh</string>
+    <string name="store_queue_root_manual">Teastaíonn seiceáil ceadanna le haghaidh suiteálacha uathoibríocha trí Root a d’fhéadfadh leid ceadanna sárúsáideora a thaispeáint. Úsáid Root le linn nuashonraithe láimhe; is féidir le Shizuku údaraithe nó mód úinéir an ghléis (Device Owner) suiteáil sa chúlra.</string>
+</resources>

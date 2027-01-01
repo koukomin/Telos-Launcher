@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK-Dateien prüfen</string>
+    <string name="store_apk_review_scope">Ausgewählte APK-Dateien: %1$d</string>
+    <string name="store_apk_review_caution">Diese Prüfung liest lokale APK-Dateien, nicht das Verhalten der App oder die Vertrauenswürdigkeit des Entwicklers. Ein SHA-256-Fingerabdruck identifiziert Bytes oder ein Zertifikat; er beweist keine Sicherheit. Der Signaturvergleich gilt nur für den aktuellen Android-Benutzer. Android prüft die Installationsfähigkeit einschließlich der Signaturkette. Metadaten geteilter Pakete sind möglicherweise nicht verfügbar.</string>
+    <string name="store_apk_review_file_sha">SHA-256 der Datei</string>
+    <string name="store_apk_review_signer_sha">SHA-256-Fingerabdrücke der aktuellen Signaturzertifikate</string>
+    <string name="store_apk_review_unavailable">Nicht verfügbar</string>
+    <string name="store_apk_review_same_signers">Der festgestellte aktuelle Satz von Signierern stimmt mit der installierten App überein.</string>
+    <string name="store_apk_review_related_signers">Ein Verlauf verwandter Signaturzertifikate wurde festgestellt. Die Aktualisierungsfähigkeit wurde nicht überprüft.</string>
+    <string name="store_apk_review_different_signers">Die aktuellen Signaturzertifikate unterscheiden sich; eine direkte Beziehung in der Signaturkette wurde nicht festgestellt.</string>
+    <string name="store_apk_review_no_visible">Für diesen Android-Benutzer ist keine installierte App zum Vergleich sichtbar.</string>
+    <string name="store_apk_review_unverified">Signaturinformationen oder der Vergleich mit den Signierern der installierten App sind nicht verfügbar.</string>
+    <string name="store_apk_review_manifest_unavailable">Die angeforderten Berechtigungen konnten aus dieser APK nicht gelesen werden. Sie sind unbekannt, nicht null.</string>
+    <string name="store_apk_review_permissions">In dieser APK angeforderte Berechtigungen: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Berechtigungsnamen ausblenden</string>
+    <string name="store_apk_review_show_permissions">Alle Berechtigungsnamen anzeigen</string>
+    <string name="store_apk_review_handoff_failed">Kein Android-Paketinstallationsprogramm verfügbar.</string>
+</resources>

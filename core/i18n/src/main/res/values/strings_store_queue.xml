@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_queue_title">Update queue (%1$d)</string>
+    <string name="store_queue_process_local">The queue runs while the Store process is active. After a restart, request updates again; verified partial downloads can resume. Installations already handed to Android cannot be cancelled here.</string>
+    <string name="store_queue_cancel_all">Cancel pending updates</string>
+    <string name="store_queue_root_manual">Automatic Root installations require a permission check that may display a superuser prompt. Use Root from a manual update; authorized Shizuku or Device Owner can install in the background.</string>
+</resources>
