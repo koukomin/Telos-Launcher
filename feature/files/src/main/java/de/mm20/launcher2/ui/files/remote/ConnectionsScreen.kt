@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -168,7 +168,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
                 } else if (!type.cloud) {
                     Field(stringResource(I18nR.string.hc_server), c.host, if (type == RemoteType.Smb) "nas.local or 192.168.1.10 or smb://nas/share" else "cloud.example.com") { c = c.copy(host = it, fingerprint = if (it == c.host) c.fingerprint else "") }
                     if (type == RemoteType.Smb) {
-                        val hosts by remember { SmbLan.discover(context) }.collectAsState(emptyList())
+                        val hosts by remember { SmbLan.discover(context) }.collectAsStateWithLifecycle(emptyList())
                         if (hosts.isNotEmpty()) {
                             Text(stringResource(I18nR.string.telos_files_smb_nearby), style = MaterialTheme.typography.labelMedium)
                             hosts.take(12).forEach { h ->

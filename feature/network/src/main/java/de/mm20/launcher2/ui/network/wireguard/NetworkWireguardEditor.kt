@@ -19,7 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +75,7 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
     var mobileOnly by remember { mutableStateOf(initial.mobileOnly) }
     var lockdown by remember { mutableStateOf(initial.lockdown) }
     var hopVia by remember { mutableStateOf(initial.hopVia) }
-    val configurations by wg.configs.collectAsState()
+    val configurations by wg.configs.collectAsStateWithLifecycle()
     val peers = remember { mutableStateListOf<PeerDraft>().also { l -> initial.peers.forEach { l.add(PeerDraft(it)) } } }
     var confirmDelete by remember { mutableStateOf(false) }
 

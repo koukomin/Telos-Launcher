@@ -14,13 +14,14 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 internal fun FilesSettingsTransferButton(workspace: FilesWorkspaceViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val queued by workspace.transferQueue.items.collectAsState()
-    val recovering by workspace.transferQueue.isRecovering.collectAsState()
+    val queued by workspace.transferQueue.items.collectAsStateWithLifecycle()
+    val recovering by workspace.transferQueue.isRecovering.collectAsStateWithLifecycle()
     val importAllowed = !recovering && queued.none { it.status in setOf(FilesTransferQueue.Status.QUEUED, FilesTransferQueue.Status.RUNNING, FilesTransferQueue.Status.PAUSED, FilesTransferQueue.Status.FAILED) } && workspace.canImportSettings()
     var menu by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }

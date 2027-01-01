@@ -18,7 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,16 +61,16 @@ fun NetworkBlocklistsScreen() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    val groups by blocklists.groups.collectAsState()
-    val enabled by blocklists.enabled.collectAsState()
-    val installed by blocklists.installed.collectAsState()
-    val state by blocklists.updateState.collectAsState()
-    val lastUpdated by blocklists.lastUpdatedMs.collectAsState()
-    val updateAvailable by blocklists.updateAvailable.collectAsState()
-    val auto by blocklists.autoUpdate.collectAsState()
-    val storage by blocklists.storageBytes.collectAsState()
-    val counts by blocklists.blockCounts.collectAsState()
-    val bypass by blocklists.bypass.collectAsState()
+    val groups by blocklists.groups.collectAsStateWithLifecycle()
+    val enabled by blocklists.enabled.collectAsStateWithLifecycle()
+    val installed by blocklists.installed.collectAsStateWithLifecycle()
+    val state by blocklists.updateState.collectAsStateWithLifecycle()
+    val lastUpdated by blocklists.lastUpdatedMs.collectAsStateWithLifecycle()
+    val updateAvailable by blocklists.updateAvailable.collectAsStateWithLifecycle()
+    val auto by blocklists.autoUpdate.collectAsStateWithLifecycle()
+    val storage by blocklists.storageBytes.collectAsStateWithLifecycle()
+    val counts by blocklists.blockCounts.collectAsStateWithLifecycle()
+    val bypass by blocklists.bypass.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     var addBypass by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf<Boolean?>(null) }

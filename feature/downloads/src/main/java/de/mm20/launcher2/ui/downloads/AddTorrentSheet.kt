@@ -35,7 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,8 +85,8 @@ fun minutesLabel(m: Int) = when {
 fun AddTorrentSheet(initialText: String, manager: DownloadManager, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by manager.settings.values.collectAsState()
-    val cfg by TorrentSession.config.collectAsState()
+    val settings by manager.settings.values.collectAsStateWithLifecycle()
+    val cfg by TorrentSession.config.collectAsStateWithLifecycle()
     var text by rememberSaveable { mutableStateOf(initialText) }
     var preview by remember { mutableStateOf<TorrentPreview?>(null) }
     var previewSource by remember { mutableStateOf("") }
@@ -158,7 +158,7 @@ fun AddTorrentSheet(initialText: String, manager: DownloadManager, onDismiss: ()
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(I18nR.string.dl_t_add_title), style = MaterialTheme.typography.titleLarge)
-            val wgRoute by manager.torrentRoute.collectAsState()
+            val wgRoute by manager.torrentRoute.collectAsStateWithLifecycle()
             val wgText = torrentWgStatusText(wgRoute)
             if (wgText != null) {
                 Text(wgText, style = MaterialTheme.typography.bodyMedium)

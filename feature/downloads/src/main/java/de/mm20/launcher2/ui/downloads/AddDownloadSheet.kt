@@ -33,7 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,7 +65,7 @@ fun parseHeaders(text: String): Map<String, String> =
 @Composable
 fun AddDownloadSheet(initialText: String, manager: DownloadManager, onDismiss: () -> Unit, onTorrent: (String) -> Unit = {}, onMedia: (String) -> Unit = {}) {
     val context = LocalContext.current
-    val settings by manager.settings.values.collectAsState()
+    val settings by manager.settings.values.collectAsStateWithLifecycle()
     var text by rememberSaveable { mutableStateOf(initialText) }
     var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var category by rememberSaveable { mutableStateOf<DownloadCategory?>(null) }
