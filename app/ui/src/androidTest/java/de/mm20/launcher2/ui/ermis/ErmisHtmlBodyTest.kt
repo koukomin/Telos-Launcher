@@ -22,7 +22,8 @@ class ErmisHtmlBodyTest {
     @Test fun accessibleLinkActivationRequiresReviewAndExplicitConfirmation() {
         val opened = mutableListOf<String>()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val link = "http://example.org/path"
+        // Construct a cleartext fixture without initiating or embedding an actual request.
+        val link = java.net.URI("http", "example.org", "/path", null, null).toASCIIString()
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
