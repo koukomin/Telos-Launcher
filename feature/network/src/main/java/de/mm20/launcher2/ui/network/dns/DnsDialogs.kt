@@ -240,7 +240,14 @@ fun DnsServerForm(
                         }
                         testing = true
                         testResult = null
-                        scope.launch { testResult = test(s); testing = false }
+                        scope.launch {
+                            try {
+                                val result = test(s)
+                                if (build() == s) testResult = result
+                            } finally {
+                                testing = false
+                            }
+                        }
                     },
                 ) { Text(stringResource(I18nR.string.net_dns_action_test)) }
                 TextButton(

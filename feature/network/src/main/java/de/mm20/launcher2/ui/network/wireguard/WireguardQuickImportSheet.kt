@@ -129,7 +129,7 @@ fun WireguardQuickImportSheet(
             )
             OutlinedTextField(
                 value = customDns,
-                onValueChange = { customDns = it.trim(); errorText = null },
+                onValueChange = { customDns = it; errorText = null },
                 label = { Text(stringResource(I18nR.string.nwg_quick_import_dns_override)) },
                 placeholder = { Text(stringResource(I18nR.string.netui_c_wg_dns_placeholder)) },
                 supportingText = {
@@ -213,15 +213,18 @@ fun WireguardQuickImportSheet(
 }
 
 /** Conservative client-side check: IPv4, IPv6-ish (contains ':'), or hostname. */
-private fun isValidDnsOverride(value: String): Boolean {
+internal fun isValidDnsOverride(value: String): Boolean =
+    value.split(',').map(String::trim).all(::isValidDnsResolver)
+
+private fun isValidDnsResolver(value: String): Boolean {
     if (value.any { it.isWhitespace() }) return false
-    if (value.contains(':')) return value.all { it.isLetterOrDigit() || it in ":." }
+    if (value.contains(':')) return value.all { it.isLetterOrDigit() || it in ":.%[]_-" }
     val ipv4 = value.split('.')
     if (ipv4.size == 4 && ipv4.all { it.isNotEmpty() && it.all(Char::isDigit) }) {
         return ipv4.all { (it.toIntOrNull() ?: 256) in 0..255 }
     }
-    return value.length in 1..253 && value.all { it.isLetterOrDigit() || it in ".-" } &&
-        !value.startsWith('.') && !value.startsWith('-')
+    return value.length in 1..253 && value.all { it.isLetterOrDigit() || it in "._-" } &&
+        value.first().isLetterOrDigit() && value.last().isLetterOrDigit()
 }
 
 private fun validationErrorMessage(context: Context, reason: WgConfValidationResult.Invalid.Reason): String = when (reason) {

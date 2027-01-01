@@ -440,8 +440,9 @@ fun NetworkScanScreen() {
                                     wifiFailed = false
                                     scope.launch {
                                         try {
-                                            de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer5GHz)
-                                            wifiFeedback = wifiAppliedTemplate.replace("%s", prefer5)
+                                            val applied = de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer5GHz)
+                                            if (applied) wifiFeedback = wifiAppliedTemplate.replace("%s", prefer5)
+                                            else wifiFailed = true
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (e: Exception) {
@@ -457,8 +458,9 @@ fun NetworkScanScreen() {
                                     wifiFailed = false
                                     scope.launch {
                                         try {
-                                            de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer6GHz)
-                                            wifiFeedback = wifiAppliedTemplate.replace("%s", prefer6)
+                                            val applied = de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer6GHz)
+                                            if (applied) wifiFeedback = wifiAppliedTemplate.replace("%s", prefer6)
+                                            else wifiFailed = true
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (e: Exception) {

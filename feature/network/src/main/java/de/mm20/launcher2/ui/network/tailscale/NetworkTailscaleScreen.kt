@@ -191,7 +191,7 @@ fun NetworkTailscaleScreen() {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     FilledTonalButton(
-                        enabled = status != null && !status.running,
+                        enabled = status?.installed == true && (!status.running || status.note == "no-api"),
                         onClick = { controller.connect(); scope.launch { delay(800); refresh() } },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) { Text(stringResource(I18nR.string.net_ts_connect)) }
