@@ -17,6 +17,7 @@ import de.mm20.launcher2.preferences.migrations.Migration12
 import de.mm20.launcher2.preferences.migrations.Migration13
 import de.mm20.launcher2.preferences.migrations.Migration14
 import de.mm20.launcher2.preferences.migrations.Migration15
+import de.mm20.launcher2.preferences.migrations.migrateRestoredSettingsDedup
 import de.mm20.launcher2.backup.FullSnapshotComponent
 import de.mm20.launcher2.backup.FullSnapshotGroup
 import de.mm20.launcher2.settings.BaseSettings
@@ -88,9 +89,13 @@ internal class LauncherDataStore(
     )
 
     public override fun forRestore(restored: LauncherSettingsData, current: LauncherSettingsData): LauncherSettingsData {
+        // Both normal and full snapshot restoration enter here, already decoded via the
+        // flat serializer. DataStore migrations run on initialization, not on updateData,
+        // so apply the last schema14->15 step before writing a live restored backup.
+        val migrated = migrateRestoredSettingsDedup(restored)
         // keep what this device already has: its passwords and its hidden contacts
         val c = current.comms
-        val comms = restored.comms.copy(
+        val comms = migrated.comms.copy(
             tmdbApiKeyEnc = c.tmdbApiKeyEnc,
             subtitleApiKeyEnc = c.subtitleApiKeyEnc,
             subtitlePasswordEnc = c.subtitlePasswordEnc,
@@ -101,13 +106,13 @@ internal class LauncherDataStore(
             lastDialpadDigits = "",
         )
         // no account without its password: it would only fail to register
-        return restored.copy(
+        return migrated.copy(
             // keep this device's own PIN lock (a backup never carries it)
-            protection = restored.protection.copy(
+            protection = migrated.protection.copy(
                 protectionCustomLockHashed = current.protection.protectionCustomLockHashed,
                 protectionUseCustomLock = current.protection.protectionUseCustomLock,
             ),
-            freeze = restored.freeze.copy(freezeMaintenance = current.freeze.freezeMaintenance,
+            freeze = migrated.freeze.copy(freezeMaintenance = current.freeze.freezeMaintenance,
                 freezeScreenOffPending = current.freeze.freezeScreenOffPending,
                 freezeScreenOffBoot = current.freeze.freezeScreenOffBoot,
                 freezeRecentsThawed = current.freeze.freezeRecentsThawed,
