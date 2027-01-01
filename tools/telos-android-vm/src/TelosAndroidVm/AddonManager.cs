@@ -67,7 +67,7 @@ public static class AddonManager
                     name.StartsWith("com.android.vending", StringComparison.OrdinalIgnoreCase) ||
                     name.StartsWith("com.google.android.gsf", StringComparison.OrdinalIgnoreCase))
                 {
-                    info.ApkAssets.Add((name, url, ParseDigest(a)));
+                    info.ApkAssets.Add((name, url, VmHostSafety.ReadPublishedAddonDigest(a)));
                 }
             }
         }
@@ -100,12 +100,12 @@ public static class AddonManager
                 if (!name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(url)) continue;
                 if (provider == "magisk" && name.StartsWith("Magisk-", StringComparison.OrdinalIgnoreCase))
                 {
-                    info.ApkAssets.Add((name, url, ParseDigest(a)));
+                    info.ApkAssets.Add((name, url, VmHostSafety.ReadPublishedAddonDigest(a)));
                     break;
                 }
                 if (provider == "kernelsu" && name.StartsWith("KernelSU", StringComparison.OrdinalIgnoreCase))
                 {
-                    info.ApkAssets.Add((name, url, ParseDigest(a)));
+                    info.ApkAssets.Add((name, url, VmHostSafety.ReadPublishedAddonDigest(a)));
                     break;
                 }
             }
@@ -147,25 +147,7 @@ public static class AddonManager
             }
         }
 
-        if (info.AddonId == "microg")
-            cfg.CurrentMicroGVersion = info.LatestVersion;
-        else
-            cfg.CurrentRootVersion = info.LatestVersion;
-        ConfigStore.Save(cfg);
         return downloaded;
-    }
-
-    // GitHub release assets carry "digest": "sha256:<hex>" when available.
-    private static string? ParseDigest(JsonElement asset)
-    {
-        if (asset.TryGetProperty("digest", out var d) && d.ValueKind == JsonValueKind.String)
-        {
-            var value = d.GetString();
-            if (value != null && value.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) &&
-                TelosReleaseVersion.IsSha256(value["sha256:".Length..]))
-                return value["sha256:".Length..].ToLowerInvariant();
-        }
-        return null;
     }
 
     public static List<string> ListLocalAddonApks(VmConfig cfg, string subDir)

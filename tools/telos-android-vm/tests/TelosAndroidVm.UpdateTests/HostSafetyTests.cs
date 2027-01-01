@@ -12,6 +12,21 @@ internal static class HostSafetyTests
         try { await action(); } catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException or InvalidDataException) { return; }
         throw new Exception("Expected rejection.");
     }
+    internal static Task AddonMetadata()
+    {
+        string? Read(string json) { using var doc = System.Text.Json.JsonDocument.Parse(json); return VmHostSafety.ReadPublishedAddonDigest(doc.RootElement); }
+        Check(Read("{}") == null && Read("{\"digest\":null}") == null);
+        Check(Read("{\"digest\":\"SHA256:" + new string('A', 64) + "\"}") == new string('a',64));
+        Reject(() => Read("{\"digest\":\"sha256:bad\"}"));
+        Reject(() => Read("{\"digest\":123}"));
+        Reject(() => Read("{\"digest\":\"\"}"));
+        Check(VmHostSafety.ApkInstallConfirmed(0, "Performing Streamed Install\nSuccess\r\n"));
+        Check(!VmHostSafety.ApkInstallConfirmed(1, "Success") &&
+              !VmHostSafety.ApkInstallConfirmed(0, "Failure [INSTALL_FAILED]") &&
+              !VmHostSafety.ApkInstallConfirmed(0, ""));
+        return Task.CompletedTask;
+    }
+
     internal static Task Secrets(string work)
     {
         Reject(() => VmHostSafety.RequireEncryptionPassword(true, ""));

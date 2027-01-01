@@ -35,6 +35,7 @@ internal static class Program
             await Run("primary mutation excludes clone creation and refuses existing thin clones", () => HostSafetyTests.ProtectedPrimaryMutation(work));
             await Run("VNC writes never silently succeed on lock/socket timeout or cancellation", HostSafetyTests.VncWrites);
             await Run("LAN pairing exact opaque query tokens and complete bounded non-overwriting uploads", () => HostSafetyTests.LanHandoff(work));
+            await Run("addon digest metadata and actual APK install confirmation", HostSafetyTests.AddonMetadata);
             await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
             await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);
             await Run("system image downloader rejects HTML, wrong digest, empty and canceled content", () => HostSafetyTests.ImageDownload(work));

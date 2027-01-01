@@ -452,12 +452,60 @@ public sealed class VmController : IDisposable
         Log?.Invoke("Standalone Android base image imported. 'Boot Installed Disk Only' enabled automatically.");
     }
 
+    // A cached download is not an installation receipt. Save a version only
+    // when every APK from that known release has been accepted by this VM.
+    public async Task InstallDownloadedAddonAsync(VmConfig cfg, AddonReleaseInfo info,
+        IReadOnlyList<string> apks, CancellationToken ct = default)
+    {
+        var process = _qemu;
+        var port = _runningAdbPort;
+        if (process == null || !IsRunning || !AdbReady || cfg.AdbPort != port)
+            throw new InvalidOperationException("The current VM is not ready to install addons.");
+        if (apks.Count == 0 || apks.Count != info.ApkAssets.Count || string.IsNullOrWhiteSpace(info.LatestVersion))
+            throw new InvalidDataException("The addon release is incomplete.");
+        var selectedRoot = string.Equals(cfg.RootProvider, "kernelsu", StringComparison.OrdinalIgnoreCase) ? "kernelsu" : "magisk";
+        if (info.AddonId != "microg" && info.AddonId != selectedRoot)
+            throw new InvalidOperationException("The selected root provider changed.");
+        using var session = CancellationTokenSource.CreateLinkedTokenSource(ct, _bootCts?.Token ?? CancellationToken.None);
+        await InstallAddonFilesAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), port, apks, false, session.Token);
+        session.Token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(process, _qemu) || port != _runningAdbPort || !IsRunning || !AdbReady)
+            throw new InvalidOperationException("The VM session changed during addon installation.");
+        RecordAddonInstall(cfg, info);
+    }
+
+    private static void RecordAddonInstall(VmConfig cfg, AddonReleaseInfo info)
+    {
+        if (info.AddonId == "microg") cfg.CurrentMicroGVersion = info.LatestVersion;
+        else cfg.CurrentRootVersion = info.LatestVersion;
+        ConfigStore.Save(cfg);
+    }
+
+    private async Task InstallAddonFilesAsync(string adb, int port, IReadOnlyList<string> apks,
+        bool grantPermissions, CancellationToken ct)
+    {
+        var run = GuestTelosInstaller.ForPort(adb, port);
+        foreach (var apk in apks)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!File.Exists(apk) || !VmHostSafety.IsSafeSharedName(Path.GetFileName(apk)) ||
+                !apk.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("An addon APK is missing or invalid.");
+            Log?.Invoke($"Installing addon: {Path.GetFileName(apk)}");
+            var result = await run(grantPermissions ? ["install", "-r", "-g", apk] : ["install", "-r", apk],
+                TimeSpan.FromMinutes(5), ct);
+            if (!VmHostSafety.ApkInstallConfirmed(result.ExitCode, result.Stdout))
+                throw new InvalidOperationException($"Android did not confirm installation of {Path.GetFileName(apk)}.");
+        }
+    }
+
     private async Task EnsureAndSideloadAddonsAsync(string adb, VmConfig cfg, CancellationToken ct)
     {
         if (cfg.EnableMicroG)
         {
             try
             {
+                AddonReleaseInfo? downloadedRelease = null;
                 var apks = AddonManager.ListLocalAddonApks(cfg, "microg");
                 if (apks.Count == 0 && cfg.AutoUpdateMicroG)
                 {
@@ -466,14 +514,12 @@ public sealed class VmController : IDisposable
                     {
                         Log?.Invoke($"Auto-downloading microG v{info.LatestVersion}...");
                         apks = await AddonManager.DownloadAddonApksAsync(cfg, info, new Progress<(double, string)>(p => Log?.Invoke(p.Item2)), ct: ct);
+                        downloadedRelease = info;
                     }
                 }
-                foreach (var apk in apks)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    Log?.Invoke($"Installing microG component: {Path.GetFileName(apk)}");
-                    await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{cfg.AdbPort}", "install", "-r", "-g", apk], ct);
-                }
+                await InstallAddonFilesAsync(adb, cfg.AdbPort, apks, true, ct);
+                ct.ThrowIfCancellationRequested();
+                if (downloadedRelease != null) RecordAddonInstall(cfg, downloadedRelease);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) { Log?.Invoke($"microG auto-install note: {ex.Message}"); }
@@ -483,6 +529,7 @@ public sealed class VmController : IDisposable
         {
             try
             {
+                AddonReleaseInfo? downloadedRelease = null;
                 var id = string.Equals(cfg.RootProvider, "kernelsu", StringComparison.OrdinalIgnoreCase) ? "kernelsu" : "magisk";
                 var apks = AddonManager.ListLocalAddonApks(cfg, id);
                 if (apks.Count == 0 && cfg.AutoUpdateRoot)
@@ -492,14 +539,12 @@ public sealed class VmController : IDisposable
                     {
                         Log?.Invoke($"Auto-downloading {id} v{info.LatestVersion}...");
                         apks = await AddonManager.DownloadAddonApksAsync(cfg, info, new Progress<(double, string)>(p => Log?.Invoke(p.Item2)), ct: ct);
+                        downloadedRelease = info;
                     }
                 }
-                foreach (var apk in apks)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    Log?.Invoke($"Installing Root manager: {Path.GetFileName(apk)}");
-                    await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{cfg.AdbPort}", "install", "-r", apk], ct);
-                }
+                await InstallAddonFilesAsync(adb, cfg.AdbPort, apks, false, ct);
+                ct.ThrowIfCancellationRequested();
+                if (downloadedRelease != null) RecordAddonInstall(cfg, downloadedRelease);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) { Log?.Invoke($"Root manager auto-install note: {ex.Message}"); }

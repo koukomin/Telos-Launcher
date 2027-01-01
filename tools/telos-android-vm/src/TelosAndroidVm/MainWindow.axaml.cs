@@ -2158,10 +2158,15 @@ public partial class MainWindow : Window
             var apks = await AddonManager.DownloadAddonApksAsync(_cfg, info, progress);
             if (_vm.IsRunning && _vm.AdbReady)
             {
-                foreach (var apk in apks) await _vm.PushFileToAndroidAsync(_cfg, apk);
+                await _vm.InstallDownloadedAddonAsync(_cfg, info, apks);
+                MicroGStatusText.Text = $"Installed: v{info.LatestVersion} ({apks.Count} APKs)";
+                AppendLog($"microG installed v{info.LatestVersion} ({apks.Count} components).");
             }
-            MicroGStatusText.Text = $"Ready: v{info.LatestVersion} ({apks.Count} APKs)";
-            AppendLog($"microG updated to v{info.LatestVersion} ({apks.Count} components).");
+            else
+            {
+                MicroGStatusText.Text = $"Downloaded: v{info.LatestVersion}; installation not confirmed.";
+                AppendLog($"microG downloaded v{info.LatestVersion}; VM installation pending.");
+            }
         }
         catch (Exception ex)
         {
@@ -2201,10 +2206,15 @@ public partial class MainWindow : Window
             var apks = await AddonManager.DownloadAddonApksAsync(_cfg, info, progress);
             if (_vm.IsRunning && _vm.AdbReady)
             {
-                foreach (var apk in apks) await _vm.PushFileToAndroidAsync(_cfg, apk);
+                await _vm.InstallDownloadedAddonAsync(_cfg, info, apks);
+                RootStatusText.Text = $"Installed: v{info.LatestVersion} ({apks.Count} APKs)";
+                AppendLog($"root manager installed v{info.LatestVersion} ({apks.Count} components).");
             }
-            RootStatusText.Text = $"Ready: v{info.LatestVersion} ({_cfg.RootProvider})";
-            AppendLog($"{_cfg.RootProvider} updated to v{info.LatestVersion}.");
+            else
+            {
+                RootStatusText.Text = $"Downloaded: v{info.LatestVersion}; installation not confirmed.";
+                AppendLog($"root manager downloaded v{info.LatestVersion}; VM installation pending.");
+            }
         }
         catch (Exception ex)
         {

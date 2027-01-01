@@ -8,6 +8,21 @@ namespace Telos.AndroidVm;
 /// <summary>File and loopback guards shared by the VM and offline vault maintenance.</summary>
 internal static class VmHostSafety
 {
+    internal static string? ReadPublishedAddonDigest(System.Text.Json.JsonElement asset)
+    {
+        if (!asset.TryGetProperty("digest", out var digest) || digest.ValueKind == System.Text.Json.JsonValueKind.Null)
+            return null; // upstream did not publish a digest; never call this verified
+        if (digest.ValueKind == System.Text.Json.JsonValueKind.String &&
+            digest.GetString() is string value &&
+            value.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) &&
+            TelosReleaseVersion.IsSha256(value[7..]))
+            return value[7..].ToLowerInvariant();
+        throw new InvalidDataException("The addon release publishes an invalid SHA-256 digest.");
+    }
+
+    internal static bool ApkInstallConfirmed(int exitCode, string stdout) =>
+        exitCode == 0 && stdout.Split('\n', StringSplitOptions.TrimEntries).Contains("Success");
+
     internal static string CreateSecretFile(string passphrase, string? tempDirectory = null)
     {
         if (string.IsNullOrEmpty(passphrase))
