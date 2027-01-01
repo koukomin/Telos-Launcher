@@ -33,12 +33,8 @@ internal object FitMedicationReminder {
     private const val CHANNEL = "fit_medication_reminders"
     private const val REQUEST = 1187
 
-    internal fun next(now: Instant, zone: ZoneId, minuteOfDay: Int): Instant {
-        val time = LocalTime.ofSecondOfDay(minuteOfDay * 60L)
-        val date = now.atZone(zone).toLocalDate()
-        val today = date.atTime(time).atZone(zone).toInstant()
-        return if (today > now) today else date.plusDays(1).atTime(time).atZone(zone).toInstant()
-    }
+    internal fun next(now: Instant, zone: ZoneId, minuteOfDay: Int): Instant =
+        FitReminderMath.nextOccurrence(now, zone, minuteOfDay)
 
     // One inexact alarm is enough for the earliest enabled daily reminder.
     private fun alarmIntent(context: Context) = PendingIntent.getBroadcast(
@@ -59,14 +55,16 @@ internal object FitMedicationReminder {
         val now = Instant.now()
         val zone = ZoneId.systemDefault()
         val date = now.atZone(zone).toLocalDate()
-        val items = FitDiary.loadMedications(context).filter { it.reminderMinute != null }
+        val items = FitDiary.loadMedications(context)
+            .filter { it.reminderMinute != null && it.reminderMinute in 0..1439 }
         if (items.isEmpty()) {
             manager.cancel(pending)
             prefs.edit().remove("next_alarm").apply()
             return
         }
         val previouslyScheduled = prefs.getLong("next_alarm", Long.MAX_VALUE)
-        if ((deliverDue || previouslyScheduled <= now.toEpochMilli()) && canNotify(context)) {
+        var dueBlocked = false
+        if (deliverDue || previouslyScheduled <= now.toEpochMilli()) {
             val events = FitDiary.loadMedEvents(context).filter { it.day == date.toString() }.mapTo(hashSetOf()) { it.medicationId }
             val occurred = prefs.getStringSet("notified_ids", emptySet()).orEmpty().takeIf {
                 prefs.getString("notified_day", null) == date.toString()
@@ -78,7 +76,11 @@ internal object FitMedicationReminder {
                     !target.isAfter(now) && target.isAfter(now.minusSeconds(4 * 3600L))
             }
             if (due.isNotEmpty()) {
-                if (runCatching { post(context) }.isSuccess) {
+                if (!canNotify(context)) {
+                    // Keep next_alarm in the past so granting notifications
+                    // later today can still deliver within the catch-up window.
+                    dueBlocked = true
+                } else if (runCatching { post(context) }.getOrDefault(false)) {
                     prefs.edit().putString("notified_day", date.toString())
                         .putStringSet("notified_ids", occurred + due.map { it.id }).apply()
                 }
@@ -86,11 +88,11 @@ internal object FitMedicationReminder {
         }
         val next = items.minOf { next(now, zone, requireNotNull(it.reminderMinute)) }
         manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), pending)
-        prefs.edit().putLong("next_alarm", next.toEpochMilli()).apply()
+        if (!dueBlocked) prefs.edit().putLong("next_alarm", next.toEpochMilli()).apply()
     }
 
-    private fun post(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    private fun post(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         manager.createNotificationChannel(NotificationChannel(
             CHANNEL, context.getString(I18nR.string.fit_med_reminder), NotificationManager.IMPORTANCE_DEFAULT,
         ))
@@ -105,6 +107,7 @@ internal object FitMedicationReminder {
             .setContentText(context.getString(I18nR.string.fit_medication_title))
             .setContentIntent(launch).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_SECRET)
         manager.notify(REQUEST, VirtualAppAppearance.decorate(reminder, context, SettingsDeepLinkContract.ROUTE_FIT).build())
+        return true
     }
 
     fun isDelivery(intent: Intent): Boolean = intent.action == ACTION
@@ -114,6 +117,7 @@ class FitReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Explicit broadcasts are not constrained by the receiver's manifest filters.
         if (intent.action != FitMedicationReminder.ACTION &&
+            intent.action != FitFastingReminder.ACTION &&
             intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_TIME_CHANGED &&
             intent.action != Intent.ACTION_TIMEZONE_CHANGED &&
@@ -123,6 +127,8 @@ class FitReminderReceiver : BroadcastReceiver() {
         Thread {
             try {
                 runCatching { FitMedicationReminder.schedule(context.applicationContext, FitMedicationReminder.isDelivery(intent)) }
+                // Fasting shares this receiver so no new manifest entry is needed.
+                runCatching { FitFastingReminder.schedule(context.applicationContext, FitFastingReminder.isDelivery(intent)) }
             } finally { pending.finish() }
         }.start()
     }

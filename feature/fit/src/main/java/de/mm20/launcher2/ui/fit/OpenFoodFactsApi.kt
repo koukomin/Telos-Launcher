@@ -96,7 +96,11 @@ internal class FitCatalogMemoryCache<K>(private val now: () -> Long = System::cu
     suspend fun get(key: K, force: Boolean, request: suspend () -> List<FoodProduct>): FitCatalogBatch {
         if (!force) synchronized(entries) { entries[key] }?.let { return it }
         val result = FitCatalogBatch(request(), now())
-        if (result.products.isNotEmpty()) synchronized(entries) { entries[key] = result }
+        synchronized(entries) {
+            // A forced refresh that now finds nothing must not resurrect the
+            // stale batch on the next (non-forced) search.
+            if (result.products.isNotEmpty()) entries[key] = result else if (force) entries.remove(key)
+        }
         return result
     }
 }
@@ -126,8 +130,8 @@ object OpenFoodFactsApi {
             "&langs=$langs&page_size=18&fields=$fields,product_name_$language"
     }
 
-    internal fun barcodeUrl(code: String) =
-        "https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$fields"
+    internal fun barcodeUrl(code: String, language: String = "en") =
+        "https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$fields,product_name_$language"
 
     /** Maps common food words in several scripts to an English Open Food Facts term. */
     internal fun englishFallback(word: String): String? {
@@ -158,7 +162,13 @@ object OpenFoodFactsApi {
             listOf("ψευδάργυρος", "zinc", "zink", "zinc") to "zinc",
             listOf("συμπλήρωμα", "συμπληρωμα", "supplement", "complément", "integratore", "suplemento") to "dietary supplement",
         )
-        return table.firstOrNull { (words, _) -> words.any { lower.contains(FitFoodMatching.normalize(it)) } }?.second
+        // Whole-word/phrase matching only: substring matching turned
+        // "protein" into egg (via "ei") and "pancake" into bread (via "pan").
+        val padded = " $lower "
+        return table.firstOrNull { (words, english) ->
+            // English terms are also valid whole-word aliases, e.g. "egg white".
+            (words + english).any { padded.contains(" ${FitFoodMatching.normalize(it)} ") }
+        }?.second
     }
 
     suspend fun search(query: String, locale: Locale = Locale.getDefault()): List<FoodProduct> =
@@ -180,7 +190,7 @@ object OpenFoodFactsApi {
                 val key = CacheKey(term.lowercase(Locale.ROOT), language, supplements, usda)
                 val result = try {
                     cache.get(key, forceRefresh) {
-                        if (barcode) return@get listOfNotNull(fetchBarcode(term))
+                        if (barcode) return@get listOfNotNull(fetchBarcode(term, language))
                         if (usda) {
                             delay(350)
                             usdaBudget.acquire()
@@ -221,9 +231,9 @@ object OpenFoodFactsApi {
         }
     }
 
-    private suspend fun fetchBarcode(code: String): FoodProduct? =
-        readCatalogJson(barcodeUrl(code)).let { (json.parseToJsonElement(it) as JsonObject)["product"] }
-            ?.let { it as? JsonObject }?.let { decodeProduct(it, "en") }
+    private suspend fun fetchBarcode(code: String, language: String): FoodProduct? =
+        readCatalogJson(barcodeUrl(code, language)).let { (json.parseToJsonElement(it) as JsonObject)["product"] }
+            ?.let { it as? JsonObject }?.let { decodeProduct(it, language) }
 
     private suspend fun fetchSearch(query: String, language: String, supplements: Boolean): List<FoodProduct> =
         decodeSearch(readCatalogJson(searchUrl(query, language, supplements)), language)
@@ -243,6 +253,13 @@ object OpenFoodFactsApi {
         val nutrients = row["nutriments"] as? JsonObject
         val normalized = JsonObject(row.toMutableMap().apply {
             if (brand !is JsonPrimitive) remove("brands")
+            // Catalog rows occasionally carry numbers/arrays where the schema
+            // expects text; drop those fields instead of the whole product.
+            listOf("code", "product_name", "generic_name", "product_name_en", "serving_size")
+                .forEach { if (this[it] !is JsonPrimitive) remove(it) }
+            (this["categories_tags"] as? JsonArray)?.let { tags ->
+                put("categories_tags", JsonArray(tags.filter { it is JsonPrimitive && it.isString }))
+            } ?: remove("categories_tags")
             if (nutrients == null) remove("nutriments") else {
                 put("nutriments", JsonObject(nutrients.filterValues {
                     (it as? JsonPrimitive)?.floatOrNull?.isFinite() == true
@@ -281,7 +298,19 @@ internal suspend fun readCatalogJson(url: String): String = withContext(Dispatch
         connection.setRequestProperty("User-Agent", "TelosLauncher (https://github.com/koukomin/Telos-Launcher)")
         if (connection.responseCode == 404 && "/product/" in url) return@withContext "{}"
         if (connection.responseCode !in 200..299) throw IOException("Catalog request failed: ${connection.responseCode}")
-        connection.inputStream.bufferedReader().use { it.readText() }
+        // A catalog page is small; never buffer an unbounded response body.
+        val limit = 4 * 1024 * 1024
+        connection.inputStream.use { input ->
+            val bytes = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (bytes.size() + count > limit) throw IOException("Catalog response too large")
+                bytes.write(buffer, 0, count)
+            }
+            bytes.toString(Charsets.UTF_8.name())
+        }
     } finally {
         connection.disconnect()
     }

@@ -55,9 +55,14 @@ internal object FitGpsMath {
     }
 
     fun pace(seconds: Long, metres: Double): Long? =
-        if (metres >= 20 && seconds > 0) (seconds * 1000.0 / metres).roundToLong() else null
+        if (metres.isFinite() && metres >= 20 && seconds > 0) (seconds * 1000.0 / metres).roundToLong() else null
 
-    fun displayTime(seconds: Long): String {
+    /** Cycling speed in km/h; pace (min/km) is the walking/running convention. */
+    fun speedKmh(seconds: Long, metres: Double): Double? =
+        if (metres.isFinite() && metres >= 20 && seconds > 0) metres / seconds * 3.6 else null
+
+    fun displayTime(rawSeconds: Long): String {
+        val seconds = rawSeconds.coerceAtLeast(0)
         val h = seconds / 3600
         val m = seconds / 60 % 60
         val s = (seconds % 60).toString().padStart(2, '0')

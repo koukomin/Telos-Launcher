@@ -102,6 +102,8 @@ object HealthTrendRepository {
             HealthTrendMetric.Weight -> {
                 val points = mutableMapOf<LocalDate, WeightRecord>()
                 var token: String? = null
+                val seenTokens = mutableSetOf<String>()
+                var pages = 0
                 do {
                     val page = client.readRecords(
                         ReadRecordsRequest(
@@ -114,11 +116,18 @@ object HealthTrendRepository {
                         val date = row.time.atZone(zone).toLocalDate()
                         if (points[date]?.time?.isAfter(row.time) != true) points[date] = row
                     }
-                    token = page.pageToken
+                    // Bound pagination: a repeated token must not loop forever
+                    // inside the caller's timeout, silently dropping the trend.
+                    token = page.pageToken?.takeIf { seenTokens.add(it) && ++pages < 100 }
                 } while (token != null)
                 points.mapValues { (_, row) -> row.weight.inKilograms }
+                    .filterValues { it.isFinite() && it > 0.0 }
             }
         }
-        return HealthTrendHistory(values, limited = from != start)
+        // Never chart NaN/Infinity or negative aggregates from a faulty source.
+        return HealthTrendHistory(
+            values.filterValues { it.isFinite() && it >= 0.0 },
+            limited = from != start,
+        )
     }
 }

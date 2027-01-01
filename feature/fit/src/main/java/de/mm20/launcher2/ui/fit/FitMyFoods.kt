@@ -24,6 +24,16 @@ internal fun personalBarcode(text: String): String? = text.trim().takeIf {
     it.length in setOf(8, 12, 13, 14) && it.all { ch -> ch in '0'..'9' }
 }
 
+/** GTIN check digit (EAN-8/UPC-A/EAN-13/GTIN-14 share the mod-10 scheme). */
+internal fun validBarcodeChecksum(code: String): Boolean {
+    if (personalBarcode(code) == null) return false
+    val digits = code.map { it - '0' }
+    val sum = digits.dropLast(1).reversed().mapIndexed { index, digit ->
+        digit * if (index % 2 == 0) 3 else 1
+    }.sum()
+    return (10 - sum % 10) % 10 == digits.last()
+}
+
 // Older saved editor state can have fewer fields than the current form.
 internal fun restoredFoodEditorValues(fields: List<String>, values: List<String>, known: Map<String, Float>, serving: Double): List<String> =
     fields.mapIndexed { index, id ->
@@ -71,6 +81,7 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
+        return
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -81,6 +92,11 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
                 item {
                     FilledTonalButton(onClick = { editId = "" }) { Text(stringResource(I18nR.string.hc_add)) }
                     if (error) Text(stringResource(I18nR.string.pdft_error_title))
+                    if (foods.isEmpty()) Text(
+                        stringResource(I18nR.string.fit_my_foods_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 items(foods, key = { it.id }) { food ->
                     Text(food.name, style = MaterialTheme.typography.titleSmall)
@@ -122,13 +138,18 @@ internal fun FitPersonalEditor(
     var saving by remember { mutableStateOf(false) }
     var duplicate by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val validBarcode = barcode.isEmpty() || personalBarcode(barcode) != null
-    fun nutrient(input: String) = input.replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it in 0f..1_000_000f }
+    // An already-stored barcode stays editable; new/changed ones need a valid check digit.
+    val validBarcode = barcode.isEmpty() || barcode == seed?.catalogId || validBarcodeChecksum(barcode)
+    fun nutrient(input: String): Float? =
+        input.trim().takeIf { it.matches(Regex("[0-9]+(?:[.,][0-9]+)?")) }
+            ?.replace(',', '.')?.toFloatOrNull()?.takeIf { it.isFinite() && it in 0f..1_000_000f }
     val valid = name.isNotBlank() && amount != null && validBarcode && fieldValues.all { it.isBlank() || nutrient(it) != null }
     if (scanning) {
         FitLabelScanDialog(onDismiss = { scanning = false }, onApply = { scanned ->
-            values = ArrayList(fields.mapIndexed { index, id ->
-                scanned[id]?.let { FitServing.display(it.toDouble()) } ?: fieldValues[index]
+            // A scanned label replaces the form: nutrients the label did not
+            // report are cleared, not silently kept from another product.
+            values = ArrayList(fields.map { id ->
+                scanned[id]?.let { FitServing.display(it.toDouble()) }.orEmpty()
             })
             scanning = false
         })
@@ -143,8 +164,12 @@ internal fun FitPersonalEditor(
                 item {
                     OutlinedTextField(name, { name = it.take(160) }, label = { Text(stringResource(I18nR.string.au10_radio_name)) }, singleLine = true)
                     OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14); duplicate = false }, label = {
-                        Text(stringResource(I18nR.string.fit_scan_barcode))
-                    }, singleLine = true, isError = !validBarcode || duplicate, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        Text(stringResource(I18nR.string.fit_barcode_label))
+                    }, singleLine = true, isError = !validBarcode || duplicate,
+                        supportingText = if (!validBarcode) {
+                            { Text(stringResource(I18nR.string.fit_barcode_invalid)) }
+                        } else null,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     OutlinedTextField(grams, { grams = it.take(10) }, label = { Text(stringResource(I18nR.string.fit_serving_grams)) },
                         isError = amount == null, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                     TextButton(onClick = { scanning = true }) { Text(stringResource(I18nR.string.fit_scan_nutrition_label)) }

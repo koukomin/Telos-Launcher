@@ -13,7 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -52,7 +55,7 @@ internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () ->
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_coach)) },
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(Modifier.imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(!move.pulling, { move = FitMove.Push }, { Text(stringResource(I18nR.string.fit_push)) })
@@ -72,20 +75,30 @@ internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () ->
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 item {
-                    Text(stringResource(I18nR.string.fit_goals), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(I18nR.string.fit_goals), style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(!continuous, { continuous = false }, { Text(stringResource(I18nR.string.fit_goal_session)) })
                         FilterChip(continuous, { continuous = true }, { Text(stringResource(I18nR.string.fit_goal_single)) })
                     }
-                    Text("$best / 100")
-                    LinearProgressIndicator(progress = { fitProgress(best, 100) }, modifier = Modifier.fillMaxWidth())
+                    val goalLabel = stringResource(I18nR.string.fit_goals) + ": $best / 100"
+                    Text(goalLabel)
+                    LinearProgressIndicator(progress = { fitProgress(best, 100) },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = goalLabel })
                     OutlinedTextField(baseline, { raw ->
                         baseline = raw.filter { it in '0'..'9' }.take(3)
                         prefs.edit().putString("coach-baseline-${move.name}", baseline).apply()
                     }, modifier = Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(stringResource(I18nR.string.fit_clean_reps)) },
                         isError = baseline.isNotBlank() && entered == null,
+                        supportingText = if (baseline.isNotBlank() && entered == null) {
+                            { Text(stringResource(I18nR.string.fit_clean_reps_range)) }
+                        } else null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    if (entered == 0) Text(stringResource(I18nR.string.fit_coach_zero),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     if (entered == 0 && !move.easier) {
                         TextButton(onClick = { move = if (move.pulling) FitMove.PullAssisted else FitMove.PushIncline }) {
                             Text(stringResource(if (move.pulling) I18nR.string.fit_assisted else I18nR.string.fit_incline))
@@ -99,7 +112,8 @@ internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () ->
                     if (FitWorkoutDraftStore.load(context) != null) Text(stringResource(I18nR.string.fit_training) + " · " +
                         stringResource(I18nR.string.login_flow_continue), style = MaterialTheme.typography.bodySmall)
                 }
-                if (error) item { Text(stringResource(I18nR.string.od_save_failed), color = MaterialTheme.colorScheme.error) }
+                if (error) item { Text(stringResource(I18nR.string.od_save_failed), color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             }
         },
         confirmButton = {
@@ -137,7 +151,7 @@ private fun FitFormDiagram(move: FitMove) {
     } else rememberUpdatedState(position)
     val ink = MaterialTheme.colorScheme.onSurface
     val joint = MaterialTheme.colorScheme.primary
-    val base = MaterialTheme.colorScheme.outline
+    val base = MaterialTheme.colorScheme.onSurfaceVariant
     Canvas(Modifier.fillMaxWidth().height(150.dp)) {
         val k = min(size.width / 340f, size.height / 150f)
         val origin = Offset((size.width - 340f * k) / 2f, (size.height - 150f * k) / 2f)

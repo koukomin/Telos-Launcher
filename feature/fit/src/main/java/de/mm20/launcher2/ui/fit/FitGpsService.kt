@@ -87,18 +87,8 @@ class FitGpsService : Service(), LocationListener {
         try {
             val manager = getSystemService(NotificationManager::class.java) ?: error("Notification manager")
             manager.createNotificationChannel(NotificationChannel("fit_gps", getString(I18nR.string.fit_gps_workout), NotificationManager.IMPORTANCE_LOW))
-            val display = PendingIntent.getActivity(this, 1863,
-                SettingsDeepLinkContract.virtualAppIntent(this, SettingsDeepLinkContract.ROUTE_FIT),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val finish = PendingIntent.getService(this, 1864,
-                Intent(this, FitGpsService::class.java).setAction(FitGpsControl.Finish),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val notification = NotificationCompat.Builder(this, "fit_gps")
-                .setSmallIcon(BaseR.drawable.ic_glyph_fit).setContentTitle(getString(I18nR.string.fit_gps_workout))
-                .setContentIntent(display).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-                .setCategory(NotificationCompat.CATEGORY_SERVICE).setOngoing(true)
-                .addAction(0, getString(I18nR.string.save), finish).build()
-            ServiceCompat.startForeground(this, 1863, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            ServiceCompat.startForeground(this, 1863, notification(paused = false),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             require(location?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true)
             state.value = FitGpsState(FitGpsTrack(kind = requireNotNull(kind), elapsedSeconds = 0, metres = 0.0))
             accumulated = 0L
@@ -111,13 +101,34 @@ class FitGpsService : Service(), LocationListener {
                     val track = now.track ?: break
                     if (!now.paused) {
                         state.value = now.copy(track = track.copy(elapsedSeconds = elapsed() / 1000))
-                        if (elapsed() >= 12 * 60 * 60 * 1000L) pause()
+                        if (elapsed() >= 12 * 60 * 60 * 1000L) { pause(); state.value = state.value.copy(problem = true) }
                     }
                 }
             }
         } catch (_: Exception) {
             failStart()
         }
+    }
+
+    private fun notification(paused: Boolean): android.app.Notification {
+        val display = PendingIntent.getActivity(this, 1863,
+            SettingsDeepLinkContract.virtualAppIntent(this, SettingsDeepLinkContract.ROUTE_FIT),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        fun action(request: Int, act: String) = PendingIntent.getService(this, request,
+            Intent(this, FitGpsService::class.java).setAction(act),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return NotificationCompat.Builder(this, "fit_gps")
+            .setSmallIcon(BaseR.drawable.ic_glyph_fit).setContentTitle(getString(I18nR.string.fit_gps_workout))
+            .setContentText(if (paused) getString(I18nR.string.fit_paused) else null)
+            .setContentIntent(display).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE).setOngoing(true)
+            .addAction(0, getString(if (paused) I18nR.string.login_flow_continue else I18nR.string.music_widget_pause),
+                action(1865, if (paused) FitGpsControl.Resume else FitGpsControl.Pause))
+            .addAction(0, getString(I18nR.string.save), action(1864, FitGpsControl.Finish)).build()
+    }
+    private fun updateNotification() {
+        if (state.value.track == null || state.value.saving) return
+        getSystemService(NotificationManager::class.java)?.notify(1863, notification(state.value.paused))
     }
 
     private fun elapsed() = accumulated + if (activeStart == 0L) 0 else SystemClock.elapsedRealtime() - activeStart
@@ -128,10 +139,13 @@ class FitGpsService : Service(), LocationListener {
         last = null
         unsubscribe()
         state.value = state.value.copy(paused = true, track = state.value.track?.copy(elapsedSeconds = accumulated / 1000))
+        updateNotification()
     }
 
     private fun resume() {
-        if (accumulated >= 12 * 60 * 60 * 1000L || (state.value.track?.points?.size ?: 0) >= FitGpsMath.MaxPoints) return
+        if (accumulated >= 12 * 60 * 60 * 1000L || (state.value.track?.points?.size ?: 0) >= FitGpsMath.MaxPoints) {
+            state.value = state.value.copy(paused = true, problem = true); updateNotification(); return
+        }
         last = null
         try {
             val manager = requireNotNull(location)
@@ -139,6 +153,7 @@ class FitGpsService : Service(), LocationListener {
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2500, 2f, this, Looper.getMainLooper())
             activeStart = SystemClock.elapsedRealtime()
             state.value = state.value.copy(paused = false, problem = false)
+            updateNotification()
         } catch (_: Exception) {
             unsubscribe()
             state.value = state.value.copy(paused = true, problem = true)
@@ -148,7 +163,7 @@ class FitGpsService : Service(), LocationListener {
     override fun onLocationChanged(location: Location) {
         val now = state.value
         val track = now.track?.takeIf { !now.paused && !now.saving } ?: return
-        if (track.points.size >= FitGpsMath.MaxPoints) { pause(); return }
+        if (track.points.size >= FitGpsMath.MaxPoints) { pause(); state.value = state.value.copy(problem = true); return }
         val timestamp = location.elapsedRealtimeNanos / 1_000_000
         if (timestamp < activeStart || !location.hasAccuracy()) return
         val (point, metres) = FitGpsMath.accept(last, FitGpsPoint(location.latitude, location.longitude, timestamp), location.accuracy) ?: return
