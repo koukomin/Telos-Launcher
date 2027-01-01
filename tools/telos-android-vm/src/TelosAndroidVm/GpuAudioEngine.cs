@@ -1,6 +1,7 @@
-using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
+
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
 
 namespace Telos.AndroidVm;
 
@@ -14,98 +15,46 @@ public static class GpuAudioEngine
 {
     public static GpuProbeResult ProbeGraphics(string qemuPath)
     {
-        bool hasRender = PlatformInfo.IsLinux && Directory.Exists("/dev/dri") &&
-                         Directory.GetFiles("/dev/dri", "renderD*").Length > 0;
+        // Presence is intentionally not called access, acceleration or driver readiness.
+        bool hasRender = HasRenderNode();
         bool hasUdmabuf = PlatformInfo.IsLinux && File.Exists("/dev/udmabuf");
-        bool supportsGl = false;
+        string device = PlatformInfo.IsArm64 ? "virtio-gpu-gl-pci" : "virtio-vga-gl";
+        var listing = HostToolProbe.Run(qemuPath, ["-device", "help"], TimeSpan.FromSeconds(5));
+        bool supportsGl = QemuHelpPolicy.DeviceListed(listing, device);
         bool supportsVenus = false;
-
-        try
+        if (supportsGl)
         {
-            var help = RunCapture(qemuPath, new[] { "-device", "virtio-vga-gl,help" });
-            if (!string.IsNullOrWhiteSpace(help) && help.Contains("virtio-vga-gl", StringComparison.OrdinalIgnoreCase))
-            {
-                supportsGl = true;
-                supportsVenus = help.Contains("venus", StringComparison.OrdinalIgnoreCase);
-            }
-            if (!supportsGl && PlatformInfo.IsArm64)
-            {
-                var armHelp = RunCapture(qemuPath, new[] { "-device", "virtio-gpu-gl-pci,help" });
-                if (!string.IsNullOrWhiteSpace(armHelp) && armHelp.Contains("virtio-gpu-gl-pci", StringComparison.OrdinalIgnoreCase))
-                {
-                    supportsGl = true;
-                    supportsVenus = armHelp.Contains("venus", StringComparison.OrdinalIgnoreCase);
-                }
-            }
+            // Venus needs the Venus, blob and hostmem properties on this exact
+            // device; the existence of these flags does not validate drivers.
+            var props = HostToolProbe.Run(qemuPath, ["-device", device + ",help"], TimeSpan.FromSeconds(5));
+            supportsVenus = QemuHelpPolicy.DeviceHasProperty(props, device, "venus") &&
+                QemuHelpPolicy.DeviceHasProperty(props, device, "blob") &&
+                QemuHelpPolicy.DeviceHasProperty(props, device, "hostmem");
         }
-        catch { }
-
-        string rec = "virtio-2d";
-        string summary;
-        if (PlatformInfo.IsLinux && hasRender && supportsVenus && hasUdmabuf)
-        {
-            rec = "venus";
-            summary = "Linux GPU render node + /dev/udmabuf + Venus Vulkan ready (best 3D gaming).";
-        }
-        else if (PlatformInfo.IsLinux && hasRender && supportsGl)
-        {
-            rec = "virgl";
-            summary = "Linux VirGL OpenGL 3D acceleration ready (note: headless VNC uses 2D; SDL/EGL window recommended for GL).";
-        }
-        else if (PlatformInfo.IsWindows)
-        {
-            rec = "virtio-2d";
-            summary = "Windows: VirtIO 2D default active. For hardware 3D games, pair with ANGLE/GL-capable QEMU build.";
-        }
-        else if (PlatformInfo.IsMacOS)
-        {
-            rec = "virtio-2d";
-            summary = "macOS: VirtIO 2D default active with HVF CPU acceleration (Metal/ANGLE requires external GL QEMU build).";
-        }
-        else
-        {
-            summary = "Using reliable VirtIO 2D fallback (VirGL/Venus requires Mesa + virglrenderer + /dev/dri/renderD*).";
-        }
-
-        return new GpuProbeResult(hasRender, hasUdmabuf, supportsGl, supportsVenus, rec, summary);
+        string summary = !listing.Succeeded
+            ? GpuText.T(GpuId.ProbeUnknown)
+            : supportsVenus ? GpuText.T(GpuId.ProbeVenus, device)
+            : supportsGl ? GpuText.T(GpuId.ProbeGl, device)
+            : GpuText.T(GpuId.ProbeNoGl, device);
+        if (PlatformInfo.IsLinux)
+            summary += " " + GpuText.T(GpuId.Nodes,
+                GpuText.T(hasRender ? GpuId.Detected : GpuId.NotDetected),
+                GpuText.T(hasUdmabuf ? GpuId.Detected : GpuId.NotDetected));
+        return new GpuProbeResult(hasRender, hasUdmabuf, supportsGl, supportsVenus, "virtio-2d", summary);
     }
 
-    public static (string VgaArgs, string EffectiveMode) BuildGraphicsArgs(VmConfig cfg, string qemuPath)
+    private static bool HasRenderNode()
     {
-        if (!cfg.EnableGpuAcceleration)
-            return (PlatformInfo.IsArm64 ? "-device virtio-gpu-pci " : "-vga std ", "std");
-
-        var mode = (cfg.GpuBackend ?? "auto").Trim().ToLowerInvariant();
-        if (mode == "virtio-2d")
-            return (PlatformInfo.IsArm64 ? "-device virtio-gpu-pci " : "-vga virtio ", "virtio-2d");
-
-        // Embedded VNC mode cannot bind direct EGL gl=on without a native GL context in headless mode;
-        // use GL flags only when the user explicitly opts into virgl/venus (e.g. external GL window/headless EGL).
-        var probe = ProbeGraphics(qemuPath);
-        var chosen = mode == "auto" ? "virtio-2d" : mode;
-
-        if (chosen == "venus" && probe.QemuSupportsVenus && probe.HasUdmabuf && probe.HasRenderNode)
-        {
-            var dev = PlatformInfo.IsArm64
-                ? "-device virtio-gpu-gl-pci,blob=on,hostmem=2G,venus=on "
-                : "-device virtio-vga-gl,blob=on,hostmem=2G,venus=on ";
-            return (dev, "venus");
-        }
-        if (chosen == "virgl" && probe.QemuSupportsGl && probe.HasRenderNode)
-        {
-            var dev = PlatformInfo.IsArm64
-                ? "-device virtio-gpu-gl-pci "
-                : "-device virtio-vga-gl ";
-            return (dev, "virgl");
-        }
-        return (PlatformInfo.IsArm64 ? "-device virtio-gpu-pci " : "-vga virtio ", "virtio-2d");
+        if (!PlatformInfo.IsLinux) return false;
+        try { return Directory.Exists("/dev/dri") && Directory.EnumerateFiles("/dev/dri", "renderD*").Any(); }
+        catch { return false; }
     }
 
-    public static bool QemuSupportsDevice(string qemuPath, string deviceName)
-    {
-        var outp = RunCapture(qemuPath, new[] { "-device", "help" });
-        return !string.IsNullOrEmpty(outp) && outp.Contains(deviceName, StringComparison.OrdinalIgnoreCase);
-    }
+    internal static EmbeddedGraphicsSelection BuildGraphicsArgs(VmConfig cfg) =>
+        EmbeddedGraphicsPolicy.Select(PlatformInfo.IsArm64, cfg.EnableGpuAcceleration, cfg.GpuBackend);
+
+    public static bool QemuSupportsDevice(string qemuPath, string deviceName) =>
+        QemuHelpPolicy.DeviceListed(HostToolProbe.Run(qemuPath, ["-device", "help"], TimeSpan.FromSeconds(5)), deviceName);
 
     public static string BuildAudioArgs(VmConfig cfg, string qemuPath)
     {
@@ -148,7 +97,8 @@ public static class GpuAudioEngine
     {
         try
         {
-            var txt = RunCapture("id", new[] { "-u" }).Trim();
+            var result = HostToolProbe.Run("id", ["-u"], TimeSpan.FromSeconds(3));
+            var txt = result.Succeeded ? result.Stdout.Trim() : "";
             return string.IsNullOrWhiteSpace(txt) ? "1000" : txt;
         }
         catch { return "1000"; }
@@ -171,25 +121,4 @@ public static class GpuAudioEngine
         return "Host camera bridge check not available on this OS.";
     }
 
-    private static string RunCapture(string exe, IReadOnlyList<string> args)
-    {
-        try
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = exe,
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-            foreach (var a in args) psi.ArgumentList.Add(a);
-            using var p = Process.Start(psi);
-            if (p == null) return string.Empty;
-            var txt = p.StandardOutput.ReadToEnd();
-            p.WaitForExit(5000);
-            return txt;
-        }
-        catch { return string.Empty; }
-    }
 }

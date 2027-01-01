@@ -12,6 +12,9 @@ using Avalonia.Threading;
 using NetText = Telos.AndroidVm.GuestNetworkText;
 using NetId = Telos.AndroidVm.GuestNetworkTextId;
 
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public partial class MainWindow : Window
@@ -688,6 +691,18 @@ public partial class MainWindow : Window
         }
         AdvEnableAudioCheck.Content = Localization.T("chk_enable_audio");
         AdvEnableGpuCheck.Content = Localization.T("chk_enable_gpu");
+        GpuBackendTitleText.Text = GpuText.T(GpuId.BackendTitle);
+        foreach (var item in StudioGpuCombo.Items.OfType<ComboBoxItem>())
+        {
+            item.Content = item.Tag switch
+            {
+                "auto" => GpuText.T(GpuId.AutoMode),
+                "virtio-2d" => GpuText.T(GpuId.TwoDMode),
+                "virgl" => GpuText.T(GpuId.VirglMode),
+                "venus" => GpuText.T(GpuId.VenusMode),
+                _ => item.Content
+            };
+        }
         BtnApplyTweaks.Content = Localization.T("btn_apply_tweaks");
 
         UpdateVariantComboLabels(AdvVariantCombo);
@@ -964,7 +979,7 @@ public partial class MainWindow : Window
         VmAccelLabel.Text = running
             ? $"Accel: {_vm.ActiveAccel}" + (_vm.ActiveGuestNetworkMode == GuestNetworkMode.Offline
                 ? " · " + NetText.T(NetId.AdbOffline) : (_vm.AdbReady ? " · ADB ✓" : " · Booting"))
-            : $"Accel: {PlatformInfo.AccelCandidates[0]}";
+            : GpuText.T(GpuId.NoActiveAccel);
         RefreshGuestNetworkUi();
 
         StartStopBtn.Content = running ? Localization.T("btn_stop_vm") : Localization.T("btn_start_vm");
@@ -2699,13 +2714,22 @@ public partial class MainWindow : Window
         ConfigStore.Save(_cfg);
     }
 
-    private void ProbeGpuCam_Click(object? sender, RoutedEventArgs e)
+    private async void ProbeGpuCam_Click(object? sender, RoutedEventArgs e)
     {
-        var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
-        var gpu = GpuAudioEngine.ProbeGraphics(qemu);
-        var cam = GpuAudioEngine.CheckVirtualCameraBridge();
-        GpuCamProbeText.Text = $"{gpu.Summary}\n{cam}";
-        AppendLog($"GPU Probe: {gpu.RecommendedMode} | {gpu.Summary}");
+        BtnProbeGpuCam.IsEnabled = false;
+        try
+        {
+            var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
+            var (gpu, cam) = await Task.Run(() =>
+                (GpuAudioEngine.ProbeGraphics(qemu), GpuAudioEngine.CheckVirtualCameraBridge()));
+            GpuCamProbeText.Text = $"{gpu.Summary}\n{cam}";
+            AppendLog(GpuText.T(GpuId.ProbeLog, gpu.Summary));
+        }
+        catch
+        {
+            GpuCamProbeText.Text = GpuText.T(GpuId.ProbeUnknown);
+        }
+        finally { BtnProbeGpuCam.IsEnabled = true; }
     }
 
     private async void ApplyDisplayPreset_Click(object? sender, RoutedEventArgs e)

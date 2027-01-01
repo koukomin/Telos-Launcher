@@ -6,6 +6,9 @@ using System.Text;
 using NetText = Telos.AndroidVm.GuestNetworkText;
 using NetId = Telos.AndroidVm.GuestNetworkTextId;
 
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed class VmController : IDisposable
@@ -79,7 +82,7 @@ public sealed class VmController : IDisposable
     private volatile bool _windowHiddenOrIdle;
 
     public bool IsRecording => _recorder != null && !_recorder.HasExited;
-    public string ActiveGpuMode { get; private set; } = "virtio-2d";
+    public string ConfiguredGpuMode { get; private set; } = "virtio-2d";
     public bool IsIncognitoActive => !string.IsNullOrEmpty(_incognitoOverlayPath);
     private readonly Stopwatch _bootWatch = new();
     public long LastBootMs { get; private set; }
@@ -246,8 +249,11 @@ public sealed class VmController : IDisposable
             var isLowRam = string.Equals(cfg.PerformanceProfile, "low-ram", StringComparison.OrdinalIgnoreCase);
             var hasHwAccel = !ActiveAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase);
 
-            var (vgaArgs, gpuMode) = GpuAudioEngine.BuildGraphicsArgs(cfg, qemu);
-            ActiveGpuMode = gpuMode;
+            var graphics = GpuAudioEngine.BuildGraphicsArgs(cfg);
+            string vgaArgs = graphics.Args;
+            ConfiguredGpuMode = graphics.DeviceMode;
+            if (graphics.Deferred3d != null)
+                Log?.Invoke(GpuText.T(GpuId.FallbackNotice, graphics.Deferred3d, graphics.DeviceMode));
             var audioArgs = GpuAudioEngine.BuildAudioArgs(cfg, qemu);
 
             if (PlatformInfo.IsArm64)
@@ -498,7 +504,7 @@ public sealed class VmController : IDisposable
                 catch (Exception ex) { Log?.Invoke($"App shortcut sync note: {ex.Message}"); }
             }
             ct.ThrowIfCancellationRequested();
-            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, gpu={ActiveGpuMode}, accel={ActiveAccel}).");
+            Log?.Invoke($"Telos Android VM ready (profile={cfg.PerformanceProfile}, accel={ActiveAccel}). " + GpuText.T(GpuId.ConfiguredDevice, ConfiguredGpuMode));
             GuestPostBootReady?.Invoke();
         }
         catch (OperationCanceledException) { }
@@ -649,7 +655,7 @@ public sealed class VmController : IDisposable
             Vnc.CurrentKbps,
             Vnc.ActiveEncoding,
             ActiveAccel,
-            ActiveGpuMode,
+            ConfiguredGpuMode,
             cfg.RamMb,
             pwr.OnBattery,
             IsPaused,
@@ -1800,20 +1806,9 @@ public sealed class VmController : IDisposable
         // acceleration is supported. Ask QEMU for its actual compiled options.
         try
         {
-            var start = new ProcessStartInfo
-            {
-                FileName = qemu, CreateNoWindow = true, UseShellExecute = false,
-                RedirectStandardOutput = true, RedirectStandardError = true
-            };
-            start.ArgumentList.Add("-accel");
-            start.ArgumentList.Add("help");
-            using var p = Process.Start(start);
-            if (p == null) return "tcg";
-            var stdout = p.StandardOutput.ReadToEndAsync();
-            var stderr = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(6000)) { try { p.Kill(true); } catch { } return "tcg"; }
-            if (!Task.WaitAll([stdout, stderr], 2000)) return "tcg";
-            string listed = stdout.Result + "\n" + stderr.Result;
+            var result = HostToolProbe.Run(qemu, ["-accel", "help"], TimeSpan.FromSeconds(6));
+            if (!result.Succeeded) return "tcg";
+            string listed = result.Combined;
             foreach (var accel in PlatformInfo.AccelCandidates)
             {
                 if (!VmHostSafety.AcceleratorListed(listed, accel)) continue;

@@ -20,6 +20,9 @@ using Avalonia.Platform;
 using NetText = Telos.AndroidVm.GuestNetworkText;
 using NetId = Telos.AndroidVm.GuestNetworkTextId;
 
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed record VmPerfSnapshot(
@@ -57,7 +60,7 @@ public static class BottleneckDoctor
             return new BottleneckAdvice("Slow Raw VNC", "Uncompressed VNC is bottlenecking FPS. Switch to scrcpy H.264.", "h264", "Switch to H.264");
         if (s.AdbReady && s.Kbps > 60000 && s.Fps < 30)
             return new BottleneckAdvice("High Bandwidth", $"{s.Kbps / 1000.0:F1} Mbps over VNC. Use scrcpy H.264 for low-latency gaming.", "h264", "Open H.264");
-        return new BottleneckAdvice("Healthy", $"{s.Fps:F0} FPS · {s.Encoding} · {s.Accel.ToUpperInvariant()} · {s.GpuMode}", "", "");
+        return new BottleneckAdvice("Healthy", $"{s.Fps:F0} FPS · {s.Encoding} · {s.Accel.ToUpperInvariant()} · " + GpuText.T(GpuId.ConfiguredDevice, s.GpuMode), "", "");
     }
 }
 
@@ -71,8 +74,7 @@ public static class QemuPerfTuningHelper
     {
         if (!PlatformInfo.IsLinux) return false;
         if (!cfg.EnableZeroCopyMemfd && !VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion,
-            cfg.UseFastSharedFolder, cfg.FastSharedFolderConsent, cfg.IncognitoMode) &&
-            cfg.GpuBackend is not ("virgl" or "venus"))
+            cfg.UseFastSharedFolder, cfg.FastSharedFolderConsent, cfg.IncognitoMode))
             return false;
         return Directory.Exists("/dev/shm");
     }

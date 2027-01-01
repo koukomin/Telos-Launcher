@@ -624,7 +624,7 @@
                             <TextBlock Text="3D GPU (VirGL / Venus Vulkan), VirtIO-Sound &amp; Camera Bridge" FontSize="14.5" FontWeight="SemiBold" />
                             <Grid ColumnDefinitions="*,12,*,12,Auto">
                                 <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="GPU Backend" FontSize="11.5" Foreground="#9CA3AF" />
+                                    <TextBlock x:Name="GpuBackendTitleText" Text="GPU Backend" FontSize="11.5" Foreground="#9CA3AF" />
                                     <ComboBox x:Name="StudioGpuCombo" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="StudioGpuAudio_Changed">
                                         <ComboBoxItem Content="Auto (Safe VirtIO 2D in embedded VNC)" Tag="auto" />
                                         <ComboBoxItem Content="VirtIO 2D (Best Compatibility)" Tag="virtio-2d" />

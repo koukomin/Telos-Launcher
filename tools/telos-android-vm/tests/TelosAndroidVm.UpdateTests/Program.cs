@@ -12,6 +12,11 @@ internal static class Program
     private static int passed;
     public static async Task Main(string[] args)
     {
+        if (args.Length >= 2 && args[0] == "--host-probe-fixture")
+        {
+            await HostToolProbeTests.RunFixtureMain(args);
+            return;
+        }
         string work = Path.Combine(Path.GetTempPath(), $"telos-update-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(work);
         try
@@ -48,6 +53,9 @@ internal static class Program
             await Run("QMP process pipe validates replies, errors, IDs and session cancellation", HostSafetyTests.Monitor);
             await Run("VNC password authentication refuses None and matches independent DES vector", HostSafetyTests.VncPassword);
             await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
+            await Run("bounded host help probes drain both pipes, check exit and terminate only owned fixture", () => HostToolProbeTests.ProcessFixtures(work));
+            await Run("exact QEMU device and property tokens, truthful embedded 2D selection", HostToolProbeTests.HelpAndGraphics);
+            await Run("graphics capability and configured-device text covers all desktop languages", HostToolProbeTests.LocalizationCoverage);
             await Run("QEMU network modes, legacy choices, ADB and physical USB boundaries", GuestNetworkPolicyTests.Modes);
             await Run("Guest network active versus pending start policy", GuestNetworkPolicyTests.ActiveVsPending);
             await Run("guest network messages cover all desktop languages and formats", GuestNetworkPolicyTests.LocalizedMessages);
