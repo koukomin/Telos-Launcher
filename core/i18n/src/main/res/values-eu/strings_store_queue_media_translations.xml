@@ -7,5 +7,5 @@
     <string name="store_queue_title">Eguneratze-ilara (%1$d)</string>
     <string name="store_queue_process_local">Ilarak dendaren prozesua aktibo dagoen bitartean funtzionatzen du. Berrabiarazi ondoren, eskatu eguneratzeak berriro; egiaztatutako deskarga partzialak jarrai daitezke. Androidi dagoeneko esleitutako instalazioak ezin dira hemendik bertan behera utzi.</string>
     <string name="store_queue_cancel_all">Utzi bertan behera zain dauden eguneratzeak</string>
-    <string name="store_queue_root_manual">Root bidezko instalazio automatikoek baimenak egiaztatzea eskatzen dute, eta supererabiltzailearen baimena eska dezakete. Erabili Root eskuzko eguneratzean; baimendutako Shizuku edo gailuaren jabe moduak (Device Owner) atzeko planoan instala dezakete.</string>
+    <string name="store_queue_root_manual">Root bidezko instalazioek supererabiltzailearen eskaera interaktiboa behar izan dezakete. Atzeko planoko instalazioek aurrez baimendutako Shizuku behar dute, zuzenean edo modu automatikoa berariaz hautatuta. Sistemaren saioek eta kanpoko instalatzaileek eskuzko eskaera behar dute.</string>
 </resources>

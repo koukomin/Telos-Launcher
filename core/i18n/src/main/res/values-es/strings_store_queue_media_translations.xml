@@ -7,5 +7,5 @@
     <string name="store_queue_title">Cola de actualizaciones (%1$d)</string>
     <string name="store_queue_process_local">La cola funciona mientras el proceso de la tienda está activo. Tras reiniciar, vuelve a solicitar las actualizaciones; las descargas parciales verificadas pueden reanudarse. Las instalaciones que ya se han entregado a Android no se pueden cancelar desde aquí.</string>
     <string name="store_queue_cancel_all">Cancelar actualizaciones pendientes</string>
-    <string name="store_queue_root_manual">Las instalaciones automáticas mediante Root requieren una comprobación de permisos que puede mostrar una solicitud de superusuario. Usa Root al actualizar manualmente; Shizuku o el modo propietario del dispositivo (Device Owner) autorizados pueden instalar en segundo plano.</string>
+    <string name="store_queue_root_manual">Las instalaciones con Root pueden exigir una solicitud interactiva de superusuario. Las instalaciones en segundo plano requieren Shizuku ya autorizado, seleccionado directamente o mediante una selección explícita del modo automático. Las sesiones del sistema y los instaladores externos requieren una solicitud manual.</string>
 </resources>

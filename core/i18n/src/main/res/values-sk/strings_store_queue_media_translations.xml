@@ -7,5 +7,5 @@
     <string name="store_queue_title">Front aktualizácií (%1$d)</string>
     <string name="store_queue_process_local">Front funguje, kým je proces Store aktívny. Po reštarte znova požiadajte o aktualizácie; overené čiastočné sťahovania možno obnoviť. Inštalácie, ktoré už boli odovzdané systému Android, tu nemožno zrušiť.</string>
     <string name="store_queue_cancel_all">Zrušiť čakajúce aktualizácie</string>
-    <string name="store_queue_root_manual">Automatické inštalácie cez Root vyžadujú kontrolu oprávnení, ktorá môže zobraziť žiadosť o práva superpoužívateľa. Root použite pri manuálnej aktualizácii; autorizovaný Shizuku alebo vlastník zariadenia môže inštalovať na pozadí.</string>
+    <string name="store_queue_root_manual">Inštalácie cez Root môžu vyžadovať interaktívnu výzvu na oprávnenia superpoužívateľa. Inštalácie na pozadí vyžadujú už autorizované Shizuku zvolené priamo alebo výslovnou voľbou automatického režimu. Systémové relácie a externé inštalátory vyžadujú ručnú požiadavku.</string>
 </resources>

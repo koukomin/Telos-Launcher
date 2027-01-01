@@ -7,5 +7,5 @@
     <string name="store_queue_title">Kju tal-aġġornamenti (%1$d)</string>
     <string name="store_queue_process_local">Il-kju jaħdem waqt li l-proċess tal-Store ikun attiv. Wara li terġa’ tniedi, itlob l-aġġornamenti mill-ġdid; downloads parzjali verifikati jistgħu jitkomplew. Installazzjonijiet li diġà ġew mgħoddija lil Android ma jistgħux jitħassru minn hawn.</string>
     <string name="store_queue_cancel_all">Ikkanċella l-aġġornamenti pendenti</string>
-    <string name="store_queue_root_manual">L-installazzjonijiet awtomatiċi permezz ta’ Root jeħtieġu verifika tal-permessi li tista’ turi talba għad-drittijiet ta’ superutent. Uża Root għal aġġornament manwali; Shizuku jew is-Sid tal-Apparat awtorizzati jistgħu jinstallaw fl-isfond.</string>
+    <string name="store_queue_root_manual">Installazzjonijiet permezz ta’ Root jistgħu jeħtieġu talba interattiva għal superuser. L-installazzjonijiet fl-isfond jeħtieġu Shizuku diġà awtorizzat, magħżul direttament jew permezz ta’ għażla espliċita tal-modalità awtomatika. Is-sessjonijiet tas-sistema u l-installaturi esterni jeħtieġu talba manwali.</string>
 </resources>

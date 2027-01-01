@@ -7,5 +7,5 @@
     <string name="store_queue_title">업데이트 대기열 (%1$d)</string>
     <string name="store_queue_process_local">대기열은 Store 프로세스가 활성 상태인 동안 작동합니다. 다시 시작한 후에는 업데이트를 다시 요청하세요. 검증된 부분 다운로드는 재개할 수 있습니다. 이미 Android에 전달된 설치는 여기에서 취소할 수 없습니다.</string>
     <string name="store_queue_cancel_all">대기 중인 업데이트 취소</string>
-    <string name="store_queue_root_manual">Root 자동 설치에는 슈퍼유저 요청이 표시될 수 있는 권한 확인이 필요합니다. Root는 수동 업데이트에서 사용하세요. 권한이 부여된 Shizuku 또는 기기 소유자는 백그라운드에서 설치할 수 있습니다.</string>
+    <string name="store_queue_root_manual">Root 설치에는 대화형 슈퍼유저 권한 요청이 필요할 수 있습니다. 백그라운드 설치에는 직접 선택하거나 자동 모드를 명시적으로 선택한, 이미 승인된 Shizuku가 필요합니다. 시스템 세션 및 외부 설치 프로그램은 수동 요청이 필요합니다.</string>
 </resources>

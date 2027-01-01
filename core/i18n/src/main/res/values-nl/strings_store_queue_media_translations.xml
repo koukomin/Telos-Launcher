@@ -7,5 +7,5 @@
     <string name="store_queue_title">Updatewachtrij (%1$d)</string>
     <string name="store_queue_process_local">De wachtrij loopt zolang het Store-proces actief is. Vraag na een herstart opnieuw updates aan; geverifieerde gedeeltelijke downloads kunnen worden hervat. Installaties die al aan Android zijn overgedragen, kunnen hier niet worden geannuleerd.</string>
     <string name="store_queue_cancel_all">Wachtende updates annuleren</string>
-    <string name="store_queue_root_manual">Automatische Root-installaties vereisen een rechtencontrole die een verzoek om supergebruikersrechten kan tonen. Gebruik Root bij een handmatige update; geautoriseerde Shizuku of apparaateigenaar kan op de achtergrond installeren.</string>
+    <string name="store_queue_root_manual">Root-installaties kunnen een interactieve superuseraanvraag vereisen. Achtergrondinstallaties vereisen reeds geautoriseerde Shizuku, rechtstreeks geselecteerd of via een expliciete keuze voor de automatische modus. Systeemsessies en externe installatieprogramma\'s vereisen een handmatig verzoek.</string>
 </resources>

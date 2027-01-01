@@ -7,5 +7,5 @@
     <string name="store_queue_title">Fila de actualisationes (%1$d)</string>
     <string name="store_queue_process_local">Le fila functiona durante que le processo del magazin es active. Post un reinitio, requesta le actualisationes de novo; discargamentos partial verificate pote esser resumite. Installationes jam transmittite a Android non pote esser cancellate hic.</string>
     <string name="store_queue_cancel_all">Cancellar le actualisationes pendente</string>
-    <string name="store_queue_root_manual">Installationes automatic via Root require un verification de permissiones que pote presentar un requesta de privilegios de superusator. Usa Root durante un actualisation manual; Shizuku o le modo proprietario del dispositivo (Device Owner) autorisate pote installar in le fundo.</string>
+    <string name="store_queue_root_manual">Installationes via Root pote requirer un demanda interactive de superusator. Installationes in fundo require Shizuku jam autorisate, seligite directemente o per selection explicite del modo automatic. Sessiones del systema e installatores externe require un demanda manual.</string>
 </resources>

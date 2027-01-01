@@ -7,5 +7,5 @@
     <string name="store_queue_title">Antrean pembaruan (%1$d)</string>
     <string name="store_queue_process_local">Antrean berjalan selama proses Toko aktif. Setelah mulai ulang, minta pembaruan kembali; unduhan parsial yang telah diverifikasi dapat dilanjutkan. Instalasi yang sudah diserahkan ke Android tidak dapat dibatalkan di sini.</string>
     <string name="store_queue_cancel_all">Batalkan pembaruan yang tertunda</string>
-    <string name="store_queue_root_manual">Instalasi otomatis melalui Root memerlukan pemeriksaan izin yang mungkin menampilkan permintaan hak pengguna super. Gunakan Root saat melakukan pembaruan manual; Shizuku atau mode Pemilik Perangkat (Device Owner) yang diotorisasi dapat menginstal di latar belakang.</string>
+    <string name="store_queue_root_manual">Penginstalan melalui Root mungkin memerlukan permintaan superuser interaktif. Penginstalan di latar belakang memerlukan Shizuku yang sudah diotorisasi, dipilih langsung atau melalui pilihan mode Otomatis secara eksplisit. Sesi sistem dan penginstal eksternal memerlukan permintaan manual.</string>
 </resources>

@@ -7,5 +7,5 @@
     <string name="store_queue_title">Yeniləmə növbəsi (%1$d)</string>
     <string name="store_queue_process_local">Növbə Mağaza prosesi aktiv olduqda işləyir. Yenidən başladıqdan sonra yeniləmələri təkrar tələb edin; yoxlanılmış qismən endirmələr davam etdirilə bilər. Artıq Android-ə ötürülmüş quraşdırmaları buradan ləğv etmək mümkün deyil.</string>
     <string name="store_queue_cancel_all">Gözləyən yeniləmələri ləğv et</string>
-    <string name="store_queue_root_manual">Avtomatik Root quraşdırmaları superistifadəçi icazəsi sorğusu göstərə bilən icazə yoxlamasını tələb edir. Root-u əl ilə yeniləmə zamanı istifadə edin; səlahiyyət verilmiş Shizuku və ya Cihaz Sahibi (Device Owner) arxa planda quraşdırma edə bilər.</string>
+    <string name="store_queue_root_manual">Root ilə quraşdırma interaktiv superistifadəçi sorğusu tələb edə bilər. Arxa planda quraşdırma birbaşa və ya açıq Avtomatik seçimi ilə seçilmiş, əvvəlcədən icazəli Shizuku mexanizmi tələb edir. Sistem seansları və xarici quraşdırıcılar əl ilə sorğu tələb edir.</string>
 </resources>

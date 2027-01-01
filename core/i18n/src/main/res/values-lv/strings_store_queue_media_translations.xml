@@ -7,5 +7,5 @@
     <string name="store_queue_title">Atjauninājumu rinda (%1$d)</string>
     <string name="store_queue_process_local">Rinda darbojas, kamēr ir aktīvs Store process. Pēc atkārtotas palaišanas pieprasiet atjauninājumus vēlreiz; pārbaudītas daļējās lejupielādes var turpināt. Instalēšanu, kas jau nodota Android, šeit nevar atcelt.</string>
     <string name="store_queue_cancel_all">Atcelt gaidošos atjauninājumus</string>
-    <string name="store_queue_root_manual">Automātiskai Root instalēšanai jāpārbauda atļaujas, un var tikt parādīts superlietotāja atļaujas pieprasījums. Izmantojiet Root manuālai atjaunināšanai; autorizēts Shizuku vai ierīces īpašnieks var instalēt fonā.</string>
+    <string name="store_queue_root_manual">Instalēšanai ar Root var būt nepieciešams interaktīvs superlietotāja pieprasījums. Instalēšanai fonā nepieciešams jau autorizēts Shizuku, kas izvēlēts tieši vai skaidri izvēloties automātisko režīmu. Sistēmas sesijām un ārējiem instalētājiem nepieciešams manuāls pieprasījums.</string>
 </resources>

@@ -7,5 +7,5 @@
     <string name="store_queue_title">Naujinimų eilė (%1$d)</string>
     <string name="store_queue_process_local">Eilė veikia, kol aktyvus „Store“ procesas. Paleidę iš naujo, dar kartą paprašykite naujinimų; patikrintus dalinius atsisiuntimus galima tęsti. Jau „Android“ perduotų diegimų čia atšaukti negalima.</string>
     <string name="store_queue_cancel_all">Atšaukti laukiančius naujinimus</string>
-    <string name="store_queue_root_manual">Automatiniam diegimui naudojant „Root“ reikia patikrinti teises; gali būti parodytas supernaudotojo teisių prašymas. Naudokite „Root“ naujindami rankiniu būdu; įgaliotas „Shizuku“ arba įrenginio savininkas gali diegti fone.</string>
+    <string name="store_queue_root_manual">Diegiant per Root gali reikėti interaktyvios supernaudotojo teisių užklausos. Foniniam diegimui būtinas jau autorizuotas Shizuku, pasirinktas tiesiogiai arba aiškiai pasirinkus automatinį režimą. Sistemos seansams ir išorinėms diegyklėms būtina rankinė užklausa.</string>
 </resources>

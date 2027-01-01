@@ -7,5 +7,5 @@
     <string name="store_queue_title">Coda degli aggiornamenti (%1$d)</string>
     <string name="store_queue_process_local">La coda funziona finché il processo dello Store è attivo. Dopo un riavvio, richiedi nuovamente gli aggiornamenti; i download parziali verificati possono essere ripresi. Le installazioni già affidate ad Android non possono essere annullate qui.</string>
     <string name="store_queue_cancel_all">Annulla gli aggiornamenti in sospeso</string>
-    <string name="store_queue_root_manual">Le installazioni automatiche tramite Root richiedono un controllo delle autorizzazioni che può mostrare una richiesta di privilegi di superutente. Usa Root durante un aggiornamento manuale; Shizuku o la modalità proprietario del dispositivo (Device Owner) autorizzati possono installare in background.</string>
+    <string name="store_queue_root_manual">Le installazioni tramite Root possono richiedere una richiesta interattiva di superutente. Le installazioni in background richiedono Shizuku già autorizzato, selezionato direttamente o tramite la scelta esplicita della modalità automatica. Le sessioni di sistema e gli installatori esterni richiedono una richiesta manuale.</string>
 </resources>

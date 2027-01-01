@@ -7,5 +7,5 @@
     <string name="store_queue_title">Fila de atualizações (%1$d)</string>
     <string name="store_queue_process_local">A fila funciona enquanto o processo da Store estiver ativo. Após reiniciar, peça novamente as atualizações; as transferências parciais verificadas podem ser retomadas. As instalações já entregues ao Android não podem ser canceladas aqui.</string>
     <string name="store_queue_cancel_all">Cancelar atualizações pendentes</string>
-    <string name="store_queue_root_manual">As instalações automáticas por Root requerem uma verificação de permissões que pode apresentar um pedido de acesso de superutilizador. Use Root numa atualização manual; o Shizuku ou o proprietário do dispositivo, quando autorizados, podem instalar em segundo plano.</string>
+    <string name="store_queue_root_manual">As instalações via Root podem exigir um pedido interativo de superutilizador. As instalações em segundo plano requerem Shizuku já autorizado, selecionado diretamente ou através da escolha explícita do modo automático. As sessões do sistema e os instaladores externos requerem um pedido manual.</string>
 </resources>

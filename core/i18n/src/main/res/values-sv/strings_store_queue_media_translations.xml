@@ -7,5 +7,5 @@
     <string name="store_queue_title">Uppdateringskö (%1$d)</string>
     <string name="store_queue_process_local">Kön körs medan Store-processen är aktiv. Begär uppdateringarna igen efter en omstart; verifierade delvisa nedladdningar kan återupptas. Installationer som redan har överlämnats till Android kan inte avbrytas här.</string>
     <string name="store_queue_cancel_all">Avbryt väntande uppdateringar</string>
-    <string name="store_queue_root_manual">Automatiska Root-installationer kräver en behörighetskontroll som kan visa en begäran om superanvändarbehörighet. Använd Root vid en manuell uppdatering; auktoriserad Shizuku eller enhetsägare kan installera i bakgrunden.</string>
+    <string name="store_queue_root_manual">Root-installationer kan kräva en interaktiv superanvändarförfrågan. Bakgrundsinstallationer kräver redan auktoriserad Shizuku, vald direkt eller genom ett uttryckligt val av automatiskt läge. Systemsessioner och externa installationsprogram kräver en manuell begäran.</string>
 </resources>

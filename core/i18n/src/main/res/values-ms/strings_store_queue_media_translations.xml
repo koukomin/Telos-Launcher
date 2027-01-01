@@ -7,5 +7,5 @@
     <string name="store_queue_title">Baris gilir kemas kini (%1$d)</string>
     <string name="store_queue_process_local">Baris gilir berjalan semasa proses Store aktif. Selepas mula semula, minta kemas kini sekali lagi; muat turun separa yang disahkan boleh disambung. Pemasangan yang telah diserahkan kepada Android tidak boleh dibatalkan di sini.</string>
     <string name="store_queue_cancel_all">Batalkan kemas kini yang menunggu</string>
-    <string name="store_queue_root_manual">Pemasangan Root automatik memerlukan semakan kebenaran yang mungkin memaparkan permintaan pengguna super. Gunakan Root untuk kemas kini manual; Shizuku atau Pemilik Peranti yang diberi kuasa boleh memasang di latar belakang.</string>
+    <string name="store_queue_root_manual">Pemasangan melalui Root mungkin memerlukan permintaan pengguna super interaktif. Pemasangan latar belakang memerlukan Shizuku yang sudah diberi keizinan, dipilih secara langsung atau melalui pilihan mod Automatik secara jelas. Sesi sistem dan pemasang luaran memerlukan permintaan manual.</string>
 </resources>

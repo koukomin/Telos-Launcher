@@ -7,5 +7,5 @@
     <string name="store_queue_title">Čakalna vrsta posodobitev (%1$d)</string>
     <string name="store_queue_process_local">Čakalna vrsta deluje, dokler je proces Store aktiven. Po ponovnem zagonu znova zahtevajte posodobitve; preverjene delne prenose lahko nadaljujete. Namestitev, ki so že bile predane sistemu Android, tukaj ni mogoče preklicati.</string>
     <string name="store_queue_cancel_all">Prekliči čakajoče posodobitve</string>
-    <string name="store_queue_root_manual">Samodejne namestitve prek Root zahtevajo preverjanje dovoljenj, ki lahko prikaže poziv za pravice naduporabnika. Root uporabite pri ročni posodobitvi; pooblaščeni Shizuku ali lastnik naprave lahko namešča v ozadju.</string>
+    <string name="store_queue_root_manual">Namestitve prek Root lahko zahtevajo interaktivno zahtevo za pravice naduporabnika. Namestitve v ozadju zahtevajo že pooblaščeni Shizuku, izbran neposredno ali z izrecno izbiro samodejnega načina. Sistemske seje in zunanji namestitveni programi zahtevajo ročno zahtevo.</string>
 </resources>

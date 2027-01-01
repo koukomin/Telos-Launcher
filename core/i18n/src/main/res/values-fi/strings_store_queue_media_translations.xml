@@ -7,5 +7,5 @@
     <string name="store_queue_title">Päivitysjono (%1$d)</string>
     <string name="store_queue_process_local">Jono toimii niin kauan kuin kaupan prosessi on aktiivinen. Pyydä päivityksiä uudelleen uudelleenkäynnistyksen jälkeen; tarkistettuja osittaisia latauksia voidaan jatkaa. Androidille jo luovutettuja asennuksia ei voi peruuttaa täällä.</string>
     <string name="store_queue_cancel_all">Peruuta odottavat päivitykset</string>
-    <string name="store_queue_root_manual">Automaattiset Root-asennukset vaativat oikeuksien tarkistuksen, joka voi näyttää pääkäyttäjäoikeuspyynnön. Käytä Rootia manuaalisen päivityksen yhteydessä; valtuutettu Shizuku tai laitteen omistajan tila (Device Owner) voi asentaa taustalla.</string>
+    <string name="store_queue_root_manual">Root-asennukset voivat vaatia vuorovaikutteisen pääkäyttäjäoikeuspyynnön. Tausta-asennukset edellyttävät jo valtuutettua Shizukua, joka on valittu suoraan tai valitsemalla automaattinen tila erikseen. Järjestelmäistunnot ja ulkoiset asennusohjelmat edellyttävät manuaalista pyyntöä.</string>
 </resources>

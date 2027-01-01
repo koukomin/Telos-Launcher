@@ -7,5 +7,5 @@
     <string name="store_queue_title">Coada de actualizări (%1$d)</string>
     <string name="store_queue_process_local">Coada funcționează cât timp procesul Store este activ. După repornire, solicită din nou actualizările; descărcările parțiale verificate pot fi reluate. Instalările deja predate sistemului Android nu pot fi anulate de aici.</string>
     <string name="store_queue_cancel_all">Anulează actualizările în așteptare</string>
-    <string name="store_queue_root_manual">Instalările automate prin Root necesită o verificare a permisiunilor care poate afișa o solicitare de acces de superutilizator. Utilizează Root la o actualizare manuală; Shizuku autorizat sau proprietarul dispozitivului poate instala în fundal.</string>
+    <string name="store_queue_root_manual">Instalările prin Root pot necesita o solicitare interactivă de superutilizator. Pentru instalările în fundal este necesar Shizuku deja autorizat, selectat direct sau prin alegerea explicită a modului automat. Sesiunile sistemului și instalatoarele externe necesită o solicitare manuală.</string>
 </resources>
