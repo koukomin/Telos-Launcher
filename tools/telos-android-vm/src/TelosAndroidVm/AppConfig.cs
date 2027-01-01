@@ -23,7 +23,15 @@ public sealed class VmConfig
     public string CurrentAndroidSha256 { get; set; } = string.Empty;
     public string? CustomAndroidImagePath { get; set; }
     public string? PreviousAndroidImage { get; set; }
+    // Last version confirmed by the running guest, never merely a download.
     public string CurrentTelosVersion { get; set; } = "0.0.0";
+    // Old host builds wrote this version when the download completed. Require
+    // an actual guest query before displaying it as installed after migration.
+    public bool CurrentTelosVersionConfirmed { get; set; }
+    // Explicit manual download while stopped: install this verified cache entry
+    // on a later boot even when automatic updates are disabled.
+    public string? PendingTelosVersion { get; set; }
+    public string? PendingTelosSha256 { get; set; }
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateAppMenuShortcut { get; set; } = true;
 

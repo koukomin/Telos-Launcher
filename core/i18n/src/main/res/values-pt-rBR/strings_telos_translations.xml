@@ -1015,6 +1015,16 @@
     <string name="preference_drawer_search_start">Colocar a pesquisa do tablet na borda inicial</string>
     <string name="preference_drawer_search_start_summary">Se desligado, usa a borda final. A borda segue a direção do idioma.</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="flashlight_decode_morse">Decodificar Morse</string>
+    <string name="flashlight_strobe_warning">A luz intermitente pode afetar pessoas com fotossensibilidade. Use-a com cuidado.</string>
+    <string name="flashlight_screen_color">Cor da tela</string>
+    <string name="flashlight_decoder_help">Ouça pelo microfone ou observe com a câmera para decodificar sinais Morse.</string>
+    <string name="flashlight_mic_permission">É necessária permissão de acesso ao microfone para decodificar Morse pelo som</string>
+    <string name="flashlight_sos_repeat">Enviar SOS repetidamente</string>
+    <string name="flashlight_target_screen">Tela</string>
+    <string name="flashlight_screen_brightness">Brilho da tela</string>
+    <string name="flashlight_mode_strobe_desc">Piscar em uma frequência definida</string>
+    <string name="flashlight_active_morse">Transmitindo Morse</string>
     <string name="fit_fasting_disclaimer">Apenas um temporizador, não é uma orientação médica. O jejum não é adequado para todos. Se estiver grávida, tiver menos de 18 anos, tiver diabetes ou um transtorno alimentar, ou tomar medicamentos que precisam ser tomados com alimentos, converse primeiro com um médico. Interrompa o jejum se não estiver se sentindo bem.</string>
     <string name="fit_fasting_five_two_hint">Dois dias de jejum por semana; os outros dias não são restringidos por este temporizador. Escolha seus dias de jejum:</string>
     <string name="fit_fasting_five_two_week">Dias de jejum concluídos nesta semana: %1$d de %2$d</string>

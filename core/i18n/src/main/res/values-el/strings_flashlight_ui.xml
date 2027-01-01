@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flashlight_power_on">Φακός αναμμένος</string>
+    <string name="flashlight_power_off">Φακός σβηστός</string>
+    <string name="flashlight_tap_to_turn_on">Πατήστε για να ανάψει</string>
+    <string name="flashlight_tap_to_turn_off">Πατήστε για να σβήσει</string>
+    <string name="flashlight_modes">Λειτουργίες</string>
+    <string name="flashlight_decode_morse">Αποκωδικοποίηση Μορς</string>
+    <string name="flashlight_strobe_off">Κλειστό</string>
+    <string name="flashlight_strobe_warning">Το αναβοσβήσιμο μπορεί να επηρεάσει άτομα με φωτοευαισθησία. Χρησιμοποιήστε το με προσοχή.</string>
+    <string name="flashlight_color_white">Λευκό</string>
+    <string name="flashlight_color_red">Κόκκινο</string>
+    <string name="flashlight_color_blue">Μπλε</string>
+    <string name="flashlight_color_amber">Κεχριμπαρί</string>
+    <string name="flashlight_color_green">Πράσινο</string>
+    <string name="flashlight_screen_color">Χρώμα οθόνης</string>
+    <string name="flashlight_active_signal">Ενεργό σήμα</string>
+    <string name="flashlight_output">Έξοδος</string>
+    <string name="flashlight_decoder_help">Ακούστε με το μικρόφωνο ή παρακολουθήστε με την κάμερα για να αποκωδικοποιήσετε σήματα Μορς.</string>
+    <string name="flashlight_mic_permission">Απαιτείται άδεια μικροφώνου για αποκωδικοποίηση Μορς με ήχο</string>
+    <string name="flashlight_send_morse">Αποστολή Μορς</string>
+    <string name="flashlight_sos_repeat">Αποστολή SOS σε επανάληψη</string>
+    <string name="flashlight_target_flash">Φλας</string>
+    <string name="flashlight_target_screen">Οθόνη</string>
+    <string name="flashlight_target_both">Και τα δύο</string>
+    <string name="flashlight_torch_brightness">Φωτεινότητα φλας</string>
+    <string name="flashlight_screen_brightness">Φωτεινότητα οθόνης</string>
+    <string name="flashlight_mode_strobe">Αναλαμπές</string>
+    <string name="flashlight_mode_strobe_desc">Αναλαμπές σε επιλεγμένη συχνότητα</string>
+    <string name="flashlight_mode_morse">Μορς</string>
+    <string name="flashlight_mode_morse_desc">Αποστολή μηνύματος σε κώδικα Μορς</string>
+    <string name="flashlight_mode_siren">Σειρήνα</string>
+    <string name="flashlight_mode_siren_desc">Φως και ήχος έκτακτης ανάγκης</string>
+    <string name="flashlight_mode_sos">SOS</string>
+    <string name="flashlight_mode_sos_desc">Επανάληψη σήματος SOS</string>
+    <string name="flashlight_active_strobe">Οι αναλαμπές είναι ενεργές</string>
+    <string name="flashlight_active_morse">Αναπαραγωγή Μορς</string>
+    <string name="flashlight_active_siren">Η σειρήνα είναι ενεργή</string>
+</resources>

@@ -17,13 +17,13 @@ Telos extends beyond Android phones with two complementary desktop experiences:
 | macOS | `x64` *(Intel)* | `HVF` | BlissOS `x86_64` | `.dmg` / `.app` |
 | Linux | `x64` / `arm64` | `KVM` | BlissOS `x86_64` / ARM64 | Portable `.tar.gz` + `.AppImage` |
 
-Check [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for the actual desktop assets attached to a version. The formats in the table are intended packaging targets, not a guarantee that every release contains them. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
+Check the latest Android release notes for verified direct desktop download links and [all GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for newer independent desktop versions. New VM releases are named `desktop-v2.0.N-<source SHA>` and native Linux releases `linux-de-v2.0.N-<source SHA>`. They are published separately and marked as GitHub prereleases so they never replace the stable Android download. Existing old combined releases remain available. If you have a pre-split VM host (version 1.x), download and install the new 2.0.x host manually from the desktop link; the legacy updater may still look for desktop assets in the latest Android release. This is a host update, not a guest-data reset. Back up your VM vault before installing the new host. Desktop VM packages are experimental; a successful compile is not a guest boot or device test.
 
 ### Key Features
 - **Encrypted Growable Storage (`LUKS AES-256 qcow2`)**: defaults to **64 GB** quota (selectable `16 / 32 / 64 / 128 / 256 GB` during setup). Only actual stored data uses disk space. Includes **Grow** and **Safe Compact/Shrink** (verified with `qemu-img check`, keeping a `.bak` backup).
 - **Portable or Installed Mode**: choose self-contained portable mode (`portable.flag`) or full install with **Start Menu / Applications & Desktop shortcuts** using the official Telos icon.
 - **OS Keychain Integration**: optional Vault passphrase storage via **Windows DPAPI**, **macOS Keychain**, or **Linux Secret Service (`libsecret`)**.
-- **Update checks enabled by default**: separate update cards for Telos Launcher (ARM64 or x86_64 APK, when present in the release) and Android OS. Android image verification requires a published expected SHA-256; a missing checksum does not establish verification.
+- **Update checks enabled by default**: new VM hosts fetch the current verified stable Telos Launcher APK for the guest ABI (ARM64 or x86_64), with no bundled APK; the host and Android OS have separate update channels. Android image verification requires a published expected SHA-256; a missing checksum does not establish verification.
 - **Seamless Bridge**: drag-and-drop APKs/files into the window, clipboard autosync via `scrcpy`, and live bidirectional `TelosShared` (`ToAndroid` / `FromAndroid`) folder sync.
 
 ### Setup requirements
