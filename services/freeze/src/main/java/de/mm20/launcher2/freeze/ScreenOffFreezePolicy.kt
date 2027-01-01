@@ -44,3 +44,9 @@ internal fun freezeRequestMayProceed(
     requireScreenOff: Boolean, screenOn: Boolean, playUpdatePaused: Boolean,
 ): Boolean = !playUpdatePaused && !snoozed &&
     (!requireAutoEnabled || autoEnabled) && (!requireScreenOff || !screenOn)
+
+/** A protected companion must not block other eligible companions or be frozen in their place.
+ * Role data is scoped to the current user, so another profile is never inferred safe. */
+internal fun automaticFreezeTargets(
+    packages: List<String>, currentUser: Boolean, critical: Set<String>, held: Set<String>,
+): List<String> = if (!currentUser) emptyList() else packages.distinct().filterNot { it in critical || it in held }

@@ -34,6 +34,7 @@ class FreezeManager internal constructor(
     private val settings: FreezeSettings,
     private val usageStats: AppUsageStatsProvider,
     private val descriptions: BloatDescriptions,
+    private val notificationRepository: de.mm20.launcher2.notifications.NotificationRepository,
 ) {
     private val dhizukuProvider = DhizukuProvider(context)
     
@@ -51,6 +52,7 @@ class FreezeManager internal constructor(
         context.packageName
     )
 
+    private val criticalGuard = FreezeCriticalPackageGuard(context, notificationRepository)
     private val operationMutex = Mutex()
     private val companionMutex = Mutex()
 
@@ -204,7 +206,11 @@ class FreezeManager internal constructor(
     private suspend fun releaseCompanionsLocked(master: String, userId: Int) {
         if (userId != Process.myUid() / 100000) return
         val released = settings.clearCompanionHoldsForMaster(master)
-        if (released.isNotEmpty()) setSuspended(released.toList(), true, userId)
+        if (released.isNotEmpty()) operationMutex.withLock {
+            // Failed master launch/unfreeze rolls back automatically, not from an explicit
+            // "freeze these companions" command. Respect the same live role/hold guard.
+            applySuspended(released.toList(), true, userId, respectMaintenance = true, forceProtectForeground = true)
+        }
     }
 
     /** Called after a user-driven unfreeze (launcher tap), not after Play-update thaw. */
@@ -266,7 +272,7 @@ class FreezeManager internal constructor(
         userId: Int = Process.myUid() / 100000,
         stillAuthorized: (suspend (Set<String>) -> Boolean)? = null,
     ): BackgroundFreezeResult {
-        if (packageNames.isEmpty()) return BackgroundFreezeResult()
+        if (packageNames.isEmpty() || userId != Process.myUid() / 100000) return BackgroundFreezeResult()
         if (_activeBackend.value == null) refreshBackendState()
         val outcome = operationMutex.withLock {
             if (_activeBackend.value == FreezeBackendType.Island) {
@@ -275,16 +281,18 @@ class FreezeManager internal constructor(
                 val companions = settings.companionHolds.first().keys
                 val safe = packageNames.filter { VALID_PACKAGE_NAME.matches(it) && it !in PROTECTED_PACKAGES &&
                     it !in held && it !in companions && descriptions.allowsFreeze(it, it in approved, userId) }.distinct()
-                if (safe.isEmpty() || stillAuthorized?.invoke(safe.toSet()) == false) return@withLock BackgroundFreezeResult()
-                val posted = islandProvider.postFreezeNotification(safe)
-                BackgroundFreezeResult(islandRequested = if (posted) safe.size else 0)
+                if (safe.isEmpty() || stillAuthorized?.invoke(safe.toSet()) == false)
+                    return@withLock BackgroundFreezeResult()
+                val current = currentlyEligibleAutomaticPackages(safe, userId)
+                val posted = current.isNotEmpty() && islandProvider.postFreezeNotification(current)
+                BackgroundFreezeResult(islandRequested = if (posted) current.size else 0)
             } else {
                 BackgroundFreezeResult(frozen = applySuspended(packageNames, true, userId,
                     respectMaintenance = true, stillAuthorized = stillAuthorized))
             }
         }
         try {
-            freezeHeldCompanions(outcome.frozen, userId)
+            freezeHeldCompanions(outcome.frozen, userId, respectAutomaticSafety = true)
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -312,17 +320,23 @@ class FreezeManager internal constructor(
             applySuspended(listOf(packageName), true, Process.myUid() / 100000,
                 respectMaintenance = true, taskRemovalProof = stillRemoved)
         }
-        freezeHeldCompanions(changed, Process.myUid() / 100000)
+        freezeHeldCompanions(changed, Process.myUid() / 100000, respectAutomaticSafety = true)
     }
 
-    private suspend fun freezeHeldCompanions(masters: Set<String>, userId: Int) {
+    private suspend fun freezeHeldCompanions(masters: Set<String>, userId: Int, respectAutomaticSafety: Boolean = false) {
         if (masters.isEmpty() || userId != Process.myUid() / 100000) return
         companionMutex.withLock {
         val extras = mutableListOf<String>()
         for (master in masters) {
             extras += settings.clearCompanionHoldsForMaster(master)
         }
-        if (extras.isNotEmpty()) setSuspended(extras, true, userId)
+        if (extras.isNotEmpty()) {
+            if (respectAutomaticSafety) operationMutex.withLock {
+                // A former companion can become a default role while thawed. Restore only
+                // packages passing the same hard safety checks as automatic primary freezes.
+                applySuspended(extras, true, userId, respectMaintenance = true, forceProtectForeground = true)
+            } else setSuspended(extras, true, userId)
+        }
         }
     }
 
@@ -374,6 +388,29 @@ class FreezeManager internal constructor(
         return if (method == FreezeMethod.Suspend) suspended && enabled else !suspended && !enabled
     }
 
+    /** Final hard safety check used for automatic primary and explicitly configured
+     * companion restorations. Preserve eligible siblings, but never silently freeze a new
+     * critical role holder or a package currently under a maintenance/launch hold. */
+    private suspend fun currentlyEligibleAutomaticPackages(
+        packageNames: List<String>, userId: Int, respectForeground: Boolean = true, forceProtectForeground: Boolean = false,
+    ): List<String> {
+        if (userId != Process.myUid() / 100000) return emptyList()
+        val held = settings.maintenance.first().values.map { it.packageName }.toSet()
+        val never = settings.neverFreezeApps.first()
+        val companions = settings.companionHolds.first().keys
+        val launching = packageNames.filterTo(linkedSetOf()) { isLaunching(it) }
+        val foreground = if (respectForeground && (forceProtectForeground || settings.excludeForeground.first())) {
+            val current = usageStats.currentForegroundPackage()
+            if (forceProtectForeground && context.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false) {
+                // Automatically restoring a formerly frozen companion is not consent to stop
+                // the app the user is looking at, even when foreground exclusion is off.
+                current ?: usageStats.lastForegroundPackage() ?: return emptyList()
+            } else current
+        } else null
+        return automaticFreezeTargets(packageNames, true, criticalGuard.excludedPackages(packageNames),
+            held + companions + never + launching + listOfNotNull(foreground))
+    }
+
     /** @return the subset of [packageNames] that were actually toggled successfully. */
     private suspend fun setSuspended(packageNames: List<String>, suspended: Boolean, userId: Int = Process.myUid() / 100000): Set<String> =
         operationMutex.withLock { applySuspended(packageNames, suspended, userId) }
@@ -384,6 +421,7 @@ class FreezeManager internal constructor(
         respectMaintenance: Boolean = false,
         taskRemovalProof: (suspend () -> Boolean)? = null,
         stillAuthorized: (suspend (Set<String>) -> Boolean)? = null,
+        forceProtectForeground: Boolean = false,
     ): Set<String> {
         if (packageNames.isEmpty()) return emptySet()
 
@@ -399,7 +437,7 @@ class FreezeManager internal constructor(
             return emptySet()
         }
         val approved = if (suspended) settings.systemRiskApproved.first() else emptySet()
-        val targetPackages = if (suspended) safePackages.filter { descriptions.allowsFreeze(it, it in approved, userId) } else safePackages
+        var targetPackages = if (suspended) safePackages.filter { descriptions.allowsFreeze(it, it in approved, userId) } else safePackages
         if (targetPackages.isEmpty()) return emptySet()
 
         val backend = _activeBackend.value
@@ -427,6 +465,13 @@ class FreezeManager internal constructor(
         if (taskRemovalProof != null && (!taskRemovalProof() ||
             targetPackages.any { it in settings.neverFreezeApps.first() })) return emptySet()
         if (stillAuthorized?.invoke(targetPackages.toSet()) == false) return emptySet()
+        if (suspended && respectMaintenance) {
+            // The controller's earlier snapshot may be stale after permission/backend waits.
+            // Never use this user's role/notification context to freeze a different profile.
+            targetPackages = currentlyEligibleAutomaticPackages(targetPackages, userId, respectForeground = taskRemovalProof == null,
+                forceProtectForeground = forceProtectForeground)
+            if (targetPackages.isEmpty()) return emptySet()
+        }
         val succeeded = if (backend == FreezeBackendType.Island) {
             if (islandProvider.setPackagesSuspended(targetPackages, suspended, userId)) targetPackages.toSet()
             else emptySet()

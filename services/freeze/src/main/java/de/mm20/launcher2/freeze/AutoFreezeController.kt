@@ -621,8 +621,16 @@ class AutoFreezeController internal constructor(
             if (freezeManager.isLaunching(pkg)) continue
             if (isSnoozed() || exclusionChecker.isExcluded(pkg)) continue
             if (freezeManager.isFrozen(pkg, userId)) continue
-            if (!isSnoozed() && settings.restoreTelosOwned.first() && key in settings.telosOwnedFrozen.first() &&
-                settings.playUpdatePauseUntil.first() <= System.currentTimeMillis()) freezeManager.freeze(pkg, userId)
+            // Island cannot silently restore a package; do not generate recurring action
+            // notifications from the ownership watchdog. Other backends use final guarded admission.
+            if (freezeManager.activeBackend.value != FreezeBackendType.Island) {
+                freezeManager.freezeInBackgroundWithResult(listOf(pkg), userId) { targets ->
+                    freezeManager.activeBackend.value != FreezeBackendType.Island &&
+                        !isSnoozed() && settings.restoreTelosOwned.first() && key in settings.telosOwnedFrozen.first() &&
+                        settings.playUpdatePauseUntil.first() <= System.currentTimeMillis() &&
+                        exclusionChecker.excludedPackages(targets).isEmpty()
+                }
+            }
         }
     }
 

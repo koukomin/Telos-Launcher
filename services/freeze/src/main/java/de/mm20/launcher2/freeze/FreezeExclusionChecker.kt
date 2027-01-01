@@ -41,6 +41,8 @@ internal class FreezeExclusionChecker(
     private val settings: FreezeSettings,
     private val profileManager: FreezeProfileManager,
 ) {
+    private val criticalGuard = FreezeCriticalPackageGuard(context, notificationRepository)
+
     @Volatile
     var pinnedScreenOffPackage: String? = null
 
@@ -50,17 +52,18 @@ internal class FreezeExclusionChecker(
 
     /** Sample all remaining candidate UIDs together instead of 500ms per candidate. */
     suspend fun excludedPackages(packages: Collection<String>): Set<String> {
-        val excluded = packages.filterTo(linkedSetOf()) { isExcludedBeforeNetworkSample(it, false) }
+        val excluded = criticalGuard.excludedPackages(packages).toMutableSet()
+        excluded += (packages - excluded).filter { isExcludedBeforeNetworkSample(it, false, checkCritical = false) }
         if (settings.excludeNetwork.first()) excluded += networkActivePackages(packages - excluded)
         return excluded
     }
 
-    private suspend fun isExcludedBeforeNetworkSample(packageName: String, confirmedTaskRemoval: Boolean): Boolean {
+    private suspend fun isExcludedBeforeNetworkSample(packageName: String, confirmedTaskRemoval: Boolean, checkCritical: Boolean = true): Boolean {
         // Critical/default-role packages are never auto-frozen, even if the user (or an import
         // of already-frozen apps) put them on the candidate list: freezing the default
         // launcher/IME/dialer/SMS/browser, the active VPN or the next alarm's app breaks the
         // device in ways the freeze list cannot undo from a lock screen.
-        if (packageName in criticalPackages() || isPotentialActiveVpn(packageName)) return true
+        if (checkCritical && packageName in criticalGuard.excludedPackages(listOf(packageName))) return true
         if (settings.neverFreezeApps.first().contains(packageName)) return true // per-app override
         if (isAndroidAutoActive()) return true
 
@@ -83,11 +86,6 @@ internal class FreezeExclusionChecker(
         
         // Active Navigation Guard
         if (notifications.any { it.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0 && it.category == android.app.Notification.CATEGORY_NAVIGATION }) return true
-        // Ongoing call/alarm notifications win even over an explicit candidate opt-in.
-        if (notifications.any {
-                it.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0 &&
-                    (it.category == Notification.CATEGORY_CALL || it.category == Notification.CATEGORY_ALARM)
-            }) return true
 
         if (!confirmedTaskRemoval && settings.excludeForeground.first() && isForeground(packageName)) return true // optional rule 1
         // Screen-off clears usage "foreground"; only skip the pinned foreground app if screen is still interactive/on.
@@ -95,7 +93,6 @@ internal class FreezeExclusionChecker(
         val screenOn = powerManager?.isInteractive != false
         if (!confirmedTaskRemoval && screenOn && pinnedScreenOffPackage == packageName) return true
 
-        if (isCallActive()) return true
         if (settings.excludeMusic.first() && isMusicActive()) return true
         // TrafficStats hides other apps' UID counters on newer Android versions. A visible
         // ongoing download/progress notification is still an independent signal when network
@@ -116,16 +113,6 @@ internal class FreezeExclusionChecker(
         } catch (e: Exception) {
             false
         }
-    }
-
-    @android.annotation.SuppressLint("MissingPermission")
-    private fun isCallActive(): Boolean {
-        // A missing READ_PHONE_STATE permission must not suppress the independent audio-mode signal.
-        if (runCatching { context.getSystemService<TelecomManager>()?.isInCall == true }.getOrDefault(false)) return true
-        return runCatching {
-            val am = context.getSystemService<AudioManager>()
-            am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
-        }.getOrDefault(false)
     }
 
     private suspend fun networkActivePackages(packages: Collection<String>): Set<String> {
@@ -162,6 +149,47 @@ internal class FreezeExclusionChecker(
         if (current == packageName) return true
         return current == null && usageStatsProvider.lastForegroundPackage() == packageName
     }
+
+    /** Rule 5 (partial): device-wide, not per-package. */
+    private fun isAndroidAutoActive(): Boolean {
+        val uiModeManager = context.getSystemService<UiModeManager>() ?: return false
+        return uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_CAR
+    }
+}
+
+/** The dynamic critical-role guard is shared by the controller and the final background
+ * freeze boundary, including configured companion restoration. Manual app management
+ * keeps its existing separate policy. A visible VPN with an ambiguous owner is protected
+ * conservatively without hidden APIs. */
+internal class FreezeCriticalPackageGuard(
+    private val context: Context,
+    private val notificationRepository: NotificationRepository,
+) {
+    suspend fun excludedPackages(packages: Collection<String>): Set<String> {
+        if (packages.isEmpty()) return emptySet()
+        if (isCallActive()) return packages.toSet()
+        val defaults = criticalPackages()
+        // The owner of a currently ringing/in-progress alarm may no longer be the next
+        // scheduled AlarmClockInfo owner. Preserve its ongoing notification independently.
+        val activeCritical = notificationRepository.notifications.first().filter {
+            !it.isGroupSummary &&
+                it.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0 &&
+                (it.category == Notification.CATEGORY_CALL || it.category == Notification.CATEGORY_ALARM ||
+                    it.category == Notification.CATEGORY_NAVIGATION)
+        }.mapTo(linkedSetOf()) { it.packageName }
+        return packages.filterTo(linkedSetOf()) { it in defaults || it in activeCritical || isPotentialActiveVpn(it) }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun isCallActive(): Boolean {
+        // A missing READ_PHONE_STATE permission must not suppress the independent audio-mode signal.
+        if (runCatching { context.getSystemService<TelecomManager>()?.isInCall == true }.getOrDefault(false)) return true
+        return runCatching {
+            val am = context.getSystemService<AudioManager>()
+            am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
+        }.getOrDefault(false)
+    }
+
 
     /**
      * Resolve current defaults using public SDK APIs. Do not cache role holders across an
@@ -223,11 +251,5 @@ internal class FreezeExclusionChecker(
                 cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
             }
         }.getOrDefault(true)
-    }
-
-    /** Rule 5 (partial): device-wide, not per-package. */
-    private fun isAndroidAutoActive(): Boolean {
-        val uiModeManager = context.getSystemService<UiModeManager>() ?: return false
-        return uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_CAR
     }
 }

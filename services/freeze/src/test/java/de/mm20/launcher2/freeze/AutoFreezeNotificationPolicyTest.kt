@@ -69,4 +69,13 @@ class AutoFreezeNotificationPolicyTest {
         assertFalse(freezeRequestMayProceed(false, true, false, false, false, true))
         assertTrue(freezeRequestMayProceed(true, true, false, true, false, false))
     }
+
+    @Test fun automaticCompanionRestoreSkipsNewCriticalRoleAndKeepsEligibleSibling() {
+        val siblings = listOf("com.example.keyboard", "com.example.vpn", "com.example.mail", "com.example.mail",
+            "com.example.install", "com.example.foreground")
+        val critical = setOf("com.example.keyboard", "com.example.vpn")
+        val held = setOf("com.example.install", "com.example.foreground")
+        assertEquals(listOf("com.example.mail"), automaticFreezeTargets(siblings, true, critical, held))
+        assertTrue(automaticFreezeTargets(siblings, false, critical, held).isEmpty())
+    }
 }
