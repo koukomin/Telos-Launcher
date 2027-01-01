@@ -61,6 +61,9 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     val history = mutableStateListOf<HistoryEntry>()
     val categories = mutableStateListOf<ConverterCategory>()
+    /** False while the unit converters load, so the UI shows loading instead of "not available". */
+    var categoriesLoaded by mutableStateOf(false)
+        private set
 
     /** After "=" a digit starts a new calculation, an operator continues with the result */
     private var justEvaluated = false
@@ -76,12 +79,14 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                     }
             }
             categories.addAll(loaded)
+            categoriesLoaded = true
         }
     }
 
     // ---- calculator -------------------------------------------------------------------------
 
     fun input(token: String) {
+        if (expression.length >= MAX_EXPRESSION_LENGTH) return
         error = false
         val isOperator = token in OPERATORS
         val isPostfix = token == "%" || token == "!"
@@ -94,17 +99,27 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                     return
                 }
                 val last = expression.last()
-                if (last.toString() in OPERATORS) {
-                    expression = expression.dropLast(1) + token
-                } else if (last != '(' || token == "−") {
-                    expression += token
+                when {
+                    // "2×" then "−" is a negative operand (2×−3), not a changed operator (2−).
+                    token == "−" && last.toString() in setOf("×", "÷", "^", "+") -> expression += token
+                    last.toString() in OPERATORS -> {
+                        // Replace the operator, dropping a dangling unary minus with it ("2×−" + "+" -> "2+").
+                        val trimmed = if (last == '−' && expression.length > 1 &&
+                            expression[expression.lastIndex - 1].toString() in OPERATORS
+                        ) expression.dropLast(2) else expression.dropLast(1)
+                        expression = trimmed + token
+                    }
+                    last != '(' || token == "−" -> expression += token
                 }
             }
             isPostfix -> {
                 val last = expression.lastOrNull() ?: return
-                if (last.isDigit() || last == ')' || last == '%' || last == 'π' || last == 'e') expression += token
+                if (last.isDigit() || last == ')' || last == '%' || last == '!' || last == 'π' || last == 'e') expression += token
             }
             token == "." -> {
+                // No decimal point right after a value: "π." must not become "π0.".
+                val lastChar = expression.lastOrNull()
+                if (lastChar != null && (lastChar == 'π' || lastChar == 'e' || lastChar == ')' || lastChar == '%' || lastChar == '!')) return
                 val run = expression.takeLastWhile { it.isDigit() || it == '.' }
                 if ('.' in run) return
                 expression += if (run.isEmpty()) "0." else "."
@@ -189,7 +204,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     /** Replaces the expression with the result, adding or removing VAT at the current rate */
     fun applyVat(remove: Boolean) {
         val value = currentValue() ?: return
-        val factor = 1.0 + (vatRate.replace(',', '.').toDoubleOrNull() ?: return) / 100.0
+        val rate = vatRate.replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.0..1000.0 } ?: return
+        val factor = 1.0 + rate / 100.0
         val result = if (remove) value / factor else value * factor
         val text = CalcEngine.format(result)
         addHistory(HistoryEntry("$expression ${if (remove) "−" else "+"} VAT $vatRate%", text, System.currentTimeMillis()))
@@ -240,8 +256,15 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     // ---- VAT --------------------------------------------------------------------------------
 
     fun updateVatRate(text: String) {
-        // digits and one decimal separator only
-        val clean = text.filter { it.isDigit() || it == '.' || it == ',' }.take(6)
+        // digits and at most one decimal separator ("24,5,5" used to be stored and then fail silently)
+        var separatorSeen = false
+        val clean = text.filter { c ->
+            when {
+                c.isDigit() -> true
+                (c == '.' || c == ',') && !separatorSeen -> { separatorSeen = true; true }
+                else -> false
+            }
+        }.take(6)
         vatRate = clean
         prefs.edit().putString("vat_rate", clean).apply()
     }
@@ -253,7 +276,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     /** [amount] is the net amount when adding VAT and the gross amount when removing it */
     fun vat(amount: Double): VatResult? {
-        val rate = vatRate.replace(',', '.').toDoubleOrNull() ?: return null
+        val rate = vatRate.replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.0..1000.0 } ?: return null
         if (!amount.isFinite()) return null
         val value = BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_UP)
         val factor = BigDecimal.valueOf(rate).divide(BigDecimal(100))
@@ -275,6 +298,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     companion object {
         private const val MAX_HISTORY = 100
+        private const val MAX_EXPRESSION_LENGTH = 200
         private val OPERATORS = setOf("+", "−", "×", "÷", "^")
     }
 }

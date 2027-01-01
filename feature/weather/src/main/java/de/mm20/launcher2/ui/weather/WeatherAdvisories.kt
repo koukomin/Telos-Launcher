@@ -4,11 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.preferences.LatLon
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -43,7 +50,7 @@ internal fun WeatherAdvisoriesSection(point: LatLon?) {
             OutlinedButton(
                 onClick = { showAdvisories = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("NOAA · National Weather Service") }
+            ) { Text(stringResource(I18nR.string.all2_weather_noaa_nws)) }
         }
         OutlinedButton(
             onClick = {
@@ -54,11 +61,12 @@ internal fun WeatherAdvisoriesSection(point: LatLon?) {
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text("NOAA · National Hurricane Center") }
+        ) { Text(stringResource(I18nR.string.all2_weather_noaa_nhc)) }
     }
     if (showAdvisories && point != null) {
         key(point) {
-            val advisories by produceState<Result<List<NationalWeatherAdvisory>>?>(null) {
+            var attempt by rememberSaveable { mutableIntStateOf(0) }
+            val advisories by produceState<Result<List<NationalWeatherAdvisory>>?>(null, attempt) {
                 value = try {
                     Result.success(loadNationalWeatherAdvisories(point.lat, point.lon))
                 } catch (e: CancellationException) {
@@ -69,19 +77,35 @@ internal fun WeatherAdvisoriesSection(point: LatLon?) {
             }
             AlertDialog(
                 onDismissRequest = { showAdvisories = false },
-                title = { Text("National Weather Service") },
+                title = { Text(stringResource(I18nR.string.all2_weather_nws_title)) },
                 text = {
                     val result = advisories
                     val alerts = result?.getOrNull()
                     when {
-                        result == null -> CircularProgressIndicator()
-                        alerts == null -> Text(stringResource(I18nR.string.weather_no_data))
+                        result == null -> Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            CircularProgressIndicator(Modifier.size(24.dp))
+                            Text(stringResource(I18nR.string.all2_loading))
+                        }
+                        alerts == null -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                stringResource(I18nR.string.all2_weather_advisories_failed),
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                            OutlinedButton(onClick = { attempt++ }) {
+                                Text(stringResource(I18nR.string.all2_retry))
+                            }
+                        }
                         alerts.isEmpty() -> Text(stringResource(I18nR.string.weather_dashboard_no_advisories))
                         else -> LazyColumn(
                             modifier = Modifier.heightIn(max = 360.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            items(alerts) { alert ->
+                            itemsIndexed(alerts, key = { index, alert -> "$index-${alert.event}" }) { _, alert ->
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(alert.event, style = MaterialTheme.typography.titleMedium)
                                     alert.headline?.let { Text(it) }

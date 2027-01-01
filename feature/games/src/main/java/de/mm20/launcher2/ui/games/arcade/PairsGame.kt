@@ -138,8 +138,12 @@ fun PairsGame(state: PairsGameState) {
             .padding(ArcadeCellGap),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        val strikesLabel = stringResource(
+            R.string.cfit_pairs_strikes, state.strikes, PAIRS_STRIKES,
+        )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                .semantics { contentDescription = strikesLabel },
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -178,11 +182,15 @@ private fun PairsCard(state: PairsGameState, index: Int, size: Dp) {
     )
     val cardShape = RoundedCornerShape(size * 0.16f)
     // TalkBack label: a face-down card must never reveal its symbol
-    val cardLabel = if (faceUp) {
-        stringResource(R.string.task_c_pairs_card_up, state.cards[index] + 1)
-    } else {
-        stringResource(R.string.task_c_pairs_card_down)
-    }
+    val positionLabel = stringResource(
+        R.string.cfit_cell_position, index / PAIRS_GRID + 1, index % PAIRS_GRID + 1,
+    )
+    val cardLabel = when {
+        state.matched[index] ->
+            stringResource(R.string.cfit_pairs_card_matched, state.cards[index] + 1)
+        faceUp -> stringResource(R.string.task_c_pairs_card_up, state.cards[index] + 1)
+        else -> stringResource(R.string.task_c_pairs_card_down)
+    } + ". " + positionLabel
 
     Box(
         modifier = Modifier

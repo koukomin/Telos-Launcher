@@ -1,0 +1,3 @@
+- fix(akou): initialize history state before loading and avoid duplicate toggle actions
+- test(akou): history filter tests and toggleable settings rows
+- feat(akou): history search, confirmations, states and accessibility

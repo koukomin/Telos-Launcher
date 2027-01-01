@@ -253,6 +253,7 @@ internal fun FitNutritionPane(
                 subtitle = "${item.minutes} min",
                 trailing = "${item.kcal} kcal",
                 onDelete = { viewModel.removeExercise(item.id, context) },
+                confirmDelete = true,
                 onDetails = { exerciseEditing = item.id; showExercise = true },
             )
         }
@@ -305,8 +306,17 @@ internal fun FitNutritionPane(
                 FitDozen.items.forEach { item ->
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
                         Text(dozenLabel(item.id) + " · " + "${dozen[item.id] ?: 0}/${item.target}")
-                        TextButton(onClick = { viewModel.bumpDozen(item.id, -1, context) }) { Text("−") }
-                        TextButton(onClick = { viewModel.bumpDozen(item.id, 1, context) }) { Text("+") }
+                        val dozenName = dozenLabel(item.id)
+                        val decreaseLabel = stringResource(I18nR.string.cfit_fit_dozen_decrease, dozenName)
+                        val increaseLabel = stringResource(I18nR.string.cfit_fit_dozen_increase, dozenName)
+                        TextButton(
+                            onClick = { viewModel.bumpDozen(item.id, -1, context) },
+                            modifier = Modifier.semantics { contentDescription = decreaseLabel },
+                        ) { Text("−", modifier = Modifier.clearAndSetSemantics {}) }
+                        TextButton(
+                            onClick = { viewModel.bumpDozen(item.id, 1, context) },
+                            modifier = Modifier.semantics { contentDescription = increaseLabel },
+                        ) { Text("+", modifier = Modifier.clearAndSetSemantics {}) }
                     }
                 }
                 FlowRow {
@@ -314,7 +324,7 @@ internal fun FitNutritionPane(
                         if (fastingStart == 0L) showFastWarn = true else viewModel.toggleFasting(context)
                     }) {
                         Text(if (fastingStart == 0L) stringResource(I18nR.string.fit_fast_start)
-                        else stringResource(I18nR.string.fit_fast_elapsed, ((System.currentTimeMillis() - fastingStart) / 3600000L).toInt()))
+                        else stringResource(I18nR.string.fit_fast_elapsed, fitFastingElapsedHours(fastingStart, System.currentTimeMillis())))
                     }
                     TextButton(onClick = { showBio = true }) { Text(stringResource(I18nR.string.fit_biometrics)) }
                 }
@@ -458,8 +468,19 @@ private fun DiaryHeader(title: String, action: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DiaryRow(title: String, subtitle: String, trailing: String, onDelete: () -> Unit, onFavorite: (() -> Unit)? = null, onDetails: (() -> Unit)? = null) {
-    val favoriteLabel = stringResource(I18nR.string.hc_favorite)
+private fun DiaryRow(
+    title: String,
+    subtitle: String,
+    trailing: String,
+    onDelete: () -> Unit,
+    onFavorite: (() -> Unit)? = null,
+    onDetails: (() -> Unit)? = null,
+    confirmDelete: Boolean = false,
+) {
+    var showDeleteConfirm by remember(title) { mutableStateOf(false) }
+    val favoriteLabel = stringResource(I18nR.string.cfit_fit_favorite_for, title)
+    val deleteLabel = stringResource(I18nR.string.cfit_fit_delete_for, title)
+    val detailsLabel = stringResource(I18nR.string.cfit_fit_details_for, title)
     Surface(
         modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(14.dp),
@@ -467,7 +488,7 @@ private fun DiaryRow(title: String, subtitle: String, trailing: String, onDelete
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).heightIn(min = 48.dp)
                 .then(if (onDetails != null) Modifier.clickable(
-                    onClickLabel = stringResource(I18nR.string.dl_details), onClick = onDetails,
+                    onClickLabel = detailsLabel, onClick = onDetails,
                 ) else Modifier), verticalArrangement = Arrangement.Center) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -478,12 +499,34 @@ private fun DiaryRow(title: String, subtitle: String, trailing: String, onDelete
                     Text("★", color = TelosCyber.NeonOrange, modifier = Modifier.clearAndSetSemantics {})
                 }
             }
-            IconButton(onClick = onDelete) {
-                Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.fit_remove_food))
+            IconButton(onClick = { if (confirmDelete) showDeleteConfirm = true else onDelete() }) {
+                Icon(painterResource(BaseR.drawable.delete_24px), deleteLabel)
             }
         }
     }
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+            title = { Text(stringResource(I18nR.string.cfit_fit_delete_entry_title, title)) },
+            text = { Text(stringResource(I18nR.string.cfit_fit_delete_entry_body)) },
+            confirmButton = {
+                TextButton(onClick = { showDeleteConfirm = false; onDelete() }) {
+                    Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(I18nR.string.hc_cancel))
+                }
+            },
+        )
+    }
 }
+
+/** Whole fasting hours, never negative when the clock moved backwards. */
+internal fun fitFastingElapsedHours(startMillis: Long, nowMillis: Long): Int =
+    ((nowMillis - startMillis).coerceAtLeast(0L) / 3_600_000L).toInt()
 
 @Composable
 private fun dozenLabel(id: String): String = stringResource(

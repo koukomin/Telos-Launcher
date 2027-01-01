@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mrtv_music_scan_title">Telos Music</string>
+    <string name="mrtv_music_scan_choose">Choose how Telos Music scans your audio files:</string>
+    <string name="mrtv_music_scan_entire">Scan Entire Device</string>
+    <string name="mrtv_music_scan_entire_summary">Scan all music files on storage (Default)</string>
+    <string name="mrtv_music_scan_folder">Select Specific Folder</string>
+    <string name="mrtv_music_scan_folder_summary">Limit scan to a specific music directory</string>
+    <string name="mrtv_music_include_hidden">Include hidden &amp; .nomedia</string>
+    <string name="mrtv_music_include_hidden_off">Off by default (excludes .nomedia folders)</string>
+    <string name="mrtv_music_folder_settings">Music Folder Settings</string>
+    <string name="mrtv_music_folder_select">Select a folder to scan for music:</string>
+    <string name="mrtv_music_folder_path">Folder Path / Name</string>
+    <string name="mrtv_music_folder_example">e.g. Music or Music/Rock</string>
+    <string name="mrtv_music_common_folders">Common Folders:</string>
+    <string name="mrtv_music_all_device">All Device</string>
+    <string name="mrtv_music_default_off">Default: Off</string>
+    <string name="mrtv_music_genre_empty">No songs in this genre</string>
+    <string name="mrtv_music_genre_clear">Show all genres</string>
+    <string name="mrtv_music_loading">Loading your music library</string>
+    <string name="mrtv_lyrics_title">Synced Lyrics</string>
+    <string name="mrtv_lyrics_empty">No synchronized lyrics available</string>
+    <string name="mrtv_lyrics_seek">Seek to this line</string>
+    <string name="mrtv_lyrics_current">Current line</string>
+    <string name="mrtv_fx_title">Telos Audio Effects &amp; 200% Boost</string>
+    <string name="mrtv_fx_open">Audio Effects &amp; Boost</string>
+    <string name="mrtv_fx_volume_boost">Volume Boost (%1$d%%)</string>
+    <string name="mrtv_fx_bass_boost">Bass Boost (%1$d%%)</string>
+    <string name="mrtv_fx_spatial">3D Spatial Audio (%1$d%%)</string>
+    <string name="mrtv_fx_apply">Apply</string>
+    <string name="mrtv_tv_delete_body">This custom channel will be removed from Telos TV. This cannot be undone.</string>
+    <string name="mrtv_tv_clear_title">Clear country and language filters?</string>
+    <string name="mrtv_tv_clear_body">All selected countries and languages will be cleared. You can select them again at any time.</string>
+    <string name="mrtv_tv_channel_playing">Playing now</string>
+    <string name="mrtv_tv_channel_offline">Stream unavailable</string>
+    <string name="mrtv_tv_channel_options">Channel options</string>
+    <string name="mrtv_tv_programme_details">Programme details</string>
+    <string name="mrtv_hub_headset_loading">Loading headset playback settings…</string>
+    <string name="mrtv_hub_progress">Playback progress %1$d%%</string>
+    <string name="mrtv_video_stats">Video Stats</string>
+    <string name="mrtv_video_lock">Lock Controls</string>
+    <string name="mrtv_video_aspect">Aspect Ratio</string>
+    <string name="mrtv_video_pip">Picture in Picture</string>
+    <string name="mrtv_video_overview_expand">Show full description</string>
+    <string name="mrtv_video_overview_collapse">Hide full description</string>
+</resources>
