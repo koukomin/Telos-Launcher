@@ -102,6 +102,7 @@ fun AkouScreen() {
     BackHandler(enabled = showHistory) { showHistory = false }
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
+    var historyLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(history) {
         entries = withContext(Dispatchers.IO) {
             val current = history.read()
@@ -135,7 +136,6 @@ fun AkouScreen() {
     var menuSong by remember { mutableStateOf<RecognizedSong?>(null) }
     var pendingDelete by remember { mutableStateOf<RecognizedSong?>(null) }
     var pendingClearHistory by remember { mutableStateOf(false) }
-    var historyLoaded by remember { mutableStateOf(false) }
     var historyQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     LaunchedEffect(prefs) {
         val saved =
@@ -575,11 +575,8 @@ fun AkouScreen() {
                     ) {
                         Switch(
                             checked = autoListen,
-                    enabled = preferencesLoaded,
-                            onCheckedChange = {
-                                autoListen = it
-                                prefs.edit().putBoolean("auto_listen", it).apply()
-                            },
+                            enabled = preferencesLoaded,
+                            onCheckedChange = null,
                         )
                         Text(
                             stringResource(I18nR.string.akou_auto_listen),
@@ -595,10 +592,7 @@ fun AkouScreen() {
                     ) {
                         Checkbox(
                             checked = showDisclosure,
-                            onCheckedChange = {
-                                showDisclosure = it
-                                prefs.edit().putBoolean("show_disclosure", it).apply()
-                            },
+                            onCheckedChange = null,
                         )
                         Text(stringResource(I18nR.string.app_polish_show_info), Modifier.weight(1f))
                     }
