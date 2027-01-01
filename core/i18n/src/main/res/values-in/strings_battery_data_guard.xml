@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Biarkan data seluler aktif selama pemutaran dan transfer</string>
+    <string name="battery_protect_active_data_summary">Data seluler tetap aktif ketika unduhan Telos, pemutaran audio, atau lalu lintas jaringan seluler terdeteksi. Menunggu 30 detik tanpa aktivitas sebelum mematikan data. Jika aktivitas tidak dapat diperiksa, data tetap aktif; beberapa streaming eksternal mungkin tidak terdeteksi.</string>
+    <string name="battery_weather_owned_data_summary">Mengaktifkan lokasi selama sekitar 45 detik. Data seluler hanya dipulihkan sementara jika Telos mematikannya selama periode layar mati saat ini.</string>
+    <string name="battery_sync_owned_data_summary">Meminta sinkronisasi akun. Data seluler hanya dipulihkan sementara jika Telos mematikannya selama periode layar mati saat ini.</string>
+</resources>

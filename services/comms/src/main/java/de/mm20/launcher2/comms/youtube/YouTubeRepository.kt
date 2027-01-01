@@ -92,6 +92,55 @@ class YouTubeRepository(private val context: Context) {
         return cookie != null && YouTubeSessionPolicy.sapisid(cookie) != null
     }
 
+    /**
+     * Signed-in identity (name, handle, avatar) for the account header.
+     * The avatar was never requested before, so the UI could only show a
+     * generic person icon. Uses the Innertube account menu (the same source
+     * OuterTune/InnerTune-style clients use); the downloader adds the cookie
+     * and SAPISIDHASH auth, and strips them again off youtube.com hosts.
+     * Music is tried first, then the main site, so a brand account selected
+     * on either surface still resolves. Result is cached for instant paint.
+     */
+    suspend fun fetchAccountInfo(expectedRevision: Long): YouTubeAccountInfo? = withContext(Dispatchers.IO) {
+        initialize()
+        val account = YouTubeAccountManager.identitySnapshot(context)
+        if (!account.loggedIn || account.revision != expectedRevision) return@withContext null
+        val locale = Locale.getDefault()
+        val attempts = listOf(
+            "https://music.youtube.com/youtubei/v1/account/account_menu?prettyPrint=false" to "WEB_REMIX",
+            "https://www.youtube.com/youtubei/v1/account/account_menu?prettyPrint=false" to "WEB",
+        )
+        for ((endpoint, clientName) in attempts) {
+            ensureActive()
+            if (YouTubeAccountManager.sessionRevision.value != expectedRevision) return@withContext null
+            val info = try {
+                val version = if (clientName == "WEB_REMIX") musicClientVersion() else "2.20250101.00.00"
+                val payload = JSONObject().put("context", JSONObject().put("client",
+                    JSONObject().put("clientName", clientName).put("clientVersion", version)
+                        .put("hl", locale.language.ifBlank { "el" }).put("gl", locale.country.ifBlank { "GR" })))
+                ensureActive()
+                if (YouTubeAccountManager.sessionRevision.value != expectedRevision) return@withContext null
+                val response = NewPipe.getDownloader().execute(Request("POST", endpoint,
+                    mapOf("Content-Type" to listOf("application/json"), "X-Goog-AuthUser" to listOf("0")),
+                    payload.toString().toByteArray(), null, false))
+                ensureActive()
+                if (YouTubeAccountManager.sessionRevision.value != expectedRevision) return@withContext null
+                if (YouTubeSessionPolicy.expired(response.responseCode(), response.responseBody())) {
+                    YouTubeAccountManager.markExpired(context, true, expectedRevision)
+                    return@withContext null
+                }
+                if (response.responseCode() !in 200..299) null
+                else YouTubeAccountInfoParser.parse(response.responseBody())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { null }
+            if (info != null) {
+                if (YouTubeAccountManager.saveAccountInfo(context, expectedRevision, info)) return@withContext info
+                return@withContext null
+            }
+        }
+        YouTubeAccountManager.cachedAccountInfo(context, expectedRevision)
+    }
+
     suspend fun artistRadio(entry: YouTubeEntry): List<YouTubeEntry> = withContext(Dispatchers.IO) {
         val id = when (val link = parseYouTubeLink(entry.url)) {
             is YouTubeLink.Video -> link.id
@@ -171,7 +220,9 @@ class YouTubeRepository(private val context: Context) {
      */
     suspend fun fetchUserPlaylists(): List<YouTubePlaylistSummary> = withContext(Dispatchers.IO) {
         initialize()
-        if (!isLoggedIn()) return@withContext emptyList()
+        val session = YouTubeAccountManager.identitySnapshot(context)
+        if (!session.loggedIn) return@withContext emptyList()
+        val revision = session.revision
 
         val results = mutableListOf<YouTubePlaylistSummary>()
         val seenIds = HashSet<String>()
@@ -201,7 +252,8 @@ class YouTubeRepository(private val context: Context) {
         seenIds.add("LL")
 
         // 2. Query YouTube Music Innertube API for the user's saved/created playlists
-        val account = requireNotNull(YouTubeAccountManager.getCookie(context))
+        val account = YouTubeAccountManager.getCookie(context) ?: return@withContext emptyList()
+        if (YouTubeAccountManager.sessionRevision.value != revision) return@withContext emptyList()
         val accountHash = java.security.MessageDigest.getInstance("SHA-256").digest(account.toByteArray())
             .joinToString("") { "%02x".format(it) }
         val cacheFile = java.io.File(context.cacheDir, "user_playlists_cache-$accountHash.json")
@@ -225,21 +277,26 @@ class YouTubeRepository(private val context: Context) {
                 "X-Goog-AuthUser" to listOf("0")
             )
 
+            ensureActive()
+            if (YouTubeAccountManager.sessionRevision.value != revision) return@withContext emptyList()
             val request = Request("POST", endpoint, headers, payload, null, false)
             val response = NewPipe.getDownloader().execute(request)
 
+            ensureActive()
             val body = response.responseBody()
-            if (YouTubeAccountManager.getCookie(context) != account) return@withContext emptyList()
+            if (YouTubeAccountManager.sessionRevision.value != revision) return@withContext emptyList()
             if (YouTubeSessionPolicy.expired(response.responseCode(), body) || body.contains("UNAUTHENTICATED")) {
-                YouTubeAccountManager.markExpired(context, true)
+                YouTubeAccountManager.markExpired(context, true, revision)
                 return@withContext emptyList()
             } else if (response.responseCode() in 200..299 && body.isNotBlank()) {
                 val root = JSONObject(body)
                 runCatching {
-                    val atomic = android.util.AtomicFile(cacheFile)
-                    val stream = atomic.startWrite()
-                    try { stream.write(body.toByteArray()); atomic.finishWrite(stream) }
-                    catch (e: Exception) { atomic.failWrite(stream); throw e }
+                    YouTubeAccountManager.runForSession(revision) {
+                        val atomic = android.util.AtomicFile(cacheFile)
+                        val stream = atomic.startWrite()
+                        try { stream.write(body.toByteArray()); atomic.finishWrite(stream) }
+                        catch (e: Exception) { atomic.failWrite(stream); throw e }
+                    }
                 }
                 extractPlaylistsFromInnertubeJson(root, results, seenIds, ytPlaylistPrefix)
             } else if (cacheFile.exists() && cacheFile.length() <= 8 * 1024 * 1024) {
@@ -255,7 +312,7 @@ class YouTubeRepository(private val context: Context) {
             }
         }
 
-        if (YouTubeAccountManager.getCookie(context) == account) results else emptyList()
+        if (YouTubeAccountManager.sessionRevision.value == revision) results else emptyList()
     }
 
     private fun extractPlaylistsFromInnertubeJson(
