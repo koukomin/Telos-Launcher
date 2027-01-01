@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.comms.tv.TvChannel
@@ -47,7 +45,7 @@ fun LazyListScope.TvResults(channels: ImmutableList<TvChannel>, reverse: Boolean
             val secondary = listOf(country, channel.group).filter { it.isNotBlank() }.joinToString(" · ")
             ListItemSurface(isFirst = index == 0, isLast = index == channels.lastIndex, reverse = reverse) {
                 Row(
-                    Modifier.fillMaxWidth().clickable {
+                    Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         onPlay(channel)
                         runCatching {
                             context.startActivity(
@@ -65,7 +63,7 @@ fun LazyListScope.TvResults(channels: ImmutableList<TvChannel>, reverse: Boolean
                 ) {
                     Box(Modifier.size(44.dp)) {
                         Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                            Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -113,7 +111,7 @@ fun LazyListScope.TvResults(channels: ImmutableList<TvChannel>, reverse: Boolean
 @Composable
 fun MediaTypeIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(18.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+        modifier.size(18.dp).clip(MaterialTheme.shapes.extraSmall).background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -130,10 +128,10 @@ fun MediaTypeIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
 fun MediaTypeLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        modifier = modifier.clip(RoundedCornerShape(6.dp))
+        modifier = modifier.clip(MaterialTheme.shapes.extraSmall)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(horizontal = 6.dp, vertical = 1.dp),
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         maxLines = 1,
     )

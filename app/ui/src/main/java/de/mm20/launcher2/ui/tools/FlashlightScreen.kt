@@ -1,7 +1,10 @@
 package de.mm20.launcher2.ui.tools
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.tabularNumbers
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
+import de.mm20.launcher2.ui.layout.UiRadius
+import de.mm20.launcher2.ui.layout.UiSpacing
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -14,12 +17,16 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
 import android.view.WindowManager
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,26 +34,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import de.mm20.launcher2.ui.component.TelosDotMatrixText
-import de.mm20.launcher2.ui.component.TelosRadialGauge
-import de.mm20.launcher2.ui.component.TelosTechPill
-import de.mm20.launcher2.ui.component.telosTechCard
-import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
-import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import de.mm20.launcher2.ui.locals.LocalBackStack
+import kotlin.math.roundToInt
 import kotlinx.coroutines.*
 
 enum class FlashlightTarget(val label: String) {
@@ -75,6 +80,7 @@ fun FlashlightScreen() {
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
 
     val cameraManager = remember { context.getSystemService(Context.CAMERA_SERVICE) as CameraManager }
     val cameraId = remember {
@@ -100,6 +106,7 @@ fun FlashlightScreen() {
     var selectedScreenColor by remember { mutableStateOf(Color.White) }
     var isScreenFlashOn by remember { mutableStateOf(false) }
 
+    // Fraction of maxStrength in 0f..1f (see normalize fix in LaunchedEffect below).
     var torchStrength by remember { mutableFloatStateOf(1f) }
     var maxStrength by remember { mutableIntStateOf(1) }
 
@@ -149,7 +156,11 @@ fun FlashlightScreen() {
             try {
                 val chars = cameraManager.getCameraCharacteristics(cameraId)
                 maxStrength = chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-                torchStrength = FlashlightPowerTools.savedStrength(context, maxStrength)
+                // BUGFIX: savedStrength() returns a strength LEVEL (1..maxStrength), not a
+                // 0f..1f fraction. Normalize it; previously a saved level > 1 was stored as a
+                // fraction > 1 and every later level computation overshot maxStrength.
+                torchStrength = (FlashlightPowerTools.savedStrength(context, maxStrength) /
+                    maxStrength.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
             } catch (_: Exception) {}
         }
     }
@@ -238,7 +249,7 @@ fun FlashlightScreen() {
             if (newTarget != FlashlightTarget.Flash && newTarget != FlashlightTarget.Both) {
                 setHardwareTorch(false)
             } else {
-                setHardwareTorch(true, (torchStrength * maxStrength).toInt())
+                setHardwareTorch(true, (torchStrength * maxStrength).roundToInt().coerceAtLeast(1))
             }
 
             // Turn off screen light if not needed
@@ -250,6 +261,69 @@ fun FlashlightScreen() {
                 isScreenFlashOn = true
             }
         }
+    }
+
+    fun togglePower() {
+        val on = !isTorchOn
+        stopSignals()
+        isTorchOn = on
+        if (targetMode == FlashlightTarget.Flash || targetMode == FlashlightTarget.Both) {
+            setHardwareTorch(isTorchOn, (torchStrength * maxStrength).roundToInt().coerceAtLeast(1))
+        }
+        if (targetMode == FlashlightTarget.Screen || targetMode == FlashlightTarget.Both) {
+            if (isTorchOn) {
+                applyScreenBrightness(screenBrightness)
+                isScreenFlashOn = true
+            } else {
+                applyScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
+                isScreenFlashOn = false
+            }
+        }
+    }
+
+    fun startStrobe(hz: Float) {
+        stopSignals()
+        strobeFreqHz = hz
+        if (hz > 0f) {
+            isTorchOn = false
+            strobeJob = scope.launch {
+                val intervalMs = (1000f / hz / 2f).toLong().coerceAtLeast(20L)
+                var state = false
+                while (isActive) {
+                    state = !state
+                    if (targetMode == FlashlightTarget.Flash || targetMode == FlashlightTarget.Both) {
+                        setHardwareTorch(state)
+                    }
+                    delay(intervalMs)
+                }
+            }
+        } else setHardwareTorch(false)
+    }
+
+    fun toggleSiren() {
+        if (isSirenPlaying) {
+            sirenJob?.cancel()
+            isSirenPlaying = false
+            setHardwareTorch(false)
+            applyScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
+        } else {
+            stopSignals()
+            isSirenPlaying = true
+            sirenJob = scope.launch {
+                playSiren(
+                    target = targetMode,
+                    alternating = sirenAlternatingColors,
+                    toneGenerator = toneGenerator,
+                    setTorch = { setHardwareTorch(it) }
+                )
+                isSirenPlaying = false
+            }
+        }
+    }
+
+    fun startSos() {
+        morseText = "SOS"
+        startMorse("... --- ...", true)
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -284,10 +358,6 @@ fun FlashlightScreen() {
         }
     }
 
-    val neonCyan = Color(0xFF00F0FF)
-    val neonGreen = Color(0xFF00E676)
-    val neonOrange = Color(0xFFFF9100)
-    val neonMagenta = Color(0xFFFF007F)
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -309,19 +379,48 @@ fun FlashlightScreen() {
         return
     }
 
+    val isActive = isTorchOn || isScreenFlashOn
+    val isSignalActive = isMorsePlaying || isSirenPlaying || strobeFreqHz > 0f
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    TelosCyberHeading {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(I18nR.string.telos_flashlight_app_label), color = MaterialTheme.colorScheme.onSurface)
-                            Spacer(Modifier.width(8.dp))
-                            TelosDotMatrixText(
-                                if (isTorchOn || isScreenFlashOn) stringResource(I18nR.string.net_hub_state_on)
-                                else stringResource(I18nR.string.hc_off),
-                                fontSize = 9.sp,
-                                color = if (isTorchOn || isScreenFlashOn) neonGreen else neonCyan,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small)
+                    ) {
+                        Text(
+                            text = stringResource(I18nR.string.telos_flashlight_app_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = if (isActive || isSignalActive) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainer
+                            },
+                            contentColor = if (isActive || isSignalActive) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        ) {
+                            Text(
+                                text = if (isActive || isSignalActive) {
+                                    stringResource(I18nR.string.net_hub_state_on)
+                                } else {
+                                    stringResource(I18nR.string.hc_off)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                modifier = Modifier.padding(
+                                    horizontal = UiSpacing.Medium,
+                                    vertical = UiSpacing.XSmall
+                                )
                             )
                         }
                     }
@@ -336,18 +435,16 @@ fun FlashlightScreen() {
                     }
                 },
                 actions = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        var showFontDialog by remember { mutableStateOf(false) }
-                        if (showFontDialog) {
-                            de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
-                                appKey = "flashlight",
-                                appName = stringResource(I18nR.string.telos_flashlight_app_label),
-                                onDismiss = { showFontDialog = false }
-                            )
-                        }
-                        IconButton(onClick = { showFontDialog = true }) {
-                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size), tint = MaterialTheme.colorScheme.onSurface)
-                        }
+                    var showFontDialog by remember { mutableStateOf(false) }
+                    if (showFontDialog) {
+                        de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
+                            appKey = "flashlight",
+                            appName = stringResource(I18nR.string.telos_flashlight_app_label),
+                            onDismiss = { showFontDialog = false }
+                        )
+                    }
+                    IconButton(onClick = { showFontDialog = true }) {
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size), tint = MaterialTheme.colorScheme.onSurface)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -360,217 +457,422 @@ fun FlashlightScreen() {
                 .testTag("flashlight-controls")
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
         ) {
             val sideBySide = AdaptiveLayoutPolicy.sideBySide(maxWidth.value, maxHeight.value, LocalDensity.current.fontScale)
-            val shortHeight = maxHeight < 420.dp
-            val primaryColor = MaterialTheme.colorScheme.primary
-            val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            val isActive = isTorchOn || isScreenFlashOn
 
             @Composable
-            fun PowerCluster(clusterMod: Modifier = Modifier) {
-                Column(
-                    modifier = clusterMod.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            fun ActiveSignalBanner() {
+                if (!isSignalActive) return
+                Surface(
+                    shape = RoundedCornerShape(UiRadius.Large),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = if (shortHeight) 72.dp else 110.dp)
-                            .telosTechCard(borderColor = if (isActive) neonCyan else neonMagenta, alpha = if (isActive) 0.7f else 0.4f),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.padding(
+                            start = UiSpacing.Content,
+                            end = UiSpacing.Small,
+                            top = UiSpacing.Small,
+                            bottom = UiSpacing.Small
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                        Text(
+                            text = stringResource(
+                                when {
+                                    isMorsePlaying -> I18nR.string.flashlight_active_morse
+                                    isSirenPlaying -> I18nR.string.flashlight_active_siren
+                                    else -> I18nR.string.flashlight_active_strobe
+                                }
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                stopSignals()
+                            },
+                            modifier = Modifier.heightIn(min = UiSpacing.TouchTarget)
                         ) {
-                            TelosRadialGauge(
-                                progress = torchStrength.coerceIn(0f, 1f),
-                                valueText = "${(torchStrength.coerceIn(0f, 1f) * 100).roundToInt()}%",
-                                labelText = if (shortHeight) "" else stringResource(I18nR.string.hc_brightness),
-                                size = if (shortHeight) 84.dp else 104.dp,
-                                accentColor = neonCyan
-                            )
-                            IconButton(
-                                onClick = {
-                                    val on = !isTorchOn
-                                    stopSignals()
-                                    isTorchOn = on
-                                    if (targetMode == FlashlightTarget.Flash || targetMode == FlashlightTarget.Both) {
-                                        setHardwareTorch(isTorchOn, (torchStrength * maxStrength).roundToInt().coerceAtLeast(1))
-                                    }
-                                    if (targetMode == FlashlightTarget.Screen || targetMode == FlashlightTarget.Both) {
-                                        if (isTorchOn) {
-                                            applyScreenBrightness(screenBrightness)
-                                            isScreenFlashOn = true
-                                        } else {
-                                            applyScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
-                                            isScreenFlashOn = false
-                                        }
-                                    }
+                            Text(stringResource(I18nR.string.hc_stop))
+                        }
+                    }
+                }
+            }
+
+            @Composable
+            fun PowerSection(modifier: Modifier = Modifier) {
+                val glowAlpha by animateFloatAsState(
+                    targetValue = if (isActive) 1f else 0f,
+                    label = "flashlightGlow"
+                )
+                val containerColor by animateColorAsState(
+                    targetValue = if (isActive) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    label = "flashlightPowerColor"
+                )
+                val contentColor by animateColorAsState(
+                    targetValue = if (isActive) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    label = "flashlightPowerContentColor"
+                )
+                val actionLabel = stringResource(
+                    if (isActive) I18nR.string.flashlight_tap_to_turn_off
+                    else I18nR.string.flashlight_tap_to_turn_on
+                )
+                val stateLabel = stringResource(
+                    if (isActive) I18nR.string.net_hub_state_on else I18nR.string.hc_off
+                )
+
+                Column(
+                    modifier = modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        // Soft glow rings, primary at low alpha, only while on.
+                        Box(
+                            modifier = Modifier
+                                .size(204.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.07f * glowAlpha))
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(182.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f * glowAlpha))
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(160.dp)
+                                .clip(CircleShape)
+                                .background(containerColor)
+                                .clickable(role = Role.Button) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    togglePower()
+                                }
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = actionLabel
+                                    stateDescription = stateLabel
                                 },
-                                modifier = Modifier
-                                    .size(if (shortHeight) 88.dp else 112.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isActive) primaryColor else surfaceColor)
-                                    .pointerInput(Unit) {
-                                        detectVerticalDragGestures { change, dragAmount ->
-                                            change.consume()
-                                            val delta = -dragAmount / 400f
-                                            torchStrength = (torchStrength + delta).coerceIn(0.1f, 1.0f)
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(BaseR.drawable.power_settings_new_24px),
+                                contentDescription = null,
+                                modifier = Modifier.size(64.dp),
+                                tint = contentColor
+                            )
+                        }
+                    }
+                    Text(
+                        text = actionLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            @OptIn(ExperimentalMaterial3Api::class)
+            @Composable
+            fun ControlsSection(modifier: Modifier = Modifier) {
+                val targets = FlashlightTarget.entries.filter {
+                    cameraId != null || it == FlashlightTarget.Screen
+                }
+                val showTorchSlider = targetMode != FlashlightTarget.Screen && maxStrength > 1
+                val showScreenSlider = !showTorchSlider && targetMode != FlashlightTarget.Flash
+
+                Column(
+                    modifier = modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(UiSpacing.Large)
+                ) {
+                    // Light source: Flash / Screen / Both (Flash and Both hidden without a camera flash).
+                    if (targets.size > 1) {
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            targets.forEachIndexed { index, target ->
+                                SegmentedButton(
+                                    selected = targetMode == target,
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        stopSignals()
+                                        switchLightTarget(target)
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(index, targets.size),
+                                    modifier = Modifier.heightIn(min = UiSpacing.TouchTarget)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            when (target) {
+                                                FlashlightTarget.Flash -> I18nR.string.flashlight_target_flash
+                                                FlashlightTarget.Screen -> I18nR.string.flashlight_target_screen
+                                                FlashlightTarget.Both -> I18nR.string.flashlight_target_both
+                                            }
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Brightness: torch strength when the flash is in use and the hardware
+                    // supports levels, otherwise screen brightness for Screen/Both.
+                    if (showTorchSlider || showScreenSlider) {
+                        Surface(
+                            shape = RoundedCornerShape(UiRadius.Large),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(UiSpacing.Content),
+                                verticalArrangement = Arrangement.spacedBy(UiSpacing.Small)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            if (showTorchSlider) I18nR.string.flashlight_torch_brightness
+                                            else I18nR.string.flashlight_screen_brightness
+                                        ),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    val fraction = if (showTorchSlider) torchStrength else screenBrightness
+                                    Text(
+                                        text = "${(fraction.coerceIn(0f, 1f) * 100).roundToInt()}%",
+                                        style = MaterialTheme.typography.titleSmall.tabularNumbers(),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (showTorchSlider) {
+                                    Slider(
+                                        value = torchStrength.coerceIn(0f, 1f),
+                                        onValueChange = { value ->
+                                            torchStrength = value
                                             if (isTorchOn) {
-                                                setHardwareTorch(true, (torchStrength * maxStrength).roundToInt().coerceAtLeast(1))
+                                                setHardwareTorch(
+                                                    true,
+                                                    (value * maxStrength).roundToInt().coerceAtLeast(1)
+                                                )
+                                            }
+                                        },
+                                        onValueChangeFinished = {
+                                            // Persist as a strength LEVEL, matching savedStrength().
+                                            FlashlightPowerTools.saveStrength(
+                                                context,
+                                                (torchStrength * maxStrength).roundToInt()
+                                                    .coerceIn(1, maxStrength).toFloat()
+                                            )
+                                        },
+                                        valueRange = (1f / maxStrength.coerceAtLeast(1))..1f,
+                                        steps = (maxStrength - 2).coerceAtLeast(0),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    Slider(
+                                        value = screenBrightness.coerceIn(0f, 1f),
+                                        onValueChange = { value ->
+                                            screenBrightness = value
+                                            if (isTorchOn) applyScreenBrightness(value)
+                                        },
+                                        valueRange = 0.05f..1f,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Screen light color.
+                    if (targetMode != FlashlightTarget.Flash) {
+                        Surface(
+                            shape = RoundedCornerShape(UiRadius.Large),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(UiSpacing.Content),
+                                verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium)
+                            ) {
+                                Text(
+                                    text = stringResource(I18nR.string.flashlight_screen_color),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small)
+                                ) {
+                                    SCREEN_COLORS.forEach { (name, color) ->
+                                        val selected = selectedScreenColor == color
+                                        val colorLabel = stringResource(
+                                            when (name) {
+                                                "Red" -> I18nR.string.flashlight_color_red
+                                                "Blue" -> I18nR.string.flashlight_color_blue
+                                                "Amber" -> I18nR.string.flashlight_color_amber
+                                                "Green" -> I18nR.string.flashlight_color_green
+                                                else -> I18nR.string.flashlight_color_white
+                                            }
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(UiSpacing.TouchTarget)
+                                                .clip(CircleShape)
+                                                .clickable(role = Role.RadioButton) {
+                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    selectedScreenColor = color
+                                                }
+                                                .semantics(mergeDescendants = true) {
+                                                    contentDescription = colorLabel
+                                                    this.selected = selected
+                                                },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(36.dp)
+                                                    .clip(CircleShape)
+                                                    .background(color)
+                                                    .then(
+                                                        if (selected) {
+                                                            Modifier.border(
+                                                                width = 2.dp,
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                                shape = CircleShape
+                                                            )
+                                                        } else {
+                                                            Modifier.border(
+                                                                width = 1.dp,
+                                                                color = MaterialTheme.colorScheme.outlineVariant,
+                                                                shape = CircleShape
+                                                            )
+                                                        }
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (selected) {
+                                                    Icon(
+                                                        painter = painterResource(BaseR.drawable.check_24px),
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(20.dp),
+                                                        tint = if (color == Color.White || color == Color(0xFFFFBF00)) {
+                                                            Color.Black
+                                                        } else {
+                                                            Color.White
+                                                        }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
-                            ) {
-                                Icon(
-                                    painter = painterResource(BaseR.drawable.light_mode_24px),
-                                    contentDescription = stringResource(I18nR.string.telos_flashlight_app_label),
-                                    modifier = Modifier.size(if (shortHeight) 40.dp else 52.dp),
-                                    tint = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                                )
+                                }
                             }
                         }
                     }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        FlashlightTarget.entries.forEach { target ->
-                            val enabled = cameraId != null || target == FlashlightTarget.Screen
-                            if (!enabled) return@forEach
-                            TelosTechPill(
-                                text = stringResource(when (target) {
-                                    FlashlightTarget.Flash -> I18nR.string.camera_native_flash
-                                    FlashlightTarget.Screen -> I18nR.string.app_polish_screen_light
-                                    FlashlightTarget.Both -> I18nR.string.preference_wallpaper_set_both
-                                }),
-                                isSelected = targetMode == target,
-                                onClick = { stopSignals(); switchLightTarget(target) },
-                                accentColor = neonGreen
-                            )
-                        }
-                    }
-                    if (targetMode != FlashlightTarget.Flash) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .telosTechCard(borderColor = neonOrange, alpha = 0.35f)
-                                .padding(12.dp)
+
+                    // Signal modes, 2x2. Strobe/Morse/Siren open the advanced sheet;
+                    // SOS starts repeating immediately.
+                    Column(verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium)) {
+                        Text(
+                            text = stringResource(I18nR.string.flashlight_modes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium)
                         ) {
-                            TelosDotMatrixText(stringResource(I18nR.string.app_polish_screen_light), fontSize = 10.sp, color = neonOrange)
-                            Spacer(Modifier.height(8.dp))
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                items(SCREEN_COLORS) { (_, color) ->
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(CircleShape)
-                                            .background(color)
-                                            .clickable { selectedScreenColor = color },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (selectedScreenColor == color) {
-                                            Icon(painterResource(BaseR.drawable.check_24px), contentDescription = null, tint = if (color == Color.White) Color.Black else Color.White)
-                                        }
-                                    }
-                                }
-                            }
-                            Slider(
-                                value = screenBrightness,
-                                onValueChange = {
-                                    screenBrightness = it
-                                    applyScreenBrightness(it)
-                                }
-                            )
+                            ModeCard(
+                                title = stringResource(I18nR.string.flashlight_mode_strobe),
+                                subtitle = stringResource(I18nR.string.flashlight_mode_strobe_desc),
+                                highlighted = strobeFreqHz > 0f,
+                                modifier = Modifier.weight(1f)
+                            ) { showAdvanced = true }
+                            ModeCard(
+                                title = stringResource(I18nR.string.flashlight_mode_morse),
+                                subtitle = stringResource(I18nR.string.flashlight_mode_morse_desc),
+                                highlighted = isMorsePlaying,
+                                modifier = Modifier.weight(1f)
+                            ) { showAdvanced = true }
                         }
-                    }
-                    Button(
-                        onClick = { showAdvanced = true },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
-                    ) {
-                        Text(stringResource(I18nR.string.hc_more))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium)
+                        ) {
+                            ModeCard(
+                                title = stringResource(I18nR.string.flashlight_mode_siren),
+                                subtitle = stringResource(I18nR.string.flashlight_mode_siren_desc),
+                                highlighted = isSirenPlaying,
+                                modifier = Modifier.weight(1f)
+                            ) { showAdvanced = true }
+                            ModeCard(
+                                title = stringResource(I18nR.string.flashlight_mode_sos),
+                                subtitle = stringResource(I18nR.string.flashlight_mode_sos_desc),
+                                highlighted = isMorsePlaying,
+                                emphasized = true,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                startSos()
+                            }
+                        }
                     }
                 }
             }
 
             if (sideBySide) {
                 Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(UiSpacing.Content),
+                    horizontalArrangement = Arrangement.spacedBy(UiSpacing.Large)
                 ) {
-                    PowerCluster(Modifier.weight(1f).fillMaxHeight())
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PowerSection()
+                    }
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .telosTechCard(borderColor = neonMagenta, alpha = 0.35f)
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(UiSpacing.Large)
                     ) {
-                        TelosDotMatrixText(stringResource(I18nR.string.app_polish_strobe), fontSize = 10.sp, color = neonMagenta)
-                        Slider(
-                            value = strobeFreqHz,
-                            onValueChange = { hz ->
-                                stopSignals()
-                                strobeFreqHz = hz
-                                if (hz > 0f) {
-                                    isTorchOn = false
-                                    strobeJob = scope.launch {
-                                        val intervalMs = (1000f / hz / 2f).toLong().coerceAtLeast(20L)
-                                        var state = false
-                                        while (isActive) {
-                                            state = !state
-                                            if (targetMode == FlashlightTarget.Flash || targetMode == FlashlightTarget.Both) {
-                                                setHardwareTorch(state)
-                                            }
-                                            delay(intervalMs)
-                                        }
-                                    }
-                                } else {
-                                    setHardwareTorch(false)
-                                }
-                            },
-                            valueRange = 0f..15f
-                        )
-                        Text("${strobeFreqHz.toInt()} Hz", color = MaterialTheme.colorScheme.onSurface)
-                        Button(
-                            onClick = {
-                                if (isSirenPlaying) {
-                                    sirenJob?.cancel()
-                                    isSirenPlaying = false
-                                    setHardwareTorch(false)
-                                    applyScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
-                                } else {
-                                    stopSignals()
-                                    isSirenPlaying = true
-                                    sirenJob = scope.launch {
-                                        playSiren(
-                                            target = targetMode,
-                                            alternating = sirenAlternatingColors,
-                                            toneGenerator = toneGenerator,
-                                            setTorch = { setHardwareTorch(it) }
-                                        )
-                                        isSirenPlaying = false
-                                    }
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = if (isSirenPlaying) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.error),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        ) {
-                            Text(if (isSirenPlaying) stringResource(I18nR.string.hc_stop) else stringResource(I18nR.string.app_polish_siren), fontWeight = FontWeight.Bold)
-                        }
+                        ActiveSignalBanner()
+                        ControlsSection()
                     }
                 }
             } else {
-                PowerCluster(Modifier.fillMaxSize())
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(UiSpacing.Content),
+                    verticalArrangement = Arrangement.spacedBy(UiSpacing.Large)
+                ) {
+                    ActiveSignalBanner()
+                    PowerSection()
+                    ControlsSection()
+                }
             }
 
             if (showAdvanced) {
@@ -587,56 +889,64 @@ fun FlashlightScreen() {
                         onMorseText = { morseText = it.take(2000) },
                         isMorsePlaying = isMorsePlaying,
                         onPlayMorse = { code, repeat -> if (isMorsePlaying) stopSignals() else startMorse(code, repeat) },
-                        onSos = {
-                            morseText = "SOS"
-                            startMorse("... --- ...", true)
-                        },
+                        onSos = { startSos() },
                         strobeFreqHz = strobeFreqHz,
-                        onStrobe = { hz ->
-                            stopSignals()
-                            strobeFreqHz = hz
-                            if (hz > 0f) {
-                                isTorchOn = false
-                                strobeJob = scope.launch {
-                                    val intervalMs = (1000f / hz / 2f).toLong().coerceAtLeast(20L)
-                                    var state = false
-                                    while (isActive) {
-                                        state = !state
-                                        if (targetMode == FlashlightTarget.Flash || targetMode == FlashlightTarget.Both) {
-                                            setHardwareTorch(state)
-                                        }
-                                        delay(intervalMs)
-                                    }
-                                }
-                            } else setHardwareTorch(false)
-                        },
+                        onStrobe = { hz -> startStrobe(hz) },
                         isSirenPlaying = isSirenPlaying,
                         sirenAlternatingColors = sirenAlternatingColors,
                         onSirenAlternating = { sirenAlternatingColors = it },
-                        onSiren = {
-                            if (isSirenPlaying) {
-                                sirenJob?.cancel()
-                                isSirenPlaying = false
-                                setHardwareTorch(false)
-                                applyScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
-                            } else {
-                                stopSignals()
-                                isSirenPlaying = true
-                                sirenJob = scope.launch {
-                                    playSiren(
-                                        target = targetMode,
-                                        alternating = sirenAlternatingColors,
-                                        toneGenerator = toneGenerator,
-                                        setTorch = { setHardwareTorch(it) }
-                                    )
-                                    isSirenPlaying = false
-                                }
-                            }
-                        },
+                        onSiren = { toggleSiren() },
                         stopSignals = { stopSignals() },
                     )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModeCard(
+    title: String,
+    subtitle: String,
+    highlighted: Boolean,
+    modifier: Modifier = Modifier,
+    emphasized: Boolean = false,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(UiRadius.Large),
+        color = when {
+            highlighted || emphasized -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        contentColor = if (highlighted || emphasized) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        modifier = modifier.heightIn(min = 88.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(UiSpacing.Content),
+            verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (highlighted || emphasized) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
         }
     }
 }

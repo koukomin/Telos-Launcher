@@ -50,13 +50,16 @@ fun InnerCard(
             InnerCardStyle.Default -> 1.dp
         }
     }
+    // Resolve accents here: animateColor's lambda is not a composable scope.
+    val highlightedBorder = telosAccentFor(1)
+    val defaultBorder = telosAccentFor(0).copy(alpha = 0.35f)
     val borderColor by transition.animateColor(
         label = "borderColor",
         transitionSpec = { tween(500) }) {
         when (it) {
             InnerCardStyle.Raised -> Color.Transparent
-            InnerCardStyle.Highlighted -> TelosCyber.NeonGreen
-            InnerCardStyle.Default -> TelosCyber.NeonCyan.copy(alpha = 0.35f)
+            InnerCardStyle.Highlighted -> highlightedBorder
+            InnerCardStyle.Default -> defaultBorder
         }
     }
 

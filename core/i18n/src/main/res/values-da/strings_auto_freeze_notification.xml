@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Udskyd 1 t</string>
+    <string name="freeze_ready_action_open_list">Åbn liste</string>
+    <string name="freeze_ready_notification_text_v2">Tryk for at åbne fryselisten</string>
+    <string name="freeze_result_title">Automatisk frysning</string>
+    <string name="freeze_result_text">%1$d frosset, %2$d mislykkedes</string>
+    <string name="freeze_result_none">Intet at fryse lige nu</string>
+    <string name="freeze_snoozed_text">Automatisk frysning udskudt til %1$s</string>
+</resources>

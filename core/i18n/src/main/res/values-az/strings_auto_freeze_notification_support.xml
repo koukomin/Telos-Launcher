@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">İndi dondur</string>
+    <string name="freeze_ready_notification_channel">Dondurulmağa hazır</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d tətbiq dondurulmağa hazırdır</item>
+        <item quantity="other">%1$d tətbiq dondurulmağa hazırdır</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Island vasitəsilə dondurma</string>
+    <string name="freeze_island_notification_title">Tətbiqləri dondurmaq üçün toxunun</string>
+    <string name="freeze_island_notification_text">Island-da dondurulmağa hazır %d tətbiq var – Android tətbiqlərin bunu arxa planda özbaşına etməsinə mane olur, buna görə toxunmaq lazımdır</string>
+</resources>

@@ -1,0 +1,2 @@
+- i18n(camera): localize all supported language catalogs
+- feat(camera): add persisted Pro presets and observed exposure and focus feedback

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Gnáthdhathanna</string>
+    <string name="magnifier_filter_inverted">Dathanna inbhéartaithe</string>
+    <string name="magnifier_filter_monochrome">Monacrómach</string>
+    <string name="magnifier_filter_yellow_on_black">Buí ar dhubh</string>
+    <string name="magnifier_filter_blue_on_yellow">Gorm ar bhuí</string>
+</resources>

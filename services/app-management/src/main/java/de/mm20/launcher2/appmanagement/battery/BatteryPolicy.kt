@@ -8,6 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.SystemClock
+import android.media.AudioManager
+import android.net.TrafficStats
+import de.mm20.launcher2.base.TelosActiveTask
+import de.mm20.launcher2.base.TelosUpdateLifecycleGuard
 import android.telecom.TelecomManager
 import de.mm20.launcher2.ktx.PrivilegedShell
 import de.mm20.launcher2.preferences.BatteryGroup
@@ -48,7 +53,7 @@ class BatteryPolicy(
         }
     }
 
-    fun start() {
+    fun start(activeDownloads: () -> Boolean? = { null }) {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
@@ -62,7 +67,7 @@ class BatteryPolicy(
             collectScreenOffSessions(screenOffEvents.receiveAsFlow(), 20_000L) {
                 try {
                     val power = context.getSystemService(android.os.PowerManager::class.java)
-                    if (power?.isInteractive == false) runIdleSession()
+                    if (power?.isInteractive == false) runIdleSession(activeDownloads)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
@@ -74,26 +79,23 @@ class BatteryPolicy(
 
     private suspend fun policy(): BatteryGroup = settings.data.first()
 
-    private suspend fun runIdleSession() {
+    private suspend fun runIdleSession(activeDownloads: () -> Boolean?) {
         val p = policy()
         if (!p.batteryGuardEnabled || !PrivilegedShell.available()) return
         val snap = Snapshot.capture()
         val gpsHold = holdSet(p.batteryGpsHoldPackages, RECOMMENDED_GPS)
         val callHold = holdSet(p.batteryCallHoldPackages, RECOMMENDED_CALL)
         var locationChanged = false
-        var dataChanged = false
         var radioChanged = false
         var syncChanged = false
         var micParked = false
         var cameraParked = false
+        val dataPort = if (p.batteryScreenOffData) AndroidMobileDataPort(context) else null
+        val mobileSession = dataPort?.let { MobileDataSession(it, it.read()) }
         try {
             if (p.batteryScreenOffGps && snap.locationMode != null && !foregroundIn(gpsHold)) {
                 locationChanged = true
                 PrivilegedShell.run("settings put secure location_mode 0")
-            }
-            if (p.batteryScreenOffData && snap.mobileData != null && !foregroundIn(gpsHold + callHold)) {
-                dataChanged = true
-                PrivilegedShell.run("settings put global mobile_data 0")
             }
             if (p.batteryScreenOffRadio.isNotBlank() && snap.radio != null && !foregroundIn(gpsHold + callHold)) {
                 val mode = when (p.batteryScreenOffRadio) {
@@ -121,10 +123,17 @@ class BatteryPolicy(
                 syncChanged = true
                 runCatching { ContentResolver.setMasterSyncAutomatically(false) }
             }
-            runWakeWindows(p)
+            runWakeWindows(p, mobileSession, activeDownloads)
         } finally {
             withContext(NonCancellable) {
-                snap.restoreConnectivity(location = locationChanged, data = dataChanged)
+                try {
+                    mobileSession?.finish()
+                } catch (failure: Exception) {
+                    android.util.Log.w("BatteryPolicy", "Mobile data restoration could not be verified", failure)
+                } finally {
+                    dataPort?.close()
+                }
+                snap.restoreLocation(locationChanged)
                 if (radioChanged) snap.restoreRadio()
                 if (syncChanged) snap.restoreSync()
                 if (micParked) PrivilegedShell.run("cmd sensor_privacy disable microphone")
@@ -133,9 +142,33 @@ class BatteryPolicy(
         }
     }
 
-    private suspend fun runWakeWindows(p: BatteryGroup): Unit = coroutineScope {
-        // Each window restores the state it found before the other window can start.
+    private suspend fun runWakeWindows(
+        p: BatteryGroup,
+        mobileSession: MobileDataSession?,
+        activeDownloads: () -> Boolean?,
+    ): Unit = coroutineScope {
+        // Serialize network policy decisions with the scheduled windows. The same
+        // session owns any actual data shutoff, including temporary restoration.
         val wakeLock = Mutex()
+        val traffic = MobileTrafficMonitor()
+        if (mobileSession != null) launch {
+            while (true) {
+                wakeLock.withLock {
+                    val current = policy()
+                    val dataEnabled = current.batteryGuardEnabled && current.batteryScreenOffData
+                    val held = dataEnabled && shouldHoldData(current)
+                    val activity = if (current.batteryProtectActiveData && dataEnabled) {
+                        readDataActivity(traffic, activeDownloads)
+                    } else {
+                        traffic.reset()
+                        DataActivity.Unknown
+                    }
+                    mobileSession.tick(dataEnabled, current.batteryProtectActiveData, held, activity)
+                    if (!dataEnabled || mobileSession.finished) return@launch
+                }
+                delay(15_000L)
+            }
+        }
         if (p.batteryWeatherWakeMinutes > 0) launch {
             while (true) {
                 delay(p.batteryWeatherWakeMinutes.coerceIn(15, 24 * 60) * 60_000L)
@@ -145,10 +178,14 @@ class BatteryPolicy(
                     val beforeWake = Snapshot.capture()
                     try {
                         if (beforeWake.locationMode != null) PrivilegedShell.run("settings put secure location_mode 3")
-                        if (beforeWake.mobileData != null) PrivilegedShell.run("settings put global mobile_data 1")
+                        mobileSession?.beginWakeWindow()
+                        traffic.reset()
                         delay(45_000)
                     } finally {
-                        withContext(NonCancellable) { beforeWake.restoreConnectivity(location = true, data = true) }
+                        withContext(NonCancellable) {
+                            beforeWake.restoreLocation(true)
+                            traffic.reset()
+                        }
                     }
                 }
             }
@@ -161,13 +198,14 @@ class BatteryPolicy(
                     if (!current.batteryGuardEnabled || current.batterySyncWakeMinutes <= 0) return@launch
                     val beforeWake = Snapshot.capture()
                     try {
-                        if (beforeWake.mobileData != null) PrivilegedShell.run("settings put global mobile_data 1")
+                        mobileSession?.beginWakeWindow()
+                        traffic.reset()
                         runCatching { ContentResolver.setMasterSyncAutomatically(true) }
                         runCatching { ContentResolver.requestSync(null, null, android.os.Bundle()) }
                         delay(60_000)
                     } finally {
                         withContext(NonCancellable) {
-                            beforeWake.restoreConnectivity(location = false, data = true)
+                            traffic.reset()
                             beforeWake.restoreSync()
                         }
                     }
@@ -176,6 +214,28 @@ class BatteryPolicy(
         }
         // Keep the session alive (and its snapshot owned) even with no wake timers enabled.
         kotlinx.coroutines.awaitCancellation()
+    }
+
+    private fun shouldHoldData(p: BatteryGroup): Boolean = runCatching {
+        val telecom = context.getSystemService(TelecomManager::class.java)
+        telecom?.isInCall == true || (Build.VERSION.SDK_INT >= 31 && telecom?.isInManagedCall == true) ||
+            foregroundIn(holdSet(p.batteryGpsHoldPackages, RECOMMENDED_GPS) +
+                holdSet(p.batteryCallHoldPackages, RECOMMENDED_CALL))
+    }.getOrDefault(true)
+
+    private fun readDataActivity(
+        monitor: MobileTrafficMonitor,
+        activeDownloads: () -> Boolean?,
+    ): DataActivity {
+        val tasks = TelosUpdateLifecycleGuard.currentSnapshot(null).activeTasks
+        val downloads = if (TelosActiveTask.DOWNLOAD in tasks || TelosActiveTask.SYNC in tasks) true
+            else runCatching { activeDownloads() }.getOrNull()
+        val audio = runCatching { context.getSystemService(AudioManager::class.java)?.isMusicActive }.getOrNull()
+        val counters = runCatching {
+            MobileTraffic(TrafficStats.getMobileRxBytes(), TrafficStats.getMobileTxBytes(), SystemClock.elapsedRealtime())
+        }.getOrNull()
+        val sampled = monitor.sample(counters)
+        return dataActivity(downloads, audio, sampled)
     }
 
     private fun shouldHoldMic(callHold: Set<String>): Boolean {
@@ -199,13 +259,11 @@ class BatteryPolicy(
 
     private data class Snapshot(
         val locationMode: String?,
-        val mobileData: String?,
         val radio: String?,
         val masterSync: Boolean,
     ) {
-        suspend fun restoreConnectivity(location: Boolean, data: Boolean) {
+        suspend fun restoreLocation(location: Boolean) {
             if (location) locationMode?.let { PrivilegedShell.run("settings put secure location_mode $it") }
-            if (data) mobileData?.let { PrivilegedShell.run("settings put global mobile_data $it") }
         }
 
         fun restoreSync() {
@@ -225,7 +283,6 @@ class BatteryPolicy(
 
             suspend fun capture(): Snapshot = Snapshot(
                 locationMode = readSetting("settings get secure location_mode"),
-                mobileData = readSetting("settings get global mobile_data"),
                 radio = readSetting("settings get global preferred_network_mode"),
                 masterSync = ContentResolver.getMasterSyncAutomatically(),
             )

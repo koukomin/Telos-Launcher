@@ -109,6 +109,10 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         // The video player's own process needs none of the launcher
         if (ProcessInfo.init(this)) return
 
+        // Process-scoped observer; widget colour IPC stays off Main and the
+        // isolated media process never starts a duplicate observer.
+        launch(Dispatchers.IO) { de.mm20.launcher2.ui.observeCommsWidgetTheme(this@LauncherApplication) }
+
         // Crash guard: blame a crash on the media app that was open, so that an app that keeps
         // crashing gets switched off instead of taking the launcher down again and again.
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -205,7 +209,13 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak.start(this)
         launch(Dispatchers.IO) { de.mm20.launcher2.ui.system.restoreSystemAppOps(this@LauncherApplication) }
         launch(Dispatchers.IO) {
-            runCatching { get<de.mm20.launcher2.appmanagement.battery.BatteryPolicy>().start() }
+            runCatching {
+                get<de.mm20.launcher2.appmanagement.battery.BatteryPolicy>().start {
+                    // The actual queue state also covers downloads running before the foreground
+                    // service starts, including connecting, verifying and torrent seeding.
+                    get<de.mm20.launcher2.downloads.DownloadManager>().tasks.value.any { it.state.isActive }
+                }
+            }
         }
 
         // Reconcile an old call notification after a process crash; Telecom is queried off Main.

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">앱 서랍 배경 흐림</string>
+    <string name="preference_drawer_background_color">앱 서랍 배경 색상</string>
+    <string name="preference_drawer_background_opacity">앱 서랍 배경 불투명도</string>
+</resources>

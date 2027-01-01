@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">즐겨찾기 순서 변경 버튼</string>
+    <string name="preference_widgets_edit_button">위젯 편집 버튼</string>
+    <string name="preference_favorites_widget_edit_button">즐겨찾기 위젯 편집 버튼</string>
+</resources>

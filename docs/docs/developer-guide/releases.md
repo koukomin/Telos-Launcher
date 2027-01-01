@@ -6,18 +6,20 @@
 
 The current stable publisher is [Release Telos Android](https://github.com/koukomin/Telos-Launcher/blob/main/.github/workflows/build-release.yml). Check [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for published versions. The repository's `version.properties` supplies the Android version name and code. The tag must match the version and the release code must exceed the previous one.
 
-On the upstream repository, **Auto Release Bump** handles eligible pushes to `main`. It skips documentation-only changes and a head commit that already changed `version.properties`. It commits the version and localized Fastlane notes, pushes the tag, and dispatches the Android build. The publisher also accepts a matching version tag or a manual dispatch on `main` or a supported version tag. Avoid starting another publication for the same tag.
+On the upstream repository, **Auto Release Bump** handles eligible pushes to `main`. It skips documentation-only or desktop-only changes and a head commit that already changed `version.properties`. It commits the version and localized Fastlane notes and atomically pushes `main` and its matching tag. A PAT tag push starts the release workflow automatically; when the default `GITHUB_TOKEN` is used (which does not trigger push workflows), the bump job dispatches it explicitly. There is no separate `main` push publication. Manual publication uses `build-release.yml` on `main` or the matching version tag. Avoid starting another publication for the same tag.
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:04c29ef12b2eda1dc02e60ea3de9e0b9350870d9bc8e401b722416e8e34337fb -->
 
-The workflow checks versioning and runs the security gates before compiling. It builds and signs `telos-arm64-v8a.apk` and `telos-armeabi-v7a.apk` with the configured key. Publication checks that both APKs are present and uploads the release artifacts, including the signing sidecars. A qualifying pull request can validate the Android build without publishing a release. Device startup still needs a separate Android check.
+The Android workflow builds all three ABIs (ARM64, ARMv7, x86_64) independently in one run and requires the unchanged security gate. The publisher checks each APK's package/version, ABI, alignment, existing release certificate and v2/v3/v4 signature (including its `.idsig` file). It uploads only a complete draft: six APK/sidecar payloads and `SHA256SUMS.txt`, with SHA-256 for every payload. Device startup still needs a separate Android check.
 
-<!-- /coderabbit-ai-generated:v1 -->
+Desktop packages are now an independent channel, built only when host source, lock files/toolchain, packaging or shared publishing inputs change, or manually on main. The Avalonia Windows/macOS/Linux workflow publishes 10 platform packages; the standalone native Linux DE workflow publishes one installer tarball. Each includes its own complete checksum manifest. The host version is `2.0.<workflow run number>`, encoded with the exact source SHA in `desktop-v2.0.N-<sha>` or `linux-de-v2.0.N-<sha>`. Reruns keep the same run number and tag; a new manual build gets a new immutable version. These releases use GitHub's prerelease flag solely to separate the experimental desktop distributions from stable Android/Obtainium discovery, and never become GitHub's Latest. Existing historical releases remain untouched.
 
-Download the ARM64 APK for most phones or ARMv7 for older 32-bit phones. The Android workflow publishes those two phone APKs. The separate desktop VM and native Linux DE workflows package desktop builds and a signed x86_64 VM APK when those builds pass; see the actual assets on each version's release. Desktop assets may appear after Android publication and should not be assumed present. The `sip-libs` prerelease is a native build input, not a launcher release.
+Desktop VM hosts fetch the current verified stable Android APK appropriate to the guest ABI; APKs are not embedded in new desktop packages. This applies to the new host version, not legacy packages. Legacy 1.x users should install the new independent 2.0.x host manually once because their updater expects desktop artifacts on an Android tag; subsequent host updates follow the separate desktop channel. Android releases link to already-published, verified host/native installers by exact tag and filename, with a fallback to the releases page if no verified independent version exists. Android publication does not wait for desktop workflows.
 
+For failed builds use "Re-run failed jobs" in the corresponding workflow. Each publisher verifies the tag resolves to the built commit, compares the full staged inventory, sizes and remote SHA-256 digest values, and publishes only the exact verified draft ID. Retries never replace a published release. The Windows compatibility entry point dispatches the desktop workflow on main. Release Drafter is a read-only notes preview and cannot compete. The `sip-libs` prerelease remains a separate native build input. Tests: `python3 tools/release-assets-test.py`, `python3 tools/release-download-links-test.py`.
+ 
 <!-- /coderabbit-ai-generated:v1 -->
 
 Both PR and production builds verify that the APK contains `.so` files for
@@ -100,7 +102,7 @@ Upstream references: [setup-java](https://github.com/actions/setup-java),
 
 <!-- coderabbit-ai-generated-section:v1:1ea45a81d0ec24db3982c97ad3fc4ba03ab4f5b581a7d2d45c8f81b28bb20224 -->
 
-`build-release.yml` is the stable Android publisher. It assembles release notes with `tools/release-notes.sh` and uploads the release artifacts together.
+`build-release.yml` is the sole stable Android publisher. It assembles release notes with `tools/release-notes.sh`, adds verified desktop download links, and validates the complete Android payload before publishing. Independent host and native Linux workflows publish only their own exact commit tags and checksums.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

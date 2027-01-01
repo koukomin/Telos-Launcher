@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Lykkää 1 t</string>
+    <string name="freeze_ready_action_open_list">Avaa luettelo</string>
+    <string name="freeze_ready_notification_text_v2">Napauta avataksesi jäädytysluettelon</string>
+    <string name="freeze_result_title">Automaattinen jäädytys</string>
+    <string name="freeze_result_text">%1$d jäädytetty, %2$d epäonnistui</string>
+    <string name="freeze_result_none">Ei jäädytettävää nyt</string>
+    <string name="freeze_snoozed_text">Automaattinen jäädytys lykätty klo %1$s asti</string>
+</resources>

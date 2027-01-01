@@ -18,7 +18,8 @@ internal object FitBackupEncryption {
     private val context = "$FORMAT:$VERSION:pbkdf2-sha256:$ROUNDS:aes-gcm-256".encodeToByteArray()
     private val random = SecureRandom()
 
-    fun isEncrypted(text: String): Boolean = JSONObject(text).optString("format") == FORMAT
+    fun isEncrypted(text: String): Boolean =
+        runCatching { JSONObject(text).optString("format") == FORMAT }.getOrDefault(false)
 
     fun encrypt(text: String, password: CharArray): String {
         require(password.size in 8..256)

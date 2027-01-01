@@ -181,14 +181,23 @@ class ArchiveFs(private val archive: File) : Fs {
 
     private fun index(): List<ArchiveItem> {
         val found = LinkedHashMap<String, ArchiveItem>()
+        var count = 0
+        fun checkIndexLimit() {
+            if (found.size > 100_000 || ++count > 100_000) throw IOException("Archive has too many entries")
+        }
         fun add(name: String, dir: Boolean, size: Long, time: Long, encrypted: Boolean = false) {
+            checkIndexLimit()
             val path = clean(name) ?: return
             // the folders above a file exist even when the archive does not list them
             var parent = path.substringBeforeLast('/', "")
             while (parent.isNotEmpty()) {
-                if (parent !in found) found[parent] = ArchiveItem(parent, true, -1, time)
+                if (parent !in found) {
+                    if (found.size >= 100_000) throw IOException("Archive has too many entries")
+                    found[parent] = ArchiveItem(parent, true, -1, time)
+                }
                 parent = parent.substringBeforeLast('/', "")
             }
+            if (path !in found && found.size >= 100_000) throw IOException("Archive has too many entries")
             found[path] = ArchiveItem(path, dir, if (dir) -1 else size, time, encrypted && !dir)
         }
         val k = kind
@@ -242,7 +251,9 @@ class ArchiveFs(private val archive: File) : Fs {
     }
     override fun createFile(parent: String, name: String): Boolean {
         if (!zipWritable || !isPlainName(name)) return false
-        return zipPut((inner(parent).trim('/') + "/" + name).trim('/'), ByteArray(0))
+        val empty = File.createTempFile("arcw", ".bin")
+        return try { zipPut((inner(parent).trim('/') + "/" + name).trim('/'), empty) }
+        finally { empty.delete() }
     }
     override fun rename(path: String, newName: String): Boolean {
         if (!zipWritable || !isPlainName(newName)) return false
@@ -274,18 +285,12 @@ class ArchiveFs(private val archive: File) : Fs {
         }.getOrDefault(false).also { if (it) forget(archive.path) }
     }
 
-    private fun zipPut(inner: String, bytes: ByteArray): Boolean {
-        val tmp = File.createTempFile("arcw", ".bin")
-        return try {
-            tmp.writeBytes(bytes)
-            zipMutate { z ->
-                runCatching { z.removeFile(inner) }
-                val params = net.lingala.zip4j.model.ZipParameters()
-                params.fileNameInZip = inner
-                z.addFile(tmp, params)
-                true
-            }
-        } finally { tmp.delete() }
+    // zip4j reads directly from the staged file; never load the whole entry into memory.
+    private fun zipPut(inner: String, source: File): Boolean = zipMutate { z ->
+        val params = net.lingala.zip4j.model.ZipParameters()
+        params.fileNameInZip = inner
+        z.addFile(source, params)
+        true
     }
     override fun exists(path: String) = inner(path).isEmpty() || items.any { it.path == inner(path) }
     override fun totalSize(path: String): Long = items.filter { !it.isDir && (inner(path).isEmpty() || it.path == inner(path) || it.path.startsWith(inner(path) + "/")) }.sumOf { it.size.coerceAtLeast(0L) }
@@ -293,12 +298,23 @@ class ArchiveFs(private val archive: File) : Fs {
         if (!zipWritable) throw UnsupportedOperationException("This archive cannot be written")
         val inner = inner(path)
         val tmp = File.createTempFile("arcw", ".bin")
-        return object : FilterOutputStream(tmp.outputStream()) {
-            override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
+        val stream = try { tmp.outputStream() } catch (e: Exception) { tmp.delete(); throw e }
+        return object : FilterOutputStream(stream) {
+            private var closed = false
+            private var failed = false
+            private fun writing(block: () -> Unit) {
+                if (closed) throw IOException("Archive output is closed")
+                try { block() } catch (e: Exception) { failed = true; throw e }
+            }
+            override fun write(b: Int) = writing { out.write(b) }
+            override fun write(b: ByteArray, off: Int, len: Int) = writing { out.write(b, off, len) }
+            override fun flush() = writing { out.flush() }
             override fun close() {
+                if (closed) return
+                closed = true
                 try {
-                    super.close()
-                    zipPut(inner, tmp.readBytes())
+                    out.close()
+                    if (!failed && !zipPut(inner, tmp)) throw IOException("Could not save archive entry")
                 } finally { tmp.delete() }
             }
         }
@@ -309,26 +325,19 @@ class ArchiveFs(private val archive: File) : Fs {
      * decompress a tar or 7z archive from its start again for every single file.
      * Throws [ArchivePasswordRequiredException] / [ArchiveWrongPasswordException] for encrypted archives.
      */
-    fun extractAll(target: File, cancel: CancelFlag, progress: (Long) -> Unit) {
-        target.mkdirs()
-        val root = target.canonicalPath + File.separator
+    fun extractAll(target: File, cancel: CancelFlag, progress: (Long) -> Unit) =
+        extractAll(target, ArchiveExtractionBudget(cancel), progress)
+
+    internal fun extractAll(target: File, budget: ArchiveExtractionBudget, progress: (Long) -> Unit) {
+        val root = budget.begin(target)
+        val rootPath = root.canonicalPath.trimEnd(File.separatorChar) + File.separator
         val pw = password
         fun destination(name: String): File? {
-            val f = File(target, clean(name) ?: return null)
-            return if (f.canonicalPath.startsWith(root)) f else null // zip-slip guard on top of clean()
+            val f = File(root, clean(name) ?: return null)
+            return if (f.canonicalPath.startsWith(rootPath)) f else null // zip-slip guard on top of clean()
         }
-        fun write(dest: File, read: (ByteArray) -> Int) {
-            dest.parentFile?.mkdirs()
-            val buffer = ByteArray(64 * 1024)
-            dest.outputStream().use { out ->
-                while (true) {
-                    if (cancel.cancelled) throw IOException("Cancelled")
-                    val n = read(buffer)
-                    if (n < 0) break
-                    out.write(buffer, 0, n)
-                    progress(n.toLong())
-                }
-            }
+        fun write(dest: File, declaredSize: Long, read: (ByteArray) -> Int) {
+            budget.write(dest, declaredSize, progress = progress, read = read)
         }
         val k = kind
         when {
@@ -336,12 +345,12 @@ class ArchiveFs(private val archive: File) : Fs {
                 CryptZip(archive, pw ?: charArrayOf(), this::clean).use { reader ->
                     net.lingala.zip4j.ZipFile(archive).use { zip ->
                         for (entry in zip.fileHeaders) {
-                            if (cancel.cancelled) throw IOException("Cancelled")
+                            budget.entry()
                             val dest = destination(entry.fileName) ?: continue
-                            if (entry.isDirectory) dest.mkdirs()
+                            if (entry.isDirectory) budget.directory(dest)
                             else {
                                 if (entry.isEncrypted && pw == null) throw ArchivePasswordRequiredException()
-                                reader.open(clean(entry.fileName) ?: continue).use { input -> write(dest) { input.read(it) } }
+                                reader.open(clean(entry.fileName) ?: continue).use { input -> write(dest, entry.uncompressedSize) { input.read(it) } }
                             }
                         }
                     }
@@ -352,16 +361,16 @@ class ArchiveFs(private val archive: File) : Fs {
                 try {
                     ZipFile.builder().setFile(archive).get().use { z ->
                         for (e in z.entries) {
-                            if (cancel.cancelled) throw IOException("Cancelled")
+                            budget.entry()
                             val dest = destination(e.name) ?: continue
                             if (e.isDirectory) {
-                                dest.mkdirs()
+                                budget.directory(dest)
                             } else if (e.generalPurposeBit.usesEncryption()) {
                                 if (pw == null) throw ArchivePasswordRequiredException()
                                 val opened = crypt ?: CryptZip(archive, pw, this::clean).also { crypt = it }
-                                opened.open(clean(e.name) ?: continue).use { input -> write(dest) { input.read(it) } }
+                                opened.open(clean(e.name) ?: continue).use { input -> write(dest, e.size) { input.read(it) } }
                             } else {
-                                z.getInputStream(e).use { input -> write(dest) { input.read(it) } }
+                                z.getInputStream(e).use { input -> write(dest, e.size) { input.read(it) } }
                             }
                         }
                     }
@@ -372,50 +381,50 @@ class ArchiveFs(private val archive: File) : Fs {
             k == ArchiveKind.SevenZ -> sevenZ().use { z ->
                 var e: SevenZArchiveEntry? = z.nextEntry
                 while (e != null) {
-                    if (cancel.cancelled) throw IOException("Cancelled")
+                    budget.entry()
                     val encrypted = e.isEncrypted7z()
                     if (encrypted && pw == null) throw ArchivePasswordRequiredException()
                     val guard = map7z(encrypted, pw)
                     val dest = destination(e.name)
                     if (dest != null) {
-                        if (e.isDirectory) dest.mkdirs() else write(dest) { buf -> try { z.read(buf) } catch (x: IOException) { throw guard(x) } }
+                        if (e.isDirectory) budget.directory(dest) else write(dest, e.size) { buf -> try { z.read(buf) } catch (x: IOException) { throw guard(x) } }
                     }
                     e = try { z.nextEntry } catch (x: IOException) { throw guard(x) }
                 }
             }
             k == ArchiveKind.Rar -> RarBackend.open(archive).use { r ->
                 while (true) {
-                    if (cancel.cancelled) throw IOException("Cancelled")
+                    budget.checkCancelled()
                     val e = r.next() ?: break
+                    budget.entry()
                     if (e.isLink) continue // links and special files are never unpacked
                     val dest = destination(e.path) ?: continue
-                    if (e.isDir) { dest.mkdirs(); continue }
+                    if (e.isDir) { budget.directory(dest); continue }
                     if (e.encrypted) throw ArchiveRarEncryptedException()
-                    dest.parentFile?.mkdirs()
-                    r.copyCurrentTo(dest) // cancelling takes effect between two files
-                    progress(dest.length())
+                    r.readCurrent { input -> write(dest, e.size) { input.read(it) } }
                 }
             }
             k == ArchiveKind.Iso -> {
                 val image = iso ?: throw IOException("Not an ISO image")
                 image.items.forEach { item ->
-                    if (cancel.cancelled) throw IOException("Cancelled")
+                    budget.entry()
                     val dest = destination(item.path) ?: return@forEach
-                    if (item.isDir) dest.mkdirs() else image.open(item.path).use { input -> write(dest) { input.read(it) } }
+                    if (item.isDir) budget.directory(dest) else image.open(item.path).use { input -> write(dest, item.size) { input.read(it) } }
                 }
             }
             k.isSingleFile -> {
+                budget.entry()
                 val dest = destination(singleName())
-                if (dest != null) singleStream().use { input -> write(dest) { input.read(it) } }
+                if (dest != null) singleStream().use { input -> write(dest, -1) { input.read(it) } }
             }
             else -> sequentialStream().use { s ->
                 var e: ArchiveEntry? = s.nextEntry
                 while (e != null) {
-                    if (cancel.cancelled) throw IOException("Cancelled")
+                    budget.entry()
                     val link = (e as? TarArchiveEntry)?.let { it.isSymbolicLink || it.isLink } == true ||
                         (e as? CpioArchiveEntry)?.isSymbolicLink == true
                     val dest = if (link) null else destination(e.name)
-                    if (dest != null) { if (e.isDirectory) dest.mkdirs() else write(dest) { s.read(it) } }
+                    if (dest != null) { if (e.isDirectory) budget.directory(dest) else write(dest, e.size) { s.read(it) } }
                     e = s.nextEntry
                 }
             }

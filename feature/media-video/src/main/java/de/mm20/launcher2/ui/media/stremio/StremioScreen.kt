@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -251,7 +252,7 @@ fun NoticeCard(onAccept: (Boolean) -> Unit) {
                 Text(stringResource(I18nR.string.au22_stremio_notice_text), style = MaterialTheme.typography.bodyMedium)
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -643,8 +644,8 @@ private fun CyberTechFilterDropdown(
             modifier = Modifier.heightIn(min = 48.dp).clickable { expanded = true },
             shape = RoundedCornerShape(21.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = TelosCyber.NeonCyan,
-            border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
+            contentColor = telosAccentFor(0),
+            border = androidx.compose.foundation.BorderStroke(1.dp, telosAccentFor(0).copy(alpha = 0.5f))
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -661,7 +662,7 @@ private fun CyberTechFilterDropdown(
                     painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
-                    tint = TelosCyber.NeonCyan
+                    tint = telosAccentFor(0)
                 )
             }
         }
@@ -704,7 +705,7 @@ fun StremioBrowseControls(
                 CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
             if (tab == 0 && !searchExpanded && query.isBlank()) {
-                val shape = RoundedCornerShape(12.dp)
+                val shape = MaterialTheme.shapes.medium
                 val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                 val containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
 
@@ -939,7 +940,7 @@ fun Poster(
             .clickable(interactionSource = posterInteraction, indication = LocalIndication.current, onClick = onClick)
             .focusable(interactionSource = posterInteraction),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFF161622))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(MaterialTheme.shapes.medium).background(Color(0xFF161622))) {
             AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (isWatched) {
                 Surface(

@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_recents_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="12dp"
-    android:background="@android:color/white">
+    android:background="@color/telos_widget_surface">
     <TextView
         android:id="@+id/widget_recents_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Recent calls"
         android:textStyle="bold"
+        android:textColor="@color/telos_widget_on_surface"
         android:textSize="16sp" />
     <TextView
         android:id="@+id/widget_recents_body"
@@ -18,5 +20,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textSize="14sp"
+        android:textColor="@color/telos_widget_on_surface_variant"
         android:text="Open Phone" />
 </LinearLayout>

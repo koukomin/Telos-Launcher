@@ -3,14 +3,10 @@ package de.mm20.launcher2.ui.settings
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
-import android.graphics.Color as AndroidColor
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.WindowManager
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -24,12 +20,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -37,7 +27,6 @@ import androidx.navigation3.ui.NavDisplay
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalWallpaperColors
 import de.mm20.launcher2.ui.comms.applyVirtualAppOrientation
 import de.mm20.launcher2.ui.overlays.OverlayHost
@@ -210,12 +199,32 @@ import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsRoute
 import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsScreen
 import de.mm20.launcher2.ui.settings.wikipedia.WikipediaSettingsRoute
 import de.mm20.launcher2.ui.settings.wikipedia.WikipediaSettingsScreen
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.TelosStatusBarPolicy
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
 
-open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.SettingsThemeHost {
+open class SettingsActivity : BaseActivity() {
 
     private var initialRoute by mutableStateOf<NavKey?>(null)
+    // Transient only: never serialize a quick action into navigation history.
+    private var fitQuickRequest by mutableStateOf<Pair<String, de.mm20.launcher2.ui.fit.FitQuickAction>?>(null)
+
+    private fun consumeFitEntry(source: Intent, route: NavKey?, fresh: Boolean): NavKey? {
+        val action = de.mm20.launcher2.ui.fit.FitQuickAction.fromEntry(
+            source.getStringExtra(de.mm20.launcher2.ui.fit.FitQuickAction.EXTRA),
+            fresh = fresh,
+            fromHistory = source.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0,
+        )
+        // Also remove any stale extra on a restored activity.
+        source.removeExtra(de.mm20.launcher2.ui.fit.FitQuickAction.EXTRA)
+        fitQuickRequest = null
+        if (!fresh || route !is de.mm20.launcher2.ui.fit.FitDashboardRoute || action == null) return route
+        val id = java.util.UUID.randomUUID().toString()
+        fitQuickRequest = id to action
+        return route.copy(requestId = id)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -232,9 +241,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             finishRedirectHost()
             return
         }
-        WindowCompat.enableEdgeToEdge(window)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-        window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
+        enableTelosWindow(TelosAppSurface.WallpaperGlass)
 
         applyTaskLabel(intent)
         applyVirtualAppOrientation(
@@ -242,7 +249,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB),
             allowDialerLandscape = false,
         )
-        val newRoute = resolveSettingsStartRoute(intent)
+        val newRoute = consumeFitEntry(intent, resolveSettingsStartRoute(intent), savedInstanceState == null)
         // Only apply the deep link on a fresh start; after rotation the restored back stack must be kept.
         initialRoute = if (savedInstanceState == null) newRoute else null
 
@@ -558,8 +565,15 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             entry<de.mm20.launcher2.ui.keepass.KeePassDashboardRoute> {
                 de.mm20.launcher2.ui.keepass.KeePassDashboardScreen()
             }
-            entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> {
-                de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode, it.diaryDay)
+            entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> { route ->
+                val request = fitQuickRequest?.takeIf { it.first == route.requestId }
+                de.mm20.launcher2.ui.fit.FitDashboardScreen(
+                    route.barcode, route.diaryDay,
+                    quickAction = request?.second,
+                    onQuickActionConsumed = {
+                        if (fitQuickRequest?.first == request?.first) fitQuickRequest = null
+                    },
+                )
             }
             entry<de.mm20.launcher2.ui.fit.FitScanRoute> { route ->
                 val navigation = LocalBackStack.current
@@ -793,7 +807,15 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
                 LocalVirtualTabBackDispatcher provides tabDispatcher,
             ) {
                 ProvideCompositionLocals {
-                    LauncherTheme {
+                    val fontKey = de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppTaskId(
+                        intent.getStringExtra(EXTRA_ROUTE),
+                        intent.getStringExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_COMMS_TAB),
+                    )
+                    TelosAppTheme(
+                        surface = TelosAppSurface.WallpaperGlass,
+                        statusBar = TelosStatusBarPolicy.Auto,
+                        fontScaleKey = fontKey,
+                    ) {
                         val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings = org.koin.compose.koinInject()
                         val allowDialerLandscape by commsSettings.allowDialerLandscape.collectAsStateWithLifecycle(false)
                         LaunchedEffect(intent, allowDialerLandscape) {
@@ -803,59 +825,40 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
                                 allowDialerLandscape,
                             )
                         }
-                        val isDarkTheme = LocalDarkTheme.current
-                        val lifecycleOwner = LocalLifecycleOwner.current
                         val activity = LocalActivity.current
-                        val view = LocalView.current
-                        LaunchedEffect(isDarkTheme) {
-                            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                                val insetsController = WindowInsetsControllerCompat((activity ?: return@repeatOnLifecycle).window, view)
-                                insetsController.isAppearanceLightStatusBars = !isDarkTheme
-                                insetsController.isAppearanceLightNavigationBars = !isDarkTheme
-                            }
-                        }
-
-                        val fontKey = de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppTaskId(
-                            intent.getStringExtra(EXTRA_ROUTE),
-                            intent.getStringExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_COMMS_TAB),
-                        )
-                        de.mm20.launcher2.ui.component.ProvidePerAppFontScale(fontKey) {
-                            de.mm20.launcher2.ui.component.VirtualAppTheme {
-                                OverlayHost(
-                                    modifier = Modifier.fillMaxSize(),
-                                ) {
-                                    // a Telos app opened directly is the only entry: going back from it closes the activity
-                                    // (an empty back stack must never reach NavDisplay)
-                                    LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
-                                    val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
-                                    androidx.compose.foundation.layout.Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .imePadding()
-                                            .windowInsetsPadding(
-                                                WindowInsets.safeDrawing.only(
-                                                    androidx.compose.foundation.layout.WindowInsetsSides.Horizontal
-                                                )
-                                            )
-                                    ) {
-                                        if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
-                                            de.mm20.launcher2.ui.games.GamesTaskGate {
-                                                NavDisplay(
-                                                    backStack = backStack,
-                                                    onBack = { navigation.removeLastOrNull() },
-                                                    entryProvider = entryProvider,
-                                                    transitionSpec = {
-                                                        de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
-                                                    },
-                                                    popTransitionSpec = {
-                                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                                    },
-                                                    predictivePopTransitionSpec = {
-                                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                                    },
-                                                )
-                                            }
-                                        }
+                        OverlayHost(
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            // a Telos app opened directly is the only entry: going back from it closes the activity
+                            // (an empty back stack must never reach NavDisplay)
+                            LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
+                            val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .imePadding()
+                                    .windowInsetsPadding(
+                                        WindowInsets.safeDrawing.only(
+                                            androidx.compose.foundation.layout.WindowInsetsSides.Horizontal
+                                        )
+                                    )
+                            ) {
+                                if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
+                                    de.mm20.launcher2.ui.games.GamesTaskGate {
+                                        NavDisplay(
+                                            backStack = backStack,
+                                            onBack = { navigation.removeLastOrNull() },
+                                            entryProvider = entryProvider,
+                                            transitionSpec = {
+                                                de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
+                                            },
+                                            popTransitionSpec = {
+                                                de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                            },
+                                            predictivePopTransitionSpec = {
+                                                de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                            },
+                                        )
                                     }
                                 }
                             }
@@ -933,7 +936,7 @@ open class SettingsActivity : BaseActivity(), de.mm20.launcher2.ui.theme.Setting
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB),
             allowDialerLandscape = false,
         )
-        val newRoute = resolveSettingsStartRoute(intent)
+        val newRoute = consumeFitEntry(intent, resolveSettingsStartRoute(intent), fresh = true)
         initialRoute = newRoute
     }
 

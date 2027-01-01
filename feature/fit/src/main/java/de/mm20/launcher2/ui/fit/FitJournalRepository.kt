@@ -77,17 +77,17 @@ class FitJournalRepository internal constructor(
 
     fun observeDay(day: String) = flow {
         prepare()
-        emitAll(dao.observeDay(MEAL, day).map { rows -> rows.map(::decodeMeal) })
+        emitAll(dao.observeDay(MEAL, day).map { rows -> rows.mapNotNull(::decodeMealOrNull) })
     }.flowOn(Dispatchers.IO)
 
     fun observeExercise(day: String) = flow {
         prepare()
-        emitAll(dao.observeDay(EXERCISE, day).map { rows -> rows.map(::decodeExercise) })
+        emitAll(dao.observeDay(EXERCISE, day).map { rows -> rows.mapNotNull(::decodeExerciseOrNull) })
     }.flowOn(Dispatchers.IO)
 
     fun observeExerciseRange(start: String, end: String) = flow {
         prepare()
-        emitAll(dao.observeKindRange(EXERCISE, start, end).map { rows -> rows.map(::decodeExercise) })
+        emitAll(dao.observeKindRange(EXERCISE, start, end).map { rows -> rows.mapNotNull(::decodeExerciseOrNull) })
     }.flowOn(Dispatchers.IO)
 
     suspend fun saveExercise(item: LoggedExercise) = withContext(Dispatchers.IO) {
@@ -271,22 +271,28 @@ class FitJournalRepository internal constructor(
 
     fun observeRecents() = flow {
         prepare()
-        emitAll(dao.observeRecent(MEAL, 60).map { rows -> FitDiary.recents(rows.asReversed().map(::decodeMeal)) })
+        emitAll(dao.observeRecent(MEAL, 60).map { rows -> FitFoodDiary.recents(rows.asReversed().mapNotNull(::decodeMealOrNull)) })
+    }.flowOn(Dispatchers.IO)
+
+    /** Most frequently logged foods, from a bounded recent window. */
+    fun observeFrequent() = flow {
+        prepare()
+        emitAll(dao.observeRecent(MEAL, 300).map { rows -> FitFoodDiary.frequent(rows.asReversed().mapNotNull(::decodeMealOrNull)) })
     }.flowOn(Dispatchers.IO)
 
     fun observeLibrary() = flow {
         prepare()
-        emitAll(dao.observeRecent(LIBRARY, 200).map { rows -> rows.map(::decodeMeal) })
+        emitAll(dao.observeRecent(LIBRARY, 200).map { rows -> rows.mapNotNull(::decodeMealOrNull) })
     }.flowOn(Dispatchers.IO)
 
     fun observeRecipes() = flow {
         prepare()
-        emitAll(dao.observeRecent(RECIPE, Int.MAX_VALUE).map { rows -> rows.map { FitDiary.decodeRecipes(it.payload).single() } })
+        emitAll(dao.observeRecent(RECIPE, Int.MAX_VALUE).map { rows -> rows.mapNotNull { runCatching { FitDiary.decodeRecipes(it.payload).single() }.getOrNull() } })
     }.flowOn(Dispatchers.IO)
 
     fun observePersonalFoods() = flow {
         prepare()
-        emitAll(dao.observeRecent(PERSONAL, Int.MAX_VALUE).map { rows -> rows.map(::decodeMeal) })
+        emitAll(dao.observeRecent(PERSONAL, Int.MAX_VALUE).map { rows -> rows.mapNotNull(::decodeMealOrNull) })
     }.flowOn(Dispatchers.IO)
 
     suspend fun savePersonalFood(food: LoggedMeal) = withContext(Dispatchers.IO) {
@@ -307,17 +313,17 @@ class FitJournalRepository internal constructor(
 
     fun observeMealRange(start: String, end: String) = flow {
         prepare()
-        emitAll(dao.observeMealRange(start, end).map { rows -> rows.map(::decodeMeal).groupBy { it.day } })
+        emitAll(dao.observeMealRange(start, end).map { rows -> rows.mapNotNull(::decodeMealOrNull).groupBy { it.day } })
     }.flowOn(Dispatchers.IO)
 
     internal fun observeTemplates() = flow {
         prepare()
-        emitAll(dao.observeRecent(TEMPLATE, Int.MAX_VALUE).map { rows -> rows.map { FitPlanningCodec.decodeTemplate(it.payload) } })
+        emitAll(dao.observeRecent(TEMPLATE, Int.MAX_VALUE).map { rows -> rows.mapNotNull { runCatching { FitPlanningCodec.decodeTemplate(it.payload) }.getOrNull() } })
     }.flowOn(Dispatchers.IO)
 
     internal fun observePlans(start: String, end: String) = flow {
         prepare()
-        emitAll(dao.observeKindRange(PLAN, start, end).map { rows -> rows.map { FitPlanningCodec.decodePlan(it.payload) } })
+        emitAll(dao.observeKindRange(PLAN, start, end).map { rows -> rows.mapNotNull { runCatching { FitPlanningCodec.decodePlan(it.payload) }.getOrNull() } })
     }.flowOn(Dispatchers.IO)
 
     internal suspend fun saveTemplate(template: FitMealTemplate) = withContext(Dispatchers.IO) {
@@ -337,6 +343,15 @@ class FitJournalRepository internal constructor(
         val row = planRow(plan)
         FitPlanningCodec.decodePlan(row.payload)
         dao.put(row)
+    }
+
+    /** Batch insert for copied days/weeks: validated first, written together. */
+    internal suspend fun savePlans(plans: List<FitPlannedMeal>) = withContext(Dispatchers.IO) {
+        if (plans.isEmpty()) return@withContext
+        prepare()
+        val rows = plans.map { planRow(it) }
+        rows.forEach { FitPlanningCodec.decodePlan(it.payload) }
+        dao.put(*rows.toTypedArray())
     }
 
     suspend fun removePlan(id: String) = withContext(Dispatchers.IO) {
@@ -416,6 +431,7 @@ class FitJournalRepository internal constructor(
         prepareWater()
         db.withTransaction {
             val barcodes = dao.all(PERSONAL).mapNotNullTo(mutableSetOf()) { decodeMeal(it).catalogId }
+            val knownMealIds = dao.ids(MEAL).toSet() + backup.meals.map { it.id }
             val batches = listOf(
                 MEAL to backup.meals.map { mealRow(it) },
                 EXERCISE to backup.exercises.map(::exerciseRow),
@@ -423,7 +439,11 @@ class FitJournalRepository internal constructor(
                 PERSONAL to backup.foods.map { mealRow(it, PERSONAL) },
                 RECIPE to backup.recipes.map(::recipeRow),
                 TEMPLATE to backup.templates.map(::templateRow),
-                PLAN to backup.plans.map(::planRow),
+                // A restored plan whose logged diary rows are not in this backup
+                // (or already present) must be loggable again, not stuck "eaten".
+                PLAN to backup.plans.map { plan ->
+                    planRow(if (plan.loggedIds.all { it in knownMealIds }) plan else plan.copy(loggedIds = emptyList()))
+                },
                 ROUTINE to backup.routines.map(::routineRow),
                 TRAINING to backup.training.map(::trainingRow),
                 WATER to backup.water.map { (day, ml) -> FitJournalRow(WATER, day, day, 0, ml.toString()) },
@@ -482,10 +502,12 @@ class FitJournalRepository internal constructor(
             if (action.added.isNotEmpty()) {
                 if (action.planId != null) {
                     val plan = dao.find(PLAN, action.planId)?.let { FitPlanningCodec.decodePlan(it.payload) }
-                        ?: return@withTransaction
-                    if (plan.loggedIds != action.added.map { it.id } ||
-                        action.added.any { meal -> dao.find(MEAL, meal.id)?.let(::decodeMeal) != meal }) return@withTransaction
-                    dao.put(planRow(plan.copy(loggedIds = emptyList())))
+                    if (plan != null) {
+                        if (plan.loggedIds != action.added.map { it.id } ||
+                            action.added.any { meal -> dao.find(MEAL, meal.id)?.let(::decodeMeal) != meal }) return@withTransaction
+                        dao.put(planRow(plan.copy(loggedIds = emptyList())))
+                    }
+                    // Plan already deleted: still undo the diary rows it added.
                 }
                 action.added.forEach { meal ->
                     if (dao.find(MEAL, meal.id)?.let(::decodeMeal) == meal) dao.remove(MEAL, meal.id)
@@ -525,6 +547,26 @@ class FitJournalRepository internal constructor(
         prepare()
         db.withTransaction {
             val copies = recipe.items.map { it.copy(id = UUID.randomUUID().toString(), day = day) }
+            dao.put(*copies.map { mealRow(it) }.toTypedArray())
+            FitUndo(null, null, copies)
+        }
+    }
+
+    /**
+     * Copy one meal section (e.g. yesterday's breakfast) onto [to], optionally
+     * into a different section. Supplements are never copied this way.
+     */
+    internal suspend fun copyMeal(
+        from: String,
+        to: String,
+        fromCategory: String,
+        toCategory: String = fromCategory,
+    ): FitUndo? = withContext(Dispatchers.IO) {
+        prepare()
+        db.withTransaction {
+            val source = dao.day(from).mapNotNull(::decodeMealOrNull)
+            val copies = FitFoodDiary.copyMealCopies(source, fromCategory, to, toCategory)
+            if (copies.isEmpty()) return@withTransaction null
             dao.put(*copies.map { mealRow(it) }.toTypedArray())
             FitUndo(null, null, copies)
         }
@@ -578,6 +620,10 @@ class FitJournalRepository internal constructor(
         private fun mealRow(meal: LoggedMeal, kind: String = MEAL) =
             FitJournalRow(kind, meal.id, meal.day, meal.calories, FitDiary.encodeMeals(listOf(meal)))
         private fun decodeMeal(row: FitJournalRow) = FitDiary.decodeMeals(row.payload).single()
+        private fun decodeMealOrNull(row: FitJournalRow): LoggedMeal? =
+            runCatching { decodeMeal(row) }.getOrNull()
+        private fun decodeExerciseOrNull(row: FitJournalRow): LoggedExercise? =
+            runCatching { decodeExercise(row) }.getOrNull()
         private fun exerciseRow(item: LoggedExercise) =
             FitJournalRow(EXERCISE, item.id, item.day, item.kcal, FitDiary.encodeExercises(listOf(item)))
         private fun decodeExercise(row: FitJournalRow) = FitDiary.decodeExercises(row.payload).single()

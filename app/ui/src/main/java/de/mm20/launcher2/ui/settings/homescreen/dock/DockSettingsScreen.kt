@@ -64,7 +64,6 @@ fun DockSettingsScreen() {
     val dockBackgroundShadow by viewModel.dockBackgroundShadow.collectAsStateWithLifecycle()
     val dockPageIndicatorEnabled by viewModel.dockPageIndicatorEnabled.collectAsStateWithLifecycle()
     val dockPageIndicatorColor by viewModel.dockPageIndicatorColor.collectAsStateWithLifecycle()
-    val grid by viewModel.gridSettings.collectAsStateWithLifecycle()
     val dockGrid by viewModel.dockGrid.collectAsStateWithLifecycle()
 
     val shutterSettings = koinInject<ShutterSettings>()
@@ -208,28 +207,12 @@ fun DockSettingsScreen() {
 
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_grid_dock)) {
-                var override by remember { mutableStateOf(false) }
-                LaunchedEffect(dockGrid, grid) {
-                    // Only ever switch the toggle ON from stored values; turning it off is the
-                    // user's decision (otherwise equal values would collapse the sliders mid-drag).
-                    if (dockGrid != null && grid != null &&
-                        dockGrid!!.iconSize != grid!!.iconSize
-                    ) override = true
-                }
+                val override = dockGrid?.hasExplicitOverrides == true
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_dock_grid_override),
                     value = override,
-                    onValueChanged = {
-                        override = it
-                        if (!it) {
-                            viewModel.setDockGridColumnCount(null)
-                            viewModel.setDockGridIconSize(null)
-                        } else {
-                            grid?.let { g ->
-                                viewModel.setDockGridIconSize(g.iconSize)
-                            }
-                        }
-                    }
+                    onValueChanged = viewModel::setDockGridOverrideEnabled,
+                    enabled = dockGrid != null,
                 )
                 AnimatedVisibility(override && dockGrid != null) {
                     Column {

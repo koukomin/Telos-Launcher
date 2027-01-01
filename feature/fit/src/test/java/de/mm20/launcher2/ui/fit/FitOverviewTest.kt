@@ -57,5 +57,27 @@ class FitOverviewTest {
         val overlapping = stage(90, 130, FitSleepStages.TYPE_AWAKE)
         assertNull(FitSleepStages.summarize(listOf(first, deep, overlapping), start, end))
         assertNull(FitSleepStages.summarize(listOf(unknown), start, end))
+        // A generic interval overlapping detailed stages must not discard them.
+        val generic = stage(0, 840, FitSleepStages.TYPE_UNKNOWN)
+        assertEquals(
+            mapOf(FitSleepStage.Light to Duration.ofMinutes(2), FitSleepStage.Deep to Duration.ofMinutes(8),
+                FitSleepStage.Rem to Duration.ofMinutes(2)),
+            FitSleepStages.summarize(listOf(generic, deep, first, rem), start, end),
+        )
+    }
+
+    @Test fun cycleDayCountsNextStartFromTomorrowOnLastDay() {
+        assertEquals(1 to 28, fitCycleDay(0, 28))
+        assertEquals(28 to 1, fitCycleDay(27, 28))
+        assertEquals(1 to 28, fitCycleDay(28, 28))
+        assertEquals(1 to 1, fitCycleDay(0, 0))
+        assertEquals(1 to 28, fitCycleDay(-5, 28))
+    }
+
+    @Test fun minutesTextUsesHoursAndMinutes() {
+        assertEquals("0 min", fitMinutesText(0))
+        assertEquals("45 min", fitMinutesText(45))
+        assertEquals("1 h 30 min", fitMinutesText(90))
+        assertEquals("0 min", fitMinutesText(-10))
     }
 }

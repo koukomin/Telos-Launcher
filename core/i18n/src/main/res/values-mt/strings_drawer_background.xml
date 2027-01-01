@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Ċajpir tal-isfond tal-kexxun tal-apps</string>
+    <string name="preference_drawer_background_color">Kulur tal-isfond tal-kexxun tal-apps</string>
+    <string name="preference_drawer_background_opacity">Opaċità tal-isfond tal-kexxun tal-apps</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Ponechat mobilní data zapnutá při přehrávání a přenosech</string>
+    <string name="battery_protect_active_data_summary">Ponechá mobilní data zapnutá při zjištěném stahování v Telosu, přehrávání zvuku nebo provozu mobilní sítě. Před vypnutím dat vyčká 30 sekund bez aktivity. Pokud aktivitu nelze ověřit, data zůstanou zapnutá; některé externí streamy nemusí být zjištěny.</string>
+    <string name="battery_weather_owned_data_summary">Zapne určování polohy asi na 45 sekund. Mobilní data se dočasně obnoví pouze tehdy, pokud je Telos vypnul v tomto období vypnuté obrazovky.</string>
+    <string name="battery_sync_owned_data_summary">Vyžádá synchronizaci účtu. Mobilní data se dočasně obnoví pouze tehdy, pokud je Telos vypnul v tomto období vypnuté obrazovky.</string>
+</resources>

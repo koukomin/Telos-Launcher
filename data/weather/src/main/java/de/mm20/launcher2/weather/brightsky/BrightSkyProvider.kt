@@ -8,6 +8,7 @@ import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import de.mm20.launcher2.weather.Forecast
+import de.mm20.launcher2.weather.weatherRequestOrNull
 import de.mm20.launcher2.weather.GeocoderWeatherProvider
 import kotlin.math.roundToInt
 
@@ -36,7 +37,7 @@ internal class BrightSkyProvider(
         lon: Double,
         locationName: String
     ): List<Forecast>? {
-        val result = runCatching {
+        val result = weatherRequestOrNull({ CrashReporter.logException(it) }) {
             val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ")
             val date = Calendar.getInstance()
             date.timeInMillis -= 1000 * 60 * 30
@@ -49,10 +50,7 @@ internal class BrightSkyProvider(
                 lat = lat,
                 lon = lon,
             )
-        }.getOrElse {
-            CrashReporter.logException(Exception(it))
-            return null
-        }
+        } ?: return null
         val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX")
         val forecasts = mutableListOf<Forecast>()
         val updateTime = System.currentTimeMillis()

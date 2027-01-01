@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Iesaldēt tagad</string>
+    <string name="freeze_ready_notification_channel">Gatavs iesaldēšanai</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="zero">Iesaldēšanai gatavo lietotņu skaits: %1$d</item>
+        <item quantity="one">Iesaldēšanai gatava %1$d lietotne</item>
+        <item quantity="other">Iesaldēšanai gatavas %1$d lietotnes</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Iesaldēt ar Island</string>
+    <string name="freeze_island_notification_title">Pieskarieties, lai iesaldētu lietotnes</string>
+    <string name="freeze_island_notification_text">Island iesaldēšanai gatavo lietotņu skaits: %d. Android neļauj lietotnēm to darīt patstāvīgi fonā, tāpēc nepieciešams pieskāriens.</string>
+</resources>

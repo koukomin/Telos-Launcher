@@ -6,7 +6,8 @@ import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideSettings
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsScreen
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 class ImportThemeActivity : BaseActivity() {
 
@@ -16,7 +17,7 @@ class ImportThemeActivity : BaseActivity() {
         val uri = intent.data ?: return finish()
 
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) {
                 ProvideSettings {
                     OverlayHost {
                         ImportThemeSettingsScreen(uri)

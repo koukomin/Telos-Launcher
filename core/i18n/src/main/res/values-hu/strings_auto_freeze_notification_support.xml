@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Fagyasztás most</string>
+    <string name="freeze_ready_notification_channel">Fagyasztásra kész</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d alkalmazás fagyasztásra kész</item>
+        <item quantity="other">%1$d alkalmazás fagyasztásra kész</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Fagyasztás az Island segítségével</string>
+    <string name="freeze_island_notification_title">Koppintson az alkalmazások fagyasztásához</string>
+    <string name="freeze_island_notification_text">%d alkalmazás áll készen a fagyasztásra az Islandben – az Android nem engedi, hogy az alkalmazások ezt önállóan elvégezzék a háttérben, ezért koppintás szükséges</string>
+</resources>

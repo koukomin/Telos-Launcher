@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flashlight_power_on">Torch on</string>
+    <string name="flashlight_power_off">Torch off</string>
+    <string name="flashlight_tap_to_turn_on">Tap to turn on</string>
+    <string name="flashlight_tap_to_turn_off">Tap to turn off</string>
+    <string name="flashlight_modes">Modes</string>
+    <string name="flashlight_decode_morse">Decode Morse</string>
+    <string name="flashlight_strobe_off">Off</string>
+    <string name="flashlight_strobe_warning">Flashing light can affect people with photosensitivity. Use it with care.</string>
+    <string name="flashlight_color_white">White</string>
+    <string name="flashlight_color_red">Red</string>
+    <string name="flashlight_color_blue">Blue</string>
+    <string name="flashlight_color_amber">Amber</string>
+    <string name="flashlight_color_green">Green</string>
+    <string name="flashlight_screen_color">Screen color</string>
+    <string name="flashlight_active_signal">Active signal</string>
+    <string name="flashlight_output">Output</string>
+    <string name="flashlight_decoder_help">Listen with the microphone or watch with the camera to decode Morse signals.</string>
+    <string name="flashlight_mic_permission">Microphone permission is required to decode Morse by sound</string>
+    <string name="flashlight_send_morse">Send Morse</string>
+    <string name="flashlight_sos_repeat">Send SOS on repeat</string>
+    <string name="flashlight_target_flash">Flash</string>
+    <string name="flashlight_target_screen">Screen</string>
+    <string name="flashlight_target_both">Both</string>
+    <string name="flashlight_torch_brightness">Flash brightness</string>
+    <string name="flashlight_screen_brightness">Screen brightness</string>
+    <string name="flashlight_mode_strobe">Strobe</string>
+    <string name="flashlight_mode_strobe_desc">Blink at a set frequency</string>
+    <string name="flashlight_mode_morse">Morse</string>
+    <string name="flashlight_mode_morse_desc">Send a message in Morse code</string>
+    <string name="flashlight_mode_siren">Siren</string>
+    <string name="flashlight_mode_siren_desc">Emergency light and sound</string>
+    <string name="flashlight_mode_sos">SOS</string>
+    <string name="flashlight_mode_sos_desc">Repeat the SOS signal</string>
+    <string name="flashlight_active_strobe">Strobe is on</string>
+    <string name="flashlight_active_morse">Morse is playing</string>
+    <string name="flashlight_active_siren">Siren is on</string>
+</resources>

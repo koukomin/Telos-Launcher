@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">รูปแบบธีม</string>
+    <string name="preference_theme_style_calm_summary">โทนสีกลางอบอุ่น สีเน้นหนึ่งสี และรูปทรงนุ่มนวล</string>
+    <string name="preference_theme_style_mono_summary">สีดำ สีขาว และสีสัญญาณหนึ่งสี</string>
+    <string name="preference_theme_style_liquid_summary">แถบนำทางและแถบเครื่องมือแบบกระจก</string>
+    <string name="preference_theme_style_legacy_summary">รูปลักษณ์ไซเบอร์คลาสสิก พร้อมธีมที่ปรับแต่งเองได้</string>
+    <string name="preference_theme_accent">สีเน้น</string>
+    <string name="preference_theme_accent_dynamic">จากภาพพื้นหลัง</string>
+    <string name="preference_theme_accent_static">สีคงที่</string>
+    <string name="preference_theme_dark_variant">พื้นผิวสีเข้ม</string>
+    <string name="preference_theme_dark_soft">สีเข้มแบบนุ่มนวล</string>
+    <string name="preference_theme_dark_oled">ดำ OLED</string>
+    <string name="preference_theme_glass">เอฟเฟกต์กระจก</string>
+    <string name="preference_theme_glass_summary">แถบลอยแบบเบลอเหนือภาพพื้นหลัง</string>
+</resources>

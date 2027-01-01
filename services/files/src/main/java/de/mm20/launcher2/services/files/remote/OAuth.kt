@@ -85,7 +85,8 @@ object OAuth {
                 socket.use { s ->
                     // a browser may open a connection and send nothing: do not wait for it forever
                     s.soTimeout = 5_000
-                    val line = try { s.getInputStream().bufferedReader().readLine().orEmpty() } catch (e: java.io.IOException) { return@use } // GET /?code=...&state=... HTTP/1.1
+                    // Bounded line: a local process must not exhaust memory with one request.
+                    val line = try { readRequestLine(s.getInputStream()) } catch (e: java.io.IOException) { return@use } // GET /?code=...&state=... HTTP/1.1
                     val query = line.substringAfter(' ').substringBefore(' ').substringAfter('?', "")
                     // A stray request with malformed %-encoding is not the sign-in
                     // redirect; ignore it and keep waiting instead of crashing.
@@ -104,11 +105,25 @@ object OAuth {
                         flush()
                     }
                     if (ok && code != null) return code
-                    if (params.containsKey("error")) throw IOException(params["error_description"] ?: params["error"])
+                    // Only the real redirect may abort sign-in; any local app can
+                    // otherwise hit the loopback port with a fake error.
+                    if (params["state"] == state && params.containsKey("error")) {
+                        throw IOException(params["error_description"] ?: params["error"])
+                    }
                 }
             }
         }
         throw IOException("Signing in took too long")
+    }
+
+    private fun readRequestLine(input: java.io.InputStream): String {
+        val out = StringBuilder()
+        while (out.length < 8192) {
+            val b = input.read()
+            if (b < 0 || b == '\n'.code) break
+            if (b != '\r'.code) out.append(b.toChar())
+        }
+        return out.toString()
     }
 
     /** Trades the code for a refresh token. */
@@ -144,7 +159,7 @@ class AccessTokens(private var connection: RemoteConnection, private val persist
             val json = JSONObject(r.body?.string().orEmpty().ifBlank { "{}" })
             if (!r.isSuccessful) throw IOException(json.optString("error_description", json.optString("error", "Could not sign in again (${r.code})")))
             token = json.getString("access_token")
-            expires = System.currentTimeMillis() + json.optLong("expires_in", 3600) * 1000
+            expires = System.currentTimeMillis() + json.optLong("expires_in", 3600).coerceIn(0, 7 * 24 * 3600) * 1000
             val rotated = json.optString("refresh_token")
             if (rotated.isNotEmpty() && rotated != connection.refreshToken) {
                 connection = connection.copy(refreshToken = rotated)

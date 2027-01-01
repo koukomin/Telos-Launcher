@@ -65,7 +65,8 @@ import de.mm20.launcher2.store.installer.InstallOptions
 import de.mm20.launcher2.store.installer.InstallResult
 import de.mm20.launcher2.store.options.StoreOptions
 import de.mm20.launcher2.ui.base.BaseActivity
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,7 +83,7 @@ class ApkInstallActivity : BaseActivity() {
         val uris = extractUris(intent)
 
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Opaque) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

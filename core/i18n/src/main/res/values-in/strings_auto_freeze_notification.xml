@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Tunda 1 jam</string>
+    <string name="freeze_ready_action_open_list">Buka daftar</string>
+    <string name="freeze_ready_notification_text_v2">Ketuk untuk membuka daftar pembekuan</string>
+    <string name="freeze_result_title">Pembekuan otomatis</string>
+    <string name="freeze_result_text">%1$d dibekukan, %2$d gagal</string>
+    <string name="freeze_result_none">Tidak ada yang perlu dibekukan sekarang</string>
+    <string name="freeze_snoozed_text">Pembekuan otomatis ditunda hingga %1$s</string>
+</resources>

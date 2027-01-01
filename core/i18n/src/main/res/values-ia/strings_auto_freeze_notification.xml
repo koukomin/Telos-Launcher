@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Postponer 1 hora</string>
+    <string name="freeze_ready_action_open_list">Aperir lista</string>
+    <string name="freeze_ready_notification_text_v2">Toca pro aperir le lista de congelation</string>
+    <string name="freeze_result_title">Congelation automatic</string>
+    <string name="freeze_result_text">%1$d congelate, %2$d fallite</string>
+    <string name="freeze_result_none">Nihil a congelar ora</string>
+    <string name="freeze_snoozed_text">Congelation automatic postponite usque a %1$s</string>
+</resources>

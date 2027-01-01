@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Behold mobildata under afspilning og overførsler</string>
+    <string name="battery_protect_active_data_summary">Holder mobildata slået til, når Telos-downloads, lydafspilning eller trafik på mobilnettet registreres. Venter 30 sekunder uden aktivitet, før data slås fra. Kan aktiviteten ikke kontrolleres, forbliver data slået til; nogle eksterne streams registreres muligvis ikke.</string>
+    <string name="battery_weather_owned_data_summary">Slår placering til i cirka 45 sekunder. Mobildata genaktiveres kun midlertidigt, hvis Telos slog dem fra i denne periode med slukket skærm.</string>
+    <string name="battery_sync_owned_data_summary">Anmoder om kontosynkronisering. Mobildata genaktiveres kun midlertidigt, hvis Telos slog dem fra i denne periode med slukket skærm.</string>
+</resources>

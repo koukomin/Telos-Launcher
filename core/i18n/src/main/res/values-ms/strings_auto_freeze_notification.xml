@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Tangguh 1 jam</string>
+    <string name="freeze_ready_action_open_list">Buka senarai</string>
+    <string name="freeze_ready_notification_text_v2">Ketik untuk membuka senarai pembekuan</string>
+    <string name="freeze_result_title">Pembekuan automatik</string>
+    <string name="freeze_result_text">%1$d dibekukan, %2$d gagal</string>
+    <string name="freeze_result_none">Tiada apa-apa untuk dibekukan sekarang</string>
+    <string name="freeze_snoozed_text">Pembekuan automatik ditangguhkan hingga %1$s</string>
+</resources>

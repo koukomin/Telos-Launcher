@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.desktopmode
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -11,7 +10,9 @@ import de.mm20.launcher2.preferences.DesktopModeOrientation
 import de.mm20.launcher2.preferences.ui.DesktopModeSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import org.koin.android.ext.android.inject
 
 /**
@@ -25,7 +26,7 @@ class DesktopModeActivity : BaseActivity() {
     private val desktopModeSettings: DesktopModeSettings by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
         super.onCreate(savedInstanceState)
 
         setContent {
@@ -40,7 +41,7 @@ class DesktopModeActivity : BaseActivity() {
                 }
             }
 
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Opaque) {
                 ProvideCompositionLocals {
                     DesktopShell()
                 }

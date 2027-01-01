@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
@@ -60,7 +59,6 @@ import de.mm20.launcher2.network.api.AppEntry
 import de.mm20.launcher2.network.api.isFirewallCandidate
 import de.mm20.launcher2.network.api.AppRule
 import de.mm20.launcher2.network.api.FirewallController
-import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -466,7 +464,7 @@ private fun AppRuleRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -488,7 +486,7 @@ private fun AppRuleRow(
                         if (blockedHits > 0) {
                             StatusTagChip(
                                 text = stringResource(I18nR.string.apps_firewall_blocked_hits, blockedHits),
-                                accent = TelosCyber.NeonMagenta,
+                                accent = MaterialTheme.colorScheme.error,
                             )
                         }
                     }
@@ -506,7 +504,7 @@ private fun AppRuleRow(
                     if (blockedHits > 0) {
                         StatusTagChip(
                             text = stringResource(I18nR.string.apps_firewall_blocked_hits, blockedHits),
-                            accent = TelosCyber.NeonMagenta,
+                            accent = MaterialTheme.colorScheme.error,
                         )
                     }
                 }

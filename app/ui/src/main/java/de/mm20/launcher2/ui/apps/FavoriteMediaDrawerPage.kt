@@ -31,11 +31,12 @@ import de.mm20.launcher2.comms.tv.TvPlayerController
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.comms.radio.RadioLogo
-import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.media.tv.TvLogo
 import de.mm20.launcher2.preferences.applock.AppLockSettings
+import de.mm20.launcher2.ui.media.hub.MediaSpace
+import de.mm20.launcher2.ui.media.hub.accentColor
 import de.mm20.launcher2.ui.media.hub.canUseMediaSource
 import de.mm20.launcher2.ui.media.youtube.YouTubeNoticePreferences
 import de.mm20.launcher2.ui.media.youtube.YouTubeViewModel
@@ -112,7 +113,7 @@ fun FavoriteMediaDrawerPage(
                 Text(
                     text = stringResource(I18nR.string.hc_favorites),
                     style = MaterialTheme.typography.titleMedium,
-                    color = TelosCyber.NeonCyan,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -154,7 +155,7 @@ fun FavoriteMediaDrawerPage(
                             Text(
                                 stringResource(I18nR.string.telos_youtube_music_label),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = TelosCyber.NeonCyan,
+                                color = MediaSpace.Music.accentColor,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             if (youtube.resolving.collectAsStateWithLifecycle().value) {
@@ -197,7 +198,7 @@ fun FavoriteMediaDrawerPage(
                         Text(
                             text = stringResource(I18nR.string.au9_mediahub_space_radio),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TelosCyber.NeonOrange,
+                            color = MediaSpace.Radio.accentColor,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 8.dp)
                         )
@@ -212,7 +213,7 @@ fun FavoriteMediaDrawerPage(
                         Text(
                             text = stringResource(I18nR.string.au12_tvui_space_tv),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TelosCyber.NeonGreen,
+                            color = MediaSpace.Tv.accentColor,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 12.dp)
                         )
@@ -245,7 +246,7 @@ private fun RadioFavoriteCard(station: RadioStation, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .telosTechCard(borderColor = TelosCyber.NeonOrange.copy(alpha = 0.5f), shape = shape)
+            .telosTechCard(borderColor = MediaSpace.Radio.accentColor.copy(alpha = 0.5f), shape = shape)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
@@ -271,7 +272,7 @@ private fun TvFavoriteCard(channel: TvChannel, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .telosTechCard(borderColor = TelosCyber.NeonGreen.copy(alpha = 0.5f), shape = shape)
+            .telosTechCard(borderColor = MediaSpace.Tv.accentColor.copy(alpha = 0.5f), shape = shape)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {

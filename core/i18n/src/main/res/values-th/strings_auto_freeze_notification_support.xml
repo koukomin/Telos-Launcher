@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">แช่แข็งตอนนี้</string>
+    <string name="freeze_ready_notification_channel">พร้อมแช่แข็ง</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">มีแอป %1$d แอปพร้อมแช่แข็ง</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">แช่แข็งผ่าน Island</string>
+    <string name="freeze_island_notification_title">แตะเพื่อแช่แข็งแอป</string>
+    <string name="freeze_island_notification_text">มีแอป %d แอปพร้อมแช่แข็งใน Island เนื่องจาก Android ไม่อนุญาตให้แอปทำสิ่งนี้เองในเบื้องหลัง จึงต้องแตะเพื่อดำเนินการ</string>
+</resources>

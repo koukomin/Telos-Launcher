@@ -59,7 +59,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.store.catalog.RecommendedCategory
 import de.mm20.launcher2.store.model.projectPageUrl
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.MediaFrame
@@ -256,9 +256,9 @@ fun StoreDashboardScreen(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, accentColor = TelosCyber.NeonCyan)
-                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, accentColor = TelosCyber.NeonGreen)
-                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, accentColor = TelosCyber.NeonOrange)
+                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, accentColor = telosAccentFor(0))
+                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, accentColor = telosAccentFor(1))
+                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, accentColor = telosAccentFor(3))
                     if (showStoreTab) {
                         TelosTechPill(
                             preferredStoreTitle,
@@ -268,7 +268,7 @@ fun StoreDashboardScreen(
                                     PlayStoreInventory.openPreferredStoreUpdates(context, freezeManager)
                                 }
                             },
-                            accentColor = TelosCyber.NeonMagenta,
+                            accentColor = telosAccentFor(2),
                         )
                     }
                 }
@@ -283,7 +283,7 @@ fun StoreDashboardScreen(
                                     text = "ALL",
                                     isSelected = category == null,
                                     onClick = { viewModel.category.value = null },
-                                    accentColor = TelosCyber.NeonCyan,
+                                    accentColor = telosAccentFor(0),
                                 )
                             }
                         }
@@ -294,7 +294,7 @@ fun StoreDashboardScreen(
                                     text = initial,
                                     isSelected = category == cat,
                                     onClick = { viewModel.category.value = if (category == cat) null else cat },
-                                    accentColor = TelosCyber.accentFor(cat.hashCode()),
+                                    accentColor = telosAccentFor(cat.hashCode()),
                                 )
                             }
                         }

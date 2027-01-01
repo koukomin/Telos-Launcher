@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">再生中や転送中はモバイルデータをオンのままにする</string>
+    <string name="battery_protect_active_data_summary">Telos のダウンロード、音声再生、モバイル通信のいずれかが検出されている間は、モバイルデータをオンのままにします。通信をオフにする前に、活動がない状態が30秒続くまで待ちます。活動を確認できない場合もオンのままにします。他のアプリのストリーミングの一部は検出できないことがあります。</string>
+    <string name="battery_weather_owned_data_summary">位置情報を約45秒間オンにします。モバイルデータ通信は、今回の画面オフ期間中に Telos がオフにした場合に限り、一時的に再開します。</string>
+    <string name="battery_sync_owned_data_summary">アカウントの同期を要求します。モバイルデータ通信は、今回の画面オフ期間中に Telos がオフにした場合に限り、一時的に再開します。</string>
+</resources>

@@ -153,8 +153,9 @@ private fun SearchPill(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
 
+    val accent = telosAccentFor(0)
     val ringColor by animateColorAsState(
-        if (focused) TelosCyber.NeonCyan.copy(alpha = 0.8f) else TelosCyber.NeonCyan.copy(alpha = 0.25f),
+        if (focused) accent.copy(alpha = 0.8f) else accent.copy(alpha = 0.25f),
         label = "searchRing",
     )
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Lemmikute ümberjärjestamise nupp</string>
+    <string name="preference_widgets_edit_button">Vidinate muutmise nupp</string>
+    <string name="preference_favorites_widget_edit_button">Lemmikute vidina muutmise nupp</string>
+</resources>

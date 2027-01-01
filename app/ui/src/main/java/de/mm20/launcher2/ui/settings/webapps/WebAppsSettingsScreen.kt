@@ -4,7 +4,6 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.mutableStateListOf
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +53,8 @@ import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsRoute
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsScreenVM
 import de.mm20.launcher2.ui.settings.webapps.PanelDirection
 import kotlinx.serialization.Serializable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 
 @Serializable
 data object WebAppsSettingsRoute : NavKey
@@ -584,13 +586,16 @@ fun WebAppsSettingsScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    if (selected.contains(app)) selected.remove(app) else selected.add(app)
+                                .heightIn(min = 48.dp)
+                                .toggleable(value = selected.contains(app), role = Role.Checkbox) { checked ->
+                                    if (checked && app !in selected) selected.add(app)
+                                    else if (!checked) selected.remove(app)
                                 },
                         ) {
                             Checkbox(
                                 checked = selected.contains(app),
-                                onCheckedChange = { if (it) selected.add(app) else selected.remove(app) },
+                                onCheckedChange = null,
+                                modifier = Modifier.size(48.dp),
                             )
                             Column {
                                 Text(app.name, style = MaterialTheme.typography.bodyMedium)
@@ -667,15 +672,16 @@ fun WebAppsSettingsScreen() {
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        if (selected.contains(mapping)) selected.remove(mapping) else selected.add(mapping)
+                                    .heightIn(min = 48.dp)
+                                    .toggleable(value = selected.contains(mapping), role = Role.Checkbox) { checked ->
+                                        if (checked && mapping !in selected) selected.add(mapping)
+                                        else if (!checked) selected.remove(mapping)
                                     },
                             ) {
                                 Checkbox(
                                     checked = selected.contains(mapping),
-                                    onCheckedChange = {
-                                        if (it) selected.add(mapping) else selected.remove(mapping)
-                                    },
+                                    onCheckedChange = null,
+                                    modifier = Modifier.size(48.dp),
                                 )
                                 Column {
                                     Text(mapping.name, style = MaterialTheme.typography.bodyMedium)

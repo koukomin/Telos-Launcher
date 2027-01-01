@@ -50,7 +50,7 @@ Choose between stable APKs on the [releases page](https://github.com/koukomin/Te
 
 <!-- coderabbit-ai-generated-section:v1:26b3dfa9d9dc5f414225fd66908eca099a09afea8de3fa992b140a10320baf72 -->
 
-- **Stable releases** are signed with the Telos release key. These are the recommended builds for everyday use. Android publication requires the version and security checks and both release APKs to pass. Documentation changes alone do not queue an APK release.
+- **Stable releases** are signed with the Telos release key. These are the recommended builds for everyday use. Android publication requires the version and security checks and all three release APKs (ARM64, ARMv7 and x86_64) to pass. Documentation changes alone do not queue an APK release.
 - **Development builds** are available from the [Build Debug APK workflow](https://github.com/koukomin/Telos-Launcher/actions/workflows/build-debug.yml) as Actions artifacts when a build succeeds. They are debug-signed; the artifact contains the APK and may expire.
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -63,14 +63,15 @@ Choose between stable APKs on the [releases page](https://github.com/koukomin/Te
 
 ### Which APK?
 
-The Android phone release has two APKs, one per ARM CPU type, plus signature sidecars. Other desktop assets may be attached separately.
+The stable Android release contains ARM64, ARMv7 and x86_64 APKs, corresponding signature sidecars and a full SHA-256 manifest. Desktop VM and Native Linux DE packages are separate releases; use the verified links in Android release notes or the [desktop setup guide](./desktop-and-linux).
 
 | File | Phones |
 | --- | --- |
 | `telos-arm64-v8a.apk` | **Almost every phone of the last ~8 years (64-bit ARM). Take this one if unsure.** |
-| `telos-armeabi-v7a.apk` | Old 32-bit ARM phones, and some cheap phones that run a 32-bit Android on a 64-bit chip. Use it only if the 64-bit file cannot be installed |
+| `telos-armeabi-v7a.apk` | Old 32-bit ARM phones, and some devices that run a 32-bit Android on a 64-bit chip. Use it only if the Android system supports 32-bit ARM apps |
+| `telos-x86_64.apk` | An x86_64 Android system, including a compatible desktop VM; not an ARM phone |
 
-Install only the APK compatible with your device; both stable ARM APKs use the same release signing identity. Do not install an `x86_64` VM APK on an ARM phone. A compatible build with the same package ID, signing certificate and an acceptable version code can update the installed build without uninstalling. You can see the CPU type of your phone in **Settings > About phone**, or with an app such as CPU-Z.
+Install only the APK compatible with your device; all three stable APKs use the same release signing identity. Compare the downloaded APK's SHA-256 with `SHA256SUMS.txt` from the same published release tag. Do not install an `x86_64` VM APK on an ARM phone. A compatible build with the same package ID, signing certificate and an acceptable version code can update the installed build without uninstalling. You can see the CPU type of your phone in **Settings > About phone**, or with an app such as CPU-Z.
 
 ::: warning Early software
 Telos is a personal fork and a work in progress. Development builds in particular are debug-signed test builds with
@@ -112,7 +113,7 @@ the Work Mode switch and the private space lock.
 
 ## Permissions
 
-Telos asks for a permission only when a feature needs it, and everything works without the optional ones.
+The basic launcher does not need every optional permission. Features that depend on a denied permission are unavailable or limited until you authorize it.
 
 | Permission | Needed for |
 | --- | --- |
