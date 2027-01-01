@@ -73,6 +73,8 @@ object FitWeeklyWorkouts {
         val range = TimeRangeFilter.between(start, now)
         val result = mutableListOf<FitImportedWorkout>()
         var token: String? = null
+        val seenTokens = hashSetOf<String>()
+        var pages = 0
         do {
             val page = client.readRecords(ReadRecordsRequest(
                 ExerciseSessionRecord::class, timeRangeFilter = range, pageToken = token,
@@ -80,14 +82,17 @@ object FitWeeklyWorkouts {
             page.records.mapNotNullTo(result) { record ->
                 val day = record.endTime.minusNanos(1).atZone(zone).toLocalDate()
                 if (day !in first..today) return@mapNotNullTo null
+                val minutes = Duration.between(record.startTime, record.endTime).seconds / 60.0
+                if (!minutes.isFinite() || minutes < 0) return@mapNotNullTo null
                 FitImportedWorkout(
                     record.metadata.id, record.metadata.dataOrigin.packageName, record.metadata.clientRecordId,
-                    day.toString(), record.title?.takeIf(String::isNotBlank),
-                    Duration.between(record.startTime, record.endTime).seconds / 60.0,
+                    day.toString(), record.title?.takeIf(String::isNotBlank)?.take(160),
+                    minutes,
                 )
             }
             token = page.pageToken
-        } while (token != null)
+            // A repeating token or an unbounded provider must not loop until the timeout.
+        } while (token != null && seenTokens.add(token) && ++pages < 50)
         // Health Connect resolves overlapping Activity records using the user's app priorities.
         val end = LocalDateTime.now()
         val begin = first.atStartOfDay()
@@ -98,10 +103,11 @@ object FitWeeklyWorkouts {
             ),
         ).mapNotNull { bucket ->
             bucket.result[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.let {
-                bucket.startTime.toLocalDate().toString() to it.toMillis() / 60_000.0
+                val value = it.toMillis() / 60_000.0
+                if (value.isFinite() && value >= 0) bucket.startTime.toLocalDate().toString() to value else null
             }
         }.toMap()
-        return FitWeekHealth(result.distinctBy { it.recordId }, minutes)
+        return FitWeekHealth(distinctRecords(result), minutes)
     }
 
     // INVARIANT: Provider reads are snapshots, never journal writes. Only explicit IDs
@@ -115,8 +121,7 @@ object FitWeeklyWorkouts {
         val sharedIds = local.mapTo(hashSetOf()) {
             FitShareEvent.clientId(FitShareEvent.EXERCISE_OUT, it.id)
         }
-        val external = if (canRead(health)) provider.asSequence()
-            .distinctBy { it.recordId }
+        val external = if (canRead(health)) distinctRecords(provider).asSequence()
             .filterNot { it.origin == ownPackage && it.clientId in sharedIds }
             .map { FitWeekWorkout(it.day, it.title, it.minutes, imported = true) }
         else emptySequence()
@@ -126,4 +131,10 @@ object FitWeeklyWorkouts {
 
     fun minutes(workouts: List<FitWeekWorkout>?): Double? =
         workouts?.takeIf { it.isNotEmpty() }?.sumOf { it.minutes }
+
+    // Blank provider IDs are not an identity: distinct records must not collapse into one.
+    internal fun distinctRecords(records: List<FitImportedWorkout>): List<FitImportedWorkout> {
+        val seen = hashSetOf<String>()
+        return records.filter { it.recordId.isBlank() || seen.add(it.recordId) }
+    }
 }

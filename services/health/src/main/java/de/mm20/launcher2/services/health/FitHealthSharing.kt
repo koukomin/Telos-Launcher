@@ -106,6 +106,13 @@ object FitHealthSharing {
                                 continue
                             }
                             try {
+                                if (event.entry != null && !isWellFormed(event, repository)) {
+                                    // A malformed queued entry can never succeed;
+                                    // drop it (with an issue) instead of retrying forever.
+                                    issues += FitShareIssue.Failed
+                                    repository.acknowledgeShare(event)
+                                    continue
+                                }
                                 if (event.entry == null) {
                                     client.deleteRecords(
                                         if (water) HydrationRecord::class else ExerciseSessionRecord::class,
@@ -135,6 +142,15 @@ object FitHealthSharing {
             }
         }
     }
+
+    private fun isWellFormed(event: FitShareEvent, repository: FitShareQueue): Boolean = runCatching {
+        if (event.kind == FitShareEvent.WATER_OUT) {
+            requireNotNull(event.entry).toInt() in 1..100_000 && LocalDate.parse(event.day) != null
+        } else {
+            val item = repository.decodeSharedExercise(requireNotNull(event.entry))
+            item.minutes in 1..1440 && LocalDate.parse(item.day) != null
+        }
+    }.getOrDefault(false)
 
     fun hydration(event: FitShareEvent, zone: ZoneId = ZoneId.systemDefault()): HydrationRecord {
         val day = LocalDate.parse(event.day)

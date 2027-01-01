@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/TelosAndroidVm/TelosApkVerifier.cs" Link="TelosApkVerifier.cs" />
+    <Compile Include="../../src/TelosAndroidVm/TelosReleaseClient.cs" Link="TelosReleaseClient.cs" />
+    <Compile Include="../../src/TelosAndroidVm/TelosGuestApkCache.cs" Link="TelosGuestApkCache.cs" />
+    <Compile Include="../../src/TelosAndroidVm/GuestTelosInstaller.cs" Link="GuestTelosInstaller.cs" />
+  </ItemGroup>
+</Project>

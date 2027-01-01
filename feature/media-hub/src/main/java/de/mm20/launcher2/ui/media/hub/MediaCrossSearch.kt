@@ -275,7 +275,7 @@ fun MediaCrossSearch(
                             }
                         } else {
                             if (tracks.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            if (tracks.failed) { Text(stringResource(I18nR.string.hc_failed_try_again)); TextButton(onClick = { musicRetry++ }) { Text(stringResource(I18nR.string.hc_retry)) } }
+                            if (tracks.failed) { Text(stringResource(I18nR.string.hc_failed_try_again), color = MaterialTheme.colorScheme.error); TextButton(onClick = { musicRetry++ }) { Text(stringResource(I18nR.string.hc_retry)) } }
                             val found = remember(tracks.items, query) { TelosSearch.filter(tracks.items, query) { listOf(it.title, it.artist, it.album) } }
                             var limit by remember(query) { mutableIntStateOf(8) }
                             if (found.isEmpty() && !tracks.loading && !tracks.failed) Text(stringResource(I18nR.string.au22_stremio_no_results))
@@ -296,7 +296,7 @@ fun MediaCrossSearch(
                             }
                         } else {
                             if (videos.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            if (videos.failed) { Text(stringResource(I18nR.string.hc_failed_try_again)); TextButton(onClick = { videoRetry++ }) { Text(stringResource(I18nR.string.hc_retry)) } }
+                            if (videos.failed) { Text(stringResource(I18nR.string.hc_failed_try_again), color = MaterialTheme.colorScheme.error); TextButton(onClick = { videoRetry++ }) { Text(stringResource(I18nR.string.hc_retry)) } }
                             val found = remember(videos.items, query) { TelosSearch.filter(videos.items, query) { listOf(it.title, it.fileName, it.folder) } }
                             var limit by remember(query) { mutableIntStateOf(8) }
                             if (found.isEmpty() && !videos.loading && !videos.failed) Text(stringResource(I18nR.string.au22_stremio_no_results))
@@ -312,6 +312,7 @@ fun MediaCrossSearch(
                         Text(stringResource(I18nR.string.au9_mediahub_space_radio), style = MaterialTheme.typography.titleSmall)
                         val matching = remember(favorites, query) { TelosSearch.filter(favorites, query) { listOf(it.name) } }
                         var limit by remember(query) { mutableIntStateOf(8) }
+                        if (matching.isEmpty()) Text(stringResource(I18nR.string.au22_stremio_no_results))
                         matching.take(limit).forEach { station ->
                             TextButton(onClick = { radioVm.playStation(station); onSelectSpace(MediaSpace.Radio); onClose() }) {
                                 Text(station.name, maxLines = 2)
@@ -325,6 +326,7 @@ fun MediaCrossSearch(
                     if (tvAllowed && tvAccepted) {
                         Text(stringResource(I18nR.string.au12_tvui_space_tv), style = MaterialTheme.typography.titleSmall)
                         val channels = tvHome.channels
+                        if (channels.isEmpty()) Text(stringResource(I18nR.string.au22_stremio_no_results))
                         if (channels.isNotEmpty()) {
                             val matching = remember(channels, query) { TelosSearch.filter(channels, query) { listOf(it.name) + it.altNames } }
                             var limit by remember(query) { mutableIntStateOf(8) }

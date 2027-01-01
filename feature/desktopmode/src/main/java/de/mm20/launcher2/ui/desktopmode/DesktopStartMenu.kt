@@ -3,6 +3,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.app.ActivityOptions
+import android.content.pm.ApplicationInfo
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,14 +33,15 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +52,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,14 +76,38 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
     val iconSize by desktopModeSettings.gridIconSize.collectAsStateWithLifecycle(48)
 
     var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
+    var selectedCategory by remember { mutableStateOf(DesktopStartCategory.All) }
 
-    val categories = listOf("All", "Favorites", "Comms", "Media", "Tools", "System")
+    // Favorites are the pinned desktop apps; the rest come from each app's
+    // declared ApplicationInfo category, resolved off the main thread.
+    val workspaceViewModel: DesktopWorkspaceVM = viewModel()
+    val pinnedApps by workspaceViewModel.pinnedApps.collectAsStateWithLifecycle()
+    val favoriteKeys = remember(pinnedApps) { pinnedApps.map { it.key }.toSet() }
+    val buckets by produceState<Map<String, DesktopStartCategory>>(emptyMap(), apps) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            apps.associate { app ->
+                val info = runCatching {
+                    context.packageManager.getApplicationInfo(app.componentName.packageName, 0)
+                }.getOrNull()
+                app.key to desktopStartCategory(
+                    category = info?.category ?: ApplicationInfo.CATEGORY_UNDEFINED,
+                    isSystem = info != null && info.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                )
+            }
+        }
+    }
 
-    val filteredApps = remember(apps, searchQuery, selectedCategory) {
+    val filteredApps = remember(apps, searchQuery, selectedCategory, favoriteKeys, buckets) {
         apps.filter { app ->
             val labelMatches = searchQuery.isBlank() || (app.labelOverride ?: app.label).contains(searchQuery, ignoreCase = true)
-            labelMatches
+            val categoryMatches = when (selectedCategory) {
+                DesktopStartCategory.All -> true
+                DesktopStartCategory.Favorites -> app.key in favoriteKeys
+                // Until categories resolve, keep apps visible instead of
+                // flashing an empty grid.
+                else -> buckets[app.key]?.let { it == selectedCategory } ?: true
+            }
+            labelMatches && categoryMatches
         }
     }
 
@@ -92,8 +122,10 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
         Surface(
             modifier = Modifier
                 .padding(start = 12.dp, top = DesktopTaskbarHeight + 8.dp)
-                .width(480.dp)
-                .height(520.dp)
+                .fillMaxWidth(0.96f)
+                .widthIn(max = 480.dp)
+                .fillMaxHeight(0.92f)
+                .heightIn(max = 520.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -110,6 +142,13 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(stringResource(I18nR.string.search_bar_placeholder)) },
+                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                        {
+                            TextButton(onClick = { searchQuery = "" }) {
+                                Text(stringResource(I18nR.string.cfit_desktop_search_clear))
+                            }
+                        }
+                    } else null,
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -124,16 +163,17 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                             .padding(end = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        categories.forEach { category ->
+                        DesktopStartCategory.entries.forEach { category ->
                             Surface(
                                 onClick = { selectedCategory = category },
                                 shape = RoundedCornerShape(10.dp),
                                 color = if (selectedCategory == category) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                                 contentColor = if (selectedCategory == category) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
+                                    .semantics { selected = selectedCategory == category }
                             ) {
                                 Text(
-                                    text = category,
+                                    text = stringResource(category.labelRes),
                                     style = MaterialTheme.typography.labelMedium,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                                 )
@@ -165,6 +205,14 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(12.dp))
                                                 .combinedClickable(
+                                                    onClickLabel = stringResource(
+                                                        I18nR.string.cfit_desktop_launch_app,
+                                                        app.labelOverride ?: app.label,
+                                                    ),
+                                                    onLongClickLabel = stringResource(
+                                                        I18nR.string.cfit_desktop_app_options,
+                                                        app.labelOverride ?: app.label,
+                                                    ),
                                                     onClick = {
                                                         launchOnDisplay(context, app, freeformActive)
                                                         onDismiss()
@@ -190,14 +238,7 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                                             onDismissRequest = { appContextMenuOpen = false }
                                         ) {
                                             androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text(stringResource(I18nR.string.hc_edit)) },
-                                                onClick = {
-                                                    appContextMenuOpen = false
-                                                },
-                                                leadingIcon = { Icon(painterResource(BaseR.drawable.edit_24px), null) }
-                                            )
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text("App Info") },
+                                                text = { Text(stringResource(I18nR.string.cfit_desktop_app_info)) },
                                                 onClick = {
                                                     appContextMenuOpen = false
                                                     val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -216,21 +257,6 @@ fun DesktopStartMenu(onDismiss: () -> Unit) {
                     }
                 }
 
-                // 4. KDE Power & Session Bar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = { onDismiss() }) {
-                        Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock")
-                    }
-                    IconButton(onClick = { onDismiss() }) {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Settings")
-                    }
-                }
             }
         }
     }
@@ -265,4 +291,29 @@ private fun Context.displayIdCompat(): Int {
         (getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay?.displayId
             ?: Display.DEFAULT_DISPLAY
     }
+}
+
+/** Start-menu categories. [All] and [Favorites] are not package categories. */
+internal enum class DesktopStartCategory(@param:androidx.annotation.StringRes val labelRes: Int) {
+    All(I18nR.string.cfit_desktop_cat_all),
+    Favorites(I18nR.string.cfit_desktop_cat_favorites),
+    Comms(I18nR.string.cfit_desktop_cat_comms),
+    Media(I18nR.string.cfit_desktop_cat_media),
+    Tools(I18nR.string.cfit_desktop_cat_tools),
+    System(I18nR.string.cfit_desktop_cat_system),
+}
+
+/**
+ * Buckets an app by its declared category. System apps always land in
+ * [DesktopStartCategory.System]; undeclared apps land in Tools so they stay
+ * reachable from a category instead of only from All.
+ */
+internal fun desktopStartCategory(category: Int, isSystem: Boolean): DesktopStartCategory = when {
+    isSystem -> DesktopStartCategory.System
+    category == ApplicationInfo.CATEGORY_SOCIAL -> DesktopStartCategory.Comms
+    category == ApplicationInfo.CATEGORY_AUDIO ||
+        category == ApplicationInfo.CATEGORY_VIDEO ||
+        category == ApplicationInfo.CATEGORY_IMAGE ||
+        category == ApplicationInfo.CATEGORY_GAME -> DesktopStartCategory.Media
+    else -> DesktopStartCategory.Tools
 }

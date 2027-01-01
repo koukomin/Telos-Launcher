@@ -6,7 +6,10 @@ package de.mm20.launcher2.ui.fit
  */
 object FitEnergy {
     fun bmrKcal(weightKg: Float, heightCm: Float, age: Int, female: Boolean): Int {
-        val base = 10f * weightKg + 6.25f * heightCm - 5f * age
+        // Non-finite or implausible inputs must not surface as a precise-looking estimate.
+        val weight = weightKg.takeIf { it.isFinite() }?.coerceIn(0f, 1000f) ?: 0f
+        val height = heightCm.takeIf { it.isFinite() }?.coerceIn(0f, 300f) ?: 0f
+        val base = 10f * weight + 6.25f * height - 5f * age.coerceIn(0, 150)
         return (if (female) base - 161f else base + 5f).toInt().coerceIn(800, 5000)
     }
 
@@ -22,29 +25,31 @@ object FitEnergy {
     fun suggestedKcal(weightKg: Float, heightCm: Float, age: Int, female: Boolean, activity: String): Int =
         (bmrKcal(weightKg, heightCm, age, female) * pal(activity)).toInt().coerceIn(1200, 4500)
 
-    fun toDisplay(kcal: Int, useKj: Boolean): Int = if (useKj) (kcal * 4.184f).toInt() else kcal
+    fun toDisplay(kcal: Int, useKj: Boolean): Int = if (useKj) kotlin.math.round(kcal * 4.184).toInt() else kcal
 
     fun unitLabel(useKj: Boolean) = if (useKj) "kJ" else "kcal"
 
     fun streak(daysLogged: Set<String>, today: String): Int {
         if (today !in daysLogged) return 0
+        // Strict ISO parsing: lenient date parsers roll invalid dates (e.g. Feb 30) forward.
+        var day = runCatching { java.time.LocalDate.parse(today) }.getOrNull() ?: return 0
+        if (day.toString() != today) return 0
         var n = 0
-        val cal = java.util.Calendar.getInstance()
-        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-        cal.time = fmt.parse(today) ?: return 0
-        while (fmt.format(cal.time) in daysLogged) {
+        while (day.toString() in daysLogged) {
             n++
-            cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+            day = day.minusDays(1)
         }
         return n
     }
 
     fun weeksToWeight(currentKg: Float, targetKg: Float, dailyKcalDelta: Int): Int? {
-        if (targetKg <= 0f || kotlin.math.abs(currentKg - targetKg) < 0.2f) return null
+        if (!currentKg.isFinite() || !targetKg.isFinite() || targetKg <= 0f ||
+            kotlin.math.abs(currentKg - targetKg) < 0.2f) return null
         val weekly = dailyKcalDelta * 7
         if (weekly == 0) return null
         val need = (currentKg - targetKg) * 7700f
-        val weeks = (need / weekly).toInt()
-        return if (weeks <= 0) null else weeks.coerceAtMost(520)
+        val exact = need / weekly
+        if (!exact.isFinite() || exact <= 0f) return null
+        return kotlin.math.ceil(exact).toInt().coerceAtMost(520)
     }
 }

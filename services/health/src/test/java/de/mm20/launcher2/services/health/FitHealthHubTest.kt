@@ -42,6 +42,20 @@ class FitHealthHubTest {
     }
 
     @Test
+    fun stoppedMedicationRecordsAreNotCurrent() {
+        val active = JSONObject("""{"resourceType":"MedicationRequest","status":"active",
+            "medicationCodeableConcept":{"text":"Current"}}""")
+        val stopped = JSONObject("""{"resourceType":"MedicationRequest","status":"stopped",
+            "medicationCodeableConcept":{"text":"Old"}}""")
+        val completed = JSONObject("""{"resourceType":"MedicationStatement","status":"completed",
+            "medicationCodeableConcept":{"text":"Done"}}""")
+        assertEquals(
+            listOf(FitMedicalRecord("Current", null)),
+            FitHealthHub.medicationSummaries(listOf("a" to active, "a" to stopped, "a" to completed)),
+        )
+    }
+
+    @Test
     fun sleepWindowIncludesThePreviousNightAndDoesNotCountAnUnfinishedAfternoon() {
         val zone = ZoneId.of("Europe/Athens")
         val morning = Instant.parse("2026-03-29T05:00:00Z")

@@ -63,7 +63,7 @@ Choose between stable APKs on the [releases page](https://github.com/koukomin/Te
 
 ### Which APK?
 
-The Android phone release has two APKs, one per ARM CPU type, plus signature sidecars. Other desktop assets may be attached separately.
+The stable Android release contains ARM64, ARMv7 and x86_64 APKs, corresponding signature sidecars and a full SHA-256 manifest. Desktop VM and Native Linux DE packages are separate releases; use the verified links in Android release notes or the [desktop setup guide](./desktop-and-linux).
 
 | File | Phones |
 | --- | --- |

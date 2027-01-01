@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -94,6 +97,79 @@ internal object FitBedtime {
 class FitBedtimeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         runCatching { FitBedtime.receive(context.applicationContext, intent.action) }
+        runCatching { FitCheckInReminder.receive(context.applicationContext, intent.action) }
+    }
+}
+
+/**
+ * Daily logging/water check-in reminder (Batch B). Reuses the bedtime
+ * receiver/alarm infra and plain preferences — no schema or manifest change.
+ * The dashboard records "checkin_logged_day" when food or water is logged,
+ * so the reminder stays silent on days that are already logged.
+ */
+internal object FitCheckInReminder {
+    private const val Notify = "telos.fit.CHECKIN"
+    private const val Channel = "fit_checkin"
+    private const val AlarmId = 1869
+    private const val AlertId = 1870
+
+    fun minute(context: Context) =
+        FitDiary.prefs(context).getInt("checkin_minute", 20 * 60).coerceIn(0, 1439)
+    fun enabled(context: Context) = FitDiary.prefs(context).getBoolean("checkin_enabled", false)
+
+    fun update(context: Context, minute: Int, enabled: Boolean) {
+        FitDiary.prefs(context).edit().putInt("checkin_minute", minute.coerceIn(0, 1439))
+            .putBoolean("checkin_enabled", enabled).apply()
+        schedule(context)
+    }
+
+    private fun alarm(context: Context) = PendingIntent.getBroadcast(context, AlarmId,
+        Intent(context, FitBedtimeReceiver::class.java).setAction(Notify),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    fun schedule(context: Context) {
+        val manager = context.getSystemService(AlarmManager::class.java) ?: return
+        if (!enabled(context)) {
+            manager.cancel(alarm(context))
+            FitDiary.prefs(context).edit().remove("checkin_next").apply()
+            return
+        }
+        val due = FitMedicationReminder.next(Instant.now(), ZoneId.systemDefault(), minute(context)).toEpochMilli()
+        FitDiary.prefs(context).edit().putLong("checkin_next", due).apply()
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm(context))
+    }
+
+    fun receive(context: Context, action: String?) {
+        if (action != Notify) return
+        val now = System.currentTimeMillis()
+        val due = FitDiary.prefs(context).getLong("checkin_next", Long.MAX_VALUE)
+        val zone = ZoneId.systemDefault()
+        val nowLocal = Instant.ofEpochMilli(now).atZone(zone)
+        val loggedToday = FitDiary.prefs(context).getString("checkin_logged_day", null) ==
+            nowLocal.toLocalDate().toString()
+        val shouldNotify = due in (now - 45 * 60_000)..now && FitScores.shouldRemindCheckIn(
+            enabled = enabled(context),
+            nowMinuteOfDay = nowLocal.hour * 60 + nowLocal.minute,
+            targetMinuteOfDay = minute(context),
+            loggedToday = loggedToday,
+        ) && FitBedtime.canNotify(context)
+        if (shouldNotify) {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            manager.createNotificationChannel(NotificationChannel(
+                Channel, context.getString(I18nR.string.fit_checkin_reminder),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ))
+            val launch = PendingIntent.getActivity(context, AlertId,
+                SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FIT),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            manager.notify(AlertId, NotificationCompat.Builder(context, Channel)
+                .setSmallIcon(BaseR.drawable.ic_glyph_fit)
+                .setContentTitle(context.getString(I18nR.string.fit_checkin_reminder))
+                .setContentText(context.getString(I18nR.string.fit_checkin_reminder_body))
+                .setContentIntent(launch).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setAutoCancel(true).build())
+        }
+        schedule(context)
     }
 }
 
@@ -104,16 +180,29 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
     var minute by rememberSaveable { mutableIntStateOf(FitBedtime.minute(context)) }
     var reminder by rememberSaveable { mutableStateOf(FitBedtime.enabled(context)) }
     var permissionDenied by remember { mutableStateOf(false) }
+    var checkInMinute by rememberSaveable { mutableIntStateOf(FitCheckInReminder.minute(context)) }
+    var checkIn by rememberSaveable { mutableStateOf(FitCheckInReminder.enabled(context)) }
+    var pendingCheckIn by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        reminder = granted && FitBedtime.canNotify(context)
-        permissionDenied = !reminder
-        FitBedtime.update(context, minute, reminder)
+        val allowed = granted && FitBedtime.canNotify(context)
+        permissionDenied = !allowed
+        if (pendingCheckIn) {
+            pendingCheckIn = false
+            checkIn = allowed
+            FitCheckInReminder.update(context, checkInMinute, checkIn)
+        } else {
+            reminder = allowed
+            FitBedtime.update(context, minute, reminder)
+        }
     }
     var seconds by rememberSaveable { mutableIntStateOf(60) }
     var start by rememberSaveable { mutableLongStateOf(0L) }
     var elapsed by remember { mutableLongStateOf(0L) }
     var finished by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start, seconds) {
+        // elapsedRealtime resets on reboot; a restored start in the future
+        // would otherwise stall the timer until the clock catches up.
+        if (start > SystemClock.elapsedRealtime()) { start = 0L; elapsed = 0L }
         while (start > 0) {
             elapsed = (SystemClock.elapsedRealtime() - start).coerceAtLeast(0)
             if (elapsed >= seconds * 1000) { start = 0L; finished = true; break }
@@ -141,7 +230,10 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                     }) { Text(whenText) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(I18nR.string.web_app_shortcut_enable_notifications), Modifier.weight(1f))
-                        Switch(reminder, onCheckedChange = {
+                        val reminderLabel = stringResource(I18nR.string.web_app_shortcut_enable_notifications)
+                        Switch(reminder, modifier = Modifier.semantics {
+                            contentDescription = reminderLabel
+                        }, onCheckedChange = {
                             if (it && !FitBedtime.canNotify(context) && Build.VERSION.SDK_INT >= 33) {
                                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
@@ -151,7 +243,50 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                             }
                         })
                     }
-                    if (permissionDenied) Text(stringResource(I18nR.string.permission_grant), color = MaterialTheme.colorScheme.error)
+                    if (permissionDenied) {
+                        Text(stringResource(I18nR.string.permission_grant), color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                )
+                            }
+                        }) { Text(stringResource(I18nR.string.fit_open_notification_settings)) }
+                    }
+                }
+                item {
+                    HorizontalDivider()
+                    Text(stringResource(I18nR.string.fit_checkin_reminder), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(I18nR.string.fit_checkin_reminder_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val checkInWhen = LocalTime.of(checkInMinute / 60, checkInMinute % 60)
+                        .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+                    OutlinedButton(onClick = {
+                        TimePickerDialog(context, { _, hour, min ->
+                            checkInMinute = hour * 60 + min
+                            FitCheckInReminder.update(context, checkInMinute, checkIn)
+                        }, checkInMinute / 60, checkInMinute % 60, DateFormat.is24HourFormat(context)).show()
+                    }) { Text(checkInWhen) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(I18nR.string.web_app_shortcut_enable_notifications), Modifier.weight(1f))
+                        val checkInLabel = stringResource(I18nR.string.fit_checkin_reminder)
+                        Switch(checkIn, modifier = Modifier.semantics {
+                            contentDescription = checkInLabel
+                        }, onCheckedChange = {
+                            if (it && !FitBedtime.canNotify(context) && Build.VERSION.SDK_INT >= 33) {
+                                pendingCheckIn = true
+                                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                checkIn = it && FitBedtime.canNotify(context)
+                                permissionDenied = it && !checkIn
+                                FitCheckInReminder.update(context, checkInMinute, checkIn)
+                            }
+                        })
+                    }
                 }
                 item {
                     HorizontalDivider()
@@ -161,17 +296,20 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
                             FilterChip(seconds == value, { seconds = value; finished = false }, { Text("${value / 60} min") }, enabled = !active)
                         }
                     }
-                    Canvas(Modifier.fillMaxWidth().height(112.dp)) {
-                        drawCircle(accent.copy(alpha = .15f), size.minDimension * .46f)
-                        drawCircle(accent, size.minDimension * (.18f + .24f * progress))
-                    }
-                    Text(stringResource(when {
+                    val phaseText = stringResource(when {
                         finished -> I18nR.string.action_done
                         !active -> I18nR.string.fit_breathing
                         inhale -> I18nR.string.fit_inhale
                         else -> I18nR.string.fit_exhale
-                    }) + " · " + FitGpsMath.displayTime((seconds - elapsed.takeIf { active || finished }.orZero() / 1000).coerceAtLeast(0)),
-                        style = MaterialTheme.typography.titleMedium)
+                    }) + " · " + FitGpsMath.displayTime((seconds - elapsed.takeIf { active || finished }.orZero() / 1000).coerceAtLeast(0))
+                    Canvas(
+                        Modifier.fillMaxWidth().height(112.dp)
+                            .clearAndSetSemantics { contentDescription = phaseText }
+                    ) {
+                        drawCircle(accent.copy(alpha = .15f), size.minDimension * .46f)
+                        drawCircle(accent, size.minDimension * (.18f + .24f * progress))
+                    }
+                    Text(phaseText, style = MaterialTheme.typography.titleMedium)
                     Button(onClick = {
                         if (active) { start = 0L; elapsed = 0 }
                         else { elapsed = 0; finished = false; start = SystemClock.elapsedRealtime() }

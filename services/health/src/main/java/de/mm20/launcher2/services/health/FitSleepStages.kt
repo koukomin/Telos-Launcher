@@ -23,9 +23,13 @@ object FitSleepStages {
     const val TYPE_REM = SleepSessionRecord.STAGE_TYPE_REM
 
     // Count only intervals inside Fit's overnight window. Duplicate stages are ignored;
-    // conflicting intervals do not produce a breakdown. The Health Connect total is independent.
+    // conflicting detailed intervals do not produce a breakdown. Generic intervals
+    // (unknown / sleeping / out-of-bed) carry no stage detail, so they are ignored
+    // instead of discarding an otherwise usable breakdown from another source.
+    // The Health Connect total is independent.
     fun summarize(stages: List<SleepStageInterval>, start: Instant, end: Instant): Map<FitSleepStage, Duration>? {
-        val clipped = stages.mapNotNull { stage ->
+        val detailed = setOf(TYPE_AWAKE, TYPE_AWAKE_IN_BED, TYPE_LIGHT, TYPE_DEEP, TYPE_REM)
+        val clipped = stages.filter { it.type in detailed }.mapNotNull { stage ->
             val from = maxOf(start, stage.start)
             val until = minOf(end, stage.end)
             if (from < until) Triple(from, until, stage.type) else null

@@ -316,12 +316,12 @@ fun GroupPage(
             Text(group.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 0.dp).padding(top = 16.dp))
             Text(group.subtitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onPlay(0) }, shape = CircleShape, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
+                Button(onClick = { onPlay(0) }, enabled = group.tracks.isNotEmpty(), shape = CircleShape, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
                     Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(I18nR.string.hc_play))
                 }
-                FilledTonalButton(onClick = onShuffle, shape = CircleShape, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
+                FilledTonalButton(onClick = onShuffle, enabled = group.tracks.isNotEmpty(), shape = CircleShape, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
                     Icon(painterResource(BaseR.drawable.shuffle_24px), contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(I18nR.string.hc_shuffle))
@@ -556,13 +556,13 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { showAudioFx = true }) {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Audio Effects & Boost")
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.mrtv_fx_open))
                     }
                     IconButton(onClick = { showSleep = true }) {
                         Icon(painterResource(BaseR.drawable.schedule_24px), contentDescription = stringResource(I18nR.string.hc_sleep_timer))
                     }
                     IconButton(onClick = { showLyricsSheet = true }) {
-                        Icon(painterResource(BaseR.drawable.music_note_24px), contentDescription = "Synced Lyrics")
+                        Icon(painterResource(BaseR.drawable.music_note_24px), contentDescription = stringResource(I18nR.string.mrtv_lyrics_title))
                     }
                     IconButton(onClick = { shareAudio(context, scope, current.uri, current.title, shareFailed) }) {
                         Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.menu_share))
@@ -622,7 +622,7 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                             colors = SliderDefaults.colors(
                                 thumbColor = white,
                                 activeTrackColor = white,
-                                inactiveTrackColor = Color.White.copy(alpha = 0.30f),
+                                inactiveTrackColor = Color.White.copy(alpha = 0.45f),
                             ),
                             thumb = { sliderState: SliderState -> Box(Modifier.size(14.dp).background(white, CircleShape)) },
                             track = { sliderState: SliderState ->
@@ -631,7 +631,7 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                                     modifier = Modifier.requiredHeight(4.dp),
                                     colors = SliderDefaults.colors(
                                         activeTrackColor = white,
-                                        inactiveTrackColor = Color.White.copy(alpha = 0.30f),
+                                        inactiveTrackColor = Color.White.copy(alpha = 0.45f),
                                     ),
                                 )
                             },
@@ -644,7 +644,7 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                             val toggleHaptic = LocalHapticFeedback.current
                             IconButton(
                                 onClick = { toggleHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); viewModel.toggleShuffle() },
-                                modifier = Modifier.clip(CircleShape).background(if (shuffle) Color.White.copy(alpha = 0.22f) else Color.Transparent),
+                                modifier = Modifier.clip(CircleShape).background(if (shuffle) Color.White.copy(alpha = 0.35f) else Color.Transparent),
                             ) {
                                 Icon(painterResource(BaseR.drawable.shuffle_24px), contentDescription = stringResource(I18nR.string.hc_shuffle), tint = if (shuffle) white else soft)
                             }
@@ -664,7 +664,7 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                             }
                             IconButton(
                                 onClick = { toggleHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); viewModel.cycleRepeat() },
-                                modifier = Modifier.clip(CircleShape).background(if (repeat != Player.REPEAT_MODE_OFF) Color.White.copy(alpha = 0.22f) else Color.Transparent),
+                                modifier = Modifier.clip(CircleShape).background(if (repeat != Player.REPEAT_MODE_OFF) Color.White.copy(alpha = 0.35f) else Color.Transparent),
                             ) {
                                 Icon(
                                     painterResource(if (repeat == Player.REPEAT_MODE_ONE) BaseR.drawable.repeat_one_24px else BaseR.drawable.repeat_24px),
@@ -822,11 +822,11 @@ fun AudioFxDialog(onDismiss: () -> Unit) {
     AlertDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text("Telos Audio Effects & 200% Boost")  } },
+        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.mrtv_fx_title))  } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column {
-                    Text("Volume Boost (${boostPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.mrtv_fx_volume_boost, boostPercent.toInt()), style = MaterialTheme.typography.bodyMedium)
                     Slider(
                         value = boostPercent,
                         onValueChange = {
@@ -838,7 +838,7 @@ fun AudioFxDialog(onDismiss: () -> Unit) {
                     )
                 }
                 Column {
-                    Text("Bass Boost (${bassPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.mrtv_fx_bass_boost, bassPercent.toInt()), style = MaterialTheme.typography.bodyMedium)
                     Slider(
                         value = bassPercent,
                         onValueChange = {
@@ -850,29 +850,8 @@ fun AudioFxDialog(onDismiss: () -> Unit) {
                     )
                 }
                 
-                // Advanced DSP Controls (RiPlay inspired)
-                var speedPercent by remember { mutableStateOf(100f) }
-                var pitchPercent by remember { mutableStateOf(100f) }
-                
                 Column {
-                    Text("Playback Speed (${speedPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = speedPercent,
-                        onValueChange = { speedPercent = it },
-                        valueRange = 50f..200f
-                    )
-                }
-                
-                Column {
-                    Text("Pitch Control (${pitchPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = pitchPercent,
-                        onValueChange = { pitchPercent = it },
-                        valueRange = 50f..200f
-                    )
-                }
-                Column {
-                    Text("3D Spatial Audio (${spatialPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.mrtv_fx_spatial, spatialPercent.toInt()), style = MaterialTheme.typography.bodyMedium)
                     Slider(
                         value = spatialPercent,
                         onValueChange = {
@@ -886,12 +865,14 @@ fun AudioFxDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Apply") }
+            TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.mrtv_fx_apply)) }
         }
     )
 }
 
 fun formatDuration(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
-    return "%d:%02d".format(total / 60, total % 60)
+    val hours = total / 3600
+    return if (hours > 0) "%d:%02d:%02d".format(hours, (total % 3600) / 60, total % 60)
+    else "%d:%02d".format(total / 60, total % 60)
 }

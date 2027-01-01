@@ -37,6 +37,33 @@ class FitLabelAndBackupTest {
         assertEquals(mapOf("kcal" to 180f), FitLabelParser.read("Calories 180", 0))
     }
 
+    @Test fun greekLabelRowsWithFinalSigmaParse() {
+        val parsed = FitLabelParser.read("Υδατάνθρακες 20 g\nΠρωτεΐνες 5 g\nΣίδηρος 2 mg", 0)
+        assertEquals(20f, parsed.getValue("carbs"), 0f)
+        assertEquals(5f, parsed.getValue("protein"), 0f)
+        assertEquals(2f, parsed.getValue("fe"), 0f)
+    }
+
+    @Test fun barcodeCheckDigitIsValidated() {
+        assertTrue(validBarcodeChecksum("4006381333931"))
+        assertFalse(validBarcodeChecksum("4006381333932"))
+        assertFalse(validBarcodeChecksum("123"))
+    }
+
+    @Test fun csvExportQuotesTextAndNeutralisesFormulas() {
+        val meal = LoggedMeal(name = "=2+2, \"quoted\"", calories = 10, protein = 1f, carbs = 2f,
+            fat = 3f, category = "snack", day = "2026-12-15")
+        val csv = FitDiary.exportCsv(listOf(meal))
+        assertTrue(csv.contains("\"'=2+2, \"\"quoted\"\"\""))
+    }
+
+    @Test fun adaptiveExpenditureDividesByRealWeighInSpan() {
+        val intake = mapOf("2026-12-01" to 2000, "2026-12-02" to 2000)
+        // 1 kg over 30 days is ~257 kcal/day, not 7700/2.
+        val estimate = FitDiary.adaptiveExpenditure(intake, listOf("2026-11-02" to 81f, "2026-12-02" to 80f))
+        assertTrue(estimate in 2200..2300)
+    }
+
     @Test fun encryptedBackupAuthenticatesBeforeExposingPayloadAndPlainBackupStillReads() {
         val legacy = FitBackupCodec.encode(FitBackup(water = mapOf("2026-12-15" to 500)))
         val password = "correct horse".toCharArray()
