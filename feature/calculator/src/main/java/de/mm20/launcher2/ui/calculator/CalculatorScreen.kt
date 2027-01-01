@@ -240,7 +240,7 @@ private fun RoundKey(
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             })
-            .semantics { if (selected) selected = true }
+            .semantics { if (selected) this.selected = true }
             .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
