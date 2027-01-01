@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importovat aplikace z tohoto odkazu?</string>
+    <string name="store_link_confirm_message">Přidat %1$d aplikací z uvedených zdrojů? Automatická instalace těchto aplikací zůstane vypnutá.</string>
+    <string name="store_discovery_opt_in">Automaticky vyhledávat nainstalované aplikace</string>
+    <string name="store_discovery_opt_in_summary">Odesílat názvy balíčků nesledovaných aplikací mimo Play do podporovaných repozitářů za účelem hledání aktualizací. U nově nalezených aplikací je automatická instalace vypnutá.</string>
+</resources>

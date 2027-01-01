@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Kas importida rakendused sellelt lingilt?</string>
+    <string name="store_link_confirm_message">Kas lisada loetletud allikatest %1$d rakendust? Nende rakenduste automaatne paigaldamine jääb välja lülitatuks.</string>
+    <string name="store_discovery_opt_in">Tuvasta paigaldatud rakendused automaatselt</string>
+    <string name="store_discovery_opt_in_summary">Saada jälgimata, väljastpoolt Playd pärinevate rakenduste paketinimed toetatud hoidlatele uuenduste leidmiseks. Äsja tuvastatud rakenduste automaatne paigaldamine on välja lülitatud.</string>
+</resources>

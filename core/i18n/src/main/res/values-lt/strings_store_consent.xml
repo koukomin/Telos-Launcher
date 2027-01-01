@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importuoti programas iš šios nuorodos?</string>
+    <string name="store_link_confirm_message">Pridėti %1$d programų iš išvardytų šaltinių? Šių programų automatinis diegimas liks išjungtas.</string>
+    <string name="store_discovery_opt_in">Automatiškai aptikti įdiegtas programas</string>
+    <string name="store_discovery_opt_in_summary">Siųsti nesekamų, ne iš Play gautų programų paketų pavadinimus į palaikomas saugyklas, ieškant naujinimų. Naujai aptiktų programų automatinis diegimas išjungtas.</string>
+</resources>

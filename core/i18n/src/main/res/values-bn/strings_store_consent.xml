@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">এই লিংক থেকে অ্যাপ আমদানি করবেন?</string>
+    <string name="store_link_confirm_message">তালিকাভুক্ত উৎস থেকে %1$dটি অ্যাপ যোগ করবেন? এই অ্যাপগুলির স্বয়ংক্রিয় ইনস্টল বন্ধ থাকবে।</string>
+    <string name="store_discovery_opt_in">ইনস্টল করা অ্যাপ স্বয়ংক্রিয়ভাবে খুঁজুন</string>
+    <string name="store_discovery_opt_in_summary">আপডেট খোঁজার জন্য Play-এর বাইরে থেকে ইনস্টল করা ও ট্র্যাক না করা অ্যাপের প্যাকেজের নাম সমর্থিত সংগ্রহস্থলে পাঠান। নতুন খুঁজে পাওয়া অ্যাপের স্বয়ংক্রিয় ইনস্টল বন্ধ থাকে।</string>
+</resources>

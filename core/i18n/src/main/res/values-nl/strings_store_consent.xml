@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Apps importeren via deze link?</string>
+    <string name="store_link_confirm_message">%1$d apps uit de vermelde bronnen toevoegen? Automatische installatie blijft uitgeschakeld voor deze apps.</string>
+    <string name="store_discovery_opt_in">Geïnstalleerde apps automatisch ontdekken</string>
+    <string name="store_discovery_opt_in_summary">Stuur pakketnamen van niet-gevolgde apps van buiten Play naar ondersteunde repositories om updates te zoeken. Automatische installatie is uitgeschakeld voor nieuw ontdekte apps.</string>
+</resources>

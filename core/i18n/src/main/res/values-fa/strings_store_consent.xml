@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">برنامه‌ها از این پیوند وارد شوند؟</string>
+    <string name="store_link_confirm_message">%1$d برنامه از منابع فهرست‌شده اضافه شوند؟ نصب خودکار این برنامه‌ها همچنان غیرفعال خواهد ماند.</string>
+    <string name="store_discovery_opt_in">شناسایی خودکار برنامه‌های نصب‌شده</string>
+    <string name="store_discovery_opt_in_summary">نام بسته‌های برنامه‌های پیگیری‌نشده خارج از Play را برای یافتن به‌روزرسانی به مخزن‌های پشتیبانی‌شده ارسال کنید. نصب خودکار برای برنامه‌های تازه شناسایی‌شده غیرفعال است.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importar applicationes de iste ligamine?</string>
+    <string name="store_link_confirm_message">Adder %1$d applicationes del fontes listate? Le installation automatic remanera disactivate pro iste applicationes.</string>
+    <string name="store_discovery_opt_in">Discoperir automaticamente le applicationes installate</string>
+    <string name="store_discovery_opt_in_summary">Inviar le nomines de pacchetto del applicationes non sequite e externe a Play al repositorios supportate pro cercar actualisationes. Le installation automatic es disactivate pro applicationes novemente discoperite.</string>
+</resources>

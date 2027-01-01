@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importare app da questo link?</string>
+    <string name="store_link_confirm_message">Aggiungere %1$d app dalle fonti elencate? L’installazione automatica resterà disattivata per queste app.</string>
+    <string name="store_discovery_opt_in">Rileva automaticamente le app installate</string>
+    <string name="store_discovery_opt_in_summary">Invia i nomi dei pacchetti delle app esterne a Play non monitorate ai repository supportati per cercare aggiornamenti. L’installazione automatica è disattivata per le app appena rilevate.</string>
+</resources>

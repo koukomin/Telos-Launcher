@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Timporta l-apps minn din il-ħolqa?</string>
+    <string name="store_link_confirm_message">Iżżid %1$d apps mis-sorsi elenkati? L-installazzjoni awtomatika tibqa’ mitfija għal dawn l-apps.</string>
+    <string name="store_discovery_opt_in">Sib awtomatikament l-apps installati</string>
+    <string name="store_discovery_opt_in_summary">Ibgħat l-ismijiet tal-pakketti ta’ apps barra minn Play li mhumiex qed jiġu segwiti lir-repożitorji appoġġjati biex issib aġġornamenti. L-installazzjoni awtomatika hija diżattivata għall-apps li jkunu għadhom kemm instabu.</string>
+</resources>

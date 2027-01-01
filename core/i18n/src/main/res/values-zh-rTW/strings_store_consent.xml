@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">從此連結匯入應用程式？</string>
+    <string name="store_link_confirm_message">要從列出的來源新增 %1$d 個應用程式嗎？這些應用程式將維持關閉自動安裝。</string>
+    <string name="store_discovery_opt_in">自動探索已安裝的應用程式</string>
+    <string name="store_discovery_opt_in_summary">將未追蹤的非 Play 應用程式套件名稱傳送至支援的軟體庫以尋找更新。新探索到的應用程式預設停用自動安裝。</string>
+</resources>

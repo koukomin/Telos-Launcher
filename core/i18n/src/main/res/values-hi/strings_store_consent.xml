@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">इस लिंक से ऐप आयात करें?</string>
+    <string name="store_link_confirm_message">सूचीबद्ध स्रोतों से %1$d ऐप जोड़ें? इन ऐप के लिए स्वचालित इंस्टॉलेशन बंद रहेगा।</string>
+    <string name="store_discovery_opt_in">इंस्टॉल किए गए ऐप अपने आप खोजें</string>
+    <string name="store_discovery_opt_in_summary">अपडेट खोजने के लिए Play से बाहर के उन ऐप के पैकेज नाम समर्थित रिपॉज़िटरी को भेजें जिन्हें ट्रैक नहीं किया जा रहा। नए खोजे गए ऐप के लिए स्वचालित इंस्टॉलेशन बंद रहता है।</string>
+</resources>
