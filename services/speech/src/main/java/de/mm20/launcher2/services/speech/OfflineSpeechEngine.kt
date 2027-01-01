@@ -6,14 +6,15 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -33,147 +34,123 @@ class OfflineSpeechEngine(
         private const val SAMPLE_RATE = 16000
     }
 
-    private val _results = MutableSharedFlow<SpeechRecognitionResult>(extraBufferCapacity = 64)
+    private val sessions = SpeechSessionCoordinator<Model>(closeModel = { it.close() })
+    // Partial results may coalesce when a slow collector falls behind. A final result is
+    // the last emission of its generation, so it cannot be displaced by later partials.
+    private val _results = MutableSharedFlow<SpeechRecognitionResult>(
+        extraBufferCapacity = 64,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     val results: SharedFlow<SpeechRecognitionResult> = _results.asSharedFlow()
-
-    private var audioRecord: AudioRecord? = null
-    private var recognizer: Recognizer? = null
-    private var model: Model? = null
-    private var recordingJob: Job? = null
-    private var isRecording = false
 
     @SuppressLint("MissingPermission")
     suspend fun startListening(
         langCode: String,
         isIncognito: Boolean = false,
-        scope: CoroutineScope
-    ) = withContext(Dispatchers.IO) {
-        if (isRecording) stopListening()
+        scope: CoroutineScope,
+    ) {
+        currentCoroutineContext().ensureActive()
+        val generation = sessions.begin()
+        sessions.launch(generation, scope) { recordSession(generation, langCode, isIncognito) }
+    }
 
-        val modelDir = modelManager.getModelDir(langCode)
-        if (!modelManager.isModelInstalled(langCode)) {
-            _results.emit(SpeechRecognitionResult.Error("STT model for $langCode is not installed."))
-            return@withContext
-        }
+    private fun publish(generation: Int, result: SpeechRecognitionResult) {
+        sessions.publishIfCurrent(generation) { _results.tryEmit(result) }
+    }
 
+    @SuppressLint("MissingPermission")
+    private suspend fun recordSession(generation: Int, langCode: String, isIncognito: Boolean) {
+        var privateModel: Model? = null
+        var recognizer: Recognizer? = null
+        var audioRecord: AudioRecord? = null
+        val buffer = ByteArray(4096)
         try {
-            if (model == null) {
-                model = Model(modelDir.absolutePath)
+            currentCoroutineContext().ensureActive()
+            if (!sessions.isCurrent(generation)) return
+            if (!modelManager.isModelInstalled(langCode)) {
+                publish(generation, SpeechRecognitionResult.Error("STT model for $langCode is not installed."))
+                return
             }
-            recognizer = Recognizer(model, SAMPLE_RATE.toFloat())
+            val modelDir = modelManager.getModelDir(langCode)
+            val model = if (isIncognito) {
+                sessions.discardCachedModel()
+                Model(modelDir.absolutePath).also { privateModel = it }
+            } else sessions.modelFor(langCode) { Model(modelDir.absolutePath) }
 
+            currentCoroutineContext().ensureActive()
+            if (!sessions.isCurrent(generation)) return
+            val rec = Recognizer(model, SAMPLE_RATE.toFloat())
+            recognizer = rec
             val bufferSize = AudioRecord.getMinBufferSize(
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
+                SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
             ).coerceAtLeast(4096)
-
-            audioRecord = AudioRecord(
-                MediaRecorder.AudioSource.MIC,
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                bufferSize
+            val audio = AudioRecord(
+                MediaRecorder.AudioSource.MIC, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, bufferSize,
             )
-
-            if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
-                _results.emit(SpeechRecognitionResult.Error("AudioRecord initialization failed."))
-                release()
-                return@withContext
+            audioRecord = audio
+            if (audio.state != AudioRecord.STATE_INITIALIZED) {
+                publish(generation, SpeechRecognitionResult.Error("AudioRecord initialization failed."))
+                return
             }
-
-            audioRecord?.startRecording()
-            isRecording = true
-
-            recordingJob = scope.launch(Dispatchers.IO) {
-                val buffer = ByteArray(4096)
-                try {
-                    while (isRecording && audioRecord?.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-                        val read = audioRecord?.read(buffer, 0, buffer.size) ?: -1
-                        if (read > 0) {
-                            val rec = recognizer ?: break
-                            if (rec.acceptWaveForm(buffer, read)) {
-                                val jsonStr = rec.result
-                                val text = parseTextFromJson(jsonStr)
-                                if (text.isNotBlank()) {
-                                    _results.emit(SpeechRecognitionResult.Final(text))
-                                }
-                            } else {
-                                val jsonStr = rec.partialResult
-                                val partial = parsePartialFromJson(jsonStr)
-                                if (partial.isNotBlank()) {
-                                    _results.emit(SpeechRecognitionResult.Partial(partial))
-                                }
-                            }
-                        }
-                    }
-
-                    // Flush final result
-                    recognizer?.finalResult?.let { jsonStr ->
-                        val text = parseTextFromJson(jsonStr)
+            currentCoroutineContext().ensureActive()
+            if (!sessions.isCurrent(generation)) return
+            audio.startRecording()
+            while (audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                currentCoroutineContext().ensureActive()
+                if (!sessions.isCurrent(generation)) return
+                // Cancellation gets a bounded opportunity to stop microphone ownership,
+                // without another thread calling stop/release on the native recorder.
+                val read = audio.read(buffer, 0, buffer.size, AudioRecord.READ_NON_BLOCKING)
+                when {
+                    read < 0 -> throw IllegalStateException("AudioRecord read failed: $read")
+                    read == 0 -> delay(10)
+                    rec.acceptWaveForm(buffer, read) -> {
+                        val text = parseTextFromJson(rec.result)
                         if (text.isNotBlank()) {
-                            _results.emit(SpeechRecognitionResult.Final(text))
+                            publish(generation, SpeechRecognitionResult.Final(text))
+                            return
                         }
                     }
-                } catch (e: Exception) {
-                    if (!isIncognito) {
-                        Log.e(TAG, "Error during audio recording/inference", e)
+                    else -> {
+                        val partial = parsePartialFromJson(rec.partialResult)
+                        if (partial.isNotBlank()) publish(generation, SpeechRecognitionResult.Partial(partial))
                     }
-                    _results.emit(SpeechRecognitionResult.Error(e.localizedMessage ?: "Inference error"))
-                } finally {
-                    releaseAudio()
                 }
             }
-        } catch (e: Exception) {
-            if (!isIncognito) {
-                Log.e(TAG, "Failed to start OfflineSpeechEngine", e)
+            // Only a naturally ended, still-current session may flush. stop/release cancel
+            // the job; flushing then would deliver an old editor's text to a new collector.
+            currentCoroutineContext().ensureActive()
+            if (sessions.isCurrent(generation)) {
+                val text = parseTextFromJson(rec.finalResult)
+                if (text.isNotBlank()) publish(generation, SpeechRecognitionResult.Final(text))
             }
-            _results.emit(SpeechRecognitionResult.Error(e.localizedMessage ?: "Failed to start engine"))
-            release()
-        }
-    }
-
-    fun stopListening() {
-        isRecording = false
-        recordingJob?.cancel()
-        recordingJob = null
-        releaseAudio()
-    }
-
-    fun release() {
-        stopListening()
-        recognizer?.close()
-        recognizer = null
-        model?.close()
-        model = null
-    }
-
-    private fun releaseAudio() {
-        try {
-            if (audioRecord?.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-                audioRecord?.stop()
-            }
-            audioRecord?.release()
-        } catch (e: Exception) {
-            Log.w(TAG, "Error releasing AudioRecord", e)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (!isIncognito) Log.e(TAG, "Offline speech recognition failed", error)
+            publish(generation, SpeechRecognitionResult.Error(error.localizedMessage ?: "Inference error"))
         } finally {
-            audioRecord = null
+            // All native objects were created and are closed by this worker. In particular,
+            // its job completes only after closing the Recognizer, before another model can
+            // be loaded or a pending release is allowed to close the cached model.
+            buffer.fill(0)
+            audioRecord?.let { audio ->
+                runCatching { if (audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) audio.stop() }
+                runCatching { audio.release() }
+            }
+            runCatching { recognizer?.close() }
+            runCatching { privateModel?.close() }
         }
     }
 
-    private fun parseTextFromJson(jsonStr: String): String {
-        return try {
-            JSONObject(jsonStr).optString("text", "")
-        } catch (e: Exception) {
-            ""
-        }
-    }
+    fun stopListening() = sessions.stop()
 
-    private fun parsePartialFromJson(jsonStr: String): String {
-        return try {
-            JSONObject(jsonStr).optString("partial", "")
-        } catch (e: Exception) {
-            ""
-        }
-    }
+    fun release() = sessions.stop(releaseModel = true)
+
+    private fun parseTextFromJson(jsonStr: String): String =
+        runCatching { JSONObject(jsonStr).optString("text", "") }.getOrDefault("")
+
+    private fun parsePartialFromJson(jsonStr: String): String =
+        runCatching { JSONObject(jsonStr).optString("partial", "") }.getOrDefault("")
 }
