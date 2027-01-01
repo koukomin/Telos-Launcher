@@ -16,12 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.VirtualAppWindow
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 class FitHealthRationaleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            de.mm20.launcher2.ui.theme.LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) {
             VirtualAppWindow {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
@@ -30,6 +32,7 @@ class FitHealthRationaleActivity : ComponentActivity() {
                     Text(stringResource(I18nR.string.fit_title), style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(I18nR.string.fit_sources_intro), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(I18nR.string.fit_medical_read_only), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.fit_share_health_summary), style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { finish() }) {
                         Text(stringResource(I18nR.string.hc_close))
                     }

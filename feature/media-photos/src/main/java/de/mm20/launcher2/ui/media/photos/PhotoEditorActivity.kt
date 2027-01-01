@@ -42,7 +42,8 @@ import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.common.completeImageExport
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -68,7 +69,7 @@ class PhotoEditorActivity : BaseActivity() {
         val uri = intent.data ?: run { finish(); return }
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                         PhotoEditor(uri, onClose = { finish() })
                     }

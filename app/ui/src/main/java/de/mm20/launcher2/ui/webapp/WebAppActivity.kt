@@ -92,7 +92,8 @@ import de.mm20.launcher2.ui.base.ProvideSettings
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
@@ -166,7 +167,7 @@ class WebAppActivity : BaseActivity() {
         createNotificationChannel()
 
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Opaque) {
                 ProvideSettings {
                     // EditWebAppShortcutSheet (like every other BottomSheet in the app) renders
                     // itself via Overlay/LocalOverlayManager, which without an OverlayHost ancestor

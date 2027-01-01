@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosDeviceHero
@@ -218,29 +219,29 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     // empty state share one source of truth; TelosFeatureSection then renders pre-filtered.
     val searching = hubQuery.isNotBlank()
     val displayFeatures = listOf(
-        TelosHubFeature("tweaks", stringResource(I18nR.string.preference_screen_tweaks), stringResource(I18nR.string.tweaks_banner), "aod refresh clock display ρυθμισεις", BaseR.drawable.settings_24px, TelosCyber.NeonOrange) { tabHistory.select(1) },
-        TelosHubFeature("appearance", stringResource(I18nR.string.preference_screen_appearance), stringResource(I18nR.string.preference_screen_appearance_summary), "theme wallpaper blur εμφανιση θεμα", BaseR.drawable.palette_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute) },
+        TelosHubFeature("tweaks", stringResource(I18nR.string.preference_screen_tweaks), stringResource(I18nR.string.tweaks_banner), "aod refresh clock display ρυθμισεις", BaseR.drawable.settings_24px, telosAccentFor(3)) { tabHistory.select(1) },
+        TelosHubFeature("appearance", stringResource(I18nR.string.preference_screen_appearance), stringResource(I18nR.string.preference_screen_appearance_summary), "theme wallpaper blur εμφανιση θεμα", BaseR.drawable.palette_24px, telosAccentFor(0)) { backStack.add(de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute) },
     )
     val soundFeatures = listOf(
-        TelosHubFeature("sound", stringResource(I18nR.string.tweaks_cat_sound), stringResource(I18nR.string.tweaks_disable_safe_volume_sum), "volume vibrate call ηχος ενταση", BaseR.drawable.volume_up_24px, TelosCyber.NeonMagenta) { tabHistory.select(1) },
+        TelosHubFeature("sound", stringResource(I18nR.string.tweaks_cat_sound), stringResource(I18nR.string.tweaks_disable_safe_volume_sum), "volume vibrate call ηχος ενταση", BaseR.drawable.volume_up_24px, telosAccentFor(2)) { tabHistory.select(1) },
     )
     val powerFeatures = listOf(
-        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.battery_master_summary), "battery power sleep μπαταρια ενεργεια", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
+        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.battery_master_summary), "battery power sleep μπαταρια ενεργεια", BaseR.drawable.battery_6_bar_24px, telosAccentFor(3)) { tabHistory.select(4) },
     )
     val securityFeatures = buildList {
-        add(TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield ασφαλεια κλειδωμα", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) })
-        add(TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera παρακολουθηση καμερα μικροφωνο", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) })
+        add(TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.security_hub_summary), "lock privacy shield ασφαλεια κλειδωμα", BaseR.drawable.lock_24px, telosAccentFor(2)) { tabHistory.select(2) })
+        add(TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_subtitle), "privacy mic camera παρακολουθηση καμερα μικροφωνο", BaseR.drawable.visibility_24px, telosAccentFor(1)) { tabHistory.select(5) })
         if (showShizukuOnHome) {
-            add(TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) })
+            add(TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, telosAccentFor(0)) { tabHistory.select(3) })
         }
-        add(TelosHubFeature("dhizuku", "Dhizuku", stringResource(I18nR.string.preference_screen_freeze_summary), "dhizuku device owner freeze παγωμα", BaseR.drawable.ac_unit_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute) })
+        add(TelosHubFeature("dhizuku", "Dhizuku", stringResource(I18nR.string.preference_screen_freeze_summary), "dhizuku device owner freeze παγωμα", BaseR.drawable.ac_unit_24px, telosAccentFor(0)) { backStack.add(de.mm20.launcher2.ui.settings.dhizuku.DhizukuSettingsRoute) })
     }
     val toolFeatures = listOf(
-        TelosHubFeature("apps", stringResource(I18nR.string.hc_apps), stringResource(I18nR.string.telos_apps_help_desc), "apps freeze appops art firewall εφαρμογες", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
-        TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall δικτυο", BaseR.drawable.wifi_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
-        TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light φακος", BaseR.drawable.light_mode_24px, TelosCyber.NeonOrange) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
-        TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic πληκτρολογιο", BaseR.drawable.settings_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },
-        TelosHubFeature("island", stringResource(I18nR.string.preference_screen_dynamic_island), stringResource(I18nR.string.preference_screen_dynamic_island_summary), "island overlay call timer media νησιδα", BaseR.drawable.notifications_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute) },
+        TelosHubFeature("apps", stringResource(I18nR.string.hc_apps), stringResource(I18nR.string.telos_apps_help_desc), "apps freeze appops art firewall εφαρμογες", BaseR.drawable.apps_24px, telosAccentFor(1)) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
+        TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall δικτυο", BaseR.drawable.wifi_24px, telosAccentFor(0)) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
+        TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light φακος", BaseR.drawable.light_mode_24px, telosAccentFor(3)) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
+        TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic πληκτρολογιο", BaseR.drawable.settings_24px, telosAccentFor(2)) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },
+        TelosHubFeature("island", stringResource(I18nR.string.preference_screen_dynamic_island), stringResource(I18nR.string.preference_screen_dynamic_island_summary), "island overlay call timer media νησιδα", BaseR.drawable.notifications_24px, telosAccentFor(2)) { backStack.add(de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute) },
     )
     val normalizedQuery = normalizeHubText(hubQuery)
     fun List<TelosHubFeature>.matching(): List<TelosHubFeature> =
@@ -295,7 +296,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                         else -> I18nR.string.telos_system_label
                     }),
                     status = stringResource(I18nR.string.net_hub_status),
-                    statusColor = TelosCyber.NeonCyan,
+                    statusColor = telosAccentFor(0),
                     modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 8.dp),
                 )
                 Box {
@@ -380,7 +381,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .telosTechSurface(
-                                    borderColor = if (running) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
+                                    borderColor = if (running) telosAccentFor(1) else telosAccentFor(0),
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(UiRadius.Medium),
                                 )
                                 .clickable { tabHistory.select(3) }
@@ -391,7 +392,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                             Icon(
                                 painter = painterResource(BaseR.drawable.settings_24px),
                                 contentDescription = null,
-                                tint = readableTechTextColor(scheme.surfaceContainerLow, if (running) TelosCyber.NeonGreen else TelosCyber.NeonCyan, scheme.primary),
+                                tint = readableTechTextColor(scheme.surfaceContainerLow, if (running) telosAccentFor(1) else telosAccentFor(0), scheme.primary),
                                 modifier = Modifier.size(24.dp),
                             )
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -405,7 +406,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                                 Text(
                                     text = stringResource(if (running) I18nR.string.net_hub_state_on else I18nR.string.net_hub_state_off),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (running) readableTechTextColor(scheme.surfaceContainerLow, TelosCyber.NeonGreen, scheme.primary) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (running) readableTechTextColor(scheme.surfaceContainerLow, telosAccentFor(1), scheme.primary) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                 )
                             }
@@ -469,18 +470,18 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                         batteryLine = null,
                     )
                 }
-                item { TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_display), visibleDisplay, "", TelosCyber.NeonOrange) }
-                item { TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_sound), visibleSound, "", TelosCyber.NeonMagenta) }
-                item { TelosFeatureSection(stringResource(I18nR.string.battery_tab), visiblePower, "", TelosCyber.NeonOrange) }
-                item { TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), visibleSecurity, "", TelosCyber.NeonMagenta) }
-                item { TelosFeatureSection(stringResource(I18nR.string.system_hub_tools), visibleTools, "", TelosCyber.NeonCyan) }
+                item { TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_display), visibleDisplay, "", telosAccentFor(3)) }
+                item { TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_sound), visibleSound, "", telosAccentFor(2)) }
+                item { TelosFeatureSection(stringResource(I18nR.string.battery_tab), visiblePower, "", telosAccentFor(3)) }
+                item { TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), visibleSecurity, "", telosAccentFor(2)) }
+                item { TelosFeatureSection(stringResource(I18nR.string.system_hub_tools), visibleTools, "", telosAccentFor(0)) }
                 if (showHubExtras) item(key = "batteryCard") { BatteryCard() }
                 if (showHubExtras) item(key = "systemWidget") {
                     TelosFeatureCard(
                         title = stringResource(I18nR.string.hc_system_widget_enable),
                         summary = stringResource(I18nR.string.hc_system_widget_enable_summary),
                         icon = BaseR.drawable.widgets_24px,
-                        accent = TelosCyber.NeonCyan,
+                        accent = telosAccentFor(0),
                         checked = systemWidgetOn,
                         onCheckedChange = { uiSettings.setSystemWidgetEnabled(it) },
                         onClick = { uiSettings.setSystemWidgetEnabled(!systemWidgetOn) },
@@ -501,8 +502,8 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                                 valueText = processor?.let { "${(it * 100).toInt()}%" } ?: "—",
                                 subtitle = if (processor == null) unavailable else stringResource(I18nR.string.telos_system_cpu),
                                 modifier = modifier,
-                                primaryColor = TelosCyber.NeonCyan,
-                                accentColor = TelosCyber.NeonMagenta,
+                                primaryColor = telosAccentFor(0),
+                                accentColor = telosAccentFor(2),
                             )
                             de.mm20.launcher2.ui.component.CyberRadialGauge(
                                 title = stringResource(I18nR.string.telos_system_ram),
@@ -511,8 +512,8 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                                 subtitle = if (ramFraction == null) unavailable else
                                     "${Formatter.formatFileSize(context, ramUsed)} / ${Formatter.formatFileSize(context, ramTotal)}",
                                 modifier = modifier,
-                                primaryColor = TelosCyber.NeonGreen,
-                                accentColor = TelosCyber.NeonCyan,
+                                primaryColor = telosAccentFor(1),
+                                accentColor = telosAccentFor(0),
                             )
                         }
                         if (stack) {
@@ -530,7 +531,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            TelosCyberSectionLabel(stringResource(I18nR.string.telos_system_processes), accent = TelosCyber.NeonOrange)
+                            TelosCyberSectionLabel(stringResource(I18nR.string.telos_system_processes), accent = telosAccentFor(3))
                             if (!searching && filteredProcesses.size > 8) {
                                 TextButton(onClick = { processesExpanded = !processesExpanded }) {
                                     Text(
@@ -663,7 +664,7 @@ private fun BatteryCard() {
         Column(
             Modifier
                 .fillMaxWidth()
-                .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = MaterialTheme.shapes.medium)
+                .telosTechSurface(borderColor = telosAccentFor(0), shape = MaterialTheme.shapes.medium)
                 .padding(de.mm20.launcher2.ui.layout.UiSpacing.Content),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.input.pointer.pointerInput
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import de.mm20.launcher2.ui.component.openPermissionSettings
@@ -410,14 +411,14 @@ fun PhotosScreen(
                         TelosCyberAppBarTitle(
                             title = album?.name ?: stringResource(I18nR.string.hc_photos),
                             status = stringResource(I18nR.string.au_viewer_items, shown.size),
-                            statusColor = TelosCyber.NeonCyan,
+                            statusColor = telosAccentFor(0),
                             modifier = Modifier.weight(1f),
                         )
                     } else {
                         Box(Modifier.weight(1f)) {
                             TelosCyberSectionLabel(
                                 text = stringResource(I18nR.string.au_viewer_items, shown.size),
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                             )
                         }
                     }
@@ -513,7 +514,7 @@ fun PhotosScreen(
                         Column(Modifier.clickable(onClickLabel = a.name, role = Role.Button) { album = a }) {
                             Thumb(
                                 a.items.first(),
-                                Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)),
+                                Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.large),
                             )
                             Text(a.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
                             Text(
@@ -535,7 +536,7 @@ fun PhotosScreen(
                             Column(Modifier.width(88.dp).clickable(onClickLabel = s.name, role = Role.Button) { album = s }) {
                                 Thumb(
                                     s.items.first(),
-                                    Modifier.size(88.dp).clip(RoundedCornerShape(20.dp)),
+                                    Modifier.size(88.dp).clip(MaterialTheme.shapes.large),
                                 )
                                 Text(
                                     s.name,
@@ -566,7 +567,7 @@ fun PhotosScreen(
                         item(key = "month:$month", span = { GridItemSpan(maxLineSpan) }) {
                             TelosCyberSectionLabel(
                                 text = month,
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp),
                             )
                         }
@@ -579,7 +580,7 @@ fun PhotosScreen(
                                     Modifier
                                         .aspectRatio(1f)
                                         .then(
-                                            if (on) Modifier.border(1.5.dp, TelosCyber.NeonCyan)
+                                            if (on) Modifier.border(1.5.dp, telosAccentFor(0))
                                             else Modifier
                                         )
                                         .semantics {
@@ -611,7 +612,7 @@ fun PhotosScreen(
                                 if (on) {
                                     Box(
                                         Modifier.matchParentSize().background(
-                                            TelosCyber.NeonCyan.copy(alpha = 0.22f),
+                                            telosAccentFor(0).copy(alpha = 0.22f),
                                         ),
                                     )
                                 }

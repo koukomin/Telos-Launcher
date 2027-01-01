@@ -1,7 +1,6 @@
 package de.mm20.launcher2.services.health
 
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -46,6 +45,8 @@ data class FitDaySnapshot(
     val sleepStages: Map<FitSleepStage, Duration>? = null,
     val bodyFatPercent: Double? = null,
     val bodyFatAt: Instant? = null,
+    val weightAt: Instant? = null,
+    val heightAt: Instant? = null,
 )
 
 enum class FitMetric(val type: kotlin.reflect.KClass<out Record>) {
@@ -103,9 +104,7 @@ object FitHealthHub {
             "https://play.google.com/store/apps/details?id=${HealthConnectAccess.HEALTH_CONNECT_PACKAGE}",
         )).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
-    } catch (_: ActivityNotFoundException) {
-        false
-    } catch (_: SecurityException) {
+    } catch (_: Exception) {
         false
     }
 
@@ -125,8 +124,10 @@ object FitHealthHub {
             val granted = client.permissionController.getGrantedPermissions()
             val missing = readPermissions - granted
             val readings = readToday(client, granted)
-            val medicalSupported = client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_PERSONAL_HEALTH_RECORD) ==
-                HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+            val medicalSupported = runCatching {
+                client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_PERSONAL_HEALTH_RECORD) ==
+                    HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+            }.getOrDefault(false)
             val state = FitHealthState(
                 connection = if (missing.size == readPermissions.size) FitConnection.PermissionRequired else FitConnection.Connected,
                 sdkAvailable = true,
@@ -206,14 +207,15 @@ object FitHealthHub {
         }
         // INVARIANT: Sleep uses the Android priority-aware aggregate instead of summing raw overlapping sessions.
         val sleep = aggregate(FitMetric.Sleep, SleepSessionRecord.SLEEP_DURATION_TOTAL, sleepRange)
-        val weight = if (FitMetric.Weight !in allowed) null else read {
+        // Latest reading within 30 days, with its measurement time kept so the
+        // UI never presents an old weight/height as today's.
+        val weightRecord = if (FitMetric.Weight !in allowed) null else read {
             client.readRecords(ReadRecordsRequest(WeightRecord::class, timeRangeFilter = history, ascendingOrder = false, pageSize = 1))
-                .records.firstOrNull()?.also { source(FitMetric.Weight, setOf(it.metadata.dataOrigin.packageName)) }?.weight?.inKilograms
+                .records.firstOrNull()?.also { source(FitMetric.Weight, setOf(it.metadata.dataOrigin.packageName)) }
         }
-        val height = if (FitMetric.Height !in allowed) null else read {
+        val heightRecord = if (FitMetric.Height !in allowed) null else read {
             client.readRecords(ReadRecordsRequest(HeightRecord::class, timeRangeFilter = history, ascendingOrder = false, pageSize = 1))
-                .records.firstOrNull()?.also { source(FitMetric.Height, setOf(it.metadata.dataOrigin.packageName)) }?.height?.inMeters
-                ?.times(100)?.toFloat()
+                .records.firstOrNull()?.also { source(FitMetric.Height, setOf(it.metadata.dataOrigin.packageName)) }
         }
         val snapshot = FitDaySnapshot(
             steps = aggregate(FitMetric.Steps, StepsRecord.COUNT_TOTAL),
@@ -221,8 +223,10 @@ object FitHealthHub {
             distanceMeters = aggregate(FitMetric.Distance, DistanceRecord.DISTANCE_TOTAL)?.inMeters,
             heartRateBpm = aggregate(FitMetric.HeartRate, HeartRateRecord.BPM_AVG),
             sleepHours = sleep?.toMinutes()?.div(60f),
-            weightKg = weight,
-            heightCm = height,
+            weightKg = weightRecord?.weight?.inKilograms,
+            heightCm = heightRecord?.height?.inMeters?.times(100)?.toFloat(),
+            weightAt = weightRecord?.time,
+            heightAt = heightRecord?.time,
             hydrationMl = aggregate(FitMetric.Hydration, HydrationRecord.VOLUME_TOTAL)?.inLiters?.times(1000)?.roundToInt(),
             exerciseMinutes = aggregate(FitMetric.Exercise, ExerciseSessionRecord.EXERCISE_DURATION_TOTAL)?.toMinutes(),
         )
@@ -279,7 +283,9 @@ object FitHealthHub {
             ReadMedicalResourcesInitialRequest(MedicalResource.MEDICAL_RESOURCE_TYPE_MEDICATIONS, emptySet()),
         )
         val documents = mutableListOf<Pair<String, JSONObject>>()
-        while (true) {
+        var pages = 0
+        while (pages < 20 && documents.size < 1000) {
+            pages++
             page.medicalResources.mapNotNullTo(documents) {
                 runCatching { it.dataSourceId to JSONObject(it.fhirResource.data) }.getOrNull()
             }
@@ -303,6 +309,12 @@ object FitHealthHub {
         }.toMap()
         return documents.mapNotNull { (source, record) ->
             if (record.text("resourceType") !in setOf("MedicationRequest", "MedicationStatement")) return@mapNotNull null
+            // Historical/stopped records are not current medication.
+            val status = record.text("status")?.lowercase()
+            if (status in setOf("cancelled", "completed", "entered-in-error", "stopped", "draft", "not-taken")) {
+                return@mapNotNull null
+            }
+            if (record.optBoolean("doNotPerform", false)) return@mapNotNull null
             val reference = record.optJSONObject("medicationReference")
             val name = concept(record.optJSONObject("medicationCodeableConcept"))
                 ?: reference?.text("display")
@@ -313,7 +325,7 @@ object FitHealthHub {
                 (0 until rows.length()).mapNotNull { rows.optJSONObject(it)?.text("text") }.joinToString("\n")
                     .takeIf(String::isNotBlank)
             }
-            FitMedicalRecord(name, dose)
-        }.distinct()
+            FitMedicalRecord(name.take(200), dose?.take(500))
+        }.distinct().take(100)
     }
 }

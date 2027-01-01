@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.clock
 
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -17,17 +16,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -113,7 +114,7 @@ fun ClockScreen() {
         }
         val nightTimeFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
         val nightDateFormat = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy") }
-        Column(Modifier.fillMaxSize().background(Color.Black).clickable { night = false }
+        Column(Modifier.fillMaxSize().background(Color.Black).clickable(role = Role.Button) { night = false }
             .verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             ClockDigits(now.format(nightTimeFormat), Color.Red)
@@ -124,20 +125,21 @@ fun ClockScreen() {
     }
     val showBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
     val onBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
-    Scaffold(containerColor = Color.Transparent, topBar = {
-        TopAppBar(title = { TelosCyberHeading { Text(stringResource(I18nR.string.preference_screen_clockwidget)) } }, navigationIcon = {
-            if (showBack) {
-                IconButton(onClick = onBack) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
+    TelosAppScaffold(
+        title = stringResource(I18nR.string.preference_screen_clockwidget),
+        showBackButton = showBack,
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { night = true }) {
+                Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
             }
-        }, actions = { IconButton(onClick = { night = true }) {
-            Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
-        }         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent))
-    }) { padding ->
-        val neonCyan = Color(0xFF00F0FF)
-        val neonMagenta = Color(0xFFFF007F)
-        val neonGreen = Color(0xFF00E676)
+        },
+    ) { padding ->
+        val accentCyan = telosAccentFor(0)
+        val accentMagenta = telosAccentFor(2)
+        val accentGreen = telosAccentFor(1)
         val titles = listOf(I18nR.string.clock_world, I18nR.string.clock_alarm, I18nR.string.clock_timer, I18nR.string.clock_stopwatch)
-        val tabAccents = listOf(neonCyan, neonMagenta, neonGreen, neonGreen)
+        val tabAccents = listOf(accentCyan, accentMagenta, accentGreen, accentGreen)
         val timeHudFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
 
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
@@ -208,7 +210,7 @@ fun ClockScreen() {
             } else {
                 Column(Modifier.fillMaxSize()) {
                     if (shortHeight) {
-                        TelosDotMatrixText(now.format(timeHudFormat), fontSize = 11.sp, color = neonCyan, modifier = Modifier.padding(vertical = 4.dp))
+                        TelosDotMatrixText(now.format(timeHudFormat), fontSize = MaterialTheme.typography.labelSmall.fontSize, color = accentCyan, modifier = Modifier.padding(vertical = 4.dp))
                     } else {
                         CyberAnalogClock(now, Modifier.padding(vertical = 8.dp))
                     }
@@ -247,7 +249,7 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
                 )
 
-                // Outer neon ring
+                // Outer accent ring
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.sweepGradient(
                         0.0f to cyan,
@@ -365,6 +367,7 @@ internal fun LocalTimeCard(title: String, time: String, date: String) {
 
 @Composable
 private fun WorldClockTab() {
+    val accentMagenta = telosAccentFor(2)
     var now by remember { mutableStateOf(Instant.now()) }
     var query by remember { mutableStateOf("") }
     var searchFocused by remember { mutableStateOf(false) }
@@ -405,7 +408,7 @@ private fun WorldClockTab() {
             )
         }
         items(results, key = { it.zoneId }) { city ->
-            Column(Modifier.fillMaxWidth().telosTechCard(borderColor = Color(0xFFFF007F), alpha = 0.4f).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().telosTechCard(borderColor = accentMagenta, alpha = 0.4f).padding(16.dp)) {
                 Text(city.city, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(listOf(city.country, city.zoneId).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                 Text(ZonedDateTime.ofInstant(now, ZoneId.of(city.zoneId)).format(cityTimeFormat), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
@@ -416,6 +419,7 @@ private fun WorldClockTab() {
 
 @Composable
 private fun AlarmTab() {
+    val accentGreen = telosAccentFor(1)
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val appContext = context.applicationContext
@@ -463,9 +467,9 @@ private fun AlarmTab() {
             if (android.os.Build.VERSION.SDK_INT >= 31) context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(I18nR.string.clock_exact)) } }
         items(alarms, key = { it.id }) { alarm ->
-            Column(Modifier.fillMaxWidth().telosTechCard(borderColor = Color(0xFF00E676), alpha = 0.4f).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().telosTechCard(borderColor = accentGreen, alpha = 0.4f).padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).clickable { editing = alarm }) {
+                    Column(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button) { editing = alarm }) {
                         Text("%02d:%02d".format(alarm.hour, alarm.minute), style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Monospace)
                         Text(alarm.label.ifBlank { context.getString(I18nR.string.clock_alarm) })
                         Text(alarm.soundName.ifBlank { context.getString(I18nR.string.clock_default_sound) }, style = MaterialTheme.typography.bodySmall)
@@ -509,7 +513,7 @@ private fun AlarmEditor(initial: ClockAlarm, onDismiss: () -> Unit, onSave: (Clo
             BoxWithConstraints {
                 val maxDialogHeight = (maxHeight * .85f).coerceAtLeast(240.dp)
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
                     color = virtualAppPopup(),
                     tonalElevation = 16.dp
                 ) {
@@ -623,6 +627,7 @@ private fun StopwatchTab(
     onLap: () -> Unit,
     onReset: () -> Unit,
 ) {
+    val accentCyan = telosAccentFor(0)
     var now by remember(stopwatch) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     val running = stopwatch.startedAt != null
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -667,7 +672,7 @@ private fun StopwatchTab(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.35f)
+                    .telosTechCard(borderColor = accentCyan, alpha = 0.35f)
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {

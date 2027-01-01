@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Замъгляване на фона на менюто с приложения</string>
+    <string name="preference_drawer_background_color">Цвят на фона на менюто с приложения</string>
+    <string name="preference_drawer_background_opacity">Непрозрачност на фона на менюто с приложения</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Sovellusvalikon taustan sumennus</string>
+    <string name="preference_drawer_background_color">Sovellusvalikon taustaväri</string>
+    <string name="preference_drawer_background_opacity">Sovellusvalikon taustan peittävyys</string>
+</resources>

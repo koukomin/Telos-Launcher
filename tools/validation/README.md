@@ -25,3 +25,7 @@ This directory contains automated validation tools, security release gates, and 
 - `annotate-kotlin-errors.py`: Turns Kotlin compiler errors in a Gradle log into GitHub
   `::error` annotations.
 - `check-github-health.py`: Summarizes the current branch's latest CI failures via `gh`.
+- `audit_hardcoded_theme.py`: Theme-uniformity audit + ratchet gate. Counts hardcoded/neon styling and host-chrome scatter (`raw_scaffold`, `raw_material_theme`, `window_flag_scatter`, `neon_default_param`, `dot_matrix`, `xml_hex_color`, plus the colour/shape/font categories) per file. Existing debt is recorded in `theme-audit-baseline.json`; permanent exceptions live in `theme-audit-allowlist.json` (path glob + categories + mandatory reason).
+  - Gate (fails on any increase vs the wired baseline): `python3 tools/validation/audit_hardcoded_theme.py --root . --check-baseline`
+  - Refresh the baseline only after a migration batch lands, and review the diff: `python3 tools/validation/audit_hardcoded_theme.py --root . --write-baseline tools/validation/theme-audit-baseline.json`
+  - Tests: `python3 tools/validation/test_audit_hardcoded_theme.py`

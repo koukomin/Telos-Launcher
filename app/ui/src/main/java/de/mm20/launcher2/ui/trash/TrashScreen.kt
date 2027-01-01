@@ -16,7 +16,8 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.cos
 import kotlin.math.sin
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
@@ -70,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.comms.files.DiskCleaner
 import de.mm20.launcher2.comms.files.DiskCleanerWorker
 import de.mm20.launcher2.comms.files.TelosTrash
@@ -197,7 +197,7 @@ fun TrashScreen() {
                                 Text(stringResource(I18nR.string.telos_trash_title))
                                 TelosDotMatrixText(
                                     stringResource(if (junk.isNotEmpty()) I18nR.string.trash_hero_ready else I18nR.string.trash_hero_bin),
-                                    fontSize = 9.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -283,7 +283,7 @@ fun TrashScreen() {
                             Modifier
                                 .fillMaxWidth()
                                 .telosTechCard(borderColor = MaterialTheme.colorScheme.primary, alpha = 0.35f)
-                                .clickable { selected[kind] = !on }
+                                .toggleable(value = on, role = Role.Checkbox) { selected[kind] = it }
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -301,7 +301,7 @@ fun TrashScreen() {
                 }
                 item {
                     AnimatedVisibility(showSchedule) {
-                        Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(20.dp)).padding(8.dp)) {
+                        Column(Modifier.fillMaxWidth().background(card, MaterialTheme.shapes.large).padding(8.dp)) {
                             Text(
                                 stringResource(I18nR.string.trash_clean_schedule),
                                 style = MaterialTheme.typography.titleSmall,
@@ -381,7 +381,7 @@ fun TrashScreen() {
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .telosTechCard(borderColor = Color(0xFFFF007F), alpha = 0.35f)
+                            .telosTechCard(borderColor = telosAccentFor(2), alpha = 0.35f)
                             .padding(14.dp),
                     ) {
                         Text(item.entry.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -441,8 +441,8 @@ private fun CyberScannerRadar(
         ),
         label = "angle"
     )
-    val cyan = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
-    val magenta = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta
+    val radarAccent = telosAccentFor(0)
+    val radarAccentAlt = telosAccentFor(2)
 
     Box(
         modifier = modifier.fillMaxWidth().height(90.dp),
@@ -452,15 +452,15 @@ private fun CyberScannerRadar(
             val center = Offset(size.width / 2, size.height / 2)
             val radius = size.width / 2
             
-            drawCircle(color = cyan.copy(alpha = 0.3f), radius = radius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
-            drawCircle(color = cyan.copy(alpha = 0.2f), radius = radius * 0.65f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f))
-            drawCircle(color = cyan.copy(alpha = 0.15f), radius = radius * 0.35f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f))
+            drawCircle(color = radarAccent.copy(alpha = 0.3f), radius = radius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+            drawCircle(color = radarAccent.copy(alpha = 0.2f), radius = radius * 0.65f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f))
+            drawCircle(color = radarAccent.copy(alpha = 0.15f), radius = radius * 0.35f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f))
 
             val rad = Math.toRadians(angle.toDouble()).toFloat()
             val endX = center.x + radius * kotlin.math.cos(rad)
             val endY = center.y + radius * kotlin.math.sin(rad)
             drawLine(
-                brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(magenta, cyan)),
+                brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(radarAccentAlt, radarAccent)),
                 start = center,
                 end = Offset(endX, endY),
                 strokeWidth = 3f
@@ -497,8 +497,8 @@ private fun TrashActionRow(
         if (status.isNotBlank()) {
             TelosDotMatrixText(
                 text = status.uppercase(),
-                fontSize = 11.sp,
-                color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                color = telosAccentFor(0),
             )
         }
     }
@@ -515,7 +515,7 @@ private fun HeroCard(
     Column(
         modifier
             .fillMaxWidth()
-            .telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.5f)
+            .telosTechCard(borderColor = telosAccentFor(0), alpha = 0.5f)
             .padding(24.dp),
     ) {
         Text(
@@ -525,7 +525,7 @@ private fun HeroCard(
         )
         Text(
             formatBytes(readyBytes),
-            fontSize = 40.sp,
+            style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.Light,
             modifier = Modifier.padding(top = 4.dp),
         )

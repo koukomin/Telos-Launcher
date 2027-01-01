@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.component.scaffold
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.preferences.ui.theme.TelosThemeStyle
 import de.mm20.launcher2.ui.component.ProvidePerAppFontScale
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -54,9 +56,17 @@ import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
+import de.mm20.launcher2.ui.theme.LocalTelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
+import de.mm20.launcher2.ui.theme.style.TelosGlassScope
 
 /**
- * Canonical Cyber-Tech shell for Telos Virtual Apps, hubs, and sub-screens.
+ * Canonical shell for Telos Virtual Apps, hubs, and sub-screens. Chrome is
+ * token-driven ([LocalTelosTheme]): neon accent, dot-matrix uppercase subtitle
+ * and the cyber title rail exist only in LegacyNeon; other styles use the
+ * theme primary accent and plain typography. The top bar is glass only when
+ * the style's glass scope covers chrome and the host surface is not Opaque.
  *
  * - Eliminates duplicate headers, duplicate blurred glass layers, and duplicate/phantom Back
  *   buttons automatically via [LocalTelosChromeOwner] and [LocalTelosEmbeddedLauncherPage].
@@ -69,7 +79,8 @@ fun TelosAppScaffold(
     title: String? = null,
     subtitle: String? = null,
     titleContent: (@Composable () -> Unit)? = null,
-    accentColor: Color = TelosCyber.NeonCyan,
+    // Null = token accent: NeonCyan in LegacyNeon, MaterialTheme primary otherwise.
+    accentColor: Color? = null,
     appKey: String? = null,
     showTopBar: Boolean = title != null || titleContent != null,
     showBackButton: Boolean? = null,
@@ -133,6 +144,10 @@ fun TelosAppScaffold(
                 val showRail = navigationRail != null && maxWidth >= 600.dp
                 val blur = rememberVirtualAppBlur()
                 val barColor = virtualAppElevated()
+                val glassTokens = LocalTelosTheme.current.glass
+                val glassChrome = glassTokens.enabled &&
+                    glassTokens.scope == TelosGlassScope.Chrome &&
+                    LocalTelosAppSurface.current != TelosAppSurface.Opaque
 
                 Scaffold(
                     containerColor = containerColor,
@@ -142,7 +157,10 @@ fun TelosAppScaffold(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .virtualAppGlass(blur, barColor)
+                                    .then(
+                                        if (glassChrome) Modifier.virtualAppGlass(blur, barColor)
+                                        else Modifier.background(barColor)
+                                    )
                                     .windowInsetsPadding(
                                         contentWindowInsets.only(
                                             WindowInsetsSides.Top + WindowInsetsSides.Horizontal
@@ -213,13 +231,16 @@ fun TelosAdaptiveTopBarRow(
     title: String?,
     subtitle: String? = null,
     titleContent: (@Composable () -> Unit)? = null,
-    accentColor: Color = TelosCyber.NeonCyan,
+    accentColor: Color? = null,
     compactHeight: Boolean = false,
     showBackButton: Boolean,
     onBack: () -> Unit,
     onOpenSettings: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val legacyNeon = LocalTelosTheme.current.style == TelosThemeStyle.LegacyNeon
+    val resolvedAccent = accentColor
+        ?: if (legacyNeon) TelosCyber.NeonCyan else MaterialTheme.colorScheme.primary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,9 +269,9 @@ fun TelosAdaptiveTopBarRow(
             contentAlignment = Alignment.CenterStart,
         ) {
             if (titleContent != null) {
-                TelosCyberHeading { titleContent() }
+                if (legacyNeon) TelosCyberHeading { titleContent() } else titleContent()
             } else if (title != null) {
-                TelosCyberHeading {
+                val titleColumn: @Composable () -> Unit = {
                     Column {
                         Text(
                             text = title,
@@ -262,20 +283,31 @@ fun TelosAdaptiveTopBarRow(
                             color = LocalContentColor.current,
                         )
                         if (!subtitle.isNullOrBlank()) {
-                            val badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh
-                            TelosDotMatrixText(
-                                text = subtitle.uppercase(),
-                                fontSize = 10.sp,
-                                letterSpacing = 0.75.sp,
-                                color = readableTechTextColor(
-                                    badgeBg,
-                                    accentColor,
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                            )
+                            if (legacyNeon) {
+                                val badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh
+                                TelosDotMatrixText(
+                                    text = subtitle.uppercase(),
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                    letterSpacing = 0.75.sp,
+                                    color = readableTechTextColor(
+                                        badgeBg,
+                                        resolvedAccent,
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
+                                )
+                            } else {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
+                if (legacyNeon) TelosCyberHeading { titleColumn() } else titleColumn()
             }
         }
 

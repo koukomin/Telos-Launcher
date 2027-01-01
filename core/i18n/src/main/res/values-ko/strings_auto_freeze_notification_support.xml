@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">지금 동결</string>
+    <string name="freeze_ready_notification_channel">동결 준비 완료</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">앱 %1$d개 동결 준비 완료</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Island를 통해 동결</string>
+    <string name="freeze_island_notification_title">탭하여 앱 동결</string>
+    <string name="freeze_island_notification_text">Island에서 동결할 앱 %d개가 준비되었습니다. Android는 앱이 백그라운드에서 스스로 이 작업을 수행하지 못하게 하므로 탭해야 합니다.</string>
+</resources>

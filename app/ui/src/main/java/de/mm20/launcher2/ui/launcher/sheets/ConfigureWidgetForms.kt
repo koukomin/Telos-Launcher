@@ -384,7 +384,7 @@ fun ColumnScope.ConfigureFavoritesWidget(
                         ) {
 
                             SwitchPreference(
-                                title = stringResource(I18nR.string.preference_edit_button),
+                                title = stringResource(I18nR.string.preference_favorites_widget_edit_button),
                                 iconPadding = false,
                                 value = widget.config.editButton,
                                 onValueChanged = {

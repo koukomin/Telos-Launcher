@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Atskaņošanas un pārsūtīšanas laikā atstāt mobilos datus ieslēgtus</string>
+    <string name="battery_protect_active_data_summary">Mobilie dati paliek ieslēgti, kamēr tiek konstatētas Telos lejupielādes, audio atskaņošana vai mobilā tīkla datplūsma. Pirms datu izslēgšanas tiek gaidītas 30 sekundes bez aktivitātes. Ja aktivitāti nevar pārbaudīt, dati paliek ieslēgti; dažas citu lietotņu straumes var netikt konstatētas.</string>
+    <string name="battery_weather_owned_data_summary">Atrašanās vietas noteikšana tiek ieslēgta uz aptuveni 45 sekundēm. Mobilie dati tiek īslaicīgi atkārtoti ieslēgti tikai tad, ja Telos tos izslēdza šajā izslēgtā ekrāna periodā.</string>
+    <string name="battery_sync_owned_data_summary">Tiek pieprasīta kontu sinhronizācija. Mobilie dati tiek īslaicīgi atkārtoti ieslēgti tikai tad, ja Telos tos izslēdza šajā izslēgtā ekrāna periodā.</string>
+</resources>

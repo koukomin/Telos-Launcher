@@ -90,6 +90,7 @@ import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.ui.component.TelosCommandHud
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosFloatingGlassToolbar
 import de.mm20.launcher2.ui.component.TelosHudAction
@@ -641,7 +642,7 @@ fun SystemAppsTab(
                                 label = stringResource(I18nR.string.filter_all),
                                 selected = filter == FreezeDeskFilter.All,
                                 badge = apps.size.takeIf { it > 0 }?.toString(),
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 onClick = { filterOrdinal = FreezeDeskFilter.All.ordinal },
                             ),
                             TelosHudAction(
@@ -650,7 +651,7 @@ fun SystemAppsTab(
                                 label = stringResource(I18nR.string.hf_freeze_frozen),
                                 selected = filter == FreezeDeskFilter.Frozen,
                                 badge = frozenCount.takeIf { it > 0 }?.toString(),
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 onClick = { filterOrdinal = FreezeDeskFilter.Frozen.ordinal },
                             ),
                             TelosHudAction(
@@ -659,7 +660,7 @@ fun SystemAppsTab(
                                 label = stringResource(I18nR.string.apps_filter_net_blocked),
                                 selected = filter == FreezeDeskFilter.NetBlocked,
                                 badge = blockedCount.takeIf { it > 0 }?.toString(),
-                                accent = TelosCyber.NeonMagenta,
+                                accent = telosAccentFor(2),
                                 onClick = { filterOrdinal = FreezeDeskFilter.NetBlocked.ordinal },
                             ),
                             TelosHudAction(
@@ -668,7 +669,7 @@ fun SystemAppsTab(
                                 label = stringResource(I18nR.string.apps_filter_safe_debloat),
                                 selected = filter == FreezeDeskFilter.SafeBloat,
                                 badge = safeBloatCount.takeIf { it > 0 }?.toString(),
-                                accent = TelosCyber.NeonGreen,
+                                accent = telosAccentFor(1),
                                 onClick = { filterOrdinal = FreezeDeskFilter.SafeBloat.ordinal },
                             ),
                             TelosHudAction(
@@ -676,7 +677,7 @@ fun SystemAppsTab(
                                 icon = BaseR.drawable.bolt_24px,
                                 label = stringResource(I18nR.string.freeze_dashboard_running_now),
                                 selected = filter == FreezeDeskFilter.Running,
-                                accent = TelosCyber.NeonGreen,
+                                accent = telosAccentFor(1),
                                 onClick = { filterOrdinal = FreezeDeskFilter.Running.ordinal },
                             ),
                             TelosHudAction(
@@ -684,7 +685,7 @@ fun SystemAppsTab(
                                 icon = BaseR.drawable.check_circle_24px,
                                 label = stringResource(I18nR.string.apps_batch_select_all),
                                 selected = selectedKeys.isNotEmpty() && selectedKeys.size == visible.size && visible.isNotEmpty(),
-                                accent = TelosCyber.NeonGreen,
+                                accent = telosAccentFor(1),
                                 onClick = {
                                     selectedKeys = if (selectedKeys.size == visible.size) emptySet()
                                     else visible.map { it.rowKey }.toSet()
@@ -695,14 +696,14 @@ fun SystemAppsTab(
                                 icon = if (listView) BaseR.drawable.apps_24px else BaseR.drawable.filter_alt_24px,
                                 label = stringResource(I18nR.string.preference_grid_list_style),
                                 selected = listView,
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 onClick = { listView = !listView },
                             ),
                             TelosHudAction(
                                 id = "freeze_stats",
                                 icon = BaseR.drawable.schedule_24px,
                                 label = stringResource(I18nR.string.preference_freeze_dashboard),
-                                accent = TelosCyber.NeonOrange,
+                                accent = telosAccentFor(3),
                                 onClick = { backStack.add(FreezeDashboardRoute) },
                             ),
                             TelosHudAction(
@@ -710,7 +711,7 @@ fun SystemAppsTab(
                                 icon = BaseR.drawable.settings_backup_restore_24px,
                                 label = stringResource(I18nR.string.apps_history_title),
                                 badge = historyEntries.size.takeIf { it > 0 }?.toString(),
-                                accent = TelosCyber.NeonOrange,
+                                accent = telosAccentFor(3),
                                 onClick = {
                                     if (onOpenHistory != null) onOpenHistory() else showLocalHistory = true
                                 },
@@ -730,7 +731,7 @@ fun SystemAppsTab(
                                 text = stringResource(I18nR.string.filter_all),
                                 isSelected = profileFilter < 0,
                                 onClick = { setProfileFilter(-1) },
-                                accentColor = TelosCyber.NeonCyan,
+                                accentColor = telosAccentFor(0),
                             )
                             profileTypes.forEach { type ->
                                 TelosTechPill(
@@ -745,10 +746,10 @@ fun SystemAppsTab(
                                     isSelected = profileFilter == type.ordinal,
                                     onClick = { setProfileFilter(type.ordinal) },
                                     accentColor = when (type) {
-                                        Profile.Type.Personal -> TelosCyber.NeonCyan
-                                        Profile.Type.Work -> TelosCyber.NeonOrange
-                                        Profile.Type.Private -> TelosCyber.NeonMagenta
-                                        Profile.Type.Clone -> TelosCyber.NeonGreen
+                                        Profile.Type.Personal -> telosAccentFor(0)
+                                        Profile.Type.Work -> telosAccentFor(3)
+                                        Profile.Type.Private -> telosAccentFor(2)
+                                        Profile.Type.Clone -> telosAccentFor(1)
                                     },
                                 )
                             }
@@ -768,7 +769,7 @@ fun SystemAppsTab(
                                 text = "${stringResource(I18nR.string.apps_sort_title)}: $sortLabel",
                                 isSelected = sort != FreezeDeskSort.Name,
                                 onClick = { showSortMenu = true },
-                                accentColor = TelosCyber.NeonCyan,
+                                accentColor = telosAccentFor(0),
                             )
                             TelosDropdownMenu(
                                 expanded = showSortMenu,
@@ -807,13 +808,13 @@ fun SystemAppsTab(
                                         FreezeDeskFilter.Dormant.ordinal
                                     }
                                 },
-                                accentColor = TelosCyber.NeonOrange,
+                                accentColor = telosAccentFor(3),
                             )
                         }
                         listOf(
-                            FreezeDeskFilter.User to (I18nR.string.netfw_filter_user to TelosCyber.NeonGreen),
-                            FreezeDeskFilter.System to (I18nR.string.netfw_filter_system to TelosCyber.NeonOrange),
-                            FreezeDeskFilter.Bloat to (I18nR.string.freeze_desk_filter_bloat to TelosCyber.NeonMagenta),
+                            FreezeDeskFilter.User to (I18nR.string.netfw_filter_user to telosAccentFor(1)),
+                            FreezeDeskFilter.System to (I18nR.string.netfw_filter_system to telosAccentFor(3)),
+                            FreezeDeskFilter.Bloat to (I18nR.string.freeze_desk_filter_bloat to telosAccentFor(2)),
                         ).forEach { (pill, meta) ->
                             TelosTechPill(
                                 text = stringResource(meta.first),
@@ -900,7 +901,7 @@ fun SystemAppsTab(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = 2.dp, top = 72.dp, bottom = 72.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
                 ) {
                     Column(
@@ -953,7 +954,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.ac_unit_24px),
                             contentDescription = stringResource(I18nR.string.apps_batch_freeze),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(0)),
                         )
                     }
                     IconButton(
@@ -963,7 +964,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.play_arrow_24px),
                             contentDescription = stringResource(I18nR.string.apps_batch_unfreeze),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonGreen),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(1)),
                         )
                     }
                     IconButton(
@@ -973,7 +974,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.wifi_off_24px),
                             contentDescription = stringResource(I18nR.string.apps_batch_block_net),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonMagenta),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(2)),
                         )
                     }
                     IconButton(
@@ -983,7 +984,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.tune_24px),
                             contentDescription = stringResource(I18nR.string.apps_preset_title),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonOrange),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(3)),
                         )
                     }
                     IconButton(
@@ -993,7 +994,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.battery_3_bar_24px),
                             contentDescription = stringResource(I18nR.string.apps_bucket_title),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(0)),
                         )
                     }
                     IconButton(
@@ -1003,7 +1004,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.speed_24px),
                             contentDescription = stringResource(I18nR.string.apps_batch_optimize),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonCyan),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(0)),
                         )
                     }
                     IconButton(
@@ -1013,7 +1014,7 @@ fun SystemAppsTab(
                         Icon(
                             painterResource(BaseR.drawable.archive_24px),
                             contentDescription = stringResource(I18nR.string.apps_batch_export_apk),
-                            tint = readableTechTextColor(toolbarBg, TelosCyber.NeonGreen),
+                            tint = readableTechTextColor(toolbarBg, telosAccentFor(1)),
                         )
                     }
                     IconButton(onClick = { selectedKeys = emptySet() }) {
@@ -1187,7 +1188,7 @@ fun SystemAppsTab(
                         if (app.frozen) {
                             StatusTagChip(
                                 text = stringResource(I18nR.string.hf_freeze_frozen),
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 iconRes = BaseR.drawable.ac_unit_24px,
                             )
                         }
@@ -1196,7 +1197,7 @@ fun SystemAppsTab(
                     // Inline quick Wi-Fi & Mobile toggles right inside the sheet (NetGuard style)
                     if (appRule != null) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Row(
@@ -1254,7 +1255,7 @@ fun SystemAppsTab(
                     uad[app.pkg]?.let { info ->
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                         ) {
                             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">دکمهٔ مرتب‌سازی دوبارهٔ موارد دلخواه</string>
+    <string name="preference_widgets_edit_button">دکمهٔ ویرایش ابزارک‌ها</string>
+    <string name="preference_favorites_widget_edit_button">دکمهٔ ویرایش ابزارک موارد دلخواه</string>
+</resources>

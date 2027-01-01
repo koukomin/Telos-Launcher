@@ -82,7 +82,6 @@ fun SearchSettingsScreen() {
 
     val plugins by viewModel.plugins.collectAsStateWithLifecycle(null)
     val hasCalendarPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.Calendar } } }
-    val hasLocationPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.LocationSearch } } }
     val hasContactPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.ContactSearch } } }
     val isTasksAppInstalled by viewModel.isTasksAppInstalled.collectAsStateWithLifecycle()
 
@@ -94,15 +93,9 @@ fun SearchSettingsScreen() {
     val hasLocationPermission by viewModel.hasLocationPermission.collectAsStateWithLifecycle(null)
 
     val favorites by viewModel.favorites.collectAsStateWithLifecycle(null)
-    val allApps by viewModel.allApps.collectAsStateWithLifecycle(null)
     val appShortcuts by viewModel.appShortcuts.collectAsStateWithLifecycle(null)
-    val calendar by viewModel.calendarSearch.collectAsStateWithLifecycle(null)
     val reminders by viewModel.remindersSearch.collectAsStateWithLifecycle(null)
-    val places by viewModel.placesSearch.collectAsStateWithLifecycle(null)
-    val contacts by viewModel.contacts.collectAsStateWithLifecycle(null)
     val calculator by viewModel.calculator.collectAsStateWithLifecycle(null)
-    val unitConverter by viewModel.unitConverter.collectAsStateWithLifecycle(null)
-    val wikipedia by viewModel.wikipedia.collectAsStateWithLifecycle(null)
     val websites by viewModel.websites.collectAsStateWithLifecycle(null)
     val radioStations by viewModel.radioStationsInSearch.collectAsStateWithLifecycle(null)
     val tvChannels by viewModel.tvChannelsInSearch.collectAsStateWithLifecycle(null)
@@ -132,14 +125,10 @@ fun SearchSettingsScreen() {
                         backStack.add(FavoritesSettingsRoute)
                     }
                 )
-                PreferenceWithSwitch(
+                Preference(
                     title = stringResource(I18nR.string.preference_search_apps),
                     summary = stringResource(I18nR.string.preference_search_apps_summary),
                     icon = BaseR.drawable.apps_24px,
-                    switchValue = allApps == true,
-                    onSwitchChanged = {
-                        viewModel.setAllApps(it)
-                    },
                     onClick = {
                         backStack.add(AppSearchSettingsRoute)
                     }
@@ -175,14 +164,10 @@ fun SearchSettingsScreen() {
                         },
                         description = stringResource(I18nR.string.missing_permission_contact_search_settings),
                     ) {
-                        PreferenceWithSwitch(
+                        Preference(
                             title = stringResource(I18nR.string.preference_search_contacts),
                             summary = stringResource(I18nR.string.preference_search_contacts_summary),
                             icon = BaseR.drawable.person_24px,
-                            switchValue = contacts == true && hasContactsPermission == true,
-                            onSwitchChanged = {
-                                viewModel.setContacts(it)
-                            },
                             onClick = {
                                 backStack.add(ContactsSettingsRoute)
                             },
@@ -209,13 +194,9 @@ fun SearchSettingsScreen() {
                         },
                         description = stringResource(I18nR.string.missing_permission_calendar_search_settings),
                     ) {
-                        PreferenceWithSwitch(
+                        Preference(
                             title = stringResource(I18nR.string.preference_search_calendar),
                             summary = stringResource(I18nR.string.preference_search_calendar_summary),
-                            switchValue = calendar == true && hasCalendarPermission == true,
-                            onSwitchChanged = {
-                                viewModel.setCalendarSearch(it)
-                            },
                             icon = BaseR.drawable.today_24px,
                             enabled = hasCalendarPermission == true,
                             onClick = {
@@ -265,27 +246,19 @@ fun SearchSettingsScreen() {
                     }
                 )
 
-                PreferenceWithSwitch(
+                Preference(
                     title = stringResource(I18nR.string.preference_search_unitconverter),
                     summary = stringResource(I18nR.string.preference_search_unitconverter_summary),
                     icon = BaseR.drawable.autorenew_24px,
-                    switchValue = unitConverter == true,
-                    onSwitchChanged = {
-                        viewModel.setUnitConverter(it)
-                    },
                     onClick = {
                         backStack.add(UnitConverterSettingsRoute)
                     }
                 )
 
-                PreferenceWithSwitch(
+                Preference(
                     title = stringResource(I18nR.string.preference_search_wikipedia),
                     summary = stringResource(I18nR.string.preference_search_wikipedia_summary),
                     icon = BaseR.drawable.wikipedia,
-                    switchValue = wikipedia == true,
-                    onSwitchChanged = {
-                        viewModel.setWikipedia(it)
-                    },
                     onClick = {
                         backStack.add(WikipediaSettingsRoute)
                     }
@@ -346,31 +319,15 @@ fun SearchSettingsScreen() {
                     },
                     description = stringResource(I18nR.string.missing_permission_location_search),
                 ) {
-                    if (hasLocationPlugins != false) {
-                        Preference(
-                            title = stringResource(I18nR.string.preference_search_locations),
-                            summary = stringResource(I18nR.string.preference_search_locations_summary),
-                            icon = BaseR.drawable.location_on_24px,
-                            enabled = hasLocationPermission == true,
-                            onClick = {
-                                backStack.add(LocationsSettingsRoute)
-                            }
-                        )
-                    } else {
-                        PreferenceWithSwitch(
-                            title = stringResource(I18nR.string.preference_search_locations),
-                            summary = stringResource(I18nR.string.preference_search_locations_summary),
-                            icon = BaseR.drawable.location_on_24px,
-                            onClick = {
-                                backStack.add(LocationsSettingsRoute)
-                            },
-                            switchValue = places == true,
-                            onSwitchChanged = {
-                                viewModel.setPlacesSearch(it)
-                            },
-                            enabled = hasLocationPermission == true,
-                        )
-                    }
+                    Preference(
+                        title = stringResource(I18nR.string.preference_search_locations),
+                        summary = stringResource(I18nR.string.preference_search_locations_summary),
+                        icon = BaseR.drawable.location_on_24px,
+                        enabled = hasLocationPermission == true,
+                        onClick = {
+                            backStack.add(LocationsSettingsRoute)
+                        }
+                    )
                 }
 
                 Preference(

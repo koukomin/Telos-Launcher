@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.androidx.exifinterface)
     testImplementation(libs.bundles.tests)
+    // Exercise actual JSON parsing in JVM unit tests (not Android's mockable stub).
+    testImplementation("org.json:json:20261213")
 }
 
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated.

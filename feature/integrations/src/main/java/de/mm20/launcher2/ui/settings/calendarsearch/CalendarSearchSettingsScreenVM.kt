@@ -9,7 +9,6 @@ import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.plugins.PluginService
-import de.mm20.launcher2.preferences.search.CalendarSearchSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -17,7 +16,6 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 class CalendarSearchSettingsScreenVM : ViewModel(), KoinComponent {
-    private val settings: CalendarSearchSettings by inject()
     private val appRepository: AppRepository by inject()
     private val pluginService: PluginService by inject()
     private val permissionsManager: PermissionsManager by inject()
@@ -33,12 +31,6 @@ class CalendarSearchSettingsScreenVM : ViewModel(), KoinComponent {
         type = PluginType.Calendar,
         enabled = true,
     )
-
-    val enabledProviders = settings.enabledProviders
-
-    fun setProviderEnabled(providerId: String, enabled: Boolean) {
-        settings.setProviderEnabled(providerId, enabled)
-    }
 
     fun requestCalendarPermission(activity: AppCompatActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Calendar)

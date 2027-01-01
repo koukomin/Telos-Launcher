@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">ความเบลอของพื้นหลังลิ้นชักแอป</string>
+    <string name="preference_drawer_background_color">สีพื้นหลังลิ้นชักแอป</string>
+    <string name="preference_drawer_background_opacity">ความทึบของพื้นหลังลิ้นชักแอป</string>
+</resources>

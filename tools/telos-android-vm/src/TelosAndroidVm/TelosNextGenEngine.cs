@@ -17,6 +17,12 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
+using GpuText = Telos.AndroidVm.VmGraphicsText;
+using GpuId = Telos.AndroidVm.VmGraphicsTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed record VmPerfSnapshot(
@@ -54,7 +60,7 @@ public static class BottleneckDoctor
             return new BottleneckAdvice("Slow Raw VNC", "Uncompressed VNC is bottlenecking FPS. Switch to scrcpy H.264.", "h264", "Switch to H.264");
         if (s.AdbReady && s.Kbps > 60000 && s.Fps < 30)
             return new BottleneckAdvice("High Bandwidth", $"{s.Kbps / 1000.0:F1} Mbps over VNC. Use scrcpy H.264 for low-latency gaming.", "h264", "Open H.264");
-        return new BottleneckAdvice("Healthy", $"{s.Fps:F0} FPS · {s.Encoding} · {s.Accel.ToUpperInvariant()} · {s.GpuMode}", "", "");
+        return new BottleneckAdvice("Healthy", $"{s.Fps:F0} FPS · {s.Encoding} · {s.Accel.ToUpperInvariant()} · " + GpuText.T(GpuId.ConfiguredDevice, s.GpuMode), "", "");
     }
 }
 
@@ -67,8 +73,8 @@ public static class QemuPerfTuningHelper
     public static bool SupportsLinuxMemfd(VmConfig cfg)
     {
         if (!PlatformInfo.IsLinux) return false;
-        if (!cfg.EnableZeroCopyMemfd && !cfg.UseFastSharedFolder &&
-            cfg.GpuBackend is not ("virgl" or "venus"))
+        if (!cfg.EnableZeroCopyMemfd && !VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion,
+            cfg.UseFastSharedFolder, cfg.FastSharedFolderConsent, cfg.IncognitoMode))
             return false;
         return Directory.Exists("/dev/shm");
     }
@@ -158,67 +164,97 @@ public static class CuratedAppCatalog
 public sealed class TelosQrHandoffServer : IDisposable
 {
     private const long MaxUploadBytes = 80L * 1024 * 1024;
-    private TcpListener? _listener;
-    private CancellationTokenSource? _cts;
-    private string _token = string.Empty;
-    private string _targetDir = string.Empty;
+    private LanSessionSafety? _session;
+    private readonly SemaphoreSlim _clientSlots = new(8, 8);
+    private readonly SemaphoreSlim _reviewSlot = new(1, 1);
+    private string _pairingUrl = string.Empty;
 
-    public bool IsRunning { get; private set; }
-    public string PairingUrl { get; private set; } = string.Empty;
-    public event Action<string, string>? PayloadReceived; // (kind: "file"|"text", valueOrPath)
+    public bool IsRunning => _session?.IsRunning == true;
+    public string PairingUrl => IsRunning ? _pairingUrl : string.Empty;
+    // The host chooses each action. Never perform a guest or clipboard action on receipt alone.
+    internal Func<string, string, LanGuestLease, CancellationToken, Task<bool>>? ReviewPayload { get; set; }
+    internal event Action? Ended;
 
-    public (string Url, WriteableBitmap? QrBitmap) Start(VmConfig cfg)
+    internal (string Url, WriteableBitmap? QrBitmap) Start(LanGuestLease guest, bool lan)
     {
         Stop();
-        _targetDir = Path.Combine(cfg.SharedFolderPath, "FromPhone");
-        Directory.CreateDirectory(_targetDir);
-        _token = Convert.ToHexString(RandomNumberGenerator.GetBytes(6)).ToLowerInvariant();
+        if (!guest.IsReady) throw new InvalidOperationException("The selected VM is not ready.");
+        var address = LanSessionSafety.SelectAddress(lan);
+        var pairingToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        string language = LanLocalization.LanguageCode(Localization.CurrentCode);
+        var listener = new TcpListener(address, 0);
+        try
+        {
+            listener.Start();
+            var session = new LanSessionSafety(listener, guest);
+            _session = session;
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            _pairingUrl = $"http://{address}:{port}/?t={pairingToken}";
+            _ = Task.Run(() => MonitorAsync(session, guest));
+            _ = Task.Run(() => AcceptLoopAsync(listener, pairingToken, session, guest, language));
+            return (_pairingUrl, TelosQrEncoder.RenderBitmap(_pairingUrl, scale: 6));
+        }
+        catch { listener.Stop(); Stop(); throw; }
+    }
 
-        var listener = new TcpListener(IPAddress.Any, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var lanIp = DetectLanIp();
-
-        _listener = listener;
-        _cts = new CancellationTokenSource();
-        IsRunning = true;
-        PairingUrl = $"http://{lanIp}:{port}/?t={_token}";
-
-        var ct = _cts.Token;
-        _ = Task.Run(() => AcceptLoopAsync(listener, ct), ct);
-        return (PairingUrl, TelosQrEncoder.RenderBitmap(PairingUrl, scale: 6));
+    private async Task MonitorAsync(LanSessionSafety session, LanGuestLease guest)
+    {
+        await session.MonitorAsync(async ct =>
+        {
+            var run = GuestTelosInstaller.ForPort(PlatformInfo.ResolveTool(PlatformInfo.AdbName), guest.Port);
+            var result = await run(["get-state"], TimeSpan.FromSeconds(3), ct);
+            return result.ExitCode == 0 && result.Stdout.Trim() == "device";
+        });
+        Ended?.Invoke();
     }
 
     public void Stop()
     {
-        IsRunning = false;
-        PairingUrl = string.Empty;
-        try { _cts?.Cancel(); } catch { }
-        try { _listener?.Stop(); } catch { }
-        _listener = null;
-        _cts = null;
+        var old = Interlocked.Exchange(ref _session, null);
+        _pairingUrl = string.Empty;
+        old?.Dispose();
     }
 
-    private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
+    private async Task AcceptLoopAsync(TcpListener listener, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language)
     {
+        var ct = session.Token;
         while (!ct.IsCancellationRequested)
         {
             TcpClient? client = null;
             try
             {
                 client = await listener.AcceptTcpClientAsync(ct);
-                _ = Task.Run(() => HandleClientAsync(client, ct), ct);
+                if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
+                _ = ServeClientAsync(client, pairingToken, session, guest, language);
             }
             catch
             {
                 client?.Dispose();
-                if (ct.IsCancellationRequested) break;
+                session.Stop();
+                break;
             }
         }
     }
 
-    private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
+    private async Task ServeClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language)
     {
+        try
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
+            // NetworkStream.ReceiveTimeout does not apply to asynchronous reads.
+            deadline.CancelAfter(TimeSpan.FromMinutes(2));
+            await HandleClientAsync(client, pairingToken, session, guest, language, deadline.Token);
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
+        finally { client.Dispose(); _clientSlots.Release(); }
+    }
+
+    private async Task HandleClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language, CancellationToken ct)
+    {
+        session.EnsureReady();
+        string T(string key) => LanLocalization.Get(language, key);
+        string H(string key) => LanLocalization.Html(language, key);
+        string J(string key) => LanLocalization.Js(language, key);
         using var _ = client;
         client.ReceiveTimeout = 10_000;
         client.SendTimeout = 10_000;
@@ -227,13 +263,17 @@ public sealed class TelosQrHandoffServer : IDisposable
         var headerBuf = new byte[16 * 1024];
         int headerRead = 0;
         int headerEnd = -1;
-        while (headerRead < headerBuf.Length)
+        using (var headerDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
-            int n = await stream.ReadAsync(headerBuf.AsMemory(headerRead, headerBuf.Length - headerRead), ct);
-            if (n <= 0) return;
-            headerRead += n;
-            headerEnd = FindHeaderEnd(headerBuf, headerRead);
-            if (headerEnd >= 0) break;
+            headerDeadline.CancelAfter(TimeSpan.FromSeconds(10));
+            while (headerRead < headerBuf.Length)
+            {
+                int n = await stream.ReadAsync(headerBuf.AsMemory(headerRead, headerBuf.Length - headerRead), headerDeadline.Token);
+                if (n <= 0) return;
+                headerRead += n;
+                headerEnd = FindHeaderEnd(headerBuf, headerRead);
+                if (headerEnd >= 0) break;
+            }
         }
         if (headerEnd < 0) return;
 
@@ -242,101 +282,133 @@ public sealed class TelosQrHandoffServer : IDisposable
         if (lines.Length == 0) return;
 
         var reqParts = lines[0].Split(' ');
-        if (reqParts.Length < 2) return;
+        if (reqParts.Length != 3 || reqParts[2] is not ("HTTP/1.0" or "HTTP/1.1")) return;
         var method = reqParts[0].ToUpperInvariant();
         var rawTarget = reqParts[1];
 
-        if (!rawTarget.Contains($"t={_token}", StringComparison.Ordinal))
+        if (!VmHostSafety.QueryTokenMatches(rawTarget, "t", pairingToken))
         {
-            await SendHttpAsync(stream, "403 Forbidden", "text/plain", "Invalid pairing token.", ct);
+            await SendHttpAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", T("lan_invalid_token"), ct);
             return;
         }
 
-        if (method == "GET")
+        var path = rawTarget.Split('?', 2)[0];
+        if (method == "GET" && path == "/")
         {
             var html =
-                "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-                "<title>Telos VM Handoff</title><style>body{background:#090D16;color:#F3F4F6;font-family:sans-serif;max-width:480px;margin:24px auto;padding:16px}" +
+                $"<!doctype html><html lang='{language}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+                $"<title>Telos Android VM · {H("lan_qr_title")}</title>" +
+                "<style>body{background:#090D16;color:#F3F4F6;font-family:sans-serif;max-width:480px;margin:24px auto;padding:16px}" +
                 "input,textarea,button{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:10px;border:1px solid #334155;background:#111827;color:#F3F4F6}" +
                 "button{background:#4F46E5;border:none;font-weight:bold;cursor:pointer}</style></head><body>" +
-                "<h2>Telos Android VM Handoff</h2><p>Send a link, text, photo, or APK straight to your desktop VM.</p>" +
-                $"<form method='post' action='/text?t={_token}'><textarea name='msg' rows='3' placeholder='Paste URL or clipboard text...'></textarea><button type='submit'>Send Text / Link</button></form>" +
-                $"<form method='post' action='/upload?t={_token}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>Send File / APK</button></form>" +
-                "<p id='s'></p><script>async function up(){const f=document.getElementById('f').files[0];if(!f)return;const s=document.getElementById('s');s.textContent='Sending...';" +
-                $"const r=await fetch('/upload?t={_token}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();}}</script></body></html>";
+                $"<h2>Telos Android VM · {H("lan_qr_title")}</h2><p>{H("lan_qr_web_notice")}</p>" +
+                $"<form method='post' action='/text?t={pairingToken}'><textarea name='msg' rows='3' placeholder='{H("lan_paste_url")}'></textarea><button type='submit'>{H("lan_send_text_link")}</button></form>" +
+                $"<form method='post' action='/upload?t={pairingToken}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>{H("lan_send_file_apk")}</button></form>" +
+                "<p id='s'></p><script>async function up(){const f=document.getElementById('f').files[0];if(!f)return;const s=document.getElementById('s');s.textContent=" + J("lan_sending") + ";try{" +
+                $"const r=await fetch('/upload?t={pairingToken}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();" +
+                "}catch{s.textContent=" + J("lan_handoff_failed") + "}}</script></body></html>";
             await SendHttpAsync(stream, "200 OK", "text/html; charset=utf-8", html, ct);
             return;
         }
 
         if (method == "POST")
         {
-            long contentLen = 0;
-            foreach (var l in lines.Skip(1))
+            if (path is not ("/text" or "/upload"))
             {
-                if (l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase) &&
-                    long.TryParse(l["Content-Length:".Length..].Trim(), out var parsed))
-                    contentLen = parsed;
-            }
-            if (contentLen <= 0 || contentLen > MaxUploadBytes)
-            {
-                await SendHttpAsync(stream, "413 Payload Too Large", "text/plain", "Empty or >80MB payload rejected.", ct);
+                await SendHttpAsync(stream, "404 Not Found", "text/plain; charset=utf-8", T("lan_not_found"), ct);
                 return;
             }
-
-            int bodyStart = headerEnd + 4;
-            int alreadyRead = headerRead - bodyStart;
-
-            if (rawTarget.StartsWith("/text", StringComparison.OrdinalIgnoreCase))
+            if (!_reviewSlot.Wait(0))
             {
-                var body = new byte[Math.Min(contentLen, 64 * 1024)];
-                int copied = Math.Min(alreadyRead, body.Length);
-                if (copied > 0) Buffer.BlockCopy(headerBuf, bodyStart, body, 0, copied);
-                while (copied < body.Length)
+                await SendHttpAsync(stream, "409 Conflict", "text/plain; charset=utf-8", T("lan_review_busy"), ct);
+                return;
+            }
+            try
+            {
+                var lengthHeaders = lines.Skip(1).Where(l => l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (lengthHeaders.Count != 1 || lines.Skip(1).Any(l => l.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase)) ||
+                    !long.TryParse(lengthHeaders[0]["Content-Length:".Length..].Trim(), out long contentLen))
                 {
-                    int n = await stream.ReadAsync(body.AsMemory(copied, body.Length - copied), ct);
-                    if (n <= 0) break;
-                    copied += n;
+                    await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_content_length"), ct);
+                    return;
                 }
-                var form = Encoding.UTF8.GetString(body, 0, copied);
-                var text = form.StartsWith("msg=", StringComparison.Ordinal) ? Uri.UnescapeDataString(form[4..].Replace('+', ' ')) : form;
-                if (!string.IsNullOrWhiteSpace(text))
-                    PayloadReceived?.Invoke("text", text.Trim());
-                await SendHttpAsync(stream, "200 OK", "text/plain", "Sent to Telos VM!", ct);
-                return;
-            }
-
-            if (rawTarget.StartsWith("/upload", StringComparison.OrdinalIgnoreCase))
-            {
-                var m = Regex.Match(rawTarget, @"[?&]name=([^&]+)");
-                var rawName = m.Success ? Uri.UnescapeDataString(m.Groups[1].Value) : $"handoff-{DateTime.Now:HHmmss}.bin";
-                var safeName = SanitizeFileName(Path.GetFileName(rawName));
-                var destPath = Path.Combine(_targetDir, safeName);
-
-                await using (var fs = File.Create(destPath))
+                if (contentLen <= 0 || contentLen > MaxUploadBytes)
                 {
-                    long remaining = contentLen;
-                    if (alreadyRead > 0)
-                    {
-                        int toWrite = (int)Math.Min(alreadyRead, remaining);
-                        await fs.WriteAsync(headerBuf.AsMemory(bodyStart, toWrite), ct);
-                        remaining -= toWrite;
-                    }
-                    var buf = new byte[16 * 1024];
-                    while (remaining > 0)
-                    {
-                        int n = await stream.ReadAsync(buf.AsMemory(0, (int)Math.Min(buf.Length, remaining)), ct);
-                        if (n <= 0) break;
-                        await fs.WriteAsync(buf.AsMemory(0, n), ct);
-                        remaining -= n;
-                    }
+                    await SendHttpAsync(stream, "413 Payload Too Large", "text/plain; charset=utf-8", T("lan_payload_limit"), ct);
+                    return;
                 }
-                PayloadReceived?.Invoke("file", destPath);
-                await SendHttpAsync(stream, "200 OK", "text/plain", $"Received {safeName} in TelosShared/FromPhone!", ct);
-                return;
+
+                int bodyStart = headerEnd + 4;
+                int alreadyRead = headerRead - bodyStart;
+                if (alreadyRead > contentLen)
+                {
+                    await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_extra_bytes"), ct);
+                    return;
+                }
+
+                if (path == "/text")
+                {
+                    if (contentLen > 64 * 1024)
+                    {
+                        await SendHttpAsync(stream, "413 Payload Too Large", "text/plain; charset=utf-8", T("lan_text_limit"), ct);
+                        return;
+                    }
+                    var body = new byte[(int)contentLen];
+                    if (alreadyRead > 0) Buffer.BlockCopy(headerBuf, bodyStart, body, 0, alreadyRead);
+                    await stream.ReadExactlyAsync(body.AsMemory(alreadyRead), ct);
+                    ct.ThrowIfCancellationRequested();
+                    var form = Encoding.UTF8.GetString(body);
+                    var text = form.StartsWith("msg=", StringComparison.Ordinal) ? Uri.UnescapeDataString(form[4..].Replace('+', ' ')) : form;
+                    session.EnsureReady();
+                    var review = ReviewPayload;
+                    bool approved = !string.IsNullOrWhiteSpace(text) && review != null &&
+                        await review("text", text, guest, ct);
+                    await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain; charset=utf-8",
+                        approved ? T("lan_handoff_approved") : T("lan_handoff_rejected"), ct);
+                    return;
+                }
+
+                if (path == "/upload")
+                {
+                    if (!LanSessionSafety.TryParseQuery(rawTarget, out var query) ||
+                        !query.TryGetValue("name", out var encodedName))
+                    {
+                        await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_filename_required"), ct);
+                        return;
+                    }
+                    var safeName = Uri.UnescapeDataString(encodedName);
+                    if (!VmHostSafety.IsSafeSharedName(safeName) ||
+                        safeName.Any(c => char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format))
+                    {
+                        await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_filename_unsafe"), ct);
+                        return;
+                    }
+                    // Incoming bytes stay in a private temporary directory, never in the
+                    // automatic shared-folder bridge. Only an explicit host action publishes them.
+                    var pending = Directory.CreateTempSubdirectory("telos-handoff-");
+                    var destPath = Path.Combine(pending.FullName, safeName);
+                    try
+                    {
+                        await VmHostSafety.ReceiveHandoffFileAsync(stream, headerBuf.AsMemory(bodyStart, alreadyRead),
+                            contentLen, MaxUploadBytes, destPath, ct);
+                        session.EnsureReady();
+                        var review = ReviewPayload;
+                        bool approved = review != null && await review("file", destPath, guest, ct);
+                        await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain; charset=utf-8",
+                            approved ? T("lan_handoff_approved") : T("lan_handoff_rejected"), ct);
+                    }
+                    finally
+                    {
+                        VmHostSafety.TryDelete(destPath);
+                        try { pending.Delete(recursive: false); } catch (IOException) { }
+                    }
+                    return;
+                }
             }
+            finally { _reviewSlot.Release(); }
         }
 
-        await SendHttpAsync(stream, "404 Not Found", "text/plain", "Not found.", ct);
+        await SendHttpAsync(stream, "404 Not Found", "text/plain; charset=utf-8", T("lan_not_found"), ct);
     }
 
     private static int FindHeaderEnd(byte[] buf, int len)
@@ -350,37 +422,11 @@ public sealed class TelosQrHandoffServer : IDisposable
     private static async Task SendHttpAsync(NetworkStream s, string status, string contentType, string body, CancellationToken ct)
     {
         var bodyBytes = Encoding.UTF8.GetBytes(body);
-        var hdr = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\n\r\n";
+        var hdr = $"HTTP/1.1 {status}\r\nContent-Type: {contentType}\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n\r\n";
         var hdrBytes = Encoding.ASCII.GetBytes(hdr);
         await s.WriteAsync(hdrBytes, ct);
         await s.WriteAsync(bodyBytes, ct);
         await s.FlushAsync(ct);
-    }
-
-    private static string SanitizeFileName(string name)
-    {
-        var cleaned = new string(name.Where(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_').ToArray());
-        return string.IsNullOrWhiteSpace(cleaned) ? $"handoff-{DateTime.Now:HHmmss}.bin" : cleaned;
-    }
-
-    private static string DetectLanIp()
-    {
-        try
-        {
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != OperationalStatus.Up ||
-                    ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
-                    continue;
-                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
-                {
-                    if (ua.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ua.Address))
-                        return ua.Address.ToString();
-                }
-            }
-        }
-        catch { }
-        return "127.0.0.1";
     }
 
     public void Dispose() => Stop();
@@ -624,7 +670,7 @@ public sealed class AppNetRule
 }
 
 /// <summary>
-/// Manages per-app network restrictions and guest throttling presets (Unlimited / 4G / 3G / Offline).
+/// Manages Android per-app background network restrictions, not a host firewall.
 /// </summary>
 public static class PerAppNetworkControl
 {
@@ -660,29 +706,13 @@ public static class PerAppNetworkControl
         if (!m.Success) return $"Could not resolve UID for {rule.PackageName} (is it installed?).";
         var uid = m.Groups[1].Value;
         var verb = rule.Blocked ? "add" : "remove";
-        await AdbTcpClient.SendShellAsync(adbPort, $"cmd netpolicy {verb} restrict-background-blacklist {uid}", 3000);
-        return $"{rule.PackageName} (uid {uid}): {(rule.Blocked ? "background network restricted" : "network restored")}.";
+        var reply = await AdbTcpClient.SendShellAsync(adbPort, $"cmd netpolicy {verb} restrict-background-blacklist {uid}", 3000);
+        return reply == null
+            ? NetText.T(NetId.BackgroundUnconfirmed, rule.PackageName)
+            : NetText.T(rule.Blocked ? NetId.BackgroundRequestRestrict : NetId.BackgroundRequestRemove, rule.PackageName, uid);
     }
 
-    public static async Task<string> ApplyThrottleProfileAsync(int adbPort, string profile)
-    {
-        switch ((profile ?? "unlimited").ToLowerInvariant())
-        {
-            case "offline":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode enable", 3000);
-                return "Network profile: Offline (Airplane Mode ON).";
-            case "3g":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                await AdbTcpClient.SendShellAsync(adbPort, "svc wifi enable; settings put global private_dns_mode off", 3000);
-                return "Network profile: 3G emulation tag active (use host tc/netem on Linux for exact latency shaping).";
-            case "4g":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                return "Network profile: 4G balanced active.";
-            default:
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                return "Network profile: Unlimited full speed.";
-        }
-    }
+
 }
 
 /// <summary>

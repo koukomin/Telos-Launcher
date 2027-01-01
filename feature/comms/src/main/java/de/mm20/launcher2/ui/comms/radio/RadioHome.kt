@@ -66,7 +66,8 @@ import de.mm20.launcher2.comms.repository.RadioRepository
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.comms.radioStationSubtitle
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
+import androidx.compose.foundation.shape.CircleShape
 import de.mm20.launcher2.ui.component.telosTechSurface
 import org.koin.compose.koinInject
 
@@ -127,7 +128,7 @@ fun RadioEqualizer(animate: Boolean, color: Color, modifier: Modifier = Modifier
     } else listOf(0.6f, 1f, 0.45f)
     Row(modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
         phases.forEach { f ->
-            Box(Modifier.width(3.dp).height((16 * f).dp).clip(RoundedCornerShape(1.dp)).background(color))
+            Box(Modifier.width(3.dp).height((16 * f).dp).clip(CircleShape).background(color))
         }
     }
 }
@@ -190,13 +191,13 @@ fun RadioStationCard(
         label = "cardTint",
     )
     val low = MaterialTheme.colorScheme.surfaceContainerLow
-    val cardShape = RoundedCornerShape(12.dp)
+    val cardShape = MaterialTheme.shapes.medium
     Row(
         modifier
             .fillMaxWidth()
             .pressScale(reduce, onClick = { if (uiSettings.tapPlays) player.toggleStation(station) else onLongClick() }, onLongClick = onLongClick)
             .telosTechSurface(
-                borderColor = if (playing) TelosCyber.NeonGreen else TelosCyber.NeonCyan.copy(alpha = 0.65f),
+                borderColor = if (playing) telosAccentFor(1) else telosAccentFor(0).copy(alpha = 0.65f),
                 shape = cardShape,
             )
             .clip(cardShape)

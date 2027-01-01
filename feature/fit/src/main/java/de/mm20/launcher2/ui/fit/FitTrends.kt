@@ -20,7 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
@@ -88,10 +91,18 @@ internal fun FitTrendsPane(
     onMetricChange: (FitTrendMetric) -> Unit,
     onHistoryPermission: () -> Unit,
     onRead: () -> Unit,
+    openWeightEntry: Boolean = false,
+    onWeightEntryOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var weightEntry by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openWeightEntry) {
+        if (openWeightEntry) {
+            onWeightEntryOpened()
+            weightEntry = ""
+        }
+    }
     var weightRevision by remember { mutableIntStateOf(0) }
     val today = LocalDate.now()
     var count by rememberSaveable { mutableIntStateOf(7) }
@@ -137,8 +148,8 @@ internal fun FitTrendsPane(
         dates.mapIndexed { index, date ->
             when (metric) {
                 FitTrendMetric.Energy, FitTrendMetric.Protein ->
-                    nutrition[index]?.takeIf { it.complete }?.total
-                else -> history.values[date] ?: local[date]
+                    nutrition[index]?.takeIf { it.complete }?.total?.takeIf { it.isFinite() && it >= 0.0 }
+                else -> (history.values[date] ?: local[date])?.takeIf { it.isFinite() && it >= 0.0 }
             }
         }
     }
@@ -150,17 +161,39 @@ internal fun FitTrendsPane(
         FitTrendMetric.Steps -> ""
     }
     val observed = values.count { it != null }
-    fun format(number: Double): String = (if (metric == FitTrendMetric.Steps) "%,.0f" else "%,.1f").format(number) + " $unit"
-    val formatter = remember { DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()) }
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val numberFormat = remember(locale, metric) {
+        java.text.NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = if (metric == FitTrendMetric.Steps) 0 else 1
+            minimumFractionDigits = if (metric == FitTrendMetric.Steps) 0 else 1
+        }
+    }
+    fun format(number: Double): String =
+        (numberFormat.format(number) + " " + unit).trim()
+    val formatter = remember(locale) {
+        DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale)
+    }
+    val metricTitle = stringResource(when (metric) {
+        FitTrendMetric.Energy -> I18nR.string.fit_calories
+        FitTrendMetric.Protein -> I18nR.string.fit_protein
+        FitTrendMetric.Weight -> I18nR.string.fit_weight
+        FitTrendMetric.Steps -> I18nR.string.fit_steps
+        FitTrendMetric.Sleep -> I18nR.string.au_music_sleep
+    })
     weightEntry?.let { current ->
-        val amount = FitServing.amount(current, max = 750.0)
+        val amount = FitServing.amount(current, max = 500.0)?.takeIf { it >= 1.0 }
         AlertDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { weightEntry = null },
             title = { Text(stringResource(I18nR.string.fit_weight)) },
             text = {
-                OutlinedTextField(current, { weightEntry = it.take(9) }, label = { Text("kg") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                OutlinedTextField(
+                    current, { weightEntry = it.take(9) },
+                    label = { Text(stringResource(I18nR.string.fit_weight) + " (kg)") },
+                    supportingText = { Text(stringResource(I18nR.string.fit_weight_entry_range)) },
+                    isError = current.isNotBlank() && amount == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
+                )
             },
             confirmButton = {
                 TextButton(enabled = amount != null, onClick = {
@@ -175,7 +208,11 @@ internal fun FitTrendsPane(
             dismissButton = { TextButton(onClick = { weightEntry = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
     }
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
+    LazyColumn(
+        Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         item {
             Text(stringResource(I18nR.string.fit_trends), style = MaterialTheme.typography.headlineSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,10 +249,35 @@ internal fun FitTrendsPane(
             if (isHealth && history.slow) Text(stringResource(I18nR.string.fit_health_slow))
             if (isHealth && history.failed) Text(stringResource(I18nR.string.fit_health_read_error))
         }
+        if (observed == 0) item {
+            if (isHealth && health.connection == FitConnection.Checking) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else if (!history.failed && !history.needsPermission) {
+                Text(
+                    stringResource(I18nR.string.fit_trend_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (observed > 0) item {
             val all = values.filterNotNull()
             Text(stringResource(I18nR.string.fit_daily_average, format(all.average())))
-            FitTrendChart(values)
+            // Latest + range: the chart's y-axis is scaled to the data, so the
+            // numbers must be visible, not only implied by the line shape.
+            values.lastOrNull { it != null }?.let {
+                Text(stringResource(I18nR.string.fit_latest_value, format(it)))
+            }
+            Text(stringResource(
+                I18nR.string.fit_range_value,
+                format(all.min()), format(all.max()),
+            ))
+            val chartDescription = stringResource(
+                I18nR.string.fit_chart_summary, metricTitle,
+                stringResource(I18nR.string.fit_daily_average, format(all.average())) + ". " +
+                    stringResource(I18nR.string.fit_range_value, format(all.min()), format(all.max())) + ". " +
+                    stringResource(I18nR.string.fit_trend_coverage, observed, count),
+            )
+            FitTrendChart(values, chartDescription)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(dates.first().format(formatter))
                 Text(dates.last().format(formatter))
@@ -234,17 +296,21 @@ internal fun FitTrendsPane(
             }
         }
     }
+    }
 }
 
 @Composable
-private fun FitTrendChart(values: List<Double?>) {
-    val points = remember(values) { values.filterNotNull() }
+private fun FitTrendChart(values: List<Double?>, description: String) {
+    val points = remember(values) { values.filterNotNull().filter { it.isFinite() } }
     val adjacent = remember(values) { FitTrendData.adjacent(values) }
     val min = points.minOrNull() ?: return
     val spread = ((points.maxOrNull() ?: min) - min).coerceAtLeast(0.1)
     val color = MaterialTheme.colorScheme.primary
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().heightIn(min = 136.dp)) {
+    Canvas(
+        Modifier.fillMaxWidth().heightIn(min = 136.dp)
+            .clearAndSetSemantics { contentDescription = description }
+    ) {
         fun x(index: Int) = 5.dp.toPx() + (size.width - 10.dp.toPx()) * index / values.lastIndex.coerceAtLeast(1)
         fun y(value: Double) = size.height * (0.9f - 0.8f * ((value - min) / spread).toFloat())
         repeat(3) { line ->

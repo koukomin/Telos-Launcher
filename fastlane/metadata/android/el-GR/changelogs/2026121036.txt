@@ -1,0 +1,3 @@
+- i18n(flashlight): localize all supported language catalogs
+- feat(flashlight): clean modes sheet, fix Morse decoder buttons
+- feat(flashlight): calm modern main screen with central power control

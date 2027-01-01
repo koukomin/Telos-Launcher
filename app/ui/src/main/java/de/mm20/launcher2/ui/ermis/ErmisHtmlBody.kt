@@ -36,11 +36,16 @@ import de.mm20.launcher2.i18n.R as I18nR
 import java.io.ByteArrayInputStream
 import java.util.Locale
 
+/** Web content keeps its theme-derived RGB, rendered as an opaque native color. */
+private fun opaqueRgb(rgb: Int): Int = android.graphics.Color.rgb(
+    (rgb ushr 16) and 255, (rgb ushr 8) and 255, rgb and 255,
+)
+
 private fun plainFallback(context: android.content.Context, plain: String, foreground: Int, background: Int): TextView =
     TextView(context).apply {
         text = plain
-        setTextColor(0xFF000000.toInt() or foreground)
-        setBackgroundColor(0xFF000000.toInt() or background)
+        setTextColor(opaqueRgb(foreground))
+        setBackgroundColor(opaqueRgb(background))
         textSize = 16f
         setPadding(24, 24, 24, 24)
         setTextIsSelectable(true)
@@ -162,7 +167,7 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
         FrameLayout(context).apply {
           try {
             val browser = WebView(context).apply {
-            setBackgroundColor(0xFF000000.toInt() or latestBackground)
+            setBackgroundColor(opaqueRgb(latestBackground))
             settings.apply {
                 javaScriptEnabled = false
                 domStorageEnabled = false
@@ -218,18 +223,18 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
           }
         }
     }, update = { container ->
-        container.setBackgroundColor(0xFF000000.toInt() or background)
+        container.setBackgroundColor(opaqueRgb(background))
         val child = container.getChildAt(0)
         if (child is TextView) {
             if (child.text?.toString() != plain) child.text = plain
-            child.setTextColor(0xFF000000.toInt() or foreground)
-            child.setBackgroundColor(0xFF000000.toInt() or background)
+            child.setTextColor(opaqueRgb(foreground))
+            child.setBackgroundColor(opaqueRgb(background))
         }
         val view = child as? WebView ?: return@AndroidView
         val key = listOf(safeHtml, foreground, background, fontScale)
         if (view.tag != key) {
             view.tag = key
-            view.setBackgroundColor(0xFF000000.toInt() or background)
+            view.setBackgroundColor(opaqueRgb(background))
             view.settings.textZoom = (fontScale * 100).toInt().coerceIn(80, 300)
             val ink = String.format(Locale.ROOT, "#%06x", foreground)
             val paper = String.format(Locale.ROOT, "#%06x", background)

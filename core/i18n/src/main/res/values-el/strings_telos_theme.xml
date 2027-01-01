@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings, Greek. -->
+<resources>
+    <string name="preference_theme_style">Στυλ θέματος</string>
+    <string name="preference_theme_style_calm">Calm Expressive</string>
+    <string name="preference_theme_style_calm_summary">Ζεστά ουδέτερα, ένα accent, απαλά σχήματα</string>
+    <string name="preference_theme_style_mono">Monochrome Instrument</string>
+    <string name="preference_theme_style_mono_summary">Μαύρο, άσπρο και ένα χρώμα σήματος</string>
+    <string name="preference_theme_style_liquid">Liquid Telos</string>
+    <string name="preference_theme_style_liquid_summary">Γυάλινη πλοήγηση και μπάρες εργαλείων</string>
+    <string name="preference_theme_style_legacy">Legacy Neon</string>
+    <string name="preference_theme_style_legacy_summary">Το κλασικό cyber look, με τα custom θέματα</string>
+    <string name="preference_theme_accent">Χρώμα accent</string>
+    <string name="preference_theme_accent_dynamic">Από ταπετσαρία</string>
+    <string name="preference_theme_accent_static">Σταθερό χρώμα</string>
+    <string name="preference_theme_dark_variant">Σκοτεινές επιφάνειες</string>
+    <string name="preference_theme_dark_soft">Απαλό σκοτεινό</string>
+    <string name="preference_theme_dark_oled">OLED μαύρο</string>
+    <string name="preference_theme_glass">Εφέ γυαλιού</string>
+    <string name="preference_theme_glass_summary">Θολές αιωρούμενες μπάρες πάνω από την ταπετσαρία</string>
+</resources>

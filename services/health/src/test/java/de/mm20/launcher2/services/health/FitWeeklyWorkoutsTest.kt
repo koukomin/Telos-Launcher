@@ -81,4 +81,12 @@ class FitWeeklyWorkoutsTest {
         assertEquals(1, rows.count { it.imported })
         assertEquals(90.0, FitWeeklyWorkouts.minutes(rows))
     }
+
+    @Test
+    fun blankProviderIdsAreNotAnIdentity() {
+        val blank = provider.copy(recordId = "")
+        val rows = FitWeeklyWorkouts.byDay(emptyList(), listOf(blank, blank.copy(title = "Other")), ownPackage, connected)
+        assertEquals(2, rows[day]?.size)
+        assertEquals(60.0, FitWeeklyWorkouts.minutes(rows[day]))
+    }
 }

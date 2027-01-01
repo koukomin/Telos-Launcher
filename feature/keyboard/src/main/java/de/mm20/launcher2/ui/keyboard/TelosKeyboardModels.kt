@@ -33,10 +33,22 @@ data class ClipboardItem(
 )
 
 object TelosKeyboardState {
+    /**
+     * Mirror of the canonical persisted setting
+     * (`SearchUiSettings.privateKeyboard` / DataStore `searchBar.privateKeyboard`),
+     * the same key the Search settings toggle writes. Never a second backing:
+     * writers go through SearchUiSettings and this state is updated from its
+     * flow (optimistically on toggle, then confirmed by the flow), so the
+     * Search toggle, keyboard settings and the toolbar can never disagree
+     * and incognito survives a restart.
+     */
     var isIncognitoMode by mutableStateOf(false)
+        internal set
+    internal var privatePreferenceLoaded by mutableStateOf(false)
+    internal var pendingPrivateEnable by mutableStateOf(false)
     internal var privateEditor by mutableStateOf(false)
     val privateMode: Boolean
-        get() = isIncognitoMode || privateEditor
+        get() = keyboardPrivacyActive(privatePreferenceLoaded, pendingPrivateEnable, isIncognitoMode, privateEditor)
 
     var currentLanguage by mutableStateOf(KeyboardLanguage.Greek)
     var alphabetExtras by mutableStateOf(false)
@@ -61,3 +73,7 @@ object TelosKeyboardState {
     var voiceActiveLanguage by mutableStateOf("el")
     var voicePartialText by mutableStateOf("")
 }
+
+/** Unknown storage state and unconfirmed enabling both disable learning and clipboard previews. */
+internal fun keyboardPrivacyActive(loaded: Boolean, pendingEnable: Boolean, enabled: Boolean, editor: Boolean): Boolean =
+    !loaded || pendingEnable || enabled || editor

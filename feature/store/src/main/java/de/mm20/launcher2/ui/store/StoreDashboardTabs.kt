@@ -74,7 +74,7 @@ import de.mm20.launcher2.store.catalog.TelosApp
 import de.mm20.launcher2.store.catalog.TelosApps
 import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.store.parser.StoreUrlParser
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import kotlinx.coroutines.launch
 
 /**
@@ -118,7 +118,7 @@ fun StoreCommandHud(
                     icon = BaseR.drawable.ic_glyph_sync,
                     label = stringResource(I18nR.string.hc_update_all_count, updateCount),
                     selected = true,
-                    accent = TelosCyber.NeonOrange,
+                    accent = telosAccentFor(3),
                     onClick = onUpdateAll,
                 )
             )
@@ -147,10 +147,10 @@ fun StoreCommandHud(
                     },
                     selected = filter == f,
                     accent = when (f) {
-                        StoreFilter.Updates -> TelosCyber.NeonOrange
-                        StoreFilter.Installed -> TelosCyber.NeonGreen
-                        StoreFilter.NotInstalled -> TelosCyber.NeonMagenta
-                        else -> TelosCyber.NeonCyan
+                        StoreFilter.Updates -> telosAccentFor(3)
+                        StoreFilter.Installed -> telosAccentFor(1)
+                        StoreFilter.NotInstalled -> telosAccentFor(2)
+                        else -> telosAccentFor(0)
                     },
                     onClick = { onFilter(f) },
                 )
@@ -395,7 +395,7 @@ fun RecommendedTab(
             items(RecommendedApps.forCategory(category), key = { "${category.name}_${it.name}" }) { app ->
                 val isTracked = StoreUrlParser.toUrl(app.source).lowercase() in tracked
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.source.projectPageUrl()))) }
@@ -462,10 +462,10 @@ fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) -> Unit, o
         }
         items(shownApps.distinctBy { it.key }, key = { it.key }) { app ->
             val installed = app.key !in disabled
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(Modifier.size(48.dp), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Surface(Modifier.size(48.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
                             Box(contentAlignment = Alignment.Center) {
                                 androidx.compose.foundation.Image(painterResource(app.iconRes), contentDescription = null, modifier = Modifier.size(40.dp))
                             }

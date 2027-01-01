@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
@@ -39,11 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private val CyanNeon = Color(0xFF00F2FE)
-private val PinkNeon = Color(0xFFFF007F)
-private val PurpleNeon = Color(0xFF8A2BE2)
-private val DarkBg = Color(0xFF0D0E15)
 
 @Composable
 fun CyberRadialGauge(
@@ -53,9 +48,17 @@ fun CyberRadialGauge(
     subtitle: String,
     modifier: Modifier = Modifier,
     size: Dp = 120.dp,
-    primaryColor: Color = CyanNeon,
-    accentColor: Color = PinkNeon,
+    primaryColor: Color? = null,
+    accentColor: Color? = null,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    val plate = TelosSurfaceTokens.cardOpaque()
+    val primary = readableTechTextColor(plate, primaryColor ?: telosAccentFor(0), colors.onSurface)
+    val accent = readableTechTextColor(plate, accentColor ?: telosAccentFor(2), colors.onSurface)
+    val valueColor = readableTechTextColor(plate, colors.onSurface)
+    val subtitleColor = readableTechTextColor(plate, colors.onSurfaceVariant, valueColor)
+    val trackColor = colors.onSurface.copy(alpha = 0.12f)
     val animatedProgress by animateFloatAsState(
         targetValue = value.coerceIn(0f, 1f),
         animationSpec = tween(durationMillis = 600),
@@ -65,16 +68,16 @@ fun CyberRadialGauge(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkBg.copy(alpha = 0.85f))
-            .border(1.dp, Brush.horizontalGradient(listOf(primaryColor.copy(alpha = 0.5f), accentColor.copy(alpha = 0.5f))), RoundedCornerShape(16.dp))
+            .clip(shape)
+            .background(plate)
+            .border(1.dp, Brush.horizontalGradient(listOf(primary.copy(alpha = 0.5f), accent.copy(alpha = 0.5f))), shape)
             .padding(16.dp)
     ) {
         Text(
             text = title.uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = primaryColor,
+            color = primary,
             letterSpacing = 1.5.sp,
             fontFamily = FontFamily.Monospace,
         )
@@ -89,7 +92,7 @@ fun CyberRadialGauge(
 
                 // Background track arc (240 degrees)
                 drawArc(
-                    color = Color.White.copy(alpha = 0.08f),
+                    color = trackColor,
                     startAngle = 150f,
                     sweepAngle = 240f,
                     useCenter = false,
@@ -102,9 +105,9 @@ fun CyberRadialGauge(
                 val sweepAngle = 240f * animatedProgress
                 drawArc(
                     brush = Brush.sweepGradient(
-                        0.0f to primaryColor,
-                        0.5f to accentColor,
-                        1.0f to primaryColor,
+                        0.0f to primary,
+                        0.5f to accent,
+                        1.0f to primary,
                     ),
                     startAngle = 150f,
                     sweepAngle = sweepAngle,
@@ -120,7 +123,7 @@ fun CyberRadialGauge(
                     text = valueText,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color.White,
+                    color = valueColor,
                     fontFamily = FontFamily.Monospace,
                 )
             }
@@ -131,7 +134,7 @@ fun CyberRadialGauge(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.7f),
+            color = subtitleColor,
             fontFamily = FontFamily.Monospace,
         )
     }
@@ -144,6 +147,13 @@ fun CyberWaveformChart(
     history: List<Pair<Long, Long>>, // (dl, ul) history
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    val plate = TelosSurfaceTokens.cardOpaque()
+    val downloadColor = readableTechTextColor(plate, telosAccentFor(0), colors.onSurface)
+    val uploadColor = readableTechTextColor(plate, telosAccentFor(2), colors.onSurface)
+    val valueColor = readableTechTextColor(plate, colors.onSurface)
+    val gridColor = colors.onSurface.copy(alpha = 0.12f)
     val pulse = rememberInfiniteTransition(label = "wave")
     val scan by pulse.animateFloat(
         0f, 1f,
@@ -158,9 +168,9 @@ fun CyberWaveformChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkBg.copy(alpha = 0.85f))
-            .border(1.dp, Brush.horizontalGradient(listOf(CyanNeon.copy(alpha = 0.5f), PurpleNeon.copy(alpha = 0.5f))), RoundedCornerShape(16.dp))
+            .clip(shape)
+            .background(plate)
+            .border(1.dp, Brush.horizontalGradient(listOf(downloadColor.copy(alpha = 0.5f), uploadColor.copy(alpha = 0.5f))), shape)
             .padding(16.dp)
     ) {
         Row(
@@ -172,7 +182,7 @@ fun CyberWaveformChart(
                     text = stringResource(I18nR.string.net_waveform_title),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = CyanNeon,
+                    color = downloadColor,
                     letterSpacing = 1.5.sp,
                     fontFamily = FontFamily.Monospace,
                 )
@@ -184,7 +194,7 @@ fun CyberWaveformChart(
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = valueColor,
                     fontFamily = FontFamily.Monospace,
                 )
             }
@@ -203,7 +213,7 @@ fun CyberWaveformChart(
             for (i in 1..3) {
                 val y = height * (i / 4f)
                 drawLine(
-                    color = Color.White.copy(alpha = 0.05f),
+                    color = gridColor,
                     start = Offset(0f, y),
                     end = Offset(width, y),
                     strokeWidth = 1.dp.toPx(),
@@ -241,23 +251,27 @@ fun CyberWaveformChart(
                 ulFill.lineTo(width, height)
                 ulFill.close()
 
-                drawPath(dlFill, CyanNeon.copy(alpha = glow * 0.22f))
-                drawPath(ulFill, PinkNeon.copy(alpha = glow * 0.18f))
+                drawPath(dlFill, downloadColor.copy(alpha = glow * 0.22f))
+                drawPath(ulFill, uploadColor.copy(alpha = glow * 0.18f))
                 drawPath(
                     path = dlPath,
-                    color = CyanNeon,
+                    color = downloadColor,
                     style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
                 )
                 drawPath(
                     path = ulPath,
-                    color = PinkNeon,
-                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
+                    color = uploadColor,
+                    style = Stroke(
+                        width = 2.5.dp.toPx(),
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                    ),
                 )
             }
             val sx = width * scan
             drawLine(
                 brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, CyanNeon.copy(alpha = 0.85f), Color.Transparent),
+                    listOf(Color.Transparent, downloadColor.copy(alpha = 0.85f), Color.Transparent),
                     startX = sx - 28f,
                     endX = sx + 28f,
                 ),

@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.SearchEmptyState
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.TelosSearchTopBar
@@ -208,9 +208,9 @@ fun NotesScreen() {
                                 else -> stringResource(I18nR.string.notes_title)
                             },
                             statusColor = when (filter) {
-                                NotesFilter.Notes -> TelosCyber.NeonCyan
-                                NotesFilter.Archive -> TelosCyber.NeonOrange
-                                NotesFilter.Trash -> TelosCyber.NeonMagenta
+                                NotesFilter.Notes -> telosAccentFor(0)
+                                NotesFilter.Archive -> telosAccentFor(3)
+                                NotesFilter.Trash -> telosAccentFor(2)
                             },
                             modifier = Modifier.weight(1f),
                         )
@@ -294,7 +294,7 @@ fun NotesScreen() {
                             text = l,
                             isSelected = label == l,
                             onClick = { vm.label.value = if (label == l) null else l },
-                            accentColor = TelosCyber.accentFor(l.hashCode()),
+                            accentColor = telosAccentFor(l.hashCode()),
                         )
                     }
                 }

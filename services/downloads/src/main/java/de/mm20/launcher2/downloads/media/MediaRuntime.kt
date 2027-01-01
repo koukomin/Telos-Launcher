@@ -3,7 +3,7 @@ package de.mm20.launcher2.downloads.media
 import android.content.Context
 import de.mm20.launcher2.downloads.DownloadException
 import de.mm20.launcher2.downloads.ErrorKind
-import de.mm20.launcher2.downloads.logic.CookieFiles
+import de.mm20.launcher2.downloads.logic.CookieFileStore
 import de.mm20.launcher2.downloads.logic.MediaFormats
 import de.mm20.launcher2.downloads.logic.MediaInfo
 import de.mm20.launcher2.downloads.logic.MediaInfoParser
@@ -26,45 +26,57 @@ class MediaRuntime(private val context: Context) {
 
     val isAvailable: Boolean get() = backend != null
 
-    val cookiesFile: File get() = File(File(context.filesDir, "downloads/media").also { it.mkdirs() }, "cookies.txt")
+    private val cookiesFile: File get() = File(File(context.filesDir, "downloads/media").also { it.mkdirs() }, "cookies.txt")
 
-    val hasCookies: Boolean get() = cookiesFile.let { it.exists() && it.length() > 0 }
-
-    /** Saves a cookies.txt the user picked. @return the number of cookies, 0 (and nothing saved) when it is not a cookies.txt */
-    fun importCookies(text: String): Int {
-        val n = CookieFiles.countCookies(text)
-        if (n > 0) cookiesFile.writeText(text)
-        return n
+    private val cookieStore by lazy { CookieFileStore(cookiesFile) }
+    private val cookieSessionDirectory by lazy {
+        File(context.cacheDir, "telos-media-cookie-sessions").also { dir ->
+            // Once per MediaRuntime process: a previous process may have died before
+            // deleting its disposable jars. Never reuse them as authorization.
+            dir.listFiles()?.filter { it.isFile && it.name.startsWith(CookieFileStore.SNAPSHOT_PREFIX) &&
+                it.name.endsWith(".txt") }?.forEach { it.delete() }
+        }
     }
+    val hasCookies: Boolean get() = cookieStore.hasCookies
 
-    /** Adds the cookies of a web view for [url] to the cookies.txt (other sites stay) */
-    fun addCookieHeader(url: String, header: String): Int {
-        val fresh = CookieFiles.fromHeader(url, header)
-        val n = CookieFiles.countCookies(fresh)
-        if (n == 0) return 0
-        val old = if (hasCookies) cookiesFile.readText().lines().filter { it.isNotBlank() && !it.startsWith("# Netscape") } else emptyList()
-        val keep = old.filter { l -> val d = l.split('\t').firstOrNull().orEmpty(); fresh.lines().none { it.startsWith(d + "\t") } }
-        cookiesFile.writeText(CookieFiles.HEADER + "\n" + keep.joinToString("\n") + (if (keep.isEmpty()) "" else "\n") + fresh.lines().drop(1).joinToString("\n"))
-        return n
-    }
+    /** Reserve a mutation before an asynchronous document read or browser import. */
+    fun beginCookieImport(): Long = cookieStore.beginMutation()
+    fun cancelCookieImport(request: Long) = cookieStore.cancelMutation(request)
+
+    /** Null means another user action superseded the asynchronous import. */
+    fun importCookies(text: String, request: Long): Int? = cookieStore.importText(text, request)
+    fun importCookies(text: String): Int = importCookies(text, beginCookieImport()) ?: 0
+
+    /** Adds host-specific cookies from the selected WebView; explicitly imported rows remain. */
+    fun addCookieHeader(url: String, header: String, request: Long): Int? = cookieStore.addHeader(url, header, request)
+    fun addCookieHeader(url: String, header: String): Int = addCookieHeader(url, header, beginCookieImport()) ?: 0
 
     fun clearCookies() {
-        cookiesFile.delete()
+        cookieStore.clear()
+        // Also remove abandoned session jars from an earlier process on first access.
+        // Active runs have their own private copies and delete them on completion.
+        cookieSessionDirectory
     }
+
+    /** Keep a disposable jar for exactly the lifetime of the structured backend block. */
+    internal suspend fun <T> withCookieSnapshot(useCookies: Boolean, block: suspend (File?) -> T): T =
+        cookieStore.withSnapshot({ cookieSessionDirectory }, useCookies, block)
 
     /** Fetches title, thumbnail, duration, uploader, formats or the playlist entries. Blocking work runs on the IO dispatcher. */
     suspend fun analyze(url: String, useCookies: Boolean, proxy: String?): MediaInfo = withContext(Dispatchers.IO) {
         val b = backend ?: throw DownloadException(ErrorKind.Validation, "The video downloader is not part of this build", false)
-        val cookies = if (useCookies && hasCookies) cookiesFile.absolutePath else null
         val pid = "analyze-${System.nanoTime()}"
-        // the blocking run does not notice a cancelled coroutine: stop the process, or it would go on for a whole playlist
-        val r = coroutineScope {
-            val run = async(Dispatchers.IO) { b.run(MediaFormats.analyzeArgs(url, cookies, proxy), pid) {} }
-            try {
-                run.await()
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                b.cancel(pid)
-                throw e
+        // The backend may write changes to its --cookies file. Keep those changes session
+        // local so a late analysis can never rebuild the authoritative file after clear.
+        val r = withCookieSnapshot(useCookies) { cookies ->
+            coroutineScope {
+                val run = async(Dispatchers.IO) { b.run(MediaFormats.analyzeArgs(url, cookies?.absolutePath, proxy), pid) {} }
+                try {
+                    run.await()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    b.cancel(pid)
+                    throw e
+                }
             }
         }
         val info = MediaInfoParser.parse(r.out)

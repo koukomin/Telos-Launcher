@@ -42,8 +42,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -58,7 +56,11 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.mm20.launcher2.preferences.ui.SearchUiSettings
+import de.mm20.launcher2.preferences.ui.theme.TelosThemePrefs
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
+import de.mm20.launcher2.ui.theme.style.resolveTelosThemeTokens
 import de.mm20.launcher2.services.speech.OfflineSpeechEngine
 import de.mm20.launcher2.services.speech.SpeechRecognitionResult
 
@@ -88,6 +90,7 @@ class TelosKeyboardService :
     private val otp: OtpDetector? by kotlin.lazy { getKoin().getOrNull() }
     private val offlineSttManager: OfflineSttModelManager by inject()
     private val offlineSpeechEngine: OfflineSpeechEngine by inject()
+    private val searchUiSettings: SearchUiSettings by inject()
     private var otpConnection: android.view.inputmethod.InputConnection? = null
     private var otpAvailable by mutableStateOf(false)
     private var otpJob: Job? = null
@@ -148,6 +151,20 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         TelosKeyboardAppearance.load(applicationContext)
+        // Canonical private-keyboard setting (DataStore searchBar.privateKeyboard,
+        // shared with Settings > Search): mirror it into the IME state so a
+        // persisted ON is honoured after restart and both toggles agree.
+        TelosKeyboardState.privatePreferenceLoaded = false
+        TelosKeyboardState.pendingPrivateEnable = false
+        lifecycleScope.launch {
+            searchUiSettings.privateKeyboard.collect { enabled ->
+                val state = TelosKeyboardState
+                state.isIncognitoMode = enabled
+                if (enabled) state.pendingPrivateEnable = false
+                state.privatePreferenceLoaded = true
+                applyPrivateMode()
+            }
+        }
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
         }
@@ -222,13 +239,22 @@ class TelosKeyboardService :
                     LauncherTheme(
                         wallpaperGlass = false,
                         loadingContent = {
-                            MaterialTheme(
-                                colorScheme =
-                                    if (androidx.compose.foundation.isSystemInDarkTheme())
-                                        darkColorScheme()
-                                    else lightColorScheme()
+                            // LegacyNeon loading gate only: Calm tokens for the
+                            // system night mode instead of default M3 schemes.
+                            val fallbackTokens = resolveTelosThemeTokens(
+                                TelosThemePrefs(),
+                                dark = isSystemInDarkTheme(),
+                            )
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                LocalTelosTheme provides fallbackTokens,
                             ) {
-                                keyboardContent()
+                                MaterialTheme(
+                                    colorScheme = fallbackTokens.colorScheme,
+                                    typography = fallbackTokens.typography,
+                                    shapes = fallbackTokens.shapes,
+                                ) {
+                                    keyboardContent()
+                                }
                             }
                         },
                     ) {
@@ -561,8 +587,20 @@ class TelosKeyboardService :
     }
 
     private fun toggleIncognito() {
+        val state = TelosKeyboardState
+        if (!state.privatePreferenceLoaded || state.pendingPrivateEnable) return
+        val next = !state.isIncognitoMode
+        // Enter privacy immediately; leaving it waits for confirmed storage.
+        if (next) {
+            state.pendingPrivateEnable = true
+            applyPrivateMode()
+        }
+        searchUiSettings.setPrivateKeyboard(next)
+    }
+
+    /** Also used when the canonical setting changes outside the IME. */
+    private fun applyPrivateMode() {
         lastSuggestion = null
-        TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
         if (TelosKeyboardState.privateMode) {
             lastObservedClipboard = emptyList()
             TelosKeyboardState.activeKeyPreview = null
@@ -845,6 +883,8 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        TelosKeyboardState.privatePreferenceLoaded = false
+        TelosKeyboardState.pendingPrivateEnable = false
         stopEditorObservers()
         clearEditorState()
         stopVoiceTyping()

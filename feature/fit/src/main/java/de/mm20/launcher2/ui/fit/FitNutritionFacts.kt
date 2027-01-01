@@ -34,7 +34,7 @@ object FitNutritionFacts {
     fun portion(n: Nutriments?, size: Int) = portion(n, size.toDouble())
 
     fun portion(n: Nutriments?, size: Double): Map<String, Float> {
-        if (n == null) return emptyMap()
+        if (n == null || !size.isFinite() || size <= 0.0 || size > 50_000.0) return emptyMap()
         val scale = (size / 100).toFloat()
         return buildMap {
             fun add(id: String, value: Float?, units: Float = 1f) {
@@ -85,7 +85,8 @@ object FitNutritionFacts {
         size, portion(product.nutriments, size),
     )
 
-    fun known(meal: LoggedMeal): Map<String, Float> = meal.facts ?: buildMap {
+    fun known(meal: LoggedMeal): Map<String, Float> =
+        meal.facts?.filterValues { it.isFinite() && it >= 0f } ?: buildMap {
         // Legacy entries saved unknown as zero; their positive recorded amounts can still be shown.
         fun add(id: String, value: Float) { if (value.isFinite() && value > 0f) put(id, value) }
         add("kcal", meal.calories.toFloat())
@@ -101,26 +102,32 @@ object FitNutritionFacts {
     fun resize(meal: LoggedMeal, size: Int, category: String) = resize(meal, size.toDouble(), category)
 
     fun resize(meal: LoggedMeal, size: Double, category: String, keepId: Boolean = false): LoggedMeal {
-        val ratio = size / meal.servingGrams.coerceAtLeast(0.001)
+        val safeSize = size.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(50_000.0) ?: meal.servingGrams
+        val ratio = safeSize / (meal.servingGrams.takeIf { it.isFinite() && it > 0.0 } ?: 100.0).coerceAtLeast(0.001)
         val facts = known(meal).mapValues { (it.value * ratio).toFloat() }
-        val portion = fromPortion(meal.copy(category = category), size, facts)
+            .filterValues { it.isFinite() && it >= 0f }
+        val portion = fromPortion(meal.copy(category = category), safeSize, facts)
         return if (keepId) portion else portion.copy(id = UUID.randomUUID().toString(), favorite = false)
     }
 
-    fun fromPortion(meal: LoggedMeal, size: Double, facts: Map<String, Float>) = meal.copy(
-        servingGrams = size,
-        grams = size.roundToInt().coerceAtLeast(1),
-        calories = facts["kcal"]?.roundToInt() ?: 0,
-        protein = facts["protein"] ?: 0f,
-        carbs = facts["carbs"] ?: 0f,
-        fat = facts["fat"] ?: 0f,
-        fiber = facts["fiber"] ?: 0f,
-        sugars = facts["sugars"] ?: 0f,
-        salt = facts["salt"] ?: 0f,
-        micros = NutrientAmounts.fromFacts(facts),
-        facts = facts,
-        dose = if (meal.servingGrams == size) meal.dose else "",
-    )
+    fun fromPortion(meal: LoggedMeal, size: Double, facts: Map<String, Float>): LoggedMeal {
+        val safeSize = size.takeIf { it.isFinite() && it > 0.0 }?.coerceAtMost(50_000.0) ?: 100.0
+        val safeFacts = facts.filterValues { it.isFinite() && it >= 0f }
+        return meal.copy(
+            servingGrams = safeSize,
+            grams = safeSize.roundToInt().coerceAtLeast(1),
+            calories = safeFacts["kcal"]?.roundToInt()?.coerceAtLeast(0) ?: 0,
+            protein = safeFacts["protein"] ?: 0f,
+            carbs = safeFacts["carbs"] ?: 0f,
+            fat = safeFacts["fat"] ?: 0f,
+            fiber = safeFacts["fiber"] ?: 0f,
+            sugars = safeFacts["sugars"] ?: 0f,
+            salt = safeFacts["salt"] ?: 0f,
+            micros = NutrientAmounts.fromFacts(safeFacts),
+            facts = safeFacts,
+            dose = if (meal.servingGrams == safeSize) meal.dose else "",
+        )
+    }
 
     // INVARIANT: Explicit zero counts as reported; legacy zero and absent values remain unknown.
     fun caloriesComplete(meals: List<LoggedMeal>): Boolean =
@@ -132,7 +139,10 @@ object FitNutritionFacts {
 
     fun totals(meals: List<LoggedMeal>): Map<String, Float> = buildMap {
         meals.forEach { meal ->
-            known(meal).forEach { (id, value) -> put(id, (get(id) ?: 0f) + value) }
+            known(meal).forEach { (id, value) ->
+                val total = (get(id) ?: 0f) + value
+                if (total.isFinite()) put(id, total)
+            }
         }
     }
 }

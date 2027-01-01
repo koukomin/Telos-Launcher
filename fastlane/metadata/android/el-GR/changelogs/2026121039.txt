@@ -1,0 +1,7 @@
+- fix(fit): repair quoted diary CSV imports and whole-word catalog fallback tests
+- i18n(fit): localize all supported language catalogs and escape TDEE percent format
+- fix(fit): integrate reminders, shortcuts, widget refresh and consent-based sharing
+- feat(fit): YAZIO parity - fasting plans, meal plans, food rating, photo meal, diary CSV
+- feat(fit): home widget, daily reminders, quick actions and share summary
+- feat(fit): sleep and energy scores, streaks, challenges, water and weight trend
+-

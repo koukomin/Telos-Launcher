@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Favorites rearrange button</string>
+    <string name="preference_widgets_edit_button">Widget editing button</string>
+    <string name="preference_favorites_widget_edit_button">Favorites widget edit button</string>
+</resources>

@@ -1,0 +1,5 @@
+- fix(media): finalize trimmed output before reporting success
+- fix(test): import Pixel5 qualifiers from Roborazzi
+- fix(calculator): target selected semantics instead of immutable key parameter
+- fix(media): music/tv/video/hub queue policy, confirmations, i18n and accessibility
+- fix(media): photos/docs/trim states, confirmations, i18n and accessibility

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Izoztu orain</string>
+    <string name="freeze_ready_notification_channel">Izozteko prest</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d aplikazio izozteko prest</item>
+        <item quantity="other">%1$d aplikazio izozteko prest</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Izoztu Island bidez</string>
+    <string name="freeze_island_notification_title">Ukitu aplikazioak izozteko</string>
+    <string name="freeze_island_notification_text">Island-en %d aplikazio daude izozteko prest – Android-ek aplikazioei ez die uzten beren kabuz atzeko planoan hori egiten; beraz, ukitu bat behar da</string>
+</resources>

@@ -1,0 +1,6 @@
+- fix(vm): reject malformed addon digests and record confirmed installs only
+- fix(vm): require exact LAN pairing and complete bounded handoff uploads
+- fix(vm): guard primary mutations under lease and fail closed on VNC write timeout
+- fix(vm-host): WHPX accel match, clone-safe vault maintenance, shell-quoted clipboard, no-drop VNC input, stronger LAN tokens
+- feat(ui): reduced-motion support and a11y semantics batch
+- refactor(settings): deduplicate search source toggles, canonical child scree

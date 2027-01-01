@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Offuscamento del fundo del tiratorio de applicationes</string>
+    <string name="preference_drawer_background_color">Color del fundo del tiratorio de applicationes</string>
+    <string name="preference_drawer_background_opacity">Opacitate del fundo del tiratorio de applicationes</string>
+</resources>

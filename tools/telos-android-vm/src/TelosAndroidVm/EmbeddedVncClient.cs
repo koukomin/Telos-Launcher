@@ -23,9 +23,12 @@ public sealed class EmbeddedVncClient : IDisposable
 {
     private TcpClient? _tcp;
     private NetworkStream? _stream;
+    // Published only after this exact RFB stream has authenticated and passed peer checks.
+    private NetworkStream? _authenticatedKeyStream;
     private CancellationTokenSource? _cts;
     private Task? _loopTask;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
+    private readonly SemaphoreSlim _connectGate = new(1, 1);
 
     private int _width;
     private int _height;
@@ -58,45 +61,84 @@ public sealed class EmbeddedVncClient : IDisposable
     public event Action<WriteableBitmap?>? FramebufferUpdated;
     public event Action<bool, string>? ConnectionChanged;
     public event Action<string>? ServerClipboardReceived;
-
-    public async Task ConnectAsync(string host, int port, TimeSpan timeout)
+    // The RFB message must still be drained to preserve framing, but decoding
+    // and publication require an affirmative, current host consent predicate.
+    public Func<bool>? AcceptServerClipboard { get; set; }
+    private bool ClipboardAllowed()
     {
-        Disconnect();
-        var cts = new CancellationTokenSource();
-        _cts = cts;
+        try { return AcceptServerClipboard?.Invoke() == true; }
+        catch { return false; }
+    }
 
-        var deadline = DateTime.UtcNow + timeout;
-        Exception? lastEx = null;
-        while (DateTime.UtcNow < deadline && !cts.IsCancellationRequested)
+    public async Task ConnectAsync(string host, int port, string password, Func<int, CancellationToken, Task> verifyPeer, TimeSpan timeout, CancellationToken ct = default)
+    {
+        await _connectGate.WaitAsync(ct);
+        try
         {
-            try
+            var previousLoop = _loopTask;
+            var previousCts = _cts;
+            Disconnect();
+            if (previousLoop != null)
+            {
+                try { await previousLoop.WaitAsync(TimeSpan.FromSeconds(3), ct); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+                catch (TimeoutException) { throw new IOException("Previous VNC connection is still stopping."); }
+            }
+            previousCts?.Dispose();
+            _loopTask = null;
+
+            var session = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            _cts = session;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
+            deadline.CancelAfter(timeout);
+            Exception? lastEx = null;
+            while (!deadline.IsCancellationRequested)
             {
                 var client = new TcpClient { NoDelay = true };
-                await client.ConnectAsync(host, port, cts.Token);
-                _tcp = client;
-                _stream = client.GetStream();
-                await PerformHandshakeAsync(_stream, cts.Token);
-                IsConnected = true;
-                ConnectionChanged?.Invoke(true, "Connected");
-                _loopTask = Task.Run(() => ReceiveLoopAsync(_stream, cts.Token), cts.Token);
-                return;
+                try
+                {
+                    await client.ConnectAsync(host, port, deadline.Token);
+                    if (!ReferenceEquals(_cts, session)) throw new OperationCanceledException(session.Token);
+                    _tcp = client;
+                    var stream = client.GetStream();
+                    _stream = stream;
+                    // The deadline applies to connection AND the entire handshake, including
+                    // a peer that accepts TCP and never sends an RFB greeting.
+                    if (client.Client.LocalEndPoint is not System.Net.IPEndPoint local)
+                        throw new IOException("VNC client has no local endpoint.");
+                    await PerformHandshakeAsync(stream, password, () => verifyPeer(local.Port, deadline.Token), deadline.Token);
+                    await verifyPeer(local.Port, deadline.Token);
+                    deadline.Token.ThrowIfCancellationRequested();
+                    if (!ReferenceEquals(_cts, session)) throw new OperationCanceledException(session.Token);
+                    Volatile.Write(ref _authenticatedKeyStream, stream);
+                    IsConnected = true;
+                    ConnectionChanged?.Invoke(true, "Connected");
+                    _loopTask = Task.Run(() => ReceiveLoopAsync(stream, session.Token), session.Token);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    lastEx = ex;
+                    try { client.Dispose(); } catch { }
+                    if (ReferenceEquals(_tcp, client)) { _tcp = null; _stream = null; }
+                    if (deadline.IsCancellationRequested) break;
+                    try { await Task.Delay(350, deadline.Token); }
+                    catch (OperationCanceledException) { break; }
+                }
             }
-            catch (Exception ex)
-            {
-                lastEx = ex;
-                try { _tcp?.Dispose(); } catch { }
-                _tcp = null;
-                _stream = null;
-                await Task.Delay(350, cts.Token);
-            }
-        }
 
-        if (!cts.IsCancellationRequested)
-            ConnectionChanged?.Invoke(false, lastEx?.Message ?? "VNC timeout");
+            if (!session.IsCancellationRequested)
+                ConnectionChanged?.Invoke(false, deadline.IsCancellationRequested ? "VNC connection timed out." : lastEx?.Message ?? "VNC unavailable");
+            if (ReferenceEquals(_cts, session)) _cts = null;
+            session.Dispose();
+            ct.ThrowIfCancellationRequested();
+        }
+        finally { _connectGate.Release(); }
     }
 
     public void Disconnect()
     {
+        Interlocked.Exchange(ref _authenticatedKeyStream, null);
         IsConnected = false;
         try { _cts?.Cancel(); } catch { }
         try { _zlibStream?.Dispose(); } catch { }
@@ -135,64 +177,86 @@ public sealed class EmbeddedVncClient : IDisposable
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyEventAsync(uint keysym, bool down)
+    // Opaque identity for the exact authenticated stream. A stale input event
+    // must not select whatever connection happens to be current after an await.
+    public object? CaptureKeySession()
     {
-        var s = _stream;
-        if (s == null || !IsConnected || keysym == 0) return;
+        var stream = Volatile.Read(ref _authenticatedKeyStream);
+        return IsConnected && ReferenceEquals(_stream, stream) ? stream : null;
+    }
+
+    public async Task SendKeyEventAsync(object session, uint keysym, bool down)
+    {
+        if (session is not NetworkStream s || !ReferenceEquals(CaptureKeySession(), s) || keysym == 0) return;
         var msg = new byte[8];
         msg[0] = 4; // KeyEvent
         msg[1] = down ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt32BigEndian(msg.AsSpan(4, 4), keysym);
+        // SendBytesAsync writes only this captured stream, never the replacement.
         await SendBytesAsync(s, msg);
     }
 
-    public async Task SendKeyTapAsync(uint keysym)
+    public Task SendKeyTapAsync(uint keysym)
     {
-        await SendKeyEventAsync(keysym, true);
+        var session = CaptureKeySession();
+        return session == null ? Task.CompletedTask : SendKeyTapAsync(session, keysym);
+    }
+
+    private async Task SendKeyTapAsync(object session, uint keysym)
+    {
+        await SendKeyEventAsync(session, keysym, true);
         await Task.Delay(18);
-        await SendKeyEventAsync(keysym, false);
+        await SendKeyEventAsync(session, keysym, false);
     }
 
     public async Task SendTextAsync(string text)
     {
-        foreach (var ch in text)
+        var keysyms = VncTextKeysyms.Encode(text);
+        var session = CaptureKeySession();
+        if (session == null) return;
+        foreach (var sym in keysyms)
         {
-            uint sym = ch switch
-            {
-                '\n' or '\r' => 0xFF0D,
-                '\t' => 0xFF09,
-                >= ' ' and <= '~' => ch,
-                _ => (uint)ch | 0x01000000u,
-            };
-            await SendKeyTapAsync(sym);
+            if (!ReferenceEquals(CaptureKeySession(), session)) break;
+            await SendKeyTapAsync(session, sym);
         }
     }
 
     private async Task SendBytesAsync(NetworkStream s, byte[] data)
     {
-        if (!await _writeLock.WaitAsync(150)) return;
         try
         {
-            await s.WriteAsync(data);
+            // A partial write or a missed key-up is not recoverable on this RFB session.
+            // Close only the captured stream on failure; never disconnect a new session.
+            await VmHostSafety.WriteVncMessageAsync(s, _writeLock, data, TimeSpan.FromSeconds(2));
         }
-        catch
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException)
         {
-            IsConnected = false;
-        }
-        finally
-        {
-            _writeLock.Release();
+            FailStream(s, ex.Message);
         }
     }
 
-    private async Task PerformHandshakeAsync(NetworkStream s, CancellationToken ct)
+    private void FailStream(NetworkStream s, string reason)
+    {
+        Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
+        bool current = ReferenceEquals(_stream, s);
+        if (current) IsConnected = false;
+        try { s.Dispose(); } catch { }
+        if (current && ReferenceEquals(_stream, s)) ConnectionChanged?.Invoke(false, reason);
+    }
+
+    private async Task PerformHandshakeAsync(NetworkStream s, string password, Func<Task> verifyPeer, CancellationToken ct)
     {
         // 1. ProtocolVersion
         var ver = new byte[12];
         await s.ReadExactlyAsync(ver, ct);
+        if (!ver.SequenceEqual(Encoding.ASCII.GetBytes("RFB 003.008\n")))
+            throw new IOException("Unsupported VNC protocol greeting.");
+        // The exact QEMU process must report our accepted TCP connection
+        // before any password response or application data is sent.
+        await verifyPeer();
         await s.WriteAsync(Encoding.ASCII.GetBytes("RFB 003.008\n"), ct);
 
-        // 2. Security types (QEMU localhost VNC uses None = 1)
+        // 2. Security types: require the per-process password
         var nTypesBuf = new byte[1];
         await s.ReadExactlyAsync(nTypesBuf, ct);
         int nTypes = nTypesBuf[0];
@@ -200,16 +264,15 @@ public sealed class EmbeddedVncClient : IDisposable
         {
             var reasonLenBuf = new byte[4];
             await s.ReadExactlyAsync(reasonLenBuf, ct);
-            var reasonLen = (int)BinaryPrimitives.ReadUInt32BigEndian(reasonLenBuf);
-            var reasonBuf = new byte[Math.Min(reasonLen, 1024)];
+            uint reasonLen = BinaryPrimitives.ReadUInt32BigEndian(reasonLenBuf);
+            if (reasonLen > 1024) throw new IOException("VNC refusal message exceeds its safe size limit.");
+            var reasonBuf = new byte[(int)reasonLen];
             if (reasonBuf.Length > 0) await s.ReadExactlyAsync(reasonBuf, ct);
             throw new IOException($"VNC refused: {Encoding.ASCII.GetString(reasonBuf)}");
         }
         var types = new byte[nTypes];
         await s.ReadExactlyAsync(types, ct);
-        if (!types.Contains((byte)1))
-            throw new IOException("VNC server did not offer SecurityType=None on localhost.");
-        await s.WriteAsync(new byte[] { 1 }, ct);
+        await VmHostSafety.AuthenticateVncAsync(s, types, password, ct);
 
         // 3. SecurityResult
         var secRes = new byte[4];
@@ -225,10 +288,12 @@ public sealed class EmbeddedVncClient : IDisposable
         await s.ReadExactlyAsync(init, ct);
         int w = BinaryPrimitives.ReadUInt16BigEndian(init.AsSpan(0, 2));
         int h = BinaryPrimitives.ReadUInt16BigEndian(init.AsSpan(2, 2));
-        int nameLen = (int)BinaryPrimitives.ReadUInt32BigEndian(init.AsSpan(20, 4));
+        uint nameLen = BinaryPrimitives.ReadUInt32BigEndian(init.AsSpan(20, 4));
+        if (nameLen > 4096) throw new IOException("VNC display name exceeds its safe size limit.");
+        _ = VmHostSafety.FramebufferByteCount(w, h);
         if (nameLen > 0)
         {
-            var nameBuf = new byte[Math.Min(nameLen, 4096)];
+            var nameBuf = new byte[(int)nameLen];
             await s.ReadExactlyAsync(nameBuf, ct);
         }
         ResizeFramebuffer(w, h);
@@ -286,12 +351,14 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private void ResizeFramebuffer(int w, int h)
     {
-        if (w <= 0 || h <= 0) return;
+        int bytes = VmHostSafety.FramebufferByteCount(w, h);
+        WriteableBitmap? previous;
         lock (_fbLock)
         {
+            previous = Framebuffer;
             _width = w;
             _height = h;
-            _fbBytes = new byte[w * h * 4];
+            _fbBytes = new byte[bytes];
             for (int i = 3; i < _fbBytes.Length; i += 4) _fbBytes[i] = 255;
             _dirtyMinY = 0;
             _dirtyMaxY = h - 1;
@@ -302,6 +369,7 @@ public sealed class EmbeddedVncClient : IDisposable
                 AlphaFormat.Opaque);
         }
         PostFramebufferUpdated();
+        if (previous != null) Dispatcher.UIThread.Post(() => previous.Dispose(), DispatcherPriority.Render);
     }
 
     private void PostFramebufferUpdated()
@@ -321,15 +389,10 @@ public sealed class EmbeddedVncClient : IDisposable
         req[1] = incremental ? (byte)1 : (byte)0;
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(6, 2), (ushort)Math.Max(1, _width));
         BinaryPrimitives.WriteUInt16BigEndian(req.AsSpan(8, 2), (ushort)Math.Max(1, _height));
-        if (!await _writeLock.WaitAsync(300, ct)) return;
-        try
-        {
-            await s.WriteAsync(req, ct);
-        }
-        finally
-        {
-            _writeLock.Release();
-        }
+        // RFB is request-driven: dropping this request freezes the display
+        // until reconnect, because the server waits for the next request
+        // while the client waits for an update. Wait for the writer instead.
+        await VmHostSafety.WriteVncMessageAsync(s, _writeLock, req, TimeSpan.FromSeconds(5), ct);
     }
 
     private async Task ReceiveLoopAsync(NetworkStream s, CancellationToken ct)
@@ -366,10 +429,9 @@ public sealed class EmbeddedVncClient : IDisposable
                             }
                             if (enc == 0) // Raw
                             {
-                                if (rw == 0 || rh == 0) continue;
-                                if ((long)rw * rh > 8192L * 4320L)
-                                    throw new IOException($"Invalid VNC rectangle size: {rw}x{rh}");
-                                int rawLen = rw * rh * 4;
+                                if (!VmHostSafety.RectangleFits(rx, ry, rw, rh, _width, _height))
+                                    throw new IOException("VNC raw rectangle lies outside the framebuffer.");
+                                int rawLen = VmHostSafety.FramebufferByteCount(rw, rh);
                                 var rawBuf = ArrayPool<byte>.Shared.Rent(rawLen);
                                 try
                                 {
@@ -386,16 +448,15 @@ public sealed class EmbeddedVncClient : IDisposable
                             }
                             else if (enc == 6) // Zlib (RFC 6143)
                             {
-                                if (rw == 0 || rh == 0) continue;
-                                if ((long)rw * rh > 8192L * 4320L)
-                                    throw new IOException($"Invalid VNC Zlib rectangle size: {rw}x{rh}");
+                                if (!VmHostSafety.RectangleFits(rx, ry, rw, rh, _width, _height))
+                                    throw new IOException("VNC compressed rectangle lies outside the framebuffer.");
                                 var lenHdr = new byte[4];
                                 await s.ReadExactlyAsync(lenHdr, ct);
                                 int zLen = (int)BinaryPrimitives.ReadUInt32BigEndian(lenHdr);
                                 if (zLen <= 0 || zLen > 64 * 1024 * 1024)
                                     throw new IOException($"Invalid Zlib payload length: {zLen}");
 
-                                int rawLen = rw * rh * 4;
+                                int rawLen = VmHostSafety.FramebufferByteCount(rw, rh);
                                 var zBuf = ArrayPool<byte>.Shared.Rent(zLen);
                                 var rawBuf = ArrayPool<byte>.Shared.Rent(rawLen);
                                 try
@@ -411,12 +472,11 @@ public sealed class EmbeddedVncClient : IDisposable
                                         if (got <= 0) break;
                                         filled += got;
                                     }
-                                    if (filled == rawLen)
-                                    {
-                                        ActiveEncoding = "Zlib";
-                                        BlitRaw(rx, ry, rw, rh, rawBuf);
-                                        dirty = true;
-                                    }
+                                    if (filled != rawLen)
+                                        throw new IOException("Incomplete VNC compressed rectangle.");
+                                    ActiveEncoding = "Zlib";
+                                    BlitRaw(rx, ry, rw, rh, rawBuf);
+                                    dirty = true;
                                 }
                                 finally
                                 {
@@ -479,44 +539,65 @@ public sealed class EmbeddedVncClient : IDisposable
                     {
                         var h7 = new byte[7];
                         await s.ReadExactlyAsync(h7, ct);
-                        int len = (int)BinaryPrimitives.ReadUInt32BigEndian(h7.AsSpan(3, 4));
+                        uint payloadLength = BinaryPrimitives.ReadUInt32BigEndian(h7.AsSpan(3, 4));
+                        if (payloadLength > 256 * 1024)
+                            throw new IOException("VNC clipboard payload exceeds the safe size limit.");
+                        int len = (int)payloadLength;
                         if (len > 0)
                         {
-                            int capped = Math.Min(len, 256 * 1024);
-                            var textBuf = ArrayPool<byte>.Shared.Rent(capped);
-                            try
+                            if (VmDataSharingPolicy.ShouldDecodeClipboard(len, ClipboardAllowed()))
                             {
-                                await s.ReadExactlyAsync(textBuf.AsMemory(0, capped), ct);
-                                var text = Encoding.Latin1.GetString(textBuf, 0, capped);
-                                if (!string.IsNullOrWhiteSpace(text))
-                                    ServerClipboardReceived?.Invoke(text);
+                                var textBuf = ArrayPool<byte>.Shared.Rent(len);
+                                try
+                                {
+                                    await s.ReadExactlyAsync(textBuf.AsMemory(0, len), ct);
+                                    if (ClipboardAllowed())
+                                    {
+                                        var text = Encoding.Latin1.GetString(textBuf, 0, len);
+                                        if (VmDataSharingPolicy.AcceptClipboard(text))
+                                            ServerClipboardReceived?.Invoke(text);
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(textBuf, clearArray: true); }
                             }
-                            finally
+                            else
                             {
-                                ArrayPool<byte>.Shared.Return(textBuf);
-                            }
-                            if (len > capped)
-                            {
-                                var drain = new byte[Math.Min(len - capped, 1024 * 1024)];
-                                await s.ReadExactlyAsync(drain, ct);
+                                // No clipboard allocation proportional to the
+                                // incoming frame and no decoding while denied.
+                                var discard = ArrayPool<byte>.Shared.Rent(Math.Min(len, 4096));
+                                try
+                                {
+                                    int remaining = len;
+                                    while (remaining > 0)
+                                    {
+                                        int count = Math.Min(remaining, 4096);
+                                        await s.ReadExactlyAsync(discard.AsMemory(0, count), ct);
+                                        remaining -= count;
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(discard, clearArray: true); }
                             }
                         }
                         break;
                     }
                     default:
-                        break;
+                        throw new IOException("Unsupported VNC server message.");
                 }
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            if (!ct.IsCancellationRequested)
-                ConnectionChanged?.Invoke(false, ex.Message);
+            // Normal Stop cancels the session; a failed write/read instead closes this
+            // stream so neither an incomplete message nor a dropped request can continue.
+            if (!ct.IsCancellationRequested && ReferenceEquals(_stream, s) && IsConnected)
+                FailStream(s, ex.Message);
         }
         finally
         {
-            IsConnected = false;
+            Interlocked.CompareExchange(ref _authenticatedKeyStream, null, s);
+            if (ReferenceEquals(_stream, s)) IsConnected = false;
+            try { s.Dispose(); } catch { }
         }
     }
 
@@ -548,30 +629,25 @@ public sealed class EmbeddedVncClient : IDisposable
 
     private void CopyRect(int sx, int sy, int dx, int dy, int w, int h)
     {
-        if (w <= 0 || h <= 0) return;
-        int tmpLen = w * h * 4;
-        var tmp = ArrayPool<byte>.Shared.Rent(tmpLen);
-        try
+        lock (_fbLock)
         {
-            lock (_fbLock)
+            if (!VmHostSafety.RectangleFits(sx, sy, w, h, _width, _height) ||
+                !VmHostSafety.RectangleFits(dx, dy, w, h, _width, _height))
+                throw new IOException("VNC CopyRect lies outside the framebuffer.");
+            int tmpLen = VmHostSafety.FramebufferByteCount(w, h);
+            var tmp = ArrayPool<byte>.Shared.Rent(tmpLen);
+            try
             {
-                if (_width <= 0 || _height <= 0) return;
                 int stride = _width * 4;
-                int copyW = Math.Min(w, _width - sx);
-                if (sx < 0 || copyW <= 0) return;
-                int copyBytes = copyW * 4;
+                int rowBytes = w * 4;
                 for (int row = 0; row < h; row++)
-                {
-                    int ry = sy + row;
-                    if (ry < 0 || ry >= _height) continue;
-                    Buffer.BlockCopy(_fbBytes, ry * stride + sx * 4, tmp, row * w * 4, copyBytes);
-                }
+                    Buffer.BlockCopy(_fbBytes, (sy + row) * stride + sx * 4, tmp, row * rowBytes, rowBytes);
                 BlitRaw(dx, dy, w, h, tmp);
             }
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(tmp);
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(tmp);
+            }
         }
     }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">পছন্দের অ্যাপ পুনর্বিন্যাসের বোতাম</string>
+    <string name="preference_widgets_edit_button">উইজেট সম্পাদনার বোতাম</string>
+    <string name="preference_favorites_widget_edit_button">পছন্দের অ্যাপের উইজেট সম্পাদনার বোতাম</string>
+</resources>

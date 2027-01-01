@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Reporter 1 h</string>
+    <string name="freeze_ready_action_open_list">Ouvrir la liste</string>
+    <string name="freeze_ready_notification_text_v2">Touchez pour ouvrir la liste de gel</string>
+    <string name="freeze_result_title">Gel automatique</string>
+    <string name="freeze_result_text">%1$d gelées, %2$d en échec</string>
+    <string name="freeze_result_none">Rien à geler pour le moment</string>
+    <string name="freeze_snoozed_text">Gel automatique reporté jusqu\'à %1$s</string>
+</resources>

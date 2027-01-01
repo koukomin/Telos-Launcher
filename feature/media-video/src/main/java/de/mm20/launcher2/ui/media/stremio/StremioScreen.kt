@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.media.stremio
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.Role
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.media.MediaTabButton
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -30,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -251,7 +252,7 @@ fun NoticeCard(onAccept: (Boolean) -> Unit) {
                 Text(stringResource(I18nR.string.au22_stremio_notice_text), style = MaterialTheme.typography.bodyMedium)
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -542,7 +543,7 @@ private fun StremioWatchedCalendar(
                 }
                 items(upcoming, key = { "u_${it.id}_${it.released}_${it.episodeTitle}" }) { u ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable { vm.openSaved(de.mm20.launcher2.comms.stremio.LibraryEntry("series", u.id, u.name, u.poster, 0L)) },
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openSaved(de.mm20.launcher2.comms.stremio.LibraryEntry("series", u.id, u.name, u.poster, 0L)) },
                         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                     ) {
                         Column(Modifier.padding(12.dp)) {
@@ -563,7 +564,7 @@ private fun StremioWatchedCalendar(
             } else {
                 items(sortedHistory, key = { "${it.id}_${it.watchedAt}" }) { p ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable { vm.openProgress(p) },
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openProgress(p) },
                         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -640,11 +641,11 @@ private fun CyberTechFilterDropdown(
     var expanded by remember { mutableStateOf(false) }
     Box {
         Surface(
-            modifier = Modifier.heightIn(min = 48.dp).clickable { expanded = true },
-            shape = RoundedCornerShape(21.dp),
+            modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { expanded = true },
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = TelosCyber.NeonCyan,
-            border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
+            contentColor = telosAccentFor(0),
+            border = androidx.compose.foundation.BorderStroke(1.dp, telosAccentFor(0).copy(alpha = 0.5f))
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -661,7 +662,7 @@ private fun CyberTechFilterDropdown(
                     painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
-                    tint = TelosCyber.NeonCyan
+                    tint = telosAccentFor(0)
                 )
             }
         }
@@ -704,7 +705,7 @@ fun StremioBrowseControls(
                 CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
             if (tab == 0 && !searchExpanded && query.isBlank()) {
-                val shape = RoundedCornerShape(12.dp)
+                val shape = MaterialTheme.shapes.medium
                 val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                 val containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
 
@@ -719,7 +720,7 @@ fun StremioBrowseControls(
                             borderWidth = 1.dp,
                             alpha = 0.4f,
                         )
-                        .clickable { onSearchExpanded(true) }
+                        .clickable(role = Role.Button) { onSearchExpanded(true) }
                         .padding(8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -936,10 +937,10 @@ fun Poster(
     val posterInteraction = remember { MutableInteractionSource() }
     Column(
         (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(if (ratio > 1f) tileWidth * 1.6f else tileWidth))
-            .clickable(interactionSource = posterInteraction, indication = LocalIndication.current, onClick = onClick)
+            .clickable(interactionSource = posterInteraction, indication = LocalIndication.current, role = Role.Button, onClick = onClick)
             .focusable(interactionSource = posterInteraction),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(12.dp)).background(Color(0xFF161622))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
             AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (isWatched) {
                 Surface(

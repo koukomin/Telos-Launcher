@@ -15,7 +15,7 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
@@ -210,9 +210,9 @@ internal fun Breadcrumbs(vm: FilesViewModel, onGo: (String?) -> Unit) {
         crumbs.forEachIndexed { i, (label, target) ->
             val last = i == crumbs.lastIndex
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = androidx.compose.foundation.shape.CircleShape,
                 color = if (last) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = !last) { onGo(target) },
+                modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(enabled = !last, role = androidx.compose.ui.semantics.Role.Button) { onGo(target) },
             ) {
                 Text(
                     label, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1,
@@ -364,7 +364,7 @@ internal fun HomePage(vm: FilesViewModel) {
                         chunk.forEachIndexed { col, (label, path) ->
                             val i = row * 3 + col
                             Column(
-                                Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(colors[i].copy(alpha = 0.14f))
+                                Modifier.weight(1f).clip(MaterialTheme.shapes.large).background(colors[i].copy(alpha = 0.14f))
                                     .clickable { if (File(path).exists() || File(path).mkdirs()) vm.open(path) }.padding(vertical = 16.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
@@ -380,7 +380,7 @@ internal fun HomePage(vm: FilesViewModel) {
             item { SectionTitle(stringResource(I18nR.string.hc_favorites)) }
             items(vm.bookmarks, key = { "b$it" }) { b ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { vm.open(b) }.padding(8.dp),
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { vm.open(b) }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TypeTile(FileKind.Folder, null, false)
@@ -396,10 +396,10 @@ internal fun HomePage(vm: FilesViewModel) {
             item { SectionTitle(stringResource(I18nR.string.hc_network_and_cloud)) }
             items(vm.connections, key = { "c" + it.id }) { c ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { vm.open(RemotePath.build(c.id, "/")) }.padding(8.dp),
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { vm.open(RemotePath.build(c.id, "/")) }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
                         Icon(painterResource(if (c.type.cloud) Icons.cloud_20px else Icons.storage_24px), contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
                     }
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
@@ -456,17 +456,17 @@ internal fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnl
             } else {
                 onOpen()
             }
-        }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen, shape = RoundedCornerShape(22.dp)),
-        shape = RoundedCornerShape(22.dp),
+        }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) MaterialTheme.colorScheme.error else telosAccentFor(1), shape = MaterialTheme.shapes.extraLarge),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = virtualAppElevated())
     ) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(if (p.isLocked) BaseR.drawable.lock_24px else BaseR.drawable.lock_open_20px), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text("$typeName (User ${p.userId})", style = MaterialTheme.typography.titleMedium)
-                Text(if (p.isLocked) stringResource(I18nR.string.profile_locked_hint) else stringResource(I18nR.string.profile_unlocked_hint), style = MaterialTheme.typography.bodySmall, color = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
+                Text(if (p.isLocked) stringResource(I18nR.string.profile_locked_hint) else stringResource(I18nR.string.profile_unlocked_hint), style = MaterialTheme.typography.bodySmall, color = if (p.isLocked) MaterialTheme.colorScheme.error else telosAccentFor(1))
             }
         }
     }
@@ -478,13 +478,13 @@ internal fun StorageCard(v: StorageVolume, onClick: () -> Unit) {
     val fraction = if (v.total > 0) used.toFloat() / v.total else 0f
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = virtualAppElevated()),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(painterResource(Icons.storage_24px), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
@@ -492,7 +492,7 @@ internal fun StorageCard(v: StorageVolume, onClick: () -> Unit) {
                     Text(stringResource(I18nR.string.au_files_free_of, formatSize(v.free), formatSize(v.total)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            LinearProgressIndicator(progress = { fraction }, Modifier.fillMaxWidth().padding(top = 14.dp).height(8.dp).clip(RoundedCornerShape(4.dp)))
+            LinearProgressIndicator(progress = { fraction }, Modifier.fillMaxWidth().padding(top = 14.dp).height(8.dp).clip(MaterialTheme.shapes.extraSmall))
         }
     }
 }
@@ -533,7 +533,7 @@ internal fun StorageDrawer(vm: FilesViewModel, onGo: (String?) -> Unit, onRoot: 
 @Composable
 internal fun DrawerItem(icon: Int, label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

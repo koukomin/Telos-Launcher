@@ -11,6 +11,7 @@ import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import de.mm20.launcher2.preferences.weather.WeatherSettings
 import de.mm20.launcher2.weather.Forecast
+import de.mm20.launcher2.weather.weatherRequestOrNull
 import de.mm20.launcher2.weather.GeocoderWeatherProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -67,12 +68,9 @@ internal class MetNoProvider(
             val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
             dateFormat.timeZone = TimeZone.getTimeZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC))
 
-            val data = try {
+            val data = weatherRequestOrNull({ CrashReporter.logException(it) }) {
                 metNoApi.locationForecast(lat, lon, getUserAgent() ?: return null, lastUpdate)
-            } catch (e: Exception) {
-                CrashReporter.logException(e)
-                return null
-            }
+            } ?: return null
 
             val properties = data.properties
             val meta = properties.meta

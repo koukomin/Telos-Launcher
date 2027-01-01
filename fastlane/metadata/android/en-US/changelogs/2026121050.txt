@@ -1,0 +1,7 @@
+- fix(settings): consolidate calendar provider controls and permission state
+- fix(vm): bound capability probes and keep embedded VNC graphics truthful
+- fix(vm): report fleet status from owned process and read-only reservations
+- feat(vm): localize LAN sharing and browser review in every supported host language
+- i18n(vm): localize data-sharing consent in every supported host language
+- feat(vm): localize guest network policy and status in every desktop language
+- fix(vm): require explicit cons

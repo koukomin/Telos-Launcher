@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Odložit o 1 hod</string>
+    <string name="freeze_ready_action_open_list">Otevřít seznam</string>
+    <string name="freeze_ready_notification_text_v2">Klepnutím otevřete seznam zmrazení</string>
+    <string name="freeze_result_title">Automatické zmrazení</string>
+    <string name="freeze_result_text">Zmrazeno: %1$d, selhalo: %2$d</string>
+    <string name="freeze_result_none">Teď není co zmrazit</string>
+    <string name="freeze_snoozed_text">Automatické zmrazení odloženo do %1$s</string>
+</resources>

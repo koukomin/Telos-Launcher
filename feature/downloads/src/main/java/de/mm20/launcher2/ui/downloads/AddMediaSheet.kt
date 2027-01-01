@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -68,7 +67,12 @@ import de.mm20.launcher2.downloads.media.MediaRuntime
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 /** Video and audio from sites (yt-dlp): paste a link, analyze it, choose quality and extras, download */
@@ -134,7 +138,7 @@ fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismiss: () ->
             Text(stringResource(I18nR.string.dl_m_title), style = MaterialTheme.typography.titleLarge)
 
             if (!runtime.isAvailable) {
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.errorContainer) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(I18nR.string.dl_m_missing_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
                         Text(stringResource(I18nR.string.dl_m_missing_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
@@ -166,7 +170,7 @@ fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismiss: () ->
                     if (i.thumbnail.isNotBlank()) {
                         AsyncImage(
                             model = i.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 120.dp, height = 68.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(width = 120.dp, height = 68.dp).clip(MaterialTheme.shapes.medium),
                         )
                         Spacer(Modifier.width(12.dp))
                     }
@@ -298,19 +302,44 @@ private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Int)
 @Composable
 fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
     val webAppRepository: WebAppShortcutRepository = koinInject()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            val text = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes().take(4 * 1024 * 1024).toByteArray().decodeToString() }
-            }.getOrNull().orEmpty()
-            val n = runtime.importCookies(text)
-            Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
-            onChanged()
+        if (uri != null && !importing) {
+            val request = runtime.beginCookieImport()
+            importing = true
+            scope.launch {
+                try {
+                    // Provider reads, decoding, parsing and file replacement all run off
+                    // the UI thread. A later clear/browser import revokes this request.
+                    val n = withContext(Dispatchers.IO) {
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { readBoundedBytes(it) }
+                            ?: ByteArray(0)
+                        try {
+                            val text = bytes.decodeToString(throwOnInvalidSequence = true)
+                            currentCoroutineContext().ensureActive()
+                            runtime.importCookies(text, request)
+                        } finally { bytes.fill(0) }
+                    }
+                    if (n != null) {
+                        Toast.makeText(context, if (n > 0) context.getString(I18nR.string.dl_m_cookies_imported, n) else context.getString(I18nR.string.dl_m_cookies_invalid), Toast.LENGTH_SHORT).show()
+                        onChanged()
+                    }
+                } catch (cancelled: CancellationException) {
+                    runtime.cancelCookieImport(request)
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (runtime.cancelCookieImport(request)) {
+                        Toast.makeText(context, I18nR.string.dl_m_cookies_invalid, Toast.LENGTH_SHORT).show()
+                        onChanged()
+                    }
+                } finally { importing = false }
+            }
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { picker.launch(arrayOf("text/plain", "text/*", "application/octet-stream")) }) { Text(stringResource(I18nR.string.dl_m_cookies_import)) }
+        OutlinedButton(enabled = !importing, onClick = { picker.launch(arrayOf("text/plain", "text/*", "application/octet-stream")) }) { Text(stringResource(I18nR.string.dl_m_cookies_import)) }
         if (pageUrl != null) {
             // Each web app has its own isolated cookies: the user picks which one is the cookie source.
             // The cookies are read for pageUrl only, so they are never sent to another host.
@@ -321,13 +350,31 @@ fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -
                     if (webApp == null) android.webkit.CookieManager.getInstance().getCookie(pageUrl)
                     else WebAppProfiles.cookieHeaderFor(webApp.key, pageUrl)
                 }.getOrNull().orEmpty()
-                val n = if (header.isBlank()) 0 else runtime.addCookieHeader(pageUrl, header)
-                Toast.makeText(
-                    context,
-                    if (n > 0) context.getString(I18nR.string.dl_m_cookies_browser_done, n) else context.getString(I18nR.string.dl_m_cookies_browser_none),
-                    Toast.LENGTH_LONG,
-                ).show()
-                onChanged()
+                val request = runtime.beginCookieImport()
+                scope.launch {
+                    try {
+                        val n = withContext(Dispatchers.IO) {
+                            currentCoroutineContext().ensureActive()
+                            runtime.addCookieHeader(pageUrl, header, request)
+                        }
+                        if (n != null) {
+                            Toast.makeText(
+                                context,
+                                if (n > 0) context.getString(I18nR.string.dl_m_cookies_browser_done, n) else context.getString(I18nR.string.dl_m_cookies_browser_none),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                            onChanged()
+                        }
+                    } catch (cancelled: CancellationException) {
+                        runtime.cancelCookieImport(request)
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (runtime.cancelCookieImport(request)) {
+                            Toast.makeText(context, I18nR.string.dl_m_cookies_browser_none, Toast.LENGTH_LONG).show()
+                            onChanged()
+                        }
+                    }
+                }
             }
             Box {
                 OutlinedButton(onClick = {
@@ -343,7 +390,7 @@ fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -
                             leadingIcon = {
                                 val model = app.iconUri ?: app.faviconUrl
                                 if (model != null) {
-                                    AsyncImage(model = model, contentDescription = null, modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)))
+                                    AsyncImage(model = model, contentDescription = null, modifier = Modifier.size(24.dp).clip(MaterialTheme.shapes.small))
                                 } else {
                                     Icon(painterResource(BaseR.drawable.language_24px), contentDescription = null, modifier = Modifier.size(24.dp))
                                 }

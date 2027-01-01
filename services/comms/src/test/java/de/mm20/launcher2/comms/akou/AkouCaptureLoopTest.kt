@@ -20,6 +20,15 @@ class AkouCaptureLoopTest {
         assertArrayEquals(shortArrayOf(1, 2, 3), samples)
     }
 
+    @Test fun progressReportsActualFilledSamplesOnly() = runBlocking {
+        var reads = 0
+        val progress = mutableListOf<Int>()
+        fillAkouSample(ShortArray(4), 100L, { 0L }, onProgress = { progress += it }) { _, count ->
+            if (reads++ == 1) 0 else minOf(2, count)
+        }
+        assertEquals(listOf(2, 4), progress)
+    }
+
     @Test fun silentSourceStillTimesOut() {
         var time = 0L
         assertThrows(IllegalStateException::class.java) {

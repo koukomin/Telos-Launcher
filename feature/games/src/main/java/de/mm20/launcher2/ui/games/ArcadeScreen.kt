@@ -146,7 +146,10 @@ fun ArcadeScreen(game: MiniGame) {
                     Text("${stringResource(stat.labelRes)}: $count")
                 }
                 if (state.isGameOver) {
-                    Text(stringResource(I18nR.string.mini_game_game_over))
+                    Text(
+                        stringResource(I18nR.string.mini_game_game_over),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small)) {
                     if (game.realTime && !state.isGameOver) {

@@ -5,7 +5,8 @@ import android.content.Context
 import androidx.core.content.getSystemService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,9 +18,12 @@ data class RunningTaskInfo(
     val packageName: String,
 )
 
-class DesktopRunningTasksTracker(private val context: Context) {
-    private val activityManager = context.getSystemService<ActivityManager>()
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+class DesktopRunningTasksTracker(context: Context) {
+    // applicationContext only: retaining the Activity (LocalContext) leaked it
+    // for the lifetime of the poller.
+    private val activityManager =
+        context.applicationContext.getSystemService<ActivityManager>()
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private val _runningTasks = MutableStateFlow<List<RunningTaskInfo>>(emptyList())
     val runningTasks = _runningTasks.asStateFlow()
@@ -31,6 +35,11 @@ class DesktopRunningTasksTracker(private val context: Context) {
                 delay(1000)
             }
         }
+    }
+
+    /** Stops the 1s poller. Call from DisposableEffect when the taskbar leaves composition. */
+    fun stop() {
+        scope.cancel()
     }
 
     private fun updateRunningTasks() {

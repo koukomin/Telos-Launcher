@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.media.music
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -232,7 +233,7 @@ fun MusicScreen(
             },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, tint = telosAccentFor(0))
                     Spacer(Modifier.width(8.dp))
                     TelosCyberHeading { Text(stringResource(I18nR.string.mrtv_music_scan_title)) }
                 }
@@ -251,14 +252,14 @@ fun MusicScreen(
                             commsSettings.setMediaMusicFirstTimeAsked(true)
                             showFirstTimeDialog = false
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, RoundedCornerShape(12.dp), 1.dp, 0.6f
+                            telosAccentFor(0), MaterialTheme.shapes.medium, 1.dp, 0.6f
                         ),
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                            Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = telosAccentFor(0))
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(stringResource(I18nR.string.mrtv_music_scan_entire), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -273,14 +274,14 @@ fun MusicScreen(
                             showFirstTimeDialog = false
                             showFolderChooser = true
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            de.mm20.launcher2.ui.component.TelosCyber.NeonGreen, RoundedCornerShape(12.dp), 1.dp, 0.4f
+                            telosAccentFor(1), MaterialTheme.shapes.medium, 1.dp, 0.4f
                         ),
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(BaseR.drawable.folder_zip_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
+                            Icon(painterResource(BaseR.drawable.folder_zip_24px), contentDescription = null, tint = telosAccentFor(1))
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(stringResource(I18nR.string.mrtv_music_scan_folder), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -323,7 +324,7 @@ fun MusicScreen(
             onDismissRequest = { showFolderChooser = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, tint = telosAccentFor(0))
                     Spacer(Modifier.width(8.dp))
                     TelosCyberHeading { Text(stringResource(I18nR.string.mrtv_music_folder_settings)) }
                 }

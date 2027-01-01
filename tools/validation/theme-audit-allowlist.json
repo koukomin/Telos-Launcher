@@ -1,0 +1,419 @@
+[
+  {
+    "glob": "libs/**",
+    "categories": [
+      "raw_scaffold",
+      "raw_material_theme",
+      "window_flag_scatter"
+    ],
+    "reason": "Standalone/forked library modules (nextcloud, owncloud, appops-next): no dependency on feature/ui-common, so TelosAppTheme/TelosAppScaffold are unavailable; brand/embedded themes are intentional."
+  },
+  {
+    "glob": "tools/telos-linux-de/**",
+    "categories": [
+      "raw_material_theme"
+    ],
+    "reason": "Native Linux desktop companion: owns its theme root, not an Android Telos app host."
+  },
+  {
+    "glob": "ui-kmp/**/TelosSharedTheme.kt",
+    "categories": [
+      "raw_material_theme"
+    ],
+    "reason": "Shared KMP theme definition: the MaterialTheme root other hosts consume."
+  },
+  {
+    "glob": "app/ui/**/launcher/SharedLauncherActivity.kt",
+    "categories": [
+      "raw_material_theme",
+      "window_flag_scatter"
+    ],
+    "reason": "Launcher home window itself (not a Telos app host): owns wallpaper/edge-to-edge setup, and its safe-mode branch must render even when the theme repository is broken."
+  },
+  {
+    "glob": "feature/media-video/**/IsolatedVideoPlayerActivity.kt",
+    "categories": [
+      "raw_material_theme"
+    ],
+    "reason": "Isolated :player process with no launcher/Koin theme graph around it; deliberate plain dark scheme."
+  },
+  {
+    "glob": "**/*Preview*.kt",
+    "categories": [
+      "raw_material_theme"
+    ],
+    "reason": "Compose previews need a standalone MaterialTheme root."
+  },
+  {
+    "glob": "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/DrawerStylePreview.kt",
+    "categories": [
+      "hex_color",
+      "neon_ref",
+      "dot_matrix"
+    ],
+    "reason": "Preview palette: renders each user-selectable DrawerStyle (incl. CyberMatrix/Holo/TacHud) as it will actually look, so its literal colours and dot-matrix signature must not follow the current theme. Shape/font-size literals stay gated and must still migrate."
+  },
+  {
+    "glob": "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/weather/WeatherIconColors.kt",
+    "categories": [
+      "hex_color",
+      "argb_int",
+      "neon_ref"
+    ],
+    "reason": "Weather icon palette definitions: the user-selectable Vivid/Neon icon packs are literal colour data by design (Default/Themed packs are already theme-derived and harmonised), so the literals belong in this definition file."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/cursor/TelosCursorEngine.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Persisted SWEET_DARK_NEON cursor preset and explicit showNeonGlow setting; the selectable cursor retains its chosen appearance, independent of global theme. Only the preset/control identifier references are exempt; palette literals and all other categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeRepository.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Reads/writes the persisted cursor_preset enum name and cursor_glow boolean in telos_desktop_theme; showNeonGlow describes this stored user setting. Keep its existing identifiers and behavior for compatibility; all other audit categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeSettingsWindow.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Existing user-selectable cursor glow controls and their localized cfit_desktop_theme_neon labels mirror the persisted cursor_glow setting; do not rename or remove that preference. All other audit categories remain gated."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/WindowDecorationTheme.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "KlassyNeonOutline is the explicit selectable KLASSY_NEON_OUTLINE window decoration preset, stored by enum name as wm_preset; keep its name and intentional preset semantics. All other audit categories remain gated."
+  },
+  {
+    "glob": "feature/files/**/FileThumbs.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "File-kind identity palette (pdf/doc/xls/... brand-like colours on tile badges); one definition site, not chrome."
+  },
+  {
+    "glob": "feature/notes/**/NotesStore.kt",
+    "categories": [
+      "argb_int"
+    ],
+    "reason": "Persisted user-selectable note colours (pastel palette stored as ARGB ints); data, not theme chrome."
+  },
+  {
+    "glob": "feature/weather/**/WeatherArtwork.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Weather condition artwork palette (sun/moon/cloud/rain/bolt drawing); illustrative data, independent of UI theme."
+  },
+  {
+    "glob": "feature/weather/**/WeatherTrendCharts.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Weather metric chart series palette (temperature/wind/humidity/UV); data-viz series definition."
+  },
+  {
+    "glob": "feature/appearance/**/Checkerboard.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Transparency checkerboard pattern must stay neutral grey in every theme to judge alpha."
+  },
+  {
+    "glob": "feature/system/**/EasterEggSettingsScreen.kt",
+    "categories": [
+      "hardcoded_font_size"
+    ],
+    "reason": "Easter-egg emoji display size; decorative glyph, not text hierarchy."
+  },
+  {
+    "glob": "feature/calculator/**/CalculatorScreen.kt",
+    "categories": [
+      "hardcoded_font_size"
+    ],
+    "reason": "Fixed keypad key-label sizes; layout-critical inside fixed-height keys, typography scaling would overflow."
+  },
+  {
+    "glob": "feature/appearance/**/TypographyComponents.kt",
+    "categories": [
+      "hardcoded_font_size"
+    ],
+    "reason": "Typography preview sample size; the preview must show a fixed specimen size."
+  },
+  {
+    "glob": "feature/files/**/FilesSharingDialog.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "QR code white quiet-zone surface; scanner contrast contract."
+  },
+  {
+    "glob": "feature/files/**/FileTiles.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White glyphs on file-kind colour tiles and black scrim badges; legibility contract over thumbnails."
+  },
+  {
+    "glob": "feature/notes/**/NotesScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Black text on pastel user note colours; contrast contract for the note palette."
+  },
+  {
+    "glob": "feature/weather/**/WeatherScreen.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Temperature range gradient series colours; data-viz, not chrome."
+  },
+  {
+    "glob": "feature/appearance/**/ThemeColorPreference.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White tone-slider thumb on the coloured track; legibility in both light and dark themes."
+  },
+  {
+    "glob": "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/*.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Arcade board/tile/sprite palettes are gameplay data (2048 tile scale, snake/blocks/pairs colours), not app chrome; ArcadeScreen chrome is theme-token driven. Shape/font/scaffold categories stay gated."
+  },
+  {
+    "glob": "feature/games/src/main/java/de/mm20/launcher2/ui/games/ArcadeScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White pause/game-over label on the scrim overlay over the game board: legibility contract in every style, like camera/photo overlays."
+  },
+  {
+    "glob": "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightScreen.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Screen-light emitted colours (SCREEN_COLORS) and black/white contrast on the fullscreen light overlay and swatch check are the light the user asked for, not chrome; chrome uses Material theme tokens. Other categories stay gated."
+  },
+  {
+    "glob": "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightPowerTools.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Flashlight preset emitted-light colours (night red, warm, SOS, hazard) are product data, not chrome."
+  },
+  {
+    "glob": "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraSettingsUi.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "On-preview camera panel: amber selected chip is the deliberate camera selected language and white/black labels sit over the live preview/scrim in every style."
+  },
+  {
+    "glob": "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraProBar.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White slider/chips on the dark scrim over the live camera preview: legibility contract in every style."
+  },
+  {
+    "glob": "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraLevelIndicator.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Inactive level bar is white over the live camera preview; the levelled state uses the theme warning accent."
+  },
+  {
+    "glob": "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/ScanCornerEditor.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Black corner outline keeps the scan quad visible over any scanned page; the quad itself uses telosAccentFor."
+  },
+  {
+    "glob": "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioNowPlaying.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Full-screen now-playing over the artwork gradient: white/black foreground is a legibility contract in every style; bar/border accents are telosAccentFor and shapes are theme shapes."
+  },
+  {
+    "glob": "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/TelosWindowFrame.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Traffic-light window-button colours are the selectable window-decoration preset palette, not app chrome; shape/named categories stay gated."
+  },
+  {
+    "glob": "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioSettingsScreen.kt",
+    "categories": [
+      "raw_material_theme"
+    ],
+    "reason": "RadioAppearance is the scoped per-app Radio appearance override (system/light/dark/dynamic) that must not change the launcher or other apps; it preserves host typography and shapes, and 'system' follows the host Telos scheme."
+  },
+  {
+    "glob": "feature/media-video/**/VideoThinHudOverlay.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black HUD foreground and scrims over the playing video: legibility contract in every style, like camera/photo overlays. Shape/font/scaffold categories stay gated."
+  },
+  {
+    "glob": "feature/media-tv/**/TvPlayerScreen.kt",
+    "categories": [
+      "named_color",
+      "hex_color"
+    ],
+    "reason": "White foreground and black gradient scrims over the live TV stream: legibility contract in every style. Shape/font/scaffold categories stay gated."
+  },
+  {
+    "glob": "feature/media-photos/**/PhotoViewerActivity.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black chrome over the viewed photo and its scrim: legibility contract in every style."
+  },
+  {
+    "glob": "feature/media-photos/**/ViewerChrome.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White foreground on the black glass chrome over the viewed photo: legibility contract in every style."
+  },
+  {
+    "glob": "feature/media-photos/**/PhotosScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White selection glyph on the thumbnail scrim badge: legibility contract over photos. Scaffold category stays gated."
+  },
+  {
+    "glob": "feature/media-music/**/MusicScreenLists.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White foreground/scrims over album artwork and its gradient in list and now-playing surfaces: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "feature/media-music/**/MusicArtwork.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White label over the artwork surface: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/VideoHome.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White continue-watching text/progress over the thumbnail scrim: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "app/ui/**/floating/SidebarEditor.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black editor chrome over the dark scrim above the wallpaper: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "app/ui/**/floating/SidebarCommon.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Floating-sidebar tool identity palette (screenshot/record/flashlight/... enum colours); one definition site, not chrome. Highlight tint migrated to theme tertiary in this batch."
+  },
+  {
+    "glob": "app/ui/**/clock/ClockScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Night-clock mode is deliberately black with red/grey digits for low-light legibility, independent of the selected theme."
+  },
+  {
+    "glob": "feature/media-docs/**/ViewerScreen.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "File-kind identity palette (pdf/doc/xls/... colours on kind tiles) and white glyph on those tiles; one definition site, not chrome."
+  },
+  {
+    "glob": "feature/media-hub/**/MediaHubScreen.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Brand accent definitions for YouTube/YouTube Music/Stremio spaces (MediaSpace.accentColor); call sites now reuse that single definition instead of repeating literals."
+  },
+  {
+    "glob": "app/ui/**/screenshot/ScreenshotEditorActivity.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Annotation draw-colour palette plus white/grey chrome on the black screenshot-editing canvas: emitted ink and legibility contract, not app chrome."
+  },
+  {
+    "glob": "app/ui/**/screenrec/ScreenRecorderScreen.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Recording-red record/stop gradient and white glyphs on it: universal recording semantics, independent of theme. Font sizes migrated to typography tokens in this batch."
+  },
+  {
+    "glob": "feature/ui-common/**/scaffold/TelosAppScaffold.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Canonical scaffold is where LegacyNeon is gated: legacyNeon identifiers and the NeonCyan accent exist only in the LegacyNeon branch; other styles use theme primary. Raw-scaffold/dot-matrix already allowlisted by default."
+  },
+  {
+    "glob": "feature/media-video/**/StremioDetails.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Stream format badge palette (DV/HDR/size), plus the black backdrop gradient and white back-arrow glyph over artwork. Theme-dependent accent surfaces use contrast-resolved foregrounds, not fixed black or white."
+  },
+  {
+    "glob": "feature/media-docs/**/DocumentViewerActivity.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Document rendering colours (paper/night page, search highlight, epub night ink) are the document surface, not app chrome. Scaffold/font categories stay gated."
+  },
+  {
+    "glob": "feature/media-video/**/StremioScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White progress/label and black track over the poster artwork: legibility contract in every style. Shapes/roles migrated in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/VideoScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Black scrim gradient over video thumbnails: legibility contract in every style. Shapes/roles migrated in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/PlayerLevelControls.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White normal-level readout on the black player HUD scrim: legibility contract. Warning/error levels migrated to theme tokens in this batch."
+  }
+]

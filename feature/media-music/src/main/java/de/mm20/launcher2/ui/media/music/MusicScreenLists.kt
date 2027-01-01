@@ -231,16 +231,16 @@ fun TrackRow(
     )
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(8.dp)).background(bg)
+            .clip(MaterialTheme.shapes.small).background(bg)
             .clickable { if (selecting) onToggleSelected() else onPlay(index) }
             .semantics { this.onLongClick(action = { onToggleSelected(); true }); selectedSemantics = selected }
             .padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Cover(track, Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)))
+            Cover(track, Modifier.size(40.dp).clip(MaterialTheme.shapes.small))
             if (active) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
                     EqualizerGlyph(Color.White, animate = isPlaying && !reduce)
                 }
             }
@@ -268,7 +268,7 @@ fun TrackRow(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.au10_music_more),
                     tint = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
             }
-            TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+            TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = MaterialTheme.shapes.medium) {
                 DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.hc_play)) },
                     onClick = { menu = false; onPlay(index) },
@@ -310,8 +310,8 @@ fun GroupPage(
                     Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.menu_share))
                 }
             }
-            Surface(shape = RoundedCornerShape(24.dp), shadowElevation = 12.dp, color = Color.Transparent, modifier = Modifier.size(220.dp)) {
-                ArtOrNote(artUrl, Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)))
+            Surface(shape = MaterialTheme.shapes.large, shadowElevation = 12.dp, color = Color.Transparent, modifier = Modifier.size(220.dp)) {
+                ArtOrNote(artUrl, Modifier.fillMaxSize().clip(MaterialTheme.shapes.large))
             }
             Text(group.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 0.dp).padding(top = 16.dp))
             Text(group.subtitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
@@ -492,7 +492,7 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                     } else LazyColumn(Modifier.fillMaxSize()) {
                         itemsIndexed(related, key = { _, r -> r.id }) { i, r ->
                             Row(Modifier.fillMaxWidth().clickable(onClickLabel = r.title, role = Role.Button) { viewModel.play(related, i) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Cover(r, Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)))
+                                Cover(r, Modifier.size(44.dp).clip(MaterialTheme.shapes.small))
                                 Column(Modifier.padding(start = 12.dp)) {
                                     Text(r.title, style = MaterialTheme.typography.bodyLarge, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(r.artist, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -579,12 +579,12 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                             label = "artScale",
                         )
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             shadowElevation = 12.dp,
                             color = Color.Transparent,
                             modifier = Modifier.size(side).graphicsLayer { scaleX = artScale; scaleY = artScale },
                         ) {
-                            ArtOrNote(artUrl, Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                            ArtOrNote(artUrl, Modifier.fillMaxSize().clip(MaterialTheme.shapes.small))
                         }
                     }
                 }
@@ -603,13 +603,13 @@ fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduc
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(MaterialTheme.shapes.medium)
                             .background(Color.White.copy(alpha = 0.10f))
                             .clickable { showLyrics = true }.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Surface(shape = RoundedCornerShape(28.dp), color = Color.Transparent, contentColor = white, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = Color.Transparent, contentColor = white, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         val sliderValue = dragging ?: (position.toFloat() / duration).coerceIn(0f, 1f)
                         Slider(

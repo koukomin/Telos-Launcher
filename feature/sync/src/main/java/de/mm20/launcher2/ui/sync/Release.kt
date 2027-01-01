@@ -16,7 +16,10 @@ fun Tier.beforeDispatch(connected: () -> Boolean): Tier =
     if (this == Tier.SHIZUKU && !runCatching(connected).getOrDefault(false)) Tier.STANDARD else this
 
 class Release(private val cache: File, private val get: (String) -> InputStream) {
-    private fun text(path: String) = get(path).bufferedReader().use { it.readText().trim() }
+    // Bounded before the checksum: a broken/hostile server must not fill the
+    // cache (or memory) first and be rejected only afterwards.
+    private fun text(path: String) =
+        get(path).use { readBoundedText(it, MAX_TEXT_BYTES).trim() }
     fun update(current: String, arch: String, install: (File, String) -> Unit): String {
         val version = text("version.txt").removePrefix("rclone ")
         require(version.matches(Regex("v[0-9]+\\.[0-9]+\\.[0-9]+")))
@@ -33,7 +36,9 @@ class Release(private val cache: File, private val get: (String) -> InputStream)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             get("$version/$base.zip").use { input ->
-                java.security.DigestInputStream(input, digest).use { source -> zip.outputStream().use { source.copyTo(it) } }
+                java.security.DigestInputStream(input, digest).use { source ->
+                    zip.outputStream().use { copyBounded(source, it, MAX_ZIP_BYTES) }
+                }
             }
             if (digest.digest().hex() != expected) throw SecurityException("Invalid rclone checksum")
             ZipFile(zip).use { archive ->
@@ -41,7 +46,9 @@ class Release(private val cache: File, private val get: (String) -> InputStream)
                 require(entry.size in 1..200_000_000)
                 val binary = File.createTempFile("rclone", ".bin", cache)
                 try {
-                    archive.getInputStream(entry).use { source -> binary.outputStream().use { source.copyTo(it) } }
+                    archive.getInputStream(entry).use { source ->
+                        binary.outputStream().use { copyBounded(source, it, MAX_BINARY_BYTES) }
+                    }
                     install(binary, version)
                 } finally { binary.delete() }
             }
@@ -62,4 +69,22 @@ internal inline fun <T> withTransferLocks(acquireWake: () -> Unit, releaseWake: 
         acquireWifi()
         try { return block() } finally { releaseWifi() }
     } finally { releaseWake() }
+}
+
+private const val MAX_TEXT_BYTES = 1024 * 1024
+private const val MAX_ZIP_BYTES = 250L * 1024 * 1024
+private const val MAX_BINARY_BYTES = 200L * 1024 * 1024
+
+/** Copies at most [maxBytes]; throws (caller deletes the temp file) instead of filling the disk. */
+internal fun copyBounded(input: InputStream, output: java.io.OutputStream, maxBytes: Long): Long {
+    val buf = ByteArray(64 * 1024)
+    var total = 0L
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        total += n
+        if (total > maxBytes) throw SecurityException("download exceeds size limit")
+        output.write(buf, 0, n)
+    }
+    return total
 }

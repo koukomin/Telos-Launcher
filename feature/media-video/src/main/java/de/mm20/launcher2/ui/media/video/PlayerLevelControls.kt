@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.media.video
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.material3.MaterialTheme
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -48,7 +50,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -100,7 +101,7 @@ fun PlayerLevelControls(
                 label = stringResource(I18nR.string.au_video_brightness, (light * 100).roundToInt()),
                 height = railHeight,
                 modifier = Modifier.align(Alignment.CenterStart),
-                fill = Color(0xFFFFE082),
+                fill = telosAccentFor(3),
                 onAdjusting = onAdjusting,
                 onDelta = { dy, h ->
                     val next = (light - dy / h).coerceIn(0.02f, 1f)
@@ -110,8 +111,8 @@ fun PlayerLevelControls(
             )
             var showBoostWarning by remember { mutableStateOf(false) }
             val volumeColor = when {
-                sound > 1.5f -> Color(0xFFF44336) // Red (>150%)
-                sound > 1.0f -> Color(0xFFFF9800) // Orange (>100%)
+                sound > 1.5f -> MaterialTheme.colorScheme.error // >150%
+                sound > 1.0f -> telosAccentFor(3) // >100%
                 else -> Color.White // Normal
             }
 
@@ -181,14 +182,14 @@ private fun LevelRail(
         de.mm20.launcher2.ui.component.TelosDotMatrixText(
             text = "${(value * 100).roundToInt()}%",
             color = fill,
-            fontSize = 12.sp,
+            fontSize = MaterialTheme.typography.labelMedium.fontSize,
         )
         Box(
             Modifier
                 .padding(vertical = 8.dp)
                 .width(24.dp)
                 .height(height)
-                .telosTechCard(borderColor = fill, shape = RoundedCornerShape(12.dp), borderWidth = 1.dp)
+                .telosTechCard(borderColor = fill, shape = MaterialTheme.shapes.medium, borderWidth = 1.dp)
                 .background(Color.Black.copy(alpha = 0.6f)),
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -197,7 +198,7 @@ private fun LevelRail(
                     .padding(2.dp)
                     .fillMaxWidth()
                     .fillMaxHeight(value.coerceIn(0.04f, 1f))
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .background(Brush.verticalGradient(listOf(fill, fill.copy(alpha = 0.6f)))),
             )
         }
@@ -206,7 +207,7 @@ private fun LevelRail(
                 .size(36.dp)
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.6f))
-                .telosTechCard(borderColor = fill, shape = CircleShape, borderWidth = 1.dp, backgroundColor = Color(0xFF0D0E15)),
+                .telosTechCard(borderColor = fill, shape = CircleShape, borderWidth = 1.dp, backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painterResource(icon), contentDescription = label, tint = fill, modifier = Modifier.size(18.dp))

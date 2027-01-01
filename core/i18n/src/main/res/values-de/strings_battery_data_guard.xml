@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mobile Daten während Wiedergabe und Übertragungen aktiv lassen</string>
+    <string name="battery_protect_active_data_summary">Lässt mobile Daten aktiviert, wenn Telos-Downloads, Audiowiedergabe oder Mobilfunkverkehr erkannt werden. Wartet vor dem Abschalten der Daten 30 Sekunden ohne Aktivität. Kann die Aktivität nicht überprüft werden, bleiben die Daten aktiviert; einige externe Streams werden möglicherweise nicht erkannt.</string>
+    <string name="battery_weather_owned_data_summary">Aktiviert die Standortermittlung für etwa 45 Sekunden. Mobile Daten werden nur vorübergehend wieder eingeschaltet, wenn Telos sie in der aktuellen Phase mit ausgeschaltetem Bildschirm deaktiviert hat.</string>
+    <string name="battery_sync_owned_data_summary">Fordert die Kontosynchronisierung an. Mobile Daten werden nur vorübergehend wieder eingeschaltet, wenn Telos sie in der aktuellen Phase mit ausgeschaltetem Bildschirm deaktiviert hat.</string>
+</resources>

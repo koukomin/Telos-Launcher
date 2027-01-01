@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +68,11 @@ fun DesktopTaskbar(
     val scope = rememberCoroutineScope()
 
     val tasksTracker = remember(context) { DesktopRunningTasksTracker(context) }
+    // Without this every taskbar entry/context change left another 1s poller
+    // running forever, retaining its context.
+    DisposableEffect(tasksTracker) {
+        onDispose { tasksTracker.stop() }
+    }
     val runningTasks by tasksTracker.runningTasks.collectAsStateWithLifecycle()
 
     Row(
@@ -86,7 +91,7 @@ fun DesktopTaskbar(
         Row(
             modifier = Modifier
                 .height(40.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(startBackground)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -131,7 +136,7 @@ fun DesktopTaskbar(
                 Row(
                     modifier = Modifier
                         .height(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .combinedClickable(
                             onClick = { tasksTracker.bringTaskToFront(task.taskId) },
                             onLongClick = { showTaskMenu = true }

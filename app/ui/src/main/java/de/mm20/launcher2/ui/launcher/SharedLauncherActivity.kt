@@ -92,7 +92,10 @@ import de.mm20.launcher2.ui.locals.LocalSnackbarHostState
 import de.mm20.launcher2.ui.locals.LocalWallpaperColors
 import de.mm20.launcher2.ui.locals.LocalWindowSize
 import de.mm20.launcher2.ui.overlays.OverlayHost
+import de.mm20.launcher2.preferences.ui.theme.TelosThemePrefs
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
+import de.mm20.launcher2.ui.theme.style.resolveTelosThemeTokens
 import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
 
 
@@ -146,12 +149,20 @@ abstract class SharedLauncherActivity(
             val containerSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
             val windowSize = Size(containerSize.width.toFloat(), containerSize.height.toFloat())
             if (safeMode == true && mode == LauncherActivityMode.Launcher) {
+                // Safe mode must not depend on stored theme prefs (they may be
+                // what crashed): fixed Calm Expressive dark tokens.
+                val safeTokens = resolveTelosThemeTokens(TelosThemePrefs(), dark = true)
                 CompositionLocalProvider(
                     LocalWindowSize provides windowSize,
                     LocalDarkTheme provides true,
+                    LocalTelosTheme provides safeTokens,
                     LocalBottomSheetManager provides bottomSheetManager,
                 ) {
-                    MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+                    MaterialTheme(
+                        colorScheme = safeTokens.colorScheme,
+                        typography = safeTokens.typography,
+                        shapes = safeTokens.shapes,
+                    ) {
                         ProvideCompositionLocals {
                             LauncherLockGate(enabled = true) {
                                 de.mm20.launcher2.ui.launcher.scaffold.SafeModeScaffold()

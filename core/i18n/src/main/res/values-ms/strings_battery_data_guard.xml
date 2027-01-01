@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Pastikan data kekal hidup semasa main balik dan pemindahan</string>
+    <string name="battery_protect_active_data_summary">Data mudah alih kekal hidup apabila muat turun Telos, main balik audio atau trafik rangkaian mudah alih dikesan. Tunggu 30 saat tanpa aktiviti sebelum mematikan data. Jika aktiviti tidak dapat diperiksa, data kekal hidup; sesetengah penstriman daripada apl lain mungkin tidak dapat dikesan.</string>
+    <string name="battery_weather_owned_data_summary">Lokasi dihidupkan selama kira-kira 45 saat. Data mudah alih hanya dihidupkan semula buat sementara jika Telos mematikannya dalam tempoh skrin dimatikan ini.</string>
+    <string name="battery_sync_owned_data_summary">Meminta penyegerakan akaun. Data mudah alih hanya dihidupkan semula buat sementara jika Telos mematikannya dalam tempoh skrin dimatikan ini.</string>
+</resources>

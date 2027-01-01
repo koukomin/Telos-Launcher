@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.appmanagement.cloner.CloneInstance
 import de.mm20.launcher2.appmanagement.cloner.MultiInstanceManager
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -90,7 +90,7 @@ fun VirtualAppsManagerScreen() {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .telosTechCard(borderColor = TelosCyber.NeonCyan),
+                            .telosTechCard(borderColor = telosAccentFor(0)),
                     ) {
                         Column(
                             modifier = Modifier

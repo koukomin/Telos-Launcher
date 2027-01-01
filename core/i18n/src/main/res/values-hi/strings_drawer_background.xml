@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">ऐप ड्रॉअर के बैकग्राउंड का धुंधलापन</string>
+    <string name="preference_drawer_background_color">ऐप ड्रॉअर के बैकग्राउंड का रंग</string>
+    <string name="preference_drawer_background_opacity">ऐप ड्रॉअर के बैकग्राउंड की अपारदर्शिता</string>
+</resources>

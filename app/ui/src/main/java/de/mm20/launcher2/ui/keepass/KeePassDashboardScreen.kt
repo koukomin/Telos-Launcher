@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,13 +55,12 @@ import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.EntryValue
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -107,7 +107,7 @@ fun KeePassDashboardScreen() {
                                 ?: currentGroup?.name
                                 ?: stringResource(I18nR.string.keepass_title),
                             status = stringResource(if (isUnlocked) I18nR.string.net_hub_state_on else I18nR.string.keepass_lock),
-                            statusColor = if (isUnlocked) TelosCyber.NeonGreen else TelosCyber.NeonMagenta,
+                            statusColor = if (isUnlocked) telosAccentFor(1) else telosAccentFor(2),
                         )
                     },
                     navigationIcon = {
@@ -167,7 +167,7 @@ fun KeePassDashboardScreen() {
                                         leadingContent = {
                                             Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                         },
-                                        modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                        modifier = Modifier.clickable(role = Role.Button) { viewModel.openGroup(group) },
                                     ) { Text(group.name) }
                                     HorizontalDivider()
                                 }
@@ -184,7 +184,7 @@ fun KeePassDashboardScreen() {
                                         leadingContent = {
                                             Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                         },
-                                        modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                        modifier = Modifier.clickable(role = Role.Button) { viewModel.openEntry(entry) },
                                     ) { Text(title) }
                                     HorizontalDivider()
                                 }
@@ -195,7 +195,7 @@ fun KeePassDashboardScreen() {
                                 .weight(1f)
                                 .fillMaxSize()
                                 .padding(vertical = 8.dp)
-                                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
+                                .telosTechSurface(borderColor = telosAccentFor(2), shape = MaterialTheme.shapes.large)
                                 .padding(16.dp),
                             contentAlignment = Alignment.TopStart,
                         ) {
@@ -228,7 +228,7 @@ fun KeePassDashboardScreen() {
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                     },
-                                    modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                    modifier = Modifier.clickable(role = Role.Button) { viewModel.openGroup(group) },
                                 ) { Text(group.name) }
                                 HorizontalDivider()
                             }
@@ -245,7 +245,7 @@ fun KeePassDashboardScreen() {
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                     },
-                                    modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                    modifier = Modifier.clickable(role = Role.Button) { viewModel.openEntry(entry) },
                                 ) { Text(title) }
                                 HorizontalDivider()
                             }
@@ -278,17 +278,17 @@ private fun UnlockPane(
             modifier = Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = MaterialTheme.shapes.large)
+                .telosTechSurface(borderColor = telosAccentFor(2), shape = MaterialTheme.shapes.large)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TelosCyberSectionLabel(stringResource(I18nR.string.keepass_title), accent = TelosCyber.NeonMagenta)
+            TelosCyberSectionLabel(stringResource(I18nR.string.keepass_title), accent = telosAccentFor(2))
             Icon(
                 painter = painterResource(BaseR.drawable.lock_24px),
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = TelosCyber.NeonMagenta,
+                tint = telosAccentFor(2),
             )
             OutlinedTextField(
                 value = password,

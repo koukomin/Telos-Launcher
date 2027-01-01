@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Prokrasti 1 horon</string>
+    <string name="freeze_ready_action_open_list">Malfermi liston</string>
+    <string name="freeze_ready_notification_text_v2">Frapu por malfermi la frostigan liston</string>
+    <string name="freeze_result_title">Aŭtomata frostigo</string>
+    <string name="freeze_result_text">%1$d frostigitaj, %2$d malsukcesis</string>
+    <string name="freeze_result_none">Nenio frostigenda nun</string>
+    <string name="freeze_snoozed_text">Aŭtomata frostigo prokrastita ĝis %1$s</string>
+</resources>

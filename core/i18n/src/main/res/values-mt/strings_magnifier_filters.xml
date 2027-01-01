@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Kuluri normali</string>
+    <string name="magnifier_filter_inverted">Kuluri maqluba</string>
+    <string name="magnifier_filter_monochrome">Monokromu</string>
+    <string name="magnifier_filter_yellow_on_black">Isfar fuq iswed</string>
+    <string name="magnifier_filter_blue_on_yellow">Blu fuq isfar</string>
+</resources>

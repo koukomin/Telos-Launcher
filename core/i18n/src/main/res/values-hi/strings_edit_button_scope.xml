@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">पसंदीदा ऐप का क्रम बदलने का बटन</string>
+    <string name="preference_widgets_edit_button">विजेट संपादित करने का बटन</string>
+    <string name="preference_favorites_widget_edit_button">पसंदीदा ऐप के विजेट को संपादित करने का बटन</string>
+</resources>

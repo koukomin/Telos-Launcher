@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -31,7 +30,9 @@ import de.mm20.launcher2.comms.sip.SipUri
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
@@ -45,10 +46,10 @@ class SipCallActivity : BaseActivity() {
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                 WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     val call by SipEngine.call.collectAsStateWithLifecycle()
                     // the call is over: leave the screen
                     LaunchedEffect(call.state) {

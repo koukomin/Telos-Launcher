@@ -78,6 +78,7 @@ import de.mm20.launcher2.ktx.ShizukuProcesses
 import de.mm20.launcher2.ktx.TelosShellEngine
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.Banner
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.layout.UiRadius
@@ -119,6 +120,7 @@ fun SystemShizukuTab() {
     var pairingA11yEnabled by remember { mutableStateOf(isPairingAccessibilityEnabled(context)) }
     var showDevOptsDialog by rememberSaveable { mutableStateOf(false) }
     var showUsbSection by rememberSaveable { mutableStateOf(false) }
+    var showSetupDiagnostics by rememberSaveable { mutableStateOf(false) }
     var pendingRestartWatchdog by rememberSaveable { mutableStateOf(false) }
 
     // The pairing code is entered through this channel. Do not start an invisible session.
@@ -245,6 +247,10 @@ fun SystemShizukuTab() {
         devOptionsEnabled = isDeveloperOptionsEnabled(context)
         pairingA11yEnabled = isPairingAccessibilityEnabled(context)
         TelosShizukuHost.refresh(context)
+    }
+
+    if (showSetupDiagnostics) {
+        ShizukuSetupDiagnosticsDialog(onDismiss = { showSetupDiagnostics = false })
     }
 
     if (showDevOptsDialog) {
@@ -694,9 +700,14 @@ fun SystemShizukuTab() {
             }
         }
 
-        if (diagnostics.isNotBlank()) {
-            item {
-                PreferenceCategory(title = stringResource(I18nR.string.settings_shizuku_diagnostics)) {
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.settings_shizuku_diagnostics)) {
+                Preference(
+                    title = stringResource(I18nR.string.settings_shizuku_checklist),
+                    summary = stringResource(I18nR.string.settings_shizuku_diagnostics_summary),
+                    onClick = { showSetupDiagnostics = true },
+                )
+                if (diagnostics.isNotBlank()) {
                     SelectionContainer {
                         Text(
                             text = diagnostics,

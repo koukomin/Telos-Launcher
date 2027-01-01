@@ -57,6 +57,7 @@ import de.mm20.launcher2.freeze.InstallerProvenance
 import de.mm20.launcher2.freeze.UadSafetyTier
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.readableTechTextColor
@@ -72,9 +73,9 @@ fun UadSafetyBadge(
 ) {
     if (tier == UadSafetyTier.Unknown) return
     val (labelRes, accent) = when (tier) {
-        UadSafetyTier.Recommended -> I18nR.string.apps_status_uad_safe to TelosCyber.NeonGreen
-        UadSafetyTier.Advanced -> I18nR.string.apps_status_uad_advanced to TelosCyber.NeonOrange
-        UadSafetyTier.Expert -> I18nR.string.apps_status_uad_expert to TelosCyber.NeonMagenta
+        UadSafetyTier.Recommended -> I18nR.string.apps_status_uad_safe to telosAccentFor(1)
+        UadSafetyTier.Advanced -> I18nR.string.apps_status_uad_advanced to telosAccentFor(3)
+        UadSafetyTier.Expert -> I18nR.string.apps_status_uad_expert to MaterialTheme.colorScheme.error
         UadSafetyTier.Unsafe -> I18nR.string.apps_status_uad_unsafe to MaterialTheme.colorScheme.error
         UadSafetyTier.Unknown -> return
     }
@@ -136,11 +137,12 @@ fun presetIcon(preset: AppHardeningPreset): Int = when (preset) {
     AppHardeningPreset.ResetDefault -> BaseR.drawable.restart_alt_24px
 }
 
+@Composable
 fun presetAccent(preset: AppHardeningPreset): Color = when (preset) {
-    AppHardeningPreset.DeepSleep -> TelosCyber.NeonCyan
-    AppHardeningPreset.OfflineOnly -> TelosCyber.NeonMagenta
-    AppHardeningPreset.PrivacyShield -> TelosCyber.NeonOrange
-    AppHardeningPreset.ResetDefault -> TelosCyber.NeonGreen
+    AppHardeningPreset.DeepSleep -> telosAccentFor(0)
+    AppHardeningPreset.OfflineOnly -> telosAccentFor(2)
+    AppHardeningPreset.PrivacyShield -> telosAccentFor(3)
+    AppHardeningPreset.ResetDefault -> telosAccentFor(1)
 }
 
 /** Bottom sheet presenting the 4 built-in presets plus user-defined custom presets. */
@@ -180,7 +182,7 @@ fun AppHardeningPresetSheet(
             }
             AppHardeningPreset.entries.forEach { preset ->
                 val accent = presetAccent(preset)
-                val shape = RoundedCornerShape(20.dp)
+                val shape = MaterialTheme.shapes.large
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -231,7 +233,7 @@ fun AppHardeningPresetSheet(
                     modifier = Modifier.padding(top = 6.dp),
                 )
                 customPresets.forEach { custom ->
-                    val shape = RoundedCornerShape(20.dp)
+                    val shape = MaterialTheme.shapes.large
                     val summaryParts = buildList {
                         if (custom.freeze) add(stringResource(I18nR.string.apps_batch_freeze))
                         custom.standbyBucket?.let { add(it) }
@@ -246,7 +248,7 @@ fun AppHardeningPresetSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .telosTechCard(
-                                borderColor = TelosCyber.NeonGreen,
+                                borderColor = telosAccentFor(1),
                                 shape = shape,
                                 alpha = 0.4f,
                                 backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -266,7 +268,7 @@ fun AppHardeningPresetSheet(
                             Icon(
                                 painter = painterResource(BaseR.drawable.tune_24px),
                                 contentDescription = null,
-                                tint = readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, TelosCyber.NeonGreen),
+                                tint = readableTechTextColor(MaterialTheme.colorScheme.surfaceContainerLow, telosAccentFor(1)),
                                 modifier = Modifier.size(22.dp),
                             )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -449,7 +451,7 @@ fun StandbyBucketPickerSheet(
                 )
             }
             AppStandbyBucket.entries.forEach { bucket ->
-                val shape = RoundedCornerShape(16.dp)
+                val shape = MaterialTheme.shapes.large
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -551,16 +553,16 @@ fun AppControlHistorySheet(
                             AppControlActionKind.ComponentToggle -> stringResource(I18nR.string.store_component_blocker)
                         }
                         val accent = when (action.kind) {
-                            AppControlActionKind.Freeze -> TelosCyber.NeonCyan
-                            AppControlActionKind.Unfreeze -> TelosCyber.NeonGreen
-                            AppControlActionKind.FirewallRule -> TelosCyber.NeonMagenta
-                            AppControlActionKind.AppOp -> TelosCyber.NeonOrange
-                            AppControlActionKind.Preset -> TelosCyber.NeonCyan
-                            AppControlActionKind.ArtOptimize -> TelosCyber.NeonGreen
-                            AppControlActionKind.StandbyBucket -> TelosCyber.NeonCyan
-                            AppControlActionKind.ComponentToggle -> TelosCyber.NeonOrange
+                            AppControlActionKind.Freeze -> telosAccentFor(0)
+                            AppControlActionKind.Unfreeze -> telosAccentFor(1)
+                            AppControlActionKind.FirewallRule -> telosAccentFor(2)
+                            AppControlActionKind.AppOp -> telosAccentFor(3)
+                            AppControlActionKind.Preset -> telosAccentFor(0)
+                            AppControlActionKind.ArtOptimize -> telosAccentFor(1)
+                            AppControlActionKind.StandbyBucket -> telosAccentFor(0)
+                            AppControlActionKind.ComponentToggle -> telosAccentFor(3)
                         }
-                        val shape = RoundedCornerShape(16.dp)
+                        val shape = MaterialTheme.shapes.large
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()

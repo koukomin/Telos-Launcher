@@ -86,23 +86,26 @@ class RemoteTools(private val context: Context) {
         get() = AndroidCli.resolveBinaryPath(context)
     fun obscure(value: String): String {
         require(value.isNotEmpty() && '\n' !in value && '\r' !in value)
-        val p = ProcessBuilder(binary, "obscure", "-").start()
-        try {
-            p.outputStream.bufferedWriter().use { it.write(value) }
-            val result = p.inputStream.bufferedReader().readText().trim()
-            check(p.waitFor() == 0 && result.isNotBlank())
-            return result
-        } finally { p.destroy() }
+        val result = runBounded(listOf(binary, "obscure", "-"), stdin = value).trim()
+        check(result.isNotBlank())
+        return result
     }
     fun backends(): Map<String, String> {
-        val p = ProcessBuilder(binary, "help", "backends").start()
-        return try {
-            p.inputStream.bufferedReader().readLines().mapNotNull {
-                val match = Regex("^\\s*([a-z0-9_-]+)\\s{2,}(.+)$").matchEntire(it) ?: return@mapNotNull null
-                match.groupValues[1] to match.groupValues[2]
-            }.toMap()
-        } finally { p.destroy() }
+        return runBounded(listOf(binary, "help", "backends")).lineSequence().mapNotNull {
+            val match = Regex("^\\s*([a-z0-9_-]+)\\s{2,}(.+)$").matchEntire(it) ?: return@mapNotNull null
+            match.groupValues[1] to match.groupValues[2]
+        }.toMap()
     }
+
+    /**
+     * Runs a short rclone command with a hard timeout, a capped stdout and a
+     * drained stderr. Previously stderr was never read (a chatty/failing
+     * rclone filled the pipe and deadlocked the saving thread forever) and
+     * there was no timeout at all. Same deadline pattern as [authorize].
+     */
+    private fun runBounded(command: List<String>, stdin: String? = null): String =
+        runShortCommand(command, stdin)
+
     // Only explicit interactive authorization may bind rclone's short-lived loopback callback.
     suspend fun authorize(type: String): String = withContext(Dispatchers.IO) {
         require(type in oauthProviders)
@@ -130,5 +133,66 @@ class RemoteTools(private val context: Context) {
             p.destroy()
             if (!p.waitFor(2, TimeUnit.SECONDS)) p.destroyForcibly()
         }
+    }
+}
+
+/** Reads at most [maxBytes] of UTF-8 text; throws instead of buffering unbounded output. */
+internal fun readBoundedText(input: java.io.InputStream, maxBytes: Int): String {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        if (out.size() + n > maxBytes) throw IllegalStateException("rclone output too large")
+        out.write(buf, 0, n)
+    }
+    return out.toString(Charsets.UTF_8)
+}
+
+/** The deadline covers both pipes and stdin, not just waitFor. A command that
+ * exits while a descendant retains a pipe must not return partial output. */
+internal fun runShortCommand(
+    command: List<String>,
+    stdin: String? = null,
+    timeoutMillis: Long = 15_000,
+    maxOutputBytes: Int = 1024 * 1024,
+): String {
+    require(timeoutMillis > 0 && maxOutputBytes >= 0)
+    val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
+    fun remainingNanos(): Long = (deadline - System.nanoTime()).coerceAtLeast(0L)
+    val process = ProcessBuilder(command).start()
+    fun <T> worker(block: () -> T): java.util.concurrent.FutureTask<T> =
+        java.util.concurrent.FutureTask<T> { block() }.also { task ->
+            Thread(task).apply { isDaemon = true; start() }
+        }
+    val stdout = worker { process.inputStream.use { readBoundedText(it, maxOutputBytes) } }
+    val stderr = worker {
+        process.errorStream.use { stream ->
+            val buffer = ByteArray(8192)
+            while (stream.read(buffer) >= 0) { /* discard without logging credentials */ }
+        }
+    }
+    val input = worker {
+        process.outputStream.bufferedWriter().use { writer -> stdin?.let(writer::write) }
+    }
+    try {
+        if (!process.waitFor(remainingNanos(), TimeUnit.NANOSECONDS)) {
+            throw java.util.concurrent.TimeoutException()
+        }
+        input.get(remainingNanos(), TimeUnit.NANOSECONDS)
+        val result = stdout.get(remainingNanos(), TimeUnit.NANOSECONDS)
+        stderr.get(remainingNanos(), TimeUnit.NANOSECONDS)
+        check(process.exitValue() == 0) { "rclone command failed" }
+        return result
+    } catch (e: java.util.concurrent.TimeoutException) {
+        throw IllegalStateException("rclone command timed out")
+    } catch (e: java.util.concurrent.ExecutionException) {
+        // Do not surface potentially sensitive subprocess output/errors.
+        throw IllegalStateException("rclone command I/O failed")
+    } finally {
+        if (process.isAlive) process.destroyForcibly()
+        input.cancel(true)
+        stdout.cancel(true)
+        stderr.cancel(true)
     }
 }

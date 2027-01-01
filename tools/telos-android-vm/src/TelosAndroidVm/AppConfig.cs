@@ -23,7 +23,18 @@ public sealed class VmConfig
     public string CurrentAndroidSha256 { get; set; } = string.Empty;
     public string? CustomAndroidImagePath { get; set; }
     public string? PreviousAndroidImage { get; set; }
+    public string? PreviousAndroidId { get; set; }
+    public string? PreviousAndroidVersion { get; set; }
+    public string? PreviousAndroidSha256 { get; set; }
+    // Last version confirmed by the running guest, never merely a download.
     public string CurrentTelosVersion { get; set; } = "0.0.0";
+    // Old host builds wrote this version when the download completed. Require
+    // an actual guest query before displaying it as installed after migration.
+    public bool CurrentTelosVersionConfirmed { get; set; }
+    // Explicit manual download while stopped: install this verified cache entry
+    // on a later boot even when automatic updates are disabled.
+    public string? PendingTelosVersion { get; set; }
+    public string? PendingTelosSha256 { get; set; }
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateAppMenuShortcut { get; set; } = true;
 
@@ -64,8 +75,17 @@ public sealed class VmConfig
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool EcoModeEnabled { get; set; } = false;
     public bool UseFastSharedFolder { get; set; } = false;
-    public bool EnableClipboardSync { get; set; } = true;
-    public bool EnableNotificationForwarding { get; set; } = true;
+    public bool EnableClipboardSync { get; set; } = false;
+    public bool EnableSharedBridge { get; set; } = false;
+    // Versioned, per-feature confirmation. Missing markers on old profiles
+    // retain the requested preference but cannot authorize data transfer.
+    public int SharingConsentVersion { get; set; }
+    public bool? ClipboardSendConsent { get; set; }
+    public bool? ClipboardReceiveConsent { get; set; }
+    public bool? NotificationForwardingConsent { get; set; }
+    public bool? SharedBridgeConsent { get; set; }
+    public bool? FastSharedFolderConsent { get; set; }
+    public bool EnableNotificationForwarding { get; set; } = false;
     public bool EnableArmTranslation { get; set; } = true;
     public string DeviceSpoofProfile { get; set; } = "default"; // "default" | "pixel9" | "rog8" | "tabs9"
     public string PrivateDnsMode { get; set; } = "off"; // "off" | "adguard" | "cloudflare" | "custom"
@@ -78,20 +98,20 @@ public sealed class VmConfig
     // Portable Auto-Tune (Default ON), Warm-Boot, Incognito, Battery Auto-Pilot & Safety Snapshots
     public bool PortableAutoTune { get; set; } = true;
     public string LastHostFingerprint { get; set; } = string.Empty;
-    public bool WarmBootEnabled { get; set; } = true;
+    public bool WarmBootEnabled { get; set; } = false; // legacy preference retained, runtime temporarily cold-only
     public bool IncognitoMode { get; set; } = false;
     public bool LaptopAutoPilot { get; set; } = true;
     public bool EnableAppAutoProfiles { get; set; } = true;
-    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = true;
+    public bool AutoSafetySnapshotBeforeUpdate { get; set; } = false; // legacy preference retained, no automatic RAM snapshots
 
     // Ultimate Speed & Next-Gen Features
     public bool EnableVncZlib { get; set; } = true;
     public bool EnableZeroCopyMemfd { get; set; } = false;
     public bool AutoGuestTrimOnStop { get; set; } = true;
-    public bool AutoBidirectionalClipboard { get; set; } = true;
+    public bool AutoBidirectionalClipboard { get; set; } = false;
     public bool EnableBalloonReclaim { get; set; } = true;
     public bool ShowLivePerfHud { get; set; } = false;
-    public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
+    public string NetworkThrottleProfile { get; set; } = "unlimited"; // Internet, restricted or offline; old 4g/3g aliases are retained
     public bool InputSyncBroadcast { get; set; } = false;
 
     // Perfection Pack
@@ -100,12 +120,13 @@ public sealed class VmConfig
     public bool PrivacyShutterActive { get; set; } = false;
     public bool AutoMuteOnHostCall { get; set; } = false;
     public bool GamepadBridgeEnabled { get; set; } = false;
-    public bool VpnKillSwitchEnabled { get; set; } = false;
+    public bool VpnKillSwitchEnabled { get; set; } = false; // Legacy saved isolation request, not VPN-aware lockdown.
     public string GuestHttpProxy { get; set; } = string.Empty;
 }
 
 public static class ConfigStore
 {
+    private static readonly object SaveGate = new();
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         WriteIndented = true,
@@ -134,45 +155,126 @@ public static class ConfigStore
             ? AppBaseDir
             : DefaultInstalledDataRoot();
 
+    public static void BeginSharingConsentReview(VmConfig config)
+    {
+        if (config.SharingConsentVersion == VmDataSharingPolicy.ConsentVersion) return;
+        ClearSharingConfirmations(config);
+        config.SharingConsentVersion = VmDataSharingPolicy.ConsentVersion;
+    }
+
+    internal static void ClearSharingConfirmations(VmConfig config)
+    {
+        config.SharingConsentVersion = 0;
+        config.ClipboardSendConsent = null;
+        config.ClipboardReceiveConsent = null;
+        config.NotificationForwardingConsent = null;
+        config.SharedBridgeConsent = null;
+        config.FastSharedFolderConsent = null;
+    }
+
+    internal static void ResetSharingForNewInstance(VmConfig config)
+    {
+        config.EnableClipboardSync = false;
+        config.AutoBidirectionalClipboard = false;
+        config.EnableNotificationForwarding = false;
+        config.EnableSharedBridge = false;
+        config.UseFastSharedFolder = false;
+        ClearSharingConfirmations(config);
+    }
+
     public static string ConfigPath()
     {
         var portable = Path.Combine(AppBaseDir, "config.json");
-        if (IsPortableFlagPresent || File.Exists(portable)) return portable;
+        if (IsPortableFlagPresent) return portable;
         var installed = Path.Combine(DefaultInstalledDataRoot(), "config.json");
         return File.Exists(installed) ? installed : portable;
     }
 
-    public static VmConfig Load()
+    public static VmConfig Load(string? instanceName = null)
     {
+        VmConfig cfg;
         try
         {
             var path = ConfigPath();
-            if (File.Exists(path))
-            {
-                var cfg = JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(path), JsonOpts) ?? new VmConfig();
-                EnsureDefaults(cfg);
-                return cfg;
-            }
+            cfg = File.Exists(path)
+                ? JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(path), JsonOpts) ?? new VmConfig()
+                : new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" };
         }
-        catch { }
-
-        var fresh = new VmConfig
+        catch
         {
-            InstallMode = IsPortableFlagPresent ? "portable" : "installed"
-        };
-        EnsureDefaults(fresh);
-        return fresh;
+            // Preserve the unreadable file: it may hold the only StoredSecretRef
+            // for the encrypted vault, and the next Save would overwrite it.
+            try
+            {
+                var path = ConfigPath();
+                var backup = path + ".corrupt";
+                if (File.Exists(path) && !File.Exists(backup)) File.Copy(path, backup);
+            }
+            catch { }
+            cfg = new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" };
+        }
+        EnsureDefaults(cfg);
+
+        // Old releases persisted the last clone's identity and ports into the
+        // primary config. A normal launch must never open that clone by accident.
+        if (!string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
+        {
+            cfg.ActiveInstanceName = "default";
+            cfg.AdbPort = 5557; cfg.VncPort = 5907; cfg.MonitorPort = 4447;
+            cfg.CurrentTelosVersionConfirmed = false;
+        }
+        if (string.IsNullOrWhiteSpace(instanceName) || instanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            return cfg;
+        if (!VmInstanceManager.IsSafeName(instanceName))
+            throw new InvalidDataException("Invalid VM instance name.");
+        var instance = VmInstanceManager.ListInstances(cfg).FirstOrDefault(i =>
+            i.Name.Equals(instanceName.Trim(), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            ?? throw new FileNotFoundException("The selected VM instance no longer exists.");
+        var instanceConfig = Path.Combine(VmInstanceManager.GetInstancesDir(cfg), instance.Name + ".config.json");
+        var mode = cfg.InstallMode;
+        if (File.Exists(instanceConfig))
+        {
+            cfg = JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(instanceConfig), JsonOpts)
+                ?? throw new InvalidDataException("The selected VM instance profile is invalid.");
+        }
+        else
+        {
+            cfg.AdbPort = instance.AdbPort; cfg.VncPort = instance.VncPort; cfg.MonitorPort = instance.MonitorPort;
+            cfg.CurrentTelosVersionConfirmed = false;
+            ResetSharingForNewInstance(cfg);
+        }
+        cfg.ActiveInstanceName = instance.Name;
+        cfg.InstallMode = mode;
+        cfg.VaultEncrypted = false;
+        cfg.StoredSecretRef = null;
+        EnsureDefaults(cfg);
+        return cfg;
     }
 
     public static void Save(VmConfig cfg)
     {
-        EnsureDefaults(cfg);
-        var root = ResolveDataRoot(cfg);
-        Directory.CreateDirectory(root);
-        var path = Path.Combine(root, "config.json");
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(cfg, JsonOpts), Encoding.UTF8);
-        File.Move(tmp, path, overwrite: true);
+        lock (SaveGate)
+        {
+            EnsureDefaults(cfg);
+            var root = ResolveDataRoot(cfg);
+            Directory.CreateDirectory(root);
+            bool primary = string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase);
+            if (!primary && !VmInstanceManager.IsSafeName(cfg.ActiveInstanceName))
+                throw new InvalidDataException("Invalid VM instance name.");
+            var path = primary ? Path.Combine(root, "config.json") :
+                Path.Combine(VmInstanceManager.GetInstancesDir(cfg), cfg.ActiveInstanceName + ".config.json");
+            var tmp = VmHostSafety.TemporarySibling(path);
+            try
+            {
+                using (var stream = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, cfg, JsonOpts);
+                    stream.Flush(true);
+                }
+                File.Move(tmp, path, overwrite: true);
+            }
+            finally { VmHostSafety.TryDelete(tmp); }
+        }
     }
 
     public static bool IsDirectoryWritable(string dir)
@@ -230,11 +332,12 @@ public static class ConfigStore
     private static void EnsureDefaults(VmConfig cfg)
     {
         if (cfg.DiskSizeGb < 8) cfg.DiskSizeGb = 64;
+        if (cfg.DiskSizeGb > 512) cfg.DiskSizeGb = 512;
         if (cfg.RamMb < 2048) cfg.RamMb = 4096;
+        if (cfg.RamMb > 32768) cfg.RamMb = 32768;
         if (cfg.CpuCores < 1) cfg.CpuCores = Math.Clamp(Environment.ProcessorCount / 2, 2, 6);
-        if (cfg.AdbPort < 1024 || cfg.AdbPort > 65535) cfg.AdbPort = 5557;
-        if (cfg.VncPort < 5900 || cfg.VncPort > 5999) cfg.VncPort = 5907;
-        if (cfg.MonitorPort < 1024 || cfg.MonitorPort > 65535) cfg.MonitorPort = 4447;
+        if (cfg.CpuCores > Environment.ProcessorCount) cfg.CpuCores = Environment.ProcessorCount;
+        (cfg.AdbPort, cfg.VncPort, cfg.MonitorPort) = VmHostSafety.NormalizeLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort);
         if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
         if (!string.Equals(cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase))
             cfg.FullscreenToolbarPosition = "bottom";
@@ -262,8 +365,8 @@ public static class ConfigStore
         cfg.CustomPrivateDnsHost ??= string.Empty;
         cfg.LastHostFingerprint ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
-        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "offline"))
-            cfg.NetworkThrottleProfile = "unlimited";
+        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "restricted" or "offline"))
+            cfg.NetworkThrottleProfile = "restricted";
         if (cfg.VncScaleQuality is not ("high" or "balanced" or "fast"))
             cfg.VncScaleQuality = "high";
         cfg.GuestHttpProxy ??= string.Empty;

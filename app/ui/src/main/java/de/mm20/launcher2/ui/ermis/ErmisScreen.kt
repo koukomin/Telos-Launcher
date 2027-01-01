@@ -650,12 +650,12 @@ private fun ErmisMailbox() {
             dismissButton = { TextButton(onClick = { moveTarget = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     }
     deletingDraft?.let { draft -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { deletingDraft = null },
-        title = { TelosCyberHeading { Text(stringResource(I18nR.string.ermis_delete_draft_title)) } },
+        title = { Text(stringResource(I18nR.string.ermis_delete_draft_title)) },
         text = { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
         confirmButton = { TextButton(onClick = { deletingDraft = null; task { repository.deleteDraft(draft.id) } }) { Text(stringResource(I18nR.string.hc_delete)) } },
         dismissButton = { TextButton(onClick = { deletingDraft = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
     removingAccount?.let { account -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { removingAccount = null },
-        title = { TelosCyberHeading { Text(stringResource(I18nR.string.ermis_remove_account_title)) } },
+        title = { Text(stringResource(I18nR.string.ermis_remove_account_title)) },
         text = { Text(stringResource(I18nR.string.ermis_remove_account_text, account.email)) },
         confirmButton = { TextButton(onClick = { removingAccount = null; accounts = false
             task {

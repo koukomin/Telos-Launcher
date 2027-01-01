@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -18,13 +18,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.media.PlaybackSpectrum
+import de.mm20.launcher2.ui.component.TelosSurfaceTokens
+import de.mm20.launcher2.ui.component.readableTechTextColor
+import de.mm20.launcher2.ui.component.telosAccentFor
 
-private val CyanNeon = Color(0xFF00F2FE)
-private val PinkNeon = Color(0xFFFF007F)
 
 @Composable
 fun AudioSpectrumVisualizer(
@@ -37,14 +37,19 @@ fun AudioSpectrumVisualizer(
         onDispose { PlaybackSpectrum.removeListener() }
     }
     val live by PlaybackSpectrum.bars.collectAsStateWithLifecycle()
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    val plate = TelosSurfaceTokens.cardOpaque()
+    val primary = readableTechTextColor(plate, telosAccentFor(0), colors.onSurface)
+    val accent = readableTechTextColor(plate, telosAccentFor(2), colors.onSurface)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF0D0E15).copy(alpha = 0.85f))
-            .border(1.dp, Brush.horizontalGradient(listOf(CyanNeon.copy(alpha = 0.4f), PinkNeon.copy(alpha = 0.4f))), RoundedCornerShape(12.dp))
+            .clip(shape)
+            .background(plate)
+            .border(1.dp, Brush.horizontalGradient(listOf(primary.copy(alpha = 0.4f), accent.copy(alpha = 0.4f))), shape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -62,7 +67,7 @@ fun AudioSpectrumVisualizer(
                 val x = i * (barWidth + gap)
                 val y = height - barHeight
                 drawRoundRect(
-                    brush = Brush.verticalGradient(listOf(PinkNeon, CyanNeon)),
+                    brush = Brush.verticalGradient(listOf(accent, primary)),
                     topLeft = Offset(x, y),
                     size = Size(barWidth, barHeight),
                     cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())

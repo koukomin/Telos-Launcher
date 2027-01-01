@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Jetzt einfrieren</string>
+    <string name="freeze_ready_notification_channel">Bereit zum Einfrieren</string>
+    <string name="freeze_island_notification_channel">Über Island einfrieren</string>
+    <string name="freeze_island_notification_title">Zum Einfrieren von Apps tippen</string>
+</resources>
