@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Pakettivarastossa julkaistut kuvakaappaukset</string>
+    <string name="store_fdroid_media_unavailable">Kuvakaappaus ei ole saatavilla</string>
+    <string name="store_fdroid_media_video">Avaa julkaistu video</string>
+    <string name="store_fdroid_media_video_failed">Mikään sovellus ei pystynyt avaamaan tätä videota.</string>
+    <string name="store_queue_title">Päivitysjono (%1$d)</string>
+    <string name="store_queue_process_local">Jono toimii niin kauan kuin kaupan prosessi on aktiivinen. Pyydä päivityksiä uudelleen uudelleenkäynnistyksen jälkeen; tarkistettuja osittaisia latauksia voidaan jatkaa. Androidille jo luovutettuja asennuksia ei voi peruuttaa täällä.</string>
+    <string name="store_queue_cancel_all">Peruuta odottavat päivitykset</string>
+    <string name="store_queue_root_manual">Automaattiset Root-asennukset vaativat oikeuksien tarkistuksen, joka voi näyttää pääkäyttäjäoikeuspyynnön. Käytä Rootia manuaalisen päivityksen yhteydessä; valtuutettu Shizuku tai laitteen omistajan tila (Device Owner) voi asentaa taustalla.</string>
+</resources>

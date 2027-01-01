@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Capturas de pantalla publicadas en el repositorio</string>
+    <string name="store_fdroid_media_unavailable">Captura de pantalla no disponible</string>
+    <string name="store_fdroid_media_video">Abrir el vídeo publicado</string>
+    <string name="store_fdroid_media_video_failed">Ninguna aplicación pudo abrir este vídeo.</string>
+    <string name="store_queue_title">Cola de actualizaciones (%1$d)</string>
+    <string name="store_queue_process_local">La cola funciona mientras el proceso de la tienda está activo. Tras reiniciar, vuelve a solicitar las actualizaciones; las descargas parciales verificadas pueden reanudarse. Las instalaciones que ya se han entregado a Android no se pueden cancelar desde aquí.</string>
+    <string name="store_queue_cancel_all">Cancelar actualizaciones pendientes</string>
+    <string name="store_queue_root_manual">Las instalaciones automáticas mediante Root requieren una comprobación de permisos que puede mostrar una solicitud de superusuario. Usa Root al actualizar manualmente; Shizuku o el modo propietario del dispositivo (Device Owner) autorizados pueden instalar en segundo plano.</string>
+</resources>

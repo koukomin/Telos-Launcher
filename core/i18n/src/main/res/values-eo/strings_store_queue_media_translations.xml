@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Ekrankopioj publikigitaj en la deponejo</string>
+    <string name="store_fdroid_media_unavailable">Ekrankopio ne disponeblas</string>
+    <string name="store_fdroid_media_video">Malfermi publikigitan videon</string>
+    <string name="store_fdroid_media_video_failed">Neniu aplikaĵo povis malfermi ĉi tiun videon.</string>
+    <string name="store_queue_title">Atendovico de ĝisdatigoj (%1$d)</string>
+    <string name="store_queue_process_local">La atendovico funkcias dum la procezo de la vendejo estas aktiva. Post restartigo, petu la ĝisdatigojn denove; kontrolitaj partaj elŝutoj povas esti daŭrigataj. Instalaĵoj jam transdonitaj al Android ne povas esti nuligitaj ĉi tie.</string>
+    <string name="store_queue_cancel_all">Nuligi atendantajn ĝisdatigojn</string>
+    <string name="store_queue_root_manual">Aŭtomataj instalaĵoj per Root bezonas permeskontrolon, kiu povas montri peton pri superuzulaj rajtoj. Uzu Root dum permana ĝisdatigo; rajtigita Shizuku aŭ la reĝimo posedanto de la aparato (Device Owner) povas instali fone.</string>
+</resources>
