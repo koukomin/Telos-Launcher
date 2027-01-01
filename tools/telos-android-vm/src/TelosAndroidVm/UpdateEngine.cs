@@ -24,6 +24,7 @@ public sealed class TelosUpdateInfo
     public long DesktopAssetSize { get; set; }
     public string? ChecksumsUrl { get; set; }
     public string? PrebuiltBaseUrl { get; set; }
+    internal TelosReleaseAsset? PrebuiltBaseAsset { get; set; }
     public string ReleaseUrl { get; set; } = "https://github.com/koukomin/Telos-Launcher/releases";
 }
 
@@ -62,6 +63,26 @@ public static class UpdateEngine
         return client;
     }
 
+    public static async Task DownloadPrebuiltBaseAsync(VmConfig cfg, TelosUpdateInfo info,
+        IProgress<(double Percent, string Status)>? progress, CancellationToken ct = default)
+    {
+        var asset = info.PrebuiltBaseAsset ?? throw new InvalidDataException("No official pre-built image selected.");
+        var destination = StorageEngine.GetDiskPath(cfg);
+        if (File.Exists(destination)) throw new IOException("An existing vault will not be overwritten.");
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        string temporary = VmHostSafety.TemporarySibling(destination);
+        try
+        {
+            using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromMinutes(2));
+            var client = new TelosReleaseClient(http);
+            string digest = await client.ResolveSha256Async(asset, ct);
+            await client.DownloadToTemporaryAsync(asset, digest, temporary, progress, ct);
+            ct.ThrowIfCancellationRequested();
+            await StorageEngine.ImportUnencryptedVaultAsync(cfg, temporary);
+        }
+        finally { VmHostSafety.TryDelete(temporary); }
+    }
+
     public static async Task<TelosUpdateInfo> CheckTelosUpdateAsync(VmConfig cfg)
     {
         using var http = TelosReleaseClient.CreateHttpClient(TimeSpan.FromSeconds(30));
@@ -89,7 +110,8 @@ public static class UpdateEngine
             DesktopAssetSize = desktop?.Size ?? 0,
             DesktopUpdateAvailable = desktop != null && (!hostKnown || TelosReleaseVersion.IsDesktopUpdate(running, desktop.Version)),
             ChecksumsUrl = desktop?.ChecksumsUrl?.AbsoluteUri,
-            PrebuiltBaseUrl = selection.PrebuiltBaseUrl?.AbsoluteUri,
+            PrebuiltBaseUrl = selection.PrebuiltBaseAsset?.Url.AbsoluteUri,
+            PrebuiltBaseAsset = selection.PrebuiltBaseAsset,
         };
         if (desktop != null)
         {
@@ -194,41 +216,19 @@ public static class UpdateEngine
         var variant = string.Equals(cfg.AndroidVariant, "gapps", StringComparison.OrdinalIgnoreCase) ? "gapps" : "foss";
         var arch = PlatformInfo.GuestArch;
 
-        // 1. For x86_64 hosts, check live SourceForge RSS for newer official BlissOS ISO matching FOSS or GApps
-        if (arch == "x86_64")
-        {
-            try
+        // A live RSS listing has no authenticated image digest. Never replace a
+        // pinned image with an unsigned URL chosen from unrelated feed elements.
+        // GApps and beta images must be selected manually until a matching digest
+        // is supplied in the bundled lock.
+        if (arch == "x86_64" && (variant == "gapps" || channel == "beta"))
+            return new AndroidUpdateInfo
             {
-                var rssUrl = channel == "beta"
-                    ? "https://sourceforge.net/projects/blissos-dev/rss?path=/Official"
-                    : variant == "gapps"
-                        ? "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/GApps/Generic"
-                        : "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS/Generic";
-                using var client = CreateClient(TimeSpan.FromSeconds(20));
-                var xml = await client.GetStringAsync(rssUrl);
-                var match = Regex.Match(xml, @"<title><!\[CDATA\[[^\]]*(Bliss[^\]]*x86_64[^\]]*\.iso)\]\]></title>", RegexOptions.IgnoreCase);
-                var linkMatch = Regex.Match(xml, @"<link>(https://sourceforge.net/projects/[^<]*x86_64[^<]*\.iso/download)</link>", RegexOptions.IgnoreCase);
-                if (match.Success && linkMatch.Success)
-                {
-                    var filename = match.Groups[1].Value.Trim();
-                    var id = Path.GetFileNameWithoutExtension(filename);
-                    var dlUrl = linkMatch.Groups[1].Value.Trim();
-                    var verMatch = Regex.Match(filename, @"v?(\d+\.\d+(?:\.\d+)?)");
-                    var ver = verMatch.Success ? verMatch.Groups[1].Value : "latest";
-                    return new AndroidUpdateInfo
-                    {
-                        Channel = channel,
-                        Variant = variant,
-                        GuestArch = arch,
-                        Id = id,
-                        Version = ver,
-                        ImageUrl = dlUrl,
-                        Available = !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
-                    };
-                }
-            }
-            catch { }
-        }
+                Channel = channel, Variant = variant, GuestArch = arch,
+                Id = cfg.CurrentAndroidId, Version = cfg.CurrentAndroidVersion,
+                DocsUrl = channel == "beta" ? "https://sourceforge.net/projects/blissos-dev/files/Official/" :
+                    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/GApps/Generic/",
+                Available = false
+            };
 
         // 2. Fallback / ARM64 channel lookup from bundled android.lock.json
         if (File.Exists(lockPath))
@@ -246,13 +246,14 @@ public static class UpdateEngine
                 return new AndroidUpdateInfo
                 {
                     Channel = channel,
+                    Variant = variant,
                     GuestArch = arch,
                     Id = id,
                     Version = ver,
-                    ImageUrl = url,
-                    DocsUrl = docsUrl,
+                    ImageUrl = TelosReleaseVersion.IsSha256(sha) ? url : string.Empty,
+                    DocsUrl = TelosReleaseVersion.IsSha256(sha) ? docsUrl : docsUrl ?? url,
                     ExpectedSha256 = string.IsNullOrWhiteSpace(sha) ? null : sha,
-                    Available = !string.IsNullOrWhiteSpace(url) && !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
+                    Available = TelosReleaseVersion.IsSha256(sha) && !string.IsNullOrWhiteSpace(url) && !string.Equals(id, cfg.CurrentAndroidId, StringComparison.OrdinalIgnoreCase)
                 };
             }
         }
@@ -274,50 +275,8 @@ public static class UpdateEngine
         IProgress<(double Percent, string Status)> progress,
         CancellationToken ct = default)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
-        var tempFile = destinationPath + ".partial";
         using var client = CreateClient(TimeSpan.FromHours(2));
-        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
-
-        var totalBytes = response.Content.Headers.ContentLength ?? -1L;
-        await using (var remoteStream = await response.Content.ReadAsStreamAsync(ct))
-        await using (var localStream = File.Create(tempFile))
-        {
-            var buffer = new byte[128 * 1024];
-            long received = 0;
-            int read;
-            var lastReport = DateTime.UtcNow;
-
-            while ((read = await remoteStream.ReadAsync(buffer, ct)) > 0)
-            {
-                await localStream.WriteAsync(buffer.AsMemory(0, read), ct);
-                received += read;
-                if ((DateTime.UtcNow - lastReport).TotalMilliseconds > 200)
-                {
-                    var pct = totalBytes > 0 ? Math.Min(99.0, (received * 100.0) / totalBytes) : 0;
-                    var mb = received / (1024d * 1024d);
-                    var totMb = totalBytes > 0 ? totalBytes / (1024d * 1024d) : 0;
-                    var msg = totalBytes > 0 ? $"Downloading... {mb:F1} / {totMb:F1} MB ({pct:F0}%)" : $"Downloading... {mb:F1} MB";
-                    progress.Report((pct, msg));
-                    lastReport = DateTime.UtcNow;
-                }
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(expectedSha256))
-        {
-            progress.Report((99.2, "Verifying SHA-256 checksum..."));
-            var actual = await ComputeSha256Async(tempFile, ct);
-            if (!string.Equals(actual, expectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                File.Delete(tempFile);
-                throw new InvalidDataException($"SHA-256 mismatch! Expected {expectedSha256}, got {actual}.");
-            }
-        }
-
-        File.Move(tempFile, destinationPath, overwrite: true);
-        progress.Report((100.0, "Download verified and ready."));
+        await VmImageDownload.FetchAsync(client, url, destinationPath, expectedSha256, progress, ct);
     }
 
     public static async Task UpgradeAndroidImageAsync(
@@ -326,42 +285,64 @@ public static class UpdateEngine
         IProgress<(double Percent, string Status)> progress,
         CancellationToken ct = default)
     {
+        if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Update the shared Android image from the primary instance.");
+        if (!TelosReleaseVersion.IsSha256(update.ExpectedSha256))
+            throw new InvalidDataException("No verified Android system image is available. Select a trusted local image.");
+        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         var imagesDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "images");
         Directory.CreateDirectory(imagesDir);
         var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
         var active = Path.Combine(imagesDir, $"android-system-{PlatformInfo.GuestArch}{ext}");
         var prev = Path.Combine(imagesDir, $"android-previous-{PlatformInfo.GuestArch}{ext}");
-        var next = Path.Combine(imagesDir, $"android-next-{PlatformInfo.GuestArch}{ext}");
-
-        await DownloadFileWithProgressAsync(update.ImageUrl, next, update.ExpectedSha256, progress, ct);
-        if (File.Exists(active))
+        var next = VmHostSafety.TemporarySibling(active);
+        try
         {
-            File.Move(active, prev, overwrite: true);
-            cfg.PreviousAndroidImage = prev;
+            await DownloadFileWithProgressAsync(update.ImageUrl, next, update.ExpectedSha256, progress, ct);
+            ct.ThrowIfCancellationRequested();
+            if (File.Exists(active))
+            {
+                VmHostSafety.ReplaceWithBackup(active, next, prev);
+                cfg.PreviousAndroidImage = prev;
+                cfg.PreviousAndroidId = cfg.CurrentAndroidId;
+                cfg.PreviousAndroidVersion = cfg.CurrentAndroidVersion;
+                cfg.PreviousAndroidSha256 = cfg.CurrentAndroidSha256;
+            }
+            else File.Move(next, active, overwrite: false);
+            cfg.CurrentAndroidId = update.Id;
+            cfg.CurrentAndroidVersion = update.Version;
+            cfg.CustomAndroidImagePath = null;
+            cfg.CurrentAndroidSha256 = update.ExpectedSha256!;
+            ConfigStore.Save(cfg);
+            progress.Report((100, $"Android ({PlatformInfo.GuestArch}) image updated to {update.Version}. Vault unchanged."));
         }
-        File.Move(next, active, overwrite: true);
-        cfg.CurrentAndroidId = update.Id;
-        cfg.CurrentAndroidVersion = update.Version;
-        cfg.CustomAndroidImagePath = null;
-        if (!string.IsNullOrWhiteSpace(update.ExpectedSha256))
-            cfg.CurrentAndroidSha256 = update.ExpectedSha256;
-        ConfigStore.Save(cfg);
-        progress.Report((100, $"Android ({PlatformInfo.GuestArch}) upgraded to {update.Version}. Encrypted storage preserved."));
+        finally { VmHostSafety.TryDelete(next); }
     }
 
     public static bool RollbackAndroidImage(VmConfig cfg)
     {
+        if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Roll back the shared Android image from the primary instance.");
+        using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
         var imagesDir = Path.Combine(ConfigStore.ResolveDataRoot(cfg), "images");
         var ext = PlatformInfo.IsArm64 ? ".img" : ".iso";
         var active = Path.Combine(imagesDir, $"android-system-{PlatformInfo.GuestArch}{ext}");
         var prev = Path.Combine(imagesDir, $"android-previous-{PlatformInfo.GuestArch}{ext}");
         if (!File.Exists(prev)) return false;
-
-        var temp = Path.Combine(imagesDir, $"android-rollback-{PlatformInfo.GuestArch}{ext}");
-        if (File.Exists(active)) File.Move(active, temp, overwrite: true);
-        File.Move(prev, active, overwrite: true);
-        if (File.Exists(temp)) File.Move(temp, prev, overwrite: true);
-        cfg.CurrentAndroidId = "Rollback-Previous";
+        var temp = VmHostSafety.TemporarySibling(active);
+        if (File.Exists(active))
+        {
+            VmHostSafety.ReplaceWithBackup(active, prev, temp);
+            // The previous image is already active. Retain the replaced image even
+            // if moving it to the standard rollback slot fails.
+            File.Move(temp, prev, overwrite: false);
+        }
+        else File.Move(prev, active, overwrite: false);
+        (cfg.CurrentAndroidId, cfg.PreviousAndroidId) = (cfg.PreviousAndroidId ?? "Rollback-Previous", cfg.CurrentAndroidId);
+        (cfg.CurrentAndroidVersion, cfg.PreviousAndroidVersion) = (cfg.PreviousAndroidVersion ?? "Unknown", cfg.CurrentAndroidVersion);
+        (cfg.CurrentAndroidSha256, cfg.PreviousAndroidSha256) = (cfg.PreviousAndroidSha256 ?? "", cfg.CurrentAndroidSha256);
+        cfg.CustomAndroidImagePath = null;
+        cfg.PreviousAndroidImage = File.Exists(prev) ? prev : null;
         ConfigStore.Save(cfg);
         return true;
     }
