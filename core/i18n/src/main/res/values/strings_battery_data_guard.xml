@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Keep data on during playback and transfers</string>
+    <string name="battery_protect_active_data_summary">Keeps mobile data on while Telos downloads, audio playback, or mobile network traffic are detected. Waits for 30 seconds of quiet activity before turning data off. Activity that cannot be checked keeps data on; some external streams may not be detected.</string>
+    <string name="battery_weather_owned_data_summary">Turns location on for about 45 seconds. Mobile data is restored temporarily only if Telos turned it off in this screen-off session.</string>
+    <string name="battery_sync_owned_data_summary">Requests account sync. Mobile data is restored temporarily only if Telos turned it off in this screen-off session.</string>
+</resources>
