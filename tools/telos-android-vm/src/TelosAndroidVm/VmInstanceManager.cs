@@ -83,7 +83,7 @@ public static class VmInstanceManager
         if (PlatformInfo.IsLinux || PlatformInfo.IsMacOS)
         {
             // QEMU built-in 9p virtfs (works without separate daemon where supported, graceful fallback via ADB bridge)
-            var safePath = cfg.SharedFolderPath.Replace("\"", "");
+            var safePath = VmHostSafety.QemuQuotedPath(cfg.SharedFolderPath);
             return $"-fsdev local,security_model=mapped-xattr,id=fsdev0,path=\"{safePath}\" -device virtio-9p-pci,id=fs0,fsdev=fsdev0,mount_tag=telosshared ";
         }
         return string.Empty;

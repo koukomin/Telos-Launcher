@@ -15,6 +15,8 @@ public sealed class DiskStats
     public bool Encrypted { get; set; }
     public bool MetadataVerified { get; set; }
     public bool HasExternalBacking { get; set; }
+    public bool HasExternalDataFile { get; set; }
+    public string? BackingFile { get; set; }
 
     public double VirtualGb => Math.Round(VirtualBytes / (1024d * 1024d * 1024d), 2);
     public double ActualGb => Math.Round(ActualBytes / (1024d * 1024d * 1024d), 2);
@@ -51,7 +53,7 @@ public static class StorageEngine
         if (!stats.Exists) return stats;
         if (!queryMetadata)
         {
-            stats.ActualBytes = new FileInfo(diskPath).Length;
+            try { stats.ActualBytes = new FileInfo(diskPath).Length; } catch (IOException) { stats.Exists = File.Exists(diskPath); }
             return stats;
         }
 
@@ -66,17 +68,26 @@ public static class StorageEngine
             bool hasFormat = root.TryGetProperty("format", out var fmt);
             if (hasFormat) stats.Format = fmt.GetString() ?? "";
             if (root.TryGetProperty("encrypted", out var enc)) stats.Encrypted = enc.GetBoolean();
-            stats.HasExternalBacking = root.TryGetProperty("backing-filename", out _) ||
-                root.TryGetProperty("full-backing-filename", out _);
+            if (root.TryGetProperty("full-backing-filename", out var backing) ||
+                root.TryGetProperty("backing-filename", out backing))
+            {
+                stats.HasExternalBacking = true;
+                stats.BackingFile = backing.GetString();
+            }
             if (root.TryGetProperty("format-specific", out var specific) &&
                 specific.TryGetProperty("data", out var data))
-                stats.HasExternalBacking |= data.TryGetProperty("data-file", out _);
+            {
+                stats.HasExternalDataFile = data.TryGetProperty("data-file", out _);
+                stats.HasExternalBacking |= stats.HasExternalDataFile;
+                if (data.TryGetProperty("encrypt", out var encryption) && encryption.ValueKind == JsonValueKind.Object)
+                    stats.Encrypted = true;
+            }
             stats.MetadataVerified = hasFormat && stats.VirtualBytes > 0 && stats.ActualBytes >= 0 &&
                 string.Equals(stats.Format, "qcow2", StringComparison.Ordinal);
         }
         catch
         {
-            stats.ActualBytes = new FileInfo(diskPath).Length;
+            try { stats.ActualBytes = new FileInfo(diskPath).Length; } catch (IOException) { stats.Exists = File.Exists(diskPath); }
             stats.VirtualBytes = 0;
             stats.MetadataVerified = false;
         }

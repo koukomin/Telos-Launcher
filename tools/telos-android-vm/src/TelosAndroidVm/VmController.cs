@@ -146,6 +146,10 @@ public sealed class VmController : IDisposable
             throw new InvalidDataException("The selected qcow2 vault metadata could not be verified.");
         if ((!clone && cfg.VaultEncrypted != diskStats.Encrypted) || (clone && diskStats.Encrypted))
             throw new InvalidDataException("Vault encryption does not match the saved configuration. Do not replace the disk; review the vault settings.");
+        if (diskStats.HasExternalDataFile ||
+            (clone ? !VmHostSafety.BackingMatches(diskStats.BackingFile, disk, StorageEngine.GetDiskPath(cfg)) :
+                diskStats.HasExternalBacking))
+            throw new InvalidDataException("The selected disk has an unexpected external backing or data file. No guest was started.");
         VmHostSafety.RequireEncryptionPassword(diskStats.Encrypted, passphrase);
 
         var sysImage = GetSystemImagePath(cfg);
@@ -209,7 +213,7 @@ public sealed class VmController : IDisposable
                 sb.Append($"-accel {ActiveAccel} -machine virt -cpu {cpuModel} ");
                 sb.Append($"-smp cores={cfg.CpuCores},threads=1 -m {cfg.RamMb} ");
                 var efi = PlatformInfo.FindEfiFirmwareForArm64();
-                if (efi != null) sb.Append($"-bios \"{efi}\" ");
+                if (efi != null) sb.Append($"-bios \"{VmHostSafety.QemuQuotedPath(efi, commaDelimited: false)}\" ");
                 sb.Append(vgaArgs);
                 sb.Append("-device qemu-xhci,id=telosxhci -device usb-kbd -device usb-tablet ");
                 sb.Append(audioArgs);
@@ -283,23 +287,23 @@ public sealed class VmController : IDisposable
                 if (string.IsNullOrEmpty(passphrase))
                     throw new InvalidOperationException("Enter your Vault password to unlock encrypted Android storage.");
                 secretFile = StorageEngine.CreateSecretFile(passphrase);
-                sb.Append($"--object secret,id=sec0,file=\"{secretFile}\" ");
-                sb.Append($"-drive driver=qcow2,file.filename=\"{activeDisk}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"--object secret,id=sec0,file=\"{VmHostSafety.QemuQuotedPath(secretFile)}\" ");
+                sb.Append($"-drive driver=qcow2,file.filename=\"{VmHostSafety.QemuQuotedPath(activeDisk)}\",encrypt.format=luks,encrypt.key-secret=sec0,if=virtio,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
             }
             else
             {
                 var blkQueues = QemuPerfTuningHelper.BuildBlkQueueFlag(cfg);
                 sb.Append($"-object iothread,id=io0 ");
-                sb.Append($"-drive id=telosdisk,file=\"{activeDisk}\",if=none,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
+                sb.Append($"-drive id=telosdisk,file=\"{VmHostSafety.QemuQuotedPath(activeDisk)}\",if=none,format=qcow2,discard=unmap,detect-zeroes=unmap{diskCacheFlags} ");
                 sb.Append($"-device virtio-blk-pci,drive=telosdisk,iothread=io0{blkQueues} ");
             }
 
             if (needIso && File.Exists(sysImage))
             {
                 if (sysImage.EndsWith(".iso", StringComparison.OrdinalIgnoreCase))
-                    sb.Append($"-drive file=\"{sysImage}\",media=cdrom,readonly=on -boot order=dc ");
+                    sb.Append($"-drive file=\"{VmHostSafety.QemuQuotedPath(sysImage)}\",media=cdrom,readonly=on -boot order=dc ");
                 else
-                    sb.Append($"-drive file=\"{sysImage}\",if=virtio,readonly=on ");
+                    sb.Append($"-drive file=\"{VmHostSafety.QemuQuotedPath(sysImage)}\",if=virtio,readonly=on ");
             }
             else
             {
@@ -354,7 +358,7 @@ public sealed class VmController : IDisposable
                     if (snaps.Any(s => string.Equals(s.Tag, "telos-warm", StringComparison.OrdinalIgnoreCase)))
                     {
                         var res = await Monitor.LoadSnapshotAsync("telos-warm");
-                        Log?.Invoke(res.Contains("Error", StringComparison.OrdinalIgnoreCase)
+                        Log?.Invoke(QemuMonitorClient.IsError(res)
                             ? "Warm-Boot skipped; booting cold."
                             : "Warm-Boot resumed instant state ('telos-warm')!");
                     }
@@ -502,22 +506,30 @@ public sealed class VmController : IDisposable
         }
     }
 
-    public async Task<bool> PauseOrResumeAsync()
+    public async Task<bool?> PauseOrResumeAsync()
     {
-        if (!IsRunning) return false;
-        if (IsPaused)
+        await _lifecycleGate.WaitAsync();
+        try
         {
-            await Monitor.ResumeAsync();
-            IsPaused = false;
+            if (!IsRunning || IsTransitioning) return null;
+            var before = await Monitor.GetPausedStateAsync();
+            if (before == null) { Log?.Invoke("VM pause state unavailable."); return null; }
+            var response = before.Value ? await Monitor.ResumeAsync() : await Monitor.PauseAsync();
+            var after = await Monitor.GetPausedStateAsync();
+            if (after != null)
+            {
+                IsPaused = after.Value;
+                PausedChanged?.Invoke(IsPaused);
+                Vnc.SetPausedIdle(IsPaused || _windowHiddenOrIdle);
+            }
+            if (QemuMonitorClient.IsError(response) || after == null || after == before)
+            {
+                Log?.Invoke("VM pause/resume was not confirmed.");
+                return null;
+            }
+            return after;
         }
-        else
-        {
-            await Monitor.PauseAsync();
-            IsPaused = true;
-        }
-        PausedChanged?.Invoke(IsPaused);
-        Vnc.SetPausedIdle(IsPaused || _windowHiddenOrIdle);
-        return IsPaused;
+        finally { _lifecycleGate.Release(); }
     }
 
     public VmPerfSnapshot GetLivePerfSnapshot(VmConfig cfg)
@@ -552,18 +564,26 @@ public sealed class VmController : IDisposable
         return msg;
     }
 
-    public async Task ResetAsync()
+    public async Task<bool> ResetAsync()
     {
-        if (!IsRunning) return;
-        IsPaused = false;
-        PausedChanged?.Invoke(false);
-        await Monitor.ResetAsync();
+        if (!IsRunning || IsTransitioning) return false;
+        var response = await Monitor.ResetAsync();
+        if (QemuMonitorClient.IsError(response)) { Log?.Invoke(response); return false; }
+        var state = await Monitor.GetPausedStateAsync();
+        if (state.HasValue)
+        {
+            IsPaused = state.Value;
+            PausedChanged?.Invoke(IsPaused);
+        }
+        return true;
     }
 
-    public async Task SendCtrlAltDelAsync()
+    public async Task<bool> SendCtrlAltDelAsync()
     {
-        if (!IsRunning) return;
-        await Monitor.SendCtrlAltDelAsync();
+        if (!IsRunning || IsTransitioning) return false;
+        var response = await Monitor.SendCtrlAltDelAsync();
+        if (QemuMonitorClient.IsError(response)) { Log?.Invoke(response); return false; }
+        return true;
     }
 
     public async Task<string> SaveSnapshotAsync(string tag = "telos-quick")
@@ -589,9 +609,10 @@ public sealed class VmController : IDisposable
         if (!IsRunning) return "VM not running.";
         var safe = NamedSnapshotManager.SanitizeTag(tag);
         var res = await Monitor.SaveSnapshotAsync(safe);
+        if (QemuMonitorClient.IsError(res)) return res;
         var png = Vnc.CapturePngFrame();
         NamedSnapshotManager.SaveMetaAndThumb(cfg, safe, png, note);
-        return string.IsNullOrWhiteSpace(res) ? $"Saved snapshot '{safe}' with thumbnail." : res.Trim();
+        return $"Saved snapshot '{safe}' with thumbnail.";
     }
 
     public bool IsVncStale(TimeSpan threshold) =>
@@ -603,7 +624,7 @@ public sealed class VmController : IDisposable
         try
         {
             var res = await Monitor.SaveSnapshotAsync("telos-pre-update");
-            Log?.Invoke($"Safety snapshot 'telos-pre-update' saved: {res.Trim()}");
+            Log?.Invoke(QemuMonitorClient.IsError(res) ? $"Safety snapshot not confirmed: {res.Trim()}" : "Safety snapshot 'telos-pre-update' confirmed.");
         }
         catch (Exception ex) { Log?.Invoke($"Safety snapshot note: {ex.Message}"); }
     }
@@ -1154,7 +1175,7 @@ public sealed class VmController : IDisposable
                     try
                     {
                         var result = await Monitor.SaveSnapshotAsync("telos-warm");
-                        Log?.Invoke(string.IsNullOrWhiteSpace(result) || result.Contains("error", StringComparison.OrdinalIgnoreCase)
+                        Log?.Invoke(QemuMonitorClient.IsError(result)
                             ? "Warm-Boot save was not confirmed." : "Warm-Boot save requested.");
                     }
                     catch { }
@@ -1217,6 +1238,7 @@ public sealed class VmController : IDisposable
     {
         if (!ReferenceEquals(_qemu, process) || IsAlive(process)) return;
         StopBackgroundTasks();
+        Monitor.EndSession();
         AdbReady = false;
         Vnc.Disconnect();
         await JoinBootSetupAsync();
@@ -1252,6 +1274,7 @@ public sealed class VmController : IDisposable
 
     private void ReleaseVaultAndOverlay()
     {
+        Monitor.EndSession();
         if (!string.IsNullOrEmpty(_incognitoOverlayPath))
         {
             IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
@@ -1569,25 +1592,36 @@ public sealed class VmController : IDisposable
 
     private static string ProbeAccel(string qemu)
     {
-        foreach (var accel in PlatformInfo.AccelCandidates)
+        // -version exits before initializing an accelerator, and cannot prove
+        // acceleration is supported. Ask QEMU for its actual compiled options.
+        try
         {
-            try
+            var start = new ProcessStartInfo
             {
-                using var p = Process.Start(new ProcessStartInfo
+                FileName = qemu, CreateNoWindow = true, UseShellExecute = false,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            start.ArgumentList.Add("-accel");
+            start.ArgumentList.Add("help");
+            using var p = Process.Start(start);
+            if (p == null) return "tcg";
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(6000)) { try { p.Kill(true); } catch { } return "tcg"; }
+            if (!Task.WaitAll([stdout, stderr], 2000)) return "tcg";
+            string listed = stdout.Result + "\n" + stderr.Result;
+            foreach (var accel in PlatformInfo.AccelCandidates)
+            {
+                if (!VmHostSafety.AcceleratorListed(listed, accel)) continue;
+                if (accel == "kvm")
                 {
-                    FileName = qemu,
-                    Arguments = $"-accel {accel} -machine none -nographic -version",
-                    CreateNoWindow = true,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true
-                });
-                if (p == null) continue;
-                if (!p.WaitForExit(6000)) { try { p.Kill(true); } catch { } continue; }
-                if (p.ExitCode == 0) return accel;
+                    try { using var device = File.Open("/dev/kvm", FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
+                    catch { continue; }
+                }
+                return accel;
             }
-            catch { }
         }
+        catch { }
         return "tcg";
     }
 

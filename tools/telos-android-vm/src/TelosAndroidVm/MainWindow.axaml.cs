@@ -1234,19 +1234,17 @@ public partial class MainWindow : Window
     private async void TbPause_Click(object? sender, RoutedEventArgs e)
     {
         var paused = await _vm.PauseOrResumeAsync();
-        AppendLog(Localization.T(paused ? "msg_vm_paused" : "msg_vm_resumed"));
+        if (paused.HasValue) AppendLog(Localization.T(paused.Value ? "msg_vm_paused" : "msg_vm_resumed"));
     }
 
     private async void TbRestart_Click(object? sender, RoutedEventArgs e)
     {
-        await _vm.ResetAsync();
-        AppendLog(Localization.T("msg_vm_reset"));
+        if (await _vm.ResetAsync()) AppendLog(Localization.T("msg_vm_reset"));
     }
 
     private async void TbCad_Click(object? sender, RoutedEventArgs e)
     {
-        await _vm.SendCtrlAltDelAsync();
-        AppendLog(Localization.T("msg_cad_sent"));
+        if (await _vm.SendCtrlAltDelAsync()) AppendLog(Localization.T("msg_cad_sent"));
     }
 
     private async void TbAndroidBack_Click(object? sender, RoutedEventArgs e) => await _vm.SendAndroidKeyAsync(_cfg, 4);
@@ -1257,13 +1255,13 @@ public partial class MainWindow : Window
     private async void TbSnapSave_Click(object? sender, RoutedEventArgs e)
     {
         var resp = await _vm.SaveSnapshotAsync();
-        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_saved"));
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : Localization.T("msg_snap_saved"));
     }
 
     private async void TbSnapLoad_Click(object? sender, RoutedEventArgs e)
     {
         var resp = await _vm.LoadSnapshotAsync();
-        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_loaded"));
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : Localization.T("msg_snap_loaded"));
     }
 
     private async void TbInstallApk_Click(object? sender, RoutedEventArgs e)
@@ -2587,7 +2585,7 @@ public partial class MainWindow : Window
     {
         var tag = string.IsNullOrWhiteSpace(SnapshotTagBox.Text) ? $"snap-{DateTime.Now:HHmmss}" : SnapshotTagBox.Text.Trim();
         var resp = await _vm.SaveSnapshotAsync(tag);
-        AppendLog(resp.Contains("ERROR") ? resp : $"Saved snapshot '{tag}'.");
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : $"Saved snapshot '{tag}'.");
         await RefreshSnapshotsAsync();
     }
 
@@ -3331,8 +3329,10 @@ public partial class MainWindow : Window
     private async void DeleteNamedSnapWithThumb_Click(object? sender, RoutedEventArgs e)
     {
         if (NamedSnapsList.SelectedItem is not NamedSnapshotEntry entry) return;
+        if (!_vm.IsRunning || _vm.IsTransitioning) { NamedSnapStatusText.Text = "Start the VM before deleting a snapshot."; return; }
+        var result = await _vm.DeleteSnapshotAsync(entry.Tag);
+        if (QemuMonitorClient.IsError(result)) { NamedSnapStatusText.Text = result; return; }
         NamedSnapshotManager.DeleteMeta(_cfg, entry.Tag);
-        if (_vm.IsRunning) await _vm.DeleteSnapshotAsync(entry.Tag);
         NamedSnapThumbImage.Source = null;
         RefreshNamedSnapshotsList();
         NamedSnapStatusText.Text = $"Deleted snapshot '{entry.Tag}'.";

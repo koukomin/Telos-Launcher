@@ -110,4 +110,67 @@ internal static class HostSafetyTests
             await VmImageDownload.FetchAsync(client, url, path, digest, null);
         Check(File.ReadAllBytes(path).SequenceEqual(content));
     }
+    internal static async Task Monitor()
+    {
+        static async Task Write(System.Net.Sockets.NetworkStream stream, string text) =>
+            await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes(text));
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var monitor = new QemuMonitorClient { Port = port };
+        var service = Task.Run(async () =>
+        {
+            using var peer = await listener.AcceptTcpClientAsync();
+            using var stream = peer.GetStream();
+            await Write(stream, "QEMU monitor fixture\r\n(qe");
+            // Fragmentation and a response taking longer than the old 450ms wait.
+            await Write(stream, "mu) ");
+            using var reader = new StreamReader(stream, System.Text.Encoding.ASCII, leaveOpen: true);
+            Check(await reader.ReadLineAsync() == "info status");
+            await Task.Delay(750);
+            await Write(stream, "info status\r\nVM status: paused\r\n(qemu) ");
+        });
+        Check(await monitor.GetPausedStateAsync() == true);
+        await service;
+        Check(QemuMonitorClient.ParsePausedState("VM status: running") == false);
+        Check(QemuMonitorClient.ParsePausedState("ERROR: paused") == null);
+        Check(QemuMonitorClient.IsError(QemuMonitorClient.NormalizeReply("savevm test", "savevm test\r\nDevice does not support snapshots\r\n(qemu) ")));
+        Check(QemuMonitorClient.NormalizeReply("stop", "stop\r\n(qemu) ") == "OK");
+
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stalled = Task.Run(async () =>
+        {
+            using var peer = await listener.AcceptTcpClientAsync();
+            using var stream = peer.GetStream();
+            await Write(stream, "(qemu) ");
+            using var reader = new StreamReader(stream, System.Text.Encoding.ASCII, leaveOpen: true);
+            Check(await reader.ReadLineAsync() == "info status");
+            started.SetResult();
+            await Task.Delay(1000);
+        });
+        var request = monitor.SendCommandAsync("info status", 10_000);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        var queued = monitor.SendCommandAsync("stop", 10_000);
+        monitor.EndSession();
+        Check(QemuMonitorClient.IsError(await request));
+        Check(QemuMonitorClient.IsError(await queued));
+        Check(QemuMonitorClient.IsError(await monitor.SendCommandAsync("cont")));
+        await stalled;
+    }
+    internal static Task QemuArgs()
+    {
+        Check(VmHostSafety.QemuQuotedPath("/path/a,b.iso") == "/path/a,,b.iso");
+        Check(VmHostSafety.QemuQuotedPath("/path/a,b.rom", false) == "/path/a,b.rom");
+        Reject(() => VmHostSafety.QemuQuotedPath("a\"b"));
+        Reject(() => VmHostSafety.QemuQuotedPath("a\n-b"));
+        Check(VmHostSafety.AcceleratorListed("Accelerators supported in QEMU binary:\nkvm\ntcg\n", "kvm"));
+        Check(!VmHostSafety.AcceleratorListed("notkvm\ntcg\n", "kvm"));
+        string root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "fixture-disk-root"));
+        string clone = Path.Combine(root, "instances", "clone.qcow2");
+        string primary = Path.Combine(root, "images", "android-data.qcow2");
+        Check(VmHostSafety.BackingMatches("../images/android-data.qcow2", clone, primary));
+        Check(!VmHostSafety.BackingMatches("../images/other.qcow2", clone, primary));
+        Check(!VmHostSafety.BackingMatches("json:{...}", clone, primary));
+        return Task.CompletedTask;
+    }
 }

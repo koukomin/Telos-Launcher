@@ -210,6 +210,33 @@ internal static class VmHostSafety
         finally { foreach (var listener in listeners) listener.Stop(); }
     }
 
+    // QEMU's comma-delimited option parser doubles literal commas. Quotes,
+    // newlines and a trailing backslash would escape the existing quoted
+    // ProcessStartInfo argument, so refuse them instead of changing the path.
+    internal static string QemuQuotedPath(string path, bool commaDelimited = true)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path.Any(c => char.IsControl(c) || c == '"') ||
+            path.EndsWith('\\'))
+            throw new InvalidDataException("A VM path contains characters unsafe for QEMU arguments.");
+        return commaDelimited ? path.Replace(",", ",,") : path;
+    }
+
+    internal static bool BackingMatches(string? declaredBacking, string clonePath, string primaryPath)
+    {
+        if (string.IsNullOrWhiteSpace(declaredBacking) || declaredBacking.Contains("://") ||
+            declaredBacking.StartsWith("json:", StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            string resolved = Path.GetFullPath(declaredBacking, Path.GetDirectoryName(Path.GetFullPath(clonePath))!);
+            return resolved.Equals(Path.GetFullPath(primaryPath),
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { return false; }
+    }
+
+    internal static bool AcceleratorListed(string output, string candidate) =>
+        output.Split('\n').Any(line => line.Trim().Equals(candidate, StringComparison.OrdinalIgnoreCase));
+
     internal static bool IsSafeSharedName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name is "." or ".." || name.Length > 255 ||

@@ -12,5 +12,6 @@
     <Compile Include="../../src/TelosAndroidVm/GuestTelosInstaller.cs" Link="GuestTelosInstaller.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmHostSafety.cs" Link="VmHostSafety.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmImageDownload.cs" Link="VmImageDownload.cs" />
+    <Compile Include="../../src/TelosAndroidVm/QemuMonitorClient.cs" Link="QemuMonitorClient.cs" />
   </ItemGroup>
 </Project>

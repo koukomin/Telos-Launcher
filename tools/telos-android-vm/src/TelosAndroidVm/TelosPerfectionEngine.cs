@@ -777,7 +777,7 @@ public static class DiskCompactAndPrecheck
                 warnings.Add($"Port {port} ({label}) is already in use by another process.");
         }
 
-        var disk = StorageEngine.GetDiskPath(cfg);
+        var disk = StorageEngine.GetActiveDiskPath(cfg);
         if (File.Exists(disk))
         {
             try
