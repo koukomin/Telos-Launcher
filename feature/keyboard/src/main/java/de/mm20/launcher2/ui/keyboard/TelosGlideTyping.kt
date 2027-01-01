@@ -12,18 +12,38 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 
 object TelosGlideTyping {
     val currentPathPoints = mutableStateListOf<Offset>()
+
+    // A long glide must not grow the trail (and recomposition) without bound.
+    private const val MAX_POINTS = 256
+    private const val MIN_POINT_DISTANCE_PX = 4f
 
     fun startSwipe() {
         currentPathPoints.clear()
     }
 
     fun addPoint(point: Offset) {
+        if (!TelosKeyboardAppearance.glideEnabled) return
+        val last = currentPathPoints.lastOrNull()
+        if (last != null && (point - last).getDistance() < MIN_POINT_DISTANCE_PX) return
+        if (currentPathPoints.size >= MAX_POINTS) currentPathPoints.removeAt(0)
         currentPathPoints.add(point)
     }
+
+    /**
+     * Points the trail overlay may draw: empty when glide or its trail
+     * indicator is switched off. Overlays should read this, not the raw list.
+     */
+    fun trailPoints(): List<Offset> =
+        if (TelosKeyboardAppearance.glideEnabled && TelosKeyboardAppearance.glideTrailEnabled) {
+            currentPathPoints.toList()
+        } else {
+            emptyList()
+        }
 
     fun finishSwipe(
         lang: KeyboardLanguage,
@@ -31,7 +51,7 @@ object TelosGlideTyping {
         privateMode: Boolean = false,
         onWordRecognized: (String) -> Unit,
     ) {
-        if (currentPathPoints.size < 5) {
+        if (!TelosKeyboardAppearance.glideEnabled || currentPathPoints.size < 5) {
             currentPathPoints.clear()
             return
         }
@@ -46,14 +66,19 @@ object TelosGlideTyping {
 fun GlideTypingCanvas(
     lang: KeyboardLanguage,
     onWordRecognized: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    privateMode: Boolean = false,
 ) {
+    val glideEnabled = TelosKeyboardAppearance.glideEnabled
     val pathColor = TelosKeyboardAppearance.accent
 
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(lang) {
+            // Decorative trail: keep it out of the accessibility tree.
+            .clearAndSetSemantics { }
+            .pointerInput(lang, glideEnabled, privateMode) {
+                if (!glideEnabled) return@pointerInput
                 detectDragGestures(
                     onDragStart = { offset ->
                         TelosGlideTyping.startSwipe()
@@ -64,7 +89,11 @@ fun GlideTypingCanvas(
                         TelosGlideTyping.addPoint(change.position)
                     },
                     onDragEnd = {
-                        TelosGlideTyping.finishSwipe(lang, onWordRecognized = onWordRecognized)
+                        TelosGlideTyping.finishSwipe(
+                            lang,
+                            privateMode = privateMode,
+                            onWordRecognized = onWordRecognized,
+                        )
                     },
                     onDragCancel = {
                         TelosGlideTyping.currentPathPoints.clear()
@@ -72,24 +101,28 @@ fun GlideTypingCanvas(
                 )
             }
     ) {
-        // Use toList() snapshot to avoid ConcurrentModificationException during rendering
-        val points = runCatching { TelosGlideTyping.currentPathPoints.toList() }.getOrDefault(emptyList())
+        // Snapshot to avoid ConcurrentModificationException during rendering.
+        val points = runCatching { TelosGlideTyping.trailPoints() }.getOrDefault(emptyList())
         if (points.size >= 2) {
-            val path = Path().apply {
-                moveTo(points.first().x, points.first().y)
-                for (i in 1 until points.size) {
+            // Fading, tapering trail like Gboard's glide indicator: older
+            // segments are thinner and more transparent than the fingertip.
+            val maxWidth = 8.dp.toPx()
+            for (i in 1 until points.size) {
+                val progress = i.toFloat() / points.lastIndex
+                val segment = Path().apply {
+                    moveTo(points[i - 1].x, points[i - 1].y)
                     lineTo(points[i].x, points[i].y)
                 }
-            }
-            drawPath(
-                path = path,
-                color = pathColor,
-                style = Stroke(
-                    width = 8.dp.toPx(),
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round
+                drawPath(
+                    path = segment,
+                    color = pathColor.copy(alpha = 0.15f + 0.75f * progress),
+                    style = Stroke(
+                        width = maxWidth * (0.35f + 0.65f * progress),
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
+                    ),
                 )
-            )
+            }
         }
     }
 }

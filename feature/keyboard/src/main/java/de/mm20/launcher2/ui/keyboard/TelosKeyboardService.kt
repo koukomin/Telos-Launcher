@@ -17,6 +17,8 @@ import android.speech.SpeechRecognizer
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -107,6 +109,55 @@ class TelosKeyboardService :
     private var lastSuggestion: KeyboardWordEdit? = null
 
     private var composeView: ComposeView? = null
+    private var pendingTopStripAccessibilityRefresh: Runnable? = null
+
+    /**
+     * A focused IME's virtual accessibility nodes can remain cached when Compose
+     * replaces the toolbar with candidates without changing its measured size.
+     * Invalidate the actual Compose accessibility subtree after the next frame,
+     * not the editor or all windows. Do not send the words or any other text.
+     */
+    private fun scheduleTopStripAccessibilityRefresh(host: ComposeView) {
+        if (composeView !== host || !host.isAttachedToWindow || !host.isShown) return
+        val accessibility = getSystemService(AccessibilityManager::class.java) ?: return
+        if (!accessibility.isEnabled || pendingTopStripAccessibilityRefresh != null) return
+        val refresh = Runnable {
+            pendingTopStripAccessibilityRefresh = null
+            if (composeView !== host || !host.isAttachedToWindow || !host.isShown ||
+                !accessibility.isEnabled ||
+                !mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)
+            ) return@Runnable
+            // The public child View hosts Compose's virtual accessibility nodes;
+            // sending the subtree event from there also refreshes client caches.
+            val accessibilityRoot = host.getChildAt(0) ?: return@Runnable
+            @Suppress("DEPRECATION")
+            val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+            event.contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
+            accessibilityRoot.sendAccessibilityEventUnchecked(event)
+        }
+        pendingTopStripAccessibilityRefresh = refresh
+        host.postOnAnimation(refresh)
+    }
+
+    private fun cancelTopStripAccessibilityRefresh() {
+        pendingTopStripAccessibilityRefresh?.let { composeView?.removeCallbacks(it) }
+        pendingTopStripAccessibilityRefresh = null
+    }
+    private var floatingKeyboard by mutableStateOf(false)
+    private var floatingBounds: androidx.compose.ui.geometry.Rect? = null
+
+    private fun updateFloatingKeyboard(enabled: Boolean) {
+        if (floatingKeyboard == enabled) return
+        floatingKeyboard = enabled
+        floatingBounds = null
+        window?.window?.decorView?.requestLayout()
+    }
+
+    private fun updateFloatingBounds(bounds: androidx.compose.ui.geometry.Rect) {
+        if (!floatingKeyboard || floatingBounds == bounds) return
+        floatingBounds = bounds
+        window?.window?.decorView?.requestLayout()
+    }
 
     private var vaultCollector: Job? = null
     private var otpCollector: Job? = null
@@ -150,7 +201,10 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performAttach()
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        TelosKeyboardAppearance.load(applicationContext)
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
+        TelosKeyboardAppearance.load(applicationContext, applyOneHandedDefault = true)
+        TelosKeyboardDictionary.loadHiddenSuggestions(applicationContext)
+        TelosKeyboardState.onIncognitoChanged = ::applyPrivateMode
         // Canonical private-keyboard setting (DataStore searchBar.privateKeyboard,
         // shared with Settings > Search): mirror it into the IME state so a
         // persisted ON is honoured after restart and both toggles agree.
@@ -159,10 +213,13 @@ class TelosKeyboardService :
         lifecycleScope.launch {
             searchUiSettings.privateKeyboard.collect { enabled ->
                 val state = TelosKeyboardState
-                state.isIncognitoMode = enabled
+                val wasIncognito = state.isIncognitoMode
                 if (enabled) state.pendingPrivateEnable = false
                 state.privatePreferenceLoaded = true
-                applyPrivateMode()
+                // Clears transient state and notifies applyPrivateMode on change;
+                // an unchanged emission (initial load) still needs the apply.
+                state.updateIncognito(enabled)
+                if (wasIncognito == enabled) applyPrivateMode()
             }
         }
         TelosSystemSuggestions.extra = { input, language ->
@@ -172,6 +229,21 @@ class TelosKeyboardService :
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
+        val floating = floatingBounds.takeIf { floatingKeyboard }
+        if (floating != null) {
+            // Leave the app full-height and pass touches outside the floating panel through.
+            val height = window?.window?.decorView?.height ?: return
+            outInsets.contentTopInsets = height
+            outInsets.visibleTopInsets = height
+            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
+            outInsets.touchableRegion.set(
+                kotlin.math.floor(floating.left).toInt(),
+                kotlin.math.floor(floating.top).toInt(),
+                kotlin.math.ceil(floating.right).toInt(),
+                kotlin.math.ceil(floating.bottom).toInt(),
+            )
+            return
+        }
         val nav =
             androidx.core.view.ViewCompat.getRootWindowInsets(window?.window?.decorView ?: return)
                 ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
@@ -187,8 +259,10 @@ class TelosKeyboardService :
         // onCreateInputView can be called again after a config change; LifecycleRegistry
         // throws if START/RESUME are re-entered from an already-resumed state.
         advanceLifecycleToResumed()
+        KeyboardImeDiagnostics.topStrip = null
         // The window recomposer looks up owners from the IME decor, not only its input view.
         window?.window?.decorView?.let(::installViewOwners)
+        cancelTopStripAccessibilityRefresh()
         composeView?.let { old ->
             old.disposeComposition()
             (old.parent as? ViewGroup)?.removeView(old)
@@ -216,6 +290,20 @@ class TelosKeyboardService :
                                 ?.showInputMethodPicker()
                         },
                         onSelectSuggestion = ::handleSuggestion,
+                        onRemoveSuggestion = ::removeSuggestion,
+                        onDeleteWord = ::handleDeleteWord,
+                        floating = floatingKeyboard,
+                        onFloatingChange = ::updateFloatingKeyboard,
+                        onFloatingBounds = ::updateFloatingBounds,
+                        onTopStripLayout = { KeyboardImeDiagnostics.topStrip = it },
+                        onTopStripAccessibilityChanged = { scheduleTopStripAccessibilityRefresh(host) },
+                        onOpenKeyboardSettings = {
+                            runCatching {
+                                startActivity(de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppIntent(
+                                    this, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_KEYBOARD,
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                        },
                         onPasteClipboardItem = ::handlePasteClipboardItem,
                         onStartVoiceTyping = ::startVoiceTyping,
                         onTextEditingAction = ::handleTextEditingAction,
@@ -407,26 +495,42 @@ class TelosKeyboardService :
             newSelStart != newSelEnd
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        advanceLifecycleToResumed()
+    }
+
     override fun onWindowHidden() {
+        cancelTopStripAccessibilityRefresh()
+        updateFloatingKeyboard(false)
         stopEditorObservers()
         clearCredentialFocus()
         stopVoiceTyping()
         clearEditorState()
         super.onWindowHidden()
+        pauseHostLifecycle()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        cancelTopStripAccessibilityRefresh()
         stopEditorObservers()
         clearEditorState()
         clearCredentialFocus()
         stopVoiceTyping()
         super.onFinishInputView(finishingInput)
+        // The service reuses its ComposeView and window recomposer across
+        // InputConnection restarts and hide/show. ON_STOP pauses the window
+        // recomposer frame clock while the same view can remain attached and
+        // touchable. Stop the editor jobs above, but keep the host STARTED
+        // until its composition is disposed in onDestroy.
+        pauseHostLifecycle()
+    }
+
+    private fun pauseHostLifecycle() {
         if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         }
-        if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        }
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
     }
 
     private fun advanceLifecycleToResumed() {
@@ -436,6 +540,7 @@ class TelosKeyboardService :
         if (!mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
@@ -533,6 +638,21 @@ class TelosKeyboardService :
         TelosKeyboardBuffer.backspace(TelosKeyboardState.currentLanguage)
     }
 
+    private fun handleDeleteWord() {
+        lastSuggestion = null
+        val ic = currentInputConnection ?: return
+        // Never fetch surrounding text for a private editor; fall back to normal deletion.
+        if (TelosKeyboardState.privateMode || !ic.getSelectedText(0).isNullOrEmpty()) {
+            handleBackspace()
+            return
+        }
+        val tail = ic.getTextBeforeCursor(256, 0)?.toString().orEmpty()
+        if (tail.isEmpty()) return
+        val count = keyboardPreviousWordLength(tail)
+        if (count > 0) ic.deleteSurroundingText(count, 0)
+        TelosKeyboardBuffer.clear()
+    }
+
     private fun handleEnter() {
         lastSuggestion = null
         val ic = currentInputConnection ?: return
@@ -549,6 +669,25 @@ class TelosKeyboardService :
 
     private fun handleSpace() {
         lastSuggestion = null
+        // Gboard-style autocorrect on space (opt-in, off by default): replace
+        // the typed word before committing the space; backspace undoes via
+        // lastSuggestion like a tapped suggestion.
+        val typed = TelosKeyboardBuffer.currentWordBuffer
+        val corrected = TelosAutoCorrect.correctionFor(
+            typed, TelosKeyboardState.currentLanguage, TelosKeyboardState.privateMode,
+        )
+        if (corrected != null) {
+            val edit = KeyboardWordEdit.suggestion(typed, corrected)
+            if (edit != null && applyWordEdit(edit)) {
+                lastSuggestion = edit
+                TelosKeyboardDictionary.learnWord(
+                    corrected, TelosKeyboardState.currentLanguage, isIncognito = false,
+                )
+                // KeyboardWordEdit.suggestion already includes the trailing space.
+                TelosKeyboardBuffer.clear()
+                return
+            }
+        }
         currentInputConnection?.commitText(" ", 1)
         if (TelosKeyboardBuffer.currentWordBuffer.isNotBlank()) {
             TelosKeyboardDictionary.learnWord(
@@ -584,6 +723,12 @@ class TelosKeyboardService :
             TelosKeyboardDictionary.learnWord(word, TelosKeyboardState.currentLanguage, isIncognito = false)
         }
         TelosKeyboardBuffer.clear()
+    }
+
+    private fun removeSuggestion(word: String) {
+        if (!editorVisible || TelosKeyboardState.privateMode) return
+        TelosKeyboardDictionary.forgetSuggestion(applicationContext, word, TelosKeyboardState.currentLanguage)
+        TelosKeyboardBuffer.updateSuggestions(TelosKeyboardState.currentLanguage)
     }
 
     private fun toggleIncognito() {
@@ -865,15 +1010,28 @@ class TelosKeyboardService :
 
     private fun vibrateKey() {
         runCatching {
-            if (Build.VERSION.SDK_INT >= 31) {
-                val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                vm?.defaultVibrator?.vibrate(
-                    VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+            TelosKeyboardAppearance.keySoundVolumeOrNull()?.let { volume ->
+                (getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)
+                    ?.playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD, volume)
+            }
+            val duration = TelosKeyboardAppearance.hapticDurationMs()
+            if (duration <= 0L) return@runCatching
+            if (Build.VERSION.SDK_INT >= 26) {
+                val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                    (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
+                        ?.defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                }
+                vibrator?.vibrate(
+                    VibrationEffect.createOneShot(
+                        duration, TelosKeyboardAppearance.hapticAmplitude(),
+                    )
                 )
             } else {
                 @Suppress("DEPRECATION")
-                val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                @Suppress("DEPRECATION") v?.vibrate(15)
+                (getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.vibrate(duration)
             }
         }
     }
@@ -883,6 +1041,9 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        cancelTopStripAccessibilityRefresh()
+        TelosKeyboardState.onIncognitoChanged = null
+        updateFloatingKeyboard(false)
         TelosKeyboardState.privatePreferenceLoaded = false
         TelosKeyboardState.pendingPrivateEnable = false
         stopEditorObservers()
@@ -906,6 +1067,8 @@ class TelosKeyboardService :
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         }
         mViewModelStore.clear()
+        KeyboardImeDiagnostics.topStrip = null
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
         super.onDestroy()
     }
 }

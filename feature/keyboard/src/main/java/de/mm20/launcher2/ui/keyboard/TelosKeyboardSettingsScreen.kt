@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import java.util.Locale
@@ -24,6 +25,8 @@ import java.text.NumberFormat
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +34,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -52,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
@@ -79,6 +84,17 @@ fun TelosKeyboardSettingsScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            var appearanceLoaded by remember(context) { mutableStateOf(false) }
+            val appearanceSaver = remember(context, scope) { KeyboardAppearanceSaver(context, scope) }
+            LaunchedEffect(context) {
+                TelosKeyboardAppearance.load(context)
+                appearanceLoaded = true
+            }
+            DisposableEffect(appearanceSaver) {
+                onDispose { appearanceSaver.flush() }
+            }
 
             TelosCyberSectionLabel(
                 stringResource(I18nR.string.keyboard_enable_title),
@@ -128,6 +144,12 @@ fun TelosKeyboardSettingsScreen() {
                 }
             }
 
+
+            TelosCyberSectionLabel(
+                stringResource(I18nR.string.kbgbc_section_languages),
+                accent = TelosCyber.NeonGreen,
+            )
+
             var keyboardLanguage by remember { mutableStateOf(KeyboardLanguagePreferences.active(context)) }
             var showKeyboardLanguages by remember { mutableStateOf(false) }
             Box {
@@ -147,41 +169,6 @@ fun TelosKeyboardSettingsScreen() {
                 )
             }
 
-            PreferenceCategory(title = stringResource(I18nR.string.keyboard_settings_category)) {
-                // Canonical owner: DataStore searchBar.privateKeyboard (same key as
-                // Settings > Search > Private keyboard). No in-memory-only toggle.
-                val searchUiSettings =
-                    org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.SearchUiSettings>()
-                val privateKeyboard by searchUiSettings.privateKeyboard
-                    .collectAsStateWithLifecycle(initialValue = null)
-                SwitchPreference(
-                    title = stringResource(I18nR.string.keyboard_incognito_title),
-                    summary = stringResource(I18nR.string.preference_private_keyboard_summary),
-                    value = privateKeyboard != false,
-                    enabled = privateKeyboard != null,
-                    onValueChanged = searchUiSettings::setPrivateKeyboard,
-                )
-                
-                val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)
-                SwitchPreference(
-                    title = stringResource(I18nR.string.keyboard_suggest_otp_title),
-                    summary = stringResource(I18nR.string.keyboard_suggest_otp_summary),
-                    value = suggestOtpInt.value == 1,
-                    onValueChanged = { suggestOtpInt.value = if (it) 1 else 0 },
-                )
-                val keyboardVault = org.koin.compose.koinInject<de.mm20.launcher2.keepasstl.KeepassKeyboardBridge>()
-                var vaultSuggestions by remember { mutableStateOf(keyboardVault.enabled) }
-                SwitchPreference(
-                    title = stringResource(I18nR.string.keyboard_vault_suggestions),
-                    summary = stringResource(I18nR.string.keyboard_vault_summary),
-                    value = vaultSuggestions,
-                    onValueChanged = {
-                        keyboardVault.setEnabled(it)
-                        vaultSuggestions = it
-                    },
-                )
-            }
-
             TelosCyberSectionLabel(
                 stringResource(I18nR.string.keyboard_stt_models_title),
                 accent = TelosCyber.NeonCyan,
@@ -193,7 +180,6 @@ fun TelosKeyboardSettingsScreen() {
             var searchQuery by remember { mutableStateOf("") }
             var pendingDeleteModel by remember { mutableStateOf<Pair<String, String>?>(null) }
             var deleteError by remember { mutableStateOf(false) }
-            val scope = androidx.compose.runtime.rememberCoroutineScope()
 
             Column(
                 modifier = Modifier
@@ -333,22 +319,170 @@ fun TelosKeyboardSettingsScreen() {
                 )
             }
 
+
             TelosCyberSectionLabel(
-                stringResource(I18nR.string.keyboard_look_category),
-                accent = TelosCyber.NeonMagenta,
+                stringResource(I18nR.string.kbgbc_section_preferences),
+                accent = TelosCyber.NeonCyan,
             )
-            var appearanceLoaded by remember(context) { mutableStateOf(false) }
-            val appearanceSaver = remember(context, scope) { KeyboardAppearanceSaver(context, scope) }
-            LaunchedEffect(context) {
-                TelosKeyboardAppearance.load(context)
-                appearanceLoaded = true
-            }
-            DisposableEffect(appearanceSaver) {
-                onDispose { appearanceSaver.flush() }
-            }
             if (!appearanceLoaded) {
                 CircularProgressIndicator()
-            } else PreferenceCategory(title = stringResource(I18nR.string.keyboard_look_category)) {
+            } else PreferenceCategory(title = stringResource(I18nR.string.kbgbc_section_preferences)) {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_suggestions_title),
+                    summary = stringResource(I18nR.string.kbgbc_suggestions_summary),
+                    value = TelosKeyboardAppearance.suggestionsEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.suggestionsEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_autocorrect_title),
+                    summary = stringResource(I18nR.string.kbgbc_autocorrect_summary),
+                    value = TelosKeyboardAppearance.autocorrectEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.autocorrectEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_glide_title),
+                    summary = stringResource(I18nR.string.kbgbc_glide_summary),
+                    value = TelosKeyboardAppearance.glideEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.glideEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_glide_trail_title),
+                    summary = stringResource(I18nR.string.kbgbc_glide_trail_summary),
+                    value = TelosKeyboardAppearance.glideTrailEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.glideTrailEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_key_preview_title),
+                    summary = stringResource(I18nR.string.kbgbc_key_preview_summary),
+                    value = TelosKeyboardAppearance.keyPreviewEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.keyPreviewEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbui_settings_number_row),
+                    summary = stringResource(I18nR.string.kbui_settings_number_row_summary),
+                    value = TelosKeyboardAppearance.showNumberRow,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.showNumberRow = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbui_settings_symbol_hints),
+                    summary = stringResource(I18nR.string.kbui_settings_symbol_hints_summary),
+                    value = TelosKeyboardAppearance.showSymbolHints,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.showSymbolHints = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                Text(
+                    stringResource(I18nR.string.kbui_one_handed),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        .semantics { heading() },
+                )
+                Text(
+                    stringResource(I18nR.string.kbgbc_one_handed_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val sides = listOf(
+                        OneHandedSide.Off to I18nR.string.kbgbc_one_handed_off,
+                        OneHandedSide.Left to I18nR.string.kbgbc_one_handed_left,
+                        OneHandedSide.Right to I18nR.string.kbgbc_one_handed_right,
+                    )
+                    sides.forEach { (side, title) ->
+                        FilterChip(
+                            selected = TelosKeyboardAppearance.oneHandedSide == side,
+                            onClick = {
+                                TelosKeyboardAppearance.oneHandedSide = side
+                                TelosKeyboardState.oneHandedSide = side
+                                appearanceSaver.saveNow()
+                            },
+                            label = { Text(stringResource(title)) },
+                        )
+                    }
+                }
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_haptics_title),
+                    summary = stringResource(I18nR.string.kbgbc_haptics_summary),
+                    value = TelosKeyboardAppearance.hapticsEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.hapticsEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                de.mm20.launcher2.ui.component.preferences.SliderPreference(
+                    title = stringResource(I18nR.string.kbgbc_haptic_strength_title),
+                    value = TelosKeyboardAppearance.hapticStrength,
+                    min = 0f,
+                    max = 1f,
+                    step = 0.05f,
+                    onValueChange = {
+                        TelosKeyboardAppearance.hapticStrength = it
+                        appearanceSaver.schedule()
+                    },
+                    onValueChanged = {
+                        TelosKeyboardAppearance.hapticStrength = it
+                        appearanceSaver.saveNow()
+                    },
+                    label = { v -> Text(NumberFormat.getPercentInstance(locale).format(v.toDouble())) },
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_key_sound_title),
+                    summary = stringResource(I18nR.string.kbgbc_key_sound_summary),
+                    value = TelosKeyboardAppearance.keySoundEnabled,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.keySoundEnabled = it
+                        appearanceSaver.saveNow()
+                    }
+                )
+                de.mm20.launcher2.ui.component.preferences.SliderPreference(
+                    title = stringResource(I18nR.string.kbgbc_key_sound_volume_title),
+                    value = TelosKeyboardAppearance.keySoundVolume,
+                    min = 0f,
+                    max = 1f,
+                    step = 0.05f,
+                    onValueChange = {
+                        TelosKeyboardAppearance.keySoundVolume = it
+                        appearanceSaver.schedule()
+                    },
+                    onValueChanged = {
+                        TelosKeyboardAppearance.keySoundVolume = it
+                        appearanceSaver.saveNow()
+                    },
+                    label = { v -> Text(NumberFormat.getPercentInstance(locale).format(v.toDouble())) },
+                )
+            }
+
+            TelosCyberSectionLabel(
+                stringResource(I18nR.string.kbgbc_section_theme),
+                accent = TelosCyber.NeonMagenta,
+            )
+            if (!appearanceLoaded) {
+                CircularProgressIndicator()
+            } else PreferenceCategory(title = stringResource(I18nR.string.kbgbc_section_theme)) {
                 Text(
                     stringResource(I18nR.string.preference_theme),
                     style = MaterialTheme.typography.titleSmall,
@@ -375,6 +509,15 @@ fun TelosKeyboardSettingsScreen() {
                         )
                     }
                 }
+                SwitchPreference(
+                    title = stringResource(I18nR.string.kbgbc_dynamic_color_title),
+                    summary = stringResource(I18nR.string.kbgbc_dynamic_color_summary),
+                    value = TelosKeyboardAppearance.dynamicColor,
+                    onValueChanged = {
+                        TelosKeyboardAppearance.dynamicColor = it
+                        appearanceSaver.saveNow()
+                    }
+                )
                 Text(
                     stringResource(I18nR.string.keyboard_accent_title),
                     style = MaterialTheme.typography.titleSmall,
@@ -436,8 +579,8 @@ fun TelosKeyboardSettingsScreen() {
                 de.mm20.launcher2.ui.component.preferences.SliderPreference(
                     title = stringResource(I18nR.string.keyboard_scale_title),
                     value = TelosKeyboardAppearance.keyboardScale,
-                    min = 0.8f,
-                    max = 1.35f,
+                    min = TelosKeyboardAppearance.SCALE_MIN,
+                    max = TelosKeyboardAppearance.SCALE_MAX,
                     step = 0.05f,
                     onValueChange = {
                         TelosKeyboardAppearance.keyboardScale = it
@@ -452,8 +595,8 @@ fun TelosKeyboardSettingsScreen() {
                 de.mm20.launcher2.ui.component.preferences.SliderPreference(
                     title = stringResource(I18nR.string.keyboard_key_height_title),
                     value = TelosKeyboardAppearance.keyHeightDp,
-                    min = 44f,
-                    max = 72f,
+                    min = TelosKeyboardAppearance.KEY_HEIGHT_MIN,
+                    max = TelosKeyboardAppearance.KEY_HEIGHT_MAX,
                     step = 2f,
                     onValueChange = {
                         TelosKeyboardAppearance.keyHeightDp = it
@@ -468,8 +611,8 @@ fun TelosKeyboardSettingsScreen() {
                 de.mm20.launcher2.ui.component.preferences.SliderPreference(
                     title = stringResource(I18nR.string.keyboard_key_font_title),
                     value = TelosKeyboardAppearance.keyFontSp,
-                    min = 14f,
-                    max = 26f,
+                    min = TelosKeyboardAppearance.KEY_FONT_MIN,
+                    max = TelosKeyboardAppearance.KEY_FONT_MAX,
                     step = 1f,
                     onValueChange = {
                         TelosKeyboardAppearance.keyFontSp = it
@@ -490,29 +633,165 @@ fun TelosKeyboardSettingsScreen() {
                         appearanceSaver.saveNow()
                     }
                 )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.kbui_settings_number_row),
-                    summary = stringResource(I18nR.string.kbui_settings_number_row_summary),
-                    value = TelosKeyboardAppearance.showNumberRow,
-                    onValueChanged = {
-                        TelosKeyboardAppearance.showNumberRow = it
-                        appearanceSaver.saveNow()
-                    }
+                Text(
+                    stringResource(I18nR.string.kbgbc_height_presets_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        .semantics { heading() },
                 )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.kbui_settings_symbol_hints),
-                    summary = stringResource(I18nR.string.kbui_settings_symbol_hints_summary),
-                    value = TelosKeyboardAppearance.showSymbolHints,
-                    onValueChanged = {
-                        TelosKeyboardAppearance.showSymbolHints = it
-                        appearanceSaver.saveNow()
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val presets = listOf(
+                        Triple(I18nR.string.kbgbc_height_compact, 0.85f, 46f),
+                        Triple(I18nR.string.kbgbc_height_default, TelosKeyboardAppearance.DEFAULT_SCALE, TelosKeyboardAppearance.DEFAULT_KEY_HEIGHT),
+                        Triple(I18nR.string.kbgbc_height_large, 1.15f, 60f),
+                    )
+                    presets.forEach { (title, presetScale, presetHeight) ->
+                        FilterChip(
+                            selected = TelosKeyboardAppearance.keyboardScale == presetScale &&
+                                TelosKeyboardAppearance.keyHeightDp == presetHeight,
+                            onClick = {
+                                TelosKeyboardAppearance.keyboardScale = presetScale
+                                TelosKeyboardAppearance.keyHeightDp = presetHeight
+                                appearanceSaver.saveNow()
+                            },
+                            label = { Text(stringResource(title)) },
+                        )
                     }
+                }
+                KeyboardSettingsPreview(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                androidx.compose.material3.OutlinedButton(
+                    onClick = {
+                        TelosKeyboardAppearance.resetAppearance()
+                        appearanceSaver.saveNow()
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(stringResource(I18nR.string.kbgbc_reset_appearance))
+                }
+            }
+
+            TelosCyberSectionLabel(
+                stringResource(I18nR.string.kbgbc_section_advanced),
+                accent = TelosCyber.NeonCyan,
+            )
+            PreferenceCategory(title = stringResource(I18nR.string.kbgbc_section_advanced)) {
+                // Canonical owner: DataStore searchBar.privateKeyboard (same key as
+                // Settings > Search > Private keyboard). No in-memory-only toggle.
+                val searchUiSettings =
+                    org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.SearchUiSettings>()
+                val privateKeyboard by searchUiSettings.privateKeyboard
+                    .collectAsStateWithLifecycle(initialValue = null)
+                SwitchPreference(
+                    title = stringResource(I18nR.string.keyboard_incognito_title),
+                    summary = stringResource(I18nR.string.preference_private_keyboard_summary),
+                    value = privateKeyboard != false,
+                    enabled = privateKeyboard != null,
+                    onValueChanged = searchUiSettings::setPrivateKeyboard,
+                )
+                
+                val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)
+                SwitchPreference(
+                    title = stringResource(I18nR.string.keyboard_suggest_otp_title),
+                    summary = stringResource(I18nR.string.keyboard_suggest_otp_summary),
+                    value = suggestOtpInt.value == 1,
+                    onValueChanged = { suggestOtpInt.value = if (it) 1 else 0 },
+                )
+                val keyboardVault = org.koin.compose.koinInject<de.mm20.launcher2.keepasstl.KeepassKeyboardBridge>()
+                var vaultSuggestions by remember { mutableStateOf(keyboardVault.enabled) }
+                SwitchPreference(
+                    title = stringResource(I18nR.string.keyboard_vault_suggestions),
+                    summary = stringResource(I18nR.string.keyboard_vault_summary),
+                    value = vaultSuggestions,
+                    onValueChanged = {
+                        keyboardVault.setEnabled(it)
+                        vaultSuggestions = it
+                    },
+                )
+            }
+
+
+        }
+    }
+}
+
+
+
+/**
+ * Live miniature of the keyboard so theme, borders, number row, height and
+ * font changes are visible without leaving settings. Decorative for
+ * accessibility: one description instead of a row of fake keys.
+ */
+@Composable
+private fun KeyboardSettingsPreview(modifier: Modifier = Modifier) {
+    val look = TelosKeyboardAppearance
+    val description = stringResource(I18nR.string.kbgbc_preview_description)
+    KeyboardVisualTheme {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(6.dp)
+                .clearAndSetSemantics { contentDescription = description },
+            verticalArrangement = Arrangement.spacedBy(KeyboardChrome.verticalSpacing),
+        ) {
+            if (look.showNumberRow) {
+                PreviewKeyRow(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"))
+            }
+            PreviewKeyRow(listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"))
+            PreviewKeyRow(listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp)
+                    .clip(KeyboardChrome.keyShape)
+                    .background(look.accent.copy(alpha = 0.45f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreviewKeyRow(keys: List<String>) {
+    val look = TelosKeyboardAppearance
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing),
+    ) {
+        keys.forEach { key ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(look.scaledKeyHeightDp().dp)
+                    .clip(KeyboardChrome.keyShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .then(
+                        if (look.showKeyBorders) {
+                            Modifier.border(
+                                BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                                KeyboardChrome.keyShape,
+                            )
+                        } else {
+                            Modifier
+                        }
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = key,
+                    fontSize = look.scaledFontSp().sp,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
     }
 }
-
 
 // Drag updates are visible immediately, but persistence is coalesced.
 // Final slider commits and disposal flush any unsaved value.

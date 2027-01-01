@@ -46,6 +46,11 @@ class KeyboardImeTest {
             var visited = 0
             while (nodes.isNotEmpty() && visited++ < 512) {
                 val node = nodes.removeFirst()
+                // AccessibilityNodeInfo is a snapshot; refresh the actual virtual
+                // node before querying its labels/children instead of reusing
+                // the previous toolbar's cached hierarchy. A removed node must
+                // not remain a valid tap target.
+                if (!node.refresh()) continue
                 if (
                     node.text?.toString() == label || node.contentDescription?.toString() == label
                 ) {
@@ -176,6 +181,23 @@ class KeyboardImeTest {
                 }
                 instrumentation.waitForIdleSync()
             }
+            fun awaitTopStrip(content: String, minCandidates: Int = 0) {
+                val deadline = SystemClock.uptimeMillis() + 5000
+                var layout: KeyboardTopStripLayout? = null
+                while (SystemClock.uptimeMillis() < deadline) {
+                    layout = KeyboardImeDiagnostics.topStrip
+                    val rendered = layout
+                    if (rendered != null && rendered.content == content &&
+                        rendered.candidateCount >= minCandidates &&
+                        rendered.boundsInWindow.width > 0 && rendered.boundsInWindow.height > 0 &&
+                        KeyboardImeDiagnostics.hostLifecycle in setOf("STARTED", "RESUMED")) {
+                        return
+                    }
+                    SystemClock.sleep(50)
+                }
+                fail("IME did not compose a measured $content strip: layout=$layout hostLifecycle=${KeyboardImeDiagnostics.hostLifecycle}")
+            }
+
             fun awaitText(expected: String) {
                 val deadline = SystemClock.uptimeMillis() + 5000
                 var actual = ""
@@ -210,6 +232,9 @@ class KeyboardImeTest {
             tapKey("α")
             tapKey("λ")
             awaitText("καλ")
+            // Prove the actual IME re-rendered after hide/show and InputConnection
+            // restart, not merely that the dictionary generated candidates.
+            awaitTopStrip("candidates", minCandidates = 1)
             tapKey("καλημέρα")
             awaitText("καλημέρα ")
             tapKey("⌫")
@@ -238,13 +263,40 @@ class KeyboardImeTest {
                             .any(line::contains)
                     }
                     .joinToString("\n")
+            // Diagnostics are for this synthetic test editor only. Keep the
+            // real physical tap assertion, but distinguish absent predictions
+            // from accessibility/layout omissions in the next CI failure.
+            fun imeLabels(root: android.view.accessibility.AccessibilityNodeInfo?): String {
+                val nodes = java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo>()
+                root?.let(nodes::add)
+                val labels = mutableListOf<String>()
+                var visited = 0
+                while (nodes.isNotEmpty() && visited++ < 512) {
+                    val node = nodes.removeFirst()
+                    if (node.isVisibleToUser) {
+                        val label = node.contentDescription?.toString() ?: node.text?.toString()
+                        if (!label.isNullOrBlank()) {
+                            val bounds = Rect().also(node::getBoundsInScreen)
+                            labels += "$label@$bounds"
+                        }
+                    }
+                    for (index in 0 until node.childCount) node.getChild(index)?.let(nodes::add)
+                }
+                return labels.joinToString(" | ")
+            }
             val windows =
                 automation.windows.joinToString("\n") { window ->
                     val root = window.root
-                    "window type=${window.type} title=${window.title} children=${root?.childCount} alpha=${findKey(root, "α")} q=${findKey(root, "q")}"
+                    val labels = if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) imeLabels(root) else ""
+                    "window type=${window.type} title=${window.title} children=${root?.childCount} alpha=${findKey(root, "α")} q=${findKey(root, "q")} labels=$labels"
                 }
+            var predictions = ""
+            instrumentation.runOnMainSync {
+                predictions = "mode=${TelosKeyboardState.keyboardMode} private=${TelosKeyboardState.privateMode} suggestionsEnabled=${TelosKeyboardAppearance.suggestionsEnabled} buffer=${TelosKeyboardBuffer.currentWordBuffer} candidates=${TelosKeyboardBuffer.activeSuggestions.toList()}"
+            }
+            val render = "hostLifecycle=${KeyboardImeDiagnostics.hostLifecycle} topStrip=${KeyboardImeDiagnostics.topStrip}"
             throw AssertionError(
-                "${failure.message}\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
+                "${failure.message}\nPredictions: $predictions\nRender: $render\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
                 failure,
             )
         } finally {

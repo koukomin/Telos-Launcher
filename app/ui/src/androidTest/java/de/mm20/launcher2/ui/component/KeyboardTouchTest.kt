@@ -56,6 +56,31 @@ class KeyboardTouchTest {
             "A normal keyboard must not expand its overlay over the whole window",
             panel.height < window.height * .75f,
         )
+        // The visual glide trail must not participate in measurement even
+        // while it has enough points to be drawn.
+        val beforeTrail = compose.onNodeWithTag("ime_panel").fetchSemanticsNode().boundsInRoot
+        var oldGlide = false
+        var oldTrail = false
+        compose.runOnIdle {
+            oldGlide = TelosKeyboardAppearance.glideEnabled
+            oldTrail = TelosKeyboardAppearance.glideTrailEnabled
+            TelosKeyboardAppearance.glideEnabled = true
+            TelosKeyboardAppearance.glideTrailEnabled = true
+            TelosGlideTyping.currentPathPoints.clear()
+            TelosGlideTyping.currentPathPoints.addAll(
+                listOf(androidx.compose.ui.geometry.Offset(12f, 18f), androidx.compose.ui.geometry.Offset(42f, 36f))
+            )
+        }
+        try {
+            val duringTrail = compose.onNodeWithTag("ime_panel").fetchSemanticsNode().boundsInRoot
+            assertEquals("Visible glide trail must not resize the IME", beforeTrail, duringTrail)
+        } finally {
+            compose.runOnIdle {
+                TelosGlideTyping.currentPathPoints.clear()
+                TelosKeyboardAppearance.glideEnabled = oldGlide
+                TelosKeyboardAppearance.glideTrailEnabled = oldTrail
+            }
+        }
         compose.runOnIdle { TelosKeyboardState.currentLanguage = KeyboardLanguage.English }
         val topKey = compose.onNodeWithText("q").fetchSemanticsNode().boundsInRoot
         val homeKey = compose.onNodeWithText("a").fetchSemanticsNode().boundsInRoot
@@ -64,5 +89,31 @@ class KeyboardTouchTest {
         compose.onNodeWithText("?123").performTouchInput { click() }
         compose.onNodeWithText("1").performTouchInput { click() }
         compose.runOnIdle { assertEquals("αq1", typed.toString()) }
+    }
+
+    @Test
+    fun candidateStripExposesFullWordAndAcceptsTapAndLongPress() {
+        var selected: String? = null
+        var removed: String? = null
+        compose.setContent {
+            MaterialTheme {
+                KeyboardCandidateStrip(
+                    suggestions = listOf("καλημέρα", "καλησπέρα", "καληνύχτα"),
+                    typedWord = "καλ",
+                    onRemoveSuggestion = { removed = it },
+                    onSelectWord = { selected = it },
+                )
+            }
+        }
+        compose.onAllNodesWithContentDescription("καλημέρα").assertCountEquals(1)
+        val top = compose.onNodeWithContentDescription("καλημέρα")
+        top.assertIsDisplayed().assertHasClickAction()
+        top.performTouchInput { click() }
+        compose.runOnIdle { assertEquals("καλημέρα", selected) }
+        top.performTouchInput { longClick() }
+        compose.runOnIdle {
+            assertEquals("καλημέρα", removed)
+            assertEquals("καλημέρα", selected)
+        }
     }
 }
