@@ -509,7 +509,7 @@ private fun ApkInstallerScreen(
                                         )
                                         val result = installer.installSplits(selectedFiles, bundle.packageName, opts)
                                         if (result is InstallResult.Success && bundle.obbFiles.isNotEmpty()) {
-                                            ApkBundleParser.installObbFiles(bundle.obbFiles, bundle.packageName)
+                                            ApkBundleParser.installObbFiles(context, bundle.obbFiles, bundle.packageName)
                                         }
                                         keepCached = result is InstallResult.Pending
                                         isInstalling = false

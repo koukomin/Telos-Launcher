@@ -1,6 +1,7 @@
 package de.mm20.launcher2.data.store.installer
 
 import android.content.Context
+import de.mm20.launcher2.i18n.R
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -16,12 +17,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
-import java.io.OutputStream
 import java.util.Locale
 import java.util.UUID
-import java.util.zip.ZipFile
 
 enum class BundleFormat(val label: String) {
     APK("APK"),
@@ -235,13 +232,24 @@ object ApkBundleParser {
     )
 
     suspend fun parseUri(context: Context, uri: Uri): BundleParseResult {
-        // Keep ownership across the dispatcher boundary: even prompt cancellation while
-        // returning a successful parse must not strand the new private cache directory.
-        val workDir = File(context.cacheDir, "apk-bundles/bundle_${UUID.randomUUID()}")
+        // Keep ownership across the dispatcher boundary even on prompt cancellation.
+        val workDir = File(context.cacheDir, "apk-bundles/bundle_" + UUID.randomUUID())
         var delivered = false
         StoreApkCleanup.markBundleActive(workDir)
         try {
-            val result = parseUriInWorkDir(context, uri, workDir)
+            val result = try {
+                parseUriInWorkDir(context, uri, workDir)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: BundleArchiveException) {
+                BundleParseResult.Invalid(context.getString(when (error.failure) {
+                    BundleArchiveFailure.Limit -> R.string.store_apk_bundle_limit
+                    BundleArchiveFailure.Unsafe -> R.string.store_apk_bundle_unsafe
+                    BundleArchiveFailure.Invalid, BundleArchiveFailure.Encrypted -> R.string.store_apk_bundle_invalid
+                }))
+            } catch (_: Exception) {
+                BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_invalid))
+            }
             delivered = result is BundleParseResult.Success
             return result
         } finally {
@@ -249,206 +257,160 @@ object ApkBundleParser {
         }
     }
 
+    private data class ExtractedSplit(val entry: SplitApkEntry, val info: PackageInfo?)
+
+    @Suppress("DEPRECATION")
+    private fun archiveFlags(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+        PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+
+    @Suppress("DEPRECATION")
+    private fun currentSignerSet(info: PackageInfo): Set<String> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+            info.signingInfo?.apkContentsSigners.orEmpty().map { it.toCharsString() }.toSet()
+        else info.signatures.orEmpty().map { it.toCharsString() }.toSet()
+
+    @Suppress("DEPRECATION")
+    private fun actualVersionCode(info: PackageInfo): Long =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
+
     private suspend fun parseUriInWorkDir(
         context: Context,
         uri: Uri,
         workDir: File,
     ): BundleParseResult = withContext(Dispatchers.IO) {
         StoreApkCleanup.sweepBundles(context)
+        val coroutine = currentCoroutineContext()
+        val checkCancelled = { coroutine.ensureActive() }
         val displayName = resolveDisplayName(context, uri) ?: "package.apk"
-        if (!workDir.mkdirs()) return@withContext BundleParseResult.Invalid("Could not create APK cache directory")
-        val sourceFile = File(workDir, sanitizeFileName(displayName))
-        try {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(sourceFile).use { output -> copyCancellable(input, output) }
-            } ?: return@withContext BundleParseResult.Invalid("Could not open file")
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (e: Exception) {
-            return@withContext BundleParseResult.Invalid("Could not read file: ${e.message}")
-        }
-
-        if (sourceFile.length() == 0L) {
-            return@withContext BundleParseResult.Invalid("File is empty")
-        }
-
+        if (!workDir.mkdirs()) return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_invalid))
+        // Never use the provider's display name as a filesystem path.
+        val sourceFile = File(workDir, "source.apk")
         val lowerName = displayName.lowercase(Locale.ROOT)
-        // Check if it's a single APK directly
-        if (lowerName.endsWith(".apk")) {
-            return@withContext parseSingleApk(context, sourceFile, displayName, workDir)
-        }
-
-        // Try opening as ZIP (APKS / APKM / XAPK / ZIP)
-        val zip = try {
-            ZipFile(sourceFile)
-        } catch (e: Exception) {
-            // Encrypted APKM files have non-standard header or encrypted entries
-            if (lowerName.endsWith(".apkm")) {
-                return@withContext BundleParseResult.EncryptedApkm(displayName)
+        val sourceLimit = if (lowerName.endsWith(".apk")) SAFE_BUNDLE_LIMITS.maxFileBytes else SAFE_BUNDLE_LIMITS.maxSourceBytes
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            java.nio.file.Files.newOutputStream(sourceFile.toPath(), java.nio.file.StandardOpenOption.CREATE_NEW,
+                java.nio.file.StandardOpenOption.WRITE).use { output ->
+                copyBundleBytes(input, output, sourceLimit, checkCancelled)
             }
-            // Maybe it's actually an APK with a generic filename
-            return@withContext parseSingleApk(context, sourceFile, displayName, workDir)
+        } ?: return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_invalid))
+        if (sourceFile.length() == 0L)
+            return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_invalid))
+        if (lowerName.endsWith(".apk")) return@withContext parseSingleApk(context, sourceFile, displayName, workDir)
+
+        val archive = try {
+            BoundedBundleArchive.open(sourceFile, checkCancelled = checkCancelled)
+        } catch (error: BundleArchiveException) {
+            if (error.failure == BundleArchiveFailure.Encrypted && lowerName.endsWith(".apkm"))
+                return@withContext BundleParseResult.EncryptedApkm(displayName)
+            throw error
         }
 
-        zip.use { zf ->
-            val entries = zf.entries().toList()
+        archive.use { zip ->
+            val entries = zip.entries
             val entryNames = entries.map { it.name }
             val format = detectBundleFormat(displayName, entryNames)
-
-            // If this ZIP is actually a single APK (has AndroidManifest.xml + classes.dex/resources.arsc and no nested .apk)
             val nestedApks = entries.filter { !it.isDirectory && it.name.lowercase(Locale.ROOT).endsWith(".apk") }
+            if (nestedApks.size > 512) throw BundleArchiveException(BundleArchiveFailure.Limit)
             if (nestedApks.isEmpty()) {
-                if (entryNames.any { it == "AndroidManifest.xml" }) {
+                if (entryNames.any { it == "AndroidManifest.xml" } && sourceFile.length() <= SAFE_BUNDLE_LIMITS.maxFileBytes)
                     return@withContext parseSingleApk(context, sourceFile, displayName, workDir)
-                }
-                return@withContext BundleParseResult.Invalid("No APK files found in archive")
+                throw BundleArchiveException(BundleArchiveFailure.Invalid)
             }
 
-            var meta: BundleMeta? = null
-            val metaEntry = entries.firstOrNull {
-                it.name.equals("info.json", ignoreCase = true) || it.name.equals("manifest.json", ignoreCase = true)
-            }
-            if (metaEntry != null) {
-                runCatching {
-                    zf.getInputStream(metaEntry).bufferedReader().use { it.readText() }
-                }.getOrNull()?.let { meta = parseBundleMetadataJson(it) }
-            }
-
-            val extractDir = File(workDir, "extracted").apply { mkdirs() }
-            val extractDirCanonical = extractDir.canonicalPath + File.separator
+            // Metadata can never substitute for the APK's actual package/version/signers.
+            // Bound it even when the file is a small compressed ZIP entry.
+            val metadata = entries.firstOrNull { !it.isDirectory && it.name in setOf("info.json", "manifest.json") }
+                ?.let { parseBundleMetadataJson(zip.metadata(it, checkCancelled)) }
+            val extractDir = File(workDir, "extracted")
+            if (!extractDir.mkdir()) throw BundleArchiveException(BundleArchiveFailure.Invalid)
             val supportedAbis = Build.SUPPORTED_ABIS.toList()
             val deviceDpi = densityToDpiBucket(context.resources.displayMetrics.densityDpi)
             val deviceLocales = buildSet {
                 add(Locale.getDefault().language.lowercase(Locale.ROOT))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     val list = context.resources.configuration.locales
-                    for (i in 0 until list.size()) {
-                        add(list[i].language.lowercase(Locale.ROOT))
-                    }
+                    for (i in 0 until list.size()) add(list[i].language.lowercase(Locale.ROOT))
                 }
             }
 
-            val splitEntries = mutableListOf<SplitApkEntry>()
-            val obbEntries = mutableListOf<ObbEntry>()
-            var basePkgInfo: PackageInfo? = null
-
-            for (entry in entries) {
-                currentCoroutineContext().ensureActive()
-                if (entry.isDirectory) continue
-                val safeRel = entry.name.replace('\\', '/').trimStart('/')
-                if (safeRel.contains("..")) continue
-                val lowerEntry = safeRel.lowercase(Locale.ROOT)
-                when {
-                    lowerEntry.endsWith(".apk") -> {
-                        val outFile = File(extractDir, sanitizeFileName(safeRel.replace('/', '_')))
-                        if (!outFile.canonicalPath.startsWith(extractDirCanonical)) continue
-                        try {
-                            zf.getInputStream(entry).use { input ->
-                                FileOutputStream(outFile).use { output -> copyCancellable(input, output) }
-                            }
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (e: Exception) {
-                            if (format == BundleFormat.APKM) {
-                                return@withContext BundleParseResult.EncryptedApkm(displayName)
-                            }
-                            return@withContext BundleParseResult.Invalid("Failed to extract ${entry.name}: ${e.message}")
-                        }
-                        val info = runCatching { context.packageManager.getPackageArchiveInfo(outFile.path, 0) }.getOrNull()
-                        val splitName = info?.splitNames?.firstOrNull()
-                        val (rawKind, qualifier) = classifySplit(safeRel, splitName)
-                        val kind = if (info != null && splitName == null && rawKind != SplitKind.Abi && rawKind != SplitKind.Dpi && rawKind != SplitKind.Locale) {
-                            SplitKind.Base
-                        } else {
-                            rawKind
-                        }
-                        if (kind == SplitKind.Base && info != null && basePkgInfo == null) {
-                            basePkgInfo = info
-                        }
-                        val compatible = isSplitCompatible(kind, qualifier, supportedAbis, deviceDpi, deviceLocales)
-                        splitEntries.add(
-                            SplitApkEntry(
-                                file = outFile,
-                                entryName = safeRel,
-                                splitName = splitName,
-                                kind = kind,
-                                qualifier = qualifier,
-                                sizeBytes = outFile.length(),
-                                compatible = compatible,
-                                recommended = compatible,
-                            ),
-                        )
-                    }
-                    lowerEntry.endsWith(".obb") -> {
-                        val outFile = File(extractDir, "obb_" + sanitizeFileName(safeRel.substringAfterLast('/')))
-                        if (!outFile.canonicalPath.startsWith(extractDirCanonical)) continue
-                        runCatching {
-                            zf.getInputStream(entry).use { input ->
-                                FileOutputStream(outFile).use { output -> copyCancellable(input, output) }
-                            }
-                            obbEntries.add(ObbEntry(outFile, safeRel, outFile.length()))
-                        }.onFailure { if (it is CancellationException) throw it }
-                    }
-                }
+            val extracted = nestedApks.mapIndexed { index, entry ->
+                checkCancelled()
+                val outFile = zip.extract(entry, extractDir, "split_" + index + ".apk", checkCancelled)
+                val info = runCatching { context.packageManager.getPackageArchiveInfo(outFile.path, archiveFlags()) }.getOrNull()
+                val splitName = info?.splitNames?.firstOrNull()
+                val (kind, qualifier) = classifySplit(entry.name, splitName)
+                ExtractedSplit(
+                    SplitApkEntry(outFile, entry.name, splitName, kind, qualifier, outFile.length(),
+                        isSplitCompatible(kind, qualifier, supportedAbis, deviceDpi, deviceLocales), false),
+                    info,
+                )
             }
 
-            // Ensure there is a Base split first
-            val sortedSplits = splitEntries.sortedWith(
-                compareBy<SplitApkEntry> { if (it.kind == SplitKind.Base) 0 else 1 }
-                    .thenBy { it.kind.ordinal }
-                    .thenBy { it.entryName },
-            )
+            val namedBases = extracted.filter { it.entry.kind == SplitKind.Base }
+            val actualPackageNamedBases = extracted.filter {
+                it.info != null && it.entry.splitName == null &&
+                    it.entry.entryName.substringAfterLast('/') == it.info.packageName + ".apk"
+            }
+            val unknownBases = extracted.filter {
+                it.info != null && it.entry.kind == SplitKind.Unknown && it.entry.splitName == null
+            }
+            val base = when {
+                namedBases.size == 1 -> namedBases.single()
+                namedBases.size > 1 -> null
+                extracted.size == 1 -> extracted.single()
+                actualPackageNamedBases.size == 1 -> actualPackageNamedBases.single()
+                unknownBases.size == 1 -> unknownBases.single()
+                else -> null
+            } ?: return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_split_mismatch))
+            val pkgInfo = base.info
+                ?: return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_split_mismatch))
+            val packageName = pkgInfo.packageName
+            if (!safeBundlePackageName(packageName) || (metadata?.packageName != null && metadata.packageName != packageName))
+                return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_split_mismatch))
+            val versionCode = actualVersionCode(pkgInfo)
+            val signers = currentSignerSet(pkgInfo)
+            if (signers.isEmpty())
+                return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_split_mismatch))
+
+            // Android may not expose package metadata/signers for stand-alone split APKs.
+            // The inspection UI already marks such files unavailable/unverifiable; Android
+            // still verifies every selected APK on install. Reject any observed mismatch.
+            val baseIdentity = BundleApkIdentity(packageName, versionCode, signers)
+            for (split in extracted) {
+                checkCancelled()
+                val identity = split.info?.let { BundleApkIdentity(it.packageName, actualVersionCode(it), currentSignerSet(it)) }
+                if (compareBundleSplit(baseIdentity, identity) == BundleSplitEvidence.Mismatch)
+                    return@withContext BundleParseResult.Invalid(context.getString(R.string.store_apk_bundle_split_mismatch))
+            }
+
+            val obbFiles = mutableListOf<ObbEntry>()
+            val obbNames = mutableSetOf<String>()
+            val obbTypes = mutableSetOf<String>()
+            for ((index, entry) in entries.filter { !it.isDirectory && it.name.lowercase(Locale.ROOT).endsWith(".obb") }.withIndex()) {
+                checkCancelled()
+                val name = safeObbName(entry.name, packageName)
+                    ?: throw BundleArchiveException(BundleArchiveFailure.Unsafe)
+                if (!obbNames.add(name) || !obbTypes.add(name.substringBefore('.'))) throw BundleArchiveException(BundleArchiveFailure.Unsafe)
+                val file = zip.extract(entry, extractDir, "obb_" + index + ".obb", checkCancelled)
+                obbFiles.add(ObbEntry(file, entry.name, file.length()))
+            }
+
+            val sortedSplits = listOf(base.entry.copy(kind = SplitKind.Base, qualifier = null, compatible = true)) +
+                extracted.filterNot { it === base }.map { it.entry }.sortedWith(compareBy<SplitApkEntry> { it.kind.ordinal }.thenBy { it.entryName })
             val recommendedNames = selectCompatibleSplits(sortedSplits, supportedAbis, deviceDpi, deviceLocales)
             val finalSplits = sortedSplits.map { it.copy(recommended = it.entryName in recommendedNames) }
-
-            val baseEntry = finalSplits.firstOrNull() ?: return@withContext BundleParseResult.Invalid("No valid APK found")
-            val pkgInfo = basePkgInfo ?: context.packageManager.getPackageArchiveInfo(baseEntry.file.path, 0)
-            val packageName = pkgInfo?.packageName ?: meta?.packageName
-                ?: return@withContext BundleParseResult.Invalid("Could not determine package name")
-            val appLabel = pkgInfo?.applicationInfo?.let { ai ->
-                ai.sourceDir = baseEntry.file.path
-                ai.publicSourceDir = baseEntry.file.path
+            val appLabel = pkgInfo.applicationInfo?.let { ai ->
+                ai.sourceDir = base.entry.file.path
+                ai.publicSourceDir = base.entry.file.path
                 runCatching { ai.loadLabel(context.packageManager).toString() }.getOrNull()
-            } ?: meta?.appLabel ?: packageName
-            val versionName = pkgInfo?.versionName ?: meta?.versionName
-            val versionCode = pkgInfo?.let {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong()
-            } ?: meta?.versionCode ?: 0L
-            val minSdk = pkgInfo?.applicationInfo?.minSdkVersion?.takeIf { it > 0 } ?: meta?.minSdk
-
+            } ?: packageName
             val installed = runCatching { context.packageManager.getPackageInfo(packageName, 0) }.getOrNull()
-            val installedCode = installed?.let {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong()
-            }
-
             BundleParseResult.Success(
-                ParsedApkBundle(
-                    format = format,
-                    displayFileName = displayName,
-                    workDir = workDir,
-                    packageName = packageName,
-                    appLabel = appLabel,
-                    versionName = versionName,
-                    versionCode = versionCode,
-                    minSdk = minSdk,
-                    splits = finalSplits,
-                    obbFiles = obbEntries,
-                    totalSizeBytes = finalSplits.sumOf { it.sizeBytes } + obbEntries.sumOf { it.sizeBytes },
-                    installedVersionName = installed?.versionName,
-                    installedVersionCode = installedCode,
-                ),
+                ParsedApkBundle(format, displayName, workDir, packageName, appLabel, pkgInfo.versionName, versionCode,
+                    pkgInfo.applicationInfo?.minSdkVersion?.takeIf { it > 0 }, finalSplits, obbFiles,
+                    finalSplits.sumOf { it.sizeBytes } + obbFiles.sumOf { it.sizeBytes },
+                    installed?.versionName, installed?.let(::actualVersionCode)),
             )
-        }
-    }
-
-    private suspend fun copyCancellable(input: InputStream, output: OutputStream) {
-        val coroutine = currentCoroutineContext()
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            coroutine.ensureActive()
-            val read = input.read(buffer)
-            if (read == -1) return
-            output.write(buffer, 0, read)
         }
     }
 
@@ -505,34 +467,96 @@ object ApkBundleParser {
         )
     }
 
-    /** Copies OBB files into `/sdcard/Android/obb/<packageName>/` (best-effort, with root shell fallback). */
-    suspend fun installObbFiles(obbFiles: List<ObbEntry>, packageName: String): Int = withContext(Dispatchers.IO) {
-        if (obbFiles.isEmpty()) return@withContext 0
+    /** Copies only matching expansion files into the requested package's exact OBB directory.
+     * Atomic new temporary files avoid following or overwriting untrusted extraction paths. */
+    suspend fun installObbFiles(context: Context, obbFiles: List<ObbEntry>, packageName: String): Int = withContext(Dispatchers.IO) {
+        if (obbFiles.isEmpty() || !safeBundlePackageName(packageName)) return@withContext 0
+        val coroutine = currentCoroutineContext()
+        val checkCancelled = { coroutine.ensureActive() }
+        val cacheRoot = File(context.cacheDir, "apk-bundles").canonicalFile
         var copied = 0
-        val targetDir = File(Environment.getExternalStorageDirectory(), "Android/obb/$packageName")
+        val seen = mutableSetOf<String>()
         for (obb in obbFiles) {
-            val fileName = obb.relativePath.substringAfterLast('/')
-            val dest = File(targetDir, fileName)
-            val directOk = runCatching {
-                targetDir.mkdirs()
-                obb.file.inputStream().use { input ->
-                    FileOutputStream(dest).use { output -> input.copyTo(output, 64 * 1024) }
-                }
-                true
-            }.getOrDefault(false)
+            checkCancelled()
+            val name = safeObbName(obb.relativePath, packageName) ?: continue
+            if (!seen.add(name)) continue
+            val source = runCatching { obb.file.canonicalFile }.getOrNull() ?: continue
+            val extracted = source.parentFile ?: continue
+            val bundle = extracted.parentFile ?: continue
+            if (extracted.name != "extracted" || !bundle.name.startsWith("bundle_") || bundle.parentFile != cacheRoot ||
+                !source.isFile || java.nio.file.Files.isSymbolicLink(obb.file.toPath()) ||
+                source.length() != obb.sizeBytes || source.length() > SAFE_BUNDLE_LIMITS.maxFileBytes) continue
+
+            val directOk = try {
+                copyObbDirect(source, name, packageName, checkCancelled)
+            } catch (cancelled: CancellationException) { throw cancelled }
+              catch (_: Exception) { false }
             if (directOk) {
                 copied++
-            } else {
-                val safePkg = packageName.replace(Regex("[^a-zA-Z0-9._]"), "")
-                val safeFile = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "")
-                val cmd = "mkdir -p /sdcard/Android/obb/$safePkg && cp '${obb.file.absolutePath}' '/sdcard/Android/obb/$safePkg/$safeFile'"
-                if (runCatching { TelosShellEngine.execRootResult(cmd, timeoutMs = 30_000L).isSuccess }.getOrDefault(false)) {
-                    copied++
-                }
+                continue
             }
+            // Scoped storage may require the existing root fallback. Revalidate each
+            // actual directory under the canonical external root in that shell, and use
+            // an exclusive temporary file + no-target-directory rename. Fail closed if
+            // any platform command or directory validation is unsupported.
+            val command = listOf(
+                "base=\$(realpath /sdcard) || exit 1",
+                "[ -d \"\$base\" ] || exit 1",
+                "for part in Android Android/obb Android/obb/" + packageName + "; do " +
+                    "dir=\"\$base/\$part\"; [ ! -L \"\$dir\" ] || exit 1; " +
+                    "[ -d \"\$dir\" ] || mkdir -- \"\$dir\" || exit 1; " +
+                    "[ \"\$(realpath \"\$dir\")\" = \"\$dir\" ] || exit 1; done",
+                "dir=\"\$base/Android/obb/" + packageName + "\"",
+                "cd \"\$dir\" || exit 1",
+                "[ \"\$(pwd -P)\" = \"\$dir\" ] || exit 1",
+                "name=" + shellQuote(name),
+                "[ ! -L \"\$name\" ] && [ ! -d \"\$name\" ] || exit 1",
+                "tmp=\$(mktemp .telos-obb.XXXXXX) || exit 1",
+                "trap 'rm -f -- \"\$tmp\"' EXIT",
+                "cp -- " + shellQuote(source.path) + " \"\$tmp\" || exit 1",
+                "[ \"\$(wc -c < \"\$tmp\")\" -eq " + obb.sizeBytes + " ] || exit 1",
+                "[ ! -L \"\$name\" ] && [ ! -d \"\$name\" ] || exit 1",
+                "mv -fT -- \"\$tmp\" \"\$name\"",
+            ).joinToString("; ")
+            val rootOk = try {
+                TelosShellEngine.execRootResult(command, timeoutMs = 30_000L).isSuccess
+            } catch (cancelled: CancellationException) { throw cancelled }
+              catch (_: Exception) { false }
+            if (rootOk) copied++
         }
         copied
     }
+
+    private fun copyObbDirect(source: File, name: String, packageName: String, checkCancelled: () -> Unit): Boolean {
+        var dir = Environment.getExternalStorageDirectory().canonicalFile
+        if (!dir.isDirectory) return false
+        for (part in listOf("Android", "obb", packageName)) {
+            val child = File(dir, part)
+            if (java.nio.file.Files.isSymbolicLink(child.toPath())) return false
+            if (!child.isDirectory && !child.mkdir()) return false
+            if (child.canonicalFile != child.absoluteFile) return false
+            dir = child
+        }
+        val destination = File(dir, name)
+        if (java.nio.file.Files.isSymbolicLink(destination.toPath()) || destination.isDirectory ||
+            destination.canonicalFile.parentFile != dir) return false
+        val temporary = java.nio.file.Files.createTempFile(dir.toPath(), ".telos-obb-", ".tmp")
+        try {
+            source.inputStream().use { input ->
+                java.nio.file.Files.newOutputStream(temporary).use { output ->
+                    if (copyBundleBytes(input, output, SAFE_BUNDLE_LIMITS.maxFileBytes, checkCancelled) != source.length())
+                        return false
+                }
+            }
+            checkCancelled()
+            if (java.nio.file.Files.isSymbolicLink(destination.toPath()) || destination.isDirectory) return false
+            java.nio.file.Files.move(temporary, destination.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            return true
+        } finally { java.nio.file.Files.deleteIfExists(temporary) }
+    }
+
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     private fun resolveDisplayName(context: Context, uri: Uri): String? {
         if (uri.scheme == "file") return uri.lastPathSegment
@@ -542,7 +566,4 @@ object ApkBundleParser {
             }
         }.getOrNull() ?: uri.lastPathSegment
     }
-
-    private fun sanitizeFileName(name: String): String =
-        name.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(120).ifBlank { "entry.apk" }
 }

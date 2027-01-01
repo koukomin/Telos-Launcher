@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Το πακέτο APK υπερβαίνει το ασφαλές όριο μεγέθους ή αριθμού αρχείων.</string>
+    <string name="store_apk_bundle_unsafe">Το πακέτο APK περιέχει μη ασφαλές, διπλότυπο ή εσφαλμένα τοποθετημένο αρχείο.</string>
+    <string name="store_apk_bundle_invalid">Το πακέτο APK είναι κατεστραμμένο, κρυπτογραφημένο ή χρησιμοποιεί μη υποστηριζόμενη μορφή αρχείου.</string>
+    <string name="store_apk_bundle_split_mismatch">Το πακέτο δεν έχει επαληθεύσιμο βασικό APK ή δεν συμφωνούν το πακέτο, η έκδοση ή οι υπογραφές του.</string>
+</resources>
