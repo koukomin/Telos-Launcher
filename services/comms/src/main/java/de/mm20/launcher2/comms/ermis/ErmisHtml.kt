@@ -8,7 +8,6 @@ import org.jsoup.safety.Safelist
 /** Only passive formatting survives. The UI renderer independently refuses every network request. */
 internal object ErmisHtml {
     const val MAX_HTML = 200_000
-    private const val MAX_LINK = 2_048
     // A domain-looking token in anchor text, e.g. "www.example.org" or "https://example.org/x".
     private val domainInText = Regex("""(?i)\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:/\S*)?""")
 
@@ -39,18 +38,17 @@ internal object ErmisHtml {
         val doc = Jsoup.parseBodyFragment(clean)
         doc.outputSettings().prettyPrint(false)
         for (anchor in doc.select("a[href]")) {
-            val href = anchor.attr("href").trim()
-            val uri = runCatching { URI(href) }.getOrNull()
-            val host = uri?.host?.lowercase(Locale.ROOT)?.removePrefix("www.")
-            if (href.length > MAX_LINK || uri == null || uri.userInfo != null) {
+            val href = ErmisMailLinks.validatedUrl(anchor.attr("href"))
+            if (href == null) {
                 anchor.removeAttr("href")
                 continue
             }
-            // A non-ASCII (IDN) host parses to null here; keep the link, skip the annotation.
-            if (host.isNullOrBlank()) continue
+            anchor.attr("href", href)
+            val host = URI(href).host.lowercase(Locale.ROOT).removePrefix("www.")
             val claimed = domainInText.find(anchor.text())?.groupValues?.get(1)
                 ?.lowercase(Locale.ROOT)?.removePrefix("www.")
-            if (claimed != null && claimed != host && !host.endsWith(".$claimed")) {
+            if (claimed != null && claimed != host && !host.endsWith(".$claimed") &&
+                !anchor.text().endsWith(" ($host)")) {
                 anchor.appendText(" ($host)")
             }
         }

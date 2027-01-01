@@ -235,9 +235,15 @@ private fun ErmisMailbox() {
         return if (sameDay) timeFormatter.format(Date(date)) else dateFormatter.format(Date(date))
     }
     // Folder targets for swipe actions; load once per account set.
-    val accountIdsKey = state.accounts.joinToString(",") { it.id }
-    LaunchedEffect(accountIdsKey) {
-        if (accountIdsKey.isNotEmpty()) state.accounts.forEach { try { repository.loadFolders(it.id) } catch (e: CancellationException) { throw e } catch (_: Exception) { } }
+    // Include the reconnect state in the key: a newly reconnected account with
+    // the same ID needs a fresh catalog, while locked accounts should not be queried.
+    val folderAccountIds = state.accounts.filterNot { it.needsReconnect }.map { it.id }.sorted()
+    LaunchedEffect(folderAccountIds) {
+        folderAccountIds.forEach { id ->
+            try { repository.loadFolders(id) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* Keep the last successfully cached catalog. */ }
+        }
     }
     var showFontDialog by remember { mutableStateOf(false) }
     if (showFontDialog) {
@@ -327,8 +333,8 @@ private fun ErmisMailbox() {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TelosTechPill(stringResource(I18nR.string.ermis_inbox), !starred && !showingDrafts && mailboxId == "INBOX", { starred = false; showingDrafts = false; mailboxId = "INBOX"; serverResults = null; selected = null; task { repository.sync(accountId) } }, accentColor = TelosCyber.NeonCyan)
-                        TelosTechPill(stringResource(I18nR.string.ermis_starred), starred && !showingDrafts, { starred = true; showingDrafts = false }, accentColor = TelosCyber.NeonOrange)
-                        TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
+                        TelosTechPill(stringResource(I18nR.string.ermis_starred), starred && !showingDrafts, { starred = true; showingDrafts = false; serverResults = null; selected = null }, accentColor = TelosCyber.NeonOrange)
+                        TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true; serverResults = null; selected = null }, accentColor = TelosCyber.NeonMagenta)
                         TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
                         de.mm20.launcher2.ui.component.ListDensityControl(compactList, setCompactList)
                         TextButton(onClick = { showPinnedActions = true }) { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") }
@@ -339,8 +345,8 @@ private fun ErmisMailbox() {
                         onDismiss = { showPinnedActions = false },
                         actions = buildList {
                             add(de.mm20.launcher2.ui.component.TelosHudAction("accounts", BaseR.drawable.person_24px, stringResource(I18nR.string.ermis_accounts)) { accounts = true })
-                            add(de.mm20.launcher2.ui.component.TelosHudAction("starred", BaseR.drawable.star_24px, stringResource(I18nR.string.ermis_starred), selected = starred && !showingDrafts) { starred = true; showingDrafts = false })
-                            add(de.mm20.launcher2.ui.component.TelosHudAction("drafts", BaseR.drawable.draft_24px, stringResource(I18nR.string.ermis_drafts), selected = showingDrafts) { showingDrafts = true })
+                            add(de.mm20.launcher2.ui.component.TelosHudAction("starred", BaseR.drawable.star_24px, stringResource(I18nR.string.ermis_starred), selected = starred && !showingDrafts) { starred = true; showingDrafts = false; serverResults = null; selected = null })
+                            add(de.mm20.launcher2.ui.component.TelosHudAction("drafts", BaseR.drawable.draft_24px, stringResource(I18nR.string.ermis_drafts), selected = showingDrafts) { showingDrafts = true; serverResults = null; selected = null })
                             if (state.accounts.isNotEmpty() && !state.loading) {
                                 add(de.mm20.launcher2.ui.component.TelosHudAction("sync", BaseR.drawable.autorenew_24px, stringResource(I18nR.string.ermis_sync)) { task { repository.sync(accountId, mailboxId); serverResults = null } })
                                 add(de.mm20.launcher2.ui.component.TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.ermis_folders)) { foldersOpen = true; accountId?.let { id -> task { repository.loadFolders(id) } } })
@@ -428,10 +434,8 @@ private fun ErmisMailbox() {
             }
             if (!showingDrafts) items(conversations, key = { "${it.first().accountId}:${it.first().folder}:${it.first().uid}" }) { conversation ->
                 val message = conversation.first()
-                val archiveFolder = state.folders.firstOrNull { it.accountId == message.accountId &&
-                    (it.role == ErmisFolderRole.ARCHIVE || it.role == ErmisFolderRole.ALL) && it.id != message.folder }
-                val trashFolder = state.folders.firstOrNull { it.accountId == message.accountId &&
-                    it.role == ErmisFolderRole.TRASH && it.id != message.folder }
+                val archiveFolder = ErmisMailboxPolicy.archiveTarget(message, state.folders)
+                val trashFolder = ErmisMailboxPolicy.roleTarget(message, state.folders, ErmisFolderRole.TRASH)
                 val currentMessage by rememberUpdatedState(message)
                 val currentArchive by rememberUpdatedState(archiveFolder)
                 val currentTrash by rememberUpdatedState(trashFolder)
@@ -611,19 +615,40 @@ private fun ErmisMailbox() {
         }) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = { TextButton(enabled = !state.loading, onClick = { folderEditorOpen = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     moving?.let { message ->
-        val choices = remember(state.folders, message.accountId, message.folder) { state.folders.filter { it.accountId == message.accountId && it.id != message.folder } }
+        val choices = remember(state.folders, message.accountId, message.folder) {
+            ErmisMailboxPolicy.moveTargets(message, state.folders)
+        }
         AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { moving = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
             LazyColumn(Modifier.heightIn(max = 480.dp)) { items(choices, key = { it.id }) { folder ->
                 TextButton(enabled = !state.loading, onClick = { moving = null; moveTarget = message to folder }) { Text(folder.name) }
             } }
         }, confirmButton = { TextButton(onClick = { moving = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     }
-    moveTarget?.let { (message, target) -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { moveTarget = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
-        Text(message.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) } + "\n" + target.name)
-    }, confirmButton = { TextButton(enabled = !state.loading, onClick = { task {
-        repository.moveMessage(message.accountId, message.uid, message.folder, target.id)
-        moveTarget = null; selected = null; serverResults = null; repository.sync(accountId, mailboxId)
-    } }) { Text(stringResource(I18nR.string.ermis_move)) } }, dismissButton = { TextButton(onClick = { moveTarget = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
+    moveTarget?.let { (message, target) ->
+        val owner = state.accounts.firstOrNull { it.id == message.accountId }
+        val validTarget = owner?.needsReconnect == false && ErmisMailboxPolicy.isMoveTarget(message, target)
+        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { moveTarget = null },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.ermis_move)) } },
+            text = {
+                Text(listOfNotNull(owner?.email, message.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }, target.name).joinToString("\n"))
+            },
+            confirmButton = {
+                TextButton(enabled = !state.loading && validTarget, onClick = {
+                    // Freeze the message's owning account and source folder, not the current
+                    // unified-inbox filter, and never retry a move just because refresh fails.
+                    moveTarget = null
+                    task {
+                        require(ErmisMailboxPolicy.isMoveTarget(message, target))
+                        repository.moveMessage(message.accountId, message.uid, message.folder, target.id)
+                        if (selected?.let { ErmisMailboxPolicy.matches(it, message.accountId, message.folder, message.uid) } == true)
+                            selected = null
+                        if (accountId == message.accountId && mailboxId == message.folder) serverResults = null
+                        repository.sync(message.accountId, message.folder)
+                    }
+                }) { Text(stringResource(I18nR.string.ermis_move)) }
+            },
+            dismissButton = { TextButton(onClick = { moveTarget = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
+    }
     deletingDraft?.let { draft -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { deletingDraft = null },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.ermis_delete_draft_title)) } },
         text = { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
@@ -633,7 +658,14 @@ private fun ErmisMailbox() {
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.ermis_remove_account_title)) } },
         text = { Text(stringResource(I18nR.string.ermis_remove_account_text, account.email)) },
         confirmButton = { TextButton(onClick = { removingAccount = null; accounts = false
-            task { repository.removeAccount(account.id); if (accountId == account.id) { accountId = null; selected = null } } }) { Text(stringResource(I18nR.string.ermis_remove)) } },
+            task {
+                repository.removeAccount(account.id)
+                if (accountId == account.id) {
+                    accountId = null; mailboxId = "INBOX"; serverResults = null
+                }
+                if (selected?.accountId == account.id) selected = null
+            }
+        }) { Text(stringResource(I18nR.string.ermis_remove)) } },
         dismissButton = { TextButton(onClick = { removingAccount = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
     error?.let { detail -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { error = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_operation_failed))  } }, text = { Text(detail, Modifier.verticalScroll(rememberScrollState())) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(I18nR.string.hc_close)) } }, dismissButton = if (state.accounts.isEmpty()) null else ({ TextButton(onClick = { error = null; task { repository.sync(accountId, mailboxId) } }) { Text(stringResource(I18nR.string.ermis_sync)) } })) }
 }
@@ -906,12 +938,12 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
     var summary by remember(message.accountId, message.folder, message.uid) { mutableStateOf<String?>(null) }
     var summarizing by remember(message.accountId, message.folder, message.uid) { mutableStateOf(false) }
     val messageScroll = key(message.accountId, message.folder, message.uid) { rememberScrollState() }
-    val moveActions = remember(folders, message.folder) {
+    val moveActions = remember(folders, message.accountId, message.folder) {
         listOfNotNull(
-            (folders.firstOrNull { it.role == ErmisFolderRole.ARCHIVE } ?: folders.firstOrNull { it.role == ErmisFolderRole.ALL })?.let { I18nR.string.ermis_archive to it },
-            folders.firstOrNull { it.role == ErmisFolderRole.TRASH }?.let { I18nR.string.ermis_trash to it },
-            folders.firstOrNull { it.role == ErmisFolderRole.SPAM }?.let { I18nR.string.ermis_spam to it }
-        ).filter { it.second.id != message.folder }
+            ErmisMailboxPolicy.archiveTarget(message, folders)?.let { I18nR.string.ermis_archive to it },
+            ErmisMailboxPolicy.roleTarget(message, folders, ErmisFolderRole.TRASH)?.let { I18nR.string.ermis_trash to it },
+            ErmisMailboxPolicy.roleTarget(message, folders, ErmisFolderRole.SPAM)?.let { I18nR.string.ermis_spam to it },
+        )
     }
     var note by remember(message.accountId, message.folder, message.uid, message.note) { mutableStateOf(message.note) }
     var attachment by remember { mutableStateOf<ErmisAttachment?>(null) }
@@ -987,8 +1019,11 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
                 FilterChip(showHtml, onClick = { showHtml = true }, label = { Text(stringResource(I18nR.string.ermis_html_view)) })
                 FilterChip(!showHtml, onClick = { showHtml = false }, label = { Text(stringResource(I18nR.string.ermis_text_view)) })
             }
-            if (showHtml && message.html.isNotBlank()) ErmisHtmlBody(message.html, message.body.ifBlank { message.preview }, Modifier.fillMaxWidth().height(htmlHeight))
-            else SelectionContainer { Text(message.body.ifBlank { message.preview }) }
+            if (showHtml && message.html.isNotBlank()) {
+                key(message.accountId, message.folder, message.uid) {
+                    ErmisHtmlBody(message.html, message.body.ifBlank { message.preview }, Modifier.fillMaxWidth().height(htmlHeight))
+                }
+            } else SelectionContainer { Text(message.body.ifBlank { message.preview }) }
             message.attachments.forEach { item -> OutlinedButton(onClick = { attachment = item; download.launch(item.name) }) {
                 Text(item.name + if (item.size > 0) " · " + android.text.format.Formatter.formatShortFileSize(context, item.size.toLong()) else "")
             } }

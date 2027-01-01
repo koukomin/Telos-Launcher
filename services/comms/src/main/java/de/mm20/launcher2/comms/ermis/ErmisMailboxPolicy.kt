@@ -23,6 +23,30 @@ object ErmisMailboxPolicy {
     }
     fun matches(message: ErmisMessage, accountId: String, mailbox: String, uid: Long? = null): Boolean =
         message.accountId == accountId && folder(message.folder) == folder(mailbox) && (uid == null || message.uid == uid)
+    /** Refresh exactly one catalog; mailbox IDs are not globally unique across accounts. */
+    fun mergeFolders(previous: List<ErmisFolder>, accountId: String, loaded: List<ErmisFolder>): List<ErmisFolder> {
+        require(loaded.all { it.accountId == accountId }) { "Mismatched folder account" }
+        return previous.filterNot { it.accountId == accountId } + loaded.distinctBy { folder(it.id) }
+    }
+
+    fun isMoveTarget(message: ErmisMessage, target: ErmisFolder): Boolean =
+        target.accountId == message.accountId &&
+            runCatching { folder(target.id) != folder(message.folder) }.getOrDefault(false)
+
+    fun moveTargets(message: ErmisMessage, folders: List<ErmisFolder>): List<ErmisFolder> =
+        folders.filter { isMoveTarget(message, it) }
+
+    /** Prefer the account's explicit Archive over its All Mail fallback. */
+    fun archiveTarget(message: ErmisMessage, folders: List<ErmisFolder>): ErmisFolder? {
+        val owned = folders.filter { it.accountId == message.accountId }
+        val preferred = owned.firstOrNull { it.role == ErmisFolderRole.ARCHIVE }
+            ?: owned.firstOrNull { it.role == ErmisFolderRole.ALL }
+        return preferred?.takeIf { isMoveTarget(message, it) }
+    }
+
+    fun roleTarget(message: ErmisMessage, folders: List<ErmisFolder>, role: ErmisFolderRole): ErmisFolder? =
+        moveTargets(message, folders).firstOrNull { it.role == role }
+
     fun role(fullName: String, name: String, attributes: List<String>): ErmisFolderRole {
         if (fullName.equals("INBOX", true)) return ErmisFolderRole.INBOX
         val roles = mapOf("\\trash" to ErmisFolderRole.TRASH, "\\junk" to ErmisFolderRole.SPAM,

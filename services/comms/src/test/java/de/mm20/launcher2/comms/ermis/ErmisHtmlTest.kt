@@ -40,6 +40,44 @@ class ErmisHtmlTest {
         val result = ErmisHtml.sanitize("<a href=\"https://example.org/" + "a".repeat(2100) + "\">link</a>")
         assertTrue(result.contains("link")); assertFalse(result.contains("href"))
     }
+    @Test fun externalUrlsRejectNonWebSchemesCredentialsAndAmbiguousAuthorities() {
+        for (unsafe in listOf(
+            "javascript:alert(1)", "file:///data/local", "content://provider/secret",
+            "intent://evil.example/#Intent;end", "data:text/html,hi", "ftp://example.org",
+            "//example.org", "https:example.org", "https://trusted.example@evil.example/path",
+            "https://example.org:65536", "https://example.org\\evil.example/path",
+            "http://0177.0.0.1", "http://2130706433", "http://0x7f000001",
+        )) assertNull(unsafe, ErmisMailLinks.validatedUrl(unsafe))
+        assertEquals("https://example.org/path?a=1#b", ErmisMailLinks.validatedUrl("HTTPS://EXAMPLE.ORG:443/path?a=1#b"))
+        assertEquals("http://example.org/", ErmisMailLinks.validatedUrl("http://example.org"))
+        assertEquals("https://xn--mxail5a.gr/", ErmisMailLinks.validatedUrl("https://xn--mxail5a.gr"))
+    }
+
+    @Test fun nativeLinkListContainsOnlySanitizedHttpAnchorsAndNoRepeatedPhishingLabel() {
+        val safe = ErmisMailLinks.safeDocument("""
+            <a href="https://evil.example/login">trusted.example</a>
+            <a href="https://evil.example/login">Duplicate</a>
+            <a href="file:///private">Secret</a>
+            <a href="http://example.org">Plain HTTP</a>
+            <img src="https://tracker.example/pixel">
+        """.trimIndent())
+        val rechecked = ErmisMailLinks.safeDocument(safe)
+        val links = ErmisMailLinks.links(rechecked)
+        assertEquals(listOf("https://evil.example/login", "http://example.org/"), links.map { it.url })
+        assertEquals("trusted.example (evil.example)", links.first().label)
+        assertFalse(rechecked.contains("tracker.example"))
+    }
+
+    @Test fun webViewCanOnlyReviewUserActivatedMainFrameLinksInTheActualDocument() {
+        val link = "https://example.org/"
+        val document = setOf(link)
+        assertNull(ErmisMailLinks.reviewedGestureUrl(link, false, true, document))
+        assertNull(ErmisMailLinks.reviewedGestureUrl(link, true, false, document))
+        assertNull(ErmisMailLinks.reviewedGestureUrl("https://other.example/", true, true, document))
+        assertNull(ErmisMailLinks.reviewedGestureUrl("file:///data", true, true, document))
+        assertEquals(link, ErmisMailLinks.reviewedGestureUrl("https://example.org", true, true, document))
+    }
+
     @Test fun oversizedHtmlFallsBackRatherThanGrowingCache() {
         assertEquals("", ErmisHtml.sanitize("x".repeat(ErmisHtml.MAX_HTML + 1)))
     }

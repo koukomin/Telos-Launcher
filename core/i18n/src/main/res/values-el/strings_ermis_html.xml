@@ -4,4 +4,6 @@
     <string name="ermis_html_link_open">Άνοιγμα</string>
     <string name="ermis_html_link_cancel">Ακύρωση</string>
     <string name="ermis_html_link_http_warning">Αυτός ο σύνδεσμος δεν είναι κρυπτογραφημένος (http).</string>
+    <string name="ermis_html_links">Σύνδεσμοι σε αυτό το μήνυμα (%1$d)</string>
+    <string name="ermis_html_link_failed">Δεν βρέθηκε εξωτερική εφαρμογή για το άνοιγμα του συνδέσμου.</string>
 </resources>

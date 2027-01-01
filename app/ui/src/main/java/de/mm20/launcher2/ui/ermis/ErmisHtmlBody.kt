@@ -9,6 +9,14 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +27,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.comms.ermis.ErmisMailLinks
 import androidx.compose.ui.viewinterop.AndroidView
 import de.mm20.launcher2.i18n.R as I18nR
 import java.io.ByteArrayInputStream
@@ -44,8 +56,16 @@ private fun plainFallback(context: android.content.Context, plain: String, foreg
 @Composable
 internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    var pendingLink by remember { mutableStateOf<String?>(null) }
-    val requestLink by rememberUpdatedState<(String) -> Unit> { url -> pendingLink = url }
+    val context = LocalContext.current
+    val safeHtml = remember(html) { ErmisMailLinks.safeDocument(html) }
+    val links = remember(safeHtml) { ErmisMailLinks.links(safeHtml) }
+    val allowed = remember(links) { links.map { it.url }.toSet() }
+    // Never carry a pending destination into another message.
+    var pendingLink by remember(safeHtml) { mutableStateOf<String?>(null) }
+    var linksOpen by remember(safeHtml) { mutableStateOf(false) }
+    val requestLink by rememberUpdatedState<(String?, Boolean, Boolean) -> Unit> { raw, mainFrame, gesture ->
+        ErmisMailLinks.reviewedGestureUrl(raw, mainFrame, gesture, allowed)?.let { pendingLink = it }
+    }
     val foreground = MaterialTheme.colorScheme.onSurface.toArgb() and 0xFFFFFF
     val background = MaterialTheme.colorScheme.surface.toArgb() and 0xFFFFFF
     val fontScale = LocalDensity.current.fontScale
@@ -54,23 +74,69 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
     val latestForeground by rememberUpdatedState(foreground)
     val latestBackground by rememberUpdatedState(background)
 
+    if (linksOpen && links.isNotEmpty()) {
+        // Android WebView does not reliably set hasGesture for TalkBack virtual-node actions.
+        // Native buttons provide an explicit, accessible user activation without trusting a
+        // gesture-less WebView request or allowing the WebView to navigate.
+        AlertDialog(
+            onDismissRequest = { linksOpen = false },
+            title = { Text(stringResource(I18nR.string.ermis_html_links, links.size)) },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    items(links, key = { it.url }) { link ->
+                        TextButton(
+                            onClick = {
+                                linksOpen = false
+                                pendingLink = link.url
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(link.label)
+                                if (link.label != link.url) Text(
+                                    link.url,
+                                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { linksOpen = false }) {
+                    Text(stringResource(I18nR.string.ermis_html_link_cancel))
+                }
+            },
+        )
+    }
+
     pendingLink?.let { url ->
         AlertDialog(
             onDismissRequest = { pendingLink = null },
             title = { Text(stringResource(I18nR.string.ermis_html_link_title)) },
             text = {
-                Text(
-                    if (url.startsWith("http://", ignoreCase = true)) {
-                        url + "\n\n" + stringResource(I18nR.string.ermis_html_link_http_warning)
-                    } else {
-                        url
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    SelectionContainer {
+                        Text(url, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr))
                     }
-                )
+                    if (url.startsWith("http://")) {
+                        Text(
+                            stringResource(I18nR.string.ermis_html_link_http_warning),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     pendingLink = null
-                    runCatching { uriHandler.openUri(url) }
+                    // Review the same canonical destination shown in the dialog.
+                    if (ErmisMailLinks.validatedUrl(url) == url && url in allowed) {
+                        runCatching { uriHandler.openUri(url) }.onFailure {
+                            android.widget.Toast.makeText(context, I18nR.string.ermis_html_link_failed, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }) { Text(stringResource(I18nR.string.ermis_html_link_open)) }
             },
             dismissButton = {
@@ -81,7 +147,18 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
         )
     }
 
-    AndroidView(modifier = modifier, factory = { context ->
+    if (safeHtml.isBlank()) {
+        SelectionContainer(modifier) { Text(plain, Modifier.verticalScroll(rememberScrollState())) }
+        return
+    }
+
+    Column(modifier) {
+        if (links.isNotEmpty()) {
+            TextButton(onClick = { linksOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(I18nR.string.ermis_html_links, links.size))
+            }
+        }
+        AndroidView(modifier = Modifier.fillMaxWidth().weight(1f), factory = { context ->
         FrameLayout(context).apply {
           try {
             val browser = WebView(context).apply {
@@ -112,18 +189,19 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse =
                     WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val uri = request?.url
-                    if (request?.isForMainFrame == true && request.hasGesture() && uri?.scheme in setOf("https", "http") && uri.toString().length <= 2048) {
-                        requestLink(uri.toString())
-                    }
+                    requestLink(request?.url?.toString(), request?.isForMainFrame == true, request?.hasGesture() == true)
                     return true
                 }
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = true
+
                 override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
                     // Without this, a WebView renderer crash kills the whole launcher process.
                     // Swap in the plain body instead of losing the app.
-                    val container = view?.parent as? FrameLayout ?: return true
-                    container.removeAllViews()
-                    runCatching { view.destroy() }
+                    val crashed = view ?: return true
+                    val container = crashed.parent as? FrameLayout ?: return true
+                    container.removeView(crashed)
+                    runCatching { crashed.destroy() }
                     container.addView(
                         plainFallback(container.context, latestPlain, latestForeground, latestBackground),
                         FrameLayout.LayoutParams(-1, -1),
@@ -148,14 +226,14 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
             child.setBackgroundColor(0xFF000000.toInt() or background)
         }
         val view = child as? WebView ?: return@AndroidView
-        val key = listOf(html, foreground, background, fontScale)
+        val key = listOf(safeHtml, foreground, background, fontScale)
         if (view.tag != key) {
             view.tag = key
             view.setBackgroundColor(0xFF000000.toInt() or background)
             view.settings.textZoom = (fontScale * 100).toInt().coerceIn(80, 300)
             val ink = String.format(Locale.ROOT, "#%06x", foreground)
             val paper = String.format(Locale.ROOT, "#%06x", background)
-            val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>body{margin:8px;color:$ink;background:$paper;font-family:sans-serif;overflow-wrap:anywhere}table{max-width:100%;border-collapse:collapse}td,th{padding:4px;max-width:100%}col{max-width:100%}a{color:$ink;text-decoration:underline;overflow-wrap:anywhere}pre{white-space:pre-wrap}img{max-width:100%;height:auto}</style></head><body dir="auto">$html</body></html>"""
+            val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>body{margin:8px;color:$ink;background:$paper;font-family:sans-serif;overflow-wrap:anywhere}table{max-width:100%;border-collapse:collapse}td,th{padding:4px;max-width:100%}col{max-width:100%}a{color:$ink;text-decoration:underline;overflow-wrap:anywhere}pre{white-space:pre-wrap}img{max-width:100%;height:auto}</style></head><body dir="auto">$safeHtml</body></html>"""
             view.loadDataWithBaseURL(null, page, "text/html", "UTF-8", null)
         }
     }, onReset = null, onRelease = { container ->
@@ -172,4 +250,5 @@ internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Mod
         }
         container.removeAllViews()
     })
+    }
 }
