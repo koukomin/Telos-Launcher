@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ermis_html_link_title">Open link?</string>
+    <string name="ermis_html_link_open">Open</string>
+    <string name="ermis_html_link_cancel">Cancel</string>
+    <string name="ermis_html_link_http_warning">This link is not encrypted (http).</string>
+</resources>

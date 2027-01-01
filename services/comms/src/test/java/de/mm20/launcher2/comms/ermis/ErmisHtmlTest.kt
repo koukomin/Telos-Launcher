@@ -26,6 +26,20 @@ class ErmisHtmlTest {
         assertTrue(result.html.contains("<b>Rich version</b>"))
         assertTrue(result.attachments.isEmpty())
     }
+    @Test fun userinfoHrefLosesItsLinkButKeepsText() {
+        val result = ErmisHtml.sanitize("<a href=\"https://trusted.example@evil.example/login\">Sign in</a>")
+        assertTrue(result.contains("Sign in")); assertFalse(result.contains("evil.example")); assertFalse(result.contains("href"))
+    }
+    @Test fun mismatchedAnchorDomainGetsRealHostAppended() {
+        val result = ErmisHtml.sanitize("<a href=\"https://evil.example/login\">www.trusted.example</a>")
+        assertTrue(result, result.contains("(evil.example)"))
+        val honest = ErmisHtml.sanitize("<a href=\"https://mail.trusted.example/inbox\">trusted.example</a>")
+        assertFalse(honest, honest.contains("(mail.trusted.example)"))
+    }
+    @Test fun overlongHrefLosesItsLink() {
+        val result = ErmisHtml.sanitize("<a href=\"https://example.org/" + "a".repeat(2100) + "\">link</a>")
+        assertTrue(result.contains("link")); assertFalse(result.contains("href"))
+    }
     @Test fun oversizedHtmlFallsBackRatherThanGrowingCache() {
         assertEquals("", ErmisHtml.sanitize("x".repeat(ErmisHtml.MAX_HTML + 1)))
     }

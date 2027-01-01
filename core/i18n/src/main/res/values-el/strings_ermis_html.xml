@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ermis_html_link_title">Άνοιγμα συνδέσμου;</string>
+    <string name="ermis_html_link_open">Άνοιγμα</string>
+    <string name="ermis_html_link_cancel">Ακύρωση</string>
+    <string name="ermis_html_link_http_warning">Αυτός ο σύνδεσμος δεν είναι κρυπτογραφημένος (http).</string>
+</resources>
