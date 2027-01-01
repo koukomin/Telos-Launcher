@@ -91,6 +91,14 @@ internal object FileActions {
             }
             else -> {
                 val uri = uriFor(context, entry.path, rootMode, shizukuMode) ?: run { toast(context.getString(I18nR.string.au_files_cannot_open_file)); return }
+                // Internally selected shortcuts can use our private FileProvider;
+                // do not pass its URI through the exported document activity.
+                if (de.mm20.launcher2.ui.media.docs.GoogleShortcuts.isShortcut(entry.name)) {
+                    de.mm20.launcher2.ui.media.docs.GoogleShortcuts.openSelectedShortcut(
+                        context, uri, de.mm20.launcher2.ui.media.docs.DocumentTypes.ext(entry.name),
+                    )
+                    return
+                }
                 // documents open in Telos Viewer
                 if (de.mm20.launcher2.ui.media.docs.DocumentTypes.supports(entry.name)) {
                     context.startActivity(

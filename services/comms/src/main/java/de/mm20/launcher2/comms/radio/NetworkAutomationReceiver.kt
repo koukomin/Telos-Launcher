@@ -18,11 +18,17 @@ class NetworkAutomationReceiver : BroadcastReceiver(), KoinComponent {
     private val scope = containedScope(Dispatchers.Default)
 
     override fun onReceive(context: Context, intent: Intent?) {
+        val action = intent?.action ?: return
+        if (action != Intent.ACTION_SCREEN_OFF &&
+            action != Intent.ACTION_SCREEN_ON &&
+            action != PowerManager.ACTION_POWER_SAVE_MODE_CHANGED &&
+            action != Intent.ACTION_BOOT_COMPLETED
+        ) return
         val pending = goAsync()
         scope.launch {
             try {
                 val snap = commsSettings.snapshot.first()
-                when (intent?.action) {
+                when (action) {
                     Intent.ACTION_SCREEN_OFF -> if (snap.screenOffLte) {
                         CellularRadio.applyPreferred(context, "lte")
                     }

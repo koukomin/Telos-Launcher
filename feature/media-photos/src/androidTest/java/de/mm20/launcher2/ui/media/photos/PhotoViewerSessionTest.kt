@@ -23,6 +23,14 @@ class PhotoViewerSessionTest {
             assertEquals(1, restored.start)
             assertTrue(restored.items.all { it.name.isEmpty() && it.folder.isEmpty() })
             assertNull(PhotoViewerSession.load(context, "../../outside"))
+            assertNull(PhotoViewerSession.load(context, java.util.UUID.randomUUID().toString()))
+            // Expiring a session must not delete unrelated cache files.
+            val unrelated = java.io.File(context.cacheDir, "unrelated-gallery-cache.json")
+            try {
+                unrelated.writeText("keep")
+                assertNull(PhotoViewerSession.load(context, "../unrelated-gallery-cache"))
+                assertEquals("keep", unrelated.readText())
+            } finally { unrelated.delete() }
         } finally { resolver.delete(one, null, null); resolver.delete(two, null, null) }
     }
 }
