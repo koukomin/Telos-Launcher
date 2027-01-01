@@ -155,4 +155,12 @@ class BoundedBundleArchiveTest {
         assertEquals(BundleSplitEvidence.Unknown, compareBundleSplit(base, base.copy(currentSigners = emptySet())))
         assertEquals(BundleSplitEvidence.Unknown, compareBundleSplit(base, null))
     }
+    @Test fun rootObbFallbackRequiresAnExplicitUnchangedRootChoice() {
+        assertTrue(ApkBundleParser.mayUseRootForObb("root", "root"))
+        for (other in listOf("session", "shizuku", "external:installer", "unknown", "")) {
+            assertFalse(ApkBundleParser.mayUseRootForObb(other, other))
+            assertFalse(ApkBundleParser.mayUseRootForObb(other, "root"))
+            assertFalse(ApkBundleParser.mayUseRootForObb("root", other))
+        }
+    }
 }

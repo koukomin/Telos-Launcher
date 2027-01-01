@@ -469,7 +469,16 @@ object ApkBundleParser {
 
     /** Copies only matching expansion files into the requested package's exact OBB directory.
      * Atomic new temporary files avoid following or overwriting untrusted extraction paths. */
-    suspend fun installObbFiles(context: Context, obbFiles: List<ObbEntry>, packageName: String): Int = withContext(Dispatchers.IO) {
+    /** Root is an explicit Store installer choice, never an automatic OBB fallback. */
+    fun mayUseRootForObb(selectedAtRequest: String, selectedNow: String): Boolean =
+        selectedAtRequest == "root" && selectedNow == "root"
+
+    suspend fun installObbFiles(
+        context: Context,
+        obbFiles: List<ObbEntry>,
+        packageName: String,
+        allowRoot: Boolean = false,
+    ): Int = withContext(Dispatchers.IO) {
         if (obbFiles.isEmpty() || !safeBundlePackageName(packageName)) return@withContext 0
         val coroutine = currentCoroutineContext()
         val checkCancelled = { coroutine.ensureActive() }
@@ -495,7 +504,9 @@ object ApkBundleParser {
                 copied++
                 continue
             }
-            // Scoped storage may require the existing root fallback. Revalidate each
+            checkCancelled()
+            if (!allowRoot) continue
+            // Explicitly selected Root may use the existing scoped-storage fallback. Revalidate each
             // actual directory under the canonical external root in that shell, and use
             // an exclusive temporary file + no-target-directory rename. Fail closed if
             // any platform command or directory validation is unsupported.
@@ -518,6 +529,7 @@ object ApkBundleParser {
                 "[ ! -L \"\$name\" ] && [ ! -d \"\$name\" ] || exit 1",
                 "mv -fT -- \"\$tmp\" \"\$name\"",
             ).joinToString("; ")
+            checkCancelled()
             val rootOk = try {
                 TelosShellEngine.execRootResult(command, timeoutMs = 30_000L).isSuccess
             } catch (cancelled: CancellationException) { throw cancelled }
