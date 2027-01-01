@@ -299,7 +299,7 @@ internal static class VmHostSafety
     }
 
     /// <summary>Fail safely before QEMU starts or any command selects an occupied guest port.</summary>
-    internal static void ValidateLoopbackPorts(int adb, int vnc, int monitor, bool checkAvailability)
+    internal static void ValidateLoopbackPorts(int adb, int vnc, int monitor, bool checkAvailability, bool checkAdbAvailability = true)
     {
         if (adb is < 1024 or > 65535 || vnc is < 5900 or > 5999 || monitor is < 1024 or > 65535 ||
             adb == vnc || adb == monitor || vnc == monitor)
@@ -309,7 +309,7 @@ internal static class VmHostSafety
         try
         {
             // Monitor uses private inherited pipes; no monitor TCP socket is opened.
-            foreach (int port in new[] { adb, vnc })
+            foreach (int port in checkAdbAvailability ? new[] { adb, vnc } : new[] { vnc })
             {
                 var listener = new TcpListener(IPAddress.Loopback, port);
                 listeners.Add(listener);

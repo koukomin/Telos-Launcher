@@ -16,6 +16,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 /// <summary>
@@ -757,7 +760,7 @@ public sealed record BootPrecheckResult(bool Ok, string Summary, List<string> Wa
 /// </summary>
 public static class DiskCompactAndPrecheck
 {
-    public static BootPrecheckResult RunBootPrecheck(VmConfig cfg)
+    public static BootPrecheckResult RunBootPrecheck(VmConfig cfg, bool checkAdb)
     {
         var warnings = new List<string>();
         var root = ConfigStore.ResolveDataRoot(cfg);
@@ -771,7 +774,7 @@ public static class DiskCompactAndPrecheck
         }
         catch { }
 
-        foreach (var (label, port) in new[] { ("ADB", cfg.AdbPort), ("VNC", cfg.VncPort), ("Monitor", cfg.MonitorPort) })
+        foreach (var (label, port) in checkAdb ? new[] { ("ADB", cfg.AdbPort), ("VNC", cfg.VncPort) } : new[] { ("VNC", cfg.VncPort) })
         {
             if (!IsLoopbackPortFree(port))
                 warnings.Add($"Port {port} ({label}) is already in use by another process.");
@@ -975,7 +978,7 @@ public sealed class LiveLogcatStreamer : IDisposable
 }
 
 /// <summary>
-/// Guest HTTP/HTTPS debugging proxy toggle, CA cert helper &amp; Android VPN kill-switch control.
+/// Guest HTTP/HTTPS debugging proxy toggle and CA certificate helper.
 /// </summary>
 public static class GuestProxyAndVpnHelper
 {
@@ -1008,17 +1011,7 @@ public static class GuestProxyAndVpnHelper
         return $"CA cert pushed to /sdcard/Download/{safeName}. Install via Settings → Security → Encryption & credentials.";
     }
 
-    public static async Task<string> SetVpnKillSwitchAsync(int adbPort, bool enable)
-    {
-        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        var serial = $"127.0.0.1:{adbPort}";
-        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "always_on_vpn_lockdown", enable ? "1" : "0" });
-        var tunCheck = await AdbTcpClient.SendShellAsync(adbPort, "ip link show tun0 2>/dev/null || ip link show wg0 2>/dev/null", 1500);
-        bool hasTun = !string.IsNullOrWhiteSpace(tunCheck);
-        return enable
-            ? (hasTun ? "VPN Kill-Switch ON (tunnel active, non-VPN traffic blocked)." : "VPN Kill-Switch ON (no tun0/wg0 detected yet — traffic will be blocked until VPN connects).")
-            : "VPN Kill-Switch OFF.";
-    }
+
 }
 
 // ============================================================================
@@ -1745,7 +1738,8 @@ public static class DiagnosticsRunner
             string.IsNullOrWhiteSpace(aVer) ? "Could not query adb version" : aVer));
 
         // 5. Local TCP port checks (warn if already occupied by another process)
-        foreach (var (label, port) in new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort) })
+        bool checkAdbPort = GuestNetworkPolicy.AllowsAdb(GuestNetworkPolicy.Resolve(cfg.NetworkThrottleProfile, cfg.VpnKillSwitchEnabled));
+        foreach (var (label, port) in checkAdbPort ? new[] { ("ADB Port", cfg.AdbPort), ("VNC Port", cfg.VncPort) } : new[] { ("VNC Port", cfg.VncPort) })
         {
             bool free = IsLocalPortFree(port);
             report.Items.Add(new DiagnosticsCheckItem("Network", label, free ? "PASS" : "WARN",
@@ -2237,7 +2231,7 @@ public static class PresetProfileManager
         cfg.CpuCores = Math.Clamp(p.CpuCores, 1, Math.Max(2, Environment.ProcessorCount));
         cfg.DisplayRefreshHz = p.DisplayRefreshHz is 60 or 90 or 120 or 144 ? p.DisplayRefreshHz : 60;
         cfg.VncScaleQuality = p.VncScaleQuality is "high" or "balanced" or "fast" ? p.VncScaleQuality : "balanced";
-        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "offline" ? p.NetworkThrottleProfile : "unlimited";
+        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "restricted" or "offline" ? p.NetworkThrottleProfile : "restricted";
         cfg.PrivateDnsMode = p.PrivateDnsMode is "off" or "adguard" or "cloudflare" or "custom" ? p.PrivateDnsMode : "off";
         cfg.EcoModeEnabled = p.EcoModeEnabled;
         cfg.PrivacyShutterActive = p.PrivacyShutterActive;
@@ -2250,7 +2244,7 @@ public static class PresetProfileManager
             await AndroidQuickControlsHelper.SetAnimationScaleAsync(cfg.AdbPort, p.AnimationScale);
             await FormFactorHelper.ApplyPresetAsync(cfg.AdbPort, p.FormFactorId);
         }
-        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}).";
+        return NetText.T(NetId.PresetApplied, p.Name, cfg.RamMb, cfg.CpuCores, cfg.DisplayRefreshHz, p.FormFactorId);
     }
 
     public static void ExportPreset(TelosPresetProfile p, string filePath) =>

@@ -44,6 +44,11 @@ internal static class Program
             await Run("QMP process pipe validates replies, errors, IDs and session cancellation", HostSafetyTests.Monitor);
             await Run("VNC password authentication refuses None and matches independent DES vector", HostSafetyTests.VncPassword);
             await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
+            await Run("QEMU network modes, legacy choices, ADB and physical USB boundaries", GuestNetworkPolicyTests.Modes);
+            await Run("Guest network active versus pending start policy", GuestNetworkPolicyTests.ActiveVsPending);
+            await Run("guest network messages cover all desktop languages and formats", GuestNetworkPolicyTests.LocalizedMessages);
+            await Run("physical key release ownership and focus/session loss", VncInputPolicyTests.PhysicalKeys);
+            await Run("RFB Unicode scalars, controls and CRLF mapping", VncInputPolicyTests.TextScalars);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));
             Console.WriteLine($"{passed} host update regression groups passed; no Android installation or emulator used.");

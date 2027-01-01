@@ -9,15 +9,21 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 public partial class MainWindow : Window
 {
     private VmConfig _cfg;
     private readonly VmController _vm = new();
+    private readonly VncPressedKeys<(PhysicalKey Physical, Key Logical)> _displayKeys = new();
     private TelosUpdateInfo? _pendingTelosUpdate;
     private AndroidUpdateInfo? _pendingAndroidUpdate;
     private bool _isInitializing = true;
+    private bool _syncingGuestNetworkUi;
+    private string? _networkDefaultStatus;
     private bool _isFullscreen;
     private bool _hoveringToolbar;
     private bool _helperBannerDismissed;
@@ -75,6 +81,8 @@ public partial class MainWindow : Window
     public MainWindow(string? startupPackage, bool? startupWindowed, string? installApkPath = null, string? openUri = null, string? instanceName = null)
     {
         InitializeComponent();
+        VmDisplayHost.LostFocus += async (_, _) => await ReleaseDisplayKeysAsync();
+        Deactivated += async (_, _) => await ReleaseDisplayKeysAsync();
         _startupPackage = startupPackage;
         _startupWindowed = startupWindowed;
         _startupInstallApk = installApkPath;
@@ -117,6 +125,7 @@ public partial class MainWindow : Window
         });
         _vm.GuestPostBootReady += () => Dispatcher.UIThread.Post(async () =>
         {
+            if (!_vm.AdbReady) return;
             RefreshHostAppLinksCount();
             if (!_startupLaunchHandled && !string.IsNullOrEmpty(_startupInstallApk))
             {
@@ -147,6 +156,7 @@ public partial class MainWindow : Window
         });
         _vm.Vnc.ConnectionChanged += (connected, msg) => Dispatcher.UIThread.Post(() =>
         {
+            _displayKeys.Synchronize(_vm.Vnc.CaptureKeySession());
             if (connected)
             {
                 VmDisplayEmptyOverlay.IsVisible = false;
@@ -628,6 +638,23 @@ public partial class MainWindow : Window
         UpdateVariantComboLabels(AdvVariantCombo);
         UpdateVariantComboLabels(WizVariantCombo);
 
+        GuestNetworkModeTitleText.Text = NetText.T(NetId.ModeTitle);
+        GuestNetworkIsolationNoteText.Text = NetText.T(NetId.IsolationNote);
+        GuestNetworkVpnNoteText.Text = NetText.T(NetId.VpnNote);
+        GuestNetworkSandboxNoteText.Text = NetText.T(NetId.SandboxNote);
+        BtnToggleNetBlock.Content = NetText.T(NetId.BackgroundButton);
+        foreach (var item in NetThrottleCombo.Items.OfType<ComboBoxItem>())
+        {
+            if (item.Tag is string profile)
+                item.Content = GuestNetworkPolicy.Describe(GuestNetworkPolicy.Resolve(profile, legacyIsolation: false));
+        }
+        // Keep the result of an already performed action rather than replacing it with a generic description.
+        var newDefaultStatus = NetText.T(NetId.BackgroundDefault);
+        if (string.IsNullOrEmpty(NetRuleStatusText.Text) || NetRuleStatusText.Text == _networkDefaultStatus)
+            NetRuleStatusText.Text = newDefaultStatus;
+        _networkDefaultStatus = newDefaultStatus;
+        if (_hostUsbDevices.Count > 0) RenderUsbDevicesList();
+
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
     }
@@ -788,7 +815,7 @@ public partial class MainWindow : Window
         StudioBalloonCheck.IsChecked = _cfg.EnableBalloonReclaim;
         StudioInputSyncCheck.IsChecked = _cfg.InputSyncBroadcast;
         DisplayPerfHud.IsVisible = _cfg.ShowLivePerfHud;
-        SyncComboTag(NetThrottleCombo, _cfg.NetworkThrottleProfile);
+        RefreshGuestNetworkUi();
         var pwr = LaptopAutoPilot.Probe();
         ProPowerStatusText.Text = $"Power: {pwr.Detail}  ·  Panic Lock hotkey: Ctrl+Alt+Shift+L";
 
@@ -800,7 +827,6 @@ public partial class MainWindow : Window
         PerfAutoResizeCheck.IsChecked = _cfg.DynamicAutoResize;
         PerfAutoMuteCallCheck.IsChecked = _cfg.AutoMuteOnHostCall;
         PerfGamepadBridgeCheck.IsChecked = _cfg.GamepadBridgeEnabled;
-        PerfVpnKillSwitchCheck.IsChecked = _cfg.VpnKillSwitchEnabled;
         ProxyHostPortBox.Text = _cfg.GuestHttpProxy;
         SyncComboTag(PerfScaleQualityCombo, _cfg.VncScaleQuality);
         ApplyScaleQuality(_cfg.VncScaleQuality);
@@ -879,8 +905,10 @@ public partial class MainWindow : Window
             ? Localization.T("status_paused")
             : (running ? Localization.T("status_running") : Localization.T("status_stopped"));
         VmAccelLabel.Text = running
-            ? $"Accel: {_vm.ActiveAccel}" + (_vm.AdbReady ? " · ADB ✓" : " · Booting")
+            ? $"Accel: {_vm.ActiveAccel}" + (_vm.ActiveGuestNetworkMode == GuestNetworkMode.Offline
+                ? " · " + NetText.T(NetId.AdbOffline) : (_vm.AdbReady ? " · ADB ✓" : " · Booting"))
             : $"Accel: {PlatformInfo.AccelCandidates[0]}";
+        RefreshGuestNetworkUi();
 
         StartStopBtn.Content = running ? Localization.T("btn_stop_vm") : Localization.T("btn_start_vm");
         StartStopBtn.Classes.Clear();
@@ -1205,24 +1233,37 @@ public partial class MainWindow : Window
                 return;
             }
         }
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Press(session, DisplayKeyIdentity(e),
+            EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, true);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, true);
         }
     }
 
+    private static (PhysicalKey, Key) DisplayKeyIdentity(KeyEventArgs e) =>
+        (e.PhysicalKey, e.PhysicalKey == PhysicalKey.None ? e.Key : Key.None);
+
     private async void VmScreen_KeyUp(object? sender, KeyEventArgs e)
     {
-        if (!_vm.Vnc.IsConnected) return;
-        var sym = EmbeddedVncClient.MapAvaloniaKeyToKeysym(e.Key, e.KeyModifiers);
-        if (sym != 0)
+        var session = _vm.Vnc.CaptureKeySession();
+        uint sym = _displayKeys.Release(session, DisplayKeyIdentity(e));
+        if (session != null && sym != 0)
         {
             e.Handled = true;
-            await _vm.Vnc.SendKeyEventAsync(sym, false);
+            await _vm.Vnc.SendKeyEventAsync(session, sym, false);
         }
+    }
+
+    private async Task ReleaseDisplayKeysAsync()
+    {
+        var session = _vm.Vnc.CaptureKeySession();
+        var symbols = _displayKeys.Drain(session);
+        if (session == null) return;
+        foreach (var symbol in symbols)
+            await _vm.Vnc.SendKeyEventAsync(session, symbol, false);
     }
 
     private async void Window_KeyDown(object? sender, KeyEventArgs e)
@@ -2376,16 +2417,20 @@ public partial class MainWindow : Window
     private void RefreshUsbDevicesList()
     {
         _hostUsbDevices = UsbPassthroughManager.EnumerateDevices();
+        RenderUsbDevicesList();
+    }
+
+    private void RenderUsbDevicesList()
+    {
+        var selected = (UsbDevicesList.SelectedItem as ListBoxItem)?.Tag as string;
         UsbDevicesList.Items.Clear();
         var attached = new HashSet<string>(_cfg.UsbPassthroughDevices ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var dev in _hostUsbDevices)
         {
-            var badge = attached.Contains(dev.Id) ? "[PASS] " : "";
-            UsbDevicesList.Items.Add(new ListBoxItem
-            {
-                Content = $"{badge}{dev.DisplayLabel}",
-                Tag = dev.Id
-            });
+            var badge = attached.Contains(dev.Id) ? NetText.T(NetId.SavedBadge) + " " : "";
+            var row = new ListBoxItem { Content = $"{badge}{dev.DisplayLabel}", Tag = dev.Id };
+            UsbDevicesList.Items.Add(row);
+            if (string.Equals(selected, dev.Id, StringComparison.OrdinalIgnoreCase)) UsbDevicesList.SelectedItem = row;
         }
         if (_hostUsbDevices.Count == 0)
             UsbDevicesList.Items.Add(new ListBoxItem { Content = "No USB devices detected on host.", Tag = "" });
@@ -2412,15 +2457,21 @@ public partial class MainWindow : Window
         {
             _cfg.UsbPassthroughDevices.RemoveAt(idx);
             ConfigStore.Save(_cfg);
-            if (_vm.IsRunning) await _vm.DetachUsbDeviceAsync(norm);
+            if (_vm.IsRunning && GuestNetworkPolicy.AllowsPhysicalUsb(_vm.ActiveGuestNetworkMode))
+                await _vm.DetachUsbDeviceAsync(norm);
             AppendLog($"Removed USB passthrough for {norm}.");
         }
         else
         {
             _cfg.UsbPassthroughDevices.Add(norm);
             ConfigStore.Save(_cfg);
-            if (_vm.IsRunning) await _vm.AttachUsbDeviceAsync(norm);
-            AppendLog($"Enabled USB passthrough for {norm} (live hot-plug attempted if VM is running).");
+            if (_vm.IsRunning && GuestNetworkPolicy.AllowsPhysicalUsb(_vm.ActiveGuestNetworkMode))
+            {
+                await _vm.AttachUsbDeviceAsync(norm);
+                AppendLog(NetText.T(NetId.UsbLive, norm));
+            }
+            else
+                AppendLog(NetText.T(NetId.UsbSavedInternet, norm));
         }
         RefreshUsbDevicesList();
     }
@@ -3103,23 +3154,26 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void NetThrottle_Changed(object? sender, SelectionChangedEventArgs e)
+    private void RefreshGuestNetworkUi()
     {
-        if (_isInitializing) return;
+        var requested = GuestNetworkPolicy.Resolve(_cfg.NetworkThrottleProfile, _cfg.VpnKillSwitchEnabled);
+        _syncingGuestNetworkUi = true;
+        try { SyncComboTag(NetThrottleCombo, GuestNetworkPolicy.ProfileId(requested)); }
+        finally { _syncingGuestNetworkUi = false; }
+        GuestNetworkModeStatusText.Text = GuestNetworkPolicy.Status(requested, _vm.ActiveGuestNetworkMode);
+    }
+
+    private void NetThrottle_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _syncingGuestNetworkUi) return;
         if (NetThrottleCombo.SelectedItem is ComboBoxItem ci && ci.Tag is string prof)
         {
-            _cfg.NetworkThrottleProfile = prof;
+            var requested = GuestNetworkPolicy.Resolve(prof, legacyIsolation: false);
+            _cfg.NetworkThrottleProfile = GuestNetworkPolicy.ProfileId(requested);
+            _cfg.VpnKillSwitchEnabled = requested == GuestNetworkMode.Isolated;
             ConfigStore.Save(_cfg);
-            if (_vm.AdbReady)
-            {
-                var msg = await PerAppNetworkControl.ApplyThrottleProfileAsync(_cfg.AdbPort, prof);
-                NetRuleStatusText.Text = msg;
-                AppendLog(msg);
-            }
-            else
-            {
-                NetRuleStatusText.Text = $"Network preset saved: {prof}";
-            }
+            RefreshGuestNetworkUi();
+            AppendLog(GuestNetworkPolicy.Status(requested, _vm.ActiveGuestNetworkMode));
         }
     }
 
@@ -3145,7 +3199,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            NetRuleStatusText.Text = $"Saved rule for {pkg}: {(newRule.Blocked ? "restricted" : "allowed")}.";
+            NetRuleStatusText.Text = NetText.T(newRule.Blocked ? NetId.BackgroundSavedRestrict : NetId.BackgroundSavedRemove, pkg);
         }
     }
 
@@ -3234,13 +3288,12 @@ public partial class MainWindow : Window
         AppendLog(msg);
     }
 
-    private async void PerfectionPolicy_Changed(object? sender, RoutedEventArgs e)
+    private void PerfectionPolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
         _cfg.DynamicAutoResize = PerfAutoResizeCheck.IsChecked == true;
         _cfg.AutoMuteOnHostCall = PerfAutoMuteCallCheck.IsChecked == true;
         _cfg.GamepadBridgeEnabled = PerfGamepadBridgeCheck.IsChecked == true;
-        _cfg.VpnKillSwitchEnabled = PerfVpnKillSwitchCheck.IsChecked == true;
         ConfigStore.Save(_cfg);
 
         _audioFocus.Enabled = _cfg.AutoMuteOnHostCall;
@@ -3249,8 +3302,6 @@ public partial class MainWindow : Window
         else
             _gamepadBridge.Stop();
 
-        if (_vm.AdbReady)
-            PerfStatusText.Text = await GuestProxyAndVpnHelper.SetVpnKillSwitchAsync(_cfg.AdbPort, _cfg.VpnKillSwitchEnabled);
     }
 
     private void PerfScaleQuality_Changed(object? sender, SelectionChangedEventArgs e)
@@ -4110,7 +4161,7 @@ public partial class MainWindow : Window
         try
         {
             var (id, dir) = DisposableSandboxManager.CreateEphemeralConfig(_cfg);
-            SandboxStatusText.Text = $"Created disposable sandbox '{id}' (Incognito + AdGuard DNS + Kill-Switch) → {dir}";
+            SandboxStatusText.Text = NetText.T(NetId.SandboxCreated, id, dir);
             AppendLog(SandboxStatusText.Text);
         }
         catch (Exception ex)

@@ -3,6 +3,9 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed class VmController : IDisposable
@@ -22,6 +25,7 @@ public sealed class VmController : IDisposable
     private int _runningAdbPort;
     private int _runningVncPort;
     private string? _runningVncPassword;
+    private GuestNetworkMode _activeGuestNetworkMode = GuestNetworkMode.Offline;
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
     private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
@@ -35,6 +39,7 @@ public sealed class VmController : IDisposable
     public bool IsTransitioning => _transitioning;
     public bool IsPaused { get; private set; }
     public bool AdbReady { get; private set; }
+    internal GuestNetworkMode? ActiveGuestNetworkMode => IsRunning ? _activeGuestNetworkMode : null;
     public string ActiveAccel { get; private set; } = "auto";
 
     private readonly List<Process> _appWindows = new();
@@ -136,7 +141,9 @@ public sealed class VmController : IDisposable
     private async Task StartCoreAsync(VmConfig cfg, string passphrase,
         IProgress<(double Percent, string Status)>? dlProgress, CancellationToken ct)
     {
-        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true);
+        // Snapshot the policy before any async startup work; UI edits are for the next process.
+        var guestNetworkMode = GuestNetworkPolicy.Resolve(cfg.NetworkThrottleProfile, cfg.VpnKillSwitchEnabled);
+        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true, checkAdbAvailability: GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
         ct.ThrowIfCancellationRequested();
         var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
@@ -191,8 +198,8 @@ public sealed class VmController : IDisposable
         }
 
         ct.ThrowIfCancellationRequested();
-        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true);
-        var precheck = DiskCompactAndPrecheck.RunBootPrecheck(cfg);
+        VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true, checkAdbAvailability: GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
+        var precheck = DiskCompactAndPrecheck.RunBootPrecheck(cfg, GuestNetworkPolicy.AllowsAdb(guestNetworkMode));
         if (!precheck.Ok)
             Log?.Invoke($"⚠ Boot pre-check warning: {precheck.Summary}");
         else
@@ -254,7 +261,9 @@ public sealed class VmController : IDisposable
 
             // Static USB Passthrough (e.g., UVC webcam for Telos Camera)
             var usbList = cfg.UsbPassthroughDevices ?? new List<string>();
-            foreach (var rawId in usbList)
+            if (!GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) && usbList.Count > 0)
+                Log?.Invoke(NetText.T(NetId.UsbRetained));
+            foreach (var rawId in GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) ? usbList : Enumerable.Empty<string>())
             {
                 if (UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
                 {
@@ -323,8 +332,8 @@ public sealed class VmController : IDisposable
                 sb.Append("-boot order=c ");
             }
 
-            sb.Append($"-netdev user,id=net0,hostfwd=tcp:127.0.0.1:{cfg.AdbPort}-:5555 ");
-            sb.Append("-device virtio-net-pci,netdev=net0 -device virtio-serial-pci -serial null -no-reboot");
+            sb.Append(GuestNetworkPolicy.BuildQemuArgs(guestNetworkMode, cfg.AdbPort));
+            sb.Append("-device virtio-serial-pci -serial null -no-reboot");
 
             var psi = new ProcessStartInfo
             {
@@ -345,9 +354,11 @@ public sealed class VmController : IDisposable
             // host crash during Process.Start cannot look like an unused vault.
             _runtimeReservation = VmRuntimeReservation.Create(ConfigStore.ResolveDataRoot(cfg), clone ? disk : null, activeDisk);
             var process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
+            _activeGuestNetworkMode = guestNetworkMode;
             _qemu = process;
             _runtimeReservation.RecordProcess(process);
-            _runningAdbPort = cfg.AdbPort;
+            _runningAdbPort = GuestNetworkPolicy.AllowsAdb(guestNetworkMode) ? cfg.AdbPort : 0;
+            Log?.Invoke(NetText.T(NetId.NetworkLog, GuestNetworkPolicy.Describe(guestNetworkMode)));
             // Redirected pipes must be drained for the lifetime of the exact process, or
             // sufficiently verbose QEMU can block forever on its full stdout/stderr pipe.
             _runningVncPort = cfg.VncPort;
@@ -374,8 +385,8 @@ public sealed class VmController : IDisposable
             if (!IsAlive(process)) throw new InvalidOperationException("QEMU exited before the display connected.");
             Log?.Invoke(Vnc.IsConnected ? "Built-in VM display connected." : "Display unavailable; Android boot continues. Use reconnect to retry.");
 
-            // Legacy RAM snapshots have no trustworthy compatibility or
-            // encryption receipt. Never load them automatically.
+            // Legacy RAM snapshots lack verified encryption/compatibility receipts.
+            // No network mode permits automatic resume until that is proven.
             if (cfg.WarmBootEnabled) Log?.Invoke(Localization.T("ram_snapshot_unavailable"));
 
             // Give QEMU a moment to read the LUKS key file before wiping it on exit
@@ -388,8 +399,18 @@ public sealed class VmController : IDisposable
             VmHostSafety.WipeSecretFile(vncSecretFile);
         }
 
-        // Wait for Android ADB + auto-install Telos in background without blocking the live screen
+        // Offline has no virtual NIC or ADB listener. The built-in display and
+        // process controls still work; do not probe unrelated host ports.
         ct.ThrowIfCancellationRequested();
+        if (!GuestNetworkPolicy.AllowsAdb(guestNetworkMode))
+        {
+            _bootWatch.Stop();
+            LastBootMs = 0;
+            Log?.Invoke(NetText.T(NetId.OfflineBoot));
+            return;
+        }
+
+        // Wait for Android ADB + auto-install Telos in background without blocking the live screen
         _bootCts?.Cancel();
         _bootCts?.Dispose();
         _bootCts = new CancellationTokenSource();
@@ -817,6 +838,11 @@ public sealed class VmController : IDisposable
 
     public void LaunchScrcpyWindow(VmConfig cfg, string? scrcpyPath = null)
     {
+        if (!IsRunning || !AdbReady || cfg.AdbPort != _runningAdbPort)
+        {
+            Log?.Invoke(NetText.T(NetId.ScrcpyUnavailable));
+            return;
+        }
         if (_scrcpy != null && !_scrcpy.HasExited) return;
         var scrcpy = scrcpyPath ?? PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         try
@@ -855,6 +881,8 @@ public sealed class VmController : IDisposable
     public async Task<string> AttachUsbDeviceAsync(string rawId)
     {
         if (!IsRunning) return "VM not running (saved for next boot).";
+        if (!GuestNetworkPolicy.AllowsPhysicalUsb(ActiveGuestNetworkMode))
+            return NetText.T(NetId.UsbDisabled);
         if (!UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
             return "Invalid USB VID:PID.";
         var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);

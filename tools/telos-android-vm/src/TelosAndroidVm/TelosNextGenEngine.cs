@@ -17,6 +17,9 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed record VmPerfSnapshot(
@@ -649,7 +652,7 @@ public sealed class AppNetRule
 }
 
 /// <summary>
-/// Manages per-app network restrictions and guest throttling presets (Unlimited / 4G / 3G / Offline).
+/// Manages Android per-app background network restrictions, not a host firewall.
 /// </summary>
 public static class PerAppNetworkControl
 {
@@ -685,29 +688,13 @@ public static class PerAppNetworkControl
         if (!m.Success) return $"Could not resolve UID for {rule.PackageName} (is it installed?).";
         var uid = m.Groups[1].Value;
         var verb = rule.Blocked ? "add" : "remove";
-        await AdbTcpClient.SendShellAsync(adbPort, $"cmd netpolicy {verb} restrict-background-blacklist {uid}", 3000);
-        return $"{rule.PackageName} (uid {uid}): {(rule.Blocked ? "background network restricted" : "network restored")}.";
+        var reply = await AdbTcpClient.SendShellAsync(adbPort, $"cmd netpolicy {verb} restrict-background-blacklist {uid}", 3000);
+        return reply == null
+            ? NetText.T(NetId.BackgroundUnconfirmed, rule.PackageName)
+            : NetText.T(rule.Blocked ? NetId.BackgroundRequestRestrict : NetId.BackgroundRequestRemove, rule.PackageName, uid);
     }
 
-    public static async Task<string> ApplyThrottleProfileAsync(int adbPort, string profile)
-    {
-        switch ((profile ?? "unlimited").ToLowerInvariant())
-        {
-            case "offline":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode enable", 3000);
-                return "Network profile: Offline (Airplane Mode ON).";
-            case "3g":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                await AdbTcpClient.SendShellAsync(adbPort, "svc wifi enable; settings put global private_dns_mode off", 3000);
-                return "Network profile: 3G emulation tag active (use host tc/netem on Linux for exact latency shaping).";
-            case "4g":
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                return "Network profile: 4G balanced active.";
-            default:
-                await AdbTcpClient.SendShellAsync(adbPort, "cmd connectivity airplane-mode disable", 3000);
-                return "Network profile: Unlimited full speed.";
-        }
-    }
+
 }
 
 /// <summary>

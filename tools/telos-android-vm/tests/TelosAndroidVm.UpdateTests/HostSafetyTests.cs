@@ -198,6 +198,24 @@ internal static class HostSafetyTests
         Reject(() => VmHostSafety.ValidateLoopbackPorts(5557, 5557, 4447, false));
         Reject(() => VmHostSafety.ValidateLoopbackPorts(0, 5907, 4447, false));
         VmHostSafety.ValidateLoopbackPorts(5557, 5907, 4447, false);
+        // A strict-offline startup must not probe or reserve its unused
+        // ADB/monitor ports, even if an unrelated local service owns them.
+        using var adbFixture = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        using var monitorFixture = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        adbFixture.Start(); monitorFixture.Start();
+        int adbPort = ((System.Net.IPEndPoint)adbFixture.LocalEndpoint).Port;
+        int monitorPort = ((System.Net.IPEndPoint)monitorFixture.LocalEndpoint).Port;
+        int freeVnc = 0;
+        for (int candidate = 5900; candidate <= 5999; candidate++)
+        {
+            if (candidate == adbPort || candidate == monitorPort) continue;
+            using var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, candidate);
+            try { probe.Start(); freeVnc = candidate; break; }
+            catch (System.Net.Sockets.SocketException) { }
+        }
+        Check(freeVnc != 0);
+        VmHostSafety.ValidateLoopbackPorts(adbPort, freeVnc, monitorPort, true, checkAdbAvailability: false);
+        Reject(() => VmHostSafety.ValidateLoopbackPorts(adbPort, freeVnc, monitorPort, true, checkAdbAvailability: true));
         Check(VmHostSafety.NormalizeLoopbackPorts(4447, 5907, 4447) == (4447, 5907, 4448));
         Check(VmHostSafety.NormalizeLoopbackPorts(5907, 5907, 5557) == (5557, 5907, 4447));
         Check(VmHostSafety.NormalizeLoopbackPorts(0, 0, 0) == (5557, 5907, 4447));
