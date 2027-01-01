@@ -341,13 +341,13 @@ fun CheckboxNode(node: ASTNode, text: String, onTextChange: (String) -> Unit = {
 /**
  * GFM table rendered as a real table: horizontally scrollable, fixed minimum
  * column widths so cells never crush to one character, header emphasised.
- * Cell text is taken from the raw source lines (inline markdown stripped for
- * the common cases: code ticks, bold/italic markers, links keep their label).
+ * Use the GFM AST's header/row/cell offsets, not raw pipe splitting. This
+ * preserves escaped pipes, empty cells, and the parser-defined column count.
+ * Inline markup is displayed as plain text, never rendered as HTML.
  */
 @Composable
 fun TableNode(node: ASTNode, text: String) {
-    val raw = text.substring(node.startOffset, node.endOffset)
-    val rows = remember(raw) { parseMarkdownTableRows(raw) }
+    val rows = remember(node, text) { parseMarkdownTableRows(node, text) }
     if (rows.isEmpty()) return
     val columns = rows.maxOf { it.size }
     Column(
@@ -385,18 +385,30 @@ fun TableNode(node: ASTNode, text: String) {
     }
 }
 
-internal fun parseMarkdownTableRows(raw: String): List<List<String>> =
-    raw.lines()
-        .map { it.trim() }
-        .filter { it.contains('|') }
-        .filterNot { line -> line.all { it == '|' || it == '-' || it == ':' || it == ' ' } }
-        .map { line ->
-            line.trim('|').split('|').map { cell ->
-                cell.trim()
+internal fun parseMarkdownTableRows(raw: String): List<List<String>> {
+    val root = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(raw)
+    val table = root.children.firstOrNull { it.type == GFMElementTypes.TABLE } ?: return emptyList()
+    return parseMarkdownTableRows(table, raw)
+}
+
+internal fun parseMarkdownTableRows(table: ASTNode, text: String): List<List<String>> {
+    val header = table.children.firstOrNull { it.type == GFMElementTypes.HEADER } ?: return emptyList()
+    val columns = header.children.count { it.type == GFMTokenTypes.CELL }
+    if (columns == 0) return emptyList()
+    return table.children
+        .filter { it.type == GFMElementTypes.HEADER || it.type == GFMElementTypes.ROW }
+        .map { row ->
+            // Some empty cells have a zero-length range. Keep their column.
+            val cells = row.children.filter { it.type == GFMTokenTypes.CELL }.map { cell ->
+                text.substring(cell.startOffset, cell.endOffset).trim()
+                    .replace("\\|", "|")
                     .replace(Regex("""\[([^]]+)]\([^)]*\)"""), "$1")
                     .replace("**", "")
                     .replace("__", "")
                     .replace("`", "")
             }
+            // GFM uses the header width; short body rows gain empty cells.
+            // Extra cells are ignored rather than displacing other columns.
+            List(columns) { column -> cells.getOrElse(column) { "" } }
         }
-        .filter { it.isNotEmpty() }
+}
