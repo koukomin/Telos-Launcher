@@ -29,6 +29,14 @@ internal static class Program
             await Run("no guest downgrades or incompatible ABIs/SDKs", TestGuestDecisions);
             await Run("install failure and post-install version mismatch do not report success", TestGuestFailures);
             await Run("checked first install and update preserve HOME choice", TestGuestSuccess);
+            await Run("vault secrets created privately and empty encryption rejected", () => HostSafetyTests.Secrets(work));
+            await Run("atomic copy preserves existing data on failure", () => HostSafetyTests.AtomicCopy(work));
+            await Run("exclusive primary and concurrent distinct clone leases", () => HostSafetyTests.Leases(work));
+            await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
+            await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);
+            await Run("system image downloader rejects HTML, wrong digest, empty and canceled content", () => HostSafetyTests.ImageDownload(work));
+            await Run("QEMU monitor waits for prompt, reports errors and cancels ended sessions", HostSafetyTests.Monitor);
+            await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));
             Console.WriteLine($"{passed} host update regression groups passed; no Android installation or emulator used.");
