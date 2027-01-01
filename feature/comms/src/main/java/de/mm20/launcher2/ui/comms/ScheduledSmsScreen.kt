@@ -158,7 +158,7 @@ fun ScheduledSmsScreen() {
                                     items = ScheduledSmsStore.list(context)
                                     number = ""
                                     body = ""
-                                    simChosenManually = false""
+                                    simChosenManually = false
                                     Toast.makeText(context, I18nR.string.au_messages_scheduled_saved, Toast.LENGTH_SHORT).show()
                                 }
                             },
