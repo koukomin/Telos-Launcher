@@ -302,6 +302,58 @@ internal static class VmHostSafety
     internal static string AdbShellQuote(string value) =>
         "'" + value.Replace("'", "'\\''") + "'";
 
+    /// <summary>Tokens are opaque, case-sensitive values. Reject query smuggling,
+    /// substrings and duplicate token parameters before any LAN action.</summary>
+    internal static bool QueryTokenMatches(string rawTarget, string key, string expected)
+    {
+        if (string.IsNullOrEmpty(expected) || !rawTarget.StartsWith('/') || rawTarget.Contains('#')) return false;
+        int queryStart = rawTarget.IndexOf('?');
+        if (queryStart < 0) return false;
+        string? provided = null;
+        foreach (var pair in rawTarget[(queryStart + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int equals = pair.IndexOf('=');
+            string name = equals < 0 ? pair : pair[..equals];
+            if (!name.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+            if (equals <= 0 || !name.Equals(key, StringComparison.Ordinal) || provided != null) return false;
+            provided = pair[(equals + 1)..];
+        }
+        if (provided == null || provided.Length != expected.Length) return false;
+        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expected));
+    }
+
+    /// <summary>Publish only a complete bounded LAN upload, without overwriting an existing file.</summary>
+    internal static async Task ReceiveHandoffFileAsync(Stream body, ReadOnlyMemory<byte> prefix,
+        long length, long limit, string destination, CancellationToken ct)
+    {
+        if (length <= 0 || length > limit || prefix.Length > length)
+            throw new InvalidDataException("Invalid handoff upload length.");
+        if (!IsSafeSharedName(Path.GetFileName(destination)))
+            throw new InvalidDataException("Unsafe handoff filename.");
+        string temporary = TemporarySibling(destination);
+        try
+        {
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                await output.WriteAsync(prefix, ct).ConfigureAwait(false);
+                long remaining = length - prefix.Length;
+                var buffer = new byte[64 * 1024];
+                while (remaining > 0)
+                {
+                    int n = await body.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remaining)), ct).ConfigureAwait(false);
+                    if (n == 0) throw new EndOfStreamException("The handoff upload was incomplete.");
+                    await output.WriteAsync(buffer.AsMemory(0, n), ct).ConfigureAwait(false);
+                    remaining -= n;
+                }
+                await output.FlushAsync(ct).ConfigureAwait(false);
+            }
+            ct.ThrowIfCancellationRequested();
+            File.Move(temporary, destination, overwrite: false);
+        }
+        finally { TryDelete(temporary); }
+    }
+
     internal static bool IsSafeSharedName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name is "." or ".." || name.Length > 255 ||

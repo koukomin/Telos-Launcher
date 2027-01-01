@@ -97,6 +97,38 @@ internal static class HostSafetyTests
             => await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
     }
 
+    internal static async Task LanHandoff(string work)
+    {
+        string token = new string('a', 32);
+        Check(VmHostSafety.QueryTokenMatches("/?t=" + token, "t", token));
+        Check(VmHostSafety.QueryTokenMatches("/upload?name=file.apk&t=" + token, "t", token));
+        Check(VmHostSafety.QueryTokenMatches("/tap?token=" + token + "&x=3", "token", token));
+        foreach (var target in new[] {
+            "/t=" + token, "/?not=" + "t=" + token, "/?t=" + token + "extra",
+            "/?t=" + token + "&t=" + token, "/?t=" + token + "&t", "/?t=" + token + "&T=" + token,
+            "/?t=" + token + "#fragment", "/?t=" + token.ToUpperInvariant(), "/?t=" })
+            Check(!VmHostSafety.QueryTokenMatches(target, "t", token));
+        string root = Path.Combine(work, "handoff"); Directory.CreateDirectory(root);
+        string dest = Path.Combine(root, "file.apk");
+        using (var shortBody = new MemoryStream(new byte[] { 3 }))
+            await RejectAsync(() => VmHostSafety.ReceiveHandoffFileAsync(shortBody, new byte[] { 1, 2 }, 4, 10, dest, default));
+        Check(!File.Exists(dest) && Directory.GetFiles(root).Length == 0);
+        using (var body = new MemoryStream(new byte[] { 3, 4 }))
+            await VmHostSafety.ReceiveHandoffFileAsync(body, new byte[] { 1, 2 }, 4, 10, dest, default);
+        Check(File.ReadAllBytes(dest).SequenceEqual(new byte[] { 1, 2, 3, 4 }));
+        using (var duplicate = new MemoryStream(new byte[] { 7 }))
+            await RejectAsync(() => VmHostSafety.ReceiveHandoffFileAsync(duplicate, new byte[] { 8 }, 2, 10, dest, default));
+        Check(File.ReadAllBytes(dest).SequenceEqual(new byte[] { 1, 2, 3, 4 }) && Directory.GetFiles(root).Length == 1);
+        string cancelledDest = Path.Combine(root, "cancelled.apk");
+        using var cts = new CancellationTokenSource(); cts.Cancel();
+        using (var cancelled = new MemoryStream(new byte[] { 3, 4 }))
+            await RejectAsync(() => VmHostSafety.ReceiveHandoffFileAsync(cancelled, new byte[] { 1, 2 }, 4, 10, cancelledDest, cts.Token));
+        Check(!File.Exists(cancelledDest) && Directory.GetFiles(root).Length == 1);
+        using var tooLarge = new MemoryStream(new byte[] { 1 });
+        await RejectAsync(() => VmHostSafety.ReceiveHandoffFileAsync(tooLarge, ReadOnlyMemory<byte>.Empty, 11, 10, cancelledDest, default));
+        Check(!File.Exists(cancelledDest));
+    }
+
     internal static Task Inputs()
     {
         Reject(() => VmHostSafety.ValidateLoopbackPorts(5557, 5557, 4447, false));

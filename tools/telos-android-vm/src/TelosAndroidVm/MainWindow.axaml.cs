@@ -210,7 +210,13 @@ public partial class MainWindow : Window
                 QrPairingStatusText.Text = $"Received file: {Path.GetFileName(value)}";
                 AppendLog($"QR Handoff received: {value}");
                 if (value.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Receipt over an unencrypted LAN link is not installation consent.
+                    // Keep the complete APK for local review and the explicit Install APK action.
                     AppendLog(ApkPreflightScanner.Inspect(value).ToSummaryLine());
+                    QrPairingStatusText.Text = $"APK received: {Path.GetFileName(value)}. Review and use Install APK to install it.";
+                    return;
+                }
                 if (_vm.IsRunning && _vm.AdbReady)
                     await _vm.PushFileToAndroidAsync(_cfg, value);
             }
