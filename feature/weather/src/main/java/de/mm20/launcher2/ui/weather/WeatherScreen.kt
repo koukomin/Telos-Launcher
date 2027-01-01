@@ -23,7 +23,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -471,13 +470,9 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
 @Composable
 private fun WeatherWindow(flatIcons: Boolean, content: @Composable () -> Unit) {
     VirtualAppWindow {
-        val palette = MaterialTheme.colorScheme
-        val colors = if (palette.background.luminance() < 0.5f) {
-            palette.copy(background = Color.Black, surfaceContainer = Color(0xFF141414), primary = Color(0xFF54A4FF))
-        } else palette
-        MaterialTheme(colorScheme = colors) {
-            CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
-        }
+        // Inherit the selected Telos theme (Calm/Monochrome/Liquid/LegacyNeon);
+        // the previous forced black/blue dark palette ignored the style choice.
+        CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
     }
 }
 
@@ -745,7 +740,7 @@ private fun DailyOverview(
                 }
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     items(days, key = { it.timestamp }) { day ->
-                        Row(Modifier.fillMaxWidth().clickable { onSelect(day.timestamp) },
+                        Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(day.timestamp) },
                             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 WeatherArtwork(dayToUIWeatherIcon(day.icon), false, Modifier.size(48.dp))
@@ -797,7 +792,7 @@ private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean, on
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.widthIn(min = 54.dp)
                     .clip(MaterialTheme.shapes.small)
-                    .clickable { onSelect(item.timestamp) }
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(item.timestamp) }
                     .padding(4.dp),
             ) {
                 Text(formatTemp(item.temperature - 273.15, imperial), fontWeight = FontWeight.SemiBold)
@@ -825,7 +820,7 @@ private fun DailyForecastCard(daily: List<DailyForecast>, imperial: Boolean, onO
                 val ink = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFF5146), Color(0xFFFFB57A)))
                 Column(
                     Modifier.widthIn(min = 54.dp).clip(MaterialTheme.shapes.small)
-                        .clickable { onSelect(day.timestamp) }.padding(vertical = 4.dp),
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSelect(day.timestamp) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {

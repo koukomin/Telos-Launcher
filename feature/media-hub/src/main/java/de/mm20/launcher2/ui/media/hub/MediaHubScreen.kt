@@ -264,7 +264,7 @@ fun MediaHubScreen(
     val performanceSettings: PerformanceSettings = koinInject()
     // the getter builds a new flow on every call: remember it, or the collection restarts on each recomposition
     val reduceFlow = remember(performanceSettings) { performanceSettings.reduceAnimations }
-    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(false)
+    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(true)
 
     val musicNow by musicVm.nowPlaying.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
@@ -346,7 +346,7 @@ fun MediaHubScreen(
                             (fadeIn(tween(220)) + slideInHorizontally(spring(0.8f, 400f)) { dir * it / 12 }) togetherWith
                                 (fadeOut(tween(120)) + slideOutHorizontally(spring(0.8f, 400f)) { -dir * it / 12 })
                         }
-                        t.using(SizeTransform(clip = false))
+                        t.using(if (reduceAnimations) null else SizeTransform(clip = false))
                     },
                     label = "mediaHubSpace",
                     modifier = Modifier.fillMaxSize(),
@@ -694,7 +694,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.ic_glyph_youtube_music),
                         contentDescription = null,
                         isSelected = current == MediaSpace.YouTubeMusic,
-                        accentColor = Color(0xFFFF1744),
+                        accentColor = MediaSpace.YouTubeMusic.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -775,7 +775,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.ic_glyph_youtube),
                         contentDescription = null,
                         isSelected = current == MediaSpace.YouTube,
-                        accentColor = Color(0xFFFF1744),
+                        accentColor = MediaSpace.YouTube.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -815,7 +815,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.theaters_24px),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Stremio,
-                        accentColor = Color(0xFFD500F9),
+                        accentColor = MediaSpace.Stremio.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )

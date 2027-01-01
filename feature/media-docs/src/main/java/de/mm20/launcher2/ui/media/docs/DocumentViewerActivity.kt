@@ -206,7 +206,7 @@ class DocumentViewerActivity : BaseActivity() {
                                 }
                             }
                             Surface(
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 color = Color.Black.copy(alpha = 0.6f),
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
@@ -1209,7 +1209,7 @@ private fun TextView(text: String) {
     SelectionContainer {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
             items(lines.size) { i ->
-                Text(lines[i].ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 1.4.em)
+                Text(lines[i].ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.bodyMedium.fontSize, lineHeight = 1.4.em)
             }
         }
     }
@@ -1223,7 +1223,7 @@ private fun BigTextView(big: BigTextFile) {
             Text(stringResource(I18nR.string.od_text_too_big), Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         items(big.lines) { i ->
-            Text(big.line(i).ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 1.4.em, maxLines = 6)
+            Text(big.line(i).ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.bodyMedium.fontSize, lineHeight = 1.4.em, maxLines = 6)
         }
     }
 }

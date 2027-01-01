@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normální barvy</string>
+    <string name="magnifier_filter_inverted">Invertované barvy</string>
+    <string name="magnifier_filter_monochrome">Jednobarevné</string>
+    <string name="magnifier_filter_yellow_on_black">Žlutá na černé</string>
+    <string name="magnifier_filter_blue_on_yellow">Modrá na žluté</string>
+</resources>

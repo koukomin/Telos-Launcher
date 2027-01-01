@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,7 +93,7 @@ internal fun FileTile(
         animationSpec = if (reduceAnimations) androidx.compose.animation.core.snap() else tween(200),
         label = "tileFade",
     )
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.large
 
     Column(
         modifier

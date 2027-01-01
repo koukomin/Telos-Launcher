@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.sync
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,7 +48,7 @@ fun SyncBadge(provider: String) {
         "local", "sftp", "smb" -> colors.secondaryContainer to colors.onSecondaryContainer
         else -> colors.primaryContainer to colors.onPrimaryContainer
     }
-    Surface(shape = RoundedCornerShape(14.dp), color = background, contentColor = foreground) {
+    Surface(shape = MaterialTheme.shapes.large, color = background, contentColor = foreground) {
         Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
             when (provider) {
                 "cloud", "local", "crypt" -> Icon(
@@ -90,7 +89,7 @@ fun SyncJobCard(
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(14.dp), color = virtualAppPopup()) {
+        Surface(shape = MaterialTheme.shapes.large, color = virtualAppPopup()) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SyncEndpoint(if (job.local.startsWith('/')) BaseR.drawable.folder_24px else BaseR.drawable.cloud_20px, job.local)
                 Text(

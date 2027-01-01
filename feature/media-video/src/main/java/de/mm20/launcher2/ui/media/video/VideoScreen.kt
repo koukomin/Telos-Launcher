@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.media.video
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.Role
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.utils.formatVideoDuration
@@ -27,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
@@ -554,7 +554,7 @@ private fun DetailPage(
     )
     var overflow by remember { mutableStateOf(false) }
     val title = meta?.title?.ifBlank { null } ?: group.title
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.large
     val indices = shown.indices.filter { !group.series || seasons.size <= 1 || parsed[it].season == season }
     val selection = LocalVideoSelection.current
     val listState = rememberLazyListState()
@@ -676,14 +676,14 @@ fun GroupList(groups: List<VideoGroup>, emptyText: String, onOpen: (VideoGroup) 
     LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
         items(groups.size) { index ->
             val g = groups[index]
-            val shape = RoundedCornerShape(20.dp)
+            val shape = MaterialTheme.shapes.large
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(shape)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow).pressScale({ onOpen(g) }).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // 2:3 Nova-style poster card for Group List (Series/Movies)
-                Box(Modifier.width(80.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))) {
+                Box(Modifier.width(80.dp).aspectRatio(2f / 3f).clip(MaterialTheme.shapes.small)) {
                     val k = metaKey(g)
                     val ctx = LocalContext.current
                     var cachedArt by remember { mutableStateOf<String?>(null) }
@@ -746,9 +746,9 @@ fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = false, onCli
         de.mm20.launcher2.comms.media.video.trakt.Trakt.isWatched(context, EpisodeParser.parse(video.fileName, video.locationHint))
     }
     if (tile) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+        Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }) {
+            .clickable(role = Role.Button) { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 VideoThumb(video, Modifier.fillMaxSize())
                 if (progress > 0.02f) LinearProgressIndicator(progress = { progress.coerceAtMost(1f) },
@@ -770,13 +770,13 @@ fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = false, onCli
         return
     }
     Row(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(MaterialTheme.shapes.large)
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }
+            .clickable(role = Role.Button) { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp))) {
+        Box(Modifier.width(120.dp).aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium)) {
             VideoThumb(video, Modifier.fillMaxSize())
             if (number != null) ImageChip(number.toString(), Modifier.align(Alignment.TopStart).padding(6.dp))
             if (progress > 0.02f) {
@@ -809,7 +809,7 @@ fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = false, onCli
 fun VideoMenu(video: VideoItem, expanded: Boolean, seen: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val actions = LocalVideoActions.current
-    TelosDropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = RoundedCornerShape(20.dp)) {
+    TelosDropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = MaterialTheme.shapes.large) {
         DropdownMenuItem(
             text = { Text(stringResource(if (seen) I18nR.string.vn_mark_unwatched else I18nR.string.vn_mark_watched)) },
             onClick = {

@@ -173,7 +173,16 @@ class MediaLogicTest {
         assertEquals(0, CookieFiles.countCookies("a=b"))
         val built = CookieFiles.fromHeader("https://www.sub.example.com/x", "sid=abc; theme=dark; =x; nothing")
         assertEquals(2, CookieFiles.countCookies(built))
-        assertTrue(built.contains(".example.com\tTRUE\t/\tTRUE\t0\tsid\tabc"))
+        assertTrue(built.contains("www.sub.example.com\tFALSE\t/\tTRUE\t0\tsid\tabc"))
+        assertFalse(built.contains(".example.com\tTRUE\t"))
+
+        // A Cookie header carries no Domain metadata. The old last-two-label heuristic
+        // widened a bank login on a public suffix to every co.uk site.
+        val bank = CookieFiles.fromHeader("https://login.bank.co.uk/account", "sid=example")
+        assertTrue(bank.contains("login.bank.co.uk\tFALSE\t"))
+        assertFalse(bank.contains(".co.uk\tTRUE\t"))
+        assertEquals(0, CookieFiles.countCookies(CookieFiles.fromHeader("https://user@example.com/", "sid=example")))
+        assertEquals(0, CookieFiles.countCookies(CookieFiles.fromHeader("https://a.example.com/", "sid=bad\r\nrow")))
     }
 
     // ---- staging files

@@ -279,7 +279,7 @@ private fun FreezeDeskIcon(
                 modifier = Modifier.align(Alignment.TopStart),
                 shape = CircleShape,
                 color = telosAccentFor(1),
-                contentColor = androidx.compose.ui.graphics.Color.Black,
+                contentColor = MaterialTheme.colorScheme.surface,
             ) {
                 Icon(
                     painterResource(BaseR.drawable.check_24px),

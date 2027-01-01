@@ -14,10 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropTransferData
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
 
 internal data class FilesInternalDrag(val workspace: String, val paths: List<String>, val root: Boolean, val shizuku: Boolean = false)
 internal class FilesDragScope(val workspace: String, val dropped: (FilesViewModel, FilesInternalDrag) -> Unit)
@@ -29,11 +30,13 @@ internal val LocalFilesDragScope = staticCompositionLocalOf<FilesDragScope?> { n
 @Composable
 internal fun fileDragSource(entry: FsEntry, vm: FilesViewModel): Modifier {
     val scope = LocalFilesDragScope.current ?: return Modifier
-    return remember(entry.path, vm, scope) {
+    val dragBg = MaterialTheme.colorScheme.primaryContainer
+    val dragFg = MaterialTheme.colorScheme.onPrimaryContainer
+    return remember(entry.path, vm, scope, dragBg, dragFg) {
         Modifier.dragAndDropSource(drawDragDecoration = {
-            drawRoundRect(Color(0xFFDCE4FF))
+            drawRoundRect(dragBg)
             drawContext.canvas.nativeCanvas.drawText(entry.name.take(40), 12.dp.toPx(), 28.dp.toPx(),
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 16.dp.toPx() })
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = dragFg.toArgb(); textSize = 16.dp.toPx() })
         }, block = {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)

@@ -1,0 +1,5 @@
+- fix(downloads): isolate writable yt-dlp cookie jars per backend run
+- fix(downloads): bound and atomically serialize cookie imports by exact host
+- fix(speech): serialize session ownership and reject stale private results
+- fix(files): defer archive write implementation to stronger audit #325
+- fix(voice,downloads,files): language-keyed STT model, bounded cookie import, streaming zip write

@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,11 +54,11 @@ private object SafeModeHome : ScaffoldComponent() {
     override fun Component(modifier: Modifier, insets: PaddingValues, state: LauncherScaffoldState) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val accent = Color(0xFF00F0FF)
+        val accent = MaterialTheme.colorScheme.primary
         Column(modifier.padding(insets).verticalScroll(rememberScrollState()).padding(16.dp)) {
             Column(
                 Modifier.fillMaxWidth()
-                    .telosTechCard(borderColor = accent, backgroundColor = Color(0xFF0D0E15), iridescent = false)
+                    .telosTechCard(borderColor = accent, backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow, iridescent = false)
                     .padding(16.dp),
             ) {
                 Text(stringResource(I18nR.string.startup_safe_mode), color = accent, style = MaterialTheme.typography.titleLarge)

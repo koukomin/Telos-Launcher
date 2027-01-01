@@ -1,0 +1,5 @@
+- refactor(ui): use canonical scaffold for recents and saved Wi-Fi screens
+- fix(ui): respect reduced motion in drawer preview and media hub sizing
+- fix(ui): resolve Stremio accent contrast and document actual drawer preview
+- refactor(ui): remove four unreferenced legacy UI components
+- refactor(ui): UI audit next — theme tokens/shapes/typography, a11y roles and 48dp targets, clock TelosAppScaffold, justified scrim/brand allowlist (gated 3496->3166)

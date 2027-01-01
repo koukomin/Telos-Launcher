@@ -1,7 +1,9 @@
 package de.mm20.launcher2.ui.media.stremio
 
 import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
+import androidx.compose.ui.semantics.Role
 import de.mm20.launcher2.ui.component.telosAccentFor
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -17,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -187,12 +188,12 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
                         if (isSelected) Modifier.border(1.5.dp, accent, MaterialTheme.shapes.medium)
                         else Modifier
                     )
-                    .clickable { vm.showStreams(meta, v, sheet = false) }
+                    .clickable(role = Role.Button) { vm.showStreams(meta, v, sheet = false) }
                     .padding(horizontal = if (isSelected) 10.dp else 4.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (v.thumbnail != null) {
-                    AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.width(104.dp).aspectRatio(1.77f).clip(RoundedCornerShape(8.dp)))
+                    AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.width(104.dp).aspectRatio(1.77f).clip(MaterialTheme.shapes.small))
                     Spacer(Modifier.width(12.dp))
                 }
                 Column(Modifier.weight(1f)) {
@@ -216,7 +217,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta, @Suppress("UNUSED_PARAMET
                         Icon(
                             painterResource(BaseR.drawable.play_arrow_24px),
                             contentDescription = null,
-                            tint = Color.Black,
+                            tint = readableTechTextColor(accent, MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier.padding(6.dp).size(18.dp),
                         )
                     }
@@ -393,7 +394,7 @@ private fun StreamMetaBadgesRow(meta: ParsedStreamMeta) {
     ) {
         badges.forEach { (label, tint) ->
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = MaterialTheme.shapes.extraSmall,
                 color = tint.copy(alpha = 0.16f),
             ) {
                 Text(
@@ -451,7 +452,7 @@ fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
 private fun StreamRow(s: StreamItem, last: Boolean, title: String, onClick: () -> Unit) {
     val supported = s.kind != StreamItem.Kind.Unsupported
     Column(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
