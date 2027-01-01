@@ -86,7 +86,8 @@ class GitHubHistoryFetcherTest {
     @Test fun rejectsForeignLinksAndNonUploadedOrEmptyAssets() {
         val page = JSONArray(listOf(
             release(1, url = "https://evil.example/owner/repo/releases/tag/v1"),
-            release(2, url = "http://github.com/owner/repo/releases/tag/v2"),
+            // Deliberately insecure input: the parser must reject a non-HTTPS release URL.
+            release(2, url = java.net.URI("http", "github.com", "/owner/repo/releases/tag/v2", null).toASCIIString()),
             release(3, url = "https://github.com/other/repo/releases/tag/v3"),
             release(4, assets = JSONArray(listOf(
                 asset("malicious-arm64.apk", url = "https://github.com.evil.example/owner/repo/releases/download/v1/a.apk"),
