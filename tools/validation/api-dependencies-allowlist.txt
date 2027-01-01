@@ -5,3 +5,12 @@ data/database/build.gradle.kts:libs.androidx.room
 core/preferences/build.gradle.kts:libs.androidx.datastore
 core/base/build.gradle.kts:project(":core:shared")
 services/health/build.gradle.kts:libs.androidx.work
+# Cloud clients publicly return List<WebDavFile> from search/query.
+libs/nextcloud/build.gradle.kts:project(":libs:webdav")
+libs/owncloud/build.gradle.kts:project(":libs:webdav")
+# SDK provider signatures and Location expose shared search/plugin contract types.
+plugins/sdk/build.gradle.kts:project(":core:shared")
+# IconService.getCustomIcon/resolveCustomIcon/setCustomIcon expose CustomIcon.
+services/icons/build.gradle.kts:project(":data:customattrs")
+# NetworkEngine.tunnel and EngineComponent.onTunnelConnected expose Tunnel.
+services/network/build.gradle.kts:"com.celzero:firestack:${libs.versions.firestack.get()}@aar"
