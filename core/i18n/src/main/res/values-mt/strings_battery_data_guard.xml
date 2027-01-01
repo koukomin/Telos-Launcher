@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Żomm id-data mixgħula waqt id-daqq u t-trasferimenti</string>
+    <string name="battery_protect_active_data_summary">Id-data mobbli tibqa’ mixgħula waqt li jiġu identifikati tniżżiliet ta’ Telos, daqq ta’ awdjo jew traffiku tan-netwerk mobbli. Jistenna 30 sekonda mingħajr attività qabel jitfi d-data. Jekk l-attività ma tistax tiġi vverifikata, id-data tibqa’ mixgħula; jista’ jkun li xi flussi minn apps oħra ma jiġux identifikati.</string>
+    <string name="battery_weather_owned_data_summary">Jattiva l-lokalizzazzjoni għal madwar 45 sekonda. Id-data mobbli terġa’ tinxtegħel temporanjament biss jekk Telos tefiha matul dan il-perjodu li fih l-iskrin ikun mitfi.</string>
+    <string name="battery_sync_owned_data_summary">Jitlob is-sinkronizzazzjoni tal-kontijiet. Id-data mobbli terġa’ tinxtegħel temporanjament biss jekk Telos tefiha matul dan il-perjodu li fih l-iskrin ikun mitfi.</string>
+</resources>

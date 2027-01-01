@@ -21,6 +21,8 @@ internal class FitRouteStore(context: Context) {
     fun save(id: String, points: List<FitGpsPoint>) {
         val target = file(id)
         require(points.size <= FitGpsMath.MaxPoints)
+        require(points.all { it.latitude.isFinite() && it.latitude in -90.0..90.0 &&
+            it.longitude.isFinite() && it.longitude in -180.0..180.0 && it.timeMs >= 0 })
         check(directory.isDirectory || directory.mkdirs())
         val bytes = Json.encodeToString(codec, points).encodeToByteArray()
         require(bytes.size <= cap)
@@ -38,7 +40,10 @@ internal class FitRouteStore(context: Context) {
     fun read(id: String): List<FitGpsPoint> = runCatching {
         val target = file(id)
         if (!target.isFile || target.length() > cap) emptyList()
-        else Json.decodeFromString(codec, AtomicFile(target).readFully().decodeToString()).take(FitGpsMath.MaxPoints)
+        else Json.decodeFromString(codec, AtomicFile(target).readFully().decodeToString())
+            .filter { it.latitude.isFinite() && it.latitude in -90.0..90.0 &&
+                it.longitude.isFinite() && it.longitude in -180.0..180.0 && it.timeMs >= 0 }
+            .take(FitGpsMath.MaxPoints)
     }.getOrDefault(emptyList())
 
     fun delete(id: String) {

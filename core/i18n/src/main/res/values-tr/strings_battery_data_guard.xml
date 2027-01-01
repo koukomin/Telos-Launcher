@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Oynatma ve aktarımlar sırasında mobil veriyi açık tut</string>
+    <string name="battery_protect_active_data_summary">Telos indirmeleri, ses oynatma veya mobil ağ trafiği algılandığında mobil veriyi açık tutar. Veriyi kapatmadan önce 30 saniye boyunca etkinlik olmamasını bekler. Etkinlik denetlenemiyorsa veri açık kalır; diğer uygulamaların bazı akışları algılanmayabilir.</string>
+    <string name="battery_weather_owned_data_summary">Konumu yaklaşık 45 saniye açar. Mobil veri yalnızca Telos bu ekran kapalı oturumunda kapattıysa geçici olarak yeniden açılır.</string>
+    <string name="battery_sync_owned_data_summary">Hesap eşitlemesi ister. Mobil veri yalnızca Telos bu ekran kapalı oturumunda kapattıysa geçici olarak yeniden açılır.</string>
+</resources>

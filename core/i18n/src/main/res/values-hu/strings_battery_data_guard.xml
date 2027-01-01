@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mobiladatok bekapcsolva tartása lejátszás és átvitel közben</string>
+    <string name="battery_protect_active_data_summary">Bekapcsolva tartja a mobiladatokat, ha Telos-letöltést, hanglejátszást vagy mobilhálózati forgalmat észlel. Az adatkapcsolat kikapcsolása előtt 30 másodpercnyi inaktivitást vár. Ha a tevékenység nem ellenőrizhető, az adatkapcsolat bekapcsolva marad; egyes külső közvetítéseket nem feltétlenül észlel.</string>
+    <string name="battery_weather_owned_data_summary">Körülbelül 45 másodpercre bekapcsolja a helymeghatározást. A mobiladatokat csak akkor kapcsolja vissza ideiglenesen, ha a Telos kapcsolta ki őket a jelenlegi kikapcsolt képernyős időszakban.</string>
+    <string name="battery_sync_owned_data_summary">Fiókszinkronizálást kér. A mobiladatokat csak akkor kapcsolja vissza ideiglenesen, ha a Telos kapcsolta ki őket a jelenlegi kikapcsolt képernyős időszakban.</string>
+</resources>

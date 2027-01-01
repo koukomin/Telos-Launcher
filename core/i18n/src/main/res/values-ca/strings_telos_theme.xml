@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">Estil del tema</string>
+    <string name="preference_theme_style_calm_summary">Tons neutres càlids, un color d’accent i formes suaus</string>
+    <string name="preference_theme_style_mono_summary">Negre, blanc i un color de senyalització</string>
+    <string name="preference_theme_style_liquid_summary">Navegació i barres d’eines amb efecte de vidre</string>
+    <string name="preference_theme_style_legacy_summary">L’estètica cibernètica clàssica, amb temes personalitzats inclosos</string>
+    <string name="preference_theme_accent">Color d’accent</string>
+    <string name="preference_theme_accent_dynamic">Del fons de pantalla</string>
+    <string name="preference_theme_accent_static">Color fix</string>
+    <string name="preference_theme_dark_variant">Superfícies fosques</string>
+    <string name="preference_theme_dark_soft">Fosc suau</string>
+    <string name="preference_theme_dark_oled">Negre OLED</string>
+    <string name="preference_theme_glass">Efectes de vidre</string>
+    <string name="preference_theme_glass_summary">Barres flotants desenfocades sobre el fons de pantalla</string>
+</resources>

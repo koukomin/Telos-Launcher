@@ -51,6 +51,8 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor, has
     path = run.get("path", "").split("@", 1)[0]
     if run.get("event") != "pull_request" and path in {
         ".github/workflows/build-release.yml", ".github/workflows/fdroid-release.yml",
+        ".github/workflows/build-desktop-vm.yml", ".github/workflows/build-linux-de.yml",
+        ".github/workflows/build-windows-vm.yml",
     }:
         return None
     event = run.get("event")

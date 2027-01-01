@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Hoia mobiilne andmeside esitamise ja edastuste ajal sees</string>
+    <string name="battery_protect_active_data_summary">Hoiab mobiilse andmeside sees, kui tuvastatakse Telose allalaadimisi, heli esitamist või mobiilivõrgu liiklust. Ootab enne andmeside väljalülitamist 30 sekundit ilma tegevuseta. Kui tegevust ei saa kontrollida, jääb andmeside sisse; mõnda välist voogedastust ei pruugita tuvastada.</string>
+    <string name="battery_weather_owned_data_summary">Lülitab asukoha määramise ligikaudu 45 sekundiks sisse. Mobiilne andmeside taastatakse ajutiselt ainult juhul, kui Telos lülitas selle praegusel väljalülitatud ekraani perioodil välja.</string>
+    <string name="battery_sync_owned_data_summary">Taotleb konto sünkroonimist. Mobiilne andmeside taastatakse ajutiselt ainult juhul, kui Telos lülitas selle praegusel väljalülitatud ekraani perioodil välja.</string>
+</resources>

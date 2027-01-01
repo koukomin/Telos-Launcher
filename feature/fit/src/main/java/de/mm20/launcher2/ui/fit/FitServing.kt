@@ -22,7 +22,8 @@ internal object FitServing {
     }
 
     fun display(grams: Double, locale: Locale = Locale.getDefault()): String =
-        NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3; isGroupingUsed = false }.format(grams)
+        if (!grams.isFinite() || grams < 0.0) "—" else
+            NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3; isGroupingUsed = false }.format(grams)
 
     fun recipeMeal(recipe: SavedRecipe, servings: Double, day: String, category: String): LoggedMeal? {
         val yield = recipe.yieldGrams ?: return null
@@ -30,6 +31,7 @@ internal object FitServing {
         val portionGrams = yield / recipe.servings * servings
         if (servings <= 0 || portionGrams <= 0 || portionGrams > 5000) return null
         val facts = FitNutritionFacts.totals(recipe.items).mapValues { (_, total) -> (total * servings / recipe.servings).toFloat() }
+            .filterValues { it.isFinite() && it >= 0f }
         return FitNutritionFacts.fromPortion(
             LoggedMeal(id = recipe.id, name = recipe.name, calories = 0, protein = 0f, carbs = 0f, fat = 0f, category = category, day = day,
                 recipePortion = true, household = FitHouseholdServing("", yield / recipe.servings)),

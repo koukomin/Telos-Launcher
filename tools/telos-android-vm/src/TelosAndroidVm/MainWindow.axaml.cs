@@ -78,15 +78,7 @@ public partial class MainWindow : Window
         _startupWindowed = startupWindowed;
         _startupInstallApk = installApkPath;
         _startupOpenUri = openUri;
-        _cfg = ConfigStore.Load();
-        if (!string.IsNullOrWhiteSpace(instanceName))
-        {
-            _cfg.ActiveInstanceName = VmInstanceManager.SanitizeName(instanceName);
-            var idx = Math.Max(1, VmInstanceManager.ListInstances(_cfg).FindIndex(i => string.Equals(i.Name, _cfg.ActiveInstanceName, StringComparison.OrdinalIgnoreCase)) + 1);
-            _cfg.AdbPort = 5557 + idx * 10;
-            _cfg.VncPort = 5907 + idx;
-            _cfg.MonitorPort = 4447 + idx * 10;
-        }
+        _cfg = ConfigStore.Load(instanceName);
         Localization.Apply(_cfg.Language);
         _keymaps = InputAutomation.LoadKeymaps(_cfg);
         _macroBuffer = InputAutomation.LoadMacro(_cfg);
@@ -664,7 +656,8 @@ public partial class MainWindow : Window
         }
 
         HomeModeText.Text = Capitalize(_cfg.InstallMode);
-        HomeTelosVerText.Text = _cfg.CurrentTelosVersion == "0.0.0" ? "Latest" : $"v{_cfg.CurrentTelosVersion}";
+        HomeTelosVerText.Text = !_cfg.CurrentTelosVersionConfirmed ? "Not confirmed"
+            : _cfg.CurrentTelosVersion == "0.0.0" ? "Not installed" : $"v{_cfg.CurrentTelosVersion}";
         HomeAndroidVerText.Text = _cfg.CurrentAndroidVersion;
         HomeTelosAutoText.Text = _cfg.AutoUpdateTelos ? Localization.T("auto_update_on") : Localization.T("auto_update_off");
         HomeTelosAutoText.Foreground = SolidColorBrush.Parse(_cfg.AutoUpdateTelos ? "#10B981" : "#9CA3AF");
@@ -820,7 +813,8 @@ public partial class MainWindow : Window
         StepBootStatus.Text = _cfg.BootFromInstalledDiskOnly ? "✓ Disk Only" : "ISO + Built-in Screen";
         StepBootStatus.Foreground = SolidColorBrush.Parse(_cfg.BootFromInstalledDiskOnly ? "#10B981" : "#38BDF8");
 
-        StepTelosStatus.Text = apkOk ? $"✓ {Localization.T("step_ready")}" : Localization.T("step_auto_on_start");
+        StepTelosStatus.Text = apkOk ? "Cached APK · verified again before installation"
+            : _cfg.AutoUpdateTelos ? Localization.T("step_auto_on_start") : "Automatic update disabled";
         StepTelosStatus.Foreground = SolidColorBrush.Parse(apkOk ? "#10B981" : "#38BDF8");
 
         QuickDownloadAndroidBtn.IsVisible = !imgOk;
@@ -954,15 +948,16 @@ public partial class MainWindow : Window
 
     private void RefreshStorageStats()
     {
-        var stats = StorageEngine.GetStats(_cfg);
-        var quotaGb = stats.Exists && stats.VirtualGb > 0 ? stats.VirtualGb : _cfg.DiskSizeGb;
+        var stats = StorageEngine.GetStats(_cfg, queryMetadata: !_vm.IsRunning && !_vm.IsTransitioning);
+        var quotaGb = stats.Exists && stats.MetadataVerified ? stats.VirtualGb : _cfg.DiskSizeGb;
         var usedGb = stats.Exists ? stats.ActualGb : 0;
 
-        HomeStorageText.Text = $"{usedGb:F1} / {quotaGb:F0} GB";
+        HomeStorageText.Text = stats.Exists && !stats.MetadataVerified ? $"{usedGb:F1} GB / quota not verified" : $"{usedGb:F1} / {quotaGb:F0} GB";
         StorageSummaryTitle.Text = stats.Exists
-            ? $"Actual footprint: {usedGb:F2} GB  /  Quota: {quotaGb:F0} GB"
+            ? (stats.MetadataVerified ? $"Actual footprint: {usedGb:F2} GB  /  Quota: {quotaGb:F0} GB" : $"File size: {usedGb:F2} GB / quota not verified")
             : $"Vault not created yet  ·  Selected quota: {_cfg.DiskSizeGb} GB";
-        StorageEncryptionBadge.Text = (stats.Exists ? stats.Encrypted : _cfg.VaultEncrypted) ? "AES-256 LUKS" : "Standard qcow2";
+        StorageEncryptionBadge.Text = stats.Exists && !stats.MetadataVerified ? "Encryption not verified" : (stats.Exists ? stats.Encrypted : _cfg.VaultEncrypted) ? "AES-256 LUKS" : "Standard qcow2";
+        StorageUsageBar.IsVisible = !stats.Exists || stats.MetadataVerified;
         StorageUsageBar.Maximum = Math.Max(1, quotaGb);
         StorageUsageBar.Value = Math.Min(quotaGb, usedGb);
         StoragePathText.Text = $"Path: {stats.Path}";
@@ -1239,19 +1234,17 @@ public partial class MainWindow : Window
     private async void TbPause_Click(object? sender, RoutedEventArgs e)
     {
         var paused = await _vm.PauseOrResumeAsync();
-        AppendLog(Localization.T(paused ? "msg_vm_paused" : "msg_vm_resumed"));
+        if (paused.HasValue) AppendLog(Localization.T(paused.Value ? "msg_vm_paused" : "msg_vm_resumed"));
     }
 
     private async void TbRestart_Click(object? sender, RoutedEventArgs e)
     {
-        await _vm.ResetAsync();
-        AppendLog(Localization.T("msg_vm_reset"));
+        if (await _vm.ResetAsync()) AppendLog(Localization.T("msg_vm_reset"));
     }
 
     private async void TbCad_Click(object? sender, RoutedEventArgs e)
     {
-        await _vm.SendCtrlAltDelAsync();
-        AppendLog(Localization.T("msg_cad_sent"));
+        if (await _vm.SendCtrlAltDelAsync()) AppendLog(Localization.T("msg_cad_sent"));
     }
 
     private async void TbAndroidBack_Click(object? sender, RoutedEventArgs e) => await _vm.SendAndroidKeyAsync(_cfg, 4);
@@ -1262,13 +1255,13 @@ public partial class MainWindow : Window
     private async void TbSnapSave_Click(object? sender, RoutedEventArgs e)
     {
         var resp = await _vm.SaveSnapshotAsync();
-        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_saved"));
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : Localization.T("msg_snap_saved"));
     }
 
     private async void TbSnapLoad_Click(object? sender, RoutedEventArgs e)
     {
         var resp = await _vm.LoadSnapshotAsync();
-        AppendLog(resp.Contains("ERROR") ? resp : Localization.T("msg_snap_loaded"));
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : Localization.T("msg_snap_loaded"));
     }
 
     private async void TbInstallApk_Click(object? sender, RoutedEventArgs e)
@@ -1367,6 +1360,8 @@ public partial class MainWindow : Window
 
     private void ModeSwitchInstalled_Click(object? sender, RoutedEventArgs e)
     {
+        if (!_cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase)) { AppendLog("Change installation mode from the primary instance."); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         _cfg.InstallMode = "installed";
         try
         {
@@ -1382,26 +1377,34 @@ public partial class MainWindow : Window
 
     private void WizardFinish_Click(object? sender, RoutedEventArgs e)
     {
+        if (!_cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase)) { AppendLog("Configure the vault from the primary instance."); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         try
         {
             WizErrorBanner.IsVisible = false;
             WizPasswordBox.BorderBrush = SolidColorBrush.Parse("#334155");
 
             var isPortable = WizPortableRadio.IsChecked == true;
-            _cfg.InstallMode = isPortable ? "portable" : "installed";
-
-            if (WizDiskSizeCombo.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var sizeGb))
-                _cfg.DiskSizeGb = Math.Clamp(sizeGb, 16, 512);
-            else
-                _cfg.DiskSizeGb = 64;
-
-            _cfg.VaultEncrypted = WizEncryptCheck.IsChecked == true;
+            int selectedQuota = WizDiskSizeCombo.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var sizeGb)
+                ? Math.Clamp(sizeGb, 16, 512) : 64;
+            bool selectedEncryption = WizEncryptCheck.IsChecked == true;
+            var existing = StorageEngine.GetStats(_cfg);
+            if (existing.Exists && (!existing.MetadataVerified || selectedEncryption != existing.Encrypted ||
+                selectedQuota != (int)Math.Ceiling(existing.VirtualGb) ||
+                isPortable != string.Equals(_cfg.InstallMode, "portable", StringComparison.OrdinalIgnoreCase)))
+            {
+                ShowWizardError("An existing vault cannot be resized, re-encrypted or moved through setup. Use Storage or keep the current settings.");
+                return;
+            }
             var pwd = WizPasswordBox.Text ?? string.Empty;
-            if (_cfg.VaultEncrypted && string.IsNullOrWhiteSpace(pwd))
+            if (selectedEncryption && string.IsNullOrWhiteSpace(pwd))
             {
                 ShowWizardError(Localization.T("msg_need_pwd"), focusPassword: true);
                 return;
             }
+            _cfg.InstallMode = isPortable ? "portable" : "installed";
+            _cfg.DiskSizeGb = selectedQuota;
+            _cfg.VaultEncrypted = selectedEncryption;
 
             try
             {
@@ -1477,6 +1480,7 @@ public partial class MainWindow : Window
     // --- One-Click Auto Setup & VM Start ---
     private async void QuickDownloadAndroid_Click(object? sender, RoutedEventArgs e)
     {
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         QuickDownloadAndroidBtn.IsEnabled = false;
         HomeProgressCard.IsVisible = true;
         try
@@ -1639,35 +1643,48 @@ public partial class MainWindow : Window
             var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
             _pendingTelosUpdate = info;
             InstallTelosBtn.IsEnabled = !string.IsNullOrEmpty(info.ApkUrl);
-            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(info.DesktopAssetUrl);
-            TelosUpdateStatusText.Text = info.Available
-                ? $"Update available: v{info.LatestVersion} ({PlatformInfo.PreferredApkAssetName})"
-                : $"Up to date (latest: v{info.LatestVersion})";
+            InstallDesktopUpdateBtn.IsEnabled = info.DesktopUpdateAvailable && !string.IsNullOrEmpty(info.DesktopAssetSha256);
+            TelosUpdateStatusText.Text = info.ApkUrl == null
+                ? $"No published compatible {PlatformInfo.PreferredApkAssetName} found."
+                : info.Available
+                    ? $"Compatible update: v{info.LatestVersion} ({PlatformInfo.PreferredApkAssetName})"
+                    : $"Latest compatible APK: v{info.LatestVersion}; guest last confirmed: {HomeTelosVerText.Text}.";
+            if (info.NewestAndroidVersion != null && info.NewestAndroidVersion != info.LatestVersion)
+                TelosUpdateStatusText.Text += $" Newest published Android v{info.NewestAndroidVersion} lacks this compatible APK.";
 
             var runningVer = UpdateEngine.GetRunningAppVersion();
             if (!string.IsNullOrEmpty(info.DesktopAssetName))
             {
                 var sizeMb = info.DesktopAssetSize > 0 ? $" ({info.DesktopAssetSize / (1024.0 * 1024.0):F1} MB)" : string.Empty;
-                var hashTag = !string.IsNullOrWhiteSpace(info.DesktopAssetSha256) ? " · SHA-256 verified" : string.Empty;
-                DesktopUpdateStatusText.Text = info.DesktopUpdateAvailable
-                    ? $"Desktop VM update: v{runningVer} → v{info.LatestVersion} · {info.DesktopAssetName}{sizeMb}{hashTag}"
-                    : $"Desktop VM v{runningVer} matches release v{info.LatestVersion} ({info.DesktopAssetName}{sizeMb}).";
+                DesktopUpdateStatusText.Text = string.IsNullOrWhiteSpace(info.DesktopAssetSha256)
+                    ? $"Desktop package v{info.DesktopLatestVersion} has no verified checksum; installation disabled."
+                    : info.DesktopUpdateAvailable
+                        ? $"Desktop VM update: v{runningVer} → v{info.DesktopLatestVersion} · {info.DesktopAssetName}{sizeMb}"
+                        : $"Desktop VM v{runningVer} · Known host release v{info.DesktopLatestVersion}.";
+                if (info.DesktopDiscoveryIncomplete)
+                    DesktopUpdateStatusText.Text += " Host discovery incomplete; newer packages may exist.";
             }
             else
             {
-                DesktopUpdateStatusText.Text = $"Desktop VM v{runningVer} · No {PlatformInfo.HostRid} asset found on v{info.LatestVersion}.";
+                DesktopUpdateStatusText.Text = info.DesktopDiscoveryIncomplete
+                    ? $"Desktop VM v{runningVer} · Host release discovery incomplete; try again."
+                    : $"Desktop VM v{runningVer} · No independent {PlatformInfo.HostRid} package found.";
             }
         }
         catch (Exception ex)
         {
-            TelosUpdateStatusText.Text = $"Check failed: {ex.Message}";
+            TelosUpdateStatusText.Text = $"Check failed: {VmController.SafeUpdateError(ex)}";
             DesktopUpdateStatusText.Text = "Could not check Desktop VM update.";
+            _pendingTelosUpdate = null;
+            InstallTelosBtn.IsEnabled = false;
+            InstallDesktopUpdateBtn.IsEnabled = false;
         }
     }
 
     private async void InstallDesktopUpdate_Click(object? sender, RoutedEventArgs e)
     {
-        if (_pendingTelosUpdate == null || string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetUrl)) return;
+        if (_pendingTelosUpdate == null || !_pendingTelosUpdate.DesktopUpdateAvailable ||
+            string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetSha256)) return;
         InstallDesktopUpdateBtn.IsEnabled = false;
         UpdateProgressCard.IsVisible = true;
         try
@@ -1684,13 +1701,14 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            DesktopUpdateStatusText.Text = $"Desktop update failed: {ex.Message}";
-            AppendLog($"Desktop update error: {ex.Message}");
+            DesktopUpdateStatusText.Text = $"Desktop update failed: {VmController.SafeUpdateError(ex)}";
+            AppendLog($"Desktop update error: {VmController.SafeUpdateError(ex)}");
         }
         finally
         {
             UpdateProgressCard.IsVisible = false;
-            InstallDesktopUpdateBtn.IsEnabled = !string.IsNullOrEmpty(_pendingTelosUpdate?.DesktopAssetUrl);
+            InstallDesktopUpdateBtn.IsEnabled = _pendingTelosUpdate?.DesktopUpdateAvailable == true &&
+                !string.IsNullOrEmpty(_pendingTelosUpdate.DesktopAssetSha256);
         }
     }
 
@@ -1739,12 +1757,11 @@ public partial class MainWindow : Window
             AndroidUpdateStatusText.Text = $"Checking {PlatformInfo.GuestArch} ({_cfg.AndroidChannel}) channel...";
             var info = await UpdateEngine.CheckAndroidUpdateAsync(_cfg);
             _pendingAndroidUpdate = info;
-            InstallAndroidBtn.IsEnabled = !string.IsNullOrEmpty(info.ImageUrl);
-            AndroidUpdateStatusText.Text = info.Available
-                ? $"New Android build found: {info.Id}"
-                : PlatformInfo.IsArm64
-                    ? $"ARM64 channel ready ({info.Id}) — select a LineageOS/Cuttlefish .img anytime."
-                    : $"Ready: {_cfg.CurrentAndroidId}";
+            InstallAndroidBtn.IsEnabled = !string.IsNullOrEmpty(info.ImageUrl) &&
+                TelosReleaseVersion.IsSha256(info.ExpectedSha256);
+            AndroidUpdateStatusText.Text = !InstallAndroidBtn.IsEnabled
+                ? $"No checksum-verified automatic image for {info.GuestArch}/{info.Variant}/{info.Channel}. Select a trusted local image."
+                : info.Available ? $"Checksum-pinned Android build found: {info.Id}" : $"Checksum-pinned image available: {info.Id}";
         }
         catch (Exception ex)
         {
@@ -1754,38 +1771,40 @@ public partial class MainWindow : Window
 
     private async void InstallTelosUpdate_Click(object? sender, RoutedEventArgs e)
     {
-        if (_pendingTelosUpdate?.ApkUrl == null) return;
+        var selected = _pendingTelosUpdate;
+        if (selected?.AndroidApk == null) return;
+        InstallTelosBtn.IsEnabled = false;
         UpdateProgressCard.IsVisible = true;
         try
         {
-            var dest = Path.Combine(ConfigStore.ResolveDataRoot(_cfg), "updates", PlatformInfo.PreferredApkAssetName);
             var progress = new Progress<(double Percent, string Status)>(p =>
             {
                 UpdateProgressBar.Value = p.Percent;
                 UpdateProgressLabel.Text = p.Status;
                 UpdateProgressPct.Text = $"{p.Percent:F0}%";
             });
-            await UpdateEngine.DownloadFileWithProgressAsync(_pendingTelosUpdate.ApkUrl, dest, null, progress);
-            if (_vm.IsRunning && _vm.AdbReady) await _vm.PushFileToAndroidAsync(_cfg, dest);
-            _cfg.CurrentTelosVersion = _pendingTelosUpdate.LatestVersion;
-            ConfigStore.Save(_cfg);
+            var status = await _vm.InstallTelosUpdateAsync(_cfg, selected, progress);
             ApplyConfigToUi();
-            AppendLog($"Telos ({PlatformInfo.PreferredApkAssetName}) updated to v{_cfg.CurrentTelosVersion}.");
+            TelosUpdateStatusText.Text = status;
+            AppendLog(status);
         }
         catch (Exception ex)
         {
-            AppendLog($"Telos update error: {ex.Message}");
+            string failure = VmController.SafeUpdateError(ex);
+            TelosUpdateStatusText.Text = $"Telos update not confirmed: {failure}";
+            AppendLog($"Telos update not confirmed: {failure}");
         }
         finally
         {
             UpdateProgressCard.IsVisible = false;
+            InstallTelosBtn.IsEnabled = _pendingTelosUpdate?.AndroidApk != null;
         }
     }
 
     private async void UpgradeAndroid_Click(object? sender, RoutedEventArgs e)
     {
         if (_pendingAndroidUpdate == null || string.IsNullOrEmpty(_pendingAndroidUpdate.ImageUrl)) return;
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
 
         UpdateProgressCard.IsVisible = true;
         try
@@ -1811,7 +1830,7 @@ public partial class MainWindow : Window
 
     private void RollbackAndroid_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         AppendLog(UpdateEngine.RollbackAndroidImage(_cfg)
             ? "Rolled back to previous Android system image."
             : "No previous Android image backup found.");
@@ -1927,10 +1946,24 @@ public partial class MainWindow : Window
 
         if (int.TryParse(SettingsRamBox.Text, out var ram)) _cfg.RamMb = Math.Clamp(ram, 2048, 32768);
         if (int.TryParse(SettingsCpuBox.Text, out var cpu)) _cfg.CpuCores = Math.Clamp(cpu, 1, Environment.ProcessorCount);
-        if (int.TryParse(SettingsAdbPortBox.Text, out var port)) _cfg.AdbPort = Math.Clamp(port, 1024, 65535);
-        if (int.TryParse(SettingsVncPortBox.Text, out var vnc)) _cfg.VncPort = Math.Clamp(vnc, 5900, 5999);
-        if (int.TryParse(SettingsMonPortBox.Text, out var mon)) _cfg.MonitorPort = Math.Clamp(mon, 1024, 65535);
-        if (!string.IsNullOrWhiteSpace(SettingsSharedFolderBox.Text)) _cfg.SharedFolderPath = SettingsSharedFolderBox.Text.Trim();
+        var adbPort = int.TryParse(SettingsAdbPortBox.Text, out var port) ? port : _cfg.AdbPort;
+        var vncPort = int.TryParse(SettingsVncPortBox.Text, out var vnc) ? vnc : _cfg.VncPort;
+        var monitorPort = int.TryParse(SettingsMonPortBox.Text, out var mon) ? mon : _cfg.MonitorPort;
+        var sharedPath = string.IsNullOrWhiteSpace(SettingsSharedFolderBox.Text) ? _cfg.SharedFolderPath : SettingsSharedFolderBox.Text.Trim();
+        if (_vm.IsRunning || _vm.IsTransitioning)
+        {
+            if (adbPort != _cfg.AdbPort || vncPort != _cfg.VncPort || monitorPort != _cfg.MonitorPort || sharedPath != _cfg.SharedFolderPath)
+                AppendLog("Stop the VM before changing its ports or shared folder.");
+        }
+        else
+        {
+            try { VmHostSafety.ValidateLoopbackPorts(adbPort, vncPort, monitorPort, checkAvailability: false); }
+            catch (Exception ex) { AppendLog(ex.Message); return; }
+            _cfg.AdbPort = adbPort;
+            _cfg.VncPort = vncPort;
+            _cfg.MonitorPort = monitorPort;
+            _cfg.SharedFolderPath = sharedPath;
+        }
 
         Localization.Apply(_cfg.Language);
         ConfigStore.Save(_cfg);
@@ -1970,20 +2003,19 @@ public partial class MainWindow : Window
             var info = await UpdateEngine.CheckTelosUpdateAsync(_cfg);
             if (!string.IsNullOrEmpty(info.PrebuiltBaseUrl))
             {
+                if (_vm.IsRunning || _vm.IsTransitioning) { PrebuiltStatusText.Text = Localization.T("msg_stop_first"); return; }
                 AdvProgressCard.IsVisible = true;
-                var dest = StorageEngine.GetDiskPath(_cfg);
                 var progress = new Progress<(double Percent, string Status)>(p =>
                 {
                     AdvProgressBar.Value = p.Percent;
                     AdvProgressLabel.Text = p.Status;
                     AdvProgressPct.Text = $"{p.Percent:F0}%";
                 });
-                await UpdateEngine.DownloadFileWithProgressAsync(info.PrebuiltBaseUrl, dest, null, progress);
-                _cfg.BootFromInstalledDiskOnly = true;
-                _cfg.VaultEncrypted = false;
-                ConfigStore.Save(_cfg);
-                PrebuiltStatusText.Text = $"✓ Downloaded ready-to-boot image (v{info.LatestVersion}). Installer skipped!";
+                await UpdateEngine.DownloadPrebuiltBaseAsync(_cfg, info, progress);
+                PrebuiltStatusText.Text = $"Verified and imported base image (v{info.LatestVersion}).";
                 ApplyConfigToUi();
+                RefreshStorageStats();
+
             }
             else
             {
@@ -2002,7 +2034,7 @@ public partial class MainWindow : Window
 
     private async void ImportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "Select Pre-built Android Base Image (.qcow2)",
@@ -2025,7 +2057,7 @@ public partial class MainWindow : Window
 
     private async void ExportPrebuiltBase_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { AppendLog(Localization.T("msg_stop_first")); return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Export Current Disk as Pre-built Base Image",
@@ -2553,7 +2585,7 @@ public partial class MainWindow : Window
     {
         var tag = string.IsNullOrWhiteSpace(SnapshotTagBox.Text) ? $"snap-{DateTime.Now:HHmmss}" : SnapshotTagBox.Text.Trim();
         var resp = await _vm.SaveSnapshotAsync(tag);
-        AppendLog(resp.Contains("ERROR") ? resp : $"Saved snapshot '{tag}'.");
+        AppendLog(QemuMonitorClient.IsError(resp) ? resp : $"Saved snapshot '{tag}'.");
         await RefreshSnapshotsAsync();
     }
 
@@ -2836,7 +2868,7 @@ public partial class MainWindow : Window
         BtnConfirmFullWipe.IsEnabled = false;
         try
         {
-            if (_vm.IsRunning) await _vm.StopAsync(_cfg);
+            if (_vm.IsRunning || _vm.IsTransitioning) await _vm.StopAsync(_cfg);
             var (_, summary) = FullUninstallHelper.WipeAllData(_cfg, WipeIncludeSharedCheck.IsChecked == true);
             FullWipeStatusText.Text = summary;
             AppendLog(summary);
@@ -2844,6 +2876,7 @@ public partial class MainWindow : Window
             RefreshSetupChecklist();
             RefreshHostAppLinksCount();
         }
+        catch (Exception ex) { FullWipeStatusText.Text = ex.Message; AppendLog(ex.Message); }
         finally
         {
             BtnConfirmFullWipe.IsEnabled = true;
@@ -3250,7 +3283,7 @@ public partial class MainWindow : Window
 
     private async void CompactDiskOffline_Click(object? sender, RoutedEventArgs e)
     {
-        if (_vm.IsRunning) { PerfStatusText.Text = "Stop the VM before compacting qcow2 disk."; return; }
+        if (_vm.IsRunning || _vm.IsTransitioning) { PerfStatusText.Text = "Stop the VM before compacting qcow2 disk."; return; }
         PerfStatusText.Text = "Compacting qcow2 disk (safe atomic swap)...";
         var msg = await DiskCompactAndPrecheck.CompactDiskOfflineAsync(_cfg);
         PerfStatusText.Text = msg;
@@ -3296,8 +3329,10 @@ public partial class MainWindow : Window
     private async void DeleteNamedSnapWithThumb_Click(object? sender, RoutedEventArgs e)
     {
         if (NamedSnapsList.SelectedItem is not NamedSnapshotEntry entry) return;
+        if (!_vm.IsRunning || _vm.IsTransitioning) { NamedSnapStatusText.Text = "Start the VM before deleting a snapshot."; return; }
+        var result = await _vm.DeleteSnapshotAsync(entry.Tag);
+        if (QemuMonitorClient.IsError(result)) { NamedSnapStatusText.Text = result; return; }
         NamedSnapshotManager.DeleteMeta(_cfg, entry.Tag);
-        if (_vm.IsRunning) await _vm.DeleteSnapshotAsync(entry.Tag);
         NamedSnapThumbImage.Source = null;
         RefreshNamedSnapshotsList();
         NamedSnapStatusText.Text = $"Deleted snapshot '{entry.Tag}'.";
@@ -3315,6 +3350,7 @@ public partial class MainWindow : Window
 
     private async void ImportTvm_Click(object? sender, RoutedEventArgs e)
     {
+        if (_vm.IsRunning || _vm.IsTransitioning) { AppendLog(Localization.T("msg_stop_first")); return; }
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "Import Portable .tvm Profile Bundle",

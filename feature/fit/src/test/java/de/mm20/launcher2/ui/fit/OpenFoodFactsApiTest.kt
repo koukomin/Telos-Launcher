@@ -28,6 +28,18 @@ class OpenFoodFactsApiTest {
     }
 
     @Test
+    fun englishFallbackMatchesWholeWordsOnly() {
+        // Substring matching turned "protein" into egg and "pancake" into bread.
+        assertNull(OpenFoodFactsApi.englishFallback("protein"))
+        assertNull(OpenFoodFactsApi.englishFallback("pancake"))
+        assertEquals("whey", OpenFoodFactsApi.englishFallback("whey protein"))
+        assertEquals("egg", OpenFoodFactsApi.englishFallback("egg white"))
+        assertEquals("apple", OpenFoodFactsApi.englishFallback("red apple"))
+        assertNull(OpenFoodFactsApi.englishFallback("eggplant"))
+        assertEquals("apple", OpenFoodFactsApi.englishFallback("κόκκινο μήλο"))
+    }
+
+    @Test
     fun searchHitUsesLocalizedNameAndPreservesZeroAndMissingAmounts() {
         val hit = OpenFoodFactsApi.decodeSearch("""
             {"hits":[{"code":"12345678","product_name":"Milk","product_name_el":"Γάλα","brands":["xx:example-brand"],

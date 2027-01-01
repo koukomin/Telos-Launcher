@@ -23,7 +23,18 @@ public sealed class VmConfig
     public string CurrentAndroidSha256 { get; set; } = string.Empty;
     public string? CustomAndroidImagePath { get; set; }
     public string? PreviousAndroidImage { get; set; }
+    public string? PreviousAndroidId { get; set; }
+    public string? PreviousAndroidVersion { get; set; }
+    public string? PreviousAndroidSha256 { get; set; }
+    // Last version confirmed by the running guest, never merely a download.
     public string CurrentTelosVersion { get; set; } = "0.0.0";
+    // Old host builds wrote this version when the download completed. Require
+    // an actual guest query before displaying it as installed after migration.
+    public bool CurrentTelosVersionConfirmed { get; set; }
+    // Explicit manual download while stopped: install this verified cache entry
+    // on a later boot even when automatic updates are disabled.
+    public string? PendingTelosVersion { get; set; }
+    public string? PendingTelosSha256 { get; set; }
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateAppMenuShortcut { get; set; } = true;
 
@@ -106,6 +117,7 @@ public sealed class VmConfig
 
 public static class ConfigStore
 {
+    private static readonly object SaveGate = new();
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         WriteIndented = true,
@@ -137,42 +149,83 @@ public static class ConfigStore
     public static string ConfigPath()
     {
         var portable = Path.Combine(AppBaseDir, "config.json");
-        if (IsPortableFlagPresent || File.Exists(portable)) return portable;
+        if (IsPortableFlagPresent) return portable;
         var installed = Path.Combine(DefaultInstalledDataRoot(), "config.json");
         return File.Exists(installed) ? installed : portable;
     }
 
-    public static VmConfig Load()
+    public static VmConfig Load(string? instanceName = null)
     {
+        VmConfig cfg;
         try
         {
             var path = ConfigPath();
-            if (File.Exists(path))
-            {
-                var cfg = JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(path), JsonOpts) ?? new VmConfig();
-                EnsureDefaults(cfg);
-                return cfg;
-            }
+            cfg = File.Exists(path)
+                ? JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(path), JsonOpts) ?? new VmConfig()
+                : new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" };
         }
-        catch { }
+        catch { cfg = new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" }; }
+        EnsureDefaults(cfg);
 
-        var fresh = new VmConfig
+        // Old releases persisted the last clone's identity and ports into the
+        // primary config. A normal launch must never open that clone by accident.
+        if (!string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
         {
-            InstallMode = IsPortableFlagPresent ? "portable" : "installed"
-        };
-        EnsureDefaults(fresh);
-        return fresh;
+            cfg.ActiveInstanceName = "default";
+            cfg.AdbPort = 5557; cfg.VncPort = 5907; cfg.MonitorPort = 4447;
+            cfg.CurrentTelosVersionConfirmed = false;
+        }
+        if (string.IsNullOrWhiteSpace(instanceName) || instanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            return cfg;
+        if (!VmInstanceManager.IsSafeName(instanceName))
+            throw new InvalidDataException("Invalid VM instance name.");
+        var instance = VmInstanceManager.ListInstances(cfg).FirstOrDefault(i =>
+            i.Name.Equals(instanceName.Trim(), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            ?? throw new FileNotFoundException("The selected VM instance no longer exists.");
+        var instanceConfig = Path.Combine(VmInstanceManager.GetInstancesDir(cfg), instance.Name + ".config.json");
+        var mode = cfg.InstallMode;
+        if (File.Exists(instanceConfig))
+        {
+            cfg = JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(instanceConfig), JsonOpts)
+                ?? throw new InvalidDataException("The selected VM instance profile is invalid.");
+        }
+        else
+        {
+            cfg.AdbPort = instance.AdbPort; cfg.VncPort = instance.VncPort; cfg.MonitorPort = instance.MonitorPort;
+            cfg.CurrentTelosVersionConfirmed = false;
+        }
+        cfg.ActiveInstanceName = instance.Name;
+        cfg.InstallMode = mode;
+        cfg.VaultEncrypted = false;
+        cfg.StoredSecretRef = null;
+        EnsureDefaults(cfg);
+        return cfg;
     }
 
     public static void Save(VmConfig cfg)
     {
-        EnsureDefaults(cfg);
-        var root = ResolveDataRoot(cfg);
-        Directory.CreateDirectory(root);
-        var path = Path.Combine(root, "config.json");
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(cfg, JsonOpts), Encoding.UTF8);
-        File.Move(tmp, path, overwrite: true);
+        lock (SaveGate)
+        {
+            EnsureDefaults(cfg);
+            var root = ResolveDataRoot(cfg);
+            Directory.CreateDirectory(root);
+            bool primary = string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase);
+            if (!primary && !VmInstanceManager.IsSafeName(cfg.ActiveInstanceName))
+                throw new InvalidDataException("Invalid VM instance name.");
+            var path = primary ? Path.Combine(root, "config.json") :
+                Path.Combine(VmInstanceManager.GetInstancesDir(cfg), cfg.ActiveInstanceName + ".config.json");
+            var tmp = VmHostSafety.TemporarySibling(path);
+            try
+            {
+                using (var stream = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, cfg, JsonOpts);
+                    stream.Flush(true);
+                }
+                File.Move(tmp, path, overwrite: true);
+            }
+            finally { VmHostSafety.TryDelete(tmp); }
+        }
     }
 
     public static bool IsDirectoryWritable(string dir)
