@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">La APK-pakaĵo superas la sekuran limon de grandeco aŭ nombro de dosieroj.</string>
+    <string name="store_apk_bundle_unsafe">La APK-pakaĵo enhavas nesekuran, duobligitan aŭ mislokitan dosieron.</string>
+    <string name="store_apk_bundle_invalid">La APK-pakaĵo estas misformita, ĉifrita aŭ uzas nesubtenatan arkivformaton.</string>
+    <string name="store_apk_bundle_split_mismatch">La APK-pakaĵo ne havas kontroleblan bazan APK, aŭ ĝiaj pakaĵnomo, versio aŭ subskribintoj ne kongruas.</string>
+</resources>

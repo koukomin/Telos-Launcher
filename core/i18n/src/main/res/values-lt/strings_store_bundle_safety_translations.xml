@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK paketas viršija saugią dydžio arba failų skaičiaus ribą.</string>
+    <string name="store_apk_bundle_unsafe">APK pakete yra nesaugus, pasikartojantis arba netinkamoje vietoje esantis failas.</string>
+    <string name="store_apk_bundle_invalid">APK paketas yra netinkamos struktūros, užšifruotas arba naudoja nepalaikomą archyvo formatą.</string>
+    <string name="store_apk_bundle_split_mismatch">APK pakete nėra patikrinamo bazinio APK arba nesutampa paketo pavadinimas, versija ar pasirašiusieji.</string>
+</resources>

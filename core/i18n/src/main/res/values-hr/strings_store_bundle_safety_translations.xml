@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK paket premašuje sigurnosno ograničenje veličine ili broja datoteka.</string>
+    <string name="store_apk_bundle_unsafe">APK paket sadrži nesigurnu, dupliciranu ili pogrešno smještenu datoteku.</string>
+    <string name="store_apk_bundle_invalid">APK paket ima neispravnu strukturu, šifriran je ili koristi nepodržani format arhive.</string>
+    <string name="store_apk_bundle_split_mismatch">APK paket nema osnovni APK koji se može provjeriti ili se naziv paketa, verzija ili potpisnici ne podudaraju.</string>
+</resources>

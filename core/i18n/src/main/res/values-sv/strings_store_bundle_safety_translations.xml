@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK-paketet överskrider den säkra gränsen för storlek eller antal filer.</string>
+    <string name="store_apk_bundle_unsafe">APK-paketet innehåller en osäker, duplicerad eller felplacerad fil.</string>
+    <string name="store_apk_bundle_invalid">APK-paketet har felaktig struktur, är krypterat eller använder ett arkivformat som inte stöds.</string>
+    <string name="store_apk_bundle_split_mismatch">APK-paketet saknar en verifierbar bas-APK, eller så stämmer paketnamn, version eller undertecknare inte överens.</string>
+</resources>

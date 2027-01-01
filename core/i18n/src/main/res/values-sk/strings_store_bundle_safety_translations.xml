@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Balík APK prekračuje bezpečný limit veľkosti alebo počtu súborov.</string>
+    <string name="store_apk_bundle_unsafe">Balík APK obsahuje nebezpečný, duplicitný alebo nesprávne umiestnený súbor.</string>
+    <string name="store_apk_bundle_invalid">Balík APK má neplatnú štruktúru, je zašifrovaný alebo používa nepodporovaný formát archívu.</string>
+    <string name="store_apk_bundle_split_mismatch">Balík APK neobsahuje overiteľný základný APK alebo sa nezhoduje názov balíka, verzia či podpisujúce subjekty.</string>
+</resources>

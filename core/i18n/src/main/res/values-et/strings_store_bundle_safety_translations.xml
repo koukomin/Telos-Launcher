@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK-pakett ületab ohutu mahu või failide arvu piirmäära.</string>
+    <string name="store_apk_bundle_unsafe">APK-pakett sisaldab ebaturvalist, duplikaatset või valesti paigutatud faili.</string>
+    <string name="store_apk_bundle_invalid">APK-pakett on vigase struktuuriga, krüpteeritud või kasutab toetamata arhiivivormingut.</string>
+    <string name="store_apk_bundle_split_mismatch">APK-paketil pole kontrollitavat baas-APK-d või paketi nimi, versioon või allkirjastajad ei ühti.</string>
+</resources>

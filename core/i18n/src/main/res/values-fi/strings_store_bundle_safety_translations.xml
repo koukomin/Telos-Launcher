@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK-paketti ylittää turvallisen koko- tai tiedostomäärärajan.</string>
+    <string name="store_apk_bundle_unsafe">APK-paketti sisältää vaarallisen, päällekkäisen tai väärin sijoitetun tiedoston.</string>
+    <string name="store_apk_bundle_invalid">APK-paketti on virheellisesti muodostettu, salattu tai käyttää tukematonta arkistomuotoa.</string>
+    <string name="store_apk_bundle_split_mismatch">APK-paketissa ei ole varmennettavaa perus-APK:ta tai paketin nimi, versio tai allekirjoittajat eivät täsmää.</string>
+</resources>
