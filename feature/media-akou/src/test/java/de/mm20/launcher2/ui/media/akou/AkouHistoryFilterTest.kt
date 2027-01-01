@@ -1,7 +1,9 @@
 package de.mm20.launcher2.ui.media.akou
 
 import de.mm20.launcher2.comms.akou.RecognizedSong
+import de.mm20.launcher2.comms.youtube.YouTubeEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AkouHistoryFilterTest {
@@ -25,6 +27,13 @@ class AkouHistoryFilterTest {
     @Test fun matchesAlbumAndArtistCaseInsensitive() {
         assertEquals(listOf(entries[1]), filterAkouHistory(entries, "NEW ORDER"))
         assertEquals(listOf(entries[1]), filterAkouHistory(entries, "corruption"))
+    }
+
+    @Test fun sharingChoosesMatchingTrackNotArbitraryTopResult() {
+        val wrongArtist = YouTubeEntry("https://youtu.be/12345678901", "Μπαταρία", "Other artist", null, 180)
+        val matching = YouTubeEntry("https://youtu.be/abcdefghijk", "μπαταρια", "Τρυπες - Topic", null, 180)
+        assertEquals("https://music.youtube.com/watch?v=abcdefghijk", resolvedAkouTrackUrl(entries[0], listOf(wrongArtist, matching)))
+        assertNull(resolvedAkouTrackUrl(entries[0], listOf(wrongArtist)))
     }
 
     @Test fun noMatchIsEmpty() {

@@ -5,7 +5,19 @@
     <string name="akou_history_empty">No recognized songs yet. Tap the orb while music is playing.</string>
     <string name="akou_history_all">All history (%1$d)</string>
     <string name="akou_history_search">Search history</string>
-    <string name="akou_delete_confirm">Remove “%1$s” by %2$s from history?</string>
     <string name="akou_clear_confirm">Remove all %1$d recognized songs from history? This cannot be undone.</string>
     <string name="akou_stop_listening">Stop listening</string>
+    <string name="akou_favorite">Favorite</string>
+    <string name="akou_favorites">Favorites (%1$d)</string>
+    <string name="akou_favorites_empty">No favorites yet. Pin a song using its menu.</string>
+    <string name="akou_pin">Pin to favorites</string>
+    <string name="akou_unpin">Remove from favorites</string>
+    <string name="akou_deleted">Removed from history</string>
+    <string name="akou_undo">Undo</string>
+    <string name="akou_offline">No internet connection. Akou needs internet to identify music.</string>
+    <string name="akou_network_unverified">Internet access is not confirmed. Recognition may fail.</string>
+    <string name="akou_recording_elapsed">Recording · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Finding a track link…</string>
+    <string name="akou_share_search_fallback">Track link unavailable. Sharing a search link instead.</string>
+    <string name="akou_share_unavailable">No app can share this link.</string>
 </resources>
