@@ -164,7 +164,19 @@ public static class ConfigStore
                 ? JsonSerializer.Deserialize<VmConfig>(File.ReadAllText(path), JsonOpts) ?? new VmConfig()
                 : new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" };
         }
-        catch { cfg = new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" }; }
+        catch
+        {
+            // Preserve the unreadable file: it may hold the only StoredSecretRef
+            // for the encrypted vault, and the next Save would overwrite it.
+            try
+            {
+                var path = ConfigPath();
+                var backup = path + ".corrupt";
+                if (File.Exists(path) && !File.Exists(backup)) File.Copy(path, backup);
+            }
+            catch { }
+            cfg = new VmConfig { InstallMode = IsPortableFlagPresent ? "portable" : "installed" };
+        }
         EnsureDefaults(cfg);
 
         // Old releases persisted the last clone's identity and ports into the
@@ -283,11 +295,12 @@ public static class ConfigStore
     private static void EnsureDefaults(VmConfig cfg)
     {
         if (cfg.DiskSizeGb < 8) cfg.DiskSizeGb = 64;
+        if (cfg.DiskSizeGb > 512) cfg.DiskSizeGb = 512;
         if (cfg.RamMb < 2048) cfg.RamMb = 4096;
+        if (cfg.RamMb > 32768) cfg.RamMb = 32768;
         if (cfg.CpuCores < 1) cfg.CpuCores = Math.Clamp(Environment.ProcessorCount / 2, 2, 6);
-        if (cfg.AdbPort < 1024 || cfg.AdbPort > 65535) cfg.AdbPort = 5557;
-        if (cfg.VncPort < 5900 || cfg.VncPort > 5999) cfg.VncPort = 5907;
-        if (cfg.MonitorPort < 1024 || cfg.MonitorPort > 65535) cfg.MonitorPort = 4447;
+        if (cfg.CpuCores > Environment.ProcessorCount) cfg.CpuCores = Environment.ProcessorCount;
+        (cfg.AdbPort, cfg.VncPort, cfg.MonitorPort) = VmHostSafety.NormalizeLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort);
         if (string.IsNullOrWhiteSpace(cfg.Language)) cfg.Language = "auto";
         if (!string.Equals(cfg.FullscreenToolbarPosition, "top", StringComparison.OrdinalIgnoreCase))
             cfg.FullscreenToolbarPosition = "bottom";
