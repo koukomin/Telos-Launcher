@@ -92,6 +92,51 @@ class YouTubeRepository(private val context: Context) {
         return cookie != null && YouTubeSessionPolicy.sapisid(cookie) != null
     }
 
+    /**
+     * Signed-in identity (name, handle, avatar) for the account header.
+     * The avatar was never requested before, so the UI could only show a
+     * generic person icon. Uses the Innertube account menu (the same source
+     * OuterTune/InnerTune-style clients use); the downloader adds the cookie
+     * and SAPISIDHASH auth, and strips them again off youtube.com hosts.
+     * Music is tried first, then the main site, so a brand account selected
+     * on either surface still resolves. Result is cached for instant paint.
+     */
+    suspend fun fetchAccountInfo(): YouTubeAccountInfo? = withContext(Dispatchers.IO) {
+        initialize()
+        val account = YouTubeAccountManager.getCookie(context) ?: return@withContext null
+        val locale = Locale.getDefault()
+        val attempts = listOf(
+            "https://music.youtube.com/youtubei/v1/account/account_menu?prettyPrint=false" to "WEB_REMIX",
+            "https://www.youtube.com/youtubei/v1/account/account_menu?prettyPrint=false" to "WEB",
+        )
+        for ((endpoint, clientName) in attempts) {
+            val info = runCatching {
+                val version = if (clientName == "WEB_REMIX") musicClientVersion() else "2.20250101.00.00"
+                val payload = JSONObject().put("context", JSONObject().put("client",
+                    JSONObject().put("clientName", clientName).put("clientVersion", version)
+                        .put("hl", locale.language.ifBlank { "el" }).put("gl", locale.country.ifBlank { "GR" })))
+                val response = NewPipe.getDownloader().execute(Request("POST", endpoint,
+                    mapOf("Content-Type" to listOf("application/json"), "X-Goog-AuthUser" to listOf("0")),
+                    payload.toString().toByteArray(), null, false))
+                if (YouTubeAccountManager.getCookie(context) != account) return@withContext null
+                if (YouTubeSessionPolicy.expired(response.responseCode(), response.responseBody())) {
+                    YouTubeAccountManager.markExpired(context, true)
+                    return@withContext null
+                }
+                if (response.responseCode() !in 200..299) null
+                else YouTubeAccountInfoParser.parse(response.responseBody())
+            }.getOrNull()
+            if (info != null) {
+                if (YouTubeAccountManager.getCookie(context) == account) {
+                    YouTubeAccountManager.saveAccountInfo(context, info)
+                    return@withContext info
+                }
+                return@withContext null
+            }
+        }
+        YouTubeAccountManager.cachedAccountInfo(context)
+    }
+
     suspend fun artistRadio(entry: YouTubeEntry): List<YouTubeEntry> = withContext(Dispatchers.IO) {
         val id = when (val link = parseYouTubeLink(entry.url)) {
             is YouTubeLink.Video -> link.id
