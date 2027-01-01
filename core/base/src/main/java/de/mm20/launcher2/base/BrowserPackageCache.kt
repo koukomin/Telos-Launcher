@@ -33,6 +33,15 @@ object BrowserPackageCache {
     }
 
     @Suppress("DEPRECATION")
+    fun browserLabel(context: Context, packageName: String): String? =
+        try {
+            val pm = context.packageManager
+            pm.getApplicationInfo(packageName, PackageManager.MATCH_DISABLED_COMPONENTS).loadLabel(pm).toString()
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+
+    @Suppress("DEPRECATION")
     @Synchronized
     fun refresh(context: Context): Set<String> {
         val pm = context.packageManager
