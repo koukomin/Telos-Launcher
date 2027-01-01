@@ -12,8 +12,11 @@ internal fun drawerInitial(label: String, locale: Locale): String? {
     val codePoint = trimmed.codePointAt(0)
     if (!Character.isLetter(codePoint)) return "#"
     val uppercase = String(Character.toChars(codePoint)).uppercase(locale)
-    return if (locale.language == "el") Normalizer.normalize(uppercase, Normalizer.Form.NFD)
+    val stripped = if (locale.language == "el") Normalizer.normalize(uppercase, Normalizer.Form.NFD)
         .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() } else uppercase
+    // Uppercase can expand (ß -> SS); the bar shows one letter per section.
+    if (stripped.isEmpty()) return "#"
+    return stripped.codePointAt(0).let { String(Character.toChars(it)) }
 }
 
 /** Uses the actual display order, including frozen-app and profile ordering. */
@@ -43,5 +46,12 @@ internal fun currentDrawerInitial(
 ): String? {
     val row = visibleAppRow - firstAppRow
     if (row < 0) return null
-    return initials.getOrNull(row * (if (list) 1 else columns.coerceAtLeast(1)))
+    val perRow = if (list) 1 else columns.coerceAtLeast(1)
+    val start = row * perRow
+    if (start >= initials.size) return null
+    // The first cell of a grid row may have a blank label; report the row's first real initial,
+    // falling back to the last initial above the row instead of reporting no section.
+    for (i in start until minOf(start + perRow, initials.size)) initials[i]?.let { return it }
+    for (i in start - 1 downTo 0) initials[i]?.let { return it }
+    return null
 }

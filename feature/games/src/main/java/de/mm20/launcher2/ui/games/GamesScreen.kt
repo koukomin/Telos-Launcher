@@ -5,7 +5,17 @@ import android.content.pm.PackageManager
 import android.os.Process
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,9 +118,21 @@ fun GamesScreen() {
         }
         item { VirtualAppLockPreference("games") }
         val installed = games
-        if (installed != null) {
+        if (installed == null) {
+            item {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator()
+                    Text(stringResource(I18nR.string.cfit_games_loading))
+                }
+            }
+        } else {
             if (installed.isEmpty()) {
-                item { Preference(title = stringResource(I18nR.string.desktop_mode_start_menu_empty)) }
+                item { Preference(title = stringResource(I18nR.string.cfit_games_empty)) }
             } else {
                 itemsIndexed(installed, key = { index, app -> "${app.key}#$index" }) { _, app ->
                     Preference(title = app.labelOverride ?: app.label, onClick = { AppLaunch.launch(context, app) })

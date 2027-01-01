@@ -35,4 +35,16 @@ class CalcUnitsTest {
         assertNull(CalcUnits.convertRadix("2", 2, 10))
         assertNull(CalcUnits.convertRadix("", 10, 2))
     }
+
+    @Test
+    fun `numeral systems beyond Long range and with prefixes`() {
+        // 2^64 - 1 does not fit in a signed Long
+        assertEquals("18446744073709551615", CalcUnits.convertRadix("FFFFFFFFFFFFFFFF", 16, 10))
+        assertEquals("FF", CalcUnits.convertRadix("0xff", 16, 16))
+        assertEquals("-101", CalcUnits.convertRadix("-0b101", 2, 2))
+        assertEquals("8", CalcUnits.convertRadix("0o10", 8, 10))
+        assertEquals("255", CalcUnits.convertRadix("+ff", 16, 10))
+        assertNull(CalcUnits.convertRadix("10", 3, 10))
+        assertNull(CalcUnits.convertRadix("-", 10, 2))
+    }
 }
