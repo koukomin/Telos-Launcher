@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Rozmycie tła szuflady aplikacji</string>
+    <string name="preference_drawer_background_color">Kolor tła szuflady aplikacji</string>
+    <string name="preference_drawer_background_opacity">Krycie tła szuflady aplikacji</string>
+</resources>

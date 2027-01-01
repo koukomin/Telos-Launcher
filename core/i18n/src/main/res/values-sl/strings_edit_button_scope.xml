@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Gumb za prerazporeditev priljubljenih</string>
+    <string name="preference_widgets_edit_button">Gumb za urejanje pripomočkov</string>
+    <string name="preference_favorites_widget_edit_button">Gumb za urejanje pripomočka priljubljenih</string>
+</resources>

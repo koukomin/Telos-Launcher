@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Knapp for å omorganisere favoritter</string>
+    <string name="preference_widgets_edit_button">Knapp for å redigere widgeter</string>
+    <string name="preference_favorites_widget_edit_button">Knapp for å redigere favorittwidgeten</string>
+</resources>

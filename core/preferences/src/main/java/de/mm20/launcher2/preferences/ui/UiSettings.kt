@@ -27,6 +27,7 @@ data class GridSettings(
     val adaptiveColumns: Boolean = false,
     val showList: Boolean = false,
     val showListIcons: Boolean = true,
+    val hasExplicitOverrides: Boolean = false,
 )
 
 class UiSettings internal constructor(
@@ -98,8 +99,18 @@ class UiSettings internal constructor(
                 showListIcons = it.grid.gridListIcons,
                 iconSize = it.grid.homeGridIconSize ?: it.grid.gridIconSize,
                 columnCount = it.grid.homeGridColumnCount ?: it.grid.gridColumnCount,
+                hasExplicitOverrides = GridOverrides(it.grid.homeGridColumnCount, it.grid.homeGridIconSize).enabled,
             )
         }
+
+    fun setHomeGridOverrideEnabled(enabled: Boolean) {
+        launcherDataStore.update {
+            val grid = it.grid
+            val overrides = GridOverrides(grid.homeGridColumnCount, grid.homeGridIconSize)
+                .withEnabled(enabled, grid.gridIconSize)
+            it.copy(grid = grid.copy(homeGridColumnCount = overrides.columns, homeGridIconSize = overrides.iconSize))
+        }
+    }
 
     fun setHomeGridColumnCount(columnCount: Int?) {
         launcherDataStore.update { it.copy(grid = it.grid.copy(homeGridColumnCount = columnCount)) }
@@ -121,9 +132,19 @@ class UiSettings internal constructor(
                 showListIcons = it.grid.gridListIcons,
                 iconSize = it.grid.drawerGridIconSize ?: it.grid.gridIconSize,
                 columnCount = it.grid.drawerGridColumnCount ?: it.grid.gridColumnCount,
+                hasExplicitOverrides = GridOverrides(it.grid.drawerGridColumnCount, it.grid.drawerGridIconSize).enabled,
                 adaptiveColumns = it.grid.drawerGridColumnCount == null,
             )
         }
+
+    fun setDrawerGridOverrideEnabled(enabled: Boolean) {
+        launcherDataStore.update {
+            val grid = it.grid
+            val overrides = GridOverrides(grid.drawerGridColumnCount, grid.drawerGridIconSize)
+                .withEnabled(enabled, grid.gridIconSize)
+            it.copy(grid = grid.copy(drawerGridColumnCount = overrides.columns, drawerGridIconSize = overrides.iconSize))
+        }
+    }
 
     fun setDrawerGridColumnCount(columnCount: Int?) {
         launcherDataStore.update { it.copy(grid = it.grid.copy(drawerGridColumnCount = columnCount)) }
@@ -145,8 +166,21 @@ class UiSettings internal constructor(
                 showListIcons = it.grid.gridListIcons,
                 iconSize = it.grid.dockGridIconSize ?: it.grid.gridIconSize,
                 columnCount = it.grid.dockGridColumnCount ?: it.grid.gridColumnCount,
+                // The dock uses its own column count; only the icon-size override is exposed.
+                hasExplicitOverrides = it.grid.dockGridIconSize != null,
             )
         }
+
+    fun setDockGridOverrideEnabled(enabled: Boolean) {
+        launcherDataStore.update {
+            val grid = it.grid
+            val overrides = GridOverrides(null, grid.dockGridIconSize).withEnabled(enabled, grid.gridIconSize)
+            it.copy(grid = grid.copy(
+                dockGridColumnCount = if (enabled) grid.dockGridColumnCount else null,
+                dockGridIconSize = overrides.iconSize,
+            ))
+        }
+    }
 
     fun setDockGridColumnCount(columnCount: Int?) {
         launcherDataStore.update { it.copy(grid = it.grid.copy(dockGridColumnCount = columnCount)) }

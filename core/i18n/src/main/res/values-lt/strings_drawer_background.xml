@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Programėlių stalčiaus fono suliejimas</string>
+    <string name="preference_drawer_background_color">Programėlių stalčiaus fono spalva</string>
+    <string name="preference_drawer_background_opacity">Programėlių stalčiaus fono neskaidrumas</string>
+</resources>

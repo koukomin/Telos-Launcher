@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Rozostření pozadí nabídky aplikací</string>
+    <string name="preference_drawer_background_color">Barva pozadí nabídky aplikací</string>
+    <string name="preference_drawer_background_opacity">Neprůhlednost pozadí nabídky aplikací</string>
+</resources>

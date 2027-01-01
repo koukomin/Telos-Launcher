@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">অ্যাপ ড্রয়ারের পটভূমি ঝাপসা করার মাত্রা</string>
+    <string name="preference_drawer_background_color">অ্যাপ ড্রয়ারের পটভূমির রং</string>
+    <string name="preference_drawer_background_opacity">অ্যাপ ড্রয়ারের পটভূমির অস্বচ্ছতা</string>
+</resources>
