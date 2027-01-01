@@ -59,6 +59,14 @@ public sealed class EmbeddedVncClient : IDisposable
     public event Action<WriteableBitmap?>? FramebufferUpdated;
     public event Action<bool, string>? ConnectionChanged;
     public event Action<string>? ServerClipboardReceived;
+    // The RFB message must still be drained to preserve framing, but decoding
+    // and publication require an affirmative, current host consent predicate.
+    public Func<bool>? AcceptServerClipboard { get; set; }
+    private bool ClipboardAllowed()
+    {
+        try { return AcceptServerClipboard?.Invoke() == true; }
+        catch { return false; }
+    }
 
     public async Task ConnectAsync(string host, int port, TimeSpan timeout, CancellationToken ct = default)
     {
@@ -517,17 +525,37 @@ public sealed class EmbeddedVncClient : IDisposable
                         int len = (int)payloadLength;
                         if (len > 0)
                         {
-                            var textBuf = ArrayPool<byte>.Shared.Rent(len);
-                            try
+                            if (VmDataSharingPolicy.ShouldDecodeClipboard(len, ClipboardAllowed()))
                             {
-                                await s.ReadExactlyAsync(textBuf.AsMemory(0, len), ct);
-                                var text = Encoding.Latin1.GetString(textBuf, 0, len);
-                                if (!string.IsNullOrWhiteSpace(text))
-                                    ServerClipboardReceived?.Invoke(text);
+                                var textBuf = ArrayPool<byte>.Shared.Rent(len);
+                                try
+                                {
+                                    await s.ReadExactlyAsync(textBuf.AsMemory(0, len), ct);
+                                    if (ClipboardAllowed())
+                                    {
+                                        var text = Encoding.Latin1.GetString(textBuf, 0, len);
+                                        if (VmDataSharingPolicy.AcceptClipboard(text))
+                                            ServerClipboardReceived?.Invoke(text);
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(textBuf, clearArray: true); }
                             }
-                            finally
+                            else
                             {
-                                ArrayPool<byte>.Shared.Return(textBuf);
+                                // No clipboard allocation proportional to the
+                                // incoming frame and no decoding while denied.
+                                var discard = ArrayPool<byte>.Shared.Rent(Math.Min(len, 4096));
+                                try
+                                {
+                                    int remaining = len;
+                                    while (remaining > 0)
+                                    {
+                                        int count = Math.Min(remaining, 4096);
+                                        await s.ReadExactlyAsync(discard.AsMemory(0, count), ct);
+                                        remaining -= count;
+                                    }
+                                }
+                                finally { ArrayPool<byte>.Shared.Return(discard, clearArray: true); }
                             }
                         }
                         break;

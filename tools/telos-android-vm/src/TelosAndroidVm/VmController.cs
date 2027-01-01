@@ -21,7 +21,6 @@ public sealed class VmController : IDisposable
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
     private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
-    private FileSystemWatcher? _toAndroidWatcher;
     private bool _isLandscape = true;
 
     public EmbeddedVncClient Vnc { get; } = new();
@@ -36,7 +35,7 @@ public sealed class VmController : IDisposable
     private readonly List<Process> _appWindows = new();
     private Process? _recorder;
     private string? _lastRecordingPath;
-    private readonly HashSet<string> _seenNotifs = new(StringComparer.Ordinal);
+    private CancellationTokenSource? _notificationReadCts;
     private CancellationTokenSource? _notifCts;
     private CancellationTokenSource? _macroCts;
     private string? _incognitoOverlayPath;
@@ -419,7 +418,8 @@ public sealed class VmController : IDisposable
 
             ct.ThrowIfCancellationRequested();
             StartSharedBridge(adb, cfg);
-            if (cfg.EnableNotificationForwarding) StartNotificationForwarder(adb, cfg);
+            // This loop also drives the independent auto-profile and battery controls.
+            StartNotificationForwarder(adb, cfg);
             if (cfg.EnableHostAppShortcuts)
             {
                 try
@@ -711,8 +711,8 @@ public sealed class VmController : IDisposable
             psi.ArgumentList.Add("--no-window");
             psi.ArgumentList.Add("--record");
             psi.ArgumentList.Add(_lastRecordingPath);
-            _recorder = Process.Start(psi);
-            return $"Recording to TelosShared/Recordings/{Path.GetFileName(_lastRecordingPath)}...";
+            _recorder = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
+            return $"Recording requested to TelosShared/Recordings/{Path.GetFileName(_lastRecordingPath)}...";
         }
         catch (Exception ex) { return $"Could not start recording: {ex.Message}"; }
     }
@@ -736,22 +736,41 @@ public sealed class VmController : IDisposable
         try { _notifCts?.Cancel(); } catch { }
         _notifCts = new CancellationTokenSource();
         var ct = _notifCts.Token;
+        int port = _runningAdbPort;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var order = new Queue<string>();
         _ = Task.Run(async () =>
         {
-            while (!ct.IsCancellationRequested && IsRunning && AdbReady)
+            while (!ct.IsCancellationRequested && IsRunning && AdbReady && port == _runningAdbPort)
             {
                 try
                 {
-                    if (cfg.EnableNotificationForwarding && !_windowHiddenOrIdle)
+                    if (CanForwardNotifications(cfg) && !_windowHiddenOrIdle && !IsPaused)
                     {
-                        var items = await GuestPowerTools.PollNotificationsAsync(adb, cfg.AdbPort);
-                        ct.ThrowIfCancellationRequested();
-                        foreach (var (key, title, text) in items)
+                        using var poll = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        Interlocked.Exchange(ref _notificationReadCts, poll);
+                        try
                         {
-                            if (_seenNotifs.Add(key))
-                                GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                            if (CanForwardNotifications(cfg))
+                            {
+                                var items = await GuestPowerTools.PollNotificationsAsync(adb, port, poll.Token);
+                                poll.Token.ThrowIfCancellationRequested();
+                                int forwarded = 0;
+                                foreach (var (key, title, text) in items)
+                                {
+                                    if (!CanForwardNotifications(cfg) || port != _runningAdbPort || forwarded >= 4) break;
+                                    poll.Token.ThrowIfCancellationRequested();
+                                    if (!seen.Add(key)) continue;
+                                    order.Enqueue(key);
+                                    while (order.Count > 256) seen.Remove(order.Dequeue());
+                                    GuestPowerTools.ShowHostToast(string.IsNullOrWhiteSpace(title) ? "Telos Android" : title, text);
+                                    forwarded++;
+                                }
+                            }
                         }
-                        if (_seenNotifs.Count > 200) _seenNotifs.Clear();
+                        catch (OperationCanceledException) { }
+                        catch (Exception) { } // unsupported or oversized redacted dump; never partially forward
+                        finally { Interlocked.CompareExchange(ref _notificationReadCts, null, poll); }
                     }
 
                     // Per-App Auto-Profile Engine (uses pure loopback ADB TCP client to avoid fork storms)
@@ -848,7 +867,7 @@ public sealed class VmController : IDisposable
             }
             var dir = Path.GetDirectoryName(scrcpy);
             if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
-            _scrcpy = Process.Start(psi);
+            _scrcpy = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
         }
         catch (Exception ex)
         {
@@ -1123,11 +1142,11 @@ public sealed class VmController : IDisposable
                     }
                     var dir = Path.GetDirectoryName(scrcpy);
                     if (!string.IsNullOrEmpty(dir)) psi.WorkingDirectory = dir;
-                    var proc = Process.Start(psi);
+                    var proc = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
                     if (proc != null)
                     {
                         lock (_appWindows) { _appWindows.RemoveAll(p => p.HasExited); _appWindows.Add(proc); }
-                        Log?.Invoke($"Launched {packageName} in its own windowed desktop display (scrcpy).");
+                        Log?.Invoke($"Requested {packageName} in its own windowed desktop display (scrcpy).");
                         return;
                     }
                 }
@@ -1358,95 +1377,135 @@ public sealed class VmController : IDisposable
         return tail.ToString();
     }
 
+    private bool CanForwardNotifications(VmConfig cfg) =>
+        VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion, cfg.EnableNotificationForwarding,
+            cfg.NotificationForwardingConsent, cfg.IncognitoMode || IsIncognitoActive);
+
+    private bool CanShareFiles(VmConfig cfg) =>
+        VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion, cfg.EnableSharedBridge,
+            cfg.SharedBridgeConsent, cfg.IncognitoMode || IsIncognitoActive);
+
+    public void RevokeAutomaticSharingIfDisabled(VmConfig cfg)
+    {
+        if (!CanShareFiles(cfg)) StopSharedBridge();
+        if (!CanForwardNotifications(cfg))
+            try { Volatile.Read(ref _notificationReadCts)?.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
     private void StartSharedBridge(string adb, VmConfig cfg)
     {
         StopSharedBridge();
+        if (!CanShareFiles(cfg)) return;
         var toAndroid = Path.Combine(cfg.SharedFolderPath, "ToAndroid");
         var fromAndroid = Path.Combine(cfg.SharedFolderPath, "FromAndroid");
-        Directory.CreateDirectory(toAndroid);
-        Directory.CreateDirectory(fromAndroid);
-
-        _bridgeCts = new CancellationTokenSource();
-        var ct = _bridgeCts.Token;
+        var owner = new CancellationTokenSource();
+        _bridgeCts = owner;
+        var ct = owner.Token;
         int port = _runningAdbPort;
-        var pulledFiles = new HashSet<string>(StringComparer.Ordinal);
-        var run = GuestTelosInstaller.ForPort(adb, port);
-
-        _toAndroidWatcher = new FileSystemWatcher(toAndroid)
-        {
-            NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite,
-            EnableRaisingEvents = true
-        };
-        _toAndroidWatcher.Created += (_, e) => _ = Task.Run(async () =>
-        {
-            try
-            {
-                if (await VmHostSafety.WaitForStableFileAsync(e.FullPath, ct))
-                    await PushFileToAndroidAsync(cfg, e.FullPath, ct);
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) { if (!ct.IsCancellationRequested) Log?.Invoke($"Shared-file transfer failed: {SafeUpdateError(ex)}"); }
-        }, ct);
-
+        var budget = new VmDataSharingPolicy.TransferBudget();
+        var attemptedPush = new HashSet<string>(StringComparer.Ordinal);
+        var attemptedPull = new HashSet<string>(StringComparer.Ordinal);
+        bool Allowed() => !ct.IsCancellationRequested && IsRunning && AdbReady &&
+            port == _runningAdbPort && CanShareFiles(cfg);
         _ = Task.Run(async () =>
         {
             try
             {
-                var mkdir = await run(["shell", "mkdir", "-p", "/sdcard/Download/ToWindows", "/sdcard/Download/TelosShared"],
-                    TimeSpan.FromSeconds(15), ct);
-                if (mkdir.ExitCode != 0) throw new IOException("Could not prepare the Android shared folders.");
-                while (!ct.IsCancellationRequested && IsRunning && port == _runningAdbPort)
+                if (!Allowed()) return;
+                if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
+                    throw new IOException("Automatic share directories cannot traverse symbolic links.");
+                Directory.CreateDirectory(toAndroid);
+                Directory.CreateDirectory(fromAndroid);
+                await VmDataBridge.CaptureTextAsync(adb, port,
+                    ["shell", "mkdir -p /sdcard/Download/ToWindows /sdcard/Download/TelosShared"], 4096, ct);
+
+                // One sequential poller, rather than a new unbounded task for every
+                // filesystem event. Source files are never deleted or installed.
+                while (Allowed() && budget.CanTransfer)
                 {
                     if (!_windowHiddenOrIdle && !IsPaused)
                     {
-                        try
+                        if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
+                            throw new IOException("Automatic share directories changed.");
+                        foreach (var source in Directory.EnumerateFiles(toAndroid).Take(VmDataSharingPolicy.MaxListingItems))
                         {
-                            var listing = await run(["shell", "ls", "-1", "/sdcard/Download/ToWindows"], TimeSpan.FromSeconds(15), ct);
-                            if (listing.ExitCode == 0)
+                            if (!Allowed() || !budget.CanTransfer) break;
+                            if (!attemptedPush.Add(source)) continue;
+                            long limit = budget.Limit;
+                            try
                             {
-                                foreach (var name in listing.Stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                                if (!VmDataSharingPolicy.SafeLocalFile(source) ||
+                                    !await VmHostSafety.WaitForStableFileAsync(source, ct))
                                 {
-                                    ct.ThrowIfCancellationRequested();
-                                    if (!VmHostSafety.IsSafeSharedName(name) || pulledFiles.Contains(name)) continue;
+                                    budget.Charge(0);
+                                    Log?.Invoke("Skipped an unsafe, oversized or incomplete host share file; source retained.");
+                                    continue;
+                                }
+                                if (!Allowed()) break;
+                                var bytes = await VmDataBridge.PushAsync(adb, port, source, limit, ct);
+                                budget.Charge(bytes);
+                                Log?.Invoke("Shared host file copied to Android; no APK was installed.");
+                            }
+                            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                            catch (Exception)
+                            {
+                                budget.Charge(limit);
+                                Log?.Invoke("Host share file was not published. Source retained; retry manually.");
+                            }
+                        }
+
+                        if (Allowed() && budget.CanTransfer)
+                        {
+                            string listing;
+                            try
+                            {
+                                listing = await VmDataBridge.CaptureTextAsync(adb, port,
+                                    ["shell", "ls -1 /sdcard/Download/ToWindows"], VmDataSharingPolicy.MaxListingBytes, ct);
+                            }
+                            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                            catch { listing = ""; budget.Charge(0); }
+                            foreach (var name in VmDataBridge.Names(listing))
+                            {
+                                if (!Allowed() || !budget.CanTransfer) break;
+                                if (!attemptedPull.Add(name)) continue;
+                                long limit = budget.Limit;
+                                try
+                                {
                                     var dest = Path.Combine(fromAndroid, name);
-                                    if (File.Exists(dest))
-                                    {
-                                        pulledFiles.Add(name);
-                                        Log?.Invoke($"Skipped Android file with an existing host name: {name}");
-                                        continue;
-                                    }
-                                    var temporary = VmHostSafety.TemporarySibling(dest);
-                                    try
-                                    {
-                                        var result = await run(["pull", "/sdcard/Download/ToWindows/" + name, temporary],
-                                            TimeSpan.FromMinutes(5), ct);
-                                        ct.ThrowIfCancellationRequested();
-                                        if (result.ExitCode != 0 || !File.Exists(temporary)) continue;
-                                        File.Move(temporary, dest, overwrite: false);
-                                        pulledFiles.Add(name);
-                                        Log?.Invoke($"Received from Android -> TelosShared/FromAndroid/{name}");
-                                    }
-                                    finally { VmHostSafety.TryDelete(temporary); }
+                                    if (File.Exists(dest) || Directory.Exists(dest)) { budget.Charge(0); continue; }
+                                    var bytes = await VmDataBridge.PullAsync(adb, port, fromAndroid, name, limit, ct);
+                                    budget.Charge(bytes);
+                                    Log?.Invoke("Received a bounded Android share file without overwriting existing host files.");
+                                }
+                                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                                catch (Exception)
+                                {
+                                    budget.Charge(limit);
+                                    Log?.Invoke("Android share file was not published. Guest file retained; retry manually.");
                                 }
                             }
                         }
-                        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                        catch (Exception ex) { Log?.Invoke($"Shared-folder polling failed: {SafeUpdateError(ex)}"); }
                     }
-                    await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct);
+                    if (Allowed() && budget.CanTransfer)
+                        await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct);
                 }
+                if (Allowed() && !budget.CanTransfer)
+                    Log?.Invoke("Automatic sharing paused for this session (128 files / 512 MiB maximum); use explicit transfer for other files.");
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { if (!ct.IsCancellationRequested) Log?.Invoke($"Shared-folder bridge stopped: {SafeUpdateError(ex)}"); }
-        }, ct);
+            catch (Exception) { if (Allowed()) Log?.Invoke("Automatic file bridge stopped safely. Source files were not removed."); }
+            finally
+            {
+                Interlocked.CompareExchange(ref _bridgeCts, null, owner);
+                owner.Dispose();
+            }
+        });
     }
 
     private void StopSharedBridge()
     {
-        try { _bridgeCts?.Cancel(); } catch { }
-        try { _toAndroidWatcher?.Dispose(); } catch { }
-        _toAndroidWatcher = null;
-        _bridgeCts = null;
+        var owner = Interlocked.Exchange(ref _bridgeCts, null);
+        try { owner?.Cancel(); } catch (ObjectDisposedException) { }
     }
 
     private void StopBackgroundTasks()

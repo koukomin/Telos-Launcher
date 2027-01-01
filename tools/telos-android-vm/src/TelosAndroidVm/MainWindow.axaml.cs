@@ -47,6 +47,9 @@ public partial class MainWindow : Window
     private double _savedWinHeight = 740;
     private string _hudFixTag = string.Empty;
     private string _lastGuestClip = string.Empty;
+    private int _clipboardReceiveBusy;
+    private int _clipboardEpoch;
+    private long _lastClipboardAt;
     private readonly GamepadBridge _gamepadBridge = new();
     private readonly HostAudioFocusWatcher _audioFocus = new();
     private readonly LiveLogcatStreamer _logcatStreamer = new();
@@ -90,7 +93,20 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
 
         _vm.Log += msg => Dispatcher.UIThread.Post(() => AppendLog(msg));
-        _vm.StateChanged += running => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(running));
+        _vm.StateChanged += running =>
+        {
+            Interlocked.Increment(ref _clipboardEpoch);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!running)
+                {
+                    _lastGuestClip = "";
+                    _clipHistory.ClearGuestItems();
+                    RefreshClipHistoryUi();
+                }
+                UpdateVmStatusUi(running);
+            });
+        };
         _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
         _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
         _vm.AppAutoProfileTriggered += profile => Dispatcher.UIThread.Post(async () =>
@@ -172,19 +188,34 @@ public partial class MainWindow : Window
             ? "Android System OS (ARM64 Native)"
             : "Android System OS (BlissOS x86_64)";
 
-        _vm.Vnc.ServerClipboardReceived += text => Dispatcher.UIThread.Post(async () =>
+        _vm.Vnc.AcceptServerClipboard = CanReceiveGuestClipboard;
+        _vm.Vnc.ServerClipboardReceived += text =>
         {
-            if (!_cfg.AutoBidirectionalClipboard || string.IsNullOrWhiteSpace(text) || text == _lastGuestClip) return;
-            _lastGuestClip = text;
-            _clipHistory.Add(text);
-            RefreshClipHistoryUi();
-            try
+            if (!CanReceiveGuestClipboard() || !VmDataSharingPolicy.AcceptClipboard(text)) return;
+            if (Interlocked.CompareExchange(ref _clipboardReceiveBusy, 1, 0) != 0) return;
+            if (Environment.TickCount64 - Volatile.Read(ref _lastClipboardAt) < 1000)
             {
-                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-                if (clip != null) await clip.SetTextAsync(text);
+                Interlocked.Exchange(ref _clipboardReceiveBusy, 0);
+                return;
             }
-            catch { }
-        });
+            Interlocked.Exchange(ref _lastClipboardAt, Environment.TickCount64);
+            int epoch = Volatile.Read(ref _clipboardEpoch);
+            Dispatcher.UIThread.Post(async () =>
+            {
+                try
+                {
+                    if (epoch != Volatile.Read(ref _clipboardEpoch) || !CanReceiveGuestClipboard() || text == _lastGuestClip) return;
+                    _lastGuestClip = text;
+                    _clipHistory.Add(text, fromGuest: true);
+                    RefreshClipHistoryUi();
+                    var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                    if (clip != null && CanReceiveGuestClipboard())
+                        await clip.SetTextAsync(text);
+                }
+                catch { }
+                finally { Interlocked.Exchange(ref _clipboardReceiveBusy, 0); }
+            });
+        };
 
         _qrServer.PayloadReceived += (kind, value) => Dispatcher.UIThread.Post(async () =>
         {
@@ -757,11 +788,13 @@ public partial class MainWindow : Window
         SyncComboTag(StudioBackupCombo, _cfg.AutoBackupIntervalHours.ToString());
         StudioCustomDnsBox.Text = _cfg.CustomPrivateDnsHost;
         StudioMicCheck.IsChecked = _cfg.EnableMicPassthrough;
-        StudioFastSharedCheck.IsChecked = _cfg.UseFastSharedFolder;
+        StudioFastSharedCheck.IsChecked = IsSharingConfirmed(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent);
         StudioMinToTrayCheck.IsChecked = _cfg.MinimizeToTrayOnClose;
         StudioEcoModeCheck.IsChecked = _cfg.EcoModeEnabled;
-        StudioNotifCheck.IsChecked = _cfg.EnableNotificationForwarding;
-        StudioClipCheck.IsChecked = _cfg.EnableClipboardSync;
+        StudioNotifCheck.IsChecked = IsSharingConfirmed(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent);
+        StudioClipCheck.IsChecked = IsSharingConfirmed(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent);
+        StudioShareBridgeCheck.IsChecked = IsSharingConfirmed(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent);
+        UpdateSharingReviewUi();
         StudioKeymapperCheck.IsChecked = _cfg.EnableKeymapper;
         HomePortableAutoTuneCheck.IsChecked = _cfg.PortableAutoTune;
         StudioWarmBootCheck.IsChecked = _cfg.WarmBootEnabled;
@@ -772,7 +805,7 @@ public partial class MainWindow : Window
         StudioZlibCheck.IsChecked = _cfg.EnableVncZlib;
         StudioMemfdCheck.IsChecked = _cfg.EnableZeroCopyMemfd;
         StudioTrimOnStopCheck.IsChecked = _cfg.AutoGuestTrimOnStop;
-        StudioBiClipCheck.IsChecked = _cfg.AutoBidirectionalClipboard;
+        StudioBiClipCheck.IsChecked = IsSharingConfirmed(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent);
         StudioBalloonCheck.IsChecked = _cfg.EnableBalloonReclaim;
         StudioInputSyncCheck.IsChecked = _cfg.InputSyncBroadcast;
         DisplayPerfHud.IsVisible = _cfg.ShowLivePerfHud;
@@ -1613,10 +1646,26 @@ public partial class MainWindow : Window
             }
             else
             {
-                var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
-                Directory.CreateDirectory(destDir);
-                File.Copy(localPath, Path.Combine(destDir, Path.GetFileName(localPath)), overwrite: true);
-                AppendLog($"Queued for Android boot -> TelosShared/ToAndroid/{Path.GetFileName(localPath)}");
+                if (!VmDataSharingPolicy.Automatic(_cfg.SharingConsentVersion, _cfg.EnableSharedBridge,
+                    _cfg.SharedBridgeConsent, _cfg.IncognitoMode))
+                {
+                    AppendLog("VM stopped. Start it and drop the file again, or explicitly enable automatic sharing in Studio. Source retained.");
+                    continue;
+                }
+                if (!VmDataSharingPolicy.SafeLocalFile(localPath))
+                {
+                    AppendLog("File is unsafe or exceeds the 64 MiB automatic transfer limit; source retained.");
+                    continue;
+                }
+                try
+                {
+                    var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
+                    if (!VmDataSharingPolicy.SafeLocalDirectory(destDir)) throw new IOException("Unsafe shared directory.");
+                    Directory.CreateDirectory(destDir);
+                    await VmDataBridge.QueueLocalFileAsync(localPath, Path.Combine(destDir, Path.GetFileName(localPath)));
+                    AppendLog("File queued for copying only after boot. APK installation remains an explicit action.");
+                }
+                catch { AppendLog("Could not queue file without overwriting existing data. Source retained."); }
             }
         }
     }
@@ -2481,17 +2530,80 @@ public partial class MainWindow : Window
         AppendLog($"Auto-Tune applied: {_cfg.RamMb} MB RAM, {_cfg.CpuCores} cores, '{_cfg.PerformanceProfile}'.");
     }
 
+    private bool IsSharingConfirmed(bool requested, bool? consent) =>
+        VmDataSharingPolicy.Confirmed(_cfg.SharingConsentVersion, requested, consent);
+
+    private bool CanReceiveGuestClipboard() =>
+        _vm.IsRunning && _vm.AdbReady && _vm.Vnc.IsConnected &&
+        VmDataSharingPolicy.Automatic(_cfg.SharingConsentVersion, _cfg.AutoBidirectionalClipboard,
+            _cfg.ClipboardReceiveConsent, _cfg.IncognitoMode || _vm.IsIncognitoActive);
+
+    private bool CanManuallyTypeClipboard() => IsSharingConfirmed(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent);
+
+    private void UpdateSharingReviewUi()
+    {
+        bool NeedsReview(bool requested, bool? consent) =>
+            VmDataSharingPolicy.NeedsReview(_cfg.SharingConsentVersion, requested, consent);
+        var legacy = new List<string>();
+        if (NeedsReview(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent)) legacy.Add("notifications");
+        if (NeedsReview(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent)) legacy.Add("manual clipboard typing");
+        if (NeedsReview(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent)) legacy.Add("Android clipboard reception");
+        if (NeedsReview(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent)) legacy.Add("9p folder");
+        if (NeedsReview(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent)) legacy.Add("automatic file bridge");
+        StudioSharingReviewText.Text = legacy.Count == 0
+            ? "Choose each data-sharing feature explicitly; automatic transfer is off until confirmed."
+            : "Review previous preferences (not active without confirmation): " + string.Join(", ", legacy) +
+                ". Check only the features you want to allow.";
+    }
+
     private void StudioPolicy_Changed(object? sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
         _cfg.MinimizeToTrayOnClose = StudioMinToTrayCheck.IsChecked == true;
         _cfg.EcoModeEnabled = StudioEcoModeCheck.IsChecked == true;
         _cfg.EnableMicPassthrough = StudioMicCheck.IsChecked == true;
-        _cfg.UseFastSharedFolder = StudioFastSharedCheck.IsChecked == true;
-        _cfg.EnableNotificationForwarding = StudioNotifCheck.IsChecked == true;
-        _cfg.EnableClipboardSync = StudioClipCheck.IsChecked == true;
         _cfg.EnableKeymapper = StudioKeymapperCheck.IsChecked == true;
+        // Never reinterpret legacy defaults or unrelated checkbox clicks as consent.
+        if (ReferenceEquals(sender, StudioFastSharedCheck))
+        {
+            if (_vm.IsRunning || _vm.IsTransitioning)
+            {
+                StudioFastSharedCheck.IsChecked = IsSharingConfirmed(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent);
+                AppendLog("Stop the VM before changing its 9p folder mount.");
+                return;
+            }
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.UseFastSharedFolder = StudioFastSharedCheck.IsChecked == true;
+            _cfg.FastSharedFolderConsent = _cfg.UseFastSharedFolder;
+        }
+        else if (ReferenceEquals(sender, StudioNotifCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableNotificationForwarding = StudioNotifCheck.IsChecked == true;
+            _cfg.NotificationForwardingConsent = _cfg.EnableNotificationForwarding;
+        }
+        else if (ReferenceEquals(sender, StudioClipCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableClipboardSync = StudioClipCheck.IsChecked == true;
+            _cfg.ClipboardSendConsent = _cfg.EnableClipboardSync;
+        }
+        else if (ReferenceEquals(sender, StudioShareBridgeCheck))
+        {
+            bool enabled = StudioShareBridgeCheck.IsChecked == true;
+            if (enabled && (_vm.IsRunning || _vm.IsTransitioning))
+            {
+                StudioShareBridgeCheck.IsChecked = IsSharingConfirmed(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent);
+                AppendLog("Stop the VM before enabling automatic file copies; disabling takes effect now.");
+                return;
+            }
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.EnableSharedBridge = enabled;
+            _cfg.SharedBridgeConsent = enabled;
+        }
+        _vm.RevokeAutomaticSharingIfDisabled(_cfg);
         ConfigStore.Save(_cfg);
+        UpdateSharingReviewUi();
     }
 
     private void StudioGpuAudio_Changed(object? sender, SelectionChangedEventArgs e)
@@ -2535,10 +2647,12 @@ public partial class MainWindow : Window
 
     private async void PushClipboard_Click(object? sender, RoutedEventArgs e)
     {
+        if (!CanManuallyTypeClipboard()) { AppendLog("Enable manual clipboard typing in Studio first."); return; }
         if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
         var clip = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clip == null) return;
         var txt = await clip.GetTextAsync() ?? string.Empty;
+        if (!CanManuallyTypeClipboard() || !_vm.AdbReady) return;
         var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
         AppendLog(await GuestPowerTools.PushClipboardToGuestAsync(adb, _cfg.AdbPort, txt));
     }
@@ -2798,7 +2912,16 @@ public partial class MainWindow : Window
     {
         if (_isInitializing) return;
         _cfg.WarmBootEnabled = StudioWarmBootCheck.IsChecked == true;
-        _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
+        if (ReferenceEquals(sender, StudioIncognitoCheck))
+        {
+            if (_vm.IsRunning || _vm.IsTransitioning)
+            {
+                StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
+                AppendLog("Stop the VM before changing Incognito; mounted shares cannot be detached safely while running.");
+                return;
+            }
+            _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
+        }
         _cfg.LaptopAutoPilot = StudioLaptopAutoPilotCheck.IsChecked == true;
         _cfg.EnableAppAutoProfiles = StudioAppAutoProfileCheck.IsChecked == true;
         _cfg.AutoSafetySnapshotBeforeUpdate = StudioSafetySnapCheck.IsChecked == true;
@@ -3002,7 +3125,20 @@ public partial class MainWindow : Window
         _cfg.EnableVncZlib = StudioZlibCheck.IsChecked == true;
         _cfg.EnableZeroCopyMemfd = StudioMemfdCheck.IsChecked == true;
         _cfg.AutoGuestTrimOnStop = StudioTrimOnStopCheck.IsChecked == true;
-        _cfg.AutoBidirectionalClipboard = StudioBiClipCheck.IsChecked == true;
+        if (ReferenceEquals(sender, StudioBiClipCheck))
+        {
+            ConfigStore.BeginSharingConsentReview(_cfg);
+            _cfg.AutoBidirectionalClipboard = StudioBiClipCheck.IsChecked == true;
+            _cfg.ClipboardReceiveConsent = _cfg.AutoBidirectionalClipboard;
+            Interlocked.Increment(ref _clipboardEpoch);
+            if (!_cfg.AutoBidirectionalClipboard)
+            {
+                _lastGuestClip = "";
+                _clipHistory.ClearGuestItems();
+                RefreshClipHistoryUi();
+            }
+            UpdateSharingReviewUi();
+        }
         _cfg.EnableBalloonReclaim = StudioBalloonCheck.IsChecked == true;
         _cfg.InputSyncBroadcast = StudioInputSyncCheck.IsChecked == true;
         if (_cfg.InputSyncBroadcast)
@@ -3076,10 +3212,7 @@ public partial class MainWindow : Window
                 await _vm.PushFileToAndroidAsync(_cfg, apkPath);
             else
             {
-                var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
-                Directory.CreateDirectory(destDir);
-                File.Copy(apkPath, Path.Combine(destDir, Path.GetFileName(apkPath)), overwrite: true);
-                AppendLog($"Queued {entry.Name} for automatic install on next VM boot.");
+                AppendLog($"Downloaded {entry.Name} to {apkPath}. Start the VM and use Install APK for explicit installation.");
             }
         }
         catch (Exception ex)
@@ -3552,9 +3685,10 @@ public partial class MainWindow : Window
             var topLeft = VmDisplayHost.PointToScreen(new Point(0, 0));
             int w = (int)Math.Round(VmDisplayHost.Bounds.Width * RenderScaling);
             int h = (int)Math.Round(VmDisplayHost.Bounds.Height * RenderScaling);
-            _scrcpyProProc = ScrcpyProHelper.LaunchProOverlay(_cfg, topLeft.X, topLeft.Y, w, h);
+            _scrcpyProProc = ScrcpyProHelper.LaunchProOverlay(_cfg, topLeft.X, topLeft.Y, w, h,
+                msg => Dispatcher.UIThread.Post(() => AppendLog(msg)));
             TbScrcpyProBtn.Content = "Stop H.264";
-            PerfStatusText.Text = "Launched low-latency borderless H.264 Pro stream over display.";
+            PerfStatusText.Text = "Requested low-latency H.264 Pro stream (clipboard autosync disabled).";
         }
         catch (Exception ex) { PerfStatusText.Text = $"H.264 Pro error: {ex.Message}"; }
     }
@@ -3981,20 +4115,17 @@ public partial class MainWindow : Window
     {
         var clip = TopLevel.GetTopLevel(this)?.Clipboard;
         var text = clip != null ? await clip.GetTextAsync() : null;
-        if (!string.IsNullOrWhiteSpace(text))
+        if (_clipHistory.Add(text))
         {
-            _clipHistory.Add(text);
             RefreshClipHistoryUi();
             ClipHistStatusText.Text = "Captured current host clipboard.";
         }
-        else
-        {
-            ClipHistStatusText.Text = "Host clipboard is empty.";
-        }
+        else ClipHistStatusText.Text = "Clipboard is empty, unsupported or larger than 4 KiB.";
     }
 
     private async void ClipHistPaste_Click(object? sender, RoutedEventArgs e)
     {
+        if (!CanManuallyTypeClipboard()) { ClipHistStatusText.Text = "Enable manual clipboard typing in Studio first."; return; }
         if (!_vm.AdbReady) { ClipHistStatusText.Text = "Start VM first."; return; }
         if (ClipHistoryList.SelectedItem is not string text) { ClipHistStatusText.Text = "Select an item to paste."; return; }
         ClipHistStatusText.Text = await ClipboardHistoryStore.SmartPasteToGuestAsync(_cfg.AdbPort, text);

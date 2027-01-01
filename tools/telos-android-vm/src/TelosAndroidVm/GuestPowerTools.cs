@@ -159,61 +159,24 @@ public static class GuestPowerTools
         return string.IsNullOrWhiteSpace(outp) ? "No logcat output received." : outp;
     }
 
-    public static async Task<List<(string Key, string Title, string Text)>> PollNotificationsAsync(string adb, int port)
+    public static async Task<List<(string Key, string Title, string Text)>> PollNotificationsAsync(string adb, int port, CancellationToken ct = default)
     {
-        var list = new List<(string, string, string)>();
-        var serial = $"127.0.0.1:{port}";
-        var dump = await RunAdbAsync(adb, new[] { "-s", serial, "shell", "dumpsys", "notification", "--noredact" });
-        if (string.IsNullOrWhiteSpace(dump)) return list;
-
-        string? curKey = null;
-        string curTitle = "";
-        string curText = "";
-        foreach (var raw in dump.Split(new[] { '\r', '\n' }))
-        {
-            var t = raw.Trim();
-            if (t.StartsWith("NotificationRecord(", StringComparison.Ordinal))
-            {
-                if (curKey != null && (!string.IsNullOrEmpty(curTitle) || !string.IsNullOrEmpty(curText)))
-                    list.Add((curKey, curTitle, curText));
-                var m = Regex.Match(t, @"key=([^\s\)]+)");
-                curKey = m.Success ? m.Groups[1].Value : null;
-                curTitle = "";
-                curText = "";
-            }
-            else if (curKey != null && t.StartsWith("android.title=String (", StringComparison.Ordinal))
-            {
-                curTitle = ExtractParen(t);
-            }
-            else if (curKey != null && t.StartsWith("android.text=String (", StringComparison.Ordinal))
-            {
-                curText = ExtractParen(t);
-            }
-        }
-        if (curKey != null && (!string.IsNullOrEmpty(curTitle) || !string.IsNullOrEmpty(curText)))
-            list.Add((curKey, curTitle, curText));
-        return list.Take(10).ToList();
-    }
-
-    private static string ExtractParen(string s)
-    {
-        int start = s.IndexOf('(');
-        int end = s.LastIndexOf(')');
-        return start >= 0 && end > start ? s[(start + 1)..end].Trim() : string.Empty;
+        // Request Android's ordinary redacted output, not --noredact.
+        string dump = await VmDataBridge.CaptureTextAsync(adb, port, ["shell", "dumpsys", "notification"],
+            VmDataSharingPolicy.MaxNotificationDumpBytes, ct);
+        return VmDataSharingPolicy.ParseNotifications(dump);
     }
 
     public static void ShowHostToast(string title, string body)
     {
         try
         {
-            var safeTitle = (title ?? "Telos Android").Replace('\n', ' ').Trim();
-            var safeBody = (body ?? "").Replace('\n', ' ').Trim();
-            if (safeTitle.Length > 80) safeTitle = safeTitle[..80];
-            if (safeBody.Length > 200) safeBody = safeBody[..200];
+            var safeTitle = VmDataSharingPolicy.ToastText(title ?? "Telos Android", 80);
+            var safeBody = VmDataSharingPolicy.ToastText(body, 200);
 
             if (PlatformInfo.IsLinux)
             {
-                RunQuiet("notify-send", new[] { "-a", "Telos Android VM", safeTitle, safeBody });
+                RunQuiet("notify-send", new[] { "-a", "Telos Android VM", "--", safeTitle, safeBody });
             }
             else if (PlatformInfo.IsMacOS)
             {
@@ -252,12 +215,15 @@ public static class GuestPowerTools
 
     public static async Task<string> PushClipboardToGuestAsync(string adb, int port, string text)
     {
-        if (string.IsNullOrEmpty(text) || text.Length > 4096) return "Clipboard empty or too large (>4KB).";
-        var serial = $"127.0.0.1:{port}";
-        // Android 12+ `cmd clipboard` or safe input text fallback
-        var clean = text.Replace("\r", "").Replace("\n", " ");
-        await RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "text", VmHostSafety.AdbShellQuote(clean.Replace(" ", "%s")) });
-        return "Sent clipboard text to focused Android input.";
+        var encoded = VmDataSharingPolicy.PrepareTypedText(text);
+        if (encoded == null) return "Cannot type this clipboard text faithfully (single-line supported ASCII, up to 4 KiB).";
+        try
+        {
+            await VmDataBridge.CaptureTextAsync(adb, port, ["shell", "input text " + VmHostSafety.AdbShellQuote(encoded)],
+                16 * 1024, CancellationToken.None);
+            return "Android confirmed the text input command.";
+        }
+        catch { return "Android did not confirm text input."; }
     }
 
     public static async Task<string> RunAdbAsync(string adb, IReadOnlyList<string> args)
@@ -290,7 +256,7 @@ public static class GuestPowerTools
         {
             var psi = new ProcessStartInfo { FileName = exe, CreateNoWindow = true, UseShellExecute = false };
             foreach (var a in args) psi.ArgumentList.Add(a);
-            Process.Start(psi);
+            using var child = Process.Start(psi);
         }
         catch { }
     }

@@ -67,7 +67,8 @@ public static class QemuPerfTuningHelper
     public static bool SupportsLinuxMemfd(VmConfig cfg)
     {
         if (!PlatformInfo.IsLinux) return false;
-        if (!cfg.EnableZeroCopyMemfd && !cfg.UseFastSharedFolder &&
+        if (!cfg.EnableZeroCopyMemfd && !VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion,
+            cfg.UseFastSharedFolder, cfg.FastSharedFolderConsent, cfg.IncognitoMode) &&
             cfg.GpuBackend is not ("virgl" or "venus"))
             return false;
         return Directory.Exists("/dev/shm");

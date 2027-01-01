@@ -610,6 +610,7 @@ public static class NamedSnapshotManager
         // Sanitize config before exporting (never include credential reference)
         var sanitized = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(cfg)) ?? new VmConfig();
         sanitized.StoredSecretRef = null;
+        ConfigStore.ClearSharingConfirmations(sanitized);
         WriteTextEntry(zip, "config.json", JsonSerializer.Serialize(sanitized, JsonOpts));
         WriteTextEntry(zip, "manifest.json", JsonSerializer.Serialize(new
         {
@@ -703,6 +704,15 @@ public static class NamedSnapshotManager
                         imported.EnableMicPassthrough = cfg.EnableMicPassthrough;
                         imported.EnableClipboardSync = cfg.EnableClipboardSync;
                         imported.EnableNotificationForwarding = cfg.EnableNotificationForwarding;
+                        imported.AutoBidirectionalClipboard = cfg.AutoBidirectionalClipboard;
+                        imported.UseFastSharedFolder = cfg.UseFastSharedFolder;
+                        imported.EnableSharedBridge = cfg.EnableSharedBridge;
+                        imported.SharingConsentVersion = cfg.SharingConsentVersion;
+                        imported.ClipboardSendConsent = cfg.ClipboardSendConsent;
+                        imported.ClipboardReceiveConsent = cfg.ClipboardReceiveConsent;
+                        imported.NotificationForwardingConsent = cfg.NotificationForwardingConsent;
+                        imported.SharedBridgeConsent = cfg.SharedBridgeConsent;
+                        imported.FastSharedFolderConsent = cfg.FastSharedFolderConsent;
                         imported.HostIconPackPath = cfg.HostIconPackPath;
                         using var output = new FileStream(temp, FileMode.Truncate, FileAccess.Write, FileShare.None);
                         JsonSerializer.Serialize(output, imported, JsonOpts);
@@ -1404,7 +1414,7 @@ public sealed record CommandPaletteItem(string Id, string Title, string Category
 /// </summary>
 public static class ScrcpyProHelper
 {
-    public static Process? LaunchProOverlay(VmConfig cfg, int x, int y, int width, int height)
+    public static Process? LaunchProOverlay(VmConfig cfg, int x, int y, int width, int height, Action<string>? reportFailure = null)
     {
         var scrcpy = PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         var psi = new ProcessStartInfo { FileName = scrcpy, CreateNoWindow = true, UseShellExecute = false };
@@ -1423,7 +1433,7 @@ public static class ScrcpyProHelper
             psi.ArgumentList.Add($"--window-width={width}");
             psi.ArgumentList.Add($"--window-height={height}");
         }
-        return Process.Start(psi);
+        return VmDataSharingPolicy.StartPrivateScrcpy(psi, reportFailure);
     }
 }
 
@@ -1488,38 +1498,26 @@ public static class VmFleetHelper
 /// </summary>
 public sealed class ClipboardHistoryStore
 {
-    private readonly List<string> _items = new();
+    private readonly List<(string Text, bool Guest)> _items = new();
     private const int MaxItems = 20;
+    public IReadOnlyList<string> Items => _items.Select(x => x.Text).ToArray();
 
-    public IReadOnlyList<string> Items => _items;
-
-    public void Add(string? text)
+    public bool Add(string? text, bool fromGuest = false)
     {
-        var t = (text ?? string.Empty).Trim();
-        if (string.IsNullOrEmpty(t)) return;
-        _items.RemoveAll(x => string.Equals(x, t, StringComparison.Ordinal));
-        _items.Insert(0, t.Length > 500 ? t[..500] : t);
+        if (!VmDataSharingPolicy.AcceptClipboard(text)) return false;
+        string value = text!;
+        bool manual = _items.Any(x => !x.Guest && string.Equals(x.Text, value, StringComparison.Ordinal));
+        _items.RemoveAll(x => string.Equals(x.Text, value, StringComparison.Ordinal));
+        _items.Insert(0, (value, fromGuest && !manual));
         if (_items.Count > MaxItems) _items.RemoveRange(MaxItems, _items.Count - MaxItems);
+        return true;
     }
 
     public void Clear() => _items.Clear();
+    public void ClearGuestItems() => _items.RemoveAll(x => x.Guest);
 
-    public static async Task<string> SmartPasteToGuestAsync(int adbPort, string text)
-    {
-        if (string.IsNullOrEmpty(text)) return "Nothing to paste.";
-        // Allow printable ASCII only for input text safety and escape spaces/quotes
-        var safe = new StringBuilder();
-        foreach (var ch in text)
-        {
-            if (ch == ' ') safe.Append("%s");
-            else if (ch >= 33 && ch <= 126 && ch is not ('\'' or '"' or '\\' or '`' or '$' or ';' or '&' or '|' or '<' or '>' or '(' or ')'))
-                safe.Append(ch);
-        }
-        if (safe.Length == 0) return "Text contains no ASCII characters supported by ADB input text.";
-        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", $"127.0.0.1:{adbPort}", "shell", "input", "text", safe.ToString() });
-        return $"Typed {Math.Min(text.Length, 500)} character(s) into focused Android field.";
-    }
+    public static Task<string> SmartPasteToGuestAsync(int adbPort, string text) =>
+        GuestPowerTools.PushClipboardToGuestAsync(PlatformInfo.ResolveTool(PlatformInfo.AdbName), adbPort, text);
 }
 
 /// <summary>
@@ -2147,6 +2145,7 @@ public static class DisposableSandboxManager
         Directory.CreateDirectory(dir);
         var cfg = JsonSerializer.Deserialize<VmConfig>(JsonSerializer.Serialize(baseCfg)) ?? new VmConfig();
         cfg.ActiveInstanceName = id;
+        ConfigStore.ResetSharingForNewInstance(cfg);
         cfg.IncognitoMode = true;
         cfg.VpnKillSwitchEnabled = true;
         cfg.PrivacyShutterActive = true;

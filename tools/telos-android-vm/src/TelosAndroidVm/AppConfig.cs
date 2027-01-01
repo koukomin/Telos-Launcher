@@ -75,8 +75,17 @@ public sealed class VmConfig
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool EcoModeEnabled { get; set; } = false;
     public bool UseFastSharedFolder { get; set; } = false;
-    public bool EnableClipboardSync { get; set; } = true;
-    public bool EnableNotificationForwarding { get; set; } = true;
+    public bool EnableClipboardSync { get; set; } = false;
+    public bool EnableSharedBridge { get; set; } = false;
+    // Versioned, per-feature confirmation. Missing markers on old profiles
+    // retain the requested preference but cannot authorize data transfer.
+    public int SharingConsentVersion { get; set; }
+    public bool? ClipboardSendConsent { get; set; }
+    public bool? ClipboardReceiveConsent { get; set; }
+    public bool? NotificationForwardingConsent { get; set; }
+    public bool? SharedBridgeConsent { get; set; }
+    public bool? FastSharedFolderConsent { get; set; }
+    public bool EnableNotificationForwarding { get; set; } = false;
     public bool EnableArmTranslation { get; set; } = true;
     public string DeviceSpoofProfile { get; set; } = "default"; // "default" | "pixel9" | "rog8" | "tabs9"
     public string PrivateDnsMode { get; set; } = "off"; // "off" | "adguard" | "cloudflare" | "custom"
@@ -99,7 +108,7 @@ public sealed class VmConfig
     public bool EnableVncZlib { get; set; } = true;
     public bool EnableZeroCopyMemfd { get; set; } = false;
     public bool AutoGuestTrimOnStop { get; set; } = true;
-    public bool AutoBidirectionalClipboard { get; set; } = true;
+    public bool AutoBidirectionalClipboard { get; set; } = false;
     public bool EnableBalloonReclaim { get; set; } = true;
     public bool ShowLivePerfHud { get; set; } = false;
     public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
@@ -145,6 +154,33 @@ public static class ConfigStore
         IsPortableFlagPresent || string.Equals(config?.InstallMode, "portable", StringComparison.OrdinalIgnoreCase)
             ? AppBaseDir
             : DefaultInstalledDataRoot();
+
+    public static void BeginSharingConsentReview(VmConfig config)
+    {
+        if (config.SharingConsentVersion == VmDataSharingPolicy.ConsentVersion) return;
+        ClearSharingConfirmations(config);
+        config.SharingConsentVersion = VmDataSharingPolicy.ConsentVersion;
+    }
+
+    internal static void ClearSharingConfirmations(VmConfig config)
+    {
+        config.SharingConsentVersion = 0;
+        config.ClipboardSendConsent = null;
+        config.ClipboardReceiveConsent = null;
+        config.NotificationForwardingConsent = null;
+        config.SharedBridgeConsent = null;
+        config.FastSharedFolderConsent = null;
+    }
+
+    internal static void ResetSharingForNewInstance(VmConfig config)
+    {
+        config.EnableClipboardSync = false;
+        config.AutoBidirectionalClipboard = false;
+        config.EnableNotificationForwarding = false;
+        config.EnableSharedBridge = false;
+        config.UseFastSharedFolder = false;
+        ClearSharingConfirmations(config);
+    }
 
     public static string ConfigPath()
     {
@@ -205,6 +241,7 @@ public static class ConfigStore
         {
             cfg.AdbPort = instance.AdbPort; cfg.VncPort = instance.VncPort; cfg.MonitorPort = instance.MonitorPort;
             cfg.CurrentTelosVersionConfirmed = false;
+            ResetSharingForNewInstance(cfg);
         }
         cfg.ActiveInstanceName = instance.Name;
         cfg.InstallMode = mode;
