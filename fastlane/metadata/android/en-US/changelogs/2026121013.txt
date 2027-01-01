@@ -1,0 +1,8 @@
+- fix(keyboard): keep the floating key preview touch-transparent
+- feat(keyboard): cancel offline model downloads before installation
+- test(keyboard): cover alternate case, dictionary atomic publish and row insets
+- fix(keyboard): improve IME lifecycle, repeat keys and dictionary publishing
+- feat(keyboard): improve clipboard and editing panels
+- fix(keyboard): use Compose selection modifier imports
+- feat(keyboard): improve accessible settings and offline model state
+- fix(keyboard): restore c
