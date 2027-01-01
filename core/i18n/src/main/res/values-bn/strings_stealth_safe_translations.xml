@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">সুরক্ষিত সেটিংসে প্রবেশাধিকার দেওয়া হয়েছে। পরিবর্তনের জন্য স্পষ্ট নির্বাচন প্রয়োজন।</string>
+    <string name="stealth_cloak_safe_missing">সুরক্ষিত সেটিংসে প্রবেশাধিকার নেই। Telos ডেভেলপার অপশন বা ADB পরিবর্তন করবে না।</string>
+    <string name="stealth_cloak_safe_consent">স্পষ্টভাবে নির্বাচিত অ্যাপ খুললে বা স্থায়ী মোড স্পষ্টভাবে চালু করলেই Telos পুরো ডিভাইসের ডেভেলপার অপশন, USB ADB ও ওয়্যারলেস ADB পরিবর্তন করে। পরামর্শ কখনও সেটিংস পরিবর্তন করে না। আগের নির্বাচনগুলো আবার পর্যালোচনা করুন। এই সুবিধা কখনও বাহ্যিক Shizuku-কে স্বয়ংক্রিয়ভাবে আড়াল করে না।</string>
+    <string name="stealth_cloak_safe_permanent_summary">চালু করলে প্রয়োগ হবে। Telos বারবার সেটিংস পরিবর্তন করবে না বা চিহ্নিত ম্যানুয়াল পরিবর্তন মুছে নতুন মান লিখবে না। বন্ধ করলে শুধু পরিবর্তনের মালিকানা যাচাই করা গেলে আগে রেকর্ড করা মান পুনরুদ্ধার হবে।</string>
+    <string name="stealth_cloak_safe_flags">ডেভেলপার অপশন: %1$d · USB ADB: %2$d · ওয়্যারলেস ADB: %3$d (0 = বন্ধ, 1 = চালু, −1 = অজানা)</string>
+    <string name="stealth_cloak_safe_pending">আগের পরিবর্তন বা পুনরুদ্ধার যাচাই করা যায়নি। Android-এর ডেভেলপার অপশন পর্যালোচনা করুন; Telos কোন ফ্ল্যাগ চালু করতে হবে তা অনুমান করবে না।</string>
+    <string name="stealth_cloak_safe_restore">রেকর্ড করা মান পুনরুদ্ধার করুন</string>
+    <string name="stealth_cloak_safe_forget">অমীমাংসিত অবস্থা ভুলে যান (সেটিংসে কোনও পরিবর্তন নয়)</string>
+    <string name="stealth_cloak_safe_suggested">প্রস্তাবিত</string>
+    <string name="stealth_cloak_safe_suggestions">%1$dটি নতুন পরামর্শ। স্পষ্টভাবে নির্বাচন না করা পর্যন্ত সেটিংস অপরিবর্তিত থাকবে।</string>
+</resources>
