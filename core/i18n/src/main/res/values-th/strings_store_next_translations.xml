@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">ประวัติเวอร์ชัน</string>
+    <string name="store_history_read_only">ประวัติแหล่งที่มาแบบอ่านอย่างเดียว Telos ยังไม่ได้ตรวจสอบ APK รุ่นเก่าเพื่อการติดตั้ง การเปิดรุ่นเผยแพร่จะไม่ติดตั้งแอปหรือย้อนกลับไปเป็นรุ่นก่อนหน้า</string>
+    <string name="store_history_pinned">แอปถูกปักหมุด การอัปเดตอัตโนมัติหยุดชั่วคราว</string>
+    <string name="store_history_skipped">เวอร์ชันที่ข้าม: %1$s</string>
+    <string name="store_history_loading">กำลังโหลดประวัติเวอร์ชัน…</string>
+    <string name="store_history_unsupported">ขณะนี้ประวัติเวอร์ชันรองรับเฉพาะแหล่งที่มา GitHub แหล่งที่มานี้ไม่มีรายการประวัติที่รองรับ</string>
+    <string name="store_history_stale">ไม่สามารถรีเฟรช กำลังแสดงประวัติที่ดึงมาแล้ว</string>
+    <string name="store_history_scope">บันทึกการเผยแพร่ GitHub ล่าสุดสูงสุด 30 รายการ ตามการตั้งค่ารุ่นก่อนเผยแพร่ การจับคู่ APK ใช้ตัวกรองปัจจุบัน</string>
+    <string name="store_history_fetched">ดึงข้อมูลเมื่อ %1$s</string>
+    <string name="store_history_cached">แคชเมื่อ %1$s</string>
+    <string name="store_history_empty">ไม่มีรุ่นที่เผยแพร่ตรงกับการตั้งค่าปัจจุบัน</string>
+    <string name="store_history_more">อาจมีรุ่นเผยแพร่เพิ่มเติมบน GitHub</string>
+    <string name="store_history_refresh">รีเฟรชประวัติ</string>
+    <string name="store_history_prerelease">รุ่นก่อนเผยแพร่</string>
+    <string name="store_history_no_asset">ไม่มีชื่อไฟล์ APK ตรงกับตัวกรองแหล่งที่มาและอุปกรณ์ปัจจุบัน</string>
+    <string name="store_history_asset">ชื่อไฟล์ APK ที่ตรงกัน: %1$s</string>
+    <string name="store_history_digest">SHA-256 ที่แหล่งที่มารายงาน (ยังไม่ได้ยืนยัน): %1$s</string>
+    <string name="store_history_open_release">เปิดรุ่นเผยแพร่ที่แหล่งที่มา</string>
+    <string name="store_history_access">GitHub ปฏิเสธการเข้าถึงหรือถึงขีดจำกัดคำขอ ตรวจสอบโทเค็นหรือลองอีกครั้งภายหลัง</string>
+    <string name="store_history_not_accessible">ไม่สามารถเข้าถึงประวัติการเผยแพร่ ตรวจสอบ URL ของที่เก็บและสิทธิ์</string>
+    <string name="store_history_invalid_filter">ตัวกรองชื่อไฟล์ APK ไม่ใช่นิพจน์ปกติที่ถูกต้อง</string>
+    <string name="store_history_error">ไม่สามารถโหลดประวัติเวอร์ชัน ลองอีกครั้ง</string>
+    <string name="store_discover_curated">คอลเลกชันที่คัดสรร</string>
+    <string name="store_discover_offline_hint">ชื่อแอปและแหล่งที่มาพร้อมใช้งานแบบออฟไลน์ รายละเอียดรุ่นเผยแพร่มาจากการตรวจสอบแอปที่ติดตามซึ่งบันทึกไว้และอาจไม่เป็นปัจจุบัน</string>
+    <string name="store_discover_recent">รุ่นเผยแพร่ล่าสุด (30 วัน)</string>
+    <string name="store_discover_recent_hint">อ้างอิงวันที่เผยแพร่จากแหล่งที่มาที่บันทึกไว้ ไม่รวมแอปที่ไม่ทราบวันที่เผยแพร่และไม่มีการตรวจสอบที่สำเร็จ ข้อมูลที่บันทึกไว้อาจไม่เป็นปัจจุบัน</string>
+    <string name="store_discover_recent_empty">ไม่มีรุ่นเผยแพร่ที่บันทึกไว้ซึ่งเผยแพร่ในช่วง 30 วันที่ผ่านมา</string>
+    <string name="store_discover_cached_version">รุ่นเผยแพร่ที่บันทึกไว้: %1$s</string>
+    <string name="store_discover_published">เผยแพร่: %1$s</string>
+    <string name="store_discover_cached_checked">ตรวจสอบสำเร็จครั้งล่าสุด: %1$s</string>
+    <string name="store_discover_uncached">ไม่มีข้อมูลรุ่นเผยแพร่ที่บันทึกไว้</string>
+</resources>

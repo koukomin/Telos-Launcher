@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Sejarah versi</string>
+    <string name="store_history_read_only">Sejarah sumber baca sahaja. APK lama belum disahkan untuk pemasangan oleh Telos. Membuka keluaran tidak memasang atau mengembalikan aplikasi kepada versi sebelumnya.</string>
+    <string name="store_history_pinned">Aplikasi disematkan; kemas kini automatik dijeda.</string>
+    <string name="store_history_skipped">Versi yang dilangkau: %1$s</string>
+    <string name="store_history_loading">Memuatkan sejarah versi…</string>
+    <string name="store_history_unsupported">Sejarah versi kini hanya tersedia untuk sumber GitHub. Sumber ini tidak mempunyai senarai sejarah yang disokong.</string>
+    <string name="store_history_stale">Tidak dapat memuat semula. Memaparkan sejarah yang diperoleh sebelum ini.</string>
+    <string name="store_history_scope">Sehingga 30 rekod keluaran GitHub terkini, mengikut tetapan prakeluaran. Padanan APK menggunakan penapis semasa.</string>
+    <string name="store_history_fetched">Diperoleh pada %1$s</string>
+    <string name="store_history_cached">Disimpan dalam cache pada %1$s</string>
+    <string name="store_history_empty">Tiada keluaran diterbitkan yang sepadan dengan tetapan semasa.</string>
+    <string name="store_history_more">Lebih banyak keluaran mungkin tersedia di GitHub.</string>
+    <string name="store_history_refresh">Muat semula sejarah</string>
+    <string name="store_history_prerelease">Prakeluaran</string>
+    <string name="store_history_no_asset">Tiada nama fail APK sepadan dengan penapis sumber dan peranti semasa.</string>
+    <string name="store_history_asset">Nama fail APK sepadan: %1$s</string>
+    <string name="store_history_digest">SHA-256 dilaporkan oleh sumber (belum disahkan): %1$s</string>
+    <string name="store_history_open_release">Buka keluaran sumber</string>
+    <string name="store_history_access">GitHub menolak akses atau mencapai had permintaan. Semak token anda atau cuba lagi kemudian.</string>
+    <string name="store_history_not_accessible">Sejarah keluaran tidak dapat diakses. Semak URL repositori dan keizinan.</string>
+    <string name="store_history_invalid_filter">Penapis nama fail APK bukan ungkapan biasa yang sah.</string>
+    <string name="store_history_error">Tidak dapat memuatkan sejarah versi. Cuba lagi.</string>
+    <string name="store_discover_curated">Koleksi terpilih</string>
+    <string name="store_discover_offline_hint">Nama dan sumber aplikasi tersedia di luar talian. Butiran keluaran datang daripada semakan tersimpan aplikasi yang dijejaki dan mungkin sudah lapuk.</string>
+    <string name="store_discover_recent">Keluaran terkini (30 hari)</string>
+    <string name="store_discover_recent_hint">Berdasarkan tarikh penerbitan sumber yang disimpan. Aplikasi tanpa tarikh penerbitan yang diketahui dan semakan yang berjaya tidak disertakan. Maklumat tersimpan mungkin sudah lapuk.</string>
+    <string name="store_discover_recent_empty">Tiada keluaran tersimpan yang diterbitkan dalam 30 hari terakhir.</string>
+    <string name="store_discover_cached_version">Keluaran tersimpan: %1$s</string>
+    <string name="store_discover_published">Diterbitkan: %1$s</string>
+    <string name="store_discover_cached_checked">Semakan berjaya terakhir: %1$s</string>
+    <string name="store_discover_uncached">Tiada maklumat keluaran tersimpan</string>
+</resources>

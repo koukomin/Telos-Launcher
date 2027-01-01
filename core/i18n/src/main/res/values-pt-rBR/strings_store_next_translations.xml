@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Histórico de versões</string>
+    <string name="store_history_read_only">Histórico da fonte somente para leitura. Os APKs anteriores não foram verificados pelo Telos para instalação. Abrir uma versão publicada não instala nem reverte um aplicativo.</string>
+    <string name="store_history_pinned">O aplicativo está fixado; as atualizações automáticas estão pausadas.</string>
+    <string name="store_history_skipped">Versão ignorada: %1$s</string>
+    <string name="store_history_loading">Carregando o histórico de versões…</string>
+    <string name="store_history_unsupported">O histórico de versões está disponível atualmente apenas para fontes GitHub. Esta fonte não possui uma lista de histórico compatível.</string>
+    <string name="store_history_stale">Não foi possível atualizar. Exibindo o histórico obtido anteriormente.</string>
+    <string name="store_history_scope">Até 30 registros recentes de versões publicadas no GitHub, respeitando a configuração de pré-lançamentos. A correspondência de APKs usa os filtros atuais.</string>
+    <string name="store_history_fetched">Obtido em %1$s</string>
+    <string name="store_history_cached">Em cache desde %1$s</string>
+    <string name="store_history_empty">Nenhuma versão publicada corresponde às configurações atuais.</string>
+    <string name="store_history_more">Mais versões publicadas podem estar disponíveis no GitHub.</string>
+    <string name="store_history_refresh">Atualizar histórico</string>
+    <string name="store_history_prerelease">Pré-lançamento</string>
+    <string name="store_history_no_asset">Nenhum nome de arquivo APK corresponde aos filtros atuais da fonte e do dispositivo.</string>
+    <string name="store_history_asset">Nome de arquivo APK correspondente: %1$s</string>
+    <string name="store_history_digest">SHA-256 informado pela fonte (não verificado): %1$s</string>
+    <string name="store_history_open_release">Abrir versão publicada na fonte</string>
+    <string name="store_history_access">O GitHub negou o acesso ou atingiu o limite de solicitações. Verifique seu token ou tente novamente mais tarde.</string>
+    <string name="store_history_not_accessible">Não foi possível acessar o histórico de versões publicadas. Verifique a URL do repositório e as permissões.</string>
+    <string name="store_history_invalid_filter">O filtro de nomes de arquivos APK não é uma expressão regular válida.</string>
+    <string name="store_history_error">Não foi possível carregar o histórico de versões. Tente novamente.</string>
+    <string name="store_discover_curated">Coleções selecionadas</string>
+    <string name="store_discover_offline_hint">Os nomes e as fontes dos aplicativos estão disponíveis offline. Os detalhes das versões vêm de verificações salvas dos aplicativos acompanhados e podem estar desatualizados.</string>
+    <string name="store_discover_recent">Versões recentes (30 dias)</string>
+    <string name="store_discover_recent_hint">Com base nas datas de publicação salvas das fontes. Aplicativos sem data de publicação conhecida e sem verificação bem-sucedida não são incluídos. As informações salvas podem estar desatualizadas.</string>
+    <string name="store_discover_recent_empty">Não há versões salvas publicadas nos últimos 30 dias.</string>
+    <string name="store_discover_cached_version">Versão salva: %1$s</string>
+    <string name="store_discover_published">Publicado: %1$s</string>
+    <string name="store_discover_cached_checked">Última verificação bem-sucedida: %1$s</string>
+    <string name="store_discover_uncached">Sem informações de versão salvas</string>
+</resources>
