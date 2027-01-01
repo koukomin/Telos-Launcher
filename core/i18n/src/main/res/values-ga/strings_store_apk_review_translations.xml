@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Athbhreithnigh comhaid APK</string>
+    <string name="store_apk_review_scope">Comhaid APK roghnaithe: %1$d</string>
+    <string name="store_apk_review_caution">Léann an chigireacht seo comhaid APK áitiúla, ní iompar an aip ná iontaofacht an fhorbróra. Aithníonn méarlorg SHA-256 bearta nó teastas; ní chruthaíonn sé sábháilteacht. Baineann comparáid na sínitheoirí leis an úsáideoir reatha Android amháin. Seiceálann Android incháilitheacht na suiteála, an slabhra sínithe san áireamh. D’fhéadfadh meiteashonraí na bpacáistí scoilte a bheith ar iarraidh.</string>
+    <string name="store_apk_review_file_sha">SHA-256 an chomhaid</string>
+    <string name="store_apk_review_signer_sha">Méarloirg SHA-256 na dteastas sínithe reatha</string>
+    <string name="store_apk_review_unavailable">Níl sé ar fáil</string>
+    <string name="store_apk_review_same_signers">Meaitseálann an tacar reatha sínitheoirí a breathnaíodh an aip suiteáilte.</string>
+    <string name="store_apk_review_related_signers">Breathnaíodh stair teastas sínithe gaolmhar. Níor deimhníodh incháilitheacht an nuashonraithe.</string>
+    <string name="store_apk_review_different_signers">Tá na teastais sínithe reatha éagsúil; níor breathnaíodh gaol díreach sa slabhra sínithe.</string>
+    <string name="store_apk_review_no_visible">Níl aon aip suiteáilte infheicthe le cur i gcomparáid don úsáideoir Android seo.</string>
+    <string name="store_apk_review_unverified">Níl faisnéis sínithe ná comparáid le sínitheoirí an aip suiteáilte ar fáil.</string>
+    <string name="store_apk_review_manifest_unavailable">Níorbh fhéidir na ceadanna iarrtha a léamh ón APK seo. Níl a líon ar eolas; ní nialas é.</string>
+    <string name="store_apk_review_permissions">Ceadanna a iarrtar san APK seo: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Folaigh ainmneacha ceadanna</string>
+    <string name="store_apk_review_show_permissions">Taispeáin ainmneacha na gceadanna uile</string>
+    <string name="store_apk_review_handoff_failed">Níl aon suiteálaí pacáiste Android ar fáil.</string>
+</resources>
