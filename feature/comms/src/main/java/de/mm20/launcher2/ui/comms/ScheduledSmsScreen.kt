@@ -38,10 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.serialization.Serializable
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 @Serializable
 data object ScheduledSmsRoute : NavKey
@@ -54,10 +52,15 @@ fun ScheduledSmsScreen() {
     var items by remember { mutableStateOf(ScheduledSmsStore.list(context)) }
     var number by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
-    val fmt = remember { SimpleDateFormat("d MMM HH:mm", Locale.getDefault()) }
+    val fmt = remember {
+        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+    }
+    var pendingCancel by remember { mutableStateOf<de.mm20.launcher2.comms.sms.ScheduledSms?>(null) }
     var exact by remember { mutableStateOf(ScheduledSmsStore.canScheduleExact(context)) }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
         exact = ScheduledSmsStore.canScheduleExact(context)
+        // Messages sent while this screen was away must not linger as still scheduled.
+        items = ScheduledSmsStore.list(context)
     }
     var smsGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED)
@@ -65,9 +68,13 @@ fun ScheduledSmsScreen() {
     val smsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { smsGranted = it }
     val sims = remember { SmsSims.active(context) }
     var simId by remember { mutableStateOf(-1) }
-    // preselect the SIM used last for this number (or the system default)
+    var simChosenManually by remember { mutableStateOf(false) }
+    // preselect the SIM used last for this number (or the system default), but never
+    // override a SIM the user picked by hand while they keep typing the number
     androidx.compose.runtime.LaunchedEffect(number, sims) {
-        if (sims.size >= 2) simId = SmsSims.preselected(context, number.trim(), sims)?.subId ?: sims.first().subId
+        if (sims.size >= 2 && !simChosenManually) {
+            simId = SmsSims.preselected(context, number.trim(), sims)?.subId ?: sims.first().subId
+        }
     }
     val canSave = number.isNotBlank() && body.isNotBlank() && encryptionEnabled != null
     PreferenceScreen(title = { Text(stringResource(I18nR.string.hc_scheduled_sms)) }) {
@@ -118,7 +125,7 @@ fun ScheduledSmsScreen() {
             )
         }
         if (sims.size >= 2) item {
-            SimChooser(sims, simId, { simId = it }, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            SimChooser(sims, simId, { simId = it; simChosenManually = true }, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -151,12 +158,13 @@ fun ScheduledSmsScreen() {
                                     items = ScheduledSmsStore.list(context)
                                     number = ""
                                     body = ""
+                                    simChosenManually = false""
                                     Toast.makeText(context, I18nR.string.au_messages_scheduled_saved, Toast.LENGTH_SHORT).show()
                                 }
                             },
                             cal.get(Calendar.HOUR_OF_DAY),
                             cal.get(Calendar.MINUTE),
-                            true,
+                            android.text.format.DateFormat.is24HourFormat(context),
                         ).show()
                     },
                     cal.get(Calendar.YEAR),
@@ -183,16 +191,37 @@ fun ScheduledSmsScreen() {
                 ListItem(
                     supportingContent = {
                         val simLabel = sims.firstOrNull { it.subId == sms.subId }?.label
-                        Text("${fmt.format(Date(sms.atEpochMs))}${if (simLabel != null) " · $simLabel" else ""} · ${sms.body}")
+                        Text(
+                            "${fmt.format(Date(sms.atEpochMs))}${if (simLabel != null) " · $simLabel" else ""} · ${sms.body}",
+                            maxLines = 3,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
                     },
                     trailingContent = {
-                        TextButton(onClick = {
-                            ScheduledSmsStore.remove(context, sms.id)
-                            items = ScheduledSmsStore.list(context)
-                        }) { Text(stringResource(I18nR.string.hc_cancel)) }
+                        TextButton(onClick = { pendingCancel = sms }) {
+                            Text(stringResource(I18nR.string.hc_cancel))
+                        }
                     },
                 ) { Text(sms.number) }
             }
         }
+    }
+    pendingCancel?.let { sms ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingCancel = null },
+            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+            title = { de.mm20.launcher2.ui.component.TelosCyberHeading { Text(stringResource(I18nR.string.messages_cancel_scheduled)) } },
+            text = { Text(sms.body, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+            confirmButton = {
+                TextButton(onClick = {
+                    ScheduledSmsStore.remove(context, sms.id)
+                    items = ScheduledSmsStore.list(context)
+                    pendingCancel = null
+                }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCancel = null }) { Text(stringResource(I18nR.string.hc_back)) }
+            },
+        )
     }
 }

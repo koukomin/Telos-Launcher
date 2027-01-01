@@ -18,14 +18,26 @@ class ComposeSmsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val number = intent.data?.schemeSpecificPart?.substringBefore('?')?.takeIf { it.isNotBlank() }.orEmpty()
+        // sms:+3069...,+3069...?body=... — decode and normalize group recipients to the
+        // comma-space form the conversation list uses, instead of one invalid "number".
+        val number = intent.data?.schemeSpecificPart?.substringBefore('?')
+            ?.let { runCatching { Uri.decode(it) }.getOrDefault(it) }
+            ?.split(',', ';')?.map { it.trim() }?.filter { it.isNotBlank() }
+            ?.joinToString(", ").orEmpty()
         val query = intent.data?.let { runCatching { Uri.parse("x://x?" + it.schemeSpecificPart.substringAfter('?', "")) }.getOrNull() }
         val body = intent.getStringExtra("sms_body")
             ?: intent.getStringExtra(Intent.EXTRA_TEXT)
             ?: query?.getQueryParameter("body")
+            ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
             ?: ""
-        val shared = copyShared()
+        // Copying shared files (up to 25 MB each) must not block the main thread.
+        Thread {
+            val shared = copyShared()
+            runOnUiThread { if (!isFinishing && !isDestroyed) forward(number, body, shared) }
+        }.start()
+    }
 
+    private fun forward(number: String, body: String, shared: List<Uri>) {
         val forward = Intent().setClassName(packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
             .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_COMMS)
             .putExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB, "messages")
@@ -52,16 +64,36 @@ class ComposeSmsActivity : Activity() {
         // earlier copies are not needed any more
         dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 60 * 60_000 }?.forEach { it.delete() }
         return uris.take(10).mapIndexedNotNull { i, uri ->
+            var file: File? = null
             runCatching {
-                val file = File(dir, "${System.currentTimeMillis()}_$i")
-                contentResolver.openInputStream(uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
-                if (file.length() > 25L * 1024 * 1024) { file.delete(); return@runCatching null }
-                // keep the type: it is derived from the original
-                val type = contentResolver.getType(uri)
-                val named = File(dir, file.name + (type?.substringAfter('/')?.let { ".$it" } ?: ""))
-                file.renameTo(named)
+                val target = File(dir, "${System.currentTimeMillis()}_$i").also { file = it }
+                val input = contentResolver.openInputStream(uri) ?: return@runCatching null
+                input.use { stream ->
+                    target.outputStream().use { output ->
+                        // Enforce the cap while copying, not after a huge file is already written.
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val read = stream.read(buffer)
+                            if (read < 0) break
+                            total += read
+                            if (total > 25L * 1024 * 1024) return@runCatching null
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                }
+                if (target.length() == 0L) return@runCatching null
+                // keep the type: it is derived from the original (sanitized extension only)
+                val extension = contentResolver.getType(uri)?.substringAfter('/')
+                    ?.filter { it.isLetterOrDigit() }?.take(8)?.takeIf { it.isNotEmpty() }
+                val named = if (extension == null) target else File(dir, target.name + "." + extension)
+                if (named != target && !target.renameTo(named)) return@runCatching null
+                file = named
                 FileProvider.getUriForFile(this, "$packageName.fileprovider", named)
-            }.getOrNull()
+            }.getOrElse {
+                file?.delete()
+                null
+            } ?: run { file?.delete(); null }
         }
     }
 
