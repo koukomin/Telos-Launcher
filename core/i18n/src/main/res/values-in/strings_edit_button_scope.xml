@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Tombol untuk menata ulang favorit</string>
+    <string name="preference_widgets_edit_button">Tombol untuk mengedit widget</string>
+    <string name="preference_favorites_widget_edit_button">Tombol edit widget favorit</string>
+</resources>

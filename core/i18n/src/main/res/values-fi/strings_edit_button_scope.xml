@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Suosikkien järjestelypainike</string>
+    <string name="preference_widgets_edit_button">Vidgetien muokkauspainike</string>
+    <string name="preference_favorites_widget_edit_button">Suosikkividgetin muokkauspainike</string>
+</resources>
