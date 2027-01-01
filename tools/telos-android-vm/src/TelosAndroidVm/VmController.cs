@@ -18,6 +18,7 @@ public sealed class VmController : IDisposable
     private volatile bool _transitioning;
     private volatile bool _disposed;
     private int _runningAdbPort;
+    private GuestNetworkMode _activeGuestNetworkMode = GuestNetworkMode.Offline;
     private Task? _stdoutDrain;
     private Task<string>? _stderrDrain;
     private readonly SemaphoreSlim _telosUpdateGate = new(1, 1);
@@ -31,6 +32,7 @@ public sealed class VmController : IDisposable
     public bool IsTransitioning => _transitioning;
     public bool IsPaused { get; private set; }
     public bool AdbReady { get; private set; }
+    internal GuestNetworkMode? ActiveGuestNetworkMode => IsRunning ? _activeGuestNetworkMode : null;
     public string ActiveAccel { get; private set; } = "auto";
 
     private readonly List<Process> _appWindows = new();
@@ -127,6 +129,8 @@ public sealed class VmController : IDisposable
     private async Task StartCoreAsync(VmConfig cfg, string passphrase,
         IProgress<(double Percent, string Status)>? dlProgress, CancellationToken ct)
     {
+        // Snapshot the policy before any async startup work; UI edits are for the next process.
+        var guestNetworkMode = GuestNetworkPolicy.Resolve(cfg.NetworkThrottleProfile, cfg.VpnKillSwitchEnabled);
         VmHostSafety.ValidateLoopbackPorts(cfg.AdbPort, cfg.VncPort, cfg.MonitorPort, checkAvailability: true);
         ct.ThrowIfCancellationRequested();
         var qemu = PlatformInfo.ResolveTool(PlatformInfo.QemuBinaryName);
@@ -245,7 +249,9 @@ public sealed class VmController : IDisposable
 
             // Static USB Passthrough (e.g., UVC webcam for Telos Camera)
             var usbList = cfg.UsbPassthroughDevices ?? new List<string>();
-            foreach (var rawId in usbList)
+            if (!GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) && usbList.Count > 0)
+                Log?.Invoke("Physical USB passthrough is disabled in this network mode; saved choices are retained.");
+            foreach (var rawId in GuestNetworkPolicy.AllowsPhysicalUsb(guestNetworkMode) ? usbList : Enumerable.Empty<string>())
             {
                 if (UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
                 {
@@ -310,8 +316,8 @@ public sealed class VmController : IDisposable
                 sb.Append("-boot order=c ");
             }
 
-            sb.Append($"-netdev user,id=net0,hostfwd=tcp:127.0.0.1:{cfg.AdbPort}-:5555 ");
-            sb.Append("-device virtio-net-pci,netdev=net0 -device virtio-serial-pci -serial null -no-reboot");
+            sb.Append(GuestNetworkPolicy.BuildQemuArgs(guestNetworkMode, cfg.AdbPort));
+            sb.Append("-device virtio-serial-pci -serial null -no-reboot");
 
             var psi = new ProcessStartInfo
             {
@@ -328,8 +334,10 @@ public sealed class VmController : IDisposable
             ct.ThrowIfCancellationRequested();
             _bootWatch.Restart();
             var process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
+            _activeGuestNetworkMode = guestNetworkMode;
             _qemu = process;
-            _runningAdbPort = cfg.AdbPort;
+            _runningAdbPort = GuestNetworkPolicy.AllowsAdb(guestNetworkMode) ? cfg.AdbPort : 0;
+            Log?.Invoke($"Guest network: {GuestNetworkPolicy.Describe(guestNetworkMode)}.");
             // Redirected pipes must be drained for the lifetime of the exact process, or
             // sufficiently verbose QEMU can block forever on its full stdout/stderr pipe.
             _stdoutDrain = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
@@ -350,7 +358,9 @@ public sealed class VmController : IDisposable
             Log?.Invoke(Vnc.IsConnected ? "Built-in VM display connected." : "Display unavailable; Android boot continues. Use reconnect to retry.");
 
             // Optional Warm-Boot instant resume from saved telos-warm state
-            if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
+            if (cfg.WarmBootEnabled && !GuestNetworkPolicy.AllowsWarmBoot(guestNetworkMode))
+                Log?.Invoke("Warm-Boot skipped in this guest network mode; booting cold.");
+            if (cfg.WarmBootEnabled && !cfg.IncognitoMode && GuestNetworkPolicy.AllowsWarmBoot(guestNetworkMode))
             {
                 try
                 {
@@ -375,8 +385,18 @@ public sealed class VmController : IDisposable
             StorageEngine.WipeSecretFile(secretFile);
         }
 
-        // Wait for Android ADB + auto-install Telos in background without blocking the live screen
+        // Offline has no virtual NIC or ADB listener. The built-in display and
+        // process controls still work; do not probe unrelated host ports.
         ct.ThrowIfCancellationRequested();
+        if (!GuestNetworkPolicy.AllowsAdb(guestNetworkMode))
+        {
+            _bootWatch.Stop();
+            LastBootMs = 0;
+            Log?.Invoke("Offline: ADB, automatic guest install and ADB-based bridges are disabled for this boot.");
+            return;
+        }
+
+        // Wait for Android ADB + auto-install Telos in background without blocking the live screen
         _bootCts?.Cancel();
         _bootCts?.Dispose();
         _bootCts = new CancellationTokenSource();
@@ -822,6 +842,11 @@ public sealed class VmController : IDisposable
 
     public void LaunchScrcpyWindow(VmConfig cfg, string? scrcpyPath = null)
     {
+        if (!IsRunning || !AdbReady || cfg.AdbPort != _runningAdbPort)
+        {
+            Log?.Invoke("ADB is not available for the active guest; scrcpy was not started.");
+            return;
+        }
         if (_scrcpy != null && !_scrcpy.HasExited) return;
         var scrcpy = scrcpyPath ?? PlatformInfo.ResolveTool(PlatformInfo.ScrcpyName);
         try
@@ -860,6 +885,8 @@ public sealed class VmController : IDisposable
     public async Task<string> AttachUsbDeviceAsync(string rawId)
     {
         if (!IsRunning) return "VM not running (saved for next boot).";
+        if (!GuestNetworkPolicy.AllowsPhysicalUsb(ActiveGuestNetworkMode))
+            return "Physical USB passthrough is disabled in the active guest network mode.";
         if (!UsbPassthroughManager.TryParseId(rawId, out var vid, out var pid))
             return "Invalid USB VID:PID.";
         var devId = UsbPassthroughManager.BuildQemuDeviceId(vid, pid);
@@ -1215,7 +1242,7 @@ public sealed class VmController : IDisposable
                 {
                     try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort)); } catch { }
                 }
-                if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
+                if (cfg.WarmBootEnabled && !cfg.IncognitoMode && GuestNetworkPolicy.AllowsWarmBoot(ActiveGuestNetworkMode))
                 {
                     try
                     {

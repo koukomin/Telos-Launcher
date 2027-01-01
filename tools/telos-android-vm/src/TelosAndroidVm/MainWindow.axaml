@@ -863,17 +863,19 @@
                                 <TextBlock Text="Curated FOSS App Store &amp; Per-App Net Control" FontSize="14" FontWeight="SemiBold" />
                                 <ListBox x:Name="CatalogAppsList" Height="96" Background="#070B12" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="8" />
                                 <Button x:Name="BtnInstallCatalogApp" Classes="emerald" Content="Download &amp; Pre-Flight Install" Click="InstallCatalogApp_Click" HorizontalAlignment="Left" />
-                                <Grid ColumnDefinitions="*,8,105,8,Auto">
+                                <TextBlock Text="Guest network mode (full stop/start required)" FontSize="12" FontWeight="SemiBold" />
+                                <ComboBox x:Name="NetThrottleCombo" SelectedIndex="0" SelectionChanged="NetThrottle_Changed" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="Internet (no rate shaping)" Tag="unlimited" />
+                                    <ComboBoxItem Content="Isolated (localhost ADB only)" Tag="restricted" />
+                                    <ComboBoxItem Content="Offline (no virtual NIC or ADB)" Tag="offline" />
+                                </ComboBox>
+                                <TextBlock x:Name="GuestNetworkModeStatusText" Text="" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <TextBlock Text="Isolation blocks guest IP egress, not host-side activity or shared data channels. Physical USB passthrough and automatic warm boot are disabled in Isolated/Offline." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="*,8,Auto">
                                     <TextBox x:Name="NetRulePkgBox" Grid.Column="0" Classes="dark" Watermark="Package to restrict" />
-                                    <ComboBox x:Name="NetThrottleCombo" Grid.Column="2" SelectedIndex="0" SelectionChanged="NetThrottle_Changed" HorizontalAlignment="Stretch">
-                                        <ComboBoxItem Content="Unlimited" Tag="unlimited" />
-                                        <ComboBoxItem Content="4G" Tag="4g" />
-                                        <ComboBoxItem Content="3G" Tag="3g" />
-                                        <ComboBoxItem Content="Offline" Tag="offline" />
-                                    </ComboBox>
-                                    <Button x:Name="BtnToggleNetBlock" Grid.Column="4" Classes="secondary" Content="Restrict" Click="ToggleNetBlock_Click" />
+                                    <Button x:Name="BtnToggleNetBlock" Grid.Column="2" Classes="secondary" Content="Background rule" Click="ToggleNetBlock_Click" />
                                 </Grid>
-                                <TextBlock x:Name="NetRuleStatusText" Text="Network: Unlimited" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <TextBlock x:Name="NetRuleStatusText" Text="Android background-data policy (not a firewall)." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -889,7 +891,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="6">
                                     <CheckBox x:Name="PerfGamepadBridgeCheck" Content="Real Gamepad Passthrough (XInput / /dev/input/js0)" Click="PerfectionPolicy_Changed" />
-                                    <CheckBox x:Name="PerfVpnKillSwitchCheck" Content="Guest VPN Kill-Switch (block non-VPN traffic)" Click="PerfectionPolicy_Changed" />
+                                    <TextBlock Text="Guest isolation is configured above; it is not VPN-aware." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -1216,7 +1218,7 @@
                         <Border Grid.Column="2" Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Disposable Sandbox (1-Click Ephemeral VM)" FontSize="14" FontWeight="SemiBold" />
-                                <TextBlock Text="Spawns an isolated throwaway profile with Incognito, AdGuard DNS, Privacy Shutter, and VPN Kill-Switch pre-armed. Wipes cleanly on destroy." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <TextBlock Text="Creates a throwaway profile with Incognito, AdGuard DNS, Privacy Shutter and guest network isolation requested for its next start." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button Classes="primary" Content="Create Sandbox Profile" Click="CreateSandbox_Click" />
                                     <Button Classes="danger" Content="Wipe All Sandboxes" Click="WipeSandboxes_Click" />

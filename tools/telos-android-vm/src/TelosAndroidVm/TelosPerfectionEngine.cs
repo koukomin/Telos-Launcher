@@ -975,7 +975,7 @@ public sealed class LiveLogcatStreamer : IDisposable
 }
 
 /// <summary>
-/// Guest HTTP/HTTPS debugging proxy toggle, CA cert helper &amp; Android VPN kill-switch control.
+/// Guest HTTP/HTTPS debugging proxy toggle and CA certificate helper.
 /// </summary>
 public static class GuestProxyAndVpnHelper
 {
@@ -1008,17 +1008,7 @@ public static class GuestProxyAndVpnHelper
         return $"CA cert pushed to /sdcard/Download/{safeName}. Install via Settings → Security → Encryption & credentials.";
     }
 
-    public static async Task<string> SetVpnKillSwitchAsync(int adbPort, bool enable)
-    {
-        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-        var serial = $"127.0.0.1:{adbPort}";
-        await GuestPowerTools.RunAdbAsync(adb, new[] { "-s", serial, "shell", "settings", "put", "global", "always_on_vpn_lockdown", enable ? "1" : "0" });
-        var tunCheck = await AdbTcpClient.SendShellAsync(adbPort, "ip link show tun0 2>/dev/null || ip link show wg0 2>/dev/null", 1500);
-        bool hasTun = !string.IsNullOrWhiteSpace(tunCheck);
-        return enable
-            ? (hasTun ? "VPN Kill-Switch ON (tunnel active, non-VPN traffic blocked)." : "VPN Kill-Switch ON (no tun0/wg0 detected yet — traffic will be blocked until VPN connects).")
-            : "VPN Kill-Switch OFF.";
-    }
+
 }
 
 // ============================================================================
@@ -2237,7 +2227,7 @@ public static class PresetProfileManager
         cfg.CpuCores = Math.Clamp(p.CpuCores, 1, Math.Max(2, Environment.ProcessorCount));
         cfg.DisplayRefreshHz = p.DisplayRefreshHz is 60 or 90 or 120 or 144 ? p.DisplayRefreshHz : 60;
         cfg.VncScaleQuality = p.VncScaleQuality is "high" or "balanced" or "fast" ? p.VncScaleQuality : "balanced";
-        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "offline" ? p.NetworkThrottleProfile : "unlimited";
+        cfg.NetworkThrottleProfile = p.NetworkThrottleProfile is "unlimited" or "4g" or "3g" or "restricted" or "offline" ? p.NetworkThrottleProfile : "restricted";
         cfg.PrivateDnsMode = p.PrivateDnsMode is "off" or "adguard" or "cloudflare" or "custom" ? p.PrivateDnsMode : "off";
         cfg.EcoModeEnabled = p.EcoModeEnabled;
         cfg.PrivacyShutterActive = p.PrivacyShutterActive;
@@ -2250,7 +2240,7 @@ public static class PresetProfileManager
             await AndroidQuickControlsHelper.SetAnimationScaleAsync(cfg.AdbPort, p.AnimationScale);
             await FormFactorHelper.ApplyPresetAsync(cfg.AdbPort, p.FormFactorId);
         }
-        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}).";
+        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}). Guest network mode applies on the next full VM start.";
     }
 
     public static void ExportPreset(TelosPresetProfile p, string filePath) =>

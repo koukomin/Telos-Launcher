@@ -102,7 +102,7 @@ public sealed class VmConfig
     public bool AutoBidirectionalClipboard { get; set; } = true;
     public bool EnableBalloonReclaim { get; set; } = true;
     public bool ShowLivePerfHud { get; set; } = false;
-    public string NetworkThrottleProfile { get; set; } = "unlimited"; // "unlimited" | "4g" | "3g" | "offline"
+    public string NetworkThrottleProfile { get; set; } = "unlimited"; // Internet, restricted or offline; old 4g/3g aliases are retained
     public bool InputSyncBroadcast { get; set; } = false;
 
     // Perfection Pack
@@ -111,7 +111,7 @@ public sealed class VmConfig
     public bool PrivacyShutterActive { get; set; } = false;
     public bool AutoMuteOnHostCall { get; set; } = false;
     public bool GamepadBridgeEnabled { get; set; } = false;
-    public bool VpnKillSwitchEnabled { get; set; } = false;
+    public bool VpnKillSwitchEnabled { get; set; } = false; // Legacy saved isolation request, not VPN-aware lockdown.
     public string GuestHttpProxy { get; set; } = string.Empty;
 }
 
@@ -328,8 +328,8 @@ public static class ConfigStore
         cfg.CustomPrivateDnsHost ??= string.Empty;
         cfg.LastHostFingerprint ??= string.Empty;
         cfg.UsbPassthroughDevices ??= new List<string>();
-        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "offline"))
-            cfg.NetworkThrottleProfile = "unlimited";
+        if (cfg.NetworkThrottleProfile is not ("unlimited" or "4g" or "3g" or "restricted" or "offline"))
+            cfg.NetworkThrottleProfile = "restricted";
         if (cfg.VncScaleQuality is not ("high" or "balanced" or "fast"))
             cfg.VncScaleQuality = "high";
         cfg.GuestHttpProxy ??= string.Empty;
