@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importere apper fra denne lenken?</string>
+    <string name="store_link_confirm_message">Legge til %1$d apper fra de oppførte kildene? Automatisk installasjon forblir avslått for disse appene.</string>
+    <string name="store_discovery_opt_in">Oppdag installerte apper automatisk</string>
+    <string name="store_discovery_opt_in_summary">Send pakkenavn på apper utenfor Play som ikke følges, til støttede arkiver for å finne oppdateringer. Automatisk installasjon er avslått for nyoppdagede apper.</string>
+</resources>

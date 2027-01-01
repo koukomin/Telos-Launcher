@@ -36,7 +36,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import androidx.compose.runtime.Immutable
@@ -242,28 +241,47 @@ class StoreViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    /** Handles an address or an obtainium:// link that opened the Store; returns an address to prefill, if any */
+    private val _pendingLinkImport = MutableStateFlow<de.mm20.launcher2.store.transfer.StoreLinkImport?>(null)
+    val pendingLinkImport: StateFlow<de.mm20.launcher2.store.transfer.StoreLinkImport?> = _pendingLinkImport
+
+    /** Prepare a locally validated import or prefill the ordinary Add dialog. Never add on receipt. */
     fun handleLink(link: String, onPrefill: (String) -> Unit) {
         if (link.isBlank()) return
+        _pendingLinkImport.value = null
+        if (link.length > 256 * 1024) {
+            _message.value = str(I18nR.string.au_store_msg_link_unreadable)
+            return
+        }
+        val uri = Uri.parse(link)
+        if (uri.scheme.equals("obtainium", true) &&
+            (uri.host.equals("app", true) || uri.host.equals("apps", true))) {
+            val payload = Uri.decode(uri.encodedPath.orEmpty().removePrefix("/"))
+            _pendingLinkImport.value = de.mm20.launcher2.store.transfer.StoreLinkImport.preview(
+                payload, multiple = uri.host.equals("apps", true),
+            )
+            if (_pendingLinkImport.value == null) _message.value = str(I18nR.string.au_store_msg_link_unreadable)
+            return
+        }
+        val address = if (uri.scheme.equals("obtainium", true) && uri.host.equals("add", true))
+            uri.getQueryParameter("url") ?: Uri.decode(uri.encodedPath.orEmpty().removePrefix("/"))
+        else link
+        if (StoreUrlParser.parse(address) == null) {
+            _message.value = str(I18nR.string.au_store_msg_link_unreadable)
+        } else onPrefill(address)
+    }
+
+    fun dismissLinkImport() { _pendingLinkImport.value = null }
+
+    fun confirmLinkImport() {
+        val pending = _pendingLinkImport.value ?: return
+        _pendingLinkImport.value = null
         viewModelScope.launch {
-            when {
-                link.startsWith("obtainium://app/", true) || link.startsWith("obtainium://apps/", true) -> {
-                    val uri = Uri.parse(link)
-                    val json = Uri.decode(uri.encodedPath.orEmpty().removePrefix("/"))
-                    val wrapped = runCatching { JSONObject().put("apps", if (uri.host.equals("apps", true)) org.json.JSONArray(json) else org.json.JSONArray().put(JSONObject(json))).toString() }.getOrNull()
-                    val summary = wrapped?.let { runCatching { tools.importObtainium(it) }.getOrNull() }
-                    _message.value = when {
-                        summary == null -> str(I18nR.string.au_store_msg_link_unreadable)
-                        summary.added > 0 -> str(I18nR.string.au_store_msg_app_added)
-                        summary.skipped > 0 -> str(I18nR.string.au_store_msg_already_listed)
-                        else -> str(I18nR.string.au_store_msg_unsupported)
-                    }
-                }
-                Uri.parse(link).let { it.scheme.equals("obtainium", true) && it.host.equals("add", true) } -> {
-                    val uri = Uri.parse(link)
-                    onPrefill(uri.getQueryParameter("url") ?: Uri.decode(uri.encodedPath.orEmpty().removePrefix("/")))
-                }
-                else -> onPrefill(link)
+            val summary = runCatching { tools.importObtainium(pending.json) }.getOrNull()
+            _message.value = when {
+                summary == null -> str(I18nR.string.au_store_msg_link_unreadable)
+                summary.added > 0 -> str(I18nR.string.au_store_msg_app_added)
+                summary.skipped > 0 -> str(I18nR.string.au_store_msg_already_listed)
+                else -> str(I18nR.string.au_store_msg_unsupported)
             }
         }
     }
@@ -535,6 +553,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
                     displayName = app.label,
                     source = source,
                 )
+                options.update(item.id) { de.mm20.launcher2.store.updater.StoreUpdatePolicy.discoveredOptions() }
                 repository.insertItem(item)
                 found++
             }

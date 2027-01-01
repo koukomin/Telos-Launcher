@@ -15,8 +15,7 @@ import java.io.OutputStream
 /**
  * Installs an APK through the standard, unprivileged [PackageInstaller] session API. This always
  * shows the system's install confirmation UI (there is no way around that without Shizuku/root,
- * see [ShizukuInstallBackend]/[RootInstallBackend]) - it's the universal fallback that works on
- * every device regardless of privilege source.
+ * see [ShizukuInstallBackend]/[RootInstallBackend]) - it's the explicit interactive session option, not a fallback from another installer.
  */
 internal class SessionApiInstallBackend(private val context: Context) : InstallBackend {
 

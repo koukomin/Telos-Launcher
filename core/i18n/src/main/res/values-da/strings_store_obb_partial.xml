@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Kopierede udvidelsesfiler: %1$d af %2$d. De resterende filer skal håndteres separat.</string>
+</resources>

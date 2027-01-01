@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">فایل‌های گسترش کپی‌شده: %1$d از %2$d. فایل‌های باقی‌مانده باید جداگانه مدیریت شوند.</string>
+</resources>

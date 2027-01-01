@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Пакет APK перавышае бяспечнае абмежаванне памеру або колькасці файлаў.</string>
+    <string name="store_apk_bundle_unsafe">Пакет APK змяшчае небяспечны, паўторны або няправільна размешчаны файл.</string>
+    <string name="store_apk_bundle_invalid">Пакет APK мае няправільную структуру, зашыфраваны або выкарыстоўвае непадтрымліваемы фармат архіва.</string>
+    <string name="store_apk_bundle_split_mismatch">У пакеце APK няма базавага APK, які можна праверыць, або яго назва пакета, версія ці падпісанты не супадаюць.</string>
+</resources>

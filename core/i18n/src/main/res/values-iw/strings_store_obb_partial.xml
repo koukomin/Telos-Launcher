@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">קובצי הרחבה שהועתקו: %1$d מתוך %2$d. יש לטפל בקבצים הנותרים בנפרד.</string>
+</resources>

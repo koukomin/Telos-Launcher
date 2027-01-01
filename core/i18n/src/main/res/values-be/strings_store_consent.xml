@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Імпартаваць праграмы па гэтай спасылцы?</string>
+    <string name="store_link_confirm_message">Дадаць %1$d праграм з пералічаных крыніц? Аўтаматычная ўсталёўка для гэтых праграм застанецца выключанай.</string>
+    <string name="store_discovery_opt_in">Аўтаматычна знаходзіць усталяваныя праграмы</string>
+    <string name="store_discovery_opt_in_summary">Адпраўляць назвы пакетаў неадсочваных праграм не з Play у падтрыманыя рэпазіторыі для пошуку абнаўленняў. Для новых знойдзеных праграм аўтаматычная ўсталёўка выключана.</string>
+</resources>

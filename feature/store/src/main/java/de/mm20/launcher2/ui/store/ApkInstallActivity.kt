@@ -496,6 +496,7 @@ private fun ApkInstallerScreen(
                                 isInstalling = true
                                 keepCached = true
                                 statusMessage = null
+                                val selectedInstaller = storeOptions.global.value.installer
                                 scope.launch {
                                     try {
                                         withContext(Dispatchers.IO) { bundle.workDir.setLastModified(System.currentTimeMillis()) }
@@ -507,12 +508,31 @@ private fun ApkInstallerScreen(
                                             allUsers = installAllUsers,
                                             installerPackageName = if (spoofPlayStore) "com.android.vending" else null,
                                         )
-                                        val result = installer.installSplits(selectedFiles, bundle.packageName, opts)
-                                        if (result is InstallResult.Success && bundle.obbFiles.isNotEmpty()) {
-                                            ApkBundleParser.installObbFiles(bundle.obbFiles, bundle.packageName)
-                                        }
+                                        val result = installer.installSplitsAuthorized(selectedFiles, bundle.packageName, opts, selectedInstaller)
+                                        val copiedObbs = if (result is InstallResult.Success && bundle.obbFiles.isNotEmpty()) {
+                                            ApkBundleParser.installObbFiles(
+                                                context, bundle.obbFiles, bundle.packageName,
+                                                allowRoot = ApkBundleParser.mayUseRootForObb(
+                                                    selectedInstaller, storeOptions.global.value.installer,
+                                                ),
+                                            )
+                                        } else 0
                                         keepCached = result is InstallResult.Pending
                                         isInstalling = false
+                                        if (bundle.obbFiles.isNotEmpty() && copiedObbs < bundle.obbFiles.size &&
+                                            (result is InstallResult.Success || result is InstallResult.Pending)) {
+                                            val notice = context.getString(
+                                                I18nR.string.store_apk_obb_partial, copiedObbs, bundle.obbFiles.size,
+                                            )
+                                            val message = if (result is InstallResult.Pending) {
+                                                context.getString(I18nR.string.store_installer_pending) + "\n" + notice
+                                            } else notice
+                                            statusMessage = message
+                                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                            // Keep the preview visible; no automatic retry or OBB completion
+                                            // is promised after handing the APK to Android.
+                                            return@launch
+                                        }
                                         when (result) {
                                             is InstallResult.Success -> {
                                                 Toast.makeText(context, I18nR.string.store_installer_success, Toast.LENGTH_SHORT).show()

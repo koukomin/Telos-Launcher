@@ -79,12 +79,13 @@ class TelosPackageInstaller(
                 info.loadLabel(context.packageManager).toString())
         }
 
-    private suspend fun freezeBackend(): String? {
-        freezeManager.refreshBackendState()
+    private suspend fun freezeBackend(selected: String): String? {
+        // Restoring a frozen app is separate from selecting an installer. Never probe
+        // su for a session/external selection: it can display an authorization prompt.
         return when {
             shizuku.isAvailable() && shizuku.hasPermission() -> "Shizuku"
-            root.isAvailable() && root.hasPermission() -> "Root"
             isDeviceOwner() -> "DeviceOwner"
+            selected in setOf("root", "auto") && root.isAvailable() && root.hasPermission() -> "Root"
             else -> null
         }
     }
@@ -206,7 +207,7 @@ class TelosPackageInstaller(
             val frozen = freezeManager.isFrozen(packageName)
             // Journal before compatibility thaw; the separately authorized freeze backend
             // restores state but does not substitute the selected installer.
-            val restorationBackend = if (frozen) freezeBackend()
+            val restorationBackend = if (frozen) freezeBackend(selected)
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"
             if (options.global.value.installer != selected) return failed(IllegalStateException("Selected installer changed"))
@@ -265,9 +266,16 @@ class TelosPackageInstaller(
         apks: List<File>,
         packageName: String,
         installOptions: de.mm20.launcher2.store.installer.InstallOptions,
+    ): InstallResult = installSplitsAuthorized(apks, packageName, installOptions, options.global.value.installer)
+
+    suspend fun installSplitsAuthorized(
+        apks: List<File>,
+        packageName: String,
+        installOptions: de.mm20.launcher2.store.installer.InstallOptions,
+        selectedInstaller: String,
     ): InstallResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (apks.isEmpty()) return@withContext failed(IllegalArgumentException("No APK files selected"))
-        val selectedInstaller = options.global.value.installer
+        if (options.global.value.installer != selectedInstaller) return@withContext failed(IllegalStateException("Selected installer changed"))
         if (selectedInstaller.startsWith("external:")) {
             if (apks.size != 1 || installOptions != de.mm20.launcher2.store.installer.InstallOptions()) {
                 return@withContext failed(IllegalStateException("Selected external installer does not support bundles or advanced options"))
@@ -383,7 +391,7 @@ class TelosPackageInstaller(
         try {
             val frozen = freezeManager.isFrozen(packageName)
             // beginFrozenUpdate captures and journals the original state before thawing.
-            val restorationBackend = if (frozen) freezeBackend()
+            val restorationBackend = if (frozen) freezeBackend(selected)
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"
             if (options.global.value.installer != selected) return failed(IllegalStateException("Selected installer changed"))

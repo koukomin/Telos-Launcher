@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importálja az alkalmazásokat erről a hivatkozásról?</string>
+    <string name="store_link_confirm_message">Hozzáad %1$d alkalmazást a felsorolt forrásokból? Ezeknél az alkalmazásoknál az automatikus telepítés kikapcsolva marad.</string>
+    <string name="store_discovery_opt_in">Telepített alkalmazások automatikus felismerése</string>
+    <string name="store_discovery_opt_in_summary">A nem követett, Playen kívüli alkalmazások csomagneveinek elküldése a támogatott tárolókba frissítések kereséséhez. Az újonnan felismert alkalmazások automatikus telepítése ki van kapcsolva.</string>
+</resources>

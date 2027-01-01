@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Uvesti aplikacije s ove poveznice?</string>
+    <string name="store_link_confirm_message">Dodati %1$d aplikacija iz navedenih izvora? Automatska instalacija tih aplikacija ostat će isključena.</string>
+    <string name="store_discovery_opt_in">Automatski otkrivaj instalirane aplikacije</string>
+    <string name="store_discovery_opt_in_summary">Šalji nazive paketa aplikacija izvan trgovine Play koje se ne prate u podržane repozitorije radi pronalaženja ažuriranja. Automatska instalacija novootkrivenih aplikacija je isključena.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Iompórtáil aipeanna ón nasc seo?</string>
+    <string name="store_link_confirm_message">Cuir %1$d aip ó na foinsí liostaithe leis? Fanfaidh suiteáil uathoibríoch múchta do na haipeanna seo.</string>
+    <string name="store_discovery_opt_in">Aimsigh aipeanna suiteáilte go huathoibríoch</string>
+    <string name="store_discovery_opt_in_summary">Seol ainmneacha pacáiste aipeanna lasmuigh de Play nach bhfuil á rianú chuig stórtha tacaithe chun nuashonruithe a aimsiú. Tá suiteáil uathoibríoch díchumasaithe d’aipeanna nua-aimsithe.</string>
+</resources>

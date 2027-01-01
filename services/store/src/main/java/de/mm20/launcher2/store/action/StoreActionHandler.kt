@@ -71,19 +71,19 @@ class StoreActionHandler(
     ): StoreAction {
         val selected = options.global.value.installer
         return queue.run(
-        StoreQueueEntry(
-            id = item.id,
-            packageName = item.packageName.takeUnless { it.isBlank() || it == UNKNOWN_PACKAGE },
-            label = item.displayName,
-            launcher = StoreUpdatePolicy.isTelosLauncher(item, context.packageName),
-        ),
-    ) {
-        // The queued request identifies a particular source and release, not permission to
-        // install a different APK if the user re-points/removes the tracked item meanwhile.
-        val current = currentRequest(item) ?: return@run StoreAction.Skipped
-        if (!authorize(current) || options.global.value.installer != selected) return@run StoreAction.Skipped
-        installNow(current, silentOnly, authorize, onInstalling, selected)
-    } ?: StoreAction.Skipped
+            StoreQueueEntry(
+                id = item.id,
+                packageName = item.packageName.takeUnless { it.isBlank() || it == UNKNOWN_PACKAGE },
+                label = item.displayName,
+                launcher = StoreUpdatePolicy.isTelosLauncher(item, context.packageName),
+            ),
+        ) {
+            // The queued request identifies a particular source and release, not permission to
+            // install a different APK if the user re-points/removes the tracked item meanwhile.
+            val current = currentRequest(item) ?: return@run StoreAction.Skipped
+            if (!authorize(current) || options.global.value.installer != selected) return@run StoreAction.Skipped
+            installNow(current, silentOnly, authorize, onInstalling, selected)
+        } ?: StoreAction.Skipped
     }
 
     private suspend fun currentRequest(request: StoreItem): StoreItem? =
@@ -173,6 +173,10 @@ class StoreActionHandler(
                 val installed = context.packageManager.getPackageInfo(
                     packageName, PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES,
                 )
+                if ((silentOnly || item.installedVersionCode != null) &&
+                    (installed.applicationInfo?.flags ?: 0) and android.content.pm.ApplicationInfo.FLAG_INSTALLED == 0) {
+                    return@withDownloadedApk StoreAction.Failed("Installed package unavailable; update blocked")
+                }
                 if (android.os.Build.VERSION.SDK_INT >= 28) installed.longVersionCode
                 else @Suppress("DEPRECATION") installed.versionCode.toLong()
             } catch (_: PackageManager.NameNotFoundException) {

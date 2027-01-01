@@ -1,6 +1,6 @@
 package de.mm20.launcher2.data.store.installer
 
-/** Which privileged backends to try before the unprivileged session installer. */
+/** Which explicitly selected privileged backend is available; never falls back to native sessions. */
 object StoreInstallPolicy {
     fun backends(selected: String, shizukuReady: Boolean, rootReady: Boolean): List<String> {
         return when (selected) {

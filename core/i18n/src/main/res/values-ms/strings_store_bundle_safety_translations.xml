@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Bungkusan APK melebihi had saiz atau bilangan fail yang selamat.</string>
+    <string name="store_apk_bundle_unsafe">Bungkusan APK mengandungi fail yang tidak selamat, pendua atau berada di lokasi yang salah.</string>
+    <string name="store_apk_bundle_invalid">Bungkusan APK rosak strukturnya, disulitkan atau menggunakan format arkib yang tidak disokong.</string>
+    <string name="store_apk_bundle_split_mismatch">Bungkusan APK tidak mempunyai APK asas yang boleh disahkan, atau pakej, versi atau penandatangannya tidak sepadan.</string>
+</resources>

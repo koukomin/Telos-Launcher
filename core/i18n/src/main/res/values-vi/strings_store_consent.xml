@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Nhập ứng dụng từ liên kết này?</string>
+    <string name="store_link_confirm_message">Thêm %1$d ứng dụng từ các nguồn được liệt kê? Tự động cài đặt vẫn sẽ tắt đối với các ứng dụng này.</string>
+    <string name="store_discovery_opt_in">Tự động tìm ứng dụng đã cài đặt</string>
+    <string name="store_discovery_opt_in_summary">Gửi tên gói của các ứng dụng ngoài Play chưa được theo dõi đến các kho hỗ trợ để tìm bản cập nhật. Tự động cài đặt bị tắt đối với ứng dụng mới tìm thấy.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">חבילת APK חורגת ממגבלת הגודל או מספר הקבצים הבטוחה.</string>
+    <string name="store_apk_bundle_unsafe">חבילת APK מכילה קובץ לא בטוח, כפול או שנמצא במיקום שגוי.</string>
+    <string name="store_apk_bundle_invalid">חבילת APK פגומה, מוצפנת או משתמשת בתבנית ארכיון שאינה נתמכת.</string>
+    <string name="store_apk_bundle_split_mismatch">בחבילת APK אין קובץ APK בסיס שניתן לאמת, או שהחבילה, הגרסה או החותמים שלה אינם תואמים.</string>
+</resources>

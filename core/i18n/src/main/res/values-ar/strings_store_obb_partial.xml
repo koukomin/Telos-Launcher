@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">تم نسخ %1$d من أصل %2$d من ملفات التوسعة. يجب التعامل مع الملفات المتبقية بشكل منفصل.</string>
+</resources>

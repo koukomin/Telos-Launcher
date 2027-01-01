@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK bundle exceeds the safe size or file-count limit.</string>
+    <string name="store_apk_bundle_unsafe">APK bundle contains an unsafe, duplicate, or misplaced file.</string>
+    <string name="store_apk_bundle_invalid">APK bundle is malformed, encrypted, or uses an unsupported archive format.</string>
+    <string name="store_apk_bundle_split_mismatch">APK bundle has no verifiable base APK, or its package, version, or signers do not match.</string>
+</resources>

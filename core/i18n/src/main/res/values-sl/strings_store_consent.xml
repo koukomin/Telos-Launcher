@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Uvoziti aplikacije s te povezave?</string>
+    <string name="store_link_confirm_message">Dodati %1$d aplikacij iz navedenih virov? Samodejna namestitev teh aplikacij bo ostala izklopljena.</string>
+    <string name="store_discovery_opt_in">Samodejno odkrij nameščene aplikacije</string>
+    <string name="store_discovery_opt_in_summary">Pošlji imena paketov nesledenih aplikacij zunaj trgovine Play v podprta skladišča za iskanje posodobitev. Samodejna namestitev novo odkritih aplikacij je onemogočena.</string>
+</resources>

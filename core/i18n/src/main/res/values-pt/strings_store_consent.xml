@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importar aplicações a partir desta ligação?</string>
+    <string name="store_link_confirm_message">Adicionar %1$d aplicações das fontes indicadas? A instalação automática continuará desativada para estas aplicações.</string>
+    <string name="store_discovery_opt_in">Detetar automaticamente as aplicações instaladas</string>
+    <string name="store_discovery_opt_in_summary">Enviar os nomes dos pacotes de aplicações fora do Play que não são monitorizadas para os repositórios suportados, para procurar atualizações. A instalação automática está desativada nas aplicações recém-detetadas.</string>
+</resources>

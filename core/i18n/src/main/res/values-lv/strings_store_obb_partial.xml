@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Nokopētas paplašinājuma datnes: %1$d no %2$d. Atlikušās datnes jāapstrādā atsevišķi.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">לייבא אפליקציות מהקישור הזה?</string>
+    <string name="store_link_confirm_message">להוסיף %1$d אפליקציות מהמקורות המפורטים? ההתקנה האוטומטית תישאר כבויה עבור אפליקציות אלה.</string>
+    <string name="store_discovery_opt_in">גילוי אוטומטי של אפליקציות מותקנות</string>
+    <string name="store_discovery_opt_in_summary">שליחת שמות החבילות של אפליקציות מחוץ ל-Play שאינן במעקב למאגרים נתמכים כדי למצוא עדכונים. התקנה אוטומטית מושבתת לאפליקציות שהתגלו לאחרונה.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Импортировать приложения по этой ссылке?</string>
+    <string name="store_link_confirm_message">Добавить приложений из перечисленных источников: %1$d? Автоматическая установка для этих приложений останется выключенной.</string>
+    <string name="store_discovery_opt_in">Автоматически находить установленные приложения</string>
+    <string name="store_discovery_opt_in_summary">Отправлять имена пакетов неотслеживаемых приложений не из Play в поддерживаемые репозитории для поиска обновлений. Автоматическая установка для вновь найденных приложений отключена.</string>
+</resources>

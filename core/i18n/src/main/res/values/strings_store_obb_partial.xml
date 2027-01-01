@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Expansion files copied: %1$d of %2$d. Remaining files must be handled separately.</string>
+</resources>

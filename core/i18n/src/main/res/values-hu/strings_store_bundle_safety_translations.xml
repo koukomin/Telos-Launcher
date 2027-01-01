@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Az APK-csomag túllépi a biztonságos méret- vagy fájlszámkorlátot.</string>
+    <string name="store_apk_bundle_unsafe">Az APK-csomag nem biztonságos, ismétlődő vagy rossz helyen lévő fájlt tartalmaz.</string>
+    <string name="store_apk_bundle_invalid">Az APK-csomag hibás szerkezetű, titkosított vagy nem támogatott archívumformátumot használ.</string>
+    <string name="store_apk_bundle_split_mismatch">Az APK-csomagban nincs ellenőrizhető alap-APK, vagy a csomagnév, a verzió vagy az aláírók nem egyeznek.</string>
+</resources>

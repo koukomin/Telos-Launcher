@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK 软件包集合超出了安全的大小或文件数量限制。</string>
+    <string name="store_apk_bundle_unsafe">APK 软件包集合包含不安全、重复或放置位置不正确的文件。</string>
+    <string name="store_apk_bundle_invalid">APK 软件包集合格式错误、已加密或使用不受支持的归档格式。</string>
+    <string name="store_apk_bundle_split_mismatch">APK 软件包集合没有可验证的基础 APK，或者其软件包、版本或签名者不匹配。</string>
+</resources>

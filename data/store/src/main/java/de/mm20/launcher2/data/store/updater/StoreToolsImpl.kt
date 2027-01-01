@@ -39,8 +39,9 @@ class StoreToolsImpl(
                 displayName = app.name,
                 source = app.source,
             )
+            // Apply the imported explicit auto-update opt-out before exposing the new item.
+            options.update(item.id) { app.options.copy(autoUpdate = false) }
             repository.insertItem(item)
-            options.update(item.id) { app.options }
             added++
         }
         return ImportSummary(added, skipped, unsupported)

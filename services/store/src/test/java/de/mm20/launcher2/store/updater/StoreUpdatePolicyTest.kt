@@ -7,6 +7,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StoreUpdatePolicyTest {
+    @Test fun discoveryRequiresSeparateOptInAndDiscoveredAppsNeverAutoInstall() {
+        val defaults = de.mm20.launcher2.store.options.GlobalOptions()
+        assertFalse(defaults.autoDiscoverInstalled)
+        val legacy = kotlinx.serialization.json.Json.decodeFromString(
+            de.mm20.launcher2.store.options.GlobalOptions.serializer(), """{"autoInstall":true}""",
+        )
+        assertFalse(legacy.autoDiscoverInstalled)
+        assertFalse(StoreUpdatePolicy.automatic(StoreUpdatePolicy.discoveredOptions(), true))
+        assertTrue(StoreUpdatePolicy.checksUpdates(StoreUpdatePolicy.discoveredOptions()))
+    }
     @Test fun excludesPlayButAllowsOtherStoresAndSideloads() {
         assertFalse(StoreUpdatePolicy.discoverInstaller("com.android.vending"))
         assertTrue(StoreUpdatePolicy.discoverInstaller("org.fdroid.fdroid"))
