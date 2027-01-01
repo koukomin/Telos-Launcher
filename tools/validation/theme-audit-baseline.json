@@ -1180,9 +1180,8 @@
       "hardcoded_shape": 3
     },
     "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/DownloadsScreen.kt": {
-      "neon_ref": 2,
-      "cyber_chrome": 11,
-      "hardcoded_shape": 8
+      "cyber_chrome": 7,
+      "hardcoded_shape": 1
     },
     "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/DownloadsSettingsScreen.kt": {
       "cyber_chrome": 3
@@ -1633,8 +1632,7 @@
       "raw_scaffold": 1
     },
     "feature/notes/src/main/java/de/mm20/launcher2/ui/notes/NotesScreen.kt": {
-      "neon_ref": 3,
-      "cyber_chrome": 10,
+      "cyber_chrome": 5,
       "named_color": 2,
       "raw_scaffold": 1
     },
