@@ -103,10 +103,6 @@
     "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherScaffoldVM.kt": {
       "window_flag_scatter": 3
     },
-    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/TelosRecentsActivity.kt": {
-      "cyber_chrome": 2,
-      "raw_scaffold": 1
-    },
     "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt": {
       "window_flag_scatter": 2
     },
@@ -1595,9 +1591,8 @@
       "cyber_chrome": 2
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/system/SavedWifiPasswordsPreference.kt": {
-      "cyber_chrome": 8,
-      "hardcoded_shape": 2,
-      "raw_scaffold": 1
+      "cyber_chrome": 6,
+      "hardcoded_shape": 2
     },
     "feature/ui-common/src/main/java/de/mm20/launcher2/ui/system/StatusTagChip.kt": {
       "hardcoded_shape": 1
