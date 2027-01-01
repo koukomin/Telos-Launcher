@@ -1229,14 +1229,12 @@
       "cyber_chrome": 2
     },
     "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesScreen.kt": {
-      "neon_ref": 1,
       "cyber_chrome": 5,
       "raw_scaffold": 1
     },
     "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesScreenChrome.kt": {
-      "neon_ref": 4,
       "cyber_chrome": 10,
-      "hardcoded_shape": 13,
+      "hardcoded_shape": 3,
       "raw_scaffold": 1
     },
     "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesSearchDialog.kt": {
@@ -1251,9 +1249,7 @@
       "cyber_chrome": 3
     },
     "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesWorkspace.kt": {
-      "neon_ref": 1,
-      "cyber_chrome": 7,
-      "hardcoded_shape": 2
+      "cyber_chrome": 7
     },
     "feature/files/src/main/java/de/mm20/launcher2/ui/files/StorageAnalysisDialog.kt": {
       "cyber_chrome": 2
@@ -1674,13 +1670,10 @@
       "hardcoded_shape": 3
     },
     "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardScreen.kt": {
-      "neon_ref": 5,
       "cyber_chrome": 9
     },
     "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardTabs.kt": {
-      "neon_ref": 5,
-      "cyber_chrome": 11,
-      "hardcoded_shape": 3
+      "cyber_chrome": 11
     },
     "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreTransferUi.kt": {
       "hex_color": 2,
