@@ -240,7 +240,7 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
         ) {
             workspace.tabs.forEachIndexed { index, tab ->
                 val selected = tab.id == if (workspace.activeRight && workspace.dual) workspace.right else workspace.left
-                val accent = TelosCyber.accentFor(index)
+                val accent = telosAccentFor(index)
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(UiRadius.Medium))
