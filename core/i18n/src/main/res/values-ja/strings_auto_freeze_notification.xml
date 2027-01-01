@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">1時間延期</string>
+    <string name="freeze_ready_action_open_list">リストを開く</string>
+    <string name="freeze_ready_notification_text_v2">タップして凍結リストを開く</string>
+    <string name="freeze_result_title">自動凍結</string>
+    <string name="freeze_result_text">%1$d 件凍結、%2$d 件失敗</string>
+    <string name="freeze_result_none">今凍結するものはありません</string>
+    <string name="freeze_snoozed_text">自動凍結を %1$s まで延期しました</string>
+</resources>

@@ -318,10 +318,13 @@ internal class TelosAppPageComponent private constructor(
             LocalVirtualTabBackDispatcher provides tabDispatcher,
             de.mm20.launcher2.ui.component.scaffold.LocalTelosEmbeddedLauncherPage provides true,
         ) {
-            de.mm20.launcher2.ui.component.ProvidePerAppFontScale(
-                de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
+            // Embedded in the launcher window: inherit its theme/status bars,
+            // own only the app surface + per-app font scale, exactly once.
+            de.mm20.launcher2.ui.theme.TelosAppSurfaceHost(
+                surface = de.mm20.launcher2.ui.theme.TelosAppSurface.WallpaperGlass,
+                statusBar = de.mm20.launcher2.ui.theme.TelosStatusBarPolicy.Inherit,
+                fontScaleKey = de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
             ) {
-            de.mm20.launcher2.ui.component.VirtualAppTheme {
                 Box(
                     modifier = modifier
                         .background(androidx.compose.ui.graphics.Color.Transparent)
@@ -342,7 +345,6 @@ internal class TelosAppPageComponent private constructor(
                         )
                     }
                 }
-            }
             }
         }
     }

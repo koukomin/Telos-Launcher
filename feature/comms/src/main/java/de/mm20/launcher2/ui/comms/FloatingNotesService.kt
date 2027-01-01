@@ -3,7 +3,9 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import android.app.Service
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
@@ -12,6 +14,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import de.mm20.launcher2.preferences.comms.CommsSettings
+import de.mm20.launcher2.theme.TelosThemeSnapshot
 import org.koin.android.ext.android.inject
 
 class FloatingNotesService : Service() {
@@ -27,21 +30,33 @@ class FloatingNotesService : Service() {
         if (view != null) return START_NOT_STICKY
         val wm = getSystemService(WindowManager::class.java)
         windowManager = wm
+        // Raw-View overlay: colours come from the sync theme snapshot
+        // (style/accent/dark as last resolved by LauncherTheme).
+        val colors = TelosThemeSnapshot.read(this)
         val input = EditText(this).apply {
             hint = getString(I18nR.string.hc_note)
             minWidth = 400
+            setTextColor(colors.onSurface)
+            setHintTextColor(colors.onSurfaceVariant)
+            backgroundTintList = ColorStateList.valueOf(colors.outline)
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
-            setBackgroundColor(0xEE222222.toInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 24f * resources.displayMetrics.density
+                setColor(colors.surface)
+                alpha = 0xEE
+            }
             addView(TextView(this@FloatingNotesService).apply {
                 text = getString(I18nR.string.hc_call_note)
-                setTextColor(0xFFFFFFFF.toInt())
+                setTextColor(colors.onSurface)
             })
             addView(input)
             addView(Button(this@FloatingNotesService).apply {
                 text = getString(I18nR.string.hc_save)
+                backgroundTintList = ColorStateList.valueOf(colors.accent)
+                setTextColor(colors.onAccent)
                 setOnClickListener {
                     if (number.isNotBlank()) commsSettings.setCallerNote(number, input.text.toString())
                     stopSelf()

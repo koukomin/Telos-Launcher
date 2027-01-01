@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">重新排列收藏夹的按钮</string>
+    <string name="preference_widgets_edit_button">小组件编辑按钮</string>
+    <string name="preference_favorites_widget_edit_button">收藏夹小组件编辑按钮</string>
+</resources>

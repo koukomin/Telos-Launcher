@@ -4,10 +4,14 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.FeatureFlags
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
+import de.mm20.launcher2.ui.common.microg.MicroGCheckHelper
+import de.mm20.launcher2.store.catalog.RecommendedCategory
+import de.mm20.launcher2.ui.store.StoreDashboardRoute
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -20,7 +24,6 @@ import de.mm20.launcher2.ui.settings.owncloud.OwncloudSettingsRoute
 import de.mm20.launcher2.ui.settings.smartspacer.SmartspacerSettingsRoute
 import de.mm20.launcher2.ui.settings.tasks.TasksIntegrationSettingsRoute
 import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsRoute
-import de.mm20.launcher2.ui.settings.wikipedia.WikipediaSettingsRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -30,6 +33,7 @@ data object IntegrationsSettingsRoute : NavKey
 fun IntegrationsSettingsScreen() {
     val viewModel: IntegrationsSettingsScreenVM = viewModel()
     val backStack = LocalBackStack.current
+    val context = LocalContext.current
 
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_integrations)) {
         item {
@@ -84,12 +88,14 @@ fun IntegrationsSettingsScreen() {
                     }
                 )
                 Preference(
-                    title = stringResource(I18nR.string.preference_search_wikipedia),
-                    icon = BaseR.drawable.wikipedia,
+                    title = stringResource(I18nR.string.ermis_google_sign_in),
                     onClick = {
-                        backStack.add(WikipediaSettingsRoute)
-                    }
+                        if (!MicroGCheckHelper.addGoogleAccount(context)) {
+                            backStack.add(StoreDashboardRoute(recommendedCategory = RecommendedCategory.Tools))
+                        }
+                    },
                 )
+                // Wikipedia search settings live canonically under Settings > Search.
             }
         }
         item {

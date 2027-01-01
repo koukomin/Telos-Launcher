@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">1 saat ertele</string>
+    <string name="freeze_ready_action_open_list">Listeyi aç</string>
+    <string name="freeze_ready_notification_text_v2">Dondurma listesini açmak için dokunun</string>
+    <string name="freeze_result_title">Otomatik dondurma</string>
+    <string name="freeze_result_text">%1$d donduruldu, %2$d başarısız</string>
+    <string name="freeze_result_none">Şu anda dondurulacak bir şey yok</string>
+    <string name="freeze_snoozed_text">Otomatik dondurma %1$s saatine kadar ertelendi</string>
+</resources>

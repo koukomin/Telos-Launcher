@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.backup
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -12,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsScreen
 import kotlin.coroutines.resume
@@ -51,7 +50,7 @@ private fun AutoSnapshotCard() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .telosTechSurface(borderColor = if (isEnabled) TelosCyber.NeonGreen else TelosCyber.NeonCyan, shape = RoundedCornerShape(12.dp))
+            .telosTechSurface(borderColor = if (isEnabled) telosAccentFor(1) else telosAccentFor(0), shape = MaterialTheme.shapes.medium)
             .padding(16.dp),
     ) {
         Row(
@@ -77,7 +76,7 @@ private fun AutoSnapshotCard() {
                         stringResource(I18nR.string.preference_value_disabled)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isEnabled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isEnabled) telosAccentFor(1) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Switch(

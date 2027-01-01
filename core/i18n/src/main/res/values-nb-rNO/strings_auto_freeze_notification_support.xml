@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Frys nå</string>
+    <string name="freeze_ready_notification_channel">Klar til å fryses</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d app er klar til å fryses</item>
+        <item quantity="other">%1$d apper er klare til å fryses</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Frys via Island</string>
+    <string name="freeze_island_notification_title">Trykk for å fryse apper</string>
+    <string name="freeze_island_notification_text">%d apper er klare til å fryses i Island. Android hindrer apper i å gjøre dette selv i bakgrunnen, så du må trykke.</string>
+</resources>

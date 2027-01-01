@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Адкласці на 1 гадз</string>
+    <string name="freeze_ready_action_open_list">Адкрыць спіс</string>
+    <string name="freeze_ready_notification_text_v2">Націсніце, каб адкрыць спіс замарожвання</string>
+    <string name="freeze_result_title">Аўтазамарожванне</string>
+    <string name="freeze_result_text">Замарожана: %1$d, не ўдалося: %2$d</string>
+    <string name="freeze_result_none">Цяпер няма чаго замарожваць</string>
+    <string name="freeze_snoozed_text">Аўтазамарожванне адкладзена да %1$s</string>
+</resources>

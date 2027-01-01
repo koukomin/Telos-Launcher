@@ -154,7 +154,7 @@ fun AppDetailsScreen(itemId: String) {
             item {
                 // Play-level hero: large icon, clear hierarchy, no neon chrome.
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Box(Modifier.padding(8.dp)) {
                             AppIcon(item.packageName, item.displayName, 72, item.installedVersionCode, item.source)
                         }
@@ -230,7 +230,7 @@ fun AppDetailsScreen(itemId: String) {
                     },
                 )
                 if (stats.isNotEmpty()) {
-                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly,

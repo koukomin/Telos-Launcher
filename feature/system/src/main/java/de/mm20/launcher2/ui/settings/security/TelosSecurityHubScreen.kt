@@ -68,6 +68,9 @@ import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosInstalledAppIcon
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.component.preferences.ListPreference
+import de.mm20.launcher2.ui.component.preferences.Preference
+import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.stealth.StealthCloakRoute
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.launch
@@ -100,11 +103,9 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val engine by TelosShizukuManager.status.collectAsStateWithLifecycle()
-    val cloak by TelosDevOptsCloak.status.collectAsStateWithLifecycle()
     val vault by TelosClipboardShield.vaultEntry.collectAsStateWithLifecycle()
     val shizukuClients by TelosShizukuManager.clients.collectAsStateWithLifecycle()
     val stealthRows by TelosStealthBlacklist.rows.collectAsStateWithLifecycle()
-    val newlyDetected by TelosStealthBlacklist.newlyDetected.collectAsStateWithLifecycle()
     val clipMode by TelosClipboardShield.mode.collectAsStateWithLifecycle()
     val clipAutoClear by TelosClipboardShield.autoClear.collectAsStateWithLifecycle()
     val clipAutoRestore by TelosClipboardShield.autoRestore.collectAsStateWithLifecycle()
@@ -117,7 +118,6 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var shizukuQuery by rememberSaveable { mutableStateOf("") }
-    var cloakQuery by rememberSaveable { mutableStateOf("") }
     var clipQuery by rememberSaveable { mutableStateOf("") }
     var hwQuery by rememberSaveable { mutableStateOf("") }
     var loading by rememberSaveable { mutableStateOf(true) }
@@ -125,7 +125,7 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
 
     // One scroll state per tab so switching tabs does not lose the reading position.
     val shizukuListState = rememberLazyListState()
-    val cloakListState = rememberLazyListState()
+    val cloakListState = rememberLazyListState() // retained: tab indices/scroll states stay stable
     val clipListState = rememberLazyListState()
     val hwListState = rememberLazyListState()
     val listState = when (tab) {
@@ -139,11 +139,6 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
         val t = shizukuQuery.trim()
         if (t.isEmpty()) shizukuClients
         else shizukuClients.filter { it.label.contains(t, true) || it.packageName.contains(t, true) }
-    }
-    val cloakVisible = remember(stealthRows, cloakQuery) {
-        val t = cloakQuery.trim()
-        if (t.isEmpty()) stealthRows.filter { it.protected || it.seeded || it.heuristic }
-        else stealthRows.filter { it.label.contains(t, true) || it.packageName.contains(t, true) }
     }
     val clipVisible = remember(stealthRows, clipQuery) {
         val t = clipQuery.trim()
@@ -437,59 +432,17 @@ fun TelosSecurityHubBody(modifier: Modifier = Modifier) {
                     }
                 }
                 1 -> {
-                    item(key = "cloak-controls") {
-                        Column(Modifier.fillMaxWidth()) {
-                            SwitchPreference(
-                                title = stringResource(I18nR.string.stealth_cloak_permanent),
-                                summary = stringResource(I18nR.string.stealth_cloak_permanent_summary),
-                                icon = BaseR.drawable.lock_24px,
-                                value = cloak.permanent,
-                                onValueChanged = { TelosDevOptsCloak.setPermanent(context, it) },
-                            )
-                            SwitchPreference(
-                                title = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto),
-                                summary = stringResource(I18nR.string.stealth_cloak_hide_shizuku_auto_summary),
-                                value = cloak.hideShizuku,
-                                onValueChanged = { TelosDevOptsCloak.setHideShizukuOnCloak(context, it) },
-                            )
-                            if (newlyDetected.isNotEmpty()) {
-                                Text(
-                                    stringResource(I18nR.string.stealth_cloak_new_detected, newlyDetected.size),
-                                    modifier = Modifier.padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small),
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            TelosSearchBar(
-                                value = cloakQuery,
-                                onValueChange = { cloakQuery = it },
-                                placeholder = stringResource(I18nR.string.stealth_cloak_search),
-                            )
-                        }
-                    }
-                    when {
-                        loading && cloakVisible.isEmpty() -> item(key = "cloak-loading") { HubLoading() }
-                        cloakVisible.isEmpty() && cloakQuery.isNotBlank() -> item(key = "cloak-search-empty") {
-                            SearchEmptyState(cloakQuery.trim(), onClear = { cloakQuery = "" })
-                        }
-                        cloakVisible.isEmpty() -> item(key = "cloak-empty") {
-                            HubEmpty(stringResource(I18nR.string.sysui_c_empty_cloak)) {
-                                scope.launch { refreshAll() }
-                            }
-                        }
-                        else -> items(cloakVisible.size, key = { "cloak_${cloakVisible[it].packageName}" }) { idx ->
-                            val row = cloakVisible[idx]
-                            HubToggleRow(
-                                packageName = row.packageName,
-                                label = row.label,
-                                subtitle = row.packageName,
-                                checked = row.protected,
-                            ) { on ->
-                                val ok = runCatching {
-                                    TelosStealthBlacklist.setProtected(context, row.packageName, on)
-                                }.isSuccess
-                                if (!ok) report(row.label, false)
-                            }
-                        }
+                    // Canonical cloak manager is Settings > Stealth (StealthCloakScreen):
+                    // permanent/hide-Shizuku toggles and the protected-apps list live only
+                    // there. This tab links to it instead of duplicating the controls.
+                    item(key = "cloak-canonical-link") {
+                        val backStack = LocalBackStack.current
+                        Preference(
+                            title = stringResource(I18nR.string.stealth_cloak_title),
+                            summary = stringResource(I18nR.string.stealth_cloak_summary),
+                            icon = BaseR.drawable.lock_24px,
+                            onClick = { backStack.add(StealthCloakRoute) },
+                        )
                     }
                 }
                 2 -> {

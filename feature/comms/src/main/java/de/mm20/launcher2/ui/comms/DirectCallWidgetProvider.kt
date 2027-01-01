@@ -23,7 +23,7 @@ class DirectCallWidgetProvider : AppWidgetProvider() {
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_direct_call)
             views.setOnClickPendingIntent(R.id.widget_direct_call_root, open)
-            appWidgetManager.updateAppWidget(id, views)
+            CommsWidgetTheme.updateDirectCall(context, appWidgetManager, id, views)
         }
     }
 }

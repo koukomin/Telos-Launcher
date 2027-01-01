@@ -185,8 +185,10 @@ public static class InputAutomation
         if (existing.Count > 0 && (DateTime.UtcNow - File.GetLastWriteTimeUtc(existing[0])).TotalHours < cfg.AutoBackupIntervalHours)
             return null;
 
-        var dest = Path.Combine(backupDir, $"telos-auto-{DateTime.Now:yyyyMMdd-HHmm}.qcow2");
-        await Task.Run(() => File.Copy(src, dest, overwrite: true));
+        var dest = Path.Combine(backupDir, $"telos-auto-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.qcow2");
+        try { await StorageEngine.BackupVaultAsync(cfg, dest); }
+        catch (IOException) { return null; } // A running VM or incomplete copy is not a valid backup.
+        catch (InvalidOperationException) { return null; }
 
         // Keep last 3 auto-backups to save disk space
         foreach (var old in existing.Skip(2))

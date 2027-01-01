@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.network.NetState
 import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.AppDirectory
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Watches for screen-off, idle timeout, and battery-saver events and freezes the apps the user
@@ -66,6 +68,7 @@ class AutoFreezeController internal constructor(
     private var idleJob: Job? = null
     private val screenCycle = java.util.concurrent.atomic.AtomicLong(0)
     private val screenOffMutex = kotlinx.coroutines.sync.Mutex()
+    private val notificationMutex = kotlinx.coroutines.sync.Mutex()
     private fun screenOffAlarm() = PendingIntent.getBroadcast(context, 4830,
         Intent(context, ScreenOffFreezeReceiver::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -90,13 +93,23 @@ class AutoFreezeController internal constructor(
             val pending = settings.screenOffPending.first()
             val now = SystemClock.elapsedRealtime()
             val due = pending.filterValues { it <= now }.keys
-            // Consume this deadline even if an app is excluded. Never bypass safety/maintenance.
-            val remaining = pending - due
+            // Snooze delays a screen-off deadline; do not silently discard its candidate set.
+            val snoozeDeadline = activeSnoozeDeadline()
+            if (due.isNotEmpty() && snoozeDeadline > now) {
+                context.getSystemService<AlarmManager>()?.setAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, snoozeDeadline, screenOffAlarm())
+                return
+            }
+            // A snooze may also arrive while a backend/eligibility check is suspended.
+            // Retain the due candidates until expiry in that case; already frozen apps
+            // are excluded from the next attempt.
+            if (due.isNotEmpty() && !isScreenOn()) freezeCandidates(due, requireAutoEnabled = true, requireScreenOff = true)
+            val deadlineAfterAttempt = activeSnoozeDeadline()
+            val remaining = screenOffPendingAfterAttempt(pending, due, deadlineAfterAttempt, SystemClock.elapsedRealtime())
             settings.setScreenOffPending(remaining, bootCount())
-            if (due.isNotEmpty() && !isScreenOn()) freezeCandidates(due)
             remaining.values.minOrNull()?.let { deadline ->
                 context.getSystemService<AlarmManager>()?.setAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP, deadline, screenOffAlarm())
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, maxOf(deadline, deadlineAfterAttempt), screenOffAlarm())
             }
         } finally { screenOffMutex.unlock() }
     }
@@ -136,12 +149,6 @@ class AutoFreezeController internal constructor(
         }
     }
 
-    private val freezeNowReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            freezeAllCandidatesNow()
-        }
-    }
-
     init {
         freezeManager.onUserUnfreeze = { pkg -> scope.launch { onUserOpenedApp(pkg) } }
         scope.launch {
@@ -178,12 +185,10 @@ class AutoFreezeController internal constructor(
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
-        ContextCompat.registerReceiver(
-            context,
-            freezeNowReceiver,
-            IntentFilter(ACTION_FREEZE_NOW),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
+        // Notification actions go to the manifest-declared AutoFreezeActionReceiver, not a
+        // dynamically registered one: a dynamically registered receiver is gone when Android
+        // kills the launcher process, and the posted notification's tap would silently do
+        // nothing. The manifest receiver recreates the process (and Koin) to handle it.
         ContextCompat.registerReceiver(
             context,
             object : BroadcastReceiver() {
@@ -310,7 +315,7 @@ class AutoFreezeController internal constructor(
         scope.launch {
             if (!settings.autoFreezeEnabled.first()) return@launch
             if (profileManager.resolvedSettings.first().freezeOnBatterySaver) {
-                freezeCandidates()
+                freezeCandidates(requireAutoEnabled = true)
             }
         }
     }
@@ -321,7 +326,70 @@ class AutoFreezeController internal constructor(
      * above - it does not bypass them.
      */
     fun freezeAllCandidatesNow() {
-        scope.launch { freezeCandidates() }
+        scope.launch { freezeNowWithFeedback() }
+    }
+
+    /** "Freeze now" from the ready notification is valid only while auto-freeze is enabled. */
+    suspend fun freezeNowWithFeedback(fromNotification: Boolean = false) {
+        val allowed = notificationMutex.withLock {
+            if (fromNotification && !settings.autoFreezeEnabled.first()) {
+                context.getSystemService<NotificationManager>()?.cancel(NOTIFICATION_ID)
+                false
+            } else {
+                clearSnooze()
+                true
+            }
+        }
+        if (allowed) freezeCandidates(manual = true, notifyResult = true, requireAutoEnabled = fromNotification)
+    }
+
+    private val snoozePrefs get() = context.getSharedPreferences(SNOOZE_PREFS, Context.MODE_PRIVATE)
+    private fun activeSnoozeDeadline(): Long = autoFreezeSnoozeDeadline(
+        SystemClock.elapsedRealtime(),
+        snoozePrefs.getLong(KEY_SNOOZE_UNTIL, 0L),
+        snoozePrefs.getInt(KEY_SNOOZE_BOOT, -1), bootCount(),
+    )
+    private fun isSnoozed(): Boolean = autoFreezeSnoozeActive(SystemClock.elapsedRealtime(), activeSnoozeDeadline())
+
+    private suspend fun clearSnooze() {
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            snoozePrefs.edit().remove(KEY_SNOOZE_UNTIL).remove(KEY_SNOOZE_BOOT).commit()
+        }
+        context.getSystemService<AlarmManager>()?.cancel(snoozeAlarm())
+    }
+    private fun snoozeAlarm() = PendingIntent.getBroadcast(context, REQUEST_SNOOZE_EXPIRED,
+        Intent(context, AutoFreezeActionReceiver::class.java).setAction(ACTION_SNOOZE_EXPIRED),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /**
+     * A one-hour snooze uses a monotonic deadline for this boot, survives process recreation,
+     * and cannot be extended by changing the wall clock. Explicit manual freeze overrides it.
+     */
+    suspend fun snoozeAutoFreeze() = notificationMutex.withLock {
+        val nm = context.getSystemService<NotificationManager>()
+        if (!settings.autoFreezeEnabled.first()) {
+            nm?.cancel(NOTIFICATION_ID)
+            return@withLock
+        }
+        val until = SystemClock.elapsedRealtime() + SNOOZE_MS
+        // Flush before acknowledging the action so a launcher killed immediately after the tap
+        // does not lose its user's snooze. SharedPreferences still updates memory on disk error.
+        val persisted = kotlinx.coroutines.withContext(Dispatchers.IO) {
+            snoozePrefs.edit().putLong(KEY_SNOOZE_UNTIL, until).putInt(KEY_SNOOZE_BOOT, bootCount()).commit()
+        }
+        if (!persisted) android.util.Log.w("AutoFreezeController", "Could not persist snooze deadline")
+        nm?.cancel(NOTIFICATION_ID)
+        context.getSystemService<AlarmManager>()?.setAndAllowWhileIdle(
+            AlarmManager.ELAPSED_REALTIME_WAKEUP, until, snoozeAlarm())
+        val time = android.text.format.DateFormat.getTimeFormat(context)
+            .format(java.util.Date(System.currentTimeMillis() + SNOOZE_MS))
+        notifyFreezeResult(context.getString(I18nR.string.freeze_snoozed_text, time))
+    }
+
+    /** Stale expiry deliveries must not clear a newer snooze. */
+    suspend fun refreshReadyNotification() {
+        if (isSnoozed()) return
+        updateUnfrozenNotification()
     }
 
     /**
@@ -400,7 +468,8 @@ class AutoFreezeController internal constructor(
     private suspend fun refreezePackages(packages: Collection<String>) {
         val candidates = settings.candidates.first()
         if (packages.isNotEmpty()) {
-            val toFreeze = packages.filter { it in candidates }
+            val configured = packages.filter { it in candidates }
+            val toFreeze = configured - exclusionChecker.excludedPackages(configured)
             settings.removePlayUpdateThawed(packages)
             if (toFreeze.isNotEmpty()) {
                 freezeManager.refreshBackendState()
@@ -489,7 +558,8 @@ class AutoFreezeController internal constructor(
     suspend fun freezeAfterRecentsRemoval(packageName: String, stillRemoved: suspend () -> Boolean = { true }) {
         if (!settings.freezeOnRecentsRemoval.first() || freezeManager.isFrozen(packageName) ||
             freezeManager.isLaunching(packageName) || !stillRemoved()) return
-        val owned = settings.telosOwnedFrozen.first().any { it.substringAfter(":") == packageName }
+        val ownerKey = "${android.os.Process.myUid() / 100000}:$packageName"
+        val owned = ownerKey in settings.telosOwnedFrozen.first()
         if (packageName !in settings.candidates.first() &&
             packageName !in settings.recentsThawed.first() &&
             !owned
@@ -497,44 +567,70 @@ class AutoFreezeController internal constructor(
         if (packageName in settings.neverFreezeApps.first() ||
             packageName in settings.companionHolds.first() ||
             settings.maintenance.first().values.any { it.packageName == packageName } ||
-            settings.playUpdatePauseUntil.first() > System.currentTimeMillis() ||
+            settings.playUpdatePauseUntil.first() > System.currentTimeMillis() || isSnoozed() ||
             exclusionChecker.isExcluded(packageName, confirmedTaskRemoval = true)) return
         freezeManager.refreshBackendState()
         if (!stillRemoved()) return
         freezeManager.freezeAfterTaskRemoval(packageName) {
-            settings.freezeOnRecentsRemoval.first() && stillRemoved()
+            settings.freezeOnRecentsRemoval.first() && !isSnoozed() &&
+                settings.playUpdatePauseUntil.first() <= System.currentTimeMillis() &&
+                (packageName in settings.candidates.first() || packageName in settings.recentsThawed.first() ||
+                    ownerKey in settings.telosOwnedFrozen.first()) &&
+                !freezeManager.isLaunching(packageName) &&
+                !exclusionChecker.isExcluded(packageName, confirmedTaskRemoval = true) && stillRemoved()
         }
     }
 
-    private suspend fun freezableCandidates(): List<String> {
+    private suspend fun freezableCandidates(excludeForegroundNow: Boolean = false): List<String> {
+        // A manual "Freeze now" tapped from the shade must never freeze the app the user is
+        // looking at underneath it, whatever the excludeForeground preference says.
+        val foregroundNow = if (excludeForegroundNow) {
+            usageStatsProvider.currentForegroundPackage() ?: usageStatsProvider.lastForegroundPackage()
+                ?: return emptyList()
+        } else null
         val candidates = settings.candidates.first()
         if (candidates.isEmpty()) return emptyList()
         val held = settings.maintenance.first().values.map { it.packageName }.toSet()
         val companionHolds = settings.companionHolds.first().keys
-        return candidates.filter { pkg -> runCatching {
+        val eligible = candidates.filter { pkg -> runCatching {
             val info = context.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
             info.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED != 0
         }.getOrDefault(false) }.filterNot { it in held }
             .filterNot { it in companionHolds }
-            .filterNot { freezeManager.isFrozen(it) }
-            .filterNot { exclusionChecker.isExcluded(it) }
+            .filterNot { freezeManager.isFrozen(it) || freezeManager.isLaunching(it) }
+            .filterNot { it == foregroundNow }
+        return eligible - exclusionChecker.excludedPackages(eligible)
     }
 
     /** Re-freeze packages Telos Freeze owns if another app thawed them. Skip Telos-initiated thaws. */
     private suspend fun restoreTelosOwnedFrozen() {
-        if (!settings.restoreTelosOwned.first()) return
+        if (!settings.restoreTelosOwned.first() || isSnoozed() ||
+            settings.playUpdatePauseUntil.first() > System.currentTimeMillis()) return
         val owned = settings.telosOwnedFrozen.first()
         if (owned.isEmpty()) return
         val recents = settings.recentsThawed.first()
         freezeManager.refreshBackendState()
         for (key in owned) {
             val userId = key.substringBefore(":").toIntOrNull() ?: continue
+            // Foreground, role, alarm and notification checks describe this user's Android
+            // profile. Do not silently restore a different profile using the wrong identity.
+            if (userId != android.os.Process.myUid() / 100000) continue
             val pkg = key.substringAfter(":")
-            if (pkg.isBlank() || pkg in recents) continue
+            if (pkg.isBlank() || pkg in recents || pkg in settings.companionHolds.first().keys ||
+                settings.maintenance.first().values.any { it.packageName == pkg }) continue
             if (freezeManager.isLaunching(pkg)) continue
-            if (runCatching { exclusionChecker.isExcluded(pkg) }.getOrDefault(false)) continue
+            if (isSnoozed() || exclusionChecker.isExcluded(pkg)) continue
             if (freezeManager.isFrozen(pkg, userId)) continue
-            freezeManager.freeze(pkg, userId)
+            // Island cannot silently restore a package; do not generate recurring action
+            // notifications from the ownership watchdog. Other backends use final guarded admission.
+            if (freezeManager.activeBackend.value != FreezeBackendType.Island) {
+                freezeManager.freezeInBackgroundWithResult(listOf(pkg), userId) { targets ->
+                    freezeManager.activeBackend.value != FreezeBackendType.Island &&
+                        !isSnoozed() && settings.restoreTelosOwned.first() && key in settings.telosOwnedFrozen.first() &&
+                        settings.playUpdatePauseUntil.first() <= System.currentTimeMillis() &&
+                        exclusionChecker.excludedPackages(targets).isEmpty()
+                }
+            }
         }
     }
 
@@ -553,26 +649,149 @@ class AutoFreezeController internal constructor(
     internal suspend fun freezeCandidatesForContextProfile(packages: Set<String>?) =
         freezeCandidates(onlyPackages = packages)
 
-    private suspend fun freezeCandidates(onlyPackages: Set<String>? = null) {
+    private suspend fun freezeRequestAllowed(requireAutoEnabled: Boolean, requireScreenOff: Boolean): Boolean =
+        freezeRequestMayProceed(requireAutoEnabled, settings.autoFreezeEnabled.first(), isSnoozed(),
+            requireScreenOff, isScreenOn(), settings.playUpdatePauseUntil.first() > System.currentTimeMillis())
+
+    private suspend fun freezeCandidates(
+        onlyPackages: Set<String>? = null,
+        manual: Boolean = false,
+        notifyResult: Boolean = false,
+        requireAutoEnabled: Boolean = false,
+        requireScreenOff: Boolean = false,
+    ) {
         val pauseUntil = settings.playUpdatePauseUntil.first()
-        if (pauseUntil > System.currentTimeMillis()) return
+        if (pauseUntil > System.currentTimeMillis()) {
+            if (notifyResult) notifyFreezeResult(context.getString(I18nR.string.freeze_result_none))
+            return
+        }
+        if (!freezeRequestAllowed(requireAutoEnabled, requireScreenOff)) return
+        var attemptedPackages = emptyList<String>()
         // A backend that dies (Shizuku binder gone, root denied, ...) must not crash the launcher
         // from this background scope.
         try {
-            val freezable = freezableCandidates().filter { onlyPackages == null || it in onlyPackages }
-            if (freezable.isEmpty()) { updateUnfrozenNotification(); return }
+            val freezable = freezableCandidates(excludeForegroundNow = manual)
+                .filter { onlyPackages == null || it in onlyPackages }
+            if (freezable.isEmpty()) {
+                updateUnfrozenNotification()
+                if (notifyResult) notifyFreezeResult(context.getString(I18nR.string.freeze_result_none))
+                return
+            }
+            attemptedPackages = freezable
             freezeManager.refreshBackendState()
+            // Backend discovery and candidate checks can suspend. Revalidate permission to act,
+            // current selection, and foreground protection immediately before handing off.
+            if (!freezeRequestAllowed(requireAutoEnabled, requireScreenOff)) return
+            val foreground = if (manual) {
+                usageStatsProvider.currentForegroundPackage() ?: usageStatsProvider.lastForegroundPackage()
+                    ?: return
+            } else null
+            val candidatesNow = settings.candidates.first()
+            val eligible = freezable.filter { it in candidatesNow && it != foreground && !freezeManager.isLaunching(it) }
+            attemptedPackages = eligible
+            if (eligible.isEmpty()) {
+                updateUnfrozenNotification()
+                if (notifyResult) notifyFreezeResult(context.getString(I18nR.string.freeze_result_none))
+                return
+            }
             // Not freeze(): this runs from a background trigger (screen-off/idle/battery-saver, no
             // foreground activity), and Island's freeze mechanism needs a foreground context to
             // launch its Activity - see FreezeManager.freezeInBackground.
-            freezeManager.freezeInBackground(freezable)
-            updateUnfrozenNotification()
+            val outcome = freezeManager.freezeInBackgroundWithResult(eligible) { targets ->
+                // Recheck after the manager's operation lock and backend preflight.
+                // Recheck live exclusions even if another freeze operation held the manager lock.
+                // This covers changed call/media/role/network state as well as policy revocation.
+                if (exclusionChecker.excludedPackages(targets).isNotEmpty()) false else {
+                    val currentCandidates = settings.candidates.first()
+                    val never = settings.neverFreezeApps.first()
+                    freezeRequestAllowed(requireAutoEnabled, requireScreenOff) &&
+                        targets.all { it in currentCandidates && it !in never && !freezeManager.isLaunching(it) } &&
+                        (!manual || (usageStatsProvider.currentForegroundPackage() ?: usageStatsProvider.lastForegroundPackage())
+                            ?.let { it !in targets } == true)
+                }
+            }
+            if (notifyResult) {
+                val result = freezeAttemptResult(attemptedPackages.size, outcome.frozen.size)
+                notifyFreezeResult(
+                    if (outcome.islandRequested > 0) {
+                        // Island freezes only after its own notification tap; say so instead of
+                        // reporting failures that are really "waiting for you".
+                        context.getString(I18nR.string.freeze_island_notification_text, outcome.islandRequested)
+                    } else {
+                        context.getString(I18nR.string.freeze_result_text, result.frozen, result.failed)
+                    }
+                )
+            }
+            // Notification refresh failures must not overwrite an already verified result.
+            refreshNotificationLater()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             android.util.Log.w("AutoFreezeController", "auto freeze failed", e)
+            if (notifyResult) {
+                // A backend can throw after changing some packages. Read the actual current
+                // frozen state instead of claiming every attempted package failed.
+                val verified = attemptedPackages.count { freezeManager.isFrozen(it) }
+                val result = freezeAttemptResult(attemptedPackages.size, verified)
+                notifyFreezeResult(context.getString(I18nR.string.freeze_result_text, result.frozen, result.failed))
+            }
         }
     }
+
+    /** Short-lived result notification; tap opens the Freeze list. */
+    @SuppressLint("MissingPermission")
+    private fun notifyFreezeResult(text: String) {
+        val nm = context.getSystemService<NotificationManager>() ?: return
+        ensureReadyChannel(nm)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle(context.getString(I18nR.string.freeze_result_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(openFreezeListPendingIntent(REQUEST_RESULT_OPEN))
+            .setAutoCancel(true)
+            .setTimeoutAfter(RESULT_TIMEOUT_MS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            try {
+                NotificationManagerCompat.from(context).notify(RESULT_NOTIFICATION_ID, notification)
+            } catch (error: SecurityException) {
+                // Notification permission may be revoked after the check. It cannot change
+                // the operation's verified result or trigger a second freeze attempt.
+                android.util.Log.w("AutoFreezeController", "Result notification unavailable", error)
+            }
+        }
+    }
+
+    private fun ensureReadyChannel(nm: NotificationManager) {
+        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_ID,
+                    context.getString(I18nR.string.freeze_ready_notification_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                )
+            )
+        }
+    }
+
+    private fun openFreezeListPendingIntent(requestCode: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            requestCode,
+            SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FREEZE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    private fun actionPendingIntent(requestCode: Int, action: String): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            Intent(context, AutoFreezeActionReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_ONE_SHOT,
+        )
 
     /**
      * Shows (or updates, or cancels) a notification listing how many freeze candidates aren't
@@ -583,32 +802,17 @@ class AutoFreezeController internal constructor(
     @SuppressLint("MissingPermission")
     private suspend fun updateUnfrozenNotification() {
         val nm = context.getSystemService<NotificationManager>() ?: return
-        if (!settings.autoFreezeEnabled.first()) {
-            nm.cancel(NOTIFICATION_ID)
+        if (!settings.autoFreezeEnabled.first() || isSnoozed()) {
+            notificationMutex.withLock { nm.cancel(NOTIFICATION_ID) }
             return
         }
-        val freezable = freezableCandidates()
+        val freezable = freezableCandidates(excludeForegroundNow = true)
         if (freezable.isEmpty()) {
-            nm.cancel(NOTIFICATION_ID)
+            notificationMutex.withLock { nm.cancel(NOTIFICATION_ID) }
             return
         }
 
-        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(I18nR.string.freeze_ready_notification_channel),
-                    NotificationManager.IMPORTANCE_LOW,
-                )
-            )
-        }
-
-        val freezeNowIntent = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(ACTION_FREEZE_NOW).setPackage(context.packageName),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        ensureReadyChannel(nm)
 
         val pm = context.packageManager
         val appLabels = freezable.map { pkg ->
@@ -619,43 +823,76 @@ class AutoFreezeController internal constructor(
         }.sorted()
 
         val labelsSummary = appLabels.joinToString(", ")
+        val title = context.resources.getQuantityString(
+            I18nR.plurals.freeze_ready_notification_title, freezable.size, freezable.size
+        )
 
+        // Tap opens the Freeze list; freezing is the explicit "Freeze now" action (like Ice
+        // Box), never a hidden side effect of tapping the notification body. Android shows at
+        // most three actions: freeze, snooze, open list.
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle(
-                context.resources.getQuantityString(
-                    I18nR.plurals.freeze_ready_notification_title, freezable.size, freezable.size
-                )
-            )
+            .setContentTitle(title)
             .setContentText(labelsSummary)
             .setStyle(NotificationCompat.InboxStyle().also { style ->
-                style.setBigContentTitle(
-                    context.resources.getQuantityString(
-                        I18nR.plurals.freeze_ready_notification_title, freezable.size, freezable.size
-                    )
-                )
-                style.setSummaryText(context.getString(I18nR.string.freeze_ready_notification_text))
+                style.setBigContentTitle(title)
+                style.setSummaryText(context.getString(I18nR.string.freeze_ready_notification_text_v2))
                 appLabels.forEach { style.addLine(it) }
             })
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setContentIntent(freezeNowIntent)
+            .setContentIntent(openFreezeListPendingIntent(REQUEST_OPEN_LIST))
+            .addAction(
+                android.R.drawable.ic_lock_idle_lock,
+                context.getString(I18nR.string.freeze_widget_freeze_now),
+                actionPendingIntent(REQUEST_FREEZE_NOW, ACTION_FREEZE_NOW),
+            )
+            .addAction(
+                android.R.drawable.ic_lock_idle_alarm,
+                context.getString(I18nR.string.freeze_ready_action_snooze),
+                actionPendingIntent(REQUEST_SNOOZE, ACTION_SNOOZE),
+            )
+            .addAction(
+                android.R.drawable.ic_menu_view,
+                context.getString(I18nR.string.freeze_ready_action_open_list),
+                openFreezeListPendingIntent(REQUEST_OPEN_LIST_ACTION),
+            )
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 
         // areNotificationsEnabled() covers POST_NOTIFICATIONS on API 33+ and the per-app switch below it
         // (checkSelfPermission(POST_NOTIFICATIONS) reports "denied" on API 26-32 even when notifications work).
-        if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        notificationMutex.withLock {
+            // A concurrent scan must not repost a ready notification after the user snoozes
+            // or turns auto-freeze off while app labels are being loaded.
+            if (!settings.autoFreezeEnabled.first() || isSnoozed()) {
+                nm.cancel(NOTIFICATION_ID)
+            } else if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            }
         }
     }
 
     companion object {
         private const val CHANNEL_ID = "freeze_ready"
         private const val NOTIFICATION_ID = 4822
+        private const val RESULT_NOTIFICATION_ID = 4824
+        private const val RESULT_TIMEOUT_MS = 15L * 60L * 1000L
         private const val PLAY_PAUSE_CHANNEL = "play_update_pause"
         private const val PLAY_PAUSE_NOTIFICATION_ID = 4823
-        private const val ACTION_FREEZE_NOW = "de.mm20.launcher2.freeze.ACTION_FREEZE_NOW"
+        private const val SNOOZE_PREFS = "auto_freeze_snooze"
+        private const val KEY_SNOOZE_UNTIL = "snooze_until_elapsed"
+        private const val KEY_SNOOZE_BOOT = "snooze_boot"
+        private const val SNOOZE_MS = 60L * 60L * 1000L
+        private const val REQUEST_OPEN_LIST = 48220
+        private const val REQUEST_FREEZE_NOW = 48221
+        private const val REQUEST_SNOOZE = 48222
+        private const val REQUEST_RESULT_OPEN = 48223
+        private const val REQUEST_SNOOZE_EXPIRED = 48224
+        private const val REQUEST_OPEN_LIST_ACTION = 48225
+        const val ACTION_FREEZE_NOW = "de.mm20.launcher2.freeze.ACTION_FREEZE_NOW"
+        const val ACTION_SNOOZE = "de.mm20.launcher2.freeze.ACTION_SNOOZE_AUTO_FREEZE"
+        const val ACTION_SNOOZE_EXPIRED = "de.mm20.launcher2.freeze.ACTION_AUTO_FREEZE_SNOOZE_EXPIRED"
         const val ACTION_PLAY_UPDATE_REFREEZE = "de.mm20.launcher2.freeze.ACTION_PLAY_UPDATE_REFREEZE"
         const val PLAY_UPDATE_PAUSE_MS = 60L * 60L * 1000L
     }

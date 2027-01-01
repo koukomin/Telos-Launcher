@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Skjut upp 1 tim</string>
+    <string name="freeze_ready_action_open_list">Öppna lista</string>
+    <string name="freeze_ready_notification_text_v2">Tryck för att öppna fryslistan</string>
+    <string name="freeze_result_title">Automatisk frysning</string>
+    <string name="freeze_result_text">%1$d frysta, %2$d misslyckades</string>
+    <string name="freeze_result_none">Inget att frysa just nu</string>
+    <string name="freeze_snoozed_text">Automatisk frysning uppskjuten till %1$s</string>
+</resources>

@@ -14,7 +14,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import de.mm20.launcher2.comms.media.video.torrent.TorrentStreamer
 import androidx.appcompat.app.AppCompatActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 /** Full screen video player. Also opens when another app shares or opens a video with Telos. */
 open class VideoPlayerActivity : AppCompatActivity() {
@@ -114,7 +115,7 @@ open class VideoPlayerActivity : AppCompatActivity() {
 
     @androidx.compose.runtime.Composable
     protected open fun Themed(content: @androidx.compose.runtime.Composable () -> Unit) {
-        ProvideCompositionLocals { LauncherTheme { content() } }
+        ProvideCompositionLocals { TelosAppTheme(surface = TelosAppSurface.Opaque) { content() } }
     }
 
     override fun onStart() {

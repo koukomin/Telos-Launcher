@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Külmuta kohe</string>
+    <string name="freeze_ready_notification_channel">Külmutamiseks valmis</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d rakendus on külmutamiseks valmis</item>
+        <item quantity="other">%1$d rakendust on külmutamiseks valmis</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Külmuta Islandi kaudu</string>
+    <string name="freeze_island_notification_title">Rakenduste külmutamiseks puuduta</string>
+    <string name="freeze_island_notification_text">Islandis on külmutamiseks valmis %d rakendust – Android ei luba rakendustel seda taustal iseseisvalt teha, seega tuleb puudutada</string>
+</resources>

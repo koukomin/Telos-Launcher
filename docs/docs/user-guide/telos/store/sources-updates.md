@@ -79,7 +79,7 @@ does not parse as a regular expression is ignored.
 
 ### Telos updates itself
 
-The signed release build of Telos is in the Store list from the first start, with the project's GitHub releases as its source. It is checked together with the other apps (every 6 hours by default, see the table above) and you get a notification when a new version is out; Telos is never installed automatically. In a manual **Update all**, Telos is installed only after the other app updates finish. The file for your phone's CPU is chosen by its name (`telos-arm64-v8a.apk` or `telos-armeabi-v7a.apk`). Debug and nightly builds and the F-Droid build do not do this: they have another update channel. You can stop checking it with **Check for updates** on the Telos entry.
+The signed release build of Telos is in the Store list from the first start, with the project's GitHub releases as its source. It is checked together with the other apps (every 6 hours by default, see the table above) and you get a notification when a new version is out; Telos is never installed automatically. In a manual **Update all**, Telos is installed only after the other app updates finish. The release asset picker ranks APK filenames against Android's supported ABIs (`telos-arm64-v8a.apk`, `telos-armeabi-v7a.apk` or `telos-x86_64.apk`). F-Droid builds use their own update channel. Debug and nightly builds may see the GitHub listing, but their different package IDs mean a stable APK is not an in-place update for them. Use the appropriate build channel. You can stop checking it with **Check for updates** on the Telos entry.
 
 ### Notifications
 

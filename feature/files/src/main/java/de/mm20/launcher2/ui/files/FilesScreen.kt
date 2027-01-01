@@ -12,7 +12,7 @@ import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import androidx.compose.ui.res.stringResource
@@ -360,7 +360,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                 TelosCyberAppBarTitle(
                                     title = vm.path?.let { vm.connectionName(it)?.takeIf { _ -> RemotePath.isRoot(it) } ?: if (ArchivePath.isRoot(it)) nameOf(ArchivePath.archiveOf(it)) else if (de.mm20.launcher2.services.files.vault.VaultPath.isRoot(it)) nameOf(de.mm20.launcher2.services.files.vault.VaultPath.vaultOf(it)) else nameOf(it) } ?: stringResource(I18nR.string.hc_telos_files),
                                     status = stringResource(I18nR.string.hc_telos_files),
-                                    statusColor = TelosCyber.NeonCyan,
+                                    statusColor = telosAccentFor(0),
                                 )
                             },
                             navigationIcon = {

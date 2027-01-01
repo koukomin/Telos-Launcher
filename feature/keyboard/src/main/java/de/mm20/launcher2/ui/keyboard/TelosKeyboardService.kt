@@ -42,8 +42,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -58,7 +56,10 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import de.mm20.launcher2.preferences.ui.theme.TelosThemePrefs
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
+import de.mm20.launcher2.ui.theme.style.resolveTelosThemeTokens
 import de.mm20.launcher2.services.speech.OfflineSpeechEngine
 import de.mm20.launcher2.services.speech.SpeechRecognitionResult
 
@@ -222,13 +223,22 @@ class TelosKeyboardService :
                     LauncherTheme(
                         wallpaperGlass = false,
                         loadingContent = {
-                            MaterialTheme(
-                                colorScheme =
-                                    if (androidx.compose.foundation.isSystemInDarkTheme())
-                                        darkColorScheme()
-                                    else lightColorScheme()
+                            // LegacyNeon loading gate only: Calm tokens for the
+                            // system night mode instead of default M3 schemes.
+                            val fallbackTokens = resolveTelosThemeTokens(
+                                TelosThemePrefs(),
+                                dark = isSystemInDarkTheme(),
+                            )
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                LocalTelosTheme provides fallbackTokens,
                             ) {
-                                keyboardContent()
+                                MaterialTheme(
+                                    colorScheme = fallbackTokens.colorScheme,
+                                    typography = fallbackTokens.typography,
+                                    shapes = fallbackTokens.shapes,
+                                ) {
+                                    keyboardContent()
+                                }
                             }
                         },
                     ) {

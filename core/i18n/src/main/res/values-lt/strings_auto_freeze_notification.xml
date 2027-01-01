@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Atidėti 1 val.</string>
+    <string name="freeze_ready_action_open_list">Atidaryti sąrašą</string>
+    <string name="freeze_ready_notification_text_v2">Bakstelėkite, kad atidarytumėte užšaldymo sąrašą</string>
+    <string name="freeze_result_title">Automatinis užšaldymas</string>
+    <string name="freeze_result_text">Užšaldyta: %1$d, nepavyko: %2$d</string>
+    <string name="freeze_result_none">Dabar nėra ko užšaldyti</string>
+    <string name="freeze_snoozed_text">Automatinis užšaldymas atidėtas iki %1$s</string>
+</resources>

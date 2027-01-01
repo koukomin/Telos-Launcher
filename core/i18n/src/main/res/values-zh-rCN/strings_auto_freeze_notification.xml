@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">推迟 1 小时</string>
+    <string name="freeze_ready_action_open_list">打开列表</string>
+    <string name="freeze_ready_notification_text_v2">点按打开冻结列表</string>
+    <string name="freeze_result_title">自动冻结</string>
+    <string name="freeze_result_text">已冻结 %1$d 个，失败 %2$d 个</string>
+    <string name="freeze_result_none">目前没有可冻结的应用</string>
+    <string name="freeze_snoozed_text">自动冻结已推迟至 %1$s</string>
+</resources>

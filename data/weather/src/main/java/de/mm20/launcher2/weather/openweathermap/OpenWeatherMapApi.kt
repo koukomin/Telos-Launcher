@@ -1,14 +1,10 @@
 package de.mm20.launcher2.weather.openweathermap
 
-import de.mm20.launcher2.serialization.Json
-import io.ktor.client.HttpClient
+import de.mm20.launcher2.weather.WeatherApiClient
 import io.ktor.client.call.body
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.path
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -141,16 +137,7 @@ data class GeocodeResult(
 
 internal class OpenWeatherMapApi {
 
-    private val httpClient by lazy {
-        HttpClient {
-            install(ContentNegotiation) {
-                json(Json.Lenient)
-            }
-            defaultRequest {
-                url("https://api.openweathermap.org/")
-            }
-        }
-    }
+    private val httpClient get() = WeatherApiClient.OpenWeatherMap.client
 
     suspend fun currentWeather(
         q: String? = null,
@@ -209,3 +196,11 @@ internal class OpenWeatherMapApi {
         }.body()
     }
 }
+
+/** Forecast.precipitation is millimetres per hour; each API row owns its own rain/snow amounts. */
+internal fun CurrentWeatherResult.precipitationPerHour(): Double =
+    (rain?.oneHour ?: rain?.threeHours?.div(3) ?: 0.0) +
+        (snow?.oneHour ?: snow?.threeHours?.div(3) ?: 0.0)
+
+internal fun ForecastResultList.precipitationPerHour(): Double =
+    ((rain?.threeHours ?: 0.0) + (snow?.threeHours ?: 0.0)) / 3

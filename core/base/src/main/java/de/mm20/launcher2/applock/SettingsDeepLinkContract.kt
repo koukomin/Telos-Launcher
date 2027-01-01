@@ -68,6 +68,8 @@ object SettingsDeepLinkContract {
     const val ROUTE_SYSTEM = "settings/system"
     /** Opens Telos System directly on the Shizuku tab. */
     const val ROUTE_SYSTEM_SHIZUKU = "settings/system/shizuku"
+    /** Opens the Freeze settings/list directly (auto-freeze notification tap and "Open list" action). */
+    const val ROUTE_FREEZE = "settings/freeze"
     /** Applications: freeze, AppOps, Network firewall rules, ART/dex. */
     const val ROUTE_APPS = "settings/apps"
     /** Optional System tab: `shield`, `shizuku`, `tweaks`, `battery`. Empty opens the dashboard. `apps` redirects to [ROUTE_APPS]. */

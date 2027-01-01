@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Sevimliləri yenidən sıralama düyməsi</string>
+    <string name="preference_widgets_edit_button">Vidcetləri redaktə etmə düyməsi</string>
+    <string name="preference_favorites_widget_edit_button">Sevimlilər vidcetini redaktə etmə düyməsi</string>
+</resources>

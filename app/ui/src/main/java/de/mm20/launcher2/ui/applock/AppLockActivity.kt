@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.addCallback
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,7 +13,9 @@ import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import org.koin.android.ext.android.inject
 
 /**
@@ -32,7 +33,7 @@ class AppLockActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
 
         val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME)
         val instant = intent.getBooleanExtra(EXTRA_INSTANT, false)
@@ -57,7 +58,7 @@ class AppLockActivity : BaseActivity() {
 
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Opaque) {
                     val lockMethod by remember { appLockSettings.lockMethod }
                         .collectAsState(SettingsLockMethod.DeviceCredential)
 

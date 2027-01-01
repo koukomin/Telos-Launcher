@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Sløring af appskuffens baggrund</string>
+    <string name="preference_drawer_background_color">Farve på appskuffens baggrund</string>
+    <string name="preference_drawer_background_opacity">Uigennemsigtighed af appskuffens baggrund</string>
+</resources>

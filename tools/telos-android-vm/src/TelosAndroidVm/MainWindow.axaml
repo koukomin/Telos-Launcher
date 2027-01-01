@@ -410,7 +410,7 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Button x:Name="GrowDiskBtn" Classes="primary" Content="Increase Size (Grow)" Click="GrowDisk_Click" />
-                                <Button x:Name="CompactDiskBtn" Classes="secondary" Content="Compact &amp; Safe Shrink" Click="CompactDisk_Click" />
+                                <Button x:Name="CompactDiskBtn" Classes="secondary" Content="Compact (keep quota)" Click="CompactDisk_Click" />
                                 <Button x:Name="BtnBackupVault" Classes="secondary" Content="Backup Encrypted Vault" Click="BackupVault_Click" />
                             </StackPanel>
                         </StackPanel>

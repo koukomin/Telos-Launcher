@@ -45,7 +45,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
@@ -392,7 +392,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                 TelosCyberAppBarTitle(
                     title = month.atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy")).replaceFirstChar { it.uppercase() },
                     status = stringResource(if (agenda) I18nR.string.cal_view_agenda else I18nR.string.cal_view_month),
-                    statusColor = if (agenda) TelosCyber.NeonOrange else TelosCyber.NeonCyan,
+                    statusColor = if (agenda) telosAccentFor(3) else telosAccentFor(0),
                     modifier = Modifier.weight(1f).clickable { pickMonth = true },
                 )
                 IconButton(onClick = { vm.go(month.plusMonths(1)) }) { Icon(painterResource(BaseR.drawable.chevron_forward_24px), stringResource(I18nR.string.cal_next)) }
@@ -439,13 +439,13 @@ private fun CalendarContent(vm: CalendarViewModel) {
                     text = stringResource(I18nR.string.cal_view_month),
                     isSelected = !agenda,
                     onClick = { agenda = false },
-                    accentColor = TelosCyber.NeonCyan,
+                    accentColor = telosAccentFor(0),
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.cal_view_agenda),
                     isSelected = agenda,
                     onClick = { agenda = true },
-                    accentColor = TelosCyber.NeonOrange,
+                    accentColor = telosAccentFor(3),
                 )
             }
             if (searching) {
@@ -639,7 +639,7 @@ private fun MonthGrid(month: YearMonth, selected: LocalDate, events: List<CalEve
 private fun EventRow(ev: CalEvent, editable: Boolean, onClick: () -> Unit) {
     val tf = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     val zone = ZoneId.systemDefault()
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .clickable(enabled = editable, onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(2.dp)).background(Color(ev.color)))
         Column(Modifier.padding(start = 12.dp)) {

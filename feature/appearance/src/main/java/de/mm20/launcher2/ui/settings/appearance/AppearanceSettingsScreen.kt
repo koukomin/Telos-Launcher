@@ -39,6 +39,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.theme.style.TelosThemeStylePicker
 import kotlin.math.roundToInt
 import de.mm20.launcher2.ui.settings.appearance.presets.PresetsSettingsRoute
 import de.mm20.launcher2.ui.settings.colorscheme.ColorSchemesSettingsRoute
@@ -72,6 +73,7 @@ fun AppearanceSettingsScreen() {
     }
 
     PreferenceScreen(title = stringResource(id = I18nR.string.preference_screen_appearance)) {
+        item { TelosThemeStylePicker() }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_virtual_app_page_effects)) {
                 de.mm20.launcher2.ui.component.preferences.SwitchPreference(

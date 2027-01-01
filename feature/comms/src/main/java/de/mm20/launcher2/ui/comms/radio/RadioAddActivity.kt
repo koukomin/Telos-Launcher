@@ -27,7 +27,8 @@ import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.repository.RadioRepository
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -50,7 +51,7 @@ class RadioAddActivity : BaseActivity() {
         }
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Transparent) {
                     ConfirmDialog(candidate)
                 }
             }

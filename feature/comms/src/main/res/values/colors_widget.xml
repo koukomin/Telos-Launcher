@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calm Expressive light defaults for widget previews / pre-snapshot renders.
+     Providers override these at update time from TelosThemeSnapshot. -->
+<resources>
+    <color name="telos_widget_surface">#F7F8F7</color>
+    <color name="telos_widget_on_surface">#171C1A</color>
+    <color name="telos_widget_on_surface_variant">#3F4945</color>
+</resources>

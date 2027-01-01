@@ -51,9 +51,11 @@ class IconsSettingsScreenVM(
         uiSettings.setGridIconSize(iconSize)
     }
 
+    fun setHomeGridOverrideEnabled(enabled: Boolean) = uiSettings.setHomeGridOverrideEnabled(enabled)
     fun setHomeGridColumnCount(columnCount: Int?) = uiSettings.setHomeGridColumnCount(columnCount)
     fun setHomeGridIconSize(iconSize: Int?) = uiSettings.setHomeGridIconSize(iconSize)
 
+    fun setDrawerGridOverrideEnabled(enabled: Boolean) = uiSettings.setDrawerGridOverrideEnabled(enabled)
     fun setDrawerGridColumnCount(columnCount: Int?) = uiSettings.setDrawerGridColumnCount(columnCount)
     fun setDrawerGridIconSize(iconSize: Int?) = uiSettings.setDrawerGridIconSize(iconSize)
 

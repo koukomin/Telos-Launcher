@@ -33,9 +33,9 @@ class DockSettingsScreenVM : ViewModel(), KoinComponent {
     val dockRows = uiSettings.dockRows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
     val dockColumns = uiSettings.dockColumns.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 5)
     val defaultPage = uiSettings.dockDefaultPage.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-    val gridSettings = uiSettings.gridSettings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val dockGrid = uiSettings.dockGridSettings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    fun setDockGridOverrideEnabled(enabled: Boolean) = uiSettings.setDockGridOverrideEnabled(enabled)
     fun setDockGridColumnCount(columnCount: Int?) = uiSettings.setDockGridColumnCount(columnCount)
     fun setDockGridIconSize(iconSize: Int?) = uiSettings.setDockGridIconSize(iconSize)
 

@@ -82,7 +82,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import de.mm20.launcher2.ui.component.frostedGlass
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -178,11 +178,11 @@ fun HubMiniPlayer(
         val haptic = LocalHapticFeedback.current
         val duration = musicNow?.durationMs ?: 0L
         val miniAccent = when {
-            isMusic -> TelosCyber.NeonCyan
-            isTv -> TelosCyber.NeonMagenta
-            else -> TelosCyber.NeonGreen
+            isMusic -> telosAccentFor(0)
+            isTv -> telosAccentFor(2)
+            else -> telosAccentFor(1)
         }
-        val miniShape = RoundedCornerShape(24.dp)
+        val miniShape = MaterialTheme.shapes.extraLarge
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Surface(
@@ -203,7 +203,7 @@ fun HubMiniPlayer(
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .clickable(onClickLabel = stringResource(I18nR.string.au9_mediahub_open_player), role = Role.Button) { onOpen(display) }
                         .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -412,7 +412,7 @@ fun TelosMediaErrorBoundary(spaceName: String, content: @Composable () -> Unit) 
         Surface(
             modifier = Modifier.fillMaxWidth().padding(16.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.errorContainer
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,0 +1,7 @@
+- fix(vm): confirm monitor actions and validate accelerator and disk paths
+- fix(vm): verify system images and isolate profile and clone state
+- fix(vm): serialize guest lifecycle and protect vault and VNC operations
+- fix(theme): move theme strings to strings_telos_theme.xml to resolve main merge conflict
+- fix(theme): import Compose SideEffect for snapshot publishing
+- fix(theme): refresh communication widgets when resolved colors change
+- feat(theme): TelosAppTheme host sweep, PreferenceScree

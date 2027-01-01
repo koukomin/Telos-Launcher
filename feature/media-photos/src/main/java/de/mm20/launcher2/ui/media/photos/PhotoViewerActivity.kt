@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechCard
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -73,7 +74,8 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.services.speech.DocumentScanEngine
@@ -111,7 +113,7 @@ class PhotoViewerActivity : BaseActivity() {
             val start = (selection?.start ?: intent.getIntExtra(EXTRA_INDEX, 0)).coerceIn(0, uris.size - 1)
             setContent {
                 ProvideCompositionLocals {
-                    LauncherTheme { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
+                    TelosAppTheme(surface = TelosAppSurface.Opaque) { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
                 }
             }
         }
@@ -276,7 +278,7 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .telosTechCard(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp), backgroundColor = Color(0xFF0D0E15))
+                .telosTechCard(borderColor = telosAccentFor(0), shape = MaterialTheme.shapes.large, backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(horizontal = 14.dp, vertical = 8.dp)
         ) {
             Row(
@@ -292,12 +294,12 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .border(1.dp, TelosCyber.NeonCyan, CircleShape)
+                        .border(1.dp, telosAccentFor(0), CircleShape)
                 ) {
                     Icon(
                         painter = painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
                         contentDescription = null,
-                        tint = TelosCyber.NeonCyan,
+                        tint = telosAccentFor(0),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -317,8 +319,8 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                     },
                     valueRange = 0f..kotlin.math.max(1f, durationMs.toFloat()),
                     colors = SliderDefaults.colors(
-                        thumbColor = TelosCyber.NeonCyan,
-                        activeTrackColor = TelosCyber.NeonCyan,
+                        thumbColor = telosAccentFor(0),
+                        activeTrackColor = telosAccentFor(0),
                         inactiveTrackColor = Color.White.copy(alpha = 0.2f)
                     ),
                     modifier = Modifier.weight(1f)

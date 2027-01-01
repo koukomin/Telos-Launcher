@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Бутон за пренареждане на любими</string>
+    <string name="preference_widgets_edit_button">Бутон за редактиране на джаджи</string>
+    <string name="preference_favorites_widget_edit_button">Бутон за редактиране на джаджата за любими</string>
+</resources>

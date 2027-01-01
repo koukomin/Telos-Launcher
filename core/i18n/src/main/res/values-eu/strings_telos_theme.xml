@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">Gaiaren estiloa</string>
+    <string name="preference_theme_style_calm_summary">Tonu neutro beroak, nabarmentzeko kolore bat eta forma leunak</string>
+    <string name="preference_theme_style_mono_summary">Beltza, zuria eta seinale-kolore bat</string>
+    <string name="preference_theme_style_liquid_summary">Beira-efektuko nabigazioa eta tresna-barrak</string>
+    <string name="preference_theme_style_legacy_summary">Ziber itxura klasikoa, gai pertsonalizatuak barne</string>
+    <string name="preference_theme_accent">Nabarmentzeko kolorea</string>
+    <string name="preference_theme_accent_dynamic">Horma-paperetik</string>
+    <string name="preference_theme_accent_static">Kolore finkoa</string>
+    <string name="preference_theme_dark_variant">Gainazal ilunak</string>
+    <string name="preference_theme_dark_soft">Ilun leuna</string>
+    <string name="preference_theme_dark_oled">OLED beltza</string>
+    <string name="preference_theme_glass">Beira-efektuak</string>
+    <string name="preference_theme_glass_summary">Horma-paperaren gaineko barra mugikor lausotuak</string>
+</resources>

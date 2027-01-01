@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Posposa 1 h</string>
+    <string name="freeze_ready_action_open_list">Obre la llista</string>
+    <string name="freeze_ready_notification_text_v2">Toca per obrir la llista de congelació</string>
+    <string name="freeze_result_title">Congelació automàtica</string>
+    <string name="freeze_result_text">%1$d congelades, %2$d han fallat</string>
+    <string name="freeze_result_none">Res per congelar ara</string>
+    <string name="freeze_snoozed_text">Congelació automàtica posposada fins a %1$s</string>
+</resources>

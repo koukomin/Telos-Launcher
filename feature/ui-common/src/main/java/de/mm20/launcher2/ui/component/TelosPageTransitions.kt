@@ -20,7 +20,7 @@ import org.koin.compose.koinInject
 fun rememberVirtualAppPageEffects(): Boolean {
     val ui: UiSettings = koinInject()
     val enabled by ui.virtualAppPageEffects.collectAsStateWithLifecycle(false)
-    return enabled
+    return enabled && !rememberReducedMotion()
 }
 
 fun telosPageEnter(effects: Boolean) =

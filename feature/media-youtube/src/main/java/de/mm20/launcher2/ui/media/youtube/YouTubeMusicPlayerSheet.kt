@@ -29,6 +29,7 @@ import de.mm20.launcher2.comms.youtube.YouTubeEntry
 import de.mm20.launcher2.comms.youtube.YouTubePlayerService
 import de.mm20.launcher2.comms.youtube.YouTubeQueue
 import de.mm20.launcher2.ui.utils.formatVideoDuration
+import de.mm20.launcher2.ui.layout.UiRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -173,7 +174,7 @@ fun YouTubeMusicPlayerContent(
                         leadingContent = {
                             Box(contentAlignment = Alignment.Center) {
                                 AsyncImage(track.thumbnail, null, contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))
+                                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(UiRadius.Small))
                                         .background(MaterialTheme.colorScheme.secondaryContainer))
                                 if (at == index) Icon(painterResource(BaseR.drawable.play_arrow_24px), null,
                                     tint = MaterialTheme.colorScheme.primary)
