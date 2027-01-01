@@ -506,13 +506,17 @@ object ApkBundleParser {
             }
             checkCancelled()
             if (!allowRoot) continue
+            // Use this app user's actual storage root, not root's /sdcard alias (which
+            // can refer to a different Android user). Refuse if the same canonical root
+            // cannot be confirmed by the privileged shell.
+            val storageRoot = runCatching { Environment.getExternalStorageDirectory().canonicalPath }.getOrNull() ?: continue
             // Explicitly selected Root may use the existing scoped-storage fallback. Revalidate each
             // actual directory under the canonical external root in that shell, and use
             // an exclusive temporary file + no-target-directory rename. Fail closed if
             // any platform command or directory validation is unsupported.
             val command = listOf(
-                "base=\$(realpath /sdcard) || exit 1",
-                "[ -d \"\$base\" ] || exit 1",
+                "base=\$(realpath " + shellQuote(storageRoot) + ") || exit 1",
+                "[ \"\$base\" = " + shellQuote(storageRoot) + " ] && [ -d \"\$base\" ] || exit 1",
                 "for part in Android Android/obb Android/obb/" + packageName + "; do " +
                     "dir=\"\$base/\$part\"; [ ! -L \"\$dir\" ] || exit 1; " +
                     "[ -d \"\$dir\" ] || mkdir -- \"\$dir\" || exit 1; " +
