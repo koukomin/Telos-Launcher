@@ -1,0 +1,1 @@
+- fix(network,settings): confirmations, a11y/live-regions, i18n and null-safety (batch-next)
