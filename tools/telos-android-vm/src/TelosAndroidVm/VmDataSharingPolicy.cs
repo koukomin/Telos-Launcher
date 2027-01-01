@@ -18,12 +18,12 @@ internal static class VmDataSharingPolicy
     internal static System.Diagnostics.Process StartPrivateScrcpy(System.Diagnostics.ProcessStartInfo start, Action<string>? reportFailure = null)
     {
         ConfigurePrivateScrcpy(start);
-        var process = System.Diagnostics.Process.Start(start) ?? throw new IOException("Unable to start scrcpy.");
+        var process = System.Diagnostics.Process.Start(start) ?? throw new IOException(Localization.T("p5_scrcpy_start"));
         if (process.WaitForExit(250))
         {
             int code = process.ExitCode;
             process.Dispose();
-            throw new InvalidOperationException($"scrcpy exited before startup (exit {code}); use a version supporting --no-clipboard-autosync. Telos did not retry without the privacy option.");
+            throw new InvalidOperationException(string.Format(Localization.T("p5_scrcpy_early"), code));
         }
         if (reportFailure != null)
         {
@@ -31,7 +31,7 @@ internal static class VmDataSharingPolicy
             {
                 try
                 {
-                    if (process.ExitCode != 0) reportFailure($"scrcpy exited (code {process.ExitCode}); Telos did not retry without the privacy option.");
+                    if (process.ExitCode != 0) reportFailure(string.Format(Localization.T("p5_scrcpy_late"), process.ExitCode));
                 }
                 catch (InvalidOperationException) { }
             };

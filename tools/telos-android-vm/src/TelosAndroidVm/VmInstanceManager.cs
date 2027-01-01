@@ -85,10 +85,10 @@ public static class VmInstanceManager
             // VM backups, diagnostics, exports and other host files.
             var directory = Path.Combine(cfg.SharedFolderPath, "FastShare");
             if (!VmDataSharingPolicy.SafeLocalDirectory(directory))
-                throw new InvalidDataException("Fast shared folder cannot traverse a symbolic link.");
+                throw new InvalidDataException(Localization.T("p5_fast_symlink"));
             Directory.CreateDirectory(directory);
             if (!VmDataSharingPolicy.SafeLocalDirectory(directory))
-                throw new InvalidDataException("Fast shared folder cannot traverse a symbolic link.");
+                throw new InvalidDataException(Localization.T("p5_fast_symlink"));
             var safePath = VmHostSafety.QemuQuotedPath(directory);
             return $"-fsdev local,security_model=mapped-xattr,id=fsdev0,path=\"{safePath}\" -device virtio-9p-pci,id=fs0,fsdev=fsdev0,mount_tag=telosshared ";
         }

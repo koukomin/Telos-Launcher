@@ -43,6 +43,7 @@ internal static class Program
             await Run("QEMU literal path escaping and actual accelerator list matching", HostSafetyTests.QemuArgs);
             await Run("explicit versioned sharing consent, clipboard and redacted notification caps", DataSharingTests.ConsentAndText);
             await Run("automatic file bridge caps, cancellation and synthetic non-overwriting ADB transfers", () => DataSharingTests.Bridge(work));
+            await Run("all ten host languages contain the complete data-sharing consent vocabulary", DataSharingTests.LocalizationCoverage);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));
             Console.WriteLine($"{passed} host update regression groups passed; no Android installation or emulator used.");

@@ -646,9 +646,9 @@
                                 </StackPanel>
                                 <Button x:Name="BtnProbeGpuCam" Grid.Column="4" Classes="secondary" Content="Probe GPU &amp; Cam" Click="ProbeGpuCam_Click" VerticalAlignment="Bottom" />
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="16">
+                            <StackPanel Spacing="6">
                                 <CheckBox x:Name="StudioMicCheck" Content="Enable Microphone Passthrough" Click="StudioPolicy_Changed" />
-                                <CheckBox x:Name="StudioFastSharedCheck" Content="Share dedicated FastShare folder read/write by 9p (Linux/macOS, restart required)" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioFastSharedCheck" Content="" Click="StudioPolicy_Changed" />
                             </StackPanel>
                             <TextBlock x:Name="GpuCamProbeText" Text="—" FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" />
                         </StackPanel>
@@ -678,13 +678,13 @@
                         <Border Grid.Column="0" Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Clipboard, Notifications &amp; ARM Bridge" FontSize="14" FontWeight="SemiBold" />
-                                <CheckBox x:Name="StudioNotifCheck" Content="Allow Android notification summaries in host OS toasts" Click="StudioPolicy_Changed" />
-                                <CheckBox x:Name="StudioClipCheck" Content="Allow manual host clipboard typing in Android" Click="StudioPolicy_Changed" />
-                                <CheckBox x:Name="StudioShareBridgeCheck" Content="Allow automatic ToAndroid / FromAndroid file copies (restart to enable)" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioNotifCheck" Content="" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioClipCheck" Content="" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioShareBridgeCheck" Content="" Click="StudioPolicy_Changed" />
                                 <TextBlock x:Name="StudioSharingReviewText" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                                <TextBlock Text="Host OS may retain notifications and copied clipboard text; automatic clipboard reception is limited to 4 KiB per item and 20 in-memory history items. Auto file sharing copies existing and new files (64 MiB per file, 512 MiB / 128 files per session), never installs APKs, and never overwrites existing files. 9p shares only FastShare. These automatic features pause in Incognito." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="BtnPushClipboard" Classes="secondary" Content="Type Host Clipboard" Click="PushClipboard_Click" />
+                                <TextBlock x:Name="StudioSharingWarningText" Text="" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <StackPanel Spacing="6">
+                                    <Button x:Name="BtnPushClipboard" Classes="secondary" Content="" Click="PushClipboard_Click" />
                                     <Button x:Name="BtnProbeArm" Classes="primary" Content="Check / Toggle ARM Bridge" Click="ProbeArmBridge_Click" />
                                 </StackPanel>
                                 <TextBlock x:Name="ArmStatusText" Text="ARM translation: not checked." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
@@ -831,7 +831,7 @@
                                     <CheckBox x:Name="StudioTrimOnStopCheck" Content="Auto Guest fstrim on VM Stop" IsChecked="True" Click="NextGenPolicy_Changed" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="6">
-                                    <CheckBox x:Name="StudioBiClipCheck" Content="Allow automatic Android clipboard to host clipboard and in-memory history" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioBiClipCheck" Content="" Click="NextGenPolicy_Changed" />
                                     <CheckBox x:Name="StudioBalloonCheck" Content="Balloon RAM Reclaim when hidden in Tray" IsChecked="True" Click="NextGenPolicy_Changed" />
                                     <CheckBox x:Name="StudioInputSyncCheck" Content="Multi-Instance Input Sync (mirror taps via localhost)" Click="NextGenPolicy_Changed" />
                                 </StackPanel>

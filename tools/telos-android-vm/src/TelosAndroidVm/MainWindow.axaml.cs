@@ -468,6 +468,14 @@ public partial class MainWindow : Window
         NavStudioBtn.Content = Localization.T("nav_studio");
         StudioTitleText.Text = Localization.T("studio_title");
         StudioSubText.Text = Localization.T("studio_sub");
+        StudioFastSharedCheck.Content = new TextBlock { Text = Localization.T("p5_fast"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioNotifCheck.Content = new TextBlock { Text = Localization.T("p5_notif"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioClipCheck.Content = new TextBlock { Text = Localization.T("p5_manual"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioShareBridgeCheck.Content = new TextBlock { Text = Localization.T("p5_bridge"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        StudioSharingWarningText.Text = Localization.T("p5_warning");
+        BtnPushClipboard.Content = Localization.T("p5_type_btn");
+        StudioBiClipCheck.Content = new TextBlock { Text = Localization.T("p5_receive"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        UpdateSharingReviewUi();
         TbRecordBtn.Content = _vm.IsRecording ? "Stop REC" : Localization.T("tb_record");
         NavModeBtn.Content = Localization.T("nav_mode");
         NavSettingsBtn.Content = Localization.T("nav_settings");
@@ -1649,23 +1657,23 @@ public partial class MainWindow : Window
                 if (!VmDataSharingPolicy.Automatic(_cfg.SharingConsentVersion, _cfg.EnableSharedBridge,
                     _cfg.SharedBridgeConsent, _cfg.IncognitoMode))
                 {
-                    AppendLog("VM stopped. Start it and drop the file again, or explicitly enable automatic sharing in Studio. Source retained.");
+                    AppendLog(Localization.T("p5_drop_stopped"));
                     continue;
                 }
                 if (!VmDataSharingPolicy.SafeLocalFile(localPath))
                 {
-                    AppendLog("File is unsafe or exceeds the 64 MiB automatic transfer limit; source retained.");
+                    AppendLog(Localization.T("p5_unsafe_limit"));
                     continue;
                 }
                 try
                 {
                     var destDir = Path.Combine(_cfg.SharedFolderPath, "ToAndroid");
-                    if (!VmDataSharingPolicy.SafeLocalDirectory(destDir)) throw new IOException("Unsafe shared directory.");
+                    if (!VmDataSharingPolicy.SafeLocalDirectory(destDir)) throw new IOException(Localization.T("p5_unsafe_dir"));
                     Directory.CreateDirectory(destDir);
                     await VmDataBridge.QueueLocalFileAsync(localPath, Path.Combine(destDir, Path.GetFileName(localPath)));
-                    AppendLog("File queued for copying only after boot. APK installation remains an explicit action.");
+                    AppendLog(Localization.T("p5_queue_copy"));
                 }
-                catch { AppendLog("Could not queue file without overwriting existing data. Source retained."); }
+                catch { AppendLog(Localization.T("p5_queue_fail")); }
             }
         }
     }
@@ -2545,15 +2553,14 @@ public partial class MainWindow : Window
         bool NeedsReview(bool requested, bool? consent) =>
             VmDataSharingPolicy.NeedsReview(_cfg.SharingConsentVersion, requested, consent);
         var legacy = new List<string>();
-        if (NeedsReview(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent)) legacy.Add("notifications");
-        if (NeedsReview(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent)) legacy.Add("manual clipboard typing");
-        if (NeedsReview(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent)) legacy.Add("Android clipboard reception");
-        if (NeedsReview(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent)) legacy.Add("9p folder");
-        if (NeedsReview(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent)) legacy.Add("automatic file bridge");
+        if (NeedsReview(_cfg.EnableNotificationForwarding, _cfg.NotificationForwardingConsent)) legacy.Add(Localization.T("p5_review_notif"));
+        if (NeedsReview(_cfg.EnableClipboardSync, _cfg.ClipboardSendConsent)) legacy.Add(Localization.T("p5_review_manual"));
+        if (NeedsReview(_cfg.AutoBidirectionalClipboard, _cfg.ClipboardReceiveConsent)) legacy.Add(Localization.T("p5_review_receive"));
+        if (NeedsReview(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent)) legacy.Add(Localization.T("p5_review_fast"));
+        if (NeedsReview(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent)) legacy.Add(Localization.T("p5_review_bridge"));
         StudioSharingReviewText.Text = legacy.Count == 0
-            ? "Choose each data-sharing feature explicitly; automatic transfer is off until confirmed."
-            : "Review previous preferences (not active without confirmation): " + string.Join(", ", legacy) +
-                ". Check only the features you want to allow.";
+            ? Localization.T("p5_review_none")
+            : string.Format(Localization.T("p5_review_legacy"), string.Join(", ", legacy));
     }
 
     private void StudioPolicy_Changed(object? sender, RoutedEventArgs e)
@@ -2569,7 +2576,7 @@ public partial class MainWindow : Window
             if (_vm.IsRunning || _vm.IsTransitioning)
             {
                 StudioFastSharedCheck.IsChecked = IsSharingConfirmed(_cfg.UseFastSharedFolder, _cfg.FastSharedFolderConsent);
-                AppendLog("Stop the VM before changing its 9p folder mount.");
+                AppendLog(Localization.T("p5_stop_9p"));
                 return;
             }
             ConfigStore.BeginSharingConsentReview(_cfg);
@@ -2594,7 +2601,7 @@ public partial class MainWindow : Window
             if (enabled && (_vm.IsRunning || _vm.IsTransitioning))
             {
                 StudioShareBridgeCheck.IsChecked = IsSharingConfirmed(_cfg.EnableSharedBridge, _cfg.SharedBridgeConsent);
-                AppendLog("Stop the VM before enabling automatic file copies; disabling takes effect now.");
+                AppendLog(Localization.T("p5_stop_enable"));
                 return;
             }
             ConfigStore.BeginSharingConsentReview(_cfg);
@@ -2647,7 +2654,7 @@ public partial class MainWindow : Window
 
     private async void PushClipboard_Click(object? sender, RoutedEventArgs e)
     {
-        if (!CanManuallyTypeClipboard()) { AppendLog("Enable manual clipboard typing in Studio first."); return; }
+        if (!CanManuallyTypeClipboard()) { AppendLog(Localization.T("p5_enable_manual")); return; }
         if (!_vm.AdbReady) { AppendLog("Start the VM and wait for ADB first."); return; }
         var clip = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clip == null) return;
@@ -2917,7 +2924,7 @@ public partial class MainWindow : Window
             if (_vm.IsRunning || _vm.IsTransitioning)
             {
                 StudioIncognitoCheck.IsChecked = _cfg.IncognitoMode;
-                AppendLog("Stop the VM before changing Incognito; mounted shares cannot be detached safely while running.");
+                AppendLog(Localization.T("p5_stop_incognito"));
                 return;
             }
             _cfg.IncognitoMode = StudioIncognitoCheck.IsChecked == true;
@@ -3212,7 +3219,7 @@ public partial class MainWindow : Window
                 await _vm.PushFileToAndroidAsync(_cfg, apkPath);
             else
             {
-                AppendLog($"Downloaded {entry.Name} to {apkPath}. Start the VM and use Install APK for explicit installation.");
+                AppendLog(string.Format(Localization.T("p5_downloaded"), entry.Name, apkPath));
             }
         }
         catch (Exception ex)
@@ -3688,7 +3695,7 @@ public partial class MainWindow : Window
             _scrcpyProProc = ScrcpyProHelper.LaunchProOverlay(_cfg, topLeft.X, topLeft.Y, w, h,
                 msg => Dispatcher.UIThread.Post(() => AppendLog(msg)));
             TbScrcpyProBtn.Content = "Stop H.264";
-            PerfStatusText.Text = "Requested low-latency H.264 Pro stream (clipboard autosync disabled).";
+            PerfStatusText.Text = Localization.T("p5_pro_requested");
         }
         catch (Exception ex) { PerfStatusText.Text = $"H.264 Pro error: {ex.Message}"; }
     }
@@ -4120,12 +4127,12 @@ public partial class MainWindow : Window
             RefreshClipHistoryUi();
             ClipHistStatusText.Text = "Captured current host clipboard.";
         }
-        else ClipHistStatusText.Text = "Clipboard is empty, unsupported or larger than 4 KiB.";
+        else ClipHistStatusText.Text = Localization.T("p5_clip_empty");
     }
 
     private async void ClipHistPaste_Click(object? sender, RoutedEventArgs e)
     {
-        if (!CanManuallyTypeClipboard()) { ClipHistStatusText.Text = "Enable manual clipboard typing in Studio first."; return; }
+        if (!CanManuallyTypeClipboard()) { ClipHistStatusText.Text = Localization.T("p5_enable_manual"); return; }
         if (!_vm.AdbReady) { ClipHistStatusText.Text = "Start VM first."; return; }
         if (ClipHistoryList.SelectedItem is not string text) { ClipHistStatusText.Text = "Select an item to paste."; return; }
         ClipHistStatusText.Text = await ClipboardHistoryStore.SmartPasteToGuestAsync(_cfg.AdbPort, text);

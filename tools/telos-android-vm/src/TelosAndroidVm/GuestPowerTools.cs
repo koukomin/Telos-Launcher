@@ -216,14 +216,14 @@ public static class GuestPowerTools
     public static async Task<string> PushClipboardToGuestAsync(string adb, int port, string text)
     {
         var encoded = VmDataSharingPolicy.PrepareTypedText(text);
-        if (encoded == null) return "Cannot type this clipboard text faithfully (single-line supported ASCII, up to 4 KiB).";
+        if (encoded == null) return Localization.T("p5_type_unsupported");
         try
         {
             await VmDataBridge.CaptureTextAsync(adb, port, ["shell", "input text " + VmHostSafety.AdbShellQuote(encoded)],
                 16 * 1024, CancellationToken.None);
-            return "Android confirmed the text input command.";
+            return Localization.T("p5_type_ok");
         }
-        catch { return "Android did not confirm text input."; }
+        catch { return Localization.T("p5_type_fail"); }
     }
 
     public static async Task<string> RunAdbAsync(string adb, IReadOnlyList<string> args)

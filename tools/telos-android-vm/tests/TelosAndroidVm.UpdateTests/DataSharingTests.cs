@@ -119,4 +119,35 @@ internal static class DataSharingTests
         catch (InvalidOperationException ex) { Check(ex.Message.Contains("exit 2")); }
         Check(File.ReadAllLines(oldTrace).SequenceEqual(new[] { "--no-clipboard-autosync" }));
     }
+    internal static Task LocalizationCoverage()
+    {
+        string[] languages = Localization.SupportedLanguages.Where(l => l.Code != "auto").Select(l => l.Code).ToArray();
+        Check(languages.Length == 10);
+        var keys = VmSharingLocalization.Keys.ToArray();
+        Check(keys.Length == 44 && keys.Distinct(StringComparer.Ordinal).Count() == keys.Length);
+        Localization.Apply("en");
+        var english = keys.ToDictionary(key => key, Localization.T);
+        foreach (var language in languages)
+        {
+            Localization.Apply(language);
+            int distinct = 0;
+            foreach (var key in keys)
+            {
+                Check(VmSharingLocalization.TryGet(language, key, out var value));
+                Check(!string.IsNullOrWhiteSpace(value) && value != key && Localization.T(key) == value);
+                var actual = System.Text.RegularExpressions.Regex.Matches(value, @"\{[0-9]+\}")
+                    .Select(match => match.Value).Order().ToArray();
+                var expected = System.Text.RegularExpressions.Regex.Matches(english[key], @"\{[0-9]+\}")
+                    .Select(match => match.Value).Order().ToArray();
+                Check(actual.SequenceEqual(expected));
+                _ = string.Format(value, "example", "path");
+                if (value != english[key]) distinct++;
+            }
+            // A legitimately identical word (for example FR notifications) is
+            // allowed; the language cannot simply fall back to the English row.
+            if (language != "en") Check(distinct >= keys.Length - 2);
+        }
+        Localization.Apply("en");
+        return Task.CompletedTask;
+    }
 }

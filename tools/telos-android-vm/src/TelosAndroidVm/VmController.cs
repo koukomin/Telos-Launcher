@@ -712,7 +712,7 @@ public sealed class VmController : IDisposable
             psi.ArgumentList.Add("--record");
             psi.ArgumentList.Add(_lastRecordingPath);
             _recorder = VmDataSharingPolicy.StartPrivateScrcpy(psi, msg => Log?.Invoke(msg));
-            return $"Recording requested to TelosShared/Recordings/{Path.GetFileName(_lastRecordingPath)}...";
+            return string.Format(Localization.T("p5_record_requested"), Path.GetFileName(_lastRecordingPath));
         }
         catch (Exception ex) { return $"Could not start recording: {ex.Message}"; }
     }
@@ -1146,7 +1146,7 @@ public sealed class VmController : IDisposable
                     if (proc != null)
                     {
                         lock (_appWindows) { _appWindows.RemoveAll(p => p.HasExited); _appWindows.Add(proc); }
-                        Log?.Invoke($"Requested {packageName} in its own windowed desktop display (scrcpy).");
+                        Log?.Invoke(string.Format(Localization.T("p5_app_requested"), packageName));
                         return;
                     }
                 }
@@ -1413,7 +1413,7 @@ public sealed class VmController : IDisposable
             {
                 if (!Allowed()) return;
                 if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
-                    throw new IOException("Automatic share directories cannot traverse symbolic links.");
+                    throw new IOException(Localization.T("p5_auto_symlink"));
                 Directory.CreateDirectory(toAndroid);
                 Directory.CreateDirectory(fromAndroid);
                 await VmDataBridge.CaptureTextAsync(adb, port,
@@ -1426,7 +1426,7 @@ public sealed class VmController : IDisposable
                     if (!_windowHiddenOrIdle && !IsPaused)
                     {
                         if (!VmDataSharingPolicy.SafeLocalDirectory(toAndroid) || !VmDataSharingPolicy.SafeLocalDirectory(fromAndroid))
-                            throw new IOException("Automatic share directories changed.");
+                            throw new IOException(Localization.T("p5_auto_dir_changed"));
                         foreach (var source in Directory.EnumerateFiles(toAndroid).Take(VmDataSharingPolicy.MaxListingItems))
                         {
                             if (!Allowed() || !budget.CanTransfer) break;
@@ -1438,19 +1438,19 @@ public sealed class VmController : IDisposable
                                     !await VmHostSafety.WaitForStableFileAsync(source, ct))
                                 {
                                     budget.Charge(0);
-                                    Log?.Invoke("Skipped an unsafe, oversized or incomplete host share file; source retained.");
+                                    Log?.Invoke(Localization.T("p5_skip_host"));
                                     continue;
                                 }
                                 if (!Allowed()) break;
                                 var bytes = await VmDataBridge.PushAsync(adb, port, source, limit, ct);
                                 budget.Charge(bytes);
-                                Log?.Invoke("Shared host file copied to Android; no APK was installed.");
+                                Log?.Invoke(Localization.T("p5_copied_host"));
                             }
                             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                             catch (Exception)
                             {
                                 budget.Charge(limit);
-                                Log?.Invoke("Host share file was not published. Source retained; retry manually.");
+                                Log?.Invoke(Localization.T("p5_host_fail"));
                             }
                         }
 
@@ -1475,13 +1475,13 @@ public sealed class VmController : IDisposable
                                     if (File.Exists(dest) || Directory.Exists(dest)) { budget.Charge(0); continue; }
                                     var bytes = await VmDataBridge.PullAsync(adb, port, fromAndroid, name, limit, ct);
                                     budget.Charge(bytes);
-                                    Log?.Invoke("Received a bounded Android share file without overwriting existing host files.");
+                                    Log?.Invoke(Localization.T("p5_received_guest"));
                                 }
                                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                                 catch (Exception)
                                 {
                                     budget.Charge(limit);
-                                    Log?.Invoke("Android share file was not published. Guest file retained; retry manually.");
+                                    Log?.Invoke(Localization.T("p5_guest_fail"));
                                 }
                             }
                         }
@@ -1490,10 +1490,10 @@ public sealed class VmController : IDisposable
                         await Task.Delay((_windowHiddenOrIdle || IsPaused) ? 15_000 : 3_000, ct);
                 }
                 if (Allowed() && !budget.CanTransfer)
-                    Log?.Invoke("Automatic sharing paused for this session (128 files / 512 MiB maximum); use explicit transfer for other files.");
+                    Log?.Invoke(Localization.T("p5_session_limit"));
             }
             catch (OperationCanceledException) { }
-            catch (Exception) { if (Allowed()) Log?.Invoke("Automatic file bridge stopped safely. Source files were not removed."); }
+            catch (Exception) { if (Allowed()) Log?.Invoke(Localization.T("p5_bridge_stopped")); }
             finally
             {
                 Interlocked.CompareExchange(ref _bridgeCts, null, owner);

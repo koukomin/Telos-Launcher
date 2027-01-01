@@ -15,5 +15,7 @@
     <Compile Include="../../src/TelosAndroidVm/QemuMonitorClient.cs" Link="QemuMonitorClient.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmDataSharingPolicy.cs" Link="VmDataSharingPolicy.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmDataBridge.cs" Link="VmDataBridge.cs" />
+    <Compile Include="../../src/TelosAndroidVm/Localization.cs" Link="Localization.cs" />
+    <Compile Include="../../src/TelosAndroidVm/VmSharingLocalization.cs" Link="VmSharingLocalization.cs" />
   </ItemGroup>
 </Project>
