@@ -1,0 +1,6 @@
+- fix(store): reject explicitly incompatible APK architectures
+- fix(markdown): preserve GFM table columns with parser AST cells
+- test(markdown): cover GFM table row parsing
+- feat(store): calm discover/list, full category chips, recommended search
+- fix(markdown): render GFM tables as tables instead of stacked cells
+- fix(store): Play-level detail hero, stats, sticky action; fix vertical metadata letters
