@@ -24,6 +24,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -227,18 +231,21 @@ private fun WindowButtonsGroup(
                 // Red = Close, Yellow = Minimize, Green = Maximize
                 SierraButton(
                     color = Color(0xFFFF5F56),
+                    contentDescription = "Close",
                     symbol = "×",
                     showSymbol = groupHovered || !themeConfig.unisonHoverEffect,
                     onClick = { windowManager.closeWindow(windowState.id) }
                 )
                 SierraButton(
                     color = Color(0xFFFFBD2E),
+                    contentDescription = "Minimize",
                     symbol = "–",
                     showSymbol = groupHovered || !themeConfig.unisonHoverEffect,
                     onClick = { windowManager.toggleMinimize(windowState.id) }
                 )
                 SierraButton(
                     color = Color(0xFF27C93F),
+                    contentDescription = "Maximize",
                     symbol = "+",
                     showSymbol = groupHovered || !themeConfig.unisonHoverEffect,
                     onClick = { windowManager.toggleMaximize(windowState.id, desktopWidth, desktopHeight) }
@@ -274,6 +281,7 @@ private fun WindowButtonsGroup(
 @Composable
 private fun SierraButton(
     color: Color,
+    contentDescription: String,
     symbol: String,
     showSymbol: Boolean,
     onClick: () -> Unit
@@ -285,7 +293,8 @@ private fun SierraButton(
             .size(13.dp)
             .clip(CircleShape)
             .background(color)
-            .clickable(onClick = onClick),
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         if (showSymbol || isHovered) {
@@ -293,7 +302,8 @@ private fun SierraButton(
                 text = symbol,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black.copy(alpha = 0.7f)
+                color = Color.Black.copy(alpha = 0.7f),
+                modifier = Modifier.clearAndSetSemantics {}
             )
         }
     }
@@ -310,8 +320,8 @@ private fun KlassyButton(
     var isHovered by remember { mutableStateOf(false) }
 
     val bgShape = when (style) {
-        WindowButtonStyle.KLASSY_OUTLINE -> RoundedCornerShape(6.dp)
-        WindowButtonStyle.KLASSY_ACCENT_FILLED -> RoundedCornerShape(8.dp)
+        WindowButtonStyle.KLASSY_OUTLINE -> MaterialTheme.shapes.extraSmall
+        WindowButtonStyle.KLASSY_ACCENT_FILLED -> MaterialTheme.shapes.small
         else -> CircleShape
     }
 
@@ -330,7 +340,7 @@ private fun KlassyButton(
                 if (style == WindowButtonStyle.KLASSY_OUTLINE) Modifier.border(1.dp, semanticColor, bgShape)
                 else Modifier
             )
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
