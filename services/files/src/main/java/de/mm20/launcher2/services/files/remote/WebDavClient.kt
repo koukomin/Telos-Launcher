@@ -64,7 +64,11 @@ class WebDavClient(
     }
 
     private fun parse(input: InputStream, requested: String): List<RemoteEntry> {
-        val parser = Xml.newPullParser().apply { setInput(input, "UTF-8") }
+        val parser = Xml.newPullParser().apply {
+            // A hostile server must not expand entities (billion laughs) in a listing.
+            runCatching { setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false) }
+            setInput(input, "UTF-8")
+        }
         val out = mutableListOf<RemoteEntry>()
         var href = ""
         var dir = false
@@ -93,7 +97,8 @@ class WebDavClient(
                         // the address on the server, without the part that leads to our root
                         // Uri.path is decoded already; decoding it again would turn a name like "100%25.txt" into "100%.txt"
                         var p = Uri.parse(href).path ?: Uri.decode(href)
-                        if (basePath.isNotEmpty() && p.startsWith(basePath)) p = p.removePrefix(basePath)
+                        // Boundary-aware: base "/dav" must not strip "/dav2/file" to "/2/file".
+                        if (basePath.isNotEmpty() && (p == basePath || p.startsWith("$basePath/"))) p = p.removePrefix(basePath)
                         p = "/" + p.trim('/')
                         if (p != wanted && p != "/") out += RemoteEntry(p.substringAfterLast('/'), p, dir, size, modified)
                     }
@@ -121,8 +126,11 @@ class WebDavClient(
     override fun openWrite(path: String): OutputStream {
         val temp = File.createTempFile("webdav", ".upload", cacheDir)
         return object : FilterOutputStream(temp.outputStream().buffered()) {
+            private var closed = false
             override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
             override fun close() {
+                if (closed) return
+                closed = true
                 try {
                     super.close()
                     http.newCall(request(url(path), "PUT", temp.asRequestBody("application/octet-stream".toMediaType()))).execute().use {
@@ -142,7 +150,7 @@ class WebDavClient(
         val req = request(url("/").trimEnd('/') + "/", "PROPFIND", body.toRequestBody("application/xml".toMediaType()), mapOf("Depth" to "0"))
         http.newCall(req).execute().use { response ->
             if (!response.isSuccessful) return null
-            val text = response.body?.string().orEmpty()
+            val text = runCatching { response.peekBody(64 * 1024).string() }.getOrDefault("")
             fun tag(name: String): Long? {
                 val m = Regex("<[^>]*$name[^>]*>([^<]+)</").find(text) ?: return null
                 return m.groupValues[1].trim().toLongOrNull()

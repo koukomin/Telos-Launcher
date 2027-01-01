@@ -18,6 +18,7 @@ import java.io.RandomAccessFile
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 private val JSON = "application/json; charset=utf-8".toMediaType()
@@ -35,7 +36,7 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
     protected fun execute(request: Request): Response {
         val response = http.newCall(request).execute()
         if (!response.isSuccessful) {
-            val text = response.body?.string().orEmpty().take(300)
+            val text = runCatching { response.peekBody(4096).string() }.getOrDefault("").take(300)
             val code = response.code
             response.close()
             throw IOException(
@@ -51,6 +52,18 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
         return response
     }
 
+    /** SimpleDateFormat is not thread-safe and clients list concurrently, so format per parse. */
+    protected fun parseDate(pattern: String, text: String): Long =
+        runCatching {
+            SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(text)?.time ?: 0L
+        }.getOrDefault(0L)
+
+    /** A successful answer without a body must close the response, not NPE and leak it. */
+    protected fun bodyStream(response: Response): InputStream {
+        val body = response.body ?: run { response.close(); throw IOException("The service sent no data") }
+        return body.byteStream()
+    }
+
     protected fun json(request: Request): JSONObject = execute(request).use { JSONObject(it.body?.string().orEmpty().ifBlank { "{}" }) }
     protected fun ok(request: Request): Boolean = runCatching { execute(request).close(); true }.getOrDefault(false)
 
@@ -59,8 +72,11 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
     override fun openWrite(path: String): OutputStream {
         val temp = File.createTempFile("cloud", ".upload", cacheDir)
         return object : FilterOutputStream(temp.outputStream().buffered()) {
+            private var closed = false
             override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
             override fun close() {
+                if (closed) return
+                closed = true
                 try { super.close(); upload(path, temp) } finally { temp.delete() }
             }
         }
@@ -71,7 +87,6 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
 
 /** Dropbox. Paths are used as they are. */
 class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
 
     private fun p(path: String) = if (path.trim('/').isEmpty()) "" else "/" + path.trim('/')
 
@@ -88,7 +103,7 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
                 val dir = e.getString(".tag") == "folder"
                 out += RemoteEntry(
                     e.getString("name"), e.optString("path_display", e.getString("name")), dir, e.optLong("size", -1),
-                    runCatching { iso.parse(e.optString("server_modified"))!!.time }.getOrDefault(0),
+                    parseDate("yyyy-MM-dd'T'HH:mm:ss'Z'", e.optString("server_modified")),
                 )
             }
             if (!result.optBoolean("has_more")) break
@@ -103,10 +118,10 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
     override fun copy(from: String, to: String) = runCatching { rpc("files/copy_v2", JSONObject().put("from_path", p(from)).put("to_path", p(to))); true }.getOrDefault(false)
 
     override fun openRead(path: String): InputStream =
-        execute(authorised("https://content.dropboxapi.com/2/files/download") {
+        bodyStream(execute(authorised("https://content.dropboxapi.com/2/files/download") {
             header("Dropbox-API-Arg", JSONObject().put("path", p(path)).toString())
             post(ByteArray(0).toRequestBody(null))
-        }).body!!.byteStream()
+        }))
 
     override fun upload(path: String, file: File) {
         val commit = JSONObject().put("path", p(path)).put("mode", "overwrite").put("mute", true)
@@ -149,7 +164,6 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
 /** OneDrive through the Microsoft Graph. Paths are used as they are. */
 class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
     private val graph = "https://graph.microsoft.com/v1.0/me/drive"
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
 
     private fun item(path: String) = if (path.trim('/').isEmpty()) "$graph/root" else "$graph/root:" + encode(path) + ":"
     private fun encode(path: String) = "/" + path.trim('/').split('/').joinToString("/") { Uri.encode(it) }
@@ -165,7 +179,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
                 val name = e.getString("name")
                 out += RemoteEntry(
                     name, "/" + path.trim('/') + "/" + name, e.has("folder"), e.optLong("size", -1),
-                    runCatching { iso.parse(e.optString("lastModifiedDateTime").substringBefore('.').removeSuffix("Z"))!!.time }.getOrDefault(0),
+                    parseDate("yyyy-MM-dd'T'HH:mm:ss", e.optString("lastModifiedDateTime").substringBefore('.').removeSuffix("Z")),
                 ).let { RemoteEntry(it.name, it.path.replace("//", "/"), it.isDir, it.size, it.modified) }
             }
             url = result.optString("@odata.nextLink").ifEmpty { null }
@@ -187,7 +201,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
         return ok(authorised(item(from)) { patch(body.toString().toRequestBody(JSON)) })
     }
 
-    override fun openRead(path: String): InputStream = execute(authorised(item(path) + "/content")).body!!.byteStream()
+    override fun openRead(path: String): InputStream = bodyStream(execute(authorised(item(path) + "/content")))
 
     override fun upload(path: String, file: File) {
         if (file.length() <= 4L * 1024 * 1024) {
@@ -198,6 +212,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
         val session = json(authorised(item(path) + "/createUploadSession") {
             post(JSONObject().put("item", JSONObject().put("@microsoft.graph.conflictBehavior", "replace")).toString().toRequestBody(JSON))
         }).getString("uploadUrl")
+        if (!session.startsWith("https://")) throw IOException("The service gave an insecure upload address")
         val total = file.length()
         val chunk = 10 * 320 * 1024
         RandomAccessFile(file, "r").use { raf ->
@@ -231,9 +246,9 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
  */
 class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudClient(tokens, cacheDir) {
     private val api = "https://www.googleapis.com/drive/v3/files"
-    private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
     private val folder = "application/vnd.google-apps.folder"
-    private val ids = HashMap<String, String>()
+    // list/copy/upload can run on different threads against one client
+    private val ids = ConcurrentHashMap<String, String>()
 
     private val exports = mapOf(
         "application/vnd.google-apps.document" to ("pdf" to "application/pdf"),
@@ -288,7 +303,7 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
             val isDir = f.getString("mimeType") == folder
             val p = (if (dir == "/") "" else dir) + "/" + name
             ids[p] = f.getString("id")
-            RemoteEntry(name, p, isDir, f.optString("size").toLongOrNull() ?: -1, runCatching { iso.parse(f.optString("modifiedTime").substringBefore('.').removeSuffix("Z"))!!.time }.getOrDefault(0))
+            RemoteEntry(name, p, isDir, f.optString("size").toLongOrNull() ?: -1, parseDate("yyyy-MM-dd'T'HH:mm:ss", f.optString("modifiedTime").substringBefore('.').removeSuffix("Z")))
         }
     }
 
@@ -319,7 +334,7 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
         val info = json(authorised("$api/$id?fields=mimeType"))
         val export = exports[info.optString("mimeType")]
         val url = if (export != null) "$api/$id/export?mimeType=${Uri.encode(export.second)}" else "$api/$id?alt=media"
-        return execute(authorised(url)).body!!.byteStream()
+        return bodyStream(execute(authorised(url)))
     }
 
     override fun upload(path: String, file: File) {
@@ -334,8 +349,17 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
             patch(ByteArray(0).toRequestBody(null))
             header("X-Upload-Content-Length", file.length().toString())
         }).use { it.header("Location") ?: throw IOException("The upload could not be started") }
+        if (!session.startsWith("https://")) throw IOException("The service gave an insecure upload address")
         val total = file.length()
-        if (total == 0L) { ids.clear(); return }
+        if (total == 0L) {
+            // An empty file still has to finish the session, or an existing
+            // file keeps its old content and a new one stays a placeholder.
+            val request = Request.Builder().url(session)
+                .header("Content-Range", "bytes */0")
+                .put(ByteArray(0).toRequestBody(BINARY)).build()
+            http.newCall(request).execute().use { if (!it.isSuccessful) throw IOException("The upload failed (${it.code})") }
+            ids.clear(); return
+        }
         val chunk = 16 * 256 * 1024
         RandomAccessFile(file, "r").use { raf ->
             var start = 0L

@@ -151,10 +151,11 @@ class RootFs(private val shizuku: Boolean = false) : Fs {
     private fun sh(command: String) = RootShell.run(command, shizuku = shizuku)
 
     private val line = Regex("""^([-dlcbps])([rwxsStT-]{9})[.+]?\s+\d+\s+(\S+)\s+(\S+)\s+(?:\d+,\s+)?(\d+)\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(.*)$""")
-    private val date = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
 
     override fun list(path: String): List<FsEntry> {
         val result = sh("ls -lA ${RootShell.q(path)}")
+        // SimpleDateFormat is not thread-safe; one formatter per listing.
+        val date = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
         if (!result.ok && result.out.isBlank()) throw IOException(result.err.ifBlank { "Cannot open this folder" })
         val entries = result.out.lineSequence().mapNotNull { text ->
             val m = line.find(text.trimEnd()) ?: return@mapNotNull null
@@ -298,6 +299,7 @@ object FsOps {
                     file.inputStream().use { input ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
+                            if (cancel.cancelled) throw IOException("Cancelled")
                             val n = input.read(buffer)
                             if (n < 0) break
                             zip.write(buffer, 0, n)
@@ -324,16 +326,22 @@ object FsOps {
                     out.mkdirs()
                 } else {
                     out.parentFile?.mkdirs()
-                    zip.getInputStream(entry).use { input ->
-                        out.outputStream().use { output ->
-                            val buffer = ByteArray(64 * 1024)
-                            while (true) {
-                                val n = input.read(buffer)
-                                if (n < 0) break
-                                output.write(buffer, 0, n)
-                                progress(n.toLong())
+                    try {
+                        zip.getInputStream(entry).use { input ->
+                            out.outputStream().use { output ->
+                                val buffer = ByteArray(64 * 1024)
+                                while (true) {
+                                    if (cancel.cancelled) throw IOException("Cancelled")
+                                    val n = input.read(buffer)
+                                    if (n < 0) break
+                                    output.write(buffer, 0, n)
+                                    progress(n.toLong())
+                                }
                             }
                         }
+                    } catch (e: Exception) {
+                        out.delete() // never leave a truncated file looking complete
+                        throw e
                     }
                 }
             }
