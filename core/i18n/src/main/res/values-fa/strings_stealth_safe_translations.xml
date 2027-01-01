@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">دسترسی به تنظیمات امن داده شده است. تغییرات نیازمند انتخاب صریح هستند.</string>
+    <string name="stealth_cloak_safe_missing">دسترسی به تنظیمات امن وجود ندارد. Telos گزینه‌های توسعه‌دهنده یا ADB را تغییر نخواهد داد.</string>
+    <string name="stealth_cloak_safe_consent">Telos فقط هنگام باز کردن برنامه‌ای که صریحاً انتخاب شده یا فعال کردن صریح حالت دائمی، گزینه‌های توسعه‌دهنده، USB ADB و ADB بی‌سیم را در سطح دستگاه تغییر می‌دهد. پیشنهادها هرگز تنظیمات را تغییر نمی‌دهند. انتخاب‌های قبلی را دوباره بررسی کنید. این قابلیت هرگز Shizuku خارجی را به‌طور خودکار پنهان نمی‌کند.</string>
+    <string name="stealth_cloak_safe_permanent_summary">هنگام روشن کردن اعمال می‌شود. Telos تنظیمات را مکرراً تغییر نمی‌دهد و تغییرات دستی مشاهده‌شده را بازنویسی نمی‌کند. خاموش کردن فقط زمانی مقادیر ثبت‌شدهٔ قبلی را برمی‌گرداند که بتوان مالکیت تغییرات را تأیید کرد.</string>
+    <string name="stealth_cloak_safe_flags">گزینه‌های توسعه‌دهنده: %1$d · USB ADB: %2$d · ADB بی‌سیم: %3$d (0 = خاموش، 1 = روشن، −1 = نامشخص)</string>
+    <string name="stealth_cloak_safe_pending">تأیید تغییر یا بازیابی قبلی ممکن نبود. گزینه‌های توسعه‌دهندهٔ Android را بررسی کنید؛ Telos حدس نخواهد زد کدام پرچم‌ها باید فعال شوند.</string>
+    <string name="stealth_cloak_safe_restore">بازیابی مقادیر ثبت‌شده</string>
+    <string name="stealth_cloak_safe_forget">فراموش کردن وضعیت حل‌نشده (بدون تغییر تنظیمات)</string>
+    <string name="stealth_cloak_safe_suggested">پیشنهادشده</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d پیشنهاد جدید. تنظیمات تا انتخاب صریح بدون تغییر می‌مانند.</string>
+</resources>

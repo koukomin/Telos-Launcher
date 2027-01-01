@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Acesso às configurações seguras concedido. Alterações exigem uma seleção explícita.</string>
+    <string name="stealth_cloak_safe_missing">Sem acesso às configurações seguras. O Telos não alterará as Opções do desenvolvedor nem o ADB.</string>
+    <string name="stealth_cloak_safe_consent">O Telos só altera as Opções do desenvolvedor, o ADB por USB e o ADB sem fio em todo o dispositivo ao abrir um aplicativo selecionado explicitamente ou ao ativar explicitamente o modo permanente. As sugestões nunca alteram configurações. Revise as seleções anteriores. Este recurso nunca oculta automaticamente o Shizuku externo.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Aplicar ao ativar. O Telos não alterará as configurações repetidamente nem sobrescreverá alterações manuais detectadas. Ao desativar, os valores registrados anteriormente serão restaurados apenas quando for possível verificar a autoria das alterações.</string>
+    <string name="stealth_cloak_safe_flags">Opções do desenvolvedor: %1$d · ADB por USB: %2$d · ADB sem fio: %3$d (0 = desativado, 1 = ativado, −1 = desconhecido)</string>
+    <string name="stealth_cloak_safe_pending">Uma alteração ou restauração anterior não pôde ser verificada. Revise as Opções do desenvolvedor do Android; o Telos não vai adivinhar quais indicadores ativar.</string>
+    <string name="stealth_cloak_safe_restore">Restaurar valores registrados</string>
+    <string name="stealth_cloak_safe_forget">Esquecer estado não resolvido (sem alterações nas configurações)</string>
+    <string name="stealth_cloak_safe_suggested">Sugerido</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d novas sugestões. As configurações permanecerão inalteradas até uma seleção explícita.</string>
+</resources>

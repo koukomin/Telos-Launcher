@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">보안 설정 접근 권한이 부여되었습니다. 변경하려면 명시적으로 선택해야 합니다.</string>
+    <string name="stealth_cloak_safe_missing">보안 설정 접근 권한이 없습니다. Telos는 개발자 옵션이나 ADB를 변경하지 않습니다.</string>
+    <string name="stealth_cloak_safe_consent">Telos는 명시적으로 선택한 앱을 열거나 영구 모드를 직접 활성화할 때만 기기 전체의 개발자 옵션, USB ADB 및 무선 ADB를 변경합니다. 제안만으로 설정을 변경하지 않습니다. 이전 선택 항목을 다시 검토하세요. 이 기능은 외부 Shizuku를 자동으로 숨기지 않습니다.</string>
+    <string name="stealth_cloak_safe_permanent_summary">기능을 켤 때 적용합니다. Telos는 설정을 반복적으로 변경하거나 감지된 수동 변경을 덮어쓰지 않습니다. 끄면 변경 주체가 확인되는 경우에만 이전에 기록한 값을 복원합니다.</string>
+    <string name="stealth_cloak_safe_flags">개발자 옵션: %1$d · USB ADB: %2$d · 무선 ADB: %3$d (0 = 꺼짐, 1 = 켜짐, −1 = 알 수 없음)</string>
+    <string name="stealth_cloak_safe_pending">이전 변경 또는 복원을 확인할 수 없습니다. Android 개발자 옵션을 확인하세요. Telos는 활성화할 플래그를 추측하지 않습니다.</string>
+    <string name="stealth_cloak_safe_restore">기록된 값 복원</string>
+    <string name="stealth_cloak_safe_forget">해결되지 않은 상태 삭제 (설정 변경 없음)</string>
+    <string name="stealth_cloak_safe_suggested">추천</string>
+    <string name="stealth_cloak_safe_suggestions">새 제안 %1$d개. 명시적으로 선택할 때까지 설정은 변경되지 않습니다.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Przyznano dostęp do bezpiecznych ustawień. Zmiany wymagają wyraźnego wyboru.</string>
+    <string name="stealth_cloak_safe_missing">Brak dostępu do bezpiecznych ustawień. Telos nie zmieni opcji programistycznych ani ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos zmienia opcje programistyczne, USB ADB i bezprzewodowe ADB w całym urządzeniu tylko podczas otwierania wyraźnie wybranej aplikacji lub po wyraźnym włączeniu trybu stałego. Sugestie nigdy nie zmieniają ustawień. Sprawdź ponownie wcześniejsze wybory. Ta funkcja nigdy nie ukrywa automatycznie zewnętrznego Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Stosuj po włączeniu. Telos nie będzie wielokrotnie zmieniać ustawień ani nadpisywać wykrytych zmian ręcznych. Wyłączenie przywraca wcześniej zapisane wartości tylko wtedy, gdy można potwierdzić, kto dokonał zmian.</string>
+    <string name="stealth_cloak_safe_flags">Opcje programistyczne: %1$d · USB ADB: %2$d · Bezprzewodowe ADB: %3$d (0 = wyłączone, 1 = włączone, −1 = nieznane)</string>
+    <string name="stealth_cloak_safe_pending">Nie udało się potwierdzić wcześniejszej zmiany lub przywrócenia. Sprawdź opcje programistyczne Androida; Telos nie będzie zgadywać, które flagi włączyć.</string>
+    <string name="stealth_cloak_safe_restore">Przywróć zapisane wartości</string>
+    <string name="stealth_cloak_safe_forget">Zapomnij nierozwiązany stan (bez zmian ustawień)</string>
+    <string name="stealth_cloak_safe_suggested">Sugerowane</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d nowych sugestii. Ustawienia pozostaną bez zmian do czasu wyraźnego wyboru.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Akses tetapan selamat diberikan. Perubahan memerlukan pilihan yang jelas.</string>
+    <string name="stealth_cloak_safe_missing">Tiada akses kepada tetapan selamat. Telos tidak akan mengubah Pilihan Pembangun atau ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos hanya mengubah Pilihan Pembangun, USB ADB dan ADB wayarles pada seluruh peranti apabila aplikasi yang dipilih secara jelas dibuka atau apabila mod kekal diaktifkan secara jelas. Cadangan tidak pernah mengubah tetapan. Semak semula pilihan lama. Shizuku luaran tidak pernah disembunyikan secara automatik oleh ciri ini.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Digunakan apabila dihidupkan. Telos tidak akan mengubah tetapan berulang kali atau menulis semula perubahan manual yang dikesan. Apabila dimatikan, nilai yang direkodkan sebelum ini dipulihkan hanya jika pemilikan perubahan dapat disahkan.</string>
+    <string name="stealth_cloak_safe_flags">Pilihan Pembangun: %1$d · USB ADB: %2$d · ADB wayarles: %3$d (0 = mati, 1 = hidup, −1 = tidak diketahui)</string>
+    <string name="stealth_cloak_safe_pending">Perubahan atau pemulihan sebelumnya tidak dapat disahkan. Semak Pilihan Pembangun Android; Telos tidak akan meneka tetapan yang patut didayakan.</string>
+    <string name="stealth_cloak_safe_restore">Pulihkan nilai yang direkodkan</string>
+    <string name="stealth_cloak_safe_forget">Lupakan keadaan yang belum selesai (tiada perubahan tetapan)</string>
+    <string name="stealth_cloak_safe_suggested">Dicadangkan</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d cadangan baharu. Tetapan kekal tidak berubah sehingga dipilih secara jelas.</string>
+</resources>

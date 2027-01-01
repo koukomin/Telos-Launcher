@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Åtkomst till säkra inställningar beviljad. Ändringar kräver ett uttryckligt val.</string>
+    <string name="stealth_cloak_safe_missing">Åtkomst till säkra inställningar saknas. Telos kommer inte att ändra utvecklaralternativ eller ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos ändrar enhetens utvecklaralternativ, USB ADB och trådlös ADB endast när en uttryckligen vald app öppnas eller när du uttryckligen aktiverar permanent läge. Förslag ändrar aldrig inställningar. Granska tidigare val på nytt. Extern Shizuku döljs aldrig automatiskt av den här funktionen.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Tillämpas när funktionen slås på. Telos ändrar inte inställningar upprepade gånger och skriver inte över observerade manuella ändringar. När funktionen stängs av återställs tidigare registrerade värden bara om det går att verifiera vem som gjorde ändringarna.</string>
+    <string name="stealth_cloak_safe_flags">Utvecklaralternativ: %1$d · USB ADB: %2$d · Trådlös ADB: %3$d (0 = av, 1 = på, −1 = okänt)</string>
+    <string name="stealth_cloak_safe_pending">En tidigare ändring eller återställning kunde inte verifieras. Kontrollera utvecklaralternativen i Android; Telos gissar inte vilka flaggor som ska aktiveras.</string>
+    <string name="stealth_cloak_safe_restore">Återställ registrerade värden</string>
+    <string name="stealth_cloak_safe_forget">Glöm olöst tillstånd (inga inställningar ändras)</string>
+    <string name="stealth_cloak_safe_suggested">Föreslaget</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d nya förslag. Inställningarna förblir oförändrade tills ett uttryckligt val görs.</string>
+</resources>

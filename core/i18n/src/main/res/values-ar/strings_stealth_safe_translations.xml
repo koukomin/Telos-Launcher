@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">تم منح الوصول إلى الإعدادات الآمنة. تتطلب التغييرات اختيارًا صريحًا.</string>
+    <string name="stealth_cloak_safe_missing">لا يتوفر الوصول إلى الإعدادات الآمنة. لن يغيّر Telos خيارات المطوّر أو ADB.</string>
+    <string name="stealth_cloak_safe_consent">لا يغيّر Telos خيارات المطوّر وUSB ADB وWireless ADB على مستوى الجهاز إلا عند فتح تطبيق اختير صراحةً أو عند تفعيل الوضع الدائم صراحةً. الاقتراحات لا تغيّر الإعدادات أبدًا. راجع اختياراتك القديمة مجددًا. لا تُخفي هذه الميزة Shizuku الخارجي تلقائيًا على الإطلاق.</string>
+    <string name="stealth_cloak_safe_permanent_summary">تُطبّق التغييرات عند التفعيل. لن يغيّر Telos الإعدادات مرارًا أو يستبدل التغييرات اليدوية التي رصدها. يؤدي إيقاف هذا الخيار إلى استعادة القيم المسجّلة سابقًا فقط عند إمكانية التحقق من ملكية التغييرات.</string>
+    <string name="stealth_cloak_safe_flags">خيارات المطوّر: %1$d · USB ADB: %2$d · Wireless ADB: %3$d (0 = متوقف، 1 = مفعّل، −1 = غير معروف)</string>
+    <string name="stealth_cloak_safe_pending">تعذّر التحقق من تغيير أو استعادة سابقة. راجع خيارات مطوّر Android؛ لن يخمّن Telos العلامات التي ينبغي تفعيلها.</string>
+    <string name="stealth_cloak_safe_restore">استعادة القيم المسجّلة</string>
+    <string name="stealth_cloak_safe_forget">نسيان الحالة غير المحسومة (دون تغيير الإعدادات)</string>
+    <string name="stealth_cloak_safe_suggested">مقترح</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d اقتراحات جديدة. ستبقى الإعدادات دون تغيير حتى يتم الاختيار صراحةً.</string>
+</resources>

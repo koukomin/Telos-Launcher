@@ -68,7 +68,8 @@ object TelosStealthBlacklist {
     )
 
     private const val PREFS = "telos_stealth_cloak"
-    private const val KEY_EXTRA = "extra_packages"
+    // Legacy extra_packages mixed automatic detections and user choices. Never infer consent from it.
+    private const val KEY_EXPLICIT = "explicit_cloak_packages"
     private const val KEY_REMOVED = "removed_packages"
     private const val KEY_NEW = "newly_detected"
 
@@ -87,27 +88,23 @@ object TelosStealthBlacklist {
         return HEURISTIC.containsMatchIn(hay)
     }
 
-    fun isProtected(context: Context, packageName: String): Boolean {
-        val prefs = prefs(context)
-        val removed = prefs.getStringSet(KEY_REMOVED, emptySet()).orEmpty()
-        if (packageName in removed) return false
-        if (packageName in SEEDED) return true
-        val extra = prefs.getStringSet(KEY_EXTRA, emptySet()).orEmpty()
-        return packageName in extra
-    }
+    fun isProtected(context: Context, packageName: String): Boolean =
+        isExplicitCloakPackage(packageName, prefs(context).getStringSet(KEY_EXPLICIT, emptySet()).orEmpty())
 
+    @Synchronized
     fun setProtected(context: Context, packageName: String, protected: Boolean) {
+        if (packageName.isBlank()) return
         val prefs = prefs(context)
-        val extra = prefs.getStringSet(KEY_EXTRA, emptySet()).orEmpty().toMutableSet()
+        val explicit = prefs.getStringSet(KEY_EXPLICIT, emptySet()).orEmpty().toMutableSet()
         val removed = prefs.getStringSet(KEY_REMOVED, emptySet()).orEmpty().toMutableSet()
         if (protected) {
             removed.remove(packageName)
-            if (packageName !in SEEDED) extra.add(packageName)
+            explicit.add(packageName)
         } else {
-            extra.remove(packageName)
+            explicit.remove(packageName)
             removed.add(packageName)
         }
-        prefs.edit().putStringSet(KEY_EXTRA, extra).putStringSet(KEY_REMOVED, removed).apply()
+        prefs.edit().putStringSet(KEY_EXPLICIT, explicit).putStringSet(KEY_REMOVED, removed).apply()
         scope.launch { refresh(context) }
     }
 
@@ -150,11 +147,9 @@ object TelosStealthBlacklist {
             refresh(context)
             return
         }
-        val extra = prefs.getStringSet(KEY_EXTRA, emptySet()).orEmpty().toMutableSet()
-        if (packageName !in SEEDED) extra.add(packageName)
         val newly = prefs.getStringSet(KEY_NEW, emptySet()).orEmpty().toMutableSet()
         newly.add(packageName)
-        prefs.edit().putStringSet(KEY_EXTRA, extra).putStringSet(KEY_NEW, newly).apply()
+        prefs.edit().putStringSet(KEY_NEW, newly).apply()
         _newlyDetected.value = newly.toList()
         refresh(context)
     }
@@ -162,33 +157,27 @@ object TelosStealthBlacklist {
     suspend fun refresh(context: Context) = withContext(TelosDispatchers.Disk) {
         val app = context.applicationContext
         val prefs = prefs(app)
-        val extra = prefs.getStringSet(KEY_EXTRA, emptySet()).orEmpty()
-        val removed = prefs.getStringSet(KEY_REMOVED, emptySet()).orEmpty()
-        _newlyDetected.value = prefs.getStringSet(KEY_NEW, emptySet()).orEmpty().toList()
         val repo = runCatching { TelosPackageRepository.getInstance(app) }.getOrNull()
         val packages = repo?.awaitPackages() ?: emptyList()
-        val extraMutable = extra.toMutableSet()
+        // Read consent after the suspend point, so a newly toggled selection is not replaced
+        // by a refresh that started before the user made the choice.
+        val explicit = prefs.getStringSet(KEY_EXPLICIT, emptySet()).orEmpty()
+        val removed = prefs.getStringSet(KEY_REMOVED, emptySet()).orEmpty()
+        _newlyDetected.value = prefs.getStringSet(KEY_NEW, emptySet()).orEmpty().toList()
         val rows = ArrayList<StealthAppRow>(packages.size)
         for (entry in packages) {
             val seeded = entry.packageName in SEEDED
             val heuristic = matchesHeuristic(entry.packageName, entry.label, ApplicationInfo.CATEGORY_UNDEFINED)
-            if (heuristic && entry.packageName !in SEEDED && entry.packageName !in removed) {
-                extraMutable.add(entry.packageName)
-            }
-            val protected = entry.packageName !in removed &&
-                (seeded || entry.packageName in extraMutable)
+            val protected = isExplicitCloakPackage(entry.packageName, explicit)
             rows.add(
                 StealthAppRow(
                     packageName = entry.packageName,
                     label = entry.label,
                     protected = protected,
-                    seeded = seeded,
-                    heuristic = heuristic && !seeded,
+                    seeded = seeded && entry.packageName !in removed,
+                    heuristic = heuristic && !seeded && entry.packageName !in removed,
                 )
             )
-        }
-        if (extraMutable != extra) {
-            prefs.edit().putStringSet(KEY_EXTRA, extraMutable).apply()
         }
         rows.sortWith(
             compareByDescending<StealthAppRow> { it.protected }

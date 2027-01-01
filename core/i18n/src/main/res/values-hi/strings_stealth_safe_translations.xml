@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">सुरक्षित सेटिंग तक पहुँच दी गई है। बदलावों के लिए स्पष्ट चयन आवश्यक है।</string>
+    <string name="stealth_cloak_safe_missing">सुरक्षित सेटिंग तक पहुँच नहीं है। Telos डेवलपर विकल्प या ADB नहीं बदलेगा।</string>
+    <string name="stealth_cloak_safe_consent">Telos पूरे डिवाइस के डेवलपर विकल्प, USB ADB और वायरलेस ADB में केवल तभी बदलाव करता है जब स्पष्ट रूप से चुना गया ऐप खोला जाए या स्थायी मोड स्पष्ट रूप से चालू किया जाए। सुझाव कभी सेटिंग नहीं बदलते। पुराने चयन की फिर से समीक्षा करें। यह सुविधा बाहरी Shizuku को कभी स्वतः नहीं छिपाती।</string>
+    <string name="stealth_cloak_safe_permanent_summary">चालू किए जाने पर लागू होता है। Telos बार-बार सेटिंग नहीं बदलेगा और पहचाने गए मैन्युअल बदलावों को अधिलेखित नहीं करेगा। बंद करने पर पहले दर्ज मान केवल तभी बहाल होंगे जब बदलावों का स्वामित्व सत्यापित हो सके।</string>
+    <string name="stealth_cloak_safe_flags">डेवलपर विकल्प: %1$d · USB ADB: %2$d · वायरलेस ADB: %3$d (0 = बंद, 1 = चालू, −1 = अज्ञात)</string>
+    <string name="stealth_cloak_safe_pending">पिछले बदलाव या बहाली की पुष्टि नहीं हो सकी। Android के डेवलपर विकल्पों की समीक्षा करें; Telos अनुमान नहीं लगाएगा कि कौन-से फ़्लैग चालू करने हैं।</string>
+    <string name="stealth_cloak_safe_restore">दर्ज मान बहाल करें</string>
+    <string name="stealth_cloak_safe_forget">अनसुलझी स्थिति भूलें (सेटिंग में कोई परिवर्तन नहीं)</string>
+    <string name="stealth_cloak_safe_suggested">सुझाया गया</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d नए सुझाव। स्पष्ट चयन किए जाने तक सेटिंग अपरिवर्तित रहेंगी।</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">A biztonságos beállításokhoz való hozzáférés engedélyezve. A módosításokhoz kifejezett választás szükséges.</string>
+    <string name="stealth_cloak_safe_missing">Nincs hozzáférés a biztonságos beállításokhoz. A Telos nem módosítja a fejlesztői beállításokat vagy az ADB-t.</string>
+    <string name="stealth_cloak_safe_consent">A Telos kizárólag kifejezetten kiválasztott alkalmazás megnyitásakor vagy az állandó mód kifejezett engedélyezésekor változtatja meg az eszközszintű fejlesztői beállításokat, az USB ADB-t és a vezeték nélküli ADB-t. A javaslatok soha nem módosítják a beállításokat. Tekintse át újra a korábbi választásokat. Ez a funkció soha nem rejti el automatikusan a külső Shizukut.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Bekapcsoláskor alkalmazza a változtatásokat. A Telos nem módosítja ismételten a beállításokat, és nem írja felül az észlelt kézi módosításokat. Kikapcsoláskor csak akkor állítja vissza a korábban rögzített értékeket, ha a módosítások eredete ellenőrizhető.</string>
+    <string name="stealth_cloak_safe_flags">Fejlesztői beállítások: %1$d · USB ADB: %2$d · Vezeték nélküli ADB: %3$d (0 = ki, 1 = be, −1 = ismeretlen)</string>
+    <string name="stealth_cloak_safe_pending">Egy korábbi módosítás vagy visszaállítás nem volt ellenőrizhető. Nézze át az Android fejlesztői beállításait; a Telos nem találgatja, mely jelzőket kell bekapcsolni.</string>
+    <string name="stealth_cloak_safe_restore">Rögzített értékek visszaállítása</string>
+    <string name="stealth_cloak_safe_forget">Feloldatlan állapot elfelejtése (a beállítások módosítása nélkül)</string>
+    <string name="stealth_cloak_safe_suggested">Javasolt</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d új javaslat. A beállítások a kifejezett választásig változatlanok maradnak.</string>
+</resources>

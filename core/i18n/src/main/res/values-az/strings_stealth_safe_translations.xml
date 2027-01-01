@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Təhlükəsiz ayarlara giriş verilib. Dəyişikliklər açıq seçim tələb edir.</string>
+    <string name="stealth_cloak_safe_missing">Təhlükəsiz ayarlara giriş yoxdur. Telos Tərtibatçı seçimlərini və ya ADB-ni dəyişməyəcək.</string>
+    <string name="stealth_cloak_safe_consent">Telos cihaz üzrə Tərtibatçı seçimlərini, USB ADB-ni və simsiz ADB-ni yalnız açıq şəkildə seçilmiş tətbiqi açarkən və ya daimi rejimi açıq şəkildə aktivləşdirərkən dəyişir. Təkliflər heç vaxt ayarları dəyişmir. Köhnə seçimlərinizi yenidən nəzərdən keçirin. Bu funksiya xarici Shizuku-nu heç vaxt avtomatik gizlətmir.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Aktivləşdirildikdə tətbiq olunur. Telos ayarları təkrar dəyişməyəcək və müşahidə olunmuş əl dəyişikliklərinin üzərinə yazmayacaq. Söndürdükdə yalnız dəyişikliklərə sahiblik təsdiqlənə bilirsə, əvvəl qeydə alınmış dəyərlər bərpa olunur.</string>
+    <string name="stealth_cloak_safe_flags">Tərtibatçı seçimləri: %1$d · USB ADB: %2$d · Simsiz ADB: %3$d (0 = sönülü, 1 = aktiv, −1 = naməlum)</string>
+    <string name="stealth_cloak_safe_pending">Əvvəlki dəyişiklik və ya bərpa təsdiqlənə bilmədi. Android Tərtibatçı seçimlərini yoxlayın; Telos hansı bayraqların aktiv olmasını təxmin etməyəcək.</string>
+    <string name="stealth_cloak_safe_restore">Qeydə alınmış dəyərləri bərpa et</string>
+    <string name="stealth_cloak_safe_forget">Həll edilməmiş vəziyyəti unut (ayarlar dəyişməyəcək)</string>
+    <string name="stealth_cloak_safe_suggested">Təklif olunur</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d yeni təklif. Açıq şəkildə seçilənə qədər ayarlar dəyişməz qalır.</string>
+</resources>

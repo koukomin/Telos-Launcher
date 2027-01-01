@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Dostop do varnih nastavitev je odobren. Spremembe zahtevajo izrecno izbiro.</string>
+    <string name="stealth_cloak_safe_missing">Dostop do varnih nastavitev ni na voljo. Telos ne bo spreminjal možnosti za razvijalce ali ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos spremeni možnosti za razvijalce, USB ADB in brezžični ADB za celotno napravo samo ob odpiranju izrecno izbrane aplikacije ali izrecnem vklopu trajnega načina. Predlogi nikoli ne spreminjajo nastavitev. Ponovno preglejte prejšnje izbire. Ta funkcija zunanjega Shizuku nikoli samodejno ne skrije.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Uporabi ob vklopu. Telos ne bo večkrat spreminjal nastavitev ali prepisoval zaznanih ročnih sprememb. Ob izklopu se prej zabeležene vrednosti obnovijo le, če je mogoče preveriti, kdo je izvedel spremembe.</string>
+    <string name="stealth_cloak_safe_flags">Možnosti za razvijalce: %1$d · USB ADB: %2$d · Brezžični ADB: %3$d (0 = izklopljeno, 1 = vklopljeno, −1 = neznano)</string>
+    <string name="stealth_cloak_safe_pending">Prejšnje spremembe ali obnovitve ni bilo mogoče preveriti. Preglejte možnosti za razvijalce v Androidu; Telos ne bo ugibal, katere zastavice omogočiti.</string>
+    <string name="stealth_cloak_safe_restore">Obnovi zabeležene vrednosti</string>
+    <string name="stealth_cloak_safe_forget">Pozabi nerazrešeno stanje (brez sprememb nastavitev)</string>
+    <string name="stealth_cloak_safe_suggested">Predlagano</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d novih predlogov. Nastavitve ostanejo nespremenjene do izrecne izbire.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Ingħata aċċess għas-settings siguri. Il-bidliet jeħtieġu għażla espliċita.</string>
+    <string name="stealth_cloak_safe_missing">M\'hemmx aċċess għas-settings siguri. Telos mhux se jibdel l-Għażliet tal-Iżviluppatur jew ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos jibdel l-Għażliet tal-Iżviluppatur, USB ADB u ADB bla fili għall-apparat kollu biss meta tinfetaħ app magħżula espliċitament jew meta tattiva l-modalità permanenti espliċitament. Is-suġġerimenti qatt ma jbiddlu s-settings. Erġa\' rrevedi l-għażliet preċedenti. Din il-funzjoni qatt ma taħbi awtomatikament Shizuku estern.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Japplika meta jinxtegħel. Telos mhux se jibdel is-settings ripetutament jew jikteb fuq bidliet manwali li jkunu ġew osservati. Meta jintefa, jirrestawra l-valuri rreġistrati qabel biss meta jista\' jiġi vverifikat min għamel il-bidliet.</string>
+    <string name="stealth_cloak_safe_flags">Għażliet tal-Iżviluppatur: %1$d · USB ADB: %2$d · ADB bla fili: %3$d (0 = mitfi, 1 = mixgħul, −1 = mhux magħruf)</string>
+    <string name="stealth_cloak_safe_pending">Bidla jew restawr preċedenti ma setgħux jiġu vverifikati. Irrevedi l-Għażliet tal-Iżviluppatur ta\' Android; Telos mhux se jaqta\' liema indikaturi għandu jattiva.</string>
+    <string name="stealth_cloak_safe_restore">Irrestawra l-valuri rreġistrati</string>
+    <string name="stealth_cloak_safe_forget">Insa l-istat mhux solvut (mingħajr tibdil fis-settings)</string>
+    <string name="stealth_cloak_safe_suggested">Suġġerit</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d suġġerimenti ġodda. Is-settings jibqgħu l-istess sakemm issir għażla espliċita.</string>
+</resources>

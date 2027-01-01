@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Juurdepääs turvalistele seadetele on antud. Muudatused nõuavad selgesõnalist valikut.</string>
+    <string name="stealth_cloak_safe_missing">Juurdepääs turvalistele seadetele puudub. Telos ei muuda arendaja suvandeid ega ADB-d.</string>
+    <string name="stealth_cloak_safe_consent">Telos muudab kogu seadme arendaja suvandeid, USB ADB-d ja juhtmevaba ADB-d ainult selgesõnaliselt valitud rakenduse avamisel või püsirežiimi selgesõnalisel lubamisel. Soovitused ei muuda kunagi seadeid. Vaadake varasemad valikud uuesti üle. See funktsioon ei peida välist Shizukut kunagi automaatselt.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Rakendatakse sisselülitamisel. Telos ei muuda seadeid korduvalt ega kirjuta tuvastatud käsitsi tehtud muudatusi üle. Väljalülitamine taastab varem salvestatud väärtused üksnes siis, kui muudatuse kuuluvust saab kontrollida.</string>
+    <string name="stealth_cloak_safe_flags">Arendaja suvandid: %1$d · USB ADB: %2$d · Juhtmevaba ADB: %3$d (0 = väljas, 1 = sees, −1 = teadmata)</string>
+    <string name="stealth_cloak_safe_pending">Varasemat muudatust või taastamist ei õnnestunud kontrollida. Vaadake Androidi arendaja suvandid üle; Telos ei hakka oletama, milliseid lippe lubada.</string>
+    <string name="stealth_cloak_safe_restore">Taasta salvestatud väärtused</string>
+    <string name="stealth_cloak_safe_forget">Unusta lahendamata olek (seadeid ei muudeta)</string>
+    <string name="stealth_cloak_safe_suggested">Soovitatud</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d uut soovitust. Seaded jäävad muutumatuks kuni selgesõnalise valimiseni.</string>
+</resources>

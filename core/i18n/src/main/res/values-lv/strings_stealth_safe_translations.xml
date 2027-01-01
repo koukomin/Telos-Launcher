@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Piešķirta piekļuve drošajiem iestatījumiem. Izmaiņām nepieciešama nepārprotama izvēle.</string>
+    <string name="stealth_cloak_safe_missing">Nav piekļuves drošajiem iestatījumiem. Telos nemainīs izstrādātāja opcijas vai ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos maina visas ierīces izstrādātāja opcijas, USB ADB un bezvadu ADB tikai atverot nepārprotami izvēlētu lietotni vai nepārprotami ieslēdzot pastāvīgo režīmu. Ieteikumi nekad nemaina iestatījumus. Pārskatiet iepriekšējās izvēles vēlreiz. Šī funkcija nekad automātiski neslēpj ārējo Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Piemēro, kad ieslēgts. Telos atkārtoti nemainīs iestatījumus un nepārrakstīs konstatētās manuālās izmaiņas. Izslēdzot iepriekš ierakstītās vērtības atjauno tikai tad, ja var apstiprināt, kurš veicis izmaiņas.</string>
+    <string name="stealth_cloak_safe_flags">Izstrādātāja opcijas: %1$d · USB ADB: %2$d · Bezvadu ADB: %3$d (0 = izslēgts, 1 = ieslēgts, −1 = nezināms)</string>
+    <string name="stealth_cloak_safe_pending">Neizdevās pārbaudīt iepriekšēju izmaiņu vai atjaunošanu. Pārskatiet Android izstrādātāja opcijas; Telos neminēs, kurus karogus ieslēgt.</string>
+    <string name="stealth_cloak_safe_restore">Atjaunot ierakstītās vērtības</string>
+    <string name="stealth_cloak_safe_forget">Aizmirst neatrisināto stāvokli (bez iestatījumu izmaiņām)</string>
+    <string name="stealth_cloak_safe_suggested">Ieteikts</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d jauni ieteikumi. Iestatījumi netiks mainīti, kamēr netiks veikta nepārprotama izvēle.</string>
+</resources>

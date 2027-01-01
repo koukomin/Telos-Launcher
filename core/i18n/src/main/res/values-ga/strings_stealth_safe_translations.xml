@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Deonaíodh rochtain ar shocruithe slána. Teastaíonn roghnú sainráite chun athruithe a dhéanamh.</string>
+    <string name="stealth_cloak_safe_missing">Níl rochtain ar shocruithe slána ar fáil. Ní athróidh Telos Roghanna Forbróra ná ADB.</string>
+    <string name="stealth_cloak_safe_consent">Ní athraíonn Telos Roghanna Forbróra, USB ADB ná ADB gan sreang ar fud an ghléis ach nuair a osclaítear aip a roghnaíodh go sainráite nó nuair a chumasaítear mód buan go sainráite. Ní athraíonn moltaí socruithe choíche. Déan athbhreithniú ar na roghanna roimhe seo. Ní cheileann an ghné seo Shizuku seachtrach go huathoibríoch choíche.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Cuirtear i bhfeidhm é nuair a chumasaítear é. Ní athróidh Telos socruithe arís agus arís eile ná ní fhorscríobhfaidh sé athruithe láimhe a braitheadh. Nuair a dhéantar é a dhíchumasú, ní athchóirítear na luachanna a taifeadadh roimhe seo ach amháin más féidir úinéireacht na n-athruithe a fhíorú.</string>
+    <string name="stealth_cloak_safe_flags">Roghanna Forbróra: %1$d · USB ADB: %2$d · ADB gan sreang: %3$d (0 = as, 1 = ar siúl, −1 = anaithnid)</string>
+    <string name="stealth_cloak_safe_pending">Níorbh fhéidir athrú nó athchóiriú roimhe seo a fhíorú. Seiceáil Roghanna Forbróra Android; ní dhéanfaidh Telos buille faoi thuairim faoi na bratacha atá le cumasú.</string>
+    <string name="stealth_cloak_safe_restore">Athchóirigh luachanna taifeadta</string>
+    <string name="stealth_cloak_safe_forget">Déan dearmad ar an staid gan réiteach (gan socruithe a athrú)</string>
+    <string name="stealth_cloak_safe_suggested">Molta</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d moladh nua. Fanfaidh na socruithe gan athrú go dtí go roghnófar go sainráite iad.</string>
+</resources>
