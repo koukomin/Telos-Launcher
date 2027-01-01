@@ -39,12 +39,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flatMapLatest
 import org.koin.compose.koinInject
 
-/** Settings hosts opt into the glass-backed virtual-app theme. */
+/** Legacy marker: hosts now declare their surface via [TelosAppTheme] /
+ * [TelosAppSurfaceHost]; LauncherTheme no longer wraps content based on it. */
+@Deprecated("Use TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) instead")
 interface SettingsThemeHost
 
 @Composable
 fun LauncherTheme(
     wallpaperGlass: Boolean = true,
+    statusBar: TelosStatusBarPolicy = TelosStatusBarPolicy.Auto,
     loadingContent: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -177,7 +180,7 @@ fun LauncherTheme(
     val view = androidx.compose.ui.platform.LocalView.current
     val window = (view.context as? android.app.Activity)?.window
 
-    if (!view.isInEditMode && window != null) {
+    if (statusBar == TelosStatusBarPolicy.Auto && !view.isInEditMode && window != null) {
         androidx.compose.runtime.SideEffect {
             androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
             val insetsController = androidx.core.view.WindowCompat.getInsetsController(window, view)
@@ -220,14 +223,11 @@ fun LauncherTheme(
                 CompositionLocalProvider(
                     LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                     content = {
-                        val context = androidx.compose.ui.platform.LocalContext.current
                         if (wallpaperGlass) {
+                            // Backdrop only: the app-surface backing is owned by
+                            // TelosAppTheme/TelosAppSurfaceHost, exactly once.
                             de.mm20.launcher2.ui.component.FrostedGlassProvider {
-                                if (context is SettingsThemeHost) {
-                                    de.mm20.launcher2.ui.component.VirtualAppTheme(
-                                        content = content
-                                    )
-                                } else content()
+                                content()
                             }
                         } else content()
                     },
