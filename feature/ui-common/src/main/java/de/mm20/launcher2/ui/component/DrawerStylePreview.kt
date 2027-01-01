@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,21 +52,32 @@ import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.preferences.DrawerStyle
+import de.mm20.launcher2.preferences.ui.PerformanceSettings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 
 @Composable
 fun DrawerStylePreview(
     style: DrawerStyle,
     modifier: Modifier = Modifier,
 ) {
+    val performanceSettings: PerformanceSettings = koinInject()
+    val reduceFlow = remember(performanceSettings) { performanceSettings.reduceAnimations }
+    // Until the persisted preference is loaded, avoid showing unexpected motion.
+    val reduceAnimations by reduceFlow.collectAsStateWithLifecycle(true)
     var triggerAnim by remember(style) { mutableStateOf(0) }
-    val progress = remember(style, triggerAnim) { Animatable(0f) }
+    val progress = remember(style, triggerAnim, reduceAnimations) {
+        Animatable(if (reduceAnimations) 1f else 0f)
+    }
 
-    LaunchedEffect(style, triggerAnim) {
-        progress.snapTo(0f)
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(dampingRatio = 0.75f, stiffness = 300f)
-        )
+    if (!reduceAnimations) {
+        LaunchedEffect(style, triggerAnim) {
+            progress.snapTo(0f)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.75f, stiffness = 300f)
+            )
+        }
     }
 
     val neonCyan = Color(0xFF00F0FF)
@@ -107,7 +119,7 @@ fun DrawerStylePreview(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.clickable(enabled = !reduceAnimations, role = Role.Button) {
                         triggerAnim++
                     }
                 ) {
@@ -180,13 +192,16 @@ fun DrawerStylePreview(
                     }
 
                     DrawerStyle.CyberMatrix -> {
-                        val infiniteTransition = rememberInfiniteTransition(label = "scanline")
-                        val scanPos by infiniteTransition.animateFloat(
-                            initialValue = 0f,
-                            targetValue = 1f,
-                            animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
-                            label = "scanline"
-                        )
+                        val scanPos = if (reduceAnimations) 0.5f else {
+                            val infiniteTransition = rememberInfiniteTransition(label = "scanline")
+                            val animatedScanPos by infiniteTransition.animateFloat(
+                                initialValue = 0f,
+                                targetValue = 1f,
+                                animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
+                                label = "scanline"
+                            )
+                            animatedScanPos
+                        }
 
                         Box(
                             modifier = Modifier
