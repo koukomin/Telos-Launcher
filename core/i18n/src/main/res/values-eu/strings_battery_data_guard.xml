@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mantendu datu mugikorrak aktibatuta erreprodukzioan eta transferentzietan</string>
+    <string name="battery_protect_active_data_summary">Datu mugikorrak aktibatuta mantentzen ditu Telosen deskargak, audio-erreprodukzioa edo sare mugikorreko trafikoa hautematen direnean. 30 segundoz jarduerarik gabe egon arte itxaroten du datuak desaktibatu aurretik. Jarduera egiaztatu ezin bada, datuek aktibatuta jarraitzen dute; baliteke kanpoko transmisio batzuk ez hautematea.</string>
+    <string name="battery_weather_owned_data_summary">Kokapena aktibatzen du 45 segundo inguru. Datu mugikorrak aldi baterako leheneratzen dira Telosek pantaila itzalita dagoen uneko saioan desaktibatu baditu soilik.</string>
+    <string name="battery_sync_owned_data_summary">Kontuaren sinkronizazioa eskatzen du. Datu mugikorrak aldi baterako leheneratzen dira Telosek pantaila itzalita dagoen uneko saioan desaktibatu baditu soilik.</string>
+</resources>

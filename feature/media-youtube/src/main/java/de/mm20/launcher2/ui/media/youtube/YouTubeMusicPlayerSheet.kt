@@ -21,6 +21,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.youtube.YouTubeEntry
@@ -126,8 +128,8 @@ fun YouTubeMusicPlayerContent(
     }
     val controls: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(entry.title, style = MaterialTheme.typography.headlineSmall)
-            Text(entry.artist, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(entry.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(entry.artist, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Slider(value = dragging ?: (position.coerceAtMost(duration).coerceAtLeast(0) / 1000f),
                 onValueChange = { dragging = it }, enabled = seekable && duration > 0,
                 valueRange = 0f..maxOf(1f, duration / 1000f),
@@ -167,10 +169,22 @@ fun YouTubeMusicPlayerContent(
                 if (!sideBySide) item { artwork() }
                 item { controls() }
                 itemsIndexed(tracks, key = { at, track -> "$at:${track.url}" }) { at, track ->
-                    ListItem(supportingContent = { Text(track.artist) },
-                        leadingContent = { if (at == index) Icon(painterResource(BaseR.drawable.play_arrow_24px), null) else Text((at + 1).toString()) },
+                    ListItem(supportingContent = { Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingContent = {
+                            Box(contentAlignment = Alignment.Center) {
+                                AsyncImage(track.thumbnail, null, contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.secondaryContainer))
+                                if (at == index) Icon(painterResource(BaseR.drawable.play_arrow_24px), null,
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                        },
                         modifier = Modifier.selectable(selected = at == index, role = Role.Button, onClick = { onTrack(at) }),
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) { Text(track.title) }
+                        colors = ListItemDefaults.colors(containerColor = if (at == index)
+                            MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)) {
+                            Text(track.title, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (at == index) FontWeight.SemiBold else FontWeight.Normal)
+                        }
                 }
             }
         }

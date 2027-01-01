@@ -179,7 +179,7 @@
     <string name="fit_nutrient_mn">Μαγγάνιο</string>
     <string name="fit_nutrient_se">Σελήνιο</string>
     <string name="fit_nutrient_i">Ιώδιο</string>
-    <string name="fit_tdee">TDEE %1$d</string>
+    <string name="fit_tdee">Ημερήσια δαπάνη (TDEE) %1$d</string>
     <string name="fit_widget_water">+250 ml</string>
     <string name="fit_dozen_title">Daily Dozen %1$d/%2$d</string>
     <string name="fit_bmi_value">ΔΜΣ: %1$.1f</string>
