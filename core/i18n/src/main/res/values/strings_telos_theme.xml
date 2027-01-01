@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. TODO before merge: translate into all
+     values-* locales per .artifacts/agents/ui.md (EN + EL provided in this batch). -->
+<resources>
+    <string name="preference_theme_style">Theme style</string>
+    <string name="preference_theme_style_calm">Calm Expressive</string>
+    <string name="preference_theme_style_calm_summary">Warm neutrals, one accent, soft shapes</string>
+    <string name="preference_theme_style_mono">Monochrome Instrument</string>
+    <string name="preference_theme_style_mono_summary">Black, white and one signal colour</string>
+    <string name="preference_theme_style_liquid">Liquid Telos</string>
+    <string name="preference_theme_style_liquid_summary">Glass navigation and toolbars</string>
+    <string name="preference_theme_style_legacy">Legacy Neon</string>
+    <string name="preference_theme_style_legacy_summary">The classic cyber look, custom themes included</string>
+    <string name="preference_theme_accent">Accent colour</string>
+    <string name="preference_theme_accent_dynamic">From wallpaper</string>
+    <string name="preference_theme_accent_static">Fixed colour</string>
+    <string name="preference_theme_dark_variant">Dark surfaces</string>
+    <string name="preference_theme_dark_soft">Soft dark</string>
+    <string name="preference_theme_dark_oled">OLED black</string>
+    <string name="preference_theme_glass">Glass effects</string>
+    <string name="preference_theme_glass_summary">Blurred floating bars over your wallpaper</string>
+</resources>
