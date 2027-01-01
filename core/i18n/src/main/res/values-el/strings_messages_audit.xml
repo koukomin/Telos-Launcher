@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_mute_conversation">Σίγαση συνομιλίας</string>
+    <string name="messages_unmute_conversation">Κατάργηση σίγασης συνομιλίας</string>
+    <string name="messages_muted">Σε σίγαση</string>
+    <string name="messages_retry_send">Αποστολή ξανά</string>
+    <string name="messages_block_confirm_hint">Τα μηνύματα από αυτόν τον αριθμό θα φυλάσσονται χωρίς ειδοποίηση. Μπορείτε να καταργήσετε τον αποκλεισμό αργότερα.</string>
+    <string name="messages_thread_empty_title">Κανένα μήνυμα ακόμη</string>
+    <string name="messages_thread_empty_hint">Γράψτε το πρώτο μήνυμα παρακάτω.</string>
+    <string name="messages_open_attachment">Άνοιγμα συνημμένου</string>
+    <string name="messages_unread_count">%1$d μη αναγνωσμένα</string>
+    <string name="messages_pinned">Καρφιτσωμένη</string>
+    <string name="messages_suspicious_link">[Ύποπτος σύνδεσμος]</string>
+    <string name="messages_attachment_limit">Το πολύ %1$d συνημμένα</string>
+    <string name="messages_cancel_scheduled">Ακύρωση αυτού του προγραμματισμένου μηνύματος;</string>
+    <string name="messages_cancel_send">Ακύρωση αποστολής</string>
+    <string name="messages_scheduled_no_attachments">Τα προγραμματισμένα μηνύματα δεν μπορούν ακόμη να περιλαμβάνουν συνημμένα.</string>
+    <string name="messages_delete_blocked_confirm">Διαγραφή αυτού του αποκλεισμένου μηνύματος;</string>
+</resources>

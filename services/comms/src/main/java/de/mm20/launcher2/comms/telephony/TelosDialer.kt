@@ -60,6 +60,14 @@ object TelosDialer {
 
     data class SimLine(val handle: PhoneAccountHandle, val label: String)
 
+    /**
+     * The call-capable SIM accounts (physical SIMs and eSIMs alike, in TelecomManager order),
+     * for the dual-SIM selector. Empty without READ_PHONE_STATE, which is also what a
+     * single-SIM phone effectively sees: callers show no selector below two lines.
+     * Non-SIM call-capable accounts (VoIP apps) are excluded when the platform tags the SIM
+     * accounts with CAPABILITY_SIM_SUBSCRIPTION; if no account carries the tag (some OEMs),
+     * every call-capable account is returned rather than hiding the selector entirely.
+     */
     fun callCapableSims(context: Context): List<SimLine> {
         val telecom = context.getSystemService(TelecomManager::class.java) ?: return emptyList()
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) !=
@@ -67,10 +75,20 @@ object TelosDialer {
         ) return emptyList()
         return try {
             val sms = de.mm20.launcher2.comms.sms.SmsSims.active(context)
-            telecom.callCapablePhoneAccounts.mapIndexed { index, handle ->
+            val accounts = telecom.callCapablePhoneAccounts.distinct()
+            val simAccounts = accounts.filter { handle ->
+                val caps = telecom.getPhoneAccount(handle)?.capabilities ?: 0
+                caps and android.telecom.PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION != 0
+            }
+            val effective = simAccounts.ifEmpty { accounts }
+            effective.mapIndexed { index, handle ->
                 val account = telecom.getPhoneAccount(handle)
-                val named = sms.getOrNull(index)?.label
-                    ?: sms.firstOrNull { it.slot == index }?.label
+                // Prefer the subscription whose id the handle carries; fall back to slot order
+                // only when the two lists line up, so labels never swap between lines.
+                val named = sms.firstOrNull {
+                    handle.id == it.subId.toString() || handle.id.endsWith("/${it.subId}")
+                }?.label ?: sms.takeIf { it.size == effective.size }
+                    ?.firstOrNull { it.slot == index }?.label
                 SimLine(
                     handle,
                     named
@@ -80,6 +98,16 @@ object TelosDialer {
             }
         } catch (_: SecurityException) {
             emptyList()
+        }
+    }
+
+    /** PhoneAccountHandle.id of the system default outgoing account, or null if none is set. */
+    fun defaultOutgoingSimId(context: Context): String? {
+        val telecom = context.getSystemService(TelecomManager::class.java) ?: return null
+        return try {
+            telecom.getDefaultOutgoingPhoneAccount(android.telecom.PhoneAccount.SCHEME_TEL)?.id
+        } catch (_: SecurityException) {
+            null
         }
     }
 
@@ -108,10 +136,10 @@ object TelosDialer {
     fun placeCall(context: Context, phoneNumber: String, handle: PhoneAccountHandle? = null) {
         if (phoneNumber.isEmpty()) return
         val uri = Uri.fromParts("tel", phoneNumber, null)
-        if (isDefaultDialer(context) &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
+        val canCallDirectly = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.CALL_PHONE,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (isDefaultDialer(context) && canCallDirectly) {
             val telecom = context.getSystemService(TelecomManager::class.java)
             val extras = Bundle()
             extras.putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, false)
@@ -119,8 +147,26 @@ object TelosDialer {
             telecom?.placeCall(uri, extras)
             return
         }
+        if (handle != null && canCallDirectly) {
+            // An explicit SIM choice would be silently dropped by ACTION_DIAL to another
+            // dialer; ACTION_CALL carries EXTRA_PHONE_ACCOUNT_HANDLE and the system in-call
+            // UI handles the call. Without an explicit handle the old pre-filled-dialer
+            // behaviour below is kept.
+            context.startActivity(
+                Intent(Intent.ACTION_CALL, uri)
+                    .putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            return
+        }
         context.startActivity(
-            Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Intent(Intent.ACTION_DIAL, uri).apply {
+                // Best effort: some dialers honour the account, others ignore the extra.
+                if (handle != null) {
+                    putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+                }
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         )
     }
 

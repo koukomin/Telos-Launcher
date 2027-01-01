@@ -51,6 +51,9 @@ class DialpadViewModel : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val clirPrefix = commsSettings.clirPrefix
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+    /** PhoneAccountHandle.id of the SIM last picked/used for a call; preselects the dialpad SIM chip. */
+    val lastUsedSim = commsSettings.lastUsedSim
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
     val recents: StateFlow<List<CallLogEntry>> = combine(
         callLogRepository.observeRecents(),
         commsSettings.hiddenNumbers,
@@ -185,6 +188,11 @@ class DialpadViewModel : ViewModel(), KoinComponent {
             de.mm20.launcher2.comms.privacy.CallGuard.place(context, number)
             onClear()
         }
+    }
+
+    /** Remembers the SIM picked on the dialpad chips/picker, so it stays preselected. */
+    fun selectSim(handle: android.telecom.PhoneAccountHandle) {
+        commsSettings.setLastUsedSim(handle.id)
     }
 
     fun dialSim(context: Context, phoneNumber: String, handle: android.telecom.PhoneAccountHandle) {

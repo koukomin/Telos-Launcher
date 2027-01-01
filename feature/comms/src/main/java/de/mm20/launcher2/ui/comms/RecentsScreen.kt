@@ -40,7 +40,9 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -55,7 +57,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -106,15 +113,21 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
                 title = stringResource(I18nR.string.permission_call_log_req),
                 message = stringResource(I18nR.string.permission_call_log_msg),
             )
-            Button(
-                onClick = {
-                    (context as? AppCompatActivity)?.let { viewModel.requestCallLogPermission(it) }
-                },
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(I18nR.string.permission_grant))
+                Button(
+                    onClick = {
+                        (context as? AppCompatActivity)?.let { viewModel.requestCallLogPermission(it) }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(I18nR.string.permission_grant))
+                }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
         }
         return
@@ -345,7 +358,8 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
         cabCall?.let { selectedGroup ->
             val selected = selectedGroup.call
             CommsCabSheet(
-                title = selected.displayName?.ifBlank { null } ?: selected.phoneNumber,
+                title = selected.displayName?.ifBlank { null }
+                    ?: formatPhoneNumberDisplay(selected.phoneNumber),
                 actions = listOf(
                     CommsCabAction(BaseR.drawable.rd_ic_phone_green_vector, stringResource(I18nR.string.search_action_call)) {
                         viewModel.dial(context, selected.phoneNumber)
@@ -418,6 +432,10 @@ fun RecentCallRow(
             positionalThreshold = { it * 0.4f },
         )
 
+    val callLabel = stringResource(I18nR.string.search_action_call)
+    val messageLabel = stringResource(I18nR.string.search_action_message)
+    val deleteLabel = stringResource(I18nR.string.hc_delete)
+    val detailsLabel = stringResource(I18nR.string.contact_details_title)
     SwipeToDismissBox(
         state = dismissState,
         backgroundContent = {
@@ -455,7 +473,19 @@ fun RecentCallRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .combinedClickable(onClick = onCall, onLongClick = onLongPress)
+                .semantics {
+                    customActions = listOf(
+                        CustomAccessibilityAction(messageLabel) { onSms(); true },
+                        CustomAccessibilityAction(detailsLabel) { onDetails(); true },
+                        CustomAccessibilityAction(deleteLabel) { onDelete(); true },
+                    )
+                }
+                .combinedClickable(
+                    onClickLabel = callLabel,
+                    role = Role.Button,
+                    onClick = onCall,
+                    onLongClick = onLongPress,
+                )
                 .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -464,7 +494,12 @@ fun RecentCallRow(
                 name = call.displayName ?: call.phoneNumber,
                 photoUri = call.photoUri,
                 size = 48.dp,
-                modifier = Modifier.clickable(onClick = onDetails),
+                modifier = Modifier
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = detailsLabel
+                        role = Role.Button
+                    }
+                    .clickable(onClick = onDetails),
             )
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) {
@@ -472,7 +507,7 @@ fun RecentCallRow(
                     modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 4.dp else 12.dp),
                 ) {
                     val callerLabel = if (call.callerNameSuggested && !call.displayName.isNullOrBlank())
-                        stringResource(I18nR.string.caller_suggested_name, call.displayName!!) else call.displayName?.ifBlank { null } ?: call.phoneNumber
+                        stringResource(I18nR.string.caller_suggested_name, call.displayName!!) else call.displayName?.ifBlank { null } ?: formatPhoneNumberDisplay(call.phoneNumber)
                     Text(
                         text = highlightedCommsText(buildString {
                             append(callerLabel)
@@ -487,8 +522,17 @@ fun RecentCallRow(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             painter = painterResource(typeIcon),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            contentDescription = stringResource(
+                                when (call.type) {
+                                    CallType.Incoming -> I18nR.string.filter_incoming
+                                    CallType.Outgoing -> I18nR.string.filter_outgoing
+                                    CallType.Missed -> I18nR.string.filter_missed
+                                    CallType.Rejected -> I18nR.string.filter_rejected
+                                    CallType.Blocked -> I18nR.string.au_phonea_blocked
+                                    CallType.Unknown -> I18nR.string.search_action_call
+                                }
+                            ),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
                         if (simSlot != null) {
@@ -502,14 +546,15 @@ fun RecentCallRow(
                         val secondary = listOfNotNull(
                             call.durationSeconds.takeIf { it > 0 }?.let { formatCallDuration(it) },
                             call.numberLabel
-                                ?: call.phoneNumber.takeIf { showNumber && call.displayName != null },
+                                ?: formatPhoneNumberDisplay(call.phoneNumber)
+                                    .takeIf { showNumber && call.displayName != null },
                         ).joinToString("  ")
                         if (secondary.isNotEmpty()) {
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = secondary,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -525,14 +570,14 @@ fun RecentCallRow(
             Text(
                 text = formatRowDate(call.timestamp),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 8.dp),
             )
             IconButton(onClick = onDetails, modifier = Modifier.padding(end = 4.dp)) {
                 Icon(
                     painterResource(BaseR.drawable.info_24px),
-                    contentDescription = stringResource(I18nR.string.contact_details_title),
+                    contentDescription = detailsLabel,
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

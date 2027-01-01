@@ -33,6 +33,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -258,7 +266,10 @@ fun CallScreen(
             }
             }
             if (state.canSwap && state.secondNumber.isNotBlank()) {
-                Text(state.secondName ?: state.secondNumber, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    state.secondName ?: formatPhoneNumberDisplay(state.secondNumber),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         },
     )
@@ -321,7 +332,7 @@ fun CallScreenContent(
                     statusColor = statusAccent,
                 )
                 if (state.number.isNotBlank() && state.number != displayName) {
-                    Text(state.number, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(formatPhoneNumberDisplay(state.number), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                 } else {
                     Spacer(Modifier.height(12.dp))
@@ -502,7 +513,14 @@ private class CallControlSpec(
 
 @Composable
 private fun CallControl(icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = label
+            role = Role.Button
+            this.selected = selected
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Surface(
             shape = CircleShape,
             color = if (selected) TelosCyber.NeonCyan.copy(alpha = 0.22f)
@@ -518,7 +536,7 @@ private fun CallControl(icon: Int, label: String, selected: Boolean, onClick: ()
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(icon),
-                    contentDescription = label,
+                    contentDescription = null,
                     tint = if (selected) TelosCyber.NeonCyan
                     else MaterialTheme.colorScheme.onSurface,
                 )
@@ -543,6 +561,10 @@ private fun InCallKeypad(onDigit: (Char) -> Unit) {
                         modifier = Modifier
                             .size(64.dp)
                             .clip(CircleShape)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = key
+                                role = Role.Button
+                            }
                             .clickable { onDigit(key.first()) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -565,12 +587,21 @@ private fun SwipeAnswer(onAnswer: () -> Unit, onReject: () -> Unit) {
     val thumb = 64.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     var offsetX by remember { mutableStateOf(0f) }
+    val answerLabel = stringResource(I18nR.string.comms_answer)
+    val rejectLabel = stringResource(I18nR.string.comms_reject)
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth(0.85f)
             .height(72.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .semantics {
+                contentDescription = "$rejectLabel / $answerLabel"
+                customActions = listOf(
+                    CustomAccessibilityAction(answerLabel) { onAnswer(); true },
+                    CustomAccessibilityAction(rejectLabel) { onReject(); true },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
         val maxPx = with(density) { ((maxWidth - thumb).coerceAtLeast(0.dp) / 2).toPx() }
@@ -578,8 +609,14 @@ private fun SwipeAnswer(onAnswer: () -> Unit, onReject: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("<", color = RdRedCall, style = MaterialTheme.typography.headlineSmall)
-            Text(">", color = RdCallGreen, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "<", color = RdRedCall, style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+            Text(
+                ">", color = RdCallGreen, style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
         }
         Box(
             modifier = Modifier

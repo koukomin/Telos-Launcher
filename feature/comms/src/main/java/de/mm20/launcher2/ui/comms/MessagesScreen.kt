@@ -71,6 +71,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -87,6 +89,8 @@ import de.mm20.launcher2.comms.sms.SmsConversation
 import de.mm20.launcher2.comms.sms.SmsRole
 import de.mm20.launcher2.comms.sms.SmsStore
 import de.mm20.launcher2.comms.sms.SmsThreads
+import de.mm20.launcher2.comms.sms.MutedConversations
+import de.mm20.launcher2.preferences.comms.commsConversationKey
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -106,20 +110,49 @@ fun BlockedMessagesView(onBack: () -> Unit) {
     val spam: SpamRepository = koinInject()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var version by remember { mutableStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var loadFailed by remember { mutableStateOf(false) }
+    var busyKey by remember { mutableStateOf<String?>(null) }
+    var pendingDelete by remember { mutableStateOf<BlockedMessage?>(null) }
     var messages by remember { mutableStateOf(emptyList<BlockedMessage>()) }
     var numbers by remember { mutableStateOf(emptyList<String>()) }
+    // Contact names are resolved once on IO, not with a provider query per row per recomposition.
+    var names by remember { mutableStateOf(emptyMap<String, String>()) }
     LaunchedEffect(version) {
-        withContext(Dispatchers.IO) {
-            messages = BlockedMessages.list(context)
-            numbers = runCatching { spam.getAllBlocked() }.getOrDefault(emptyList())
+        loading = true
+        loadFailed = false
+        try {
+            val loaded = withContext(Dispatchers.IO) {
+                val msgs = BlockedMessages.list(context)
+                val nums = runCatching { spam.getAllBlocked() }.getOrDefault(emptyList())
+                val resolved = (nums + msgs.map { it.address }).distinct()
+                    .mapNotNull { n -> SmsThreads.displayNameOf(context, n)?.let { n to it } }.toMap()
+                Triple(msgs, nums, resolved)
+            }
+            messages = loaded.first
+            numbers = loaded.second
+            names = loaded.third
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            loadFailed = true
         }
+        loading = false
     }
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
             TextButton(onClick = onBack) { Text(stringResource(I18nR.string.hc_back)) }
             Text(stringResource(I18nR.string.au2_msg2_blocked_messages), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        when {
+            loading && messages.isEmpty() && numbers.isEmpty() ->
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+            loadFailed && messages.isEmpty() && numbers.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(I18nR.string.hc_failed_try_again), modifier = Modifier.weight(1f).padding(16.dp),
+                    color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = { version++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+            }
+            else -> LazyColumn(Modifier.fillMaxSize()) {
             if (numbers.isNotEmpty()) {
                 item {
                     Text(
@@ -129,19 +162,21 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                 }
                 items(numbers, key = { "n$it" }) { n ->
                     ListItem(
-                        supportingContent = if (SmsThreads.displayNameOf(context, n) != null) ({ Text(n) }) else null,
+                        supportingContent = if (names[n] != null) ({ Text(n) }) else null,
                         trailingContent = {
-                            TextButton(onClick = {
+                            TextButton(enabled = busyKey == null, onClick = {
+                                busyKey = "n$n"
                                 scope.launch {
                                     withContext(Dispatchers.IO) {
                                         updateBlockedWithFeedback(context, spam, n, false)
                                         BlockedMessages.restore(context, n)
                                     }
+                                    busyKey = null
                                     version++
                                 }
                             }) { Text(stringResource(I18nR.string.au2_msg2_unblock_number)) }
                         },
-                    ) { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(names[n] ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 item {
                     Text(
@@ -159,12 +194,9 @@ fun BlockedMessagesView(onBack: () -> Unit) {
             items(messages, key = { "m${it.id}" }) { m ->
                 ListItem(
                     trailingContent = {
-                        TextButton(onClick = {
-                            scope.launch {
-                                withContext(Dispatchers.IO) { BlockedMessages.delete(context, m.id) }
-                                version++
-                            }
-                        }) { Text(stringResource(I18nR.string.hc_delete)) }
+                        TextButton(enabled = busyKey == null, onClick = { pendingDelete = m }) {
+                            Text(stringResource(I18nR.string.hc_delete))
+                        }
                     },
                     supportingContent = {
                         Column {
@@ -180,13 +212,35 @@ fun BlockedMessagesView(onBack: () -> Unit) {
                     },
                 ) {
                     Text(
-                        SmsThreads.displayNameOf(context, m.address) ?: m.address,
+                        names[m.address] ?: m.address,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
+            }
         }
+    }
+    pendingDelete?.let { m ->
+        AlertDialog(
+            onDismissRequest = { if (busyKey == null) pendingDelete = null },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.messages_delete_blocked_confirm)) } },
+            confirmButton = {
+                TextButton(enabled = busyKey == null, onClick = {
+                    busyKey = "m${m.id}"
+                    scope.launch {
+                        withContext(Dispatchers.IO) { BlockedMessages.delete(context, m.id) }
+                        busyKey = null
+                        pendingDelete = null
+                        version++
+                    }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = {
+                TextButton(enabled = busyKey == null, onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
     }
 }
 
@@ -299,6 +353,9 @@ fun MessagesScreen(
     val spam: SpamRepository = koinInject()
     var blockedCount by remember { mutableStateOf(0) }
     LaunchedEffect(refresh, showBlocked) { blockedCount = withContext(Dispatchers.IO) { BlockedMessages.count(context) } }
+    var mutedKeys by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(refresh) { mutedKeys = withContext(Dispatchers.IO) { MutedConversations.mutedKeys(context) } }
+    fun isMuted(c: SmsConversation) = MutedConversations.key(c.address) in mutedKeys
 
     fun isHidden(c: SmsConversation) = c.address.split(", ").any { HiddenContacts.matches(it, hidden) }
     // an existing conversation with a number, or a new one. The history of a hidden contact stays
@@ -327,7 +384,7 @@ fun MessagesScreen(
     val archived by settings.archivedConversations.collectAsStateWithLifecycle(emptyMap())
     val pinned by settings.pinnedConversations.collectAsStateWithLifecycle(emptyMap())
     var showArchived by remember { mutableStateOf(false) }
-    fun convKey(address: String) = address.filter { it.isDigit() || it == ',' }
+    fun convKey(address: String) = commsConversationKey(address)
     fun isArchived(c: SmsConversation) = archived.containsKey(convKey(c.address))
     fun isPinned(c: SmsConversation) = pinned.containsKey(convKey(c.address))
     val matches = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
@@ -528,11 +585,20 @@ fun MessagesScreen(
             shown.isEmpty() -> EmptyCommsTab(stringResource(I18nR.string.au_messages_no_conversations), stringResource(I18nR.string.au_messages_no_conversations_hint))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
                 items(shown, key = { it.threadId.toString() + it.address }) { c ->
+                    val pinnedLabel = stringResource(I18nR.string.messages_pinned)
+                    val mutedLabel = stringResource(I18nR.string.messages_muted)
+                    val unreadLabel = if (c.unread > 0) stringResource(I18nR.string.messages_unread_count, c.unread) else ""
                     val dismiss = androidx.compose.material3.rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
                             when (value) {
                                 androidx.compose.material3.SwipeToDismissBoxValue.EndToStart -> {
-                                    settings.setConversationArchived(c.address, !isArchived(c))
+                                    val archiving = !isArchived(c)
+                                    settings.setConversationArchived(c.address, archiving)
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        if (archiving) I18nR.string.comms_archived else I18nR.string.comms_unarchive_conversation,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
                                     true
                                 }
                                 androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd -> {
@@ -596,14 +662,20 @@ fun MessagesScreen(
                             CommsAvatar(displayName(c), photoUri = c.photoUri, size = 44.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    if (isPinned(c)) Text(
+                                        "📌",
+                                        modifier = Modifier.semantics { contentDescription = pinnedLabel },
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
                                     Text(
-                                        highlightedCommsText((if (isPinned(c)) "📌 " else "") + displayName(c), searchQuery),
+                                        highlightedCommsText(displayName(c), searchQuery),
                                         modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = if (c.unread > 0) FontWeight.Bold else FontWeight.Normal,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
+                                    if (isMuted(c)) Text(mutedLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(shortDate(c.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -615,7 +687,9 @@ fun MessagesScreen(
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    if (c.unread > 0) androidx.compose.material3.Badge { Text(c.unread.toString()) }
+                                    if (c.unread > 0) androidx.compose.material3.Badge(
+                                        modifier = Modifier.semantics { contentDescription = unreadLabel },
+                                    ) { Text(c.unread.toString()) }
                                 }
                             }
                             Box {
@@ -643,6 +717,17 @@ fun MessagesScreen(
                                             settings.setConversationPinned(c.address, !isPinned(c))
                                         },
                                         leadingIcon = { Icon(painterResource(BaseR.drawable.add_24px), contentDescription = null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(if (isMuted(c)) I18nR.string.messages_unmute_conversation else I18nR.string.messages_mute_conversation)) },
+                                        onClick = {
+                                            cardMenuOpen = false
+                                            val mute = !isMuted(c)
+                                            mutedKeys = if (mute) mutedKeys + MutedConversations.key(c.address)
+                                                else mutedKeys - MutedConversations.key(c.address)
+                                            sendScope.launch(Dispatchers.IO) { MutedConversations.setMuted(context, c.address, mute) }
+                                        },
+                                        leadingIcon = { Icon(painterResource(BaseR.drawable.volume_up_24px), contentDescription = null) },
                                     )
                                     if (isDefault) {
                                         androidx.compose.material3.DropdownMenuItem(
@@ -713,7 +798,7 @@ fun MessagesScreen(
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
                 singleLine = true) },
             confirmButton = {
-                TextButton(enabled = number.isNotBlank(), onClick = {
+                TextButton(enabled = number.any { it.isDigit() }, onClick = {
                     val n = number.trim()
                     newMessage = false
                     openConversation(conversationFor(n))

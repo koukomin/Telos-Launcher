@@ -46,6 +46,8 @@ import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.sms.BlockedMessages
 import de.mm20.launcher2.comms.sms.SmsSims
+import de.mm20.launcher2.comms.sms.MutedConversations
+import de.mm20.launcher2.preferences.comms.commsConversationKey
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.painterResource
@@ -150,9 +152,12 @@ fun ThreadView(
     var pendingDelete by remember(conversation.address) { mutableStateOf<SmsMessage?>(null) }
     var deleteBusy by remember(conversation.address) { mutableStateOf(false) }
     var deleteFailed by remember(conversation.address) { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var sending by remember { mutableStateOf(false) }
-    val draftRevision = remember { MessageDraftRevision() }
+    var failed by remember(conversation.address) { mutableStateOf(false) }
+    var sending by remember(conversation.address) { mutableStateOf(false) }
+    var sendJob by remember(conversation.address) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var delayCancelling by remember(conversation.address) { mutableStateOf(false) }
+    var delayCancelled by remember(conversation.address) { mutableStateOf(false) }
+    val draftRevision = remember(conversation.address) { MessageDraftRevision() }
     fun updateBody(value: String) { draftRevision.bodyChanged(); onBody(value) }
     fun updateAttachments(value: List<Uri>) { draftRevision.attachmentsChanged(); onAttachments(value) }
     val sendScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -229,7 +234,17 @@ fun ThreadView(
         }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { picked ->
-        if (picked.isNotEmpty()) updateAttachments(attachments + picked)
+        if (picked.isNotEmpty()) {
+            val merged = mergeAttachments(attachments, picked)
+            if (merged.size < (attachments + picked).distinct().size) {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(I18nR.string.messages_attachment_limit, 10),
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+            updateAttachments(merged)
+        }
     }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -237,7 +252,7 @@ fun ThreadView(
     }
     val settings: CommsSettings = koinInject()
     val messageApps by settings.contactDefaultMessageApp.collectAsStateWithLifecycle(emptyMap())
-    var delaySend by remember { mutableStateOf(false) }
+    var delaySend by remember(conversation.address) { mutableStateOf(false) }
     val addresses = conversation.address.split(", ").filter { it.isNotBlank() }
     // the SIM that sends (only offered on a phone with two or more active SIMs)
     val sims = remember { SmsSims.active(context) }
@@ -247,6 +262,43 @@ fun ThreadView(
     val single = addresses.size == 1
     LaunchedEffect(conversation.address) {
         blocked = single && runCatching { spam.isNumberBlocked(addresses[0]) }.getOrDefault(false)
+    }
+    var pendingBlock by remember(conversation.address) { mutableStateOf(false) }
+    var muted by remember(conversation.address) { mutableStateOf(false) }
+    LaunchedEffect(conversation.address) {
+        muted = withContext(Dispatchers.IO) { MutedConversations.isMuted(context, conversation.address) }
+    }
+    val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(initialValue = null)
+    val hasE2ePeer by produceState(false, conversation.address, e2eOn) {
+        value = single && e2eOn == true &&
+            withContext(Dispatchers.IO) { de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, addresses[0]) }
+    }
+    val safetyNumber by produceState<String?>(null, conversation.address, e2eOn) {
+        value = if (single && e2eOn == true) withContext(Dispatchers.IO) {
+            de.mm20.launcher2.comms.sms.EncryptedSms.safetyNumber(context, addresses[0])
+        } else null
+    }
+    var retryBusyId by remember(conversation.address) { mutableStateOf<String?>(null) }
+    if (pendingBlock && single) {
+        AlertDialog(
+            onDismissRequest = { pendingBlock = false },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.au2_msg2_block_number)) } },
+            text = { Text(stringResource(I18nR.string.messages_block_confirm_hint)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingBlock = false
+                    val number = addresses[0]
+                    sendScope.launch {
+                        withContext(Dispatchers.IO) {
+                            updateBlockedWithFeedback(context, spam, number, true)
+                            blocked = spam.isNumberBlocked(number)
+                        }
+                    }
+                }) { Text(stringResource(I18nR.string.au2_msg2_block_number)) }
+            },
+            dismissButton = { TextButton(onClick = { pendingBlock = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
     }
 
     pendingDelete?.let { message ->
@@ -283,7 +335,7 @@ fun ThreadView(
                 Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
             }
             val names by settings.conversationNames.collectAsStateWithLifecycle(emptyMap())
-            val title = names[conversation.address.filter { it.isDigit() || it == ',' }] ?: conversation.name ?: conversation.address
+            val title = names[commsConversationKey(conversation.address)] ?: conversation.name ?: conversation.address
             var rename by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { rename = true }.padding(end = 4.dp),
@@ -291,7 +343,11 @@ fun ThreadView(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 CommsAvatar(title, photoUri = conversation.photoUri, size = 36.dp)
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Column {
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (muted) Text(stringResource(I18nR.string.messages_muted),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (rename) {
                 var draft by remember { mutableStateOf(title) }
@@ -328,19 +384,31 @@ fun ThreadView(
                         text = { Text(stringResource(I18nR.string.comms_rename_conversation)) },
                         onClick = { actionsOpen = false; rename = true },
                     )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (muted) I18nR.string.messages_unmute_conversation else I18nR.string.messages_mute_conversation)) },
+                        onClick = {
+                            actionsOpen = false
+                            val mute = !muted
+                            muted = mute
+                            sendScope.launch(Dispatchers.IO) { MutedConversations.setMuted(context, conversation.address, mute) }
+                        },
+                    )
                     if (single) DropdownMenuItem(
                         text = { Text(stringResource(if (blocked) I18nR.string.au2_msg2_unblock_number else I18nR.string.au2_msg2_block_number)) },
                         onClick = {
                             actionsOpen = false
-                            val number = addresses[0]
-                            val block = !blocked
-                            sendScope.launch {
-                                withContext(Dispatchers.IO) {
-                                    updateBlockedWithFeedback(context, spam, number, block)
-                                    blocked = spam.isNumberBlocked(number)
-                                    if (!block) BlockedMessages.restore(context, number)
+                            if (!blocked) {
+                                pendingBlock = true
+                            } else {
+                                val number = addresses[0]
+                                sendScope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        updateBlockedWithFeedback(context, spam, number, false)
+                                        blocked = spam.isNumberBlocked(number)
+                                        BlockedMessages.restore(context, number)
+                                    }
+                                    version++
                                 }
-                                if (!block) version++
                             }
                         },
                     )
@@ -384,6 +452,12 @@ fun ThreadView(
             if (completedPages == 0) item(key = "messages-loading") {
                 MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
             }
+            if (completedPages > 0 && shownMessages.isEmpty() && threadQuery.isBlank()) item(key = "messages-empty") {
+                EmptyCommsTab(
+                    stringResource(I18nR.string.messages_thread_empty_title),
+                    stringResource(I18nR.string.messages_thread_empty_hint),
+                )
+            }
             if (hasOlder) item(key = "older-messages") {
                 TextButton(
                     enabled = completedPages == historyPages && !searchingOlder,
@@ -415,13 +489,30 @@ fun ThreadView(
                         ),
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val openAttachmentLabel = stringResource(I18nR.string.messages_open_attachment)
                             m.attachments.forEach { a ->
+                                val openAttachment = {
+                                    runCatching {
+                                        context.startActivity(
+                                            android.content.Intent(android.content.Intent.ACTION_VIEW)
+                                                .setDataAndType(android.net.Uri.parse(a.uri), a.mimeType)
+                                                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        )
+                                    }
+                                    Unit
+                                }
                                 if (a.mimeType.startsWith("image/") || a.mimeType.startsWith("video/")) {
                                     AsyncImage(
-                                        model = a.uri, contentDescription = stringResource(I18nR.string.au_messages_attachment), contentScale = ContentScale.Fit,
-                                        modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+                                        model = a.uri, contentDescription = openAttachmentLabel, contentScale = ContentScale.Fit,
+                                        modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp)
+                                            .clickable(onClickLabel = openAttachmentLabel) { openAttachment() },
                                     )
-                                } else Text(stringResource(I18nR.string.au_messages_attachment) + " (${a.mimeType})", style = MaterialTheme.typography.labelSmall)
+                                } else Text(
+                                    stringResource(I18nR.string.au_messages_attachment) + " (${a.mimeType})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.clickable(onClickLabel = openAttachmentLabel) { openAttachment() }
+                                        .padding(vertical = 12.dp),
+                                )
                             }
                             if (m.body.isNotBlank()) Text(highlightedCommsText(m.body, threadQuery))
                             val statusLabel = when (m.status) {
@@ -434,14 +525,17 @@ fun ThreadView(
                             }
                             val failedStatus = m.failed || m.status == de.mm20.launcher2.comms.sms.SmsMessageStatus.DELIVERY_FAILED
                             val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(m.date))
+                            val simLabel = if (sims.size >= 2) sims.firstOrNull { it.subId == m.subId }?.label else null
+                            val statusText = listOf(time, statusLabel, simLabel.orEmpty())
+                                .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (failedStatus) {
                                 Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer,
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer) {
-                                    Text(time + " · " + statusLabel, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    Text(statusText, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         style = MaterialTheme.typography.labelSmall)
                                 }
                             } else {
-                                Text(time + if (statusLabel.isNotEmpty()) " · $statusLabel" else "",
+                                Text(statusText,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (m.outgoing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -467,6 +561,43 @@ fun ThreadView(
                                 onClick = { messageMenuOpen = false; de.mm20.launcher2.comms.sms.SmsTts.speak(context, m.body) },
                                 leadingIcon = { Icon(painterResource(BaseR.drawable.volume_up_24px), contentDescription = null) },
                             )
+                            if (canRetryMessage(m.outgoing, m.failed, m.body, m.attachments.size, addresses.size)) {
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(stringResource(I18nR.string.messages_retry_send)) },
+                                    enabled = retryBusyId == null,
+                                    onClick = {
+                                        messageMenuOpen = false
+                                        retryBusyId = m.id
+                                        val dest = addresses[0]
+                                        val sub = if (sims.size >= 2) simId else -1
+                                        sendScope.launch {
+                                            try {
+                                                val ok = withContext(Dispatchers.IO) {
+                                                    val encrypted = e2eOn == true &&
+                                                        de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, dest)
+                                                    sendWithRequiredEncryption(
+                                                        requireEncryption = encrypted,
+                                                        encrypt = { de.mm20.launcher2.comms.sms.EncryptedSms.encrypt(context, dest, m.body) },
+                                                        send = { wire -> SmsThreads.send(context, dest, m.body, sub, wire) },
+                                                    )
+                                                }
+                                                // The failed copy is removed only after the resend was
+                                                // accepted, so a second failure loses nothing.
+                                                if (ok) withContext(Dispatchers.IO) { SmsStore.deleteMessage(context, m.id) }
+                                                failed = !ok
+                                                version++
+                                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                                throw e
+                                            } catch (_: Exception) {
+                                                failed = true
+                                            } finally {
+                                                retryBusyId = null
+                                            }
+                                        }
+                                    },
+                                    leadingIcon = { Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = null) }
+                                )
+                            }
                             if (isDefault) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(stringResource(I18nR.string.comms_delete_message), color = MaterialTheme.colorScheme.error) },
@@ -486,6 +617,9 @@ fun ThreadView(
         Column(Modifier.fillMaxWidth().heightIn(max = composerMaxHeight).verticalScroll(rememberScrollState())) {
         if (draftSaveFailed) Text(stringResource(I18nR.string.sms_draft_save_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
         if (failed) Text(stringResource(I18nR.string.hc_the_message_could_not_be_sent), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
+        if (delayCancelling) TextButton(onClick = { delayCancelled = true; sendJob?.cancel() }, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(I18nR.string.messages_cancel_send))
+        }
         if (attachments.isNotEmpty()) {
             Text(stringResource(I18nR.string.au_messages_attached_count, attachments.size),
                 modifier = Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium)
@@ -531,16 +665,22 @@ fun ThreadView(
                 if (it == de.mm20.launcher2.comms.intent.MessengerChannel.Phone) de.mm20.launcher2.comms.intent.MessengerChannel.Sms else it
             }
             if (ch != de.mm20.launcher2.comms.intent.MessengerChannel.Sms) {
+                val channelLabel = when (ch.id) {
+                    "signal" -> stringResource(I18nR.string.action_signal)
+                    "whatsapp" -> stringResource(I18nR.string.action_whatsapp)
+                    "telegram" -> stringResource(I18nR.string.action_telegram)
+                    "viber" -> stringResource(I18nR.string.action_viber)
+                    else -> ch.id
+                }
                 Text(
-                    stringResource(I18nR.string.comms_send_via) + " " + ch.id,
+                    stringResource(I18nR.string.comms_send_via) + " " + channelLabel,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
         }
-        val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(initialValue = null)
-        val encryptedAtClick = single && e2eOn == true && de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, addresses[0])
-        var sendVia by remember { mutableStateOf<String?>(null) }
+        val encryptedAtClick = hasE2ePeer
+        var sendVia by remember(conversation.address) { mutableStateOf<String?>(null) }
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -572,9 +712,17 @@ fun ThreadView(
                     failed = false
                     val wait = if (delaySend) 3000L else 0L
                     val dest = addresses.firstOrNull().orEmpty()
-                    sendScope.launch {
+                    delayCancelled = false
+                    sendJob = sendScope.launch {
                         try {
-                        if (wait > 0) kotlinx.coroutines.delay(wait)
+                        if (wait > 0) {
+                            delayCancelling = true
+                            try {
+                                kotlinx.coroutines.delay(wait)
+                            } finally {
+                                delayCancelling = false
+                            }
+                        }
                         val signature = settings.smsSignature.first()
                         val outbound = if (signature.isBlank()) text else "$text\n$signature"
                         val channel = de.mm20.launcher2.comms.intent.MessengerChannel.fromId(
@@ -606,11 +754,14 @@ fun ThreadView(
                         failed = !ok
                         if (ok) { clearSentDraft(); version++ }
                         } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
+                            // Cancelling during the delay window is the user taking the
+                            // message back: the draft stays, nothing was sent, no error.
+                            if (wait <= 0 || !delayCancelled) throw e
                         } catch (_: Exception) {
                             failed = true
                         } finally {
                             sending = false
+                            sendJob = null
                         }
                     }
                 },
@@ -639,10 +790,18 @@ fun ThreadView(
             }
             FilterChip(selected = delaySend, onClick = { delaySend = !delaySend },
                 label = { Text(stringResource(I18nR.string.comms_delayed_send) + " · 3 s") })
-            var scheduleOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-            FilterChip(selected = false, onClick = { scheduleOpen = true }, label = { Text(stringResource(I18nR.string.comms_schedule_send)) })
+            var scheduleOpen by androidx.compose.runtime.saveable.rememberSaveable(conversation.address) { mutableStateOf(false) }
+            FilterChip(selected = false, enabled = attachments.isEmpty(), onClick = { scheduleOpen = true }, label = { Text(stringResource(I18nR.string.comms_schedule_send)) })
+            if (attachments.isNotEmpty()) Text(
+                stringResource(I18nR.string.messages_scheduled_no_attachments),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (scheduleOpen) {
-                var whenMs by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(System.currentTimeMillis() + 3_600_000L) }
+                var whenMs by androidx.compose.runtime.saveable.rememberSaveable(conversation.address) { mutableStateOf(System.currentTimeMillis() + 3_600_000L) }
+                LaunchedEffect(scheduleOpen) {
+                    if (whenMs <= System.currentTimeMillis()) whenMs = System.currentTimeMillis() + 3_600_000L
+                }
                 val cal = java.util.Calendar.getInstance().apply { timeInMillis = whenMs }
                 AlertDialog(
                     onDismissRequest = { scheduleOpen = false },
@@ -681,7 +840,17 @@ fun ThreadView(
                                 return@TextButton
                             }
                             val dest = addresses.firstOrNull().orEmpty()
-                            ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1, requireEncryption = encryptedAtClick)
+                            val scheduledBody = body
+                            val scheduledAt = whenMs
+                            val scheduledSub = if (sims.size >= 2) simId else -1
+                            sendScope.launch {
+                                // Same signature as an immediate send, appended once at schedule time.
+                                val signature = settings.smsSignature.first()
+                                val outbound = if (signature.isBlank()) scheduledBody else "$scheduledBody\n$signature"
+                                withContext(Dispatchers.IO) {
+                                    ScheduledSmsStore.add(context, dest, outbound, scheduledAt, scheduledSub, requireEncryption = encryptedAtClick)
+                                }
+                            }
                             updateBody("")
                             scheduleOpen = false
                         }) { Text(stringResource(android.R.string.ok)) }
@@ -697,22 +866,25 @@ fun ThreadView(
                         }
                     }
                 }) { Text(stringResource(I18nR.string.comms_e2e_start)) }
-                de.mm20.launcher2.comms.sms.EncryptedSms.safetyNumber(context, addresses[0])?.let { sn ->
+                safetyNumber?.let { sn ->
                     Text(sn, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 12.dp))
                     ContactQrImage(sn.replace("\n", " "), Modifier.padding(12.dp))
                 }
             }
             if (single) {
-                val installed = listOf(
+                val channelLabels = mapOf(
                     "sms" to stringResource(I18nR.string.comms_channel_sms),
                     "signal" to stringResource(I18nR.string.action_signal),
                     "whatsapp" to stringResource(I18nR.string.action_whatsapp),
                     "telegram" to stringResource(I18nR.string.action_telegram),
                     "viber" to stringResource(I18nR.string.action_viber),
-                ).filter { (id, _) ->
-                    id == "sms" || de.mm20.launcher2.comms.intent.MessengerApps.installedPackage(
-                        context, de.mm20.launcher2.comms.intent.MessengerChannel.fromId(id),
-                    ) != null
+                )
+                val installed = remember(conversation.address) {
+                    channelLabels.keys.filter { id ->
+                        id == "sms" || de.mm20.launcher2.comms.intent.MessengerApps.installedPackage(
+                            context, de.mm20.launcher2.comms.intent.MessengerChannel.fromId(id),
+                        ) != null
+                    }.map { it to (channelLabels[it] ?: it) }
                 }
                 val current = sendVia ?: de.mm20.launcher2.comms.intent.MessengerApps.resolvePref(messageApps, addresses[0]).let {
                     if (it == de.mm20.launcher2.comms.intent.MessengerChannel.Phone) "sms" else it.id

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dual_sim_selector_description">Choose which SIM to call from</string>
+    <string name="dual_sim_chip">Call from %1$s</string>
+    <string name="dual_sim_chip_selected">%1$s, selected for the next call</string>
+    <string name="dual_sim_picker_title">Call from</string>
+    <string name="dual_sim_call_button_description">Call. Long press to choose SIM</string>
+</resources>

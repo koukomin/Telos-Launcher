@@ -4,6 +4,16 @@ import de.mm20.launcher2.preferences.CommsGroup
 import de.mm20.launcher2.preferences.LauncherDataStore
 import kotlinx.coroutines.flow.map
 
+/** Key of a conversation in the archived/pinned/named maps. Numeric addresses keep the
+ * historical digits-and-commas key; an alphanumeric sender (no digits) falls back to its
+ * lowercased id instead of an empty key that silently made archive/pin/rename a no-op. */
+fun commsConversationKey(address: String): String {
+    val numeric = address.filter { it.isDigit() || it == ',' }.trim(',')
+    if (numeric.any { it.isDigit() }) return numeric
+    return address.split(',').map { it.trim().lowercase().filter { ch -> ch.isLetterOrDigit() } }
+        .filter { it.isNotEmpty() }.joinToString(",")
+}
+
 class CommsSettings internal constructor(
     private val dataStore: LauncherDataStore,
 ) {
@@ -306,7 +316,7 @@ class CommsSettings internal constructor(
     fun setConversationArchived(address: String, archived: Boolean) {
         dataStore.update { data ->
             val map = data.comms.archivedConversations.toMutableMap()
-            val key = address.filter { it.isDigit() || it == ',' }
+            val key = commsConversationKey(address)
             if (!archived || key.isBlank()) map.remove(key) else map[key] = "1"
             data.copy(comms = data.comms.copy(archivedConversations = map))
         }
@@ -317,7 +327,7 @@ class CommsSettings internal constructor(
     fun setConversationPinned(address: String, pinned: Boolean) {
         dataStore.update { data ->
             val map = data.comms.pinnedConversations.toMutableMap()
-            val key = address.filter { it.isDigit() || it == ',' }
+            val key = commsConversationKey(address)
             if (!pinned || key.isBlank()) map.remove(key) else map[key] = "1"
             data.copy(comms = data.comms.copy(pinnedConversations = map))
         }
@@ -328,7 +338,7 @@ class CommsSettings internal constructor(
     fun setConversationName(address: String, name: String?) {
         dataStore.update { data ->
             val map = data.comms.conversationNames.toMutableMap()
-            val key = address.filter { it.isDigit() || it == ',' }
+            val key = commsConversationKey(address)
             if (name.isNullOrBlank() || key.isBlank()) map.remove(key) else map[key] = name
             data.copy(comms = data.comms.copy(conversationNames = map))
         }

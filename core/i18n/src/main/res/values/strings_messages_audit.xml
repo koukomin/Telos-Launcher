@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_mute_conversation">Mute conversation</string>
+    <string name="messages_unmute_conversation">Unmute conversation</string>
+    <string name="messages_muted">Muted</string>
+    <string name="messages_retry_send">Send again</string>
+    <string name="messages_block_confirm_hint">Messages from this number will be kept without a notification. You can unblock it later.</string>
+    <string name="messages_thread_empty_title">No messages yet</string>
+    <string name="messages_thread_empty_hint">Write the first message below.</string>
+    <string name="messages_open_attachment">Open attachment</string>
+    <string name="messages_unread_count">%1$d unread</string>
+    <string name="messages_pinned">Pinned</string>
+    <string name="messages_suspicious_link">[Suspicious link]</string>
+    <string name="messages_attachment_limit">At most %1$d attachments</string>
+    <string name="messages_cancel_scheduled">Cancel this scheduled message?</string>
+    <string name="messages_cancel_send">Cancel sending</string>
+    <string name="messages_scheduled_no_attachments">Scheduled messages cannot include attachments yet.</string>
+    <string name="messages_delete_blocked_confirm">Delete this blocked message?</string>
+</resources>

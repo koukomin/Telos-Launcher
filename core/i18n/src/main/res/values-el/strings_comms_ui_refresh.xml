@@ -4,4 +4,10 @@
     <string name="comms_search_older_messages">Αναζήτηση παλαιότερων μηνυμάτων</string>
     <string name="comms_delete_calls_confirm">Διαγραφή αυτών των κλήσεων;</string>
     <string name="comms_search_older_calls">Αναζήτηση παλαιότερων κλήσεων</string>
+    <string name="dialpad_number_empty">Δεν έχει εισαχθεί αριθμός</string>
+    <string name="dialpad_voicemail">Φωνητικό ταχυδρομείο</string>
+    <string name="dialpad_clipboard_empty">Δεν υπάρχει αριθμός στο πρόχειρο</string>
+    <string name="dialpad_call_with_sim">Κλήση με %1$s</string>
+    <string name="dialpad_call_via_sip">Κλήση μέσω SIP</string>
+    <string name="comms_call_contact">Κλήση σε %1$s</string>
 </resources>

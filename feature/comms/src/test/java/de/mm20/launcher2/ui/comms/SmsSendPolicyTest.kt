@@ -51,6 +51,20 @@ class SmsSendPolicyTest {
         assertTrue(attachmentsCleared)
     }
 
+    @Test fun onlyFailedSingleTextMessagesCanBeResent() {
+        assertTrue(canRetryMessage(outgoing = true, failed = true, body = "hi", attachmentCount = 0, recipientCount = 1))
+        assertFalse(canRetryMessage(outgoing = true, failed = true, body = "hi", attachmentCount = 1, recipientCount = 1))
+        assertFalse(canRetryMessage(outgoing = true, failed = true, body = "hi", attachmentCount = 0, recipientCount = 2))
+        assertFalse(canRetryMessage(outgoing = false, failed = true, body = "hi", attachmentCount = 0, recipientCount = 1))
+        assertFalse(canRetryMessage(outgoing = true, failed = false, body = "hi", attachmentCount = 0, recipientCount = 1))
+        assertFalse(canRetryMessage(outgoing = true, failed = true, body = " ", attachmentCount = 0, recipientCount = 1))
+    }
+
+    @Test fun attachmentsAreDeduplicatedAndCapped() {
+        assertEquals(listOf("a", "b", "c"), mergeAttachments(listOf("a", "b"), listOf("b", "c", "a")))
+        assertEquals(10, mergeAttachments((1..8).toList(), (9..20).toList()).size)
+    }
+
     @Test fun retypingTheSameTextStillCountsAsANewDraft() {
         val draft = MessageDraftRevision()
         val sent = draft.snapshot()
