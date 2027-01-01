@@ -1,0 +1,1 @@
+- fix(downloads): i18n transfer sheets and null-safe blocked/error (task-c apply-b)
