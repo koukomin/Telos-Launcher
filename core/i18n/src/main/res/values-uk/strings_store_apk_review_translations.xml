@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Перевірити файли APK</string>
+    <string name="store_apk_review_scope">Вибрані файли APK: %1$d</string>
+    <string name="store_apk_review_caution">Ця перевірка зчитує локальні файли APK, а не оцінює поведінку застосунку чи надійність розробника. Відбиток SHA-256 ідентифікує байти файлу або сертифікат, але не доводить безпечність. Порівняння підписувачів стосується лише поточного користувача Android. Android перевіряє допустимість установлення, зокрема історію підписів. Метадані розділених APK можуть бути недоступними.</string>
+    <string name="store_apk_review_file_sha">SHA-256 файлу</string>
+    <string name="store_apk_review_signer_sha">Відбитки SHA-256 поточних сертифікатів підпису</string>
+    <string name="store_apk_review_unavailable">Недоступно</string>
+    <string name="store_apk_review_same_signers">Виявлена множина поточних підписувачів збігається з такою у встановленого застосунку.</string>
+    <string name="store_apk_review_related_signers">Виявлено пов’язану історію сертифікатів підпису. Допустимість оновлення не перевірено.</string>
+    <string name="store_apk_review_different_signers">Поточні сертифікати підпису відрізняються; прямого зв’язку в історії підписів не виявлено.</string>
+    <string name="store_apk_review_no_visible">Для поточного користувача Android не видно встановленого застосунку, з яким можна порівняти.</string>
+    <string name="store_apk_review_unverified">Відомості про підписи або порівняння з підписувачами встановленого застосунку недоступні.</string>
+    <string name="store_apk_review_manifest_unavailable">Не вдалося прочитати дозволи, запитані цим APK. Вони невідомі, а не дорівнюють нулю.</string>
+    <string name="store_apk_review_permissions">Дозволи, запитані цим APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Приховати назви дозволів</string>
+    <string name="store_apk_review_show_permissions">Показати всі назви дозволів</string>
+    <string name="store_apk_review_handoff_failed">Немає доступного інсталятора пакетів Android.</string>
+</resources>

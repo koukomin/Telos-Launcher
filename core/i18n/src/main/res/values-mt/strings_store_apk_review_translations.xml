@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Irrevedi l-fajls APK</string>
+    <string name="store_apk_review_scope">Fajls APK magħżula: %1$d</string>
+    <string name="store_apk_review_caution">Din l-ispezzjoni taqra fajls APK lokali, mhux l-imġiba tal-app jew l-affidabbiltà tal-iżviluppatur. Marka diġitali SHA-256 tidentifika l-bytes tal-fajl jew ċertifikat; ma tipprovax is-sikurezza. Il-paragun tal-firmatarji japplika biss għall-utent attwali ta’ Android. Android jiċċekkja jekk l-installazzjoni hijiex permessa, inkluża l-istorja tal-iffirmar. Il-metadata tal-APKs maqsuma tista’ ma tkunx disponibbli.</string>
+    <string name="store_apk_review_file_sha">SHA-256 tal-fajl</string>
+    <string name="store_apk_review_signer_sha">Marki diġitali SHA-256 taċ-ċertifikati attwali tal-iffirmar</string>
+    <string name="store_apk_review_unavailable">Mhux disponibbli</string>
+    <string name="store_apk_review_same_signers">Is-sett ta’ firmatarji attwali osservat jaqbel mal-app installata.</string>
+    <string name="store_apk_review_related_signers">Ġiet osservata storja relatata taċ-ċertifikati tal-iffirmar. Ma ġiex ivverifikat jekk l-aġġornament huwiex permess.</string>
+    <string name="store_apk_review_different_signers">Iċ-ċertifikati attwali tal-iffirmar huma differenti; ma ġiet osservata ebda rabta diretta fl-istorja tal-iffirmar.</string>
+    <string name="store_apk_review_no_visible">Ma tidher ebda app installata biex titqabbel għall-utent attwali ta’ Android.</string>
+    <string name="store_apk_review_unverified">L-informazzjoni tal-iffirmar jew il-paragun mal-firmatarji tal-app installata mhux disponibbli.</string>
+    <string name="store_apk_review_manifest_unavailable">Il-permessi mitluba minn dan l-APK ma setgħux jinqraw. Mhumiex magħrufa, mhux żero.</string>
+    <string name="store_apk_review_permissions">Permessi mitluba f’dan l-APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Aħbi l-ismijiet tal-permessi</string>
+    <string name="store_apk_review_show_permissions">Uri l-ismijiet kollha tal-permessi</string>
+    <string name="store_apk_review_handoff_failed">Ma hemmx installatur ta’ pakketti Android disponibbli.</string>
+</resources>
