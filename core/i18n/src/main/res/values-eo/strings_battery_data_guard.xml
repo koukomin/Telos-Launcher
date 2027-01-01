@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Konservi mobilajn datumojn ŝaltitaj dum reproduktado kaj transigoj</string>
+    <string name="battery_protect_active_data_summary">Konservas mobilajn datumojn ŝaltitaj dum detektitaj elŝutoj de Telos, sonreproduktado aŭ trafiko de la mobila reto. Atendas 30 sekundojn sen aktiveco antaŭ ol malŝalti datumojn. Se aktiveco ne estas kontrolebla, datumoj restas ŝaltitaj; iuj eksteraj fluoj povas ne esti detektitaj.</string>
+    <string name="battery_weather_owned_data_summary">Ŝaltas lokadon dum ĉirkaŭ 45 sekundoj. Mobilaj datumoj estas nur provizore restarigitaj se Telos malŝaltis ilin dum la nuna periodo kun malŝaltita ekrano.</string>
+    <string name="battery_sync_owned_data_summary">Petas sinkronigon de la konto. Mobilaj datumoj estas nur provizore restarigitaj se Telos malŝaltis ilin dum la nuna periodo kun malŝaltita ekrano.</string>
+</resources>

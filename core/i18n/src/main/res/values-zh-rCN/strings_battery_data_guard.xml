@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">播放和传输期间保持移动数据开启</string>
+    <string name="battery_protect_active_data_summary">检测到 Telos 下载、音频播放或移动网络流量时保持移动数据开启。连续 30 秒无活动后才关闭数据。无法检查活动时继续保持数据开启；某些其他应用的流媒体播放可能无法检测到。</string>
+    <string name="battery_weather_owned_data_summary">开启位置信息约 45 秒。只有在本次熄屏期间由 Telos 关闭的移动数据才会暂时恢复。</string>
+    <string name="battery_sync_owned_data_summary">请求同步账号。只有在本次熄屏期间由 Telos 关闭的移动数据才会暂时恢复。</string>
+</resources>
