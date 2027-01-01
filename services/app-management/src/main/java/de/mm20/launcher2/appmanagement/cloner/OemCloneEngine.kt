@@ -2,10 +2,7 @@ package de.mm20.launcher2.appmanagement.cloner
 
 import android.content.Context
 import android.content.pm.LauncherApps
-import android.os.Build
 import android.os.Process
-import android.os.UserHandle
-import android.os.UserManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -24,8 +21,6 @@ class OemCloneEngine : CloneEngine {
             val launcherApps =
                 context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
                     ?: return@withContext emptyList()
-            val userManager =
-                context.getSystemService(Context.USER_SERVICE) as? UserManager
             val myUser = Process.myUserHandle()
             val clones = mutableListOf<CloneInstance>()
 
@@ -33,10 +28,9 @@ class OemCloneEngine : CloneEngine {
                 if (profile == myUser) continue
                 val userId = profile.hashCode()
                 if (!CloneLogic.isValidCloneUserId(userId)) continue
-                if (!isCloneLikeProfile(launcherApps, userManager, profile)) continue
-                // A locked/quiet profile must not leak its app list here and
-                // getActivityList may throw for it on some OEMs.
-                if (userManager != null && !isProfileUnlocked(userManager, profile)) continue
+                if (launcherApps.availableCloneHandle(context, userId) == null) continue
+                val serial = context.profileSerial(profile)
+                if (serial < 0) continue
                 val apps = runCatching { launcherApps.getActivityList(null, profile) }
                     .getOrDefault(emptyList())
                 for (app in apps) {
@@ -45,45 +39,14 @@ class OemCloneEngine : CloneEngine {
                             packageName = app.applicationInfo.packageName,
                             userId = userId,
                             label = app.label,
-                            engineName = engineName
+                            engineName = engineName,
+                            userSerial = serial
                         )
                     )
                 }
             }
             clones
         }
-
-    private fun isCloneLikeProfile(
-        launcherApps: LauncherApps,
-        userManager: UserManager?,
-        profile: UserHandle,
-    ): Boolean {
-        // Mirror ProfileManager: Samsung Secure Folder (serial 150) is a
-        // private space, never a dual-app clone.
-        if (Build.MANUFACTURER.equals("samsung", ignoreCase = true) &&
-            userManager?.getSerialNumberForUser(profile) == 150L
-        ) {
-            return false
-        }
-        if (Build.VERSION.SDK_INT >= 35) {
-            val userType = runCatching {
-                launcherApps.getLauncherUserInfo(profile)?.userType
-            }.getOrNull()
-            if (userType == UserManager.USER_TYPE_PROFILE_MANAGED ||
-                userType == UserManager.USER_TYPE_PROFILE_PRIVATE
-            ) {
-                return false
-            }
-        }
-        return true
-    }
-
-    private fun isProfileUnlocked(userManager: UserManager, profile: UserHandle): Boolean {
-        val quiet = Build.VERSION.SDK_INT >= 24 &&
-            runCatching { userManager.isQuietModeEnabled(profile) }.getOrDefault(false)
-        val unlocked = runCatching { userManager.isUserUnlocked(profile) }.getOrDefault(false)
-        return unlocked && !quiet
-    }
 
     override suspend fun createClone(context: Context, packageName: String): Boolean {
         // OEM clone engine cannot create clones.
@@ -99,7 +62,7 @@ class OemCloneEngine : CloneEngine {
         val launcherApps =
             context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return
         // No handle, no launch: never fall back to the personal instance.
-        val profile = launcherApps.profileHandleForUserId(userId) ?: return
+        val profile = launcherApps.availableCloneHandle(context, userId) ?: return
         val component = runCatching {
             launcherApps.getActivityList(packageName, profile).firstOrNull()?.componentName
         }.getOrNull() ?: return

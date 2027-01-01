@@ -8,27 +8,53 @@ import org.junit.Test
 
 class CloneLogicTest {
 
+    private val owner = "0: id=0, name=Owner, type=full.SYSTEM, flags=ADMIN|FULL|SYSTEM (running) (current)"
+
+    private fun users(vararg rows: String) = "${rows.size + 1} users:\n\n" + (listOf(owner) + rows).joinToString("\n")
+
     @Test
-    fun parseCloneUserIdsRequiresExactProfileName() {
-        val output = """
-            Users:
-                UserInfo{0:Owner:13} running
-                UserInfo{10:Work profile:1030} running
-                UserInfo{11:LauncherClone:1010} running
-                UserInfo{12:LauncherCloneEvil:1010} running
-                UserInfo{13:My LauncherClone:1010} running
-        """.trimIndent()
-        assertEquals(listOf(11), CloneLogic.parseCloneUserIds(output))
+    fun onlyTypedCloneOfCurrentParentIsManaged() {
+        val output = users(
+            "1: id=11, name=LauncherClone, type=profile.CLONE, flags=PROFILE|INITIALIZED (parentId=0) (running)",
+            "2: id=12, name=LauncherCloneEvil, type=profile.CLONE, flags=PROFILE (parentId=0)",
+            "3: id=13, name=LauncherClone, type=profile.CLONE, flags=PROFILE (parentId=10)",
+            "4: id=10, name=Secondary, type=full.SECONDARY, flags=FULL"
+        )
+        assertEquals(listOf(11), CloneLogic.ownedCloneIds(output, 0))
+        assertEquals(listOf(13), CloneLogic.ownedCloneIds(output, 10))
     }
 
     @Test
-    fun parseCloneUserIdsDedupesAndRejectsPrimaryUser() {
-        val output = """
-            UserInfo{0:LauncherClone:13} running
-            UserInfo{999:LauncherClone:1010} running
-            UserInfo{999:LauncherClone:1010} running
-        """.trimIndent()
-        assertEquals(listOf(999), CloneLogic.parseCloneUserIds(output))
+    fun managedOrQuietProfileNeverTriggersReplacementCreation() {
+        for (row in listOf(
+            "1: id=11, name=LauncherClone, type=profile.MANAGED, flags=PROFILE|MANAGED_PROFILE (parentId=0)",
+            "1: id=11, name=LauncherClone, type=profile.CLONE, flags=PROFILE|QUIET_MODE (parentId=0)",
+            "1: id=11, name=LauncherClone, type=profile.CLONE, flags=PROFILE (parentId=0) (partial)",
+            "1: id=11, name=LauncherClone, type=profile.CLONE, flags=PROFILE (parentId=0) (profile-owner)"
+        )) assertNull(CloneLogic.ownedCloneIds(users(row), 0))
+    }
+
+    @Test
+    fun malformedOrUnsupportedListingIsNotAnEmptyProfileList() {
+        assertEquals(emptyList<Int>(), CloneLogic.ownedCloneIds(users(), 0))
+        assertNull(CloneLogic.ownedCloneIds("Users:\nUserInfo{11:LauncherClone:1010}", 0))
+        assertNull(CloneLogic.ownedCloneIds("2 users:\n$owner", 0))
+        assertNull(CloneLogic.ownedCloneIds("0 users:", 0))
+        assertNull(CloneLogic.ownedCloneIds(users(), 10))
+        assertNull(CloneLogic.ownedCloneIds(users("1: id=0, name=LauncherClone, type=profile.CLONE, flags=PROFILE (parentId=0)"), 0))
+    }
+
+    @Test
+    fun serialAndOperationResultsRequireExactIdentity() {
+        assertTrue(CloneLogic.sameProfileSerial(18L, 18L))
+        assertFalse(CloneLogic.sameProfileSerial(18L, 19L))
+        assertFalse(CloneLogic.sameProfileSerial(null, 18L))
+        assertFalse(CloneLogic.sameProfileSerial(-1L, -1L))
+        assertTrue(CloneLogic.installSucceeded("Package com.example installed for user: 11\n", "com.example", 11))
+        assertFalse(CloneLogic.installSucceeded("Package com.example installed for user: 12", "com.example", 11))
+        assertFalse(CloneLogic.installSucceeded("Package com.example not installed for user: 11", "com.example", 11))
+        assertTrue(CloneLogic.uninstallSucceeded("Success\n"))
+        assertFalse(CloneLogic.uninstallSucceeded("Failure [not Success]"))
     }
 
     @Test

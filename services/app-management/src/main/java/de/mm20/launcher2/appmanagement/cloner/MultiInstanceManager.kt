@@ -1,11 +1,20 @@
 package de.mm20.launcher2.appmanagement.cloner
 
 import android.content.Context
+import android.content.pm.LauncherApps
+import kotlinx.coroutines.CancellationException
 import de.mm20.launcher2.ktx.TelosShellEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class MultiInstanceManager(private val context: Context) {
+class MultiInstanceManager(context: Context) {
+    private val context = context.applicationContext
+
+    private fun isSameListedProfile(instance: CloneInstance): Boolean = runCatching {
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps ?: return false
+        val profile = launcherApps.profileHandleForUserId(instance.userId) ?: return false
+        CloneLogic.sameProfileSerial(instance.userSerial, context.profileSerial(profile))
+    }.getOrDefault(false)
 
     // Shizuku first: it is the only engine that can create/remove clones, so
     // its rows win de-duplication over the read-only OEM listing of the
@@ -29,7 +38,7 @@ class MultiInstanceManager(private val context: Context) {
                 // Shizuku binder) must not hide every other clone or crash
                 // the screen that launched this call without a try/catch.
                 runCatching { engine.getClonedInstances(context) }
-                    .getOrDefault(emptyList())
+                    .getOrElse { if (it is CancellationException) throw it; emptyList() }
                     .let(allClones::addAll)
             }
         }
@@ -41,7 +50,7 @@ class MultiInstanceManager(private val context: Context) {
         for (engine in engines) {
             if (engine.isAvailable) {
                 val success = runCatching { engine.createClone(context, packageName) }
-                    .getOrDefault(false)
+                    .getOrElse { if (it is CancellationException) throw it; false }
                 if (success) return@withContext true
             }
         }
@@ -49,19 +58,19 @@ class MultiInstanceManager(private val context: Context) {
     }
 
     suspend fun removeClone(instance: CloneInstance): Boolean = withContext(Dispatchers.IO) {
-        if (!CloneLogic.isValidCloneUserId(instance.userId)) return@withContext false
+        if (!isSameListedProfile(instance)) return@withContext false
         for (engine in engines) {
             if (engine.engineName == instance.engineName) {
                 return@withContext runCatching {
                     engine.removeClone(context, instance.packageName, instance.userId)
-                }.getOrDefault(false)
+                }.getOrElse { if (it is CancellationException) throw it; false }
             }
         }
         false
     }
 
     fun launchClone(instance: CloneInstance) {
-        if (!CloneLogic.isValidCloneUserId(instance.userId)) return
+        if (!isSameListedProfile(instance)) return
         for (engine in engines) {
             if (engine.engineName == instance.engineName) {
                 runCatching { engine.launchClone(context, instance.packageName, instance.userId) }
