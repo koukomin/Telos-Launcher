@@ -9,7 +9,9 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.layout.*
@@ -103,6 +105,49 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     val todayExercise by remember(repository, localDay, diaryLoaded) {
         if (diaryLoaded) repository.observeExercise(localDay) else flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
+    // Scores/streaks history (Batch B): existing stores only, no schema change.
+    val historyStart = remember(localDay) { LocalDate.parse(localDay).minusDays(89).toString() }
+    val mealHistory by remember(repository, historyStart, localDay, diaryLoaded) {
+        if (diaryLoaded) repository.observeMealRange(historyStart, localDay) else flowOf(emptyMap())
+    }.collectAsStateWithLifecycle(emptyMap())
+    val exerciseHistory by remember(repository, historyStart, localDay, diaryLoaded) {
+        if (diaryLoaded) repository.observeExerciseRange(historyStart, localDay) else flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val localHistory by produceState(
+        FitScoresHistory(), localDay, diaryLoaded, weight, waterIntake, steps,
+    ) {
+        if (!diaryLoaded) return@produceState
+        value = withContext(Dispatchers.IO) {
+            val today = LocalDate.parse(localDay)
+            val prefs = FitDiary.prefs(context)
+            val stepsByDay = (0L..89L).mapNotNull { offset ->
+                val day = today.minusDays(offset)
+                // Today's live count wins over the stored snapshot.
+                val value = if (offset == 0L) steps else prefs.getInt("steps_$day", -1)
+                value.takeIf { it > 0 }?.let { day to it }
+            }.toMap()
+            val weightByDay = FitDiary.loadWeightLog(context).mapNotNull { (day, kg) ->
+                runCatching { LocalDate.parse(day) }.getOrNull()
+                    ?.let { it to kg.toDouble() }
+            }.toMap()
+            FitScoresHistory(stepsByDay = stepsByDay, weightByDay = weightByDay)
+        }
+    }
+    val scoresHistory = remember(mealHistory, exerciseHistory, localHistory) {
+        localHistory.copy(
+            loggingDays = mealHistory.filterValues { it.isNotEmpty() }.keys
+                .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet(),
+            exerciseDays = exerciseHistory
+                .mapNotNull { runCatching { LocalDate.parse(it.day) }.getOrNull() }.toSet(),
+        )
+    }
+    LaunchedEffect(todayMeals, waterIntake, localDay) {
+        if (todayMeals.isNotEmpty() || waterIntake > 0) {
+            withContext(Dispatchers.IO) {
+                FitDiary.prefs(context).edit().putString("checkin_logged_day", localDay).apply()
+            }
+        }
+    }
     val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsStateWithLifecycle()
     val lastPeriodDateMillis by viewModel.lastPeriodDateMillis.collectAsStateWithLifecycle()
     val cycleLengthDays by viewModel.cycleLengthDays.collectAsStateWithLifecycle()
@@ -165,7 +210,13 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
             if (showSleep && health.day.sleepStages == null) showSleep = false
         }
         if (showSleep) {
-            health.day.sleepStages?.let { FitSleepStageDialog(it) { showSleep = false } }
+            health.day.sleepStages?.let { stages ->
+                FitSleepStageDialog(
+                    stages,
+                    health.day.sleepHours?.takeIf { it.isFinite() && it > 0f }
+                        ?.let { kotlin.math.round(it * 60f).toLong() },
+                ) { showSleep = false }
+            }
         }
 
         Column(
@@ -197,7 +248,8 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
                     FitOverview(
                         day = LocalDate.parse(localDay), health = health, steps = steps,
                         weight = weight, height = heightCm, goals = goals, meals = todayMeals,
-                        exercises = todayExercise, water = waterIntake, localReady = diaryLoaded,
+                        exercises = todayExercise, water = waterIntake, history = scoresHistory,
+                        localReady = diaryLoaded,
                         journalError = journalUnavailable,
                         onOpenActivity = { tabHistory.select(FitTab.Activity) },
                         onAddFood = { showTodayFood = true },

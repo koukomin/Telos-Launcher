@@ -89,6 +89,7 @@ internal fun FitOverview(
     meals: List<LoggedMeal>,
     exercises: List<LoggedExercise>,
     water: Int,
+    history: FitScoresHistory = FitScoresHistory(),
     localReady: Boolean,
     journalError: Boolean,
     onOpenActivity: () -> Unit,
@@ -144,6 +145,13 @@ internal fun FitOverview(
                 TextButton(onClick = onOpenWeek, enabled = localReady) { Text(stringResource(I18nR.string.fit_weekly_review)) }
                 TextButton(onClick = onOpenWellness) { Text(stringResource(I18nR.string.fit_bedtime)) }
             }
+        }
+        if (localReady) item("scores") {
+            FitScoresCard(
+                day = day, health = health, steps = displaySteps, goals = goals,
+                exercises = exercises, water = water, history = history,
+                numbers = numbers, decimals = decimals,
+            )
         }
         for (card in layout.order) {
             if (card in layout.hidden) continue
@@ -222,6 +230,20 @@ internal fun FitOverview(
                                     contentDescription = waterDescription
                                 },
                             )
+                            FitScores.water(water, waterGoal)?.let { progress ->
+                                Text(
+                                    if (progress.remainingMl > 0) stringResource(
+                                        I18nR.string.fit_water_remaining,
+                                        numbers.format(progress.remainingMl),
+                                        progress.glasses250Remaining,
+                                        progress.percent,
+                                    ) else stringResource(
+                                        I18nR.string.fit_water_goal_reached, progress.percent,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilledTonalButton(onClick = { onWater(250) }) { Text("+250 ml") }
                                 FilledTonalButton(onClick = { onWater(500) }) { Text("+500 ml") }
@@ -238,6 +260,31 @@ internal fun FitOverview(
                         )
                         if (health.day.sleepHours == null) Text(
                             stringResource(I18nR.string.fit_no_sleep_data),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        val sleepScore = fitSleepScoreOf(health)
+                        sleepScore.score?.let { score ->
+                            Text(
+                                stringResource(I18nR.string.fit_sleep_score, score.value),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            FitScoreBreakdown(score)
+                        }
+                        if (sleepScore.coaching != FitSleepCoaching.NoData) Text(
+                            stringResource(
+                                when (sleepScore.coaching) {
+                                    FitSleepCoaching.ShortDuration -> I18nR.string.fit_sleep_coach_short
+                                    FitSleepCoaching.LongDuration -> I18nR.string.fit_sleep_coach_long
+                                    FitSleepCoaching.HighAwake -> I18nR.string.fit_sleep_coach_awake
+                                    FitSleepCoaching.StageBalance -> I18nR.string.fit_sleep_coach_stages
+                                    else -> I18nR.string.fit_sleep_coach_balanced
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            stringResource(I18nR.string.fit_sleep_score_formula),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -281,6 +328,25 @@ internal fun FitOverview(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        val weightTrend = FitScores.weightTrend(
+                            history.weightByDay, day,
+                            goals.weightGoalKg.toDouble().takeIf { it > 0.0 },
+                        )
+                        weightTrend.average7Kg?.let { average ->
+                            FitSummaryValue(
+                                I18nR.string.fit_weight_average7_label,
+                                decimals.format(average) + " kg",
+                            )
+                        }
+                        if (weightTrend.goalKg != null && weightTrend.remainingKg != null) Text(
+                            stringResource(
+                                I18nR.string.fit_weight_goal_remaining,
+                                decimals.format(kotlin.math.abs(weightTrend.remainingKg)),
+                                decimals.format(weightTrend.goalKg),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         TextButton(onClick = { onOpenTrends(FitTrendMetric.Weight) }) { Text(stringResource(I18nR.string.fit_trends)) }
                     }
                 }
