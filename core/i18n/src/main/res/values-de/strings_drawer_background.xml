@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Hintergrundunschärfe der App-Schublade</string>
+    <string name="preference_drawer_background_color">Hintergrundfarbe der App-Schublade</string>
+    <string name="preference_drawer_background_opacity">Hintergrunddeckkraft der App-Schublade</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">تمويه خلفية درج التطبيقات</string>
+    <string name="preference_drawer_background_color">لون خلفية درج التطبيقات</string>
+    <string name="preference_drawer_background_opacity">عتامة خلفية درج التطبيقات</string>
+</resources>

@@ -302,18 +302,18 @@ fun IconsSettingsScreen() {
                 AnimatedVisibility(drawerBackgroundEnabled) {
                     Column {
                         SliderPreference(
-                            title = stringResource(I18nR.string.preference_dock_background_blur),
+                            title = stringResource(I18nR.string.preference_drawer_background_blur),
                             value = drawerBackgroundBlur,
                             min = 0, max = 100,
                             onValueChanged = viewModel::setDrawerBackgroundBlur,
                         )
                         ColorPreference(
-                            title = stringResource(I18nR.string.preference_dock_background_color),
+                            title = stringResource(I18nR.string.preference_drawer_background_color),
                             value = drawerBackgroundColor?.let { Color(it) },
                             onValueChanged = { viewModel.setDrawerBackgroundColor(it?.toArgb()) }
                         )
                         SliderPreference(
-                            title = stringResource(I18nR.string.preference_dock_background_opacity),
+                            title = stringResource(I18nR.string.preference_drawer_background_opacity),
                             value = (drawerBackgroundOpacity * 100).roundToInt(),
                             min = 0,
                             max = 100,

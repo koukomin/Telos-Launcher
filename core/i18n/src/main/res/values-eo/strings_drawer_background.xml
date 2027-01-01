@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Malklarigo de la fono de la aplikaĵa tirkesto</string>
+    <string name="preference_drawer_background_color">Koloro de la fono de la aplikaĵa tirkesto</string>
+    <string name="preference_drawer_background_opacity">Opakeco de la fono de la aplikaĵa tirkesto</string>
+</resources>

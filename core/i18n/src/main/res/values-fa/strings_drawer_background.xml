@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">تاری پس‌زمینهٔ کشوی برنامه‌ها</string>
+    <string name="preference_drawer_background_color">رنگ پس‌زمینهٔ کشوی برنامه‌ها</string>
+    <string name="preference_drawer_background_opacity">میزان کدری پس‌زمینهٔ کشوی برنامه‌ها</string>
+</resources>

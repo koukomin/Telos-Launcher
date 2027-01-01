@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Oskärpa för applådans bakgrund</string>
+    <string name="preference_drawer_background_color">Färg på applådans bakgrund</string>
+    <string name="preference_drawer_background_opacity">Opacitet för applådans bakgrund</string>
+</resources>

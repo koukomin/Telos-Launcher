@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Vervaging van de achtergrond van de app-lade</string>
+    <string name="preference_drawer_background_color">Achtergrondkleur van de app-lade</string>
+    <string name="preference_drawer_background_opacity">Dekking van de achtergrond van de app-lade</string>
+</resources>

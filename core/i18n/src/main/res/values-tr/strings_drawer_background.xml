@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Uygulama çekmecesi arka plan bulanıklığı</string>
+    <string name="preference_drawer_background_color">Uygulama çekmecesi arka plan rengi</string>
+    <string name="preference_drawer_background_opacity">Uygulama çekmecesi arka plan opaklığı</string>
+</resources>

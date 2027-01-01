@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Độ làm mờ nền ngăn ứng dụng</string>
+    <string name="preference_drawer_background_color">Màu nền ngăn ứng dụng</string>
+    <string name="preference_drawer_background_opacity">Độ mờ đục của nền ngăn ứng dụng</string>
+</resources>
