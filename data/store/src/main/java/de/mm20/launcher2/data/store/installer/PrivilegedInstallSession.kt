@@ -24,6 +24,7 @@ internal suspend fun installPrivilegedSession(
     preserveEnabled: Boolean = false,
     allowDowngrade: Boolean = false,
     replaceExisting: Boolean = true,
+    installerPackageName: String? = null,
     run: suspend (List<String>, File?) -> InstallCommandResult,
 ): BackendInstallResult = installPrivilegedSession(
     apks = listOf(apk),
@@ -33,7 +34,7 @@ internal suspend fun installPrivilegedSession(
     replaceExisting = replaceExisting,
     grantAllPermissions = false,
     allUsers = false,
-    installerPackageName = null,
+    installerPackageName = installerPackageName,
     run = run,
 )
 

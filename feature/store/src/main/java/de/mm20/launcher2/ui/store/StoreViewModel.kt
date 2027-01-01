@@ -349,8 +349,11 @@ class StoreViewModel : ViewModel(), KoinComponent {
             val (launcher, otherApps) = targets
                 .sortedWith(storeBulkUpdateOrder(context.packageName))
                 .partition { it.isTelosLauncher(context.packageName) }
+            val gate = kotlinx.coroutines.sync.Semaphore(3)
             coroutineScope {
-                otherApps.forEach { item -> launch { installForBatch(item, targets.size == 1) } }
+                otherApps.forEach { item ->
+                    launch { gate.withPermit { installForBatch(item, targets.size == 1) } }
+                }
             }
             launcher.forEach { installForBatch(it, targets.size == 1) }
         }
@@ -362,7 +365,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
         }
         installNow(item, openSourceOnMismatch)
         if (_installStates.value[item.id] == StoreInstallUiState.Installing) {
-            completion.await()
+            kotlinx.coroutines.withTimeoutOrNull(10 * 60 * 1000L) { completion.await() }
         } else {
             completion.cancel()
         }

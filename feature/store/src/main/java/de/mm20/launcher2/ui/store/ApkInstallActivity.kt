@@ -146,11 +146,11 @@ private fun ApkInstallerScreen(
     var statusMessage by remember(currentUri) { mutableStateOf<String?>(null) }
 
     // Install options
-    var allowDowngrade by remember { mutableStateOf(storeOptions.global.value.allowDowngrade) }
-    var grantAllPermissions by remember { mutableStateOf(false) }
-    var replaceExisting by remember { mutableStateOf(true) }
-    var spoofPlayStore by remember { mutableStateOf(false) }
-    var installAllUsers by remember { mutableStateOf(false) }
+    var allowDowngrade by remember(currentUri) { mutableStateOf(storeOptions.global.value.allowDowngrade) }
+    var grantAllPermissions by remember(currentUri) { mutableStateOf(false) }
+    var replaceExisting by remember(currentUri) { mutableStateOf(true) }
+    var spoofPlayStore by remember(currentUri) { mutableStateOf(false) }
+    var installAllUsers by remember(currentUri) { mutableStateOf(false) }
     var showAdvancedOptions by remember { mutableStateOf(false) }
 
     LaunchedEffect(currentUri) {

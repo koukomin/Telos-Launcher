@@ -20,7 +20,7 @@ class TelosPackageInstaller(
 ) : AppInstaller {
 
     private val shizuku = ShizukuInstallBackend(context)
-    private val root = RootInstallBackend()
+    private val root = RootInstallBackend(context.packageName)
     private val sessionApi = SessionApiInstallBackend(context)
 
     override suspend fun isAvailable(): Boolean {
