@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Kolore arruntak</string>
+    <string name="magnifier_filter_inverted">Kolore alderantzikatuak</string>
+    <string name="magnifier_filter_monochrome">Monokromoa</string>
+    <string name="magnifier_filter_yellow_on_black">Horia beltzaren gainean</string>
+    <string name="magnifier_filter_blue_on_yellow">Urdina horiaren gainean</string>
+</resources>

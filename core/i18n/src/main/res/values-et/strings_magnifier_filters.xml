@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Tavalised värvid</string>
+    <string name="magnifier_filter_inverted">Pööratud värvid</string>
+    <string name="magnifier_filter_monochrome">Ühevärviline</string>
+    <string name="magnifier_filter_yellow_on_black">Kollane mustal</string>
+    <string name="magnifier_filter_blue_on_yellow">Sinine kollasel</string>
+</resources>

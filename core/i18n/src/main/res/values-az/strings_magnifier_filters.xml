@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normal rənglər</string>
+    <string name="magnifier_filter_inverted">Tərsinə çevrilmiş rənglər</string>
+    <string name="magnifier_filter_monochrome">Monoxrom</string>
+    <string name="magnifier_filter_yellow_on_black">Qara üzərində sarı</string>
+    <string name="magnifier_filter_blue_on_yellow">Sarı üzərində mavi</string>
+</resources>

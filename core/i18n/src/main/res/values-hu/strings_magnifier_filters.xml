@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">Normál színek</string>
+    <string name="magnifier_filter_inverted">Inverz színek</string>
+    <string name="magnifier_filter_monochrome">Monokróm</string>
+    <string name="magnifier_filter_yellow_on_black">Sárga feketén</string>
+    <string name="magnifier_filter_blue_on_yellow">Kék sárgán</string>
+</resources>

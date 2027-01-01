@@ -54,27 +54,27 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object MagnifierRoute : NavKey
 
-enum class MagnifierFilter(val label: String, val matrix: FloatArray?) {
-    Normal("Normal", null),
-    Inverted("Inverted", floatArrayOf(
+enum class MagnifierFilter(@androidx.annotation.StringRes val labelRes: Int, val matrix: FloatArray?) {
+    Normal(I18nR.string.magnifier_filter_normal, null),
+    Inverted(I18nR.string.magnifier_filter_inverted, floatArrayOf(
         -1f, 0f, 0f, 0f, 255f,
         0f, -1f, 0f, 0f, 255f,
         0f, 0f, -1f, 0f, 255f,
         0f, 0f, 0f, 1f, 0f
     )),
-    Monochrome("Monochrome", floatArrayOf(
+    Monochrome(I18nR.string.magnifier_filter_monochrome, floatArrayOf(
         0.33f, 0.33f, 0.33f, 0f, 0f,
         0.33f, 0.33f, 0.33f, 0f, 0f,
         0.33f, 0.33f, 0.33f, 0f, 0f,
         0f, 0f, 0f, 1f, 0f
     )),
-    YellowOnBlack("Yellow/Black", floatArrayOf(
+    YellowOnBlack(I18nR.string.magnifier_filter_yellow_on_black, floatArrayOf(
         0.2126f, 0.7152f, 0.0722f, 0f, 0f,
         0.2126f, 0.7152f, 0.0722f, 0f, 0f,
         0f, 0f, 0f, 0f, 0f,
         0f, 0f, 0f, 1f, 0f
     )),
-    BlueOnYellow("Blue/Yellow", floatArrayOf(
+    BlueOnYellow(I18nR.string.magnifier_filter_blue_on_yellow, floatArrayOf(
         0.2126f, 0.7152f, 0.0722f, 0f, 0f,
         0.2126f, 0.7152f, 0.0722f, 0f, 0f,
         -0.2126f, -0.7152f, -0.0722f, 0f, 255f,
@@ -363,11 +363,11 @@ fun MagnifierScreen() {
                                     .background(if (filterMenu) accentMagenta.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .border(1.2.dp, if (filterMenu) accentMagenta else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             ) {
-                                Icon(painterResource(BaseR.drawable.palette_24px), contentDescription = currentFilter.label, tint = accentMagenta)
+                                Icon(painterResource(BaseR.drawable.palette_24px), contentDescription = stringResource(currentFilter.labelRes), tint = accentMagenta)
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = currentFilter.label,
+                                text = stringResource(currentFilter.labelRes),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -383,7 +383,7 @@ fun MagnifierScreen() {
                         ) {
                             MagnifierFilter.values().forEach { filter ->
                                 DropdownMenuItem(
-                                    text = { Text(filter.label) },
+                                    text = { Text(stringResource(filter.labelRes)) },
                                     onClick = { currentFilter = filter; filterMenu = false },
                                     modifier = Modifier.heightIn(min = 48.dp),
                                 )

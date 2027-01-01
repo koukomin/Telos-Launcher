@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">सामान्य रंग</string>
+    <string name="magnifier_filter_inverted">उलटे रंग</string>
+    <string name="magnifier_filter_monochrome">एकरंगी</string>
+    <string name="magnifier_filter_yellow_on_black">काले पर पीला</string>
+    <string name="magnifier_filter_blue_on_yellow">पीले पर नीला</string>
+</resources>

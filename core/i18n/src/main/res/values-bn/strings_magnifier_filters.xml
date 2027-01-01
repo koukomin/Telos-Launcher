@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">স্বাভাবিক রং</string>
+    <string name="magnifier_filter_inverted">বিপরীত রং</string>
+    <string name="magnifier_filter_monochrome">একরঙা</string>
+    <string name="magnifier_filter_yellow_on_black">কালোর ওপর হলুদ</string>
+    <string name="magnifier_filter_blue_on_yellow">হলুদের ওপর নীল</string>
+</resources>

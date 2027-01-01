@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magnifier_filter_normal">رنگ‌های عادی</string>
+    <string name="magnifier_filter_inverted">رنگ‌های معکوس</string>
+    <string name="magnifier_filter_monochrome">تک‌رنگ</string>
+    <string name="magnifier_filter_yellow_on_black">زرد روی سیاه</string>
+    <string name="magnifier_filter_blue_on_yellow">آبی روی زرد</string>
+</resources>
