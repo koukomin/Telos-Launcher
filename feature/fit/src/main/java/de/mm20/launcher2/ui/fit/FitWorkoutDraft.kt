@@ -42,7 +42,9 @@ internal object FitWorkoutDraftStore {
         json.decodeFromString(FitWorkoutDraft.serializer(), raw).also { draft ->
             require(draft.id.isNotBlank() && draft.id.length <= 300 && FitPlanningCodec.validRoutine(draft.routine))
             require(draft.startedAt > 0 && draft.sets.size in 1..200 && draft.restSeconds in 1..120)
-            require(draft.sets.all { it.name.isNotBlank() && it.name.length <= 160 && it.reps.length <= 12 && it.kg.length <= 12 })
+            require(draft.restUntil in 0..(draft.startedAt + 8L * 24 * 60 * 60 * 1000))
+            require(draft.sets.all { it.name.isNotBlank() && it.name.length <= 160 && it.reps.length <= 12 &&
+                it.kg.length <= 12 && (it.moveKey == null || (it.moveKey.isNotBlank() && it.moveKey.length <= 64)) })
         }
     }.getOrNull()
 

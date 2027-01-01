@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,10 +56,11 @@ internal fun FitActivityPane(
     val scope = rememberCoroutineScope()
     val gpsState by FitGpsControl.state.collectAsStateWithLifecycle()
     var weekOffset by rememberSaveable { mutableIntStateOf(0) }
-    var queryError by remember(today, weekOffset) { mutableStateOf(false) }
+    var retryKey by remember { mutableIntStateOf(0) }
+    var queryError by remember(today, weekOffset, retryKey) { mutableStateOf(false) }
     val end = today.minusWeeks(weekOffset.toLong())
     val start = end.minusDays(6)
-    val journal by remember(repository, start, end) {
+    val journal by remember(repository, start, end, retryKey) {
         repository.observeExerciseRange(start.toString(), end.toString()).catch { e ->
             if (e is CancellationException) throw e
             queryError = true
@@ -65,7 +68,10 @@ internal fun FitActivityPane(
         }
     }.collectAsStateWithLifecycle(initialValue = null)
     val ordered = remember(journal, start, end) {
-        journal.orEmpty().asReversed().filter { it.day >= start.toString() && it.day <= end.toString() }
+        // Sort explicitly instead of assuming repository order.
+        journal.orEmpty()
+            .filter { it.day >= start.toString() && it.day <= end.toString() }
+            .sortedByDescending { it.day }
     }
     val editing = ordered.firstOrNull { it.id == editId }
     val routes by remember(repository, start, end) { repository.observeGpsRange(start.toString(), end.toString()).catch {
@@ -81,8 +87,9 @@ internal fun FitActivityPane(
     }.collectAsStateWithLifecycle(null)
     val route = loadedRoute?.takeIf { it.id == routeId }
     val displaySteps = steps.takeIf { steps > 0 || health.steps != null }
+    Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxHeight().widthIn(max = 840.dp).fillMaxWidth(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -96,8 +103,16 @@ internal fun FitActivityPane(
                         (displaySteps?.let(number::format) ?: "—") + " / " + number.format(stepGoal),
                     style = MaterialTheme.typography.headlineSmall,
                 )
-                LinearProgressIndicator(progress = { fitProgress(displaySteps, stepGoal) }, modifier = Modifier.fillMaxWidth())
-                FitSummaryValue(I18nR.string.fit_active_time, health.exerciseMinutes?.let { number.format(it) + " min" })
+                val stepsDescription = stringResource(
+                    I18nR.string.fit_progress_description,
+                    stringResource(I18nR.string.fit_steps),
+                    displaySteps?.let(number::format) ?: "—", number.format(stepGoal),
+                )
+                LinearProgressIndicator(
+                    progress = { fitProgress(displaySteps, stepGoal) },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = stepsDescription },
+                )
+                FitSummaryValue(I18nR.string.fit_active_time, health.exerciseMinutes?.let { fitMinutesText(it) })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = { editingGoal = true }) { Text(stringResource(I18nR.string.fit_goals)) }
                     TextButton(onClick = onOpenSteps) { Text(stringResource(I18nR.string.fit_trends)) }
@@ -121,22 +136,41 @@ internal fun FitActivityPane(
             FitSummaryCard(I18nR.string.freeze_dashboard_history, TelosCyber.NeonOrange) {
                 Text(start.format(dayFormat) + " – " + end.format(dayFormat))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { weekOffset++ }, enabled = weekOffset < 520) { Text(stringResource(I18nR.string.hc_previous)) }
+                    val previousLabel = stringResource(I18nR.string.fit_previous_week)
+                    val nextLabel = stringResource(I18nR.string.fit_next_week)
+                    TextButton(
+                        onClick = { weekOffset++ }, enabled = weekOffset < 520,
+                        modifier = Modifier.semantics { contentDescription = previousLabel },
+                    ) { Text(stringResource(I18nR.string.hc_previous)) }
                     TextButton(onClick = { weekOffset = 0 }, enabled = weekOffset > 0) { Text(stringResource(I18nR.string.date_today)) }
-                    TextButton(onClick = { weekOffset-- }, enabled = weekOffset > 0) { Text(stringResource(I18nR.string.hc_next)) }
+                    TextButton(
+                        onClick = { weekOffset-- }, enabled = weekOffset > 0,
+                        modifier = Modifier.semantics { contentDescription = nextLabel },
+                    ) { Text(stringResource(I18nR.string.hc_next)) }
                 }
-                if (queryError) Text(stringResource(I18nR.string.pdft_error_title), color = MaterialTheme.colorScheme.error)
+                if (queryError) {
+                    Text(stringResource(I18nR.string.pdft_error_title), color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = { retryKey++ }) { Text(stringResource(I18nR.string.dl_retry)) }
+                }
                 else if (journal == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else if (ordered.isEmpty()) Text(stringResource(I18nR.string.at_a_glance_no_data))
-                else FitSummaryValue(I18nR.string.fit_exercise_minutes, number.format(ordered.sumOf { it.minutes }))
+                else FitSummaryValue(I18nR.string.fit_exercise_minutes, fitMinutesText(ordered.sumOf { it.minutes.toLong() }))
             }
         }
         items(ordered, key = { it.id }) { exercise ->
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(exercise.name, style = MaterialTheme.typography.titleMedium)
-                    Text(LocalDate.parse(exercise.day).format(dayFormat), style = MaterialTheme.typography.bodySmall)
-                    FitSummaryValue(I18nR.string.fit_exercise_minutes, number.format(exercise.minutes))
+                    // A malformed stored day must not crash the whole pane.
+                    Text(
+                        runCatching { LocalDate.parse(exercise.day).format(dayFormat) }
+                            .getOrDefault(exercise.day),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    FitSummaryValue(I18nR.string.fit_exercise_minutes, fitMinutesText(exercise.minutes.toLong()))
+                    if (exercise.kcal > 0) FitSummaryValue(
+                        I18nR.string.fit_calories, number.format(exercise.kcal) + " kcal",
+                    )
                     // Strength routines retain their set history and are managed separately.
                     if (exercise.id in routes) {
                         TextButton(onClick = { routeId = exercise.id; confirmDelete = false; routeError = false }) {
@@ -148,6 +182,7 @@ internal fun FitActivityPane(
                 }
             }
         }
+    }
     }
     if (routines) FitWorkoutsDialog(repository) { routines = false }
     if (coach) FitStrengthCoach(repository, onDismiss = { coach = false }, onWorkout = { coach = false; routines = true })
@@ -209,7 +244,12 @@ internal fun FitStepGoalDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int
             OutlinedTextField(
                 value = text, onValueChange = { text = it.filter { ch -> ch in '0'..'9' }.take(6) },
                 label = { Text(stringResource(I18nR.string.fit_steps)) },
-                supportingText = { Text("500 – 100,000") },
+                supportingText = {
+                    val numbers = java.text.NumberFormat.getIntegerInstance(
+                        LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+                    )
+                    Text(numbers.format(500) + " – " + numbers.format(100_000))
+                },
                 isError = value == null, modifier = Modifier.fillMaxWidth(), singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )

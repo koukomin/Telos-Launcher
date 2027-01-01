@@ -18,7 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,7 +78,8 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
             containerColor = virtualAppPopup(),
             onDismissRequest = { discardDraft = false },
             title = { Text(stringResource(I18nR.string.fit_discard_workout)) },
-            confirmButton = { TextButton(onClick = {
+            text = { Text(stringResource(I18nR.string.fit_discard_workout_body)) },
+            confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error), onClick = {
                 savedDraft?.let { FitWorkoutDraftStore.clear(context, it.id) }
                 FitWorkoutRest.cancel(context)
                 savedDraft = null
@@ -86,11 +92,12 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
     deleting?.let { id ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(I18nR.string.hc_delete)) },
-            text = { Text(routines.firstOrNull { it.id == id }?.title.orEmpty()) },
+            title = { Text(stringResource(I18nR.string.cfit_fit_delete_entry_title,
+                routines.firstOrNull { it.id == id }?.title.orEmpty())) },
+            text = { Text(stringResource(I18nR.string.fit_delete_routine_body)) },
             containerColor = virtualAppPopup(),
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error), onClick = {
                     deleting = null
                     scope.launch {
                         try { repository.removeRoutine(id) } catch (e: CancellationException) { throw e }
@@ -117,9 +124,12 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
                     item {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilledTonalButton(onClick = { editor = "" }) { Text(stringResource(I18nR.string.fit_new_routine)) }
-                            TextButton(onClick = { showHistory = !showHistory }) { Text(stringResource(I18nR.string.freeze_dashboard_history)) }
+                            FilterChip(selected = showHistory, onClick = { showHistory = !showHistory },
+                                label = { Text(stringResource(I18nR.string.freeze_dashboard_history)) })
                         }
-                        if (error) Text(stringResource(I18nR.string.pdft_error_title))
+                        if (error) Text(stringResource(I18nR.string.fit_workouts_error),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                     savedDraft?.let { draft ->
                         item {
@@ -130,21 +140,36 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
                         }
                     }
                     if (showHistory) {
+                        if (history.isEmpty()) item {
+                            Text(stringResource(I18nR.string.fit_history_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         items(history, key = { "history:${it.id}" }) { workout ->
                             TextButton(onClick = { inspection = workout.id }) { Text("${workout.title} · ${workout.day}") }
                         }
                     } else {
+                        if (routines.isEmpty() && savedDraft == null) item {
+                            Text(stringResource(I18nR.string.fit_routine_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         items(routines, key = { it.id }) { routine ->
-                            Text(routine.title, style = MaterialTheme.typography.titleMedium)
+                            val startLabel = stringResource(I18nR.string.fit_start_for, routine.title)
+                            val editLabel = stringResource(I18nR.string.fit_edit_for, routine.title)
+                            val deleteLabel = stringResource(I18nR.string.cfit_fit_delete_for, routine.title)
+                            Text(routine.title, style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { heading() })
                             FlowRow {
-                                FilledTonalButton(enabled = savedDraft == null, onClick = {
+                                FilledTonalButton(enabled = savedDraft == null,
+                                    modifier = Modifier.semantics { contentDescription = startLabel }, onClick = {
                                     val draft = FitWorkoutDraft.start(routine, history)
                                     FitWorkoutDraftStore.save(context, draft)
                                     savedDraft = draft
                                     sessionJson = FitWorkoutDraftStore.encode(draft)
                                 }) { Text(stringResource(I18nR.string.clock_start)) }
-                                TextButton(onClick = { editor = routine.id }) { Text(stringResource(I18nR.string.edit)) }
-                                TextButton(onClick = { deleting = routine.id }) { Text(stringResource(I18nR.string.hc_delete)) }
+                                TextButton(modifier = Modifier.semantics { contentDescription = editLabel },
+                                    onClick = { editor = routine.id }) { Text(stringResource(I18nR.string.edit)) }
+                                TextButton(modifier = Modifier.semantics { contentDescription = deleteLabel },
+                                    onClick = { deleting = routine.id }) { Text(stringResource(I18nR.string.hc_delete)) }
                             }
                             HorizontalDivider()
                         }
@@ -194,22 +219,38 @@ private fun FitRoutineEditor(existing: FitRoutine?, repository: FitJournalReposi
     }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(I18nR.string.fit_new_routine)) },
+        title = { Text(stringResource(if (existing == null) I18nR.string.fit_new_routine else I18nR.string.fit_edit_routine)) },
         containerColor = virtualAppPopup(),
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    OutlinedTextField(title, { title = it.take(120) }, label = { Text(stringResource(I18nR.string.au10_radio_name)) }, singleLine = true)
-                    if (error) Text(stringResource(I18nR.string.od_save_failed))
+                    OutlinedTextField(title, { title = it.take(120) }, Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(I18nR.string.au10_radio_name)) }, singleLine = true,
+                        isError = title.isBlank())
+                    if (!FitPlanningCodec.validRoutine(draft.copy(id = "draft"))) Text(
+                        stringResource(I18nR.string.fit_routine_invalid), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (error) Text(stringResource(I18nR.string.od_save_failed),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
                 itemsIndexed(moves) { index, move ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(move.name, { change(index, move.copy(name = it.take(120), moveKey = null)) },
-                            label = { Text(stringResource(I18nR.string.fit_exercise)) }, singleLine = true)
-                        WorkoutNumber(move.sets, { change(index, move.copy(sets = it)) }, stringResource(I18nR.string.fit_sets))
-                        WorkoutNumber(move.reps, { change(index, move.copy(reps = it)) }, stringResource(I18nR.string.fit_reps))
-                        WorkoutNumber(move.kg, { change(index, move.copy(kg = it)) }, "kg", decimal = true)
-                        if (moves.size > 1) TextButton(onClick = {
+                            Modifier.fillMaxWidth(), label = { Text(stringResource(I18nR.string.fit_exercise)) },
+                            singleLine = true, isError = move.name.isBlank())
+                        WorkoutNumber(move.sets, { change(index, move.copy(sets = it)) }, stringResource(I18nR.string.fit_sets),
+                            maxLength = 2, valid = move.sets.toIntOrNull()?.let { it in 1..10 } == true)
+                        WorkoutNumber(move.reps, { change(index, move.copy(reps = it)) }, stringResource(I18nR.string.fit_reps),
+                            maxLength = 3, valid = move.reps.toIntOrNull()?.let { it in 1..999 } == true)
+                        WorkoutNumber(move.kg, { change(index, move.copy(kg = it)) }, "kg", decimal = true,
+                            valid = workoutKg(move.kg) != null)
+                        val exerciseLabel = stringResource(I18nR.string.fit_exercise)
+                        val deleteMoveLabel = stringResource(I18nR.string.cfit_fit_delete_for,
+                            move.name.ifBlank { exerciseLabel })
+                        if (moves.size > 1) TextButton(
+                            modifier = Modifier.semantics { contentDescription = deleteMoveLabel }, onClick = {
                             encodedMoves = Json.encodeToString(codec, moves.filterIndexed { i, _ -> i != index })
                         }) { Text(stringResource(I18nR.string.hc_delete)) }
                     }
@@ -259,6 +300,7 @@ private fun FitTrainingSession(
     var restLeft by remember { mutableLongStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var confirmFinish by rememberSaveable(draft.id) { mutableStateOf(false) }
     var restNotifications by remember { mutableStateOf(FitWorkoutRest.enabled(context)) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         restNotifications = granted && FitWorkoutRest.canNotify(context)
@@ -287,24 +329,38 @@ private fun FitTrainingSession(
         encoded = Json.encodeToString(codec, updated)
         persist(updated)
     }
+    fun doSave() {
+        val end = System.currentTimeMillis()
+        val minutes = ((end - startedAt + 59_999L) / 60_000L).coerceIn(1L, 1440L).toInt()
+        val workout = FitTraining(workoutId, routine.title, FitDiary.today(end), completed, routine.id)
+        busy = true
+        scope.launch {
+            try { repository.saveTraining(workout, minutes, end); onComplete() }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { error = true }
+            finally { busy = false }
+        }
+    }
     AlertDialog(
         onDismissRequest = { if (!busy) close() },
         title = { Text(routine.title) },
         containerColor = virtualAppPopup(),
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     Text(stringResource(I18nR.string.fit_rest_timer) + " · " + "${restLeft / 60}:${"%02d".format(restLeft % 60)}")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(30, 60, 90, 120).forEach { seconds ->
                             FilterChip(selected = restSeconds == seconds, onClick = { restSeconds = seconds; persist(seconds = seconds) },
-                                label = { Text("${seconds}s") })
+                                label = { Text(stringResource(I18nR.string.fit_rest_seconds, seconds)) })
                         }
                         if (restLeft > 0) TextButton(onClick = { restUntil = 0; persist(until = 0); FitWorkoutRest.cancel(context) }) { Text(stringResource(I18nR.string.hc_stop)) }
                     }
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(I18nR.string.tweaks_cat_notifications), Modifier.weight(1f))
-                        Switch(checked = restNotifications, onCheckedChange = { enabled ->
+                    if (restLeft > 0) LinearProgressIndicator(
+                        progress = { (restLeft.toFloat() / restSeconds.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                        value = restNotifications, role = Role.Switch, onValueChange = { enabled ->
                             if (enabled && Build.VERSION.SDK_INT >= 33 && !FitWorkoutRest.canNotify(context)) {
                                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                             } else {
@@ -312,14 +368,19 @@ private fun FitTrainingSession(
                                 FitWorkoutRest.setEnabled(context, restNotifications)
                                 if (restNotifications && restUntil > System.currentTimeMillis()) FitWorkoutRest.schedule(context, restUntil)
                             }
-                        })
+                        }), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(I18nR.string.tweaks_cat_notifications), Modifier.weight(1f))
+                        Switch(checked = restNotifications, onCheckedChange = null)
                     }
-                    if (error) Text(stringResource(I18nR.string.od_save_failed))
+                    if (error) Text(stringResource(I18nR.string.od_save_failed),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
                 itemsIndexed(sets) { index, set ->
                     val canLog = set.reps.toIntOrNull()?.let { it in 1..999 } == true && workoutKg(set.kg) != null
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(set.name, style = MaterialTheme.typography.titleSmall)
+                        Text(set.name, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.semantics { heading() })
                         if (index == 0 || sets[index - 1].name != set.name) {
                             previous[set.name]?.takeIf { it.isNotEmpty() }?.let { last ->
                                 Text(stringResource(I18nR.string.hc_previous) + " · " + last.joinToString(", ") {
@@ -327,15 +388,26 @@ private fun FitTrainingSession(
                                 }, style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        WorkoutNumber(set.reps, { update(index, set.copy(reps = it, done = false)) }, stringResource(I18nR.string.fit_reps))
-                        WorkoutNumber(set.kg, { update(index, set.copy(kg = it, done = false)) }, "kg", decimal = true)
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(set.done, enabled = canLog, role = Role.Checkbox,
+                        WorkoutNumber(set.reps, { update(index, set.copy(reps = it, done = false)) },
+                            stringResource(I18nR.string.fit_reps), maxLength = 3,
+                            valid = set.reps.toIntOrNull()?.let { it in 1..999 } == true)
+                        WorkoutNumber(set.kg, { update(index, set.copy(kg = it, done = false)) }, "kg",
+                            decimal = true, valid = workoutKg(set.kg) != null)
+                        val setNumber = sets.take(index + 1).count { it.name == set.name }
+                        val setLabel = stringResource(I18nR.string.fit_set_complete_for, setNumber, set.name)
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .semantics { contentDescription = setLabel }
+                            .toggleable(set.done, enabled = canLog, role = Role.Checkbox,
                             onValueChange = { next ->
                                 update(index, set.copy(done = next))
                                 if (next) {
                                     restUntil = System.currentTimeMillis() + 1_000L * restSeconds
                                     persist(updated = sets.mapIndexed { i, old -> if (i == index) set.copy(done = next) else old }, until = restUntil)
                                     FitWorkoutRest.schedule(context, restUntil)
+                                } else if (restUntil > System.currentTimeMillis()) {
+                                    restUntil = 0
+                                    persist(updated = sets.mapIndexed { i, old -> if (i == index) set.copy(done = next) else old }, until = 0)
+                                    FitWorkoutRest.cancel(context)
                                 }
                             }), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(set.done, onCheckedChange = null, enabled = canLog)
@@ -355,19 +427,19 @@ private fun FitTrainingSession(
         },
         confirmButton = {
             TextButton(enabled = completed.isNotEmpty() && !busy, onClick = {
-                val end = System.currentTimeMillis()
-                val minutes = ((end - startedAt + 59_999L) / 60_000L).coerceIn(1L, 1440L).toInt()
-                val workout = FitTraining(workoutId, routine.title, FitDiary.today(end), completed, routine.id)
-                busy = true
-                scope.launch {
-                    try { repository.saveTraining(workout, minutes, end); onComplete() }
-                    catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { error = true }
-                    finally { busy = false }
-                }
+                if (completed.size < sets.size) confirmFinish = true else doSave()
             }) { Text(stringResource(I18nR.string.save)) }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = ::close) { Text(stringResource(I18nR.string.close)) } },
+    )
+    if (confirmFinish) AlertDialog(
+        onDismissRequest = { confirmFinish = false }, containerColor = virtualAppPopup(),
+        title = { Text(stringResource(I18nR.string.fit_finish_partial_title)) },
+        text = { Text(stringResource(I18nR.string.fit_finish_partial_body, completed.size, sets.size)) },
+        confirmButton = { TextButton(enabled = !busy, onClick = { confirmFinish = false; doSave() }) {
+            Text(stringResource(I18nR.string.save)) } },
+        dismissButton = { TextButton(onClick = { confirmFinish = false }) {
+            Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }
 
@@ -375,10 +447,21 @@ private fun workoutKg(raw: String): Double? =
     raw.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..2000.0 }
 
 @Composable
-private fun WorkoutNumber(value: String, onValue: (String) -> Unit, label: String, decimal: Boolean = false) {
+private fun WorkoutNumber(value: String, onValue: (String) -> Unit, label: String, decimal: Boolean = false,
+    maxLength: Int = 8, valid: Boolean = true) {
     OutlinedTextField(
-        value, { onValue(it.filter { ch -> ch in '0'..'9' || (decimal && ch in ".,") }.take(8)) },
-        label = { Text(label) }, singleLine = true,
+        value, { raw ->
+            // One decimal separator only; "1.2.3" must not reach the parser as a silent invalid.
+            var separatorSeen = false
+            onValue(raw.filter { ch ->
+                when {
+                    ch in '0'..'9' -> true
+                    decimal && ch in ".," && !separatorSeen -> { separatorSeen = true; true }
+                    else -> false
+                }
+            }.take(maxLength))
+        },
+        Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = !valid,
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
     )
 }

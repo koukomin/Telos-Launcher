@@ -29,14 +29,16 @@ object FitDozen {
     }
 
     fun save(context: Context, day: String, counts: Map<String, Int>) {
+        // Only known groups, clamped to their targets, under a real calendar day.
+        if (runCatching { java.time.LocalDate.parse(day).toString() == day }.getOrDefault(false).not()) return
         val o = JSONObject()
-        counts.forEach { (k, v) -> o.put(k, v) }
+        items.forEach { item -> o.put(item.id, (counts[item.id] ?: 0).coerceIn(0, item.target)) }
         FitDiary.prefs(context).edit().putString("dozen_$day", o.toString()).apply()
     }
 
     fun bump(counts: Map<String, Int>, id: String, delta: Int): Map<String, Int> {
         val target = items.firstOrNull { it.id == id }?.target ?: return counts
-        val next = ((counts[id] ?: 0) + delta).coerceIn(0, target)
+        val next = ((counts[id] ?: 0).toLong() + delta).coerceIn(0L, target.toLong()).toInt()
         return counts + (id to next)
     }
 

@@ -41,17 +41,18 @@ data class NutrientAmounts(
         .put("p", phosphorusMg.toDouble()).put("na", sodiumMg.toDouble()).put("chol", cholesterolMg.toDouble())
 
     companion object {
-        fun fromJson(o: JSONObject?) = NutrientAmounts(
-            o?.optDouble("va", 0.0)?.toFloat() ?: 0f, o?.optDouble("vc", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("vd", 0.0)?.toFloat() ?: 0f, o?.optDouble("ve", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("vk", 0.0)?.toFloat() ?: 0f, o?.optDouble("b1", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("b2", 0.0)?.toFloat() ?: 0f, o?.optDouble("b6", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("b9", 0.0)?.toFloat() ?: 0f, o?.optDouble("b12", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("ca", 0.0)?.toFloat() ?: 0f, o?.optDouble("fe", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("mg", 0.0)?.toFloat() ?: 0f, o?.optDouble("k", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("zn", 0.0)?.toFloat() ?: 0f, o?.optDouble("p", 0.0)?.toFloat() ?: 0f,
-            o?.optDouble("na", 0.0)?.toFloat() ?: 0f, o?.optDouble("chol", 0.0)?.toFloat() ?: 0f,
-        )
+        fun fromJson(o: JSONObject?): NutrientAmounts {
+            // Stored/imported JSON is untrusted: a negative or non-finite amount is
+            // unknown, never a value that can cancel real intake in a daily total.
+            fun amount(key: String): Float =
+                o?.optDouble(key, 0.0)?.toFloat()?.takeIf { it.isFinite() && it >= 0f } ?: 0f
+            return NutrientAmounts(
+                amount("va"), amount("vc"), amount("vd"), amount("ve"), amount("vk"),
+                amount("b1"), amount("b2"), amount("b6"), amount("b9"), amount("b12"),
+                amount("ca"), amount("fe"), amount("mg"), amount("k"), amount("zn"),
+                amount("p"), amount("na"), amount("chol"),
+            )
+        }
 
         fun fromOff(n: Nutriments?, grams: Int): NutrientAmounts =
             fromFacts(FitNutritionFacts.portion(n, grams))
