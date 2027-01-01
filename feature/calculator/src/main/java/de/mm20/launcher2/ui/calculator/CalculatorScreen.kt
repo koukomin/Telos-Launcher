@@ -40,7 +40,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -74,6 +77,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -230,10 +236,11 @@ private fun RoundKey(
             .fillMaxSize()
             .clip(MaterialTheme.shapes.large)
             .background(bg)
-            .clickable(onClick = {
+            .clickable(role = Role.Button, onClickLabel = label, onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             })
+            .semantics { if (selected) selected = true }
             .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -373,7 +380,7 @@ private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -
         horizontalAlignment = Alignment.End,
     ) {
         Text(
-            if (vm.error) stringResource(I18nR.string.calculator_invalid) else vm.expression.toDisplay(),
+            vm.expression.toDisplay(),
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), reverseScrolling = true),
             style = MaterialTheme.typography.displayMedium,
             color = if (vm.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
@@ -382,9 +389,10 @@ private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -
             softWrap = false,
         )
         Text(
-            preview?.toDisplay() ?: " ",
+            if (vm.error) stringResource(I18nR.string.calculator_invalid) else preview?.toDisplay() ?: " ",
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (vm.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -469,11 +477,29 @@ private fun ScientificKeys(vm: CalculatorViewModel, inverse: Boolean, onInverse:
 @Composable
 private fun HistorySheet(vm: CalculatorViewModel, onPick: (String) -> Unit) {
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(I18nR.string.calculator_history_clear)) },
+            text = { Text(stringResource(I18nR.string.all2_calc_clear_history_confirm)) },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { vm.clearHistory(); confirmClear = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(I18nR.string.calculator_history_clear)) }
+            },
+            containerColor = virtualAppPopup(),
+        )
+    }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(I18nR.string.calculator_history), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             if (vm.history.isNotEmpty()) {
-                IconButton(onClick = { vm.clearHistory() }) {
+                IconButton(onClick = { confirmClear = true }) {
                     Icon(painterResource(BaseR.drawable.delete_24px), contentDescription = stringResource(I18nR.string.calculator_history_clear))
                 }
             }
@@ -482,7 +508,7 @@ private fun HistorySheet(vm: CalculatorViewModel, onPick: (String) -> Unit) {
             Text(stringResource(I18nR.string.calculator_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LazyColumn(Modifier.fillMaxWidth()) {
-                items(vm.history) { entry ->
+                items(vm.history, key = { "${it.time}-${it.expression}-${it.result}" }) { entry ->
                     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(entry.result) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.End) {
                         Text(format.format(Date(entry.time)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(entry.expression.toDisplay(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -592,11 +618,26 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar(stringResource(cat.label), onBack)
         if (labels.size < 2) {
-            Text(
-                text = stringResource(if (cat == UnitCat.Currency) I18nR.string.calculator_currency_missing else I18nR.string.calculator_unit_converter),
-                modifier = Modifier.padding(24.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (cat.dimension != null && !vm.categoriesLoaded) {
+                Row(
+                    Modifier.fillMaxWidth().padding(24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator()
+                    Text(
+                        text = stringResource(I18nR.string.all2_loading),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(if (cat == UnitCat.Currency) I18nR.string.calculator_currency_missing else I18nR.string.all2_calc_units_unavailable),
+                    modifier = Modifier.padding(24.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             return@Column
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -606,6 +647,10 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
                     onValueChange = { input = it.take(40) },
                     singleLine = true,
                     label = { Text(stringResource(I18nR.string.calculator_value)) },
+                    isError = input.isNotBlank() && output == null,
+                    supportingText = if (input.isNotBlank() && output == null) {
+                        { Text(stringResource(I18nR.string.calculator_invalid)) }
+                    } else null,
                     keyboardOptions = KeyboardOptions(keyboardType = if (numeral) KeyboardType.Ascii else KeyboardType.Text),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -689,6 +734,10 @@ private fun VatPage(vm: CalculatorViewModel, onBack: () -> Unit, onUseInCalculat
                 onValueChange = vm::updateVatRate,
                 label = { Text(stringResource(I18nR.string.calculator_vat_rate)) },
                 suffix = { Text("%") },
+                isError = vm.vatRate.replace(',', '.').toDoubleOrNull()?.let { it !in 0.0..1000.0 } ?: true,
+                supportingText = if (vm.vatRate.replace(',', '.').toDoubleOrNull()?.let { it !in 0.0..1000.0 } ?: true) {
+                    { Text(stringResource(I18nR.string.all2_calc_vat_rate_invalid)) }
+                } else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
