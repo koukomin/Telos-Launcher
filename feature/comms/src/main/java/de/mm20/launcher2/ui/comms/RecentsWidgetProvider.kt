@@ -13,7 +13,6 @@ import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.comms.privacy.PrivacySession
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.feature.comms.R
-import de.mm20.launcher2.theme.TelosThemeSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -42,19 +41,13 @@ class RecentsWidgetProvider : AppWidgetProvider(), KoinComponent {
                 )
                 for (id in appWidgetIds) {
                     val views = RemoteViews(context.packageName, R.layout.widget_recents)
-                    // Layout colours are Calm day/night defaults; the snapshot
-                    // carries the actual style/accent/dark preference.
-                    val colors = TelosThemeSnapshot.read(context)
-                    views.setInt(R.id.widget_recents_root, "setBackgroundColor", colors.surface)
-                    views.setTextColor(R.id.widget_recents_title, colors.onSurface)
-                    views.setTextColor(R.id.widget_recents_body, colors.onSurfaceVariant)
                     views.setTextViewText(
                         R.id.widget_recents_body,
                         lines.ifBlank { context.getString(I18nR.string.recents_empty_title) },
                     )
                     views.setOnClickPendingIntent(R.id.widget_recents_title, open)
                     views.setOnClickPendingIntent(R.id.widget_recents_body, open)
-                    appWidgetManager.updateAppWidget(id, views)
+                    CommsWidgetTheme.updateRecents(context, appWidgetManager, id, views)
                 }
             } finally {
                 pending.finish()

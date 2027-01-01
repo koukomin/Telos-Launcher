@@ -8,7 +8,6 @@ import android.content.Intent
 import android.widget.RemoteViews
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.feature.comms.R
-import de.mm20.launcher2.theme.TelosThemeSnapshot
 
 class DirectCallWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -23,11 +22,8 @@ class DirectCallWidgetProvider : AppWidgetProvider() {
         )
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_direct_call)
-            val colors = TelosThemeSnapshot.read(context)
-            views.setInt(R.id.widget_direct_call_root, "setBackgroundColor", colors.surface)
-            views.setTextColor(R.id.widget_direct_call_label, colors.onSurface)
             views.setOnClickPendingIntent(R.id.widget_direct_call_root, open)
-            appWidgetManager.updateAppWidget(id, views)
+            CommsWidgetTheme.updateDirectCall(context, appWidgetManager, id, views)
         }
     }
 }
