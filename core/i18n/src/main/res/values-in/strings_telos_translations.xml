@@ -170,4 +170,30 @@
     <string name="telos_shizuku_started_title">Shizuku dimulai</string>
     <string name="telos_shizuku_started_text">Server Telos Shizuku sedang berjalan.</string>
     <string name="telos_sync_app_label">Sinkronkan</string>
-    </resources>
+        <string name="ermis_html_link_title">Buka tautan?</string>
+    <string name="ermis_html_link_open">Buka</string>
+    <string name="ermis_html_link_cancel">Batal</string>
+    <string name="ermis_html_link_http_warning">Tautan ini tidak terenkripsi (http).</string>
+    <string name="ermis_html_links">Tautan dalam pesan ini (%1$d)</string>
+    <string name="ermis_html_link_failed">Tidak ada aplikasi eksternal yang dapat membuka tautan ini.</string>
+    <string name="ermis_clear_search">Hapus pencarian</string>
+    <string name="ermis_search_no_results">Tidak ada pesan yang cocok dengan pencarian ini.</string>
+    <string name="ermis_drafts_empty">Belum ada draf.</string>
+    <string name="ermis_starred_empty">Belum ada pesan berbintang.</string>
+    <string name="ermis_search_operators_help">Filter: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">Belum dibaca</string>
+    <string name="ermis_unread_count">%1$d belum dibaca</string>
+    <string name="ermis_add_star">Beri bintang pada pesan</string>
+    <string name="ermis_remove_star">Hapus bintang</string>
+    <string name="ermis_has_attachment">Memiliki lampiran</string>
+    <string name="ermis_delete_draft_title">Hapus draf ini?</string>
+    <string name="ermis_discard_draft">Buang draf</string>
+    <string name="ermis_remove_account_title">Hapus akun ini?</string>
+    <string name="ermis_remove_account_text">Hapus %1$s dari Ermis? Email di server tidak dihapus.</string>
+    <string name="ermis_invalid_recipient">Periksa alamat penerima.</string>
+    <string name="ermis_upload_link">Unggah dan lampirkan tautan</string>
+    <string name="ermis_uploading">Mengunggah…</string>
+    <string name="ermis_upload_done">Lampiran telah diunggah dan tautan ditambahkan ke email.</string>
+    <string name="ermis_upload_failed">Gagal mengunggah: %1$s</string>
+    <string name="ermis_attachment_link">Tautan lampiran (%1$s): %2$s</string>
+</resources>

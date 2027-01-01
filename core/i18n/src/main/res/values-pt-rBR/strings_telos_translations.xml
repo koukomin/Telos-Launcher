@@ -1015,4 +1015,17 @@
     <string name="preference_drawer_search_start">Colocar a pesquisa do tablet na borda inicial</string>
     <string name="preference_drawer_search_start_summary">Se desligado, usa a borda final. A borda segue a direção do idioma.</string>
     <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="ermis_html_link_title">Abrir link?</string>
+    <string name="ermis_html_link_http_warning">Este link não é criptografado (http).</string>
+    <string name="ermis_html_links">Links nesta mensagem (%1$d)</string>
+    <string name="ermis_html_link_failed">Nenhum aplicativo externo conseguiu abrir este link.</string>
+    <string name="ermis_unread">Não lida</string>
+    <string name="ermis_unread_count">%1$d não lidos</string>
+    <string name="ermis_delete_draft_title">Excluir este rascunho?</string>
+    <string name="ermis_remove_account_text">Remover %1$s do Ermis? Os e-mails no servidor não serão excluídos.</string>
+    <string name="ermis_upload_link">Enviar e anexar link</string>
+    <string name="ermis_uploading">Enviando…</string>
+    <string name="ermis_upload_done">Anexo enviado e link adicionado ao e-mail.</string>
+    <string name="ermis_upload_failed">Falha no envio: %1$s</string>
+    <string name="ermis_attachment_link">Link do anexo (%1$s): %2$s</string>
 </resources>

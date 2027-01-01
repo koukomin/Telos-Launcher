@@ -178,4 +178,30 @@
     <string name="tsync_capability_history">ประวัติเวอร์ชันเป็นตัวเลือกที่ต้องเปิดใช้สำหรับงานนี้ การกู้คืนไฟล์ต้องมีสิทธิ์เขียนและสำเนาที่เก็บไว้</string>
     <string name="tsync_capability_comparison">หากบริการทั้งสองไม่มีค่าเช็กซัมที่ตรงกัน การเปรียบเทียบอาจใช้ขนาดไฟล์หรือเวลาแก้ไข</string>
     <string name="telos_sync_app_label">Sync</string>
-    </resources>
+        <string name="ermis_html_link_title">เปิดลิงก์หรือไม่</string>
+    <string name="ermis_html_link_open">เปิด</string>
+    <string name="ermis_html_link_cancel">ยกเลิก</string>
+    <string name="ermis_html_link_http_warning">ลิงก์นี้ไม่ได้เข้ารหัส (http)</string>
+    <string name="ermis_html_links">ลิงก์ในข้อความนี้ (%1$d)</string>
+    <string name="ermis_html_link_failed">ไม่มีแอปภายนอกที่เปิดลิงก์นี้ได้</string>
+    <string name="ermis_clear_search">ล้างการค้นหา</string>
+    <string name="ermis_search_no_results">ไม่มีข้อความตรงกับการค้นหานี้</string>
+    <string name="ermis_drafts_empty">ยังไม่มีฉบับร่าง</string>
+    <string name="ermis_starred_empty">ยังไม่มีข้อความที่ติดดาว</string>
+    <string name="ermis_search_operators_help">ตัวกรอง: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">ยังไม่ได้อ่าน</string>
+    <string name="ermis_unread_count">ยังไม่ได้อ่าน %1$d ข้อความ</string>
+    <string name="ermis_add_star">ติดดาวข้อความ</string>
+    <string name="ermis_remove_star">นำดาวออก</string>
+    <string name="ermis_has_attachment">มีไฟล์แนบ</string>
+    <string name="ermis_delete_draft_title">ลบฉบับร่างนี้หรือไม่</string>
+    <string name="ermis_discard_draft">ทิ้งฉบับร่าง</string>
+    <string name="ermis_remove_account_title">นำบัญชีนี้ออกหรือไม่</string>
+    <string name="ermis_remove_account_text">นำ %1$s ออกจาก Ermis หรือไม่ อีเมลบนเซิร์ฟเวอร์จะไม่ถูกลบ</string>
+    <string name="ermis_invalid_recipient">ตรวจสอบที่อยู่อีเมลของผู้รับ</string>
+    <string name="ermis_upload_link">อัปโหลดและแนบลิงก์</string>
+    <string name="ermis_uploading">กำลังอัปโหลด…</string>
+    <string name="ermis_upload_done">อัปโหลดไฟล์แนบและเพิ่มลิงก์ในอีเมลแล้ว</string>
+    <string name="ermis_upload_failed">อัปโหลดไม่สำเร็จ: %1$s</string>
+    <string name="ermis_attachment_link">ลิงก์ไฟล์แนบ (%1$s): %2$s</string>
+</resources>

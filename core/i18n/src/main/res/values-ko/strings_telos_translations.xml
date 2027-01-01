@@ -612,4 +612,30 @@
     <string name="telos_shizuku_started_text">Telos Shizuku 서버가 실행 중입니다.</string>
     <string name="telos_sync_app_label">동기화</string>
     <string name="telos_sync_engine_cloud">클라우드</string>
-    </resources>
+        <string name="ermis_html_link_title">링크를 열까요?</string>
+    <string name="ermis_html_link_open">열기</string>
+    <string name="ermis_html_link_cancel">취소</string>
+    <string name="ermis_html_link_http_warning">이 링크는 암호화되지 않았습니다(http).</string>
+    <string name="ermis_html_links">이 메시지의 링크 (%1$d)</string>
+    <string name="ermis_html_link_failed">이 링크를 열 수 있는 외부 앱이 없습니다.</string>
+    <string name="ermis_clear_search">검색 지우기</string>
+    <string name="ermis_search_no_results">검색 조건과 일치하는 메시지가 없습니다.</string>
+    <string name="ermis_drafts_empty">아직 임시보관 메시지가 없습니다.</string>
+    <string name="ermis_starred_empty">아직 별표 표시된 메시지가 없습니다.</string>
+    <string name="ermis_search_operators_help">필터: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">읽지 않음</string>
+    <string name="ermis_unread_count">읽지 않은 메시지 %1$d개</string>
+    <string name="ermis_add_star">메시지에 별표 표시</string>
+    <string name="ermis_remove_star">별표 제거</string>
+    <string name="ermis_has_attachment">첨부파일 있음</string>
+    <string name="ermis_delete_draft_title">이 임시보관 메시지를 삭제할까요?</string>
+    <string name="ermis_discard_draft">임시보관 메시지 삭제</string>
+    <string name="ermis_remove_account_title">이 계정을 삭제할까요?</string>
+    <string name="ermis_remove_account_text">Ermis에서 %1$s을(를) 삭제할까요? 서버의 메일은 삭제되지 않습니다.</string>
+    <string name="ermis_invalid_recipient">받는 사람의 주소를 확인하세요.</string>
+    <string name="ermis_upload_link">업로드하고 링크 첨부</string>
+    <string name="ermis_uploading">업로드 중…</string>
+    <string name="ermis_upload_done">첨부파일을 업로드하고 이메일에 링크를 추가했습니다.</string>
+    <string name="ermis_upload_failed">업로드 실패: %1$s</string>
+    <string name="ermis_attachment_link">첨부파일 링크 (%1$s): %2$s</string>
+</resources>

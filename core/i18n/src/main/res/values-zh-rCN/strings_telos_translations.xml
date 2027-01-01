@@ -561,4 +561,30 @@
     <string name="telos_shizuku_started_text">Telos Shizuku 服务器正在运行。</string>
     <string name="telos_sync_app_label">同步</string>
     <string name="telos_sync_engine_cloud">云</string>
-    </resources>
+        <string name="ermis_html_link_title">打开链接？</string>
+    <string name="ermis_html_link_open">打开</string>
+    <string name="ermis_html_link_cancel">取消</string>
+    <string name="ermis_html_link_http_warning">此链接未加密（http）。</string>
+    <string name="ermis_html_links">此邮件中的链接 (%1$d)</string>
+    <string name="ermis_html_link_failed">没有外部应用能打开此链接。</string>
+    <string name="ermis_clear_search">清除搜索</string>
+    <string name="ermis_search_no_results">没有符合搜索条件的邮件。</string>
+    <string name="ermis_drafts_empty">暂无草稿。</string>
+    <string name="ermis_starred_empty">暂无加星标的邮件。</string>
+    <string name="ermis_search_operators_help">筛选条件：from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">未读</string>
+    <string name="ermis_unread_count">%1$d 封未读邮件</string>
+    <string name="ermis_add_star">为邮件加星标</string>
+    <string name="ermis_remove_star">移除星标</string>
+    <string name="ermis_has_attachment">含附件</string>
+    <string name="ermis_delete_draft_title">删除此草稿？</string>
+    <string name="ermis_discard_draft">舍弃草稿</string>
+    <string name="ermis_remove_account_title">移除此账号？</string>
+    <string name="ermis_remove_account_text">要从 Ermis 中移除 %1$s 吗？服务器上的邮件不会被删除。</string>
+    <string name="ermis_invalid_recipient">请检查收件人地址。</string>
+    <string name="ermis_upload_link">上传并附加链接</string>
+    <string name="ermis_uploading">正在上传…</string>
+    <string name="ermis_upload_done">附件已上传，链接已添加到邮件中。</string>
+    <string name="ermis_upload_failed">上传失败：%1$s</string>
+    <string name="ermis_attachment_link">附件链接 (%1$s)：%2$s</string>
+</resources>

@@ -630,4 +630,30 @@
     <string name="telos_shizuku_started_text">Telos Shizuku サーバーが実行中です。</string>
     <string name="telos_sync_app_label">同期</string>
     <string name="telos_sync_engine_cloud">クラウド</string>
-    </resources>
+        <string name="ermis_html_link_title">リンクを開きますか？</string>
+    <string name="ermis_html_link_open">開く</string>
+    <string name="ermis_html_link_cancel">キャンセル</string>
+    <string name="ermis_html_link_http_warning">このリンクは暗号化されていません (http)。</string>
+    <string name="ermis_html_links">このメッセージ内のリンク (%1$d)</string>
+    <string name="ermis_html_link_failed">このリンクを開ける外部アプリがありませんでした。</string>
+    <string name="ermis_clear_search">検索をクリア</string>
+    <string name="ermis_search_no_results">検索条件に一致するメッセージがありません。</string>
+    <string name="ermis_drafts_empty">下書きはまだありません。</string>
+    <string name="ermis_starred_empty">スター付きのメッセージはまだありません。</string>
+    <string name="ermis_search_operators_help">フィルター: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">未読</string>
+    <string name="ermis_unread_count">未読 %1$d 件</string>
+    <string name="ermis_add_star">メッセージにスターを付ける</string>
+    <string name="ermis_remove_star">スターを外す</string>
+    <string name="ermis_has_attachment">添付ファイルあり</string>
+    <string name="ermis_delete_draft_title">この下書きを削除しますか？</string>
+    <string name="ermis_discard_draft">下書きを破棄</string>
+    <string name="ermis_remove_account_title">このアカウントを削除しますか？</string>
+    <string name="ermis_remove_account_text">Ermis から %1$s を削除しますか？サーバー上のメールは削除されません。</string>
+    <string name="ermis_invalid_recipient">宛先のアドレスを確認してください。</string>
+    <string name="ermis_upload_link">アップロードしてリンクを添付</string>
+    <string name="ermis_uploading">アップロード中…</string>
+    <string name="ermis_upload_done">添付ファイルをアップロードし、メールにリンクを追加しました。</string>
+    <string name="ermis_upload_failed">アップロードに失敗しました: %1$s</string>
+    <string name="ermis_attachment_link">添付ファイルのリンク (%1$s): %2$s</string>
+</resources>

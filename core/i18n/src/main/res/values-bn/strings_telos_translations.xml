@@ -394,4 +394,30 @@
     <string name="telos_shizuku_started_text">Telos Shizuku সার্ভার চলছে।</string>
     <string name="telos_sync_app_label">সিঙ্ক</string>
     <string name="telos_sync_engine_cloud">ক্লাউড</string>
-    </resources>
+        <string name="ermis_html_link_title">লিঙ্ক খুলবেন?</string>
+    <string name="ermis_html_link_open">খুলুন</string>
+    <string name="ermis_html_link_cancel">বাতিল করুন</string>
+    <string name="ermis_html_link_http_warning">এই লিঙ্কটি এনক্রিপ্ট করা নয় (http)।</string>
+    <string name="ermis_html_links">এই বার্তার লিঙ্ক (%1$d)</string>
+    <string name="ermis_html_link_failed">এই লিঙ্কটি কোনো বাহ্যিক অ্যাপ খুলতে পারেনি।</string>
+    <string name="ermis_clear_search">অনুসন্ধান মুছুন</string>
+    <string name="ermis_search_no_results">এই অনুসন্ধানের সঙ্গে কোনো বার্তা মেলেনি।</string>
+    <string name="ermis_drafts_empty">এখনও কোনো খসড়া নেই।</string>
+    <string name="ermis_starred_empty">এখনও কোনো তারকাচিহ্নিত বার্তা নেই।</string>
+    <string name="ermis_search_operators_help">ফিল্টার: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">অপঠিত</string>
+    <string name="ermis_unread_count">%1$dটি অপঠিত</string>
+    <string name="ermis_add_star">বার্তায় তারকা দিন</string>
+    <string name="ermis_remove_star">তারকা সরান</string>
+    <string name="ermis_has_attachment">সংযুক্তি রয়েছে</string>
+    <string name="ermis_delete_draft_title">এই খসড়াটি মুছবেন?</string>
+    <string name="ermis_discard_draft">খসড়া বাতিল করুন</string>
+    <string name="ermis_remove_account_title">এই অ্যাকাউন্ট সরাবেন?</string>
+    <string name="ermis_remove_account_text">Ermis থেকে %1$s সরাবেন? সার্ভারে থাকা মেইল মুছে যাবে না।</string>
+    <string name="ermis_invalid_recipient">প্রাপকদের ঠিকানা পরীক্ষা করুন।</string>
+    <string name="ermis_upload_link">আপলোড করে লিঙ্ক সংযুক্ত করুন</string>
+    <string name="ermis_uploading">আপলোড হচ্ছে…</string>
+    <string name="ermis_upload_done">সংযুক্তি আপলোড হয়েছে এবং ইমেইলে লিঙ্ক যোগ করা হয়েছে।</string>
+    <string name="ermis_upload_failed">আপলোড ব্যর্থ হয়েছে: %1$s</string>
+    <string name="ermis_attachment_link">সংযুক্তির লিঙ্ক (%1$s): %2$s</string>
+</resources>

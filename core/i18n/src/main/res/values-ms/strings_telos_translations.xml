@@ -178,4 +178,30 @@
     <string name="telos_shizuku_started_text">Pelayan Telos Shizuku sedang berjalan.</string>
     <string name="telos_sync_app_label">Segerak</string>
     <string name="telos_sync_engine_cloud">Awan</string>
-    </resources>
+        <string name="ermis_html_link_title">Buka pautan?</string>
+    <string name="ermis_html_link_open">Buka</string>
+    <string name="ermis_html_link_cancel">Batal</string>
+    <string name="ermis_html_link_http_warning">Pautan ini tidak disulitkan (http).</string>
+    <string name="ermis_html_links">Pautan dalam mesej ini (%1$d)</string>
+    <string name="ermis_html_link_failed">Tiada aplikasi luaran yang dapat membuka pautan ini.</string>
+    <string name="ermis_clear_search">Kosongkan carian</string>
+    <string name="ermis_search_no_results">Tiada mesej yang sepadan dengan carian ini.</string>
+    <string name="ermis_drafts_empty">Belum ada draf.</string>
+    <string name="ermis_starred_empty">Belum ada mesej berbintang.</string>
+    <string name="ermis_search_operators_help">Penapis: from:, subject:, is:unread, is:starred, has:attachment</string>
+    <string name="ermis_unread">Belum dibaca</string>
+    <string name="ermis_unread_count">%1$d belum dibaca</string>
+    <string name="ermis_add_star">Bintangkan mesej</string>
+    <string name="ermis_remove_star">Alih keluar bintang</string>
+    <string name="ermis_has_attachment">Ada lampiran</string>
+    <string name="ermis_delete_draft_title">Padamkan draf ini?</string>
+    <string name="ermis_discard_draft">Buang draf</string>
+    <string name="ermis_remove_account_title">Alih keluar akaun ini?</string>
+    <string name="ermis_remove_account_text">Alih keluar %1$s daripada Ermis? E-mel pada pelayan tidak dipadamkan.</string>
+    <string name="ermis_invalid_recipient">Semak alamat penerima.</string>
+    <string name="ermis_upload_link">Muat naik dan lampirkan pautan</string>
+    <string name="ermis_uploading">Memuat naik…</string>
+    <string name="ermis_upload_done">Lampiran dimuat naik dan pautan ditambahkan pada e-mel.</string>
+    <string name="ermis_upload_failed">Muat naik gagal: %1$s</string>
+    <string name="ermis_attachment_link">Pautan lampiran (%1$s): %2$s</string>
+</resources>
