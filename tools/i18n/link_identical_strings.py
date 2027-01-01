@@ -1,190 +1,346 @@
 #!/usr/bin/env python3
-"""Shrink packaged strings by linking duplicates and dropping English copies.
+"""Conservatively optimize Android string resources. Dry-run unless --apply.
 
-Android already falls back to values/ when a locale omits a key. Copying the
-English sentence into every values-* file inflates the APK. This tool:
-
-1. In values/, rewrites duplicate English texts as @string/<canonical> aliases.
-2. In values-*/ (including gender variants), removes strings whose text is the
-   same as English, or the same as the base locale for *-feminine/*-masculine.
-
-Run from the repository root: python3 tools/i18n/link_identical_strings.py
+Proof deliberately avoids approximating Android's complex locale matching:
+* Alias only two literal keys whose exact (qualifier -> literal) maps match.
+* Remove non-default overrides only if every definition of that key is the
+  same literal. Every possible selected fallback is then the same.
+No action on non-literals or attributes, and no inferred language fallbacks.
 """
-
 from __future__ import annotations
 
-import glob
-import os
+import argparse
+from collections import defaultdict
+from dataclasses import dataclass
+import json
+from fnmatch import fnmatchcase
+from pathlib import Path
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
-from resource_catalog import RESOURCE_ROOT
+CATALOG = "core/i18n/src/main/res/"
+VALUE_XML = re.compile(r"(?:^|/)res/(values(?:-[^/]+)?)/[^/]+\.xml$")
+ALIAS = re.compile(r"@string/([A-Za-z0-9_]+)\Z")
+NAME = re.compile(r"[A-Za-z0-9_]+\Z")
+BUILD_SOURCE = re.compile(r"(?:\.gradle(?:\.kts)?$|^build-logic/.*\.kt$)")
+GENERATED_RESOURCE = re.compile(rb"\b(?:resValue|resValues)\b")
 
-STRING_BLOCK = re.compile(
-    r"[ \t]*<string\b[^>]*\bname=\"([^\"]+)\"[^>]*>.*?</string>\s*",
-    re.DOTALL,
-)
+def relevant(path):
+    return VALUE_XML.search(path) or BUILD_SOURCE.search(path)
 
 
-def load_strings(folder: str) -> dict[str, str]:
-    out: dict[str, str] = {}
-    path = os.path.join(RESOURCE_ROOT, folder)
-    for xml_path in glob.glob(os.path.join(path, "*.xml")):
+@dataclass(frozen=True)
+class Definition:
+    path: str
+    qualifier: str
+    name: str
+    literal: bytes | None
+    alias: str | None
+    start: int
+    end: int
+    body_start: int
+    body_end: int
+
+
+def git(repo, *args, data=None):
+    return subprocess.check_output(["git", "-C", str(repo), *args], input=data)
+
+
+def read_files(repo, ref):
+    """Scan all repo-owned value XML, including overlays outside the catalog."""
+    if ref:
+        entries = {}
+        for record in git(repo, "ls-tree", "-r", "-z", ref).split(b"\0"):
+            if not record:
+                continue
+            meta, path = record.split(b"\t", 1)
+            path = path.decode()
+            if relevant(path):
+                mode, kind, oid = meta.decode().split()
+                if kind != "blob" or mode not in ("100644", "100755"):
+                    raise ValueError(f"unsupported resource file {path}")
+                entries[path] = oid
+        # A persistent Git process avoids one shell process per XML.
+        process = subprocess.Popen(
+            ["git", "-C", str(repo), "cat-file", "--batch"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        )
+        result = {}
         try:
-            root = ET.parse(xml_path).getroot()
-        except ET.ParseError:
+            for path, oid in entries.items():
+                process.stdin.write(oid.encode() + b"\n")
+                process.stdin.flush()
+                header = process.stdout.readline().split()
+                if len(header) != 3 or header[1] != b"blob":
+                    raise ValueError(f"missing blob for {path}")
+                size = int(header[2])
+                content = process.stdout.read(size)
+                if len(content) != size or process.stdout.read(1) != b"\n":
+                    raise ValueError(f"invalid blob for {path}")
+                result[path] = content
+        finally:
+            process.stdin.close()
+            process.stdout.close()
+            if process.wait():
+                raise ValueError("git cat-file failed")
+        return result
+
+    # Don't silently optimize from a sparse checkout with missing overlays.
+    listed = set(git(repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split(b"\0"))
+    result = {}
+    for raw in listed:
+        if not raw:
             continue
-        for el in root:
-            if el.tag != "string" or el.get("translatable") == "false":
-                continue
-            name = el.get("name")
-            if not name:
-                continue
-            inner = (el.text or "") + "".join(ET.tostring(c, encoding="unicode") for c in el)
-            out[name] = inner
-    return out
+        path = raw.decode()
+        if VALUE_XML.search(path):
+            f = repo / path
+            if f.is_symlink() or not f.is_file():
+                raise ValueError(f"resource missing or symlink: {path}; use a complete checkout or --ref")
+            result[path] = f.read_bytes()
+    return result
 
 
-def norm(text: str) -> str:
-    return (
-        text.replace("\\'", "'")
-        .replace('\\"', '"')
-        .replace("\\n", "\n")
-        .replace("\\@", "@")
-        .strip()
-    )
+def tag_end(data, start):
+    quote = None
+    for i in range(start, len(data)):
+        c = data[i:i+1]
+        if quote:
+            if c == quote:
+                quote = None
+        elif c in (b"'", b'"'):
+            quote = c
+        elif c == b">":
+            return i + 1
+    raise ValueError("unterminated XML tag")
 
 
-def canonical_name(keys: list[str]) -> str:
-    ranked = sorted(
-        keys,
-        key=lambda k: (
-            0 if k.startswith("hc_") else 1,
-            0 if k.startswith("action_") else 1,
-            0 if k.startswith("preference_") else 1,
-            len(k),
-            k,
-        ),
-    )
-    return ranked[0]
+def definitions(path, data):
+    if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+        raise ValueError(f"unsupported XML declaration: {path}")
+    root = ET.fromstring(data)
+    if root.tag != "resources":
+        raise ValueError(f"unexpected XML root {path}")
+    parser = expat.ParserCreate()
+    depth, spans, opening = 0, [], None
 
+    def start(_name, _attrs):
+        nonlocal depth, opening
+        if depth == 1:
+            opening = parser.CurrentByteIndex
+        depth += 1
 
-def strip_names_from_file(path: str, names: set[str]) -> int:
-    if not names:
-        return 0
-    original = open(path, encoding="utf-8").read()
-    removed = 0
+    def end(_name):
+        nonlocal depth
+        depth -= 1
+        if depth == 1:
+            body_start = tag_end(data, opening)
+            if data[opening:body_start].rstrip().endswith(b"/>"):
+                spans.append((opening, body_start, body_start, body_start))
+            else:
+                body_end = parser.CurrentByteIndex
+                spans.append((opening, tag_end(data, body_end), body_start, body_end))
 
-    def repl(match: re.Match[str]) -> str:
-        nonlocal removed
-        if match.group(1) in names:
-            removed += 1
-            return ""
-        return match.group(0)
-
-    updated = STRING_BLOCK.sub(repl, original)
-    if removed:
-        # Drop files that only have an empty <resources> wrapper.
-        if re.search(r"<resources[^>]*>\s*</resources>", updated):
-            os.remove(path)
-            return removed
-        open(path, "w", encoding="utf-8").write(updated)
-    return removed
-
-
-def alias_values_duplicates(english: dict[str, str]) -> dict[str, str]:
-    """Map extra keys -> canonical key for identical English text."""
-    groups: dict[str, list[str]] = {}
-    for name, text in english.items():
-        if text.strip().startswith("@string/"):
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.Parse(data, True)
+    if len(spans) != len(root):
+        raise ValueError(f"could not map XML spans: {path}")
+    qualifier = VALUE_XML.search(path).group(1)
+    for el, (start_at, end_at, body_start, body_end) in zip(root, spans):
+        if el.tag != "string" and not (el.tag == "item" and el.get("type") == "string"):
             continue
-        n = norm(text)
-        if len(n) < 2:
+        name = el.get("name")
+        if not name or not NAME.fullmatch(name):
+            raise ValueError(f"invalid string resource name: {path}")
+        value = el.text or ""
+        raw = data[body_start:body_end]
+        alias = ALIAS.fullmatch(value) if not len(el) and el.tag == "string" else None
+        # Exact byte-level bodies; no normalization. Exclude formatting tokens,
+        # escaped strings, refs, markup, CDATA/comments, whitespace and attributes.
+        literal = None
+        if (
+            el.tag == "string" and set(el.attrib) == {"name"}
+            and not root.attrib and not len(el) and value
+            and value == value.strip()
+            and not any(c in value for c in ("%", "\\", "\n", "\r", "\t", '"', "'"))
+            and not value.startswith(("@", "?"))
+            and b"<" not in raw
+            and not re.search(r" {2,}", value)
+        ):
+            literal = raw
+        yield Definition(path, qualifier, name, literal, alias.group(1) if alias else None,
+                         start_at, end_at, body_start, body_end)
+
+
+def analyze(files, reviewed_aliases=None, protect=()):
+    reviewed_aliases = reviewed_aliases or {}
+    if not isinstance(reviewed_aliases, dict) or not all(isinstance(k, str) and isinstance(v, str) for k,v in reviewed_aliases.items()):
+        raise ValueError('reviewed alias map must be a JSON object of source -> target names')
+    table = defaultdict(dict)
+    outside = set()
+    for path, data in sorted(files.items()):
+        if not VALUE_XML.search(path):
+            if BUILD_SOURCE.search(path) and GENERATED_RESOURCE.search(data):
+                raise ValueError(f"generated resource declaration requires merged-resource audit: {path}")
             continue
-        groups.setdefault(n, []).append(name)
-    aliases: dict[str, str] = {}
-    for keys in groups.values():
-        if len(keys) < 2:
-            continue
-        canon = canonical_name(keys)
-        for key in keys:
-            if key != canon:
-                aliases[key] = canon
-    return aliases
-
-
-def rewrite_aliases_in_values(aliases: dict[str, str]) -> int:
-    changed = 0
-    for xml_path in glob.glob(os.path.join(RESOURCE_ROOT, "values", "*.xml")):
-        original = open(xml_path, encoding="utf-8").read()
-
-        def repl(match: re.Match[str]) -> str:
-            nonlocal changed
-            name = match.group(1)
-            if name not in aliases:
-                return match.group(0)
-            indent = match.group(0)[: match.group(0).find("<")]
-            changed += 1
-            return f'{indent}<string name="{name}">@string/{aliases[name]}</string>\n'
-
-        updated = STRING_BLOCK.sub(repl, original)
-        if updated != original:
-            open(xml_path, "w", encoding="utf-8").write(updated)
-    return changed
-
-
-def locale_folders() -> list[str]:
-    folders = []
-    for path in sorted(glob.glob(os.path.join(RESOURCE_ROOT, "values-*"))):
-        if os.path.isdir(path):
-            folders.append(os.path.basename(path))
-    return folders
-
-
-def base_folder(folder: str) -> str | None:
-    name = folder.removeprefix("values-")
-    if name.endswith("-feminine"):
-        return "values-" + name[: -len("-feminine")]
-    if name.endswith("-masculine"):
-        return "values-" + name[: -len("-masculine")]
-    return None
-
-
-def main() -> int:
-    english = load_strings("values")
-    aliases = alias_values_duplicates(english)
-    aliased = rewrite_aliases_in_values(aliases)
-    print(f"aliased duplicate English keys in values/: {aliased}")
-
-    english = load_strings("values")  # reload after aliases
-    removed_total = 0
-    for folder in locale_folders():
-        loc_strings = load_strings(folder)
-        parent_name = base_folder(folder)
-        parent = load_strings(parent_name) if parent_name and os.path.isdir(os.path.join(RESOURCE_ROOT, parent_name)) else {}
-        drop: set[str] = set()
-        for name, text in loc_strings.items():
-            if text.strip().startswith("@string/"):
+        for d in definitions(path, data):
+            if not path.startswith(CATALOG):
+                outside.add(d.name)
                 continue
-            en = english.get(name)
-            if en is None:
+            if d.qualifier in table[d.name]:
+                raise ValueError(f"duplicate {d.name} in {d.qualifier}: {path}")
+            table[d.name][d.qualifier] = d
+
+    # Alias graph may already contain cycles or configuration-dependent targets.
+    # Shield every key with aliases/nonplain declarations and every target that
+    # could be selected from a pre-existing alias. No need to evaluate an
+    # unsound guessed fallback chain to prove the remaining candidates.
+    alias_targets = {d.alias for defs in table.values() for d in defs.values() if d.alias}
+    eligible = {
+        name: defs for name, defs in table.items()
+        if name not in outside and name not in alias_targets
+        and not any(fnmatchcase(name, pattern) for pattern in protect)
+        and "values" in defs and all(d.literal is not None for d in defs.values())
+    }
+    groups = defaultdict(list)
+    replacements = defaultdict(list)
+    aliases, removed = {}, []
+    # Remove only globally constant exact values. Resolve this first; alias
+    # grouping will no longer require a redundant qualifier on either key.
+    effective_maps = {}
+    for name, defs in eligible.items():
+        values = {d.literal for d in defs.values()}
+        keep = dict(defs)
+        if len(values) == 1:
+            for q, d in defs.items():
+                if q == "values":
+                    continue
+                replacements[d.path].append((d.start, d.end, b""))
+                removed.append((name, q))
+                del keep[q]
+        effective_maps[name] = keep
+
+    for name, defs in effective_maps.items():
+        groups[tuple(sorted((q, d.literal) for q, d in defs.items()))].append(name)
+
+    # Equal maps prove current resolved values, not semantic ownership or APK
+    # size improvement. AAPT2 already pools identical literal bytes. Report
+    # candidates; only a human-reviewed explicit pair may change into aliases.
+    alias_groups = [sorted(group) for group in groups.values() if len(group) > 1]
+    for group in alias_groups:
+        canon = min(group, key=lambda n: (not n.startswith("hc_"), len(n), n))
+        aliases.update({name: canon for name in group if name != canon})
+
+    for name, target in sorted(reviewed_aliases.items()):
+        if name == target or target in reviewed_aliases:
+            raise ValueError(f"reviewed alias chain/cycle: {name} -> {target}")
+        if name not in effective_maps or target not in effective_maps:
+            raise ValueError(f"unsafe or protected alias: {name} -> {target}")
+        if {q:d.literal for q,d in effective_maps[name].items()} != {q:d.literal for q,d in effective_maps[target].items()}:
+            raise ValueError(f"alias qualifier/literal mismatch: {name} -> {target}")
+        ref = ("@string/" + target).encode()
+        for d in effective_maps[name].values():
+            replacements[d.path].append((d.body_start, d.body_end, ref))
+
+    updated = {}
+    for path, edits in replacements.items():
+        current = files[path]
+        last = len(current)
+        for start, end, value in sorted(edits, reverse=True):
+            if not (0 <= start <= end <= last):
+                raise ValueError(f"overlapping edits {path}")
+            current = current[:start] + value + current[end:]
+            last = start
+        # Reparse and verify syntax before returning any edits.
+        list(definitions(path, current))
+        if current != files[path]:
+            updated[path] = current
+    actual_aliases = sum(v.startswith(b"@string/") for edits in replacements.values() for _, _, v in edits)
+
+    # Independent structural proof of output: keep all resource keys; any
+    # removed override must be universally identical, any added alias must
+    # point directly at an exact qualifier-compatible literal definition.
+    after = defaultdict(dict)
+    for path, content in files.items():
+        if path.startswith(CATALOG):
+            for d in definitions(path, updated.get(path, content)):
+                if d.qualifier in after[d.name]:
+                    raise ValueError(f"duplicate output {d.name} {d.qualifier}")
+                after[d.name][d.qualifier] = d
+    if set(after) != set(table):
+        raise ValueError("resource keys changed")
+    for name, defs in table.items():
+        for q, before in defs.items():
+            current = after[name].get(q)
+            if current is None:
+                if q == "values" or len({d.literal for d in defs.values()}) != 1 or before.literal is None:
+                    raise ValueError(f"unproven deletion: {name} {q}")
                 continue
-            nloc, nen = norm(text), norm(en)
-            if nloc == nen:
-                drop.add(name)
+            if current.literal == before.literal and current.alias == before.alias:
                 continue
-            if parent and name in parent and norm(parent[name]) == nloc:
-                drop.add(name)
-        folder_removed = 0
-        for xml_path in glob.glob(os.path.join(RESOURCE_ROOT, folder, "*.xml")):
-            folder_removed += strip_names_from_file(xml_path, drop)
-        removed_total += folder_removed
-        if folder_removed:
-            print(f"  {folder}: removed {folder_removed} inherited/identical strings")
-    print(f"removed locale copies: {removed_total}")
+            if current.alias is None or before.literal is None:
+                raise ValueError(f"unproven change: {name} {q}")
+            target = current.alias
+            if {k:d.literal for k,d in effective_maps[name].items()} != {k:d.literal for k,d in effective_maps[target].items()}:
+                raise ValueError(f"unproven alias: {name} -> {target}")
+            # Target is always literal; no chain, cycle or locale mismatch.
+            if any(d.literal is None for d in after[target].values()):
+                raise ValueError(f"alias target changed: {target}")
+
+    stats = {
+        "catalog_keys": len(table), "catalog_definitions": sum(map(len, table.values())),
+        "qualifier_count": len({q for d in table.values() for q in d}),
+        "cross_module_names_protected": len(set(table) & outside),
+        "excluded_names_total": len(table) - len(eligible),
+        "excluded_reason_counts_nonexclusive": {
+            "missing_default": sum("values" not in defs for defs in table.values()),
+            "nonliteral_or_attribute_or_format": sum(any(d.literal is None for d in defs.values()) for defs in table.values()),
+            "existing_alias_target": len(set(table) & alias_targets),
+            "outside_catalog": len(set(table) & outside),
+        },
+        "equivalent_alias_key_candidates": len(aliases),
+        "candidate_alias_groups": alias_groups,
+        "reviewed_alias_pairs_applied": len(reviewed_aliases),
+        "protected_explicit_keys": sum(any(fnmatchcase(k,p) for p in protect) for k in table),
+        "alias_definitions_rewritten": actual_aliases,
+        "identical_overrides_removed": len(removed),
+        "override_candidates": [{"key": name, "qualifier": q} for name, q in sorted(removed)],
+        "changed_files": len(updated),
+        "xml_bytes_removed": sum(len(files[p]) - len(v) for p,v in updated.items()),
+    }
+    return updated, stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--ref", help="audit an immutable git commit/tree without checking it out")
+    parser.add_argument("--apply", action="store_true", help="apply the proven edits to a complete checkout")
+    parser.add_argument("--alias-map", type=Path, help="reviewed JSON source->target map; aliases are otherwise report-only")
+    parser.add_argument("--protect-key", action="append", default=[], metavar="GLOB", help="exclude deliberately distinct or special resource names (repeatable)")
+    args = parser.parse_args()
+    if args.ref and args.apply:
+        parser.error("--ref is read-only")
+    files = read_files(args.repo, args.ref)
+    reviewed = json.loads(args.alias_map.read_text(encoding="utf-8")) if args.alias_map else {}
+    updated, stats = analyze(files, reviewed, args.protect_key)
+    print(json.dumps({"mode": "apply" if args.apply else "dry-run", **stats}, indent=2))
+    if args.apply:
+        # Validate all inputs again before the first write.
+        for path, original in files.items():
+            if (args.repo / path).read_bytes() != original:
+                raise ValueError(f"concurrent modification: {path}")
+        for path, value in updated.items():
+            (args.repo / path).write_bytes(value)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, ET.ParseError, expat.ExpatError, subprocess.CalledProcessError) as exc:
+        print(f"Linker refused: {exc}", file=sys.stderr)
+        sys.exit(1)
