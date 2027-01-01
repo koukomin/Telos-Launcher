@@ -1658,7 +1658,9 @@ public partial class MainWindow : Window
                     ? $"Desktop package v{info.DesktopLatestVersion} has no verified checksum; installation disabled."
                     : info.DesktopUpdateAvailable
                         ? $"Desktop VM update: v{runningVer} → v{info.DesktopLatestVersion} · {info.DesktopAssetName}{sizeMb}"
-                        : $"Desktop VM v{runningVer} · Latest host release v{info.DesktopLatestVersion}.";
+                        : $"Desktop VM v{runningVer} · Known host release v{info.DesktopLatestVersion}.";
+                if (info.DesktopDiscoveryIncomplete)
+                    DesktopUpdateStatusText.Text += " Host discovery incomplete; newer packages may exist.";
             }
             else
             {

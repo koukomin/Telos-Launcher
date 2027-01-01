@@ -26,7 +26,8 @@ internal static class TelosReleaseVersion
         version = new Version(0, 0, 0);
         if (text == null) return false;
         var match = Regex.Match(text, @"^desktop-v(2\.0\.[0-9]+)-[0-9a-f]{40}$", RegexOptions.CultureInvariant);
-        return match.Success && TryParseVersion(match.Groups[1].Value, out version);
+        return match.Success && TryParseVersion(match.Groups[1].Value, out version) &&
+            version.Build is > 0 and < 65535;
     }
     internal static bool IsSha256(string? text) => text?.Length == 64 && text.All(Uri.IsHexDigit);
 
@@ -50,6 +51,8 @@ internal sealed class TelosReleaseClient(HttpClient client)
     internal const string WebRoot = "https://github.com/koukomin/Telos-Launcher/releases";
     private const int PageSize = 100;
     private const int MaxPages = 8;
+    private const int MaxHostTagLookups = 24;
+    private const string GitApiRoot = "https://api.github.com/repos/koukomin/Telos-Launcher/git";
     private const int MaxJsonBytes = 16 * 1024 * 1024;
     private const int MaxChecksumsBytes = 256 * 1024;
     internal const long MaxDesktopBytes = 4L * 1024 * 1024 * 1024;
@@ -81,80 +84,193 @@ internal sealed class TelosReleaseClient(HttpClient client)
         deadline.CancelAfter(TimeSpan.FromSeconds(90));
         var token = deadline.Token;
         string apkName = ApkName(abi);
-        TelosReleaseAsset? android = null, desktop = null;
+        TelosReleaseAsset? android = null;
         Version? newestAndroid = null;
         Uri? prebuilt = null;
 
-        void Accept(JsonElement item)
+        void AcceptAndroid(JsonElement item)
         {
             if (item.ValueKind != JsonValueKind.Object || !Published(item)) return;
             string? tag = String(item, "tag_name");
             bool isAndroid = TelosReleaseVersion.TryParseAndroidTag(tag, out var version) &&
                 item.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.False;
-            if (isAndroid)
+            if (!isAndroid) return;
+            if (newestAndroid == null || version > newestAndroid) newestAndroid = version;
+            var apk = FindAsset(item, tag!, version, n => n == apkName, TelosApkVerifier.MaxApkBytes);
+            if (apk != null && (android == null || apk.Version > android.Version))
             {
-                if (newestAndroid == null || version > newestAndroid) newestAndroid = version;
-                var apk = FindAsset(item, tag!, version, n => n == apkName, TelosApkVerifier.MaxApkBytes);
-                if (apk != null && (android == null || apk.Version > android.Version))
-                {
-                    android = apk;
-                    string guest = abi == "arm64-v8a" ? "arm64" : "x86_64";
-                    prebuilt = FindAsset(item, tag!, version, n => n == $"android-base-{guest}.qcow2",
-                        long.MaxValue)?.Url;
-                }
-            }
-            else if (hostRid != null && TelosReleaseVersion.TryParseDesktopTag(tag, out var hostVersion))
-            {
-                // Desktop is its own lane, intentionally published with latest=false,
-                // prerelease=true so Android package managers never select its assets.
-                string stem = $"telos-android-vm-{hostRid}-{hostVersion}";
-                string preferred = hostRid.StartsWith("win-", StringComparison.Ordinal) ? stem + "-setup.exe" :
-                    hostRid.StartsWith("osx-", StringComparison.Ordinal) ? stem + ".dmg" :
-                    hostRid.StartsWith("linux-", StringComparison.Ordinal) ? stem + ".AppImage" : "";
-                string portable = hostRid.StartsWith("win-", StringComparison.Ordinal) ? stem + "-portable.zip" :
-                    hostRid.StartsWith("linux-", StringComparison.Ordinal) ? stem + "-portable.tar.gz" : "";
-                if (preferred.Length == 0) return;
-                var asset = FindAsset(item, tag!, hostVersion, n => n == preferred, MaxDesktopBytes)
-                    ?? (portable.Length == 0 ? null : FindAsset(item, tag!, hostVersion, n => n == portable, MaxDesktopBytes));
-                if (asset != null && (desktop == null || asset.Version > desktop.Version)) desktop = asset;
+                android = apk;
+                string guest = abi == "arm64-v8a" ? "arm64" : "x86_64";
+                prebuilt = FindAsset(item, tag!, version, n => n == $"android-base-{guest}.qcow2",
+                    long.MaxValue)?.Url;
             }
         }
 
-        // GitHub's latest endpoint is the canonical Android lane. Its absence
-        // or missing ABI triggers a bounded search of published release pages.
+        // Guest selection keeps the existing latest/compatible Android lane.
+        // Never scan Android releases simply to find an independently published host.
         using (var latest = await GetAsync(new Uri(ApiRoot + "/latest"), api: true, token))
         {
             if (latest.StatusCode != HttpStatusCode.NotFound)
             {
                 EnsureSuccess(latest);
                 using var doc = JsonDocument.Parse(await ReadBoundedAsync(latest, MaxJsonBytes, token));
-                Accept(doc.RootElement);
-                if (hostRid == null && android != null)
-                    return new TelosReleaseSelection(android, newestAndroid, null, prebuilt);
+                AcceptAndroid(doc.RootElement);
             }
         }
+        if (android == null)
+        {
+            for (int page = 1; page <= MaxPages; page++)
+            {
+                using var response = await GetAsync(new Uri($"{ApiRoot}?per_page={PageSize}&page={page}"), api: true, token);
+                EnsureSuccess(response);
+                using var doc = JsonDocument.Parse(await ReadBoundedAsync(response, MaxJsonBytes, token));
+                if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                    throw new InvalidDataException("GitHub release list is invalid.");
+                foreach (var item in doc.RootElement.EnumerateArray()) AcceptAndroid(item);
+                if (android != null || doc.RootElement.GetArrayLength() < PageSize) break;
+            }
+        }
+        if (hostRid == null) return new TelosReleaseSelection(android, newestAndroid, null, prebuilt);
 
+        // A host can be months older than every Android release in those pages.
+        // The official Git reference index is independent of release creation date.
         try
         {
+            var (desktop, incomplete) = await FindDesktopByRefsAsync(hostRid, token);
+            return new TelosReleaseSelection(android, newestAndroid, desktop, prebuilt, incomplete);
+        }
+        catch (HttpRequestException ex) when ((int?)ex.StatusCode == 429)
+        {
+            // Do not immediately spend extra requests after an explicit rate limit.
+            return new TelosReleaseSelection(android, newestAndroid, null, prebuilt, true);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && IsDiscoveryFailure(ex))
+        {
+            // Compatibility fallback if the matching-ref endpoint is unavailable.
+            // Verify each candidate's exact lightweight ref independently; never
+            // accept a release's target_commitish or a URL as a substitute.
+            try
+            {
+                var (desktop, incomplete) = await FindDesktopInRecentReleasesAsync(hostRid, token);
+                return new TelosReleaseSelection(android, newestAndroid, desktop, prebuilt, incomplete);
+            }
+            catch (Exception fallback) when (!ct.IsCancellationRequested && IsDiscoveryFailure(fallback))
+            {
+                // A failed host query must not discard an already known Android release.
+                return new TelosReleaseSelection(android, newestAndroid, null, prebuilt, true);
+            }
+        }
+    }
+
+    private static bool IsDiscoveryFailure(Exception ex) =>
+        ex is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or JsonException;
+
+    private static bool HasVerifiedDesktopRef(JsonElement item, string tag)
+    {
+        if (item.ValueKind != JsonValueKind.Object || String(item, "ref") != "refs/tags/" + tag ||
+            !TelosReleaseVersion.TryParseDesktopTag(tag, out _) ||
+            !item.TryGetProperty("object", out var target) || target.ValueKind != JsonValueKind.Object)
+            return false;
+        // The host publisher creates a lightweight tag at the source commit.
+        return String(target, "type") == "commit" && String(target, "sha") == tag[^40..];
+    }
+
+    private static TelosReleaseAsset? FindDesktopAsset(JsonElement item, string tag, Version version, string hostRid)
+    {
+        if (item.ValueKind != JsonValueKind.Object || !Published(item) || String(item, "tag_name") != tag)
+            return null;
+        // Only exact host package names, with the independent version embedded.
+        string stem = $"telos-android-vm-{hostRid}-{version}";
+        string preferred = hostRid.StartsWith("win-", StringComparison.Ordinal) ? stem + "-setup.exe" :
+            hostRid.StartsWith("osx-", StringComparison.Ordinal) ? stem + ".dmg" :
+            hostRid.StartsWith("linux-", StringComparison.Ordinal) ? stem + ".AppImage" : "";
+        string portable = hostRid.StartsWith("win-", StringComparison.Ordinal) ? stem + "-portable.zip" :
+            hostRid.StartsWith("linux-", StringComparison.Ordinal) ? stem + "-portable.tar.gz" : "";
+        if (preferred.Length == 0) return null;
+        return FindAsset(item, tag, version, n => n == preferred, MaxDesktopBytes)
+            ?? (portable.Length == 0 ? null : FindAsset(item, tag, version, n => n == portable, MaxDesktopBytes));
+    }
+
+    private async Task<(TelosReleaseAsset? Asset, bool Incomplete)> FindDesktopByRefsAsync(
+        string hostRid, CancellationToken ct)
+    {
+        using var response = await GetAsync(new Uri(GitApiRoot + "/matching-refs/tags/desktop-v"), api: true, ct);
+        EnsureSuccess(response);
+        using var doc = JsonDocument.Parse(await ReadBoundedAsync(response, MaxJsonBytes, ct));
+        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException("GitHub host tag index is invalid.");
+        var tags = new Dictionary<string, Version>(StringComparer.Ordinal);
+        bool incomplete = false;
+        foreach (var item in doc.RootElement.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            const string prefix = "refs/tags/";
+            string? reference = String(item, "ref");
+            if (reference == null || !reference.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            string tag = reference[prefix.Length..];
+            if (!TelosReleaseVersion.TryParseDesktopTag(tag, out var version)) continue;
+            if (!HasVerifiedDesktopRef(item, tag)) { incomplete = true; continue; }
+            tags[tag] = version;
+        }
+        int lookedUp = 0;
+        foreach (var group in tags.GroupBy(x => x.Value).OrderByDescending(x => x.Key))
+        {
+            // Run number is unique by design. Conflicting same-version tags
+            // cannot be ordered reliably; never offer an arbitrary package.
+            if (group.Count() != 1) { incomplete = true; continue; }
+            if (lookedUp++ >= MaxHostTagLookups) return (null, true);
+            string tag = group.Single().Key;
+            using var release = await GetAsync(new Uri(ApiRoot + "/tags/" + tag), api: true, ct);
+            if (release.StatusCode == HttpStatusCode.NotFound) continue; // tag not published yet
+            EnsureSuccess(release);
+            using var releaseDoc = JsonDocument.Parse(await ReadBoundedAsync(release, MaxJsonBytes, ct));
+            if (releaseDoc.RootElement.ValueKind != JsonValueKind.Object || String(releaseDoc.RootElement, "tag_name") != tag)
+                throw new InvalidDataException("GitHub returned a different host release tag.");
+            var asset = FindDesktopAsset(releaseDoc.RootElement, tag, group.Key, hostRid);
+            if (asset != null) return (asset, incomplete);
+        }
+        return (null, incomplete);
+    }
+
+    private async Task<(TelosReleaseAsset? Asset, bool Incomplete)> FindDesktopInRecentReleasesAsync(
+        string hostRid, CancellationToken ct)
+    {
+        var candidates = new Dictionary<string, TelosReleaseAsset>(StringComparer.Ordinal);
+        // Fallback is deliberately bounded. Report incomplete discovery if old
+        // host tags may not be represented rather than claim no update exists.
+        bool incomplete = false;
         for (int page = 1; page <= MaxPages; page++)
         {
-            using var response = await GetAsync(new Uri($"{ApiRoot}?per_page={PageSize}&page={page}"), api: true, token);
+            using var response = await GetAsync(new Uri($"{ApiRoot}?per_page={PageSize}&page={page}"), api: true, ct);
             EnsureSuccess(response);
-            using var doc = JsonDocument.Parse(await ReadBoundedAsync(response, MaxJsonBytes, token));
+            using var doc = JsonDocument.Parse(await ReadBoundedAsync(response, MaxJsonBytes, ct));
             if (doc.RootElement.ValueKind != JsonValueKind.Array)
                 throw new InvalidDataException("GitHub release list is invalid.");
-            foreach (var item in doc.RootElement.EnumerateArray()) Accept(item);
-            if (doc.RootElement.GetArrayLength() < PageSize ||
-                android != null && (hostRid == null || desktop != null)) break;
+            foreach (var item in doc.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                string? tag = String(item, "tag_name");
+                if (!TelosReleaseVersion.TryParseDesktopTag(tag, out var version)) continue;
+                var candidate = FindDesktopAsset(item, tag!, version, hostRid);
+                if (candidate != null) candidates[tag!] = candidate;
+            }
+            if (doc.RootElement.GetArrayLength() < PageSize) break;
+            if (page == MaxPages) incomplete = true;
         }
-        }
-        catch (Exception ex) when (hostRid != null && android != null && !ct.IsCancellationRequested &&
-            ex is HttpRequestException or OperationCanceledException or IOException or InvalidDataException)
+        int lookedUp = 0;
+        foreach (var group in candidates.Values.GroupBy(x => x.Version).OrderByDescending(x => x.Key))
         {
-            // Host discovery is independent; preserve already known Android release on an API outage.
-            return new TelosReleaseSelection(android, newestAndroid, desktop, prebuilt, true);
+            if (group.Count() != 1) { incomplete = true; continue; }
+            if (lookedUp++ >= MaxHostTagLookups) return (null, true);
+            var candidate = group.Single();
+            using var reference = await GetAsync(new Uri(GitApiRoot + "/ref/tags/" + candidate.Tag), api: true, ct);
+            if (reference.StatusCode == HttpStatusCode.NotFound) { incomplete = true; continue; }
+            EnsureSuccess(reference);
+            using var doc = JsonDocument.Parse(await ReadBoundedAsync(reference, MaxJsonBytes, ct));
+            if (HasVerifiedDesktopRef(doc.RootElement, candidate.Tag)) return (candidate, incomplete);
+            incomplete = true;
         }
-        return new TelosReleaseSelection(android, newestAndroid, desktop, prebuilt);
+        return (null, incomplete);
     }
 
     private static bool Published(JsonElement item) =>

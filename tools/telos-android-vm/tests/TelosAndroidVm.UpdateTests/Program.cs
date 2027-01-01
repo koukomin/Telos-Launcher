@@ -17,6 +17,8 @@ internal static class Program
         try
         {
             await Run("published stable Android vs partial latest, separate desktop tags", TestReleaseSelection);
+            await Run("independent host tag index survives unlimited Android releases", TestHostTagIndex);
+            await Run("host tag index outage uses individually verified fallback refs", TestHostTagFallback);
             await Run("rate limit and offline errors are explicit", TestNetworkFailure);
             await Run("checksums exact basename and conflicting metadata", TestChecksums);
             await Run("bounded download, safe redirect, interruption cleanup", () => TestDownloads(work));
@@ -79,6 +81,9 @@ internal static class Program
     private static object Release(string tag, bool draft, bool pre, params object[] assets) =>
         new { tag_name = tag, draft, prerelease = pre, published_at = "2026-12-30T12:00:00Z", assets };
 
+    private static object HostRef(string tag, string? commit = null, string type = "commit") =>
+        new { @ref = "refs/tags/" + tag, @object = new { type, sha = commit ?? tag[^40..] } };
+
     private static async Task TestReleaseSelection()
     {
         const string latest = "v1.46.538", compatible = "v1.46.537",
@@ -86,6 +91,10 @@ internal static class Program
         object armOnly = Release(latest, false, false, Asset(latest, "telos-arm64-v8a.apk"));
         var handler = new MockHandler(req => req.RequestUri!.AbsolutePath.EndsWith("/latest")
             ? Json(armOnly)
+            : req.RequestUri.AbsolutePath.EndsWith("/matching-refs/tags/desktop-v")
+                ? Json(new[] { HostRef(host) })
+            : req.RequestUri.AbsolutePath.EndsWith("/releases/tags/" + host)
+                ? Json(Release(host, false, true, Asset(host, "telos-android-vm-linux-x64-2.0.12.AppImage")))
             : Json(new[]
             {
                 Release("v9.0.0", true, false, Asset("v9.0.0", "telos-x86_64.apk")),
@@ -114,6 +123,79 @@ internal static class Program
             : Json(Array.Empty<object>()));
         using var other2 = new HttpClient(malicious2);
         Assert((await new TelosReleaseClient(other2).FindAsync("x86_64", null)).AndroidApk == null);
+    }
+
+    private static async Task TestHostTagIndex()
+    {
+        const string latest = "v1.46.2538", good = "desktop-v2.0.9-0123456789abcdef0123456789abcdef01234567",
+            wrongArch = "desktop-v2.0.12-0123456789abcdef0123456789abcdef01234567",
+            draft = "desktop-v2.0.11-0123456789abcdef0123456789abcdef01234567",
+            missing = "desktop-v2.0.10-0123456789abcdef0123456789abcdef01234567",
+            forged = "desktop-v2.0.20-0123456789abcdef0123456789abcdef01234567";
+        var h = new MockHandler(req =>
+        {
+            string path = req.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/latest")) return Json(Release(latest, false, false, Asset(latest, "telos-x86_64.apk")));
+            if (path.EndsWith("/matching-refs/tags/desktop-v"))
+                return Json(new[] { HostRef(good), HostRef(missing), HostRef(forged, new string('a', 40)), HostRef(draft), HostRef(wrongArch) });
+            if (path.EndsWith("/tags/" + wrongArch))
+                return Json(Release(wrongArch, false, true, Asset(wrongArch, "telos-android-vm-win-arm64-2.0.12-setup.exe")));
+            if (path.EndsWith("/tags/" + draft))
+                return Json(Release(draft, true, true, Asset(draft, "telos-android-vm-linux-x64-2.0.11.AppImage")));
+            if (path.EndsWith("/tags/" + missing)) return new HttpResponseMessage(HttpStatusCode.NotFound);
+            if (path.EndsWith("/tags/" + good))
+                return Json(Release(good, false, true, Asset(good, "telos-android-vm-linux-x64-2.0.9.AppImage")));
+            throw new Exception("Host selection must neither query forged references nor scan Android release pages.");
+        });
+        using var http = new HttpClient(h);
+        var selected = await new TelosReleaseClient(http).FindAsync("x86_64", "linux-x64");
+        Assert(selected.AndroidApk?.Tag == latest && selected.Desktop?.Tag == good);
+        Assert(selected.DesktopDiscoveryIncomplete); // mismatched source was rejected
+        Assert(h.Requests.Count == 6);
+
+        // A release response cannot change what exact host tag was requested.
+        var mismatch = new MockHandler(req =>
+        {
+            string path = req.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/latest")) return Json(Release(latest, false, false, Asset(latest, "telos-x86_64.apk")));
+            if (path.EndsWith("/matching-refs/tags/desktop-v")) return Json(new[] { HostRef(good) });
+            if (path.EndsWith("/tags/" + good))
+                return Json(Release(forged, false, true, Asset(forged, "telos-android-vm-linux-x64-2.0.20.AppImage")));
+            return Json(Array.Empty<object>());
+        });
+        using var mh = new HttpClient(mismatch);
+        selected = await new TelosReleaseClient(mh).FindAsync("x86_64", "linux-x64");
+        Assert(selected.AndroidApk?.Tag == latest && selected.Desktop == null);
+    }
+
+    private static async Task TestHostTagFallback()
+    {
+        const string latest = "v1.46.2538", good = "desktop-v2.0.9-0123456789abcdef0123456789abcdef01234567",
+            bad = "desktop-v2.0.10-0123456789abcdef0123456789abcdef01234567";
+        var h = new MockHandler(req =>
+        {
+            string path = req.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/latest")) return Json(Release(latest, false, false, Asset(latest, "telos-x86_64.apk")));
+            if (path.EndsWith("/matching-refs/tags/desktop-v")) return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+            if (path.EndsWith("/ref/tags/" + good)) return Json(HostRef(good));
+            if (path.EndsWith("/ref/tags/" + bad)) return Json(HostRef(bad, new string('f', 40)));
+            return Json(new[]
+            {
+                Release(bad, false, true, Asset(bad, "telos-android-vm-linux-x64-2.0.10.AppImage")),
+                Release(good, false, true, Asset(good, "telos-android-vm-linux-x64-2.0.9.AppImage"))
+            });
+        });
+        using var http = new HttpClient(h);
+        var selected = await new TelosReleaseClient(http).FindAsync("x86_64", "linux-x64");
+        Assert(selected.AndroidApk?.Tag == latest && selected.Desktop?.Tag == good && selected.DesktopDiscoveryIncomplete);
+        Assert(h.Requests.Any(u => u.AbsolutePath.EndsWith("/ref/tags/" + bad)));
+
+        var rateLimited = new MockHandler(req => req.RequestUri!.AbsolutePath.EndsWith("/latest")
+            ? Json(Release(latest, false, false, Asset(latest, "telos-x86_64.apk")))
+            : new HttpResponseMessage((HttpStatusCode)429));
+        using var rh = new HttpClient(rateLimited);
+        selected = await new TelosReleaseClient(rh).FindAsync("x86_64", "linux-x64");
+        Assert(selected.AndroidApk?.Tag == latest && selected.Desktop == null && selected.DesktopDiscoveryIncomplete);
     }
 
     private static async Task TestNetworkFailure()
@@ -218,6 +300,8 @@ internal static class Program
         Assert(!TelosReleaseVersion.IsDesktopUpdate(new Version(2, 0, 12), new Version(2, 0, 11)));
         Assert(!TelosReleaseVersion.TryParseAndroidTag("desktop-v2.0.1-0123456789abcdef0123456789abcdef01234567", out _));
         Assert(!TelosReleaseVersion.TryParseAndroidTag("v1.46.538-beta", out _));
+        Assert(!TelosReleaseVersion.TryParseDesktopTag("desktop-v2.0.0-0123456789abcdef0123456789abcdef01234567", out _));
+        Assert(!TelosReleaseVersion.TryParseDesktopTag("desktop-v2.0.65535-0123456789abcdef0123456789abcdef01234567", out _));
         return Task.CompletedTask;
     }
 
