@@ -1,0 +1,2 @@
+- fix(media): music/tv/video/hub queue policy, confirmations, i18n and accessibility
+- fix(media): photos/docs/trim states, confirmations, i18n and accessibility
