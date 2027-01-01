@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">השארת הנתונים פעילים במהלך הפעלה והעברות</string>
+    <string name="battery_protect_active_data_summary">הנתונים הסלולריים יישארו פעילים כל עוד מזוהים הורדות של Telos, השמעת שמע או תעבורה ברשת הסלולרית. הנתונים יכובו לאחר 30 שניות ללא פעילות. אם לא ניתן לבדוק את הפעילות, הנתונים יישארו פעילים; ייתכן שחלק מהזרמות של אפליקציות אחרות לא יזוהו.</string>
+    <string name="battery_weather_owned_data_summary">המיקום מופעל למשך כ־45 שניות. הנתונים הסלולריים מופעלים מחדש באופן זמני רק אם Telos כיבה אותם בפרק הזמן הנוכחי שבו המסך כבוי.</string>
+    <string name="battery_sync_owned_data_summary">מתבצעת בקשת סנכרון חשבונות. הנתונים הסלולריים מופעלים מחדש באופן זמני רק אם Telos כיבה אותם בפרק הזמן הנוכחי שבו המסך כבוי.</string>
+</resources>

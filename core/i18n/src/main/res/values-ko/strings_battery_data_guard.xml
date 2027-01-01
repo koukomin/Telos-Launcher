@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">재생 및 전송 중 모바일 데이터 유지</string>
+    <string name="battery_protect_active_data_summary">Telos 다운로드, 오디오 재생 또는 모바일 네트워크 트래픽이 감지되면 모바일 데이터를 켠 상태로 유지합니다. 30초 동안 활동이 없을 때까지 기다린 후 데이터를 끕니다. 활동을 확인할 수 없는 경우에도 데이터를 켜 두며, 일부 외부 앱의 스트리밍은 감지하지 못할 수 있습니다.</string>
+    <string name="battery_weather_owned_data_summary">약 45초 동안 위치 기능을 켭니다. 현재 화면이 꺼져 있는 동안 Telos가 모바일 데이터를 껐다면 그때만 일시적으로 다시 켭니다.</string>
+    <string name="battery_sync_owned_data_summary">계정 동기화를 요청합니다. 현재 화면이 꺼져 있는 동안 Telos가 모바일 데이터를 껐다면 그때만 일시적으로 다시 켭니다.</string>
+</resources>

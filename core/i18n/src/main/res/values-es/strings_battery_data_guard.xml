@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mantener los datos móviles activos durante la reproducción y las transferencias</string>
+    <string name="battery_protect_active_data_summary">Mantiene los datos móviles activos cuando se detectan descargas de Telos, reproducción de audio o tráfico de red móvil. Espera 30 segundos sin actividad antes de apagar los datos. Si no se puede comprobar la actividad, los datos permanecen activos; algunas transmisiones externas podrían no detectarse.</string>
+    <string name="battery_weather_owned_data_summary">Activa la ubicación durante unos 45 segundos. Los datos móviles solo se restablecen temporalmente si Telos los desactivó durante este periodo con la pantalla apagada.</string>
+    <string name="battery_sync_owned_data_summary">Solicita la sincronización de la cuenta. Los datos móviles solo se restablecen temporalmente si Telos los desactivó durante este periodo con la pantalla apagada.</string>
+</resources>

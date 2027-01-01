@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Mantieni attivi i dati mobili durante la riproduzione e i trasferimenti</string>
+    <string name="battery_protect_active_data_summary">Mantiene attivi i dati mobili quando rileva download di Telos, riproduzione audio o traffico sulla rete mobile. Attende 30 secondi senza attività prima di disattivare i dati. Se non è possibile verificare l’attività, i dati restano attivi; alcuni flussi esterni potrebbero non essere rilevati.</string>
+    <string name="battery_weather_owned_data_summary">Attiva la posizione per circa 45 secondi. I dati mobili vengono ripristinati temporaneamente solo se Telos li ha disattivati durante l’attuale periodo a schermo spento.</string>
+    <string name="battery_sync_owned_data_summary">Richiede la sincronizzazione dell’account. I dati mobili vengono ripristinati temporaneamente solo se Telos li ha disattivati durante l’attuale periodo a schermo spento.</string>
+</resources>
