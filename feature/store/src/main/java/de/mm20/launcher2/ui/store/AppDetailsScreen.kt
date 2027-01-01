@@ -192,7 +192,12 @@ fun AppDetailsScreen(itemId: String) {
                     }
                 }
             }
-            if (screenshotUrls.isNotEmpty()) {
+            val fdroidSource = item.source as? AppSource.FDroid
+            if (fdroidSource != null) {
+                item(key = "fdroid-media:${fdroidSource.repoUrl}:${fdroidSource.packageName}") {
+                    StoreFdroidMediaCarousel(fdroidSource, item.displayName, screenshotUrls)
+                }
+            } else if (screenshotUrls.isNotEmpty()) {
                 item {
                     Card(stringResource(I18nR.string.cfit_store_screenshots)) {
                         LazyRow(
