@@ -2,6 +2,8 @@ package de.mm20.launcher2.data.store.installer
 
 import de.mm20.launcher2.store.installer.*
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.*
@@ -81,6 +83,18 @@ class KtorDownloaderTest {
             assertEquals(f.size, result.file.length())
             assertTrue("Expected a Range request; requests=${f.requests}", f.requests.any { it > 0 })
             assertTrue("Unexpected bytes in resumed APK", result.file.readBytes().all { it == 42.toByte() })
+        }
+    }
+
+    @Test fun pauseBeforeStartingDoesNotOpenAnyNetworkRequestUntilResume() = runBlocking {
+        Fixture(128L * 1024).use { f ->
+            f.downloader.pause("prepaused")
+            val job = async { f.downloader.download("https://example.test/paused.apk", "paused.apk", "prepaused") }
+            withTimeout(10_000) { f.downloader.progress.first { it["prepaused"]?.status == StoreDownloadStatus.Paused } }
+            assertTrue(f.requests.isEmpty())
+            f.downloader.resume("prepaused")
+            val result = withTimeout(10_000) { job.await() } as DownloadResult.Success
+            assertEquals(f.size, result.file.length())
         }
     }
 
@@ -247,5 +261,50 @@ class KtorDownloaderTest {
             assertThrows(IOException::class.java) { openDownloadOutput(partial, invalidMetadata, false, "\"v2\"") }
             assertEquals(0L, partial.length())
         } finally { dir.deleteRecursively() }
+    }
+    @Test fun onlyHttpsRedirectsAndNoMetadataCredentialsReachCdn() = runBlocking {
+        val dir = Files.createTempDirectory("telos-apk-redirect").toFile()
+        val requests = mutableListOf<String>()
+        val client = HttpClient(MockEngine { request ->
+            requests += request.url.host
+            assertNull(request.headers[HttpHeaders.Authorization])
+            assertNull(request.headers[HttpHeaders.Cookie])
+            if (request.url.host == "example.test") {
+                respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://cdn.example.test/app.apk"))
+            } else respond("apk", HttpStatusCode.OK, headersOf(HttpHeaders.ContentLength, "3"))
+        }) {
+            defaultRequest {
+                header(HttpHeaders.Authorization, "Bearer fixture")
+                header(HttpHeaders.Cookie, "session=fixture")
+            }
+        }
+        try {
+            val result = withTimeout(10_000) { KtorDownloader(dir, client).download("https://example.test/app.apk", "app.apk") }
+            assertTrue(result is DownloadResult.Success)
+            assertEquals(listOf("example.test", "cdn.example.test"), requests)
+        } finally { client.close(); dir.deleteRecursively() }
+    }
+
+    @Test fun rejectsDowngradeBeforeConnectingAndSignedRepositoryRedirects() = runBlocking {
+        val dir = Files.createTempDirectory("telos-apk-redirect-block").toFile()
+        val requests = mutableListOf<String>()
+        val client = HttpClient(MockEngine { request ->
+            requests += request.url.toString()
+            val location = if (request.url.encodedPath == "/downgrade.apk") {
+                // Assemble the negative fixture without advertising a production cleartext endpoint.
+                java.net.URI("http", "example.test", "/app.apk", null).toString()
+            } else "https://cdn.example.test/app.apk"
+            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, location))
+        })
+        try {
+            val downloader = KtorDownloader(dir, client)
+            val downgrade = withTimeout(10_000) { downloader.download("https://example.test/downgrade.apk", "app.apk") }
+            assertTrue(downgrade is DownloadResult.Failed)
+            val signed = withTimeout(10_000) {
+                downloader.download("https://example.test/signed.apk", "app.apk", redirectPolicy = StoreDownloadRedirectPolicy.NO_REDIRECTS)
+            }
+            assertTrue(signed is DownloadResult.Failed)
+            assertEquals(listOf("https://example.test/downgrade.apk", "https://example.test/signed.apk"), requests)
+        } finally { client.close(); dir.deleteRecursively() }
     }
 }

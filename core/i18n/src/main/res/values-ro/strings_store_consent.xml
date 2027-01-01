@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importați aplicațiile din acest link?</string>
+    <string name="store_link_confirm_message">Adăugați %1$d aplicații din sursele enumerate? Instalarea automată va rămâne dezactivată pentru aceste aplicații.</string>
+    <string name="store_discovery_opt_in">Descoperă automat aplicațiile instalate</string>
+    <string name="store_discovery_opt_in_summary">Trimite numele pachetelor aplicațiilor din afara Play care nu sunt urmărite către depozitele acceptate pentru a căuta actualizări. Instalarea automată este dezactivată pentru aplicațiile nou descoperite.</string>
+</resources>

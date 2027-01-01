@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK pakotne pārsniedz drošo lieluma vai failu skaita ierobežojumu.</string>
+    <string name="store_apk_bundle_unsafe">APK pakotnē ir nedrošs, dublēts vai nepareizi izvietots fails.</string>
+    <string name="store_apk_bundle_invalid">APK pakotnei ir nederīga struktūra, tā ir šifrēta vai izmanto neatbalstītu arhīva formātu.</string>
+    <string name="store_apk_bundle_split_mismatch">APK pakotnē nav pārbaudāma pamata APK vai nesakrīt pakotnes nosaukums, versija vai parakstītāji.</string>
+</resources>

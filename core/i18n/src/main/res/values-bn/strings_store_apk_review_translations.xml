@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK ফাইল পর্যালোচনা</string>
+    <string name="store_apk_review_scope">নির্বাচিত APK ফাইল: %1$d</string>
+    <string name="store_apk_review_caution">এই পরিদর্শন স্থানীয় APK ফাইল পড়ে, অ্যাপের আচরণ বা ডেভেলপারের বিশ্বাসযোগ্যতা যাচাই করে না। SHA-256 ফিঙ্গারপ্রিন্ট বাইট বা সার্টিফিকেট শনাক্ত করে, নিরাপত্তা প্রমাণ করে না। স্বাক্ষরকারীর তুলনা শুধু বর্তমান Android ব্যবহারকারীর জন্য। Android স্বাক্ষরের ধারাবাহিক ইতিহাসসহ ইনস্টলেশনের যোগ্যতা যাচাই করে। বিভক্ত প্যাকেজের মেটাডেটা উপলব্ধ নাও থাকতে পারে।</string>
+    <string name="store_apk_review_file_sha">ফাইলের SHA-256</string>
+    <string name="store_apk_review_signer_sha">বর্তমান স্বাক্ষর সার্টিফিকেটের SHA-256 ফিঙ্গারপ্রিন্ট</string>
+    <string name="store_apk_review_unavailable">উপলব্ধ নয়</string>
+    <string name="store_apk_review_same_signers">পর্যবেক্ষিত বর্তমান স্বাক্ষরকারীদের সেট ইনস্টল করা অ্যাপের সঙ্গে মেলে।</string>
+    <string name="store_apk_review_related_signers">সম্পর্কিত স্বাক্ষর সার্টিফিকেটের ইতিহাস দেখা গেছে। আপডেটের যোগ্যতা যাচাই করা হয়নি।</string>
+    <string name="store_apk_review_different_signers">বর্তমান স্বাক্ষর সার্টিফিকেটগুলো ভিন্ন; স্বাক্ষরের ধারাবাহিকতায় কোনো সরাসরি সম্পর্ক দেখা যায়নি।</string>
+    <string name="store_apk_review_no_visible">এই Android ব্যবহারকারীর জন্য তুলনা করার মতো কোনো দৃশ্যমান ইনস্টল করা অ্যাপ নেই।</string>
+    <string name="store_apk_review_unverified">স্বাক্ষরের তথ্য বা ইনস্টল করা অ্যাপের স্বাক্ষরকারীদের সঙ্গে তুলনা উপলব্ধ নয়।</string>
+    <string name="store_apk_review_manifest_unavailable">এই APK থেকে অনুরোধ করা অনুমতিগুলো পড়া যায়নি। সেগুলো অজানা, শূন্য নয়।</string>
+    <string name="store_apk_review_permissions">এই APK-তে অনুরোধ করা অনুমতি: %1$d</string>
+    <string name="store_apk_review_hide_permissions">অনুমতির নাম লুকান</string>
+    <string name="store_apk_review_show_permissions">সব অনুমতির নাম দেখান</string>
+    <string name="store_apk_review_handoff_failed">কোনো Android প্যাকেজ ইনস্টলার উপলব্ধ নেই।</string>
+</resources>

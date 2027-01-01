@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK फ़ाइलों की समीक्षा करें</string>
+    <string name="store_apk_review_scope">चुनी गई APK फ़ाइलें: %1$d</string>
+    <string name="store_apk_review_caution">यह जाँच स्थानीय APK फ़ाइलें पढ़ती है, ऐप के व्यवहार या डेवलपर की विश्वसनीयता की जाँच नहीं करती। SHA-256 फ़िंगरप्रिंट बाइट या प्रमाणपत्र की पहचान करता है; यह सुरक्षा सिद्ध नहीं करता। हस्ताक्षरकर्ताओं की तुलना केवल वर्तमान Android उपयोगकर्ता के लिए है। Android हस्ताक्षर की वंश-श्रृंखला सहित इंस्टॉलेशन की पात्रता जाँचता है। विभाजित पैकेज का मेटाडेटा उपलब्ध न भी हो सकता है।</string>
+    <string name="store_apk_review_file_sha">फ़ाइल का SHA-256</string>
+    <string name="store_apk_review_signer_sha">वर्तमान हस्ताक्षर प्रमाणपत्रों के SHA-256 फ़िंगरप्रिंट</string>
+    <string name="store_apk_review_unavailable">उपलब्ध नहीं</string>
+    <string name="store_apk_review_same_signers">देखा गया वर्तमान हस्ताक्षरकर्ता समूह इंस्टॉल किए गए ऐप से मेल खाता है।</string>
+    <string name="store_apk_review_related_signers">संबंधित हस्ताक्षर प्रमाणपत्रों का इतिहास देखा गया। अपडेट की पात्रता सत्यापित नहीं है।</string>
+    <string name="store_apk_review_different_signers">वर्तमान हस्ताक्षर प्रमाणपत्र अलग हैं; हस्ताक्षर की वंश-श्रृंखला में कोई सीधा संबंध नहीं देखा गया।</string>
+    <string name="store_apk_review_no_visible">इस Android उपयोगकर्ता के लिए तुलना करने हेतु कोई इंस्टॉल किया गया ऐप दिखाई नहीं देता।</string>
+    <string name="store_apk_review_unverified">हस्ताक्षर की जानकारी या इंस्टॉल किए गए ऐप के हस्ताक्षरकर्ताओं से तुलना उपलब्ध नहीं है।</string>
+    <string name="store_apk_review_manifest_unavailable">इस APK से अनुरोधित अनुमतियाँ पढ़ी नहीं जा सकीं। वे अज्ञात हैं, शून्य नहीं।</string>
+    <string name="store_apk_review_permissions">इस APK में अनुरोधित अनुमतियाँ: %1$d</string>
+    <string name="store_apk_review_hide_permissions">अनुमतियों के नाम छिपाएँ</string>
+    <string name="store_apk_review_show_permissions">सभी अनुमतियों के नाम दिखाएँ</string>
+    <string name="store_apk_review_handoff_failed">कोई Android पैकेज इंस्टॉलर उपलब्ध नहीं है।</string>
+</resources>

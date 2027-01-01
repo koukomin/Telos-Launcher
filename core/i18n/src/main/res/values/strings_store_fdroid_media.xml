@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Published repository screenshots</string>
+    <string name="store_fdroid_media_unavailable">Screenshot unavailable</string>
+    <string name="store_fdroid_media_video">Open published video</string>
+    <string name="store_fdroid_media_video_failed">No app could open this video.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK-bestanden controleren</string>
+    <string name="store_apk_review_scope">Geselecteerde APK-bestanden: %1$d</string>
+    <string name="store_apk_review_caution">Deze controle leest lokale APK-bestanden en beoordeelt niet het gedrag van de app of de betrouwbaarheid van de ontwikkelaar. Een SHA-256-vingerafdruk identificeert de bytes van een bestand of een certificaat, maar bewijst niet dat het veilig is. De vergelijking van ondertekenaars geldt alleen voor de huidige Android-gebruiker. Android controleert of installatie is toegestaan, met inbegrip van de ondertekeningsgeschiedenis. Metadata van gesplitste APK’s zijn mogelijk niet beschikbaar.</string>
+    <string name="store_apk_review_file_sha">SHA-256 van het bestand</string>
+    <string name="store_apk_review_signer_sha">SHA-256-vingerafdrukken van de huidige ondertekeningscertificaten</string>
+    <string name="store_apk_review_unavailable">Niet beschikbaar</string>
+    <string name="store_apk_review_same_signers">De waargenomen set huidige ondertekenaars komt overeen met die van de geïnstalleerde app.</string>
+    <string name="store_apk_review_related_signers">Verwante ondertekeningscertificaatgeschiedenis waargenomen. Niet geverifieerd of bijwerken is toegestaan.</string>
+    <string name="store_apk_review_different_signers">De huidige ondertekeningscertificaten verschillen; er is geen direct verband in de ondertekeningsgeschiedenis waargenomen.</string>
+    <string name="store_apk_review_no_visible">Voor de huidige Android-gebruiker is geen geïnstalleerde app zichtbaar waarmee kan worden vergeleken.</string>
+    <string name="store_apk_review_unverified">Ondertekeningsinformatie of vergelijking met de ondertekenaars van de geïnstalleerde app is niet beschikbaar.</string>
+    <string name="store_apk_review_manifest_unavailable">De door deze APK gevraagde machtigingen konden niet worden gelezen. Ze zijn onbekend, niet nul.</string>
+    <string name="store_apk_review_permissions">Door deze APK gevraagde machtigingen: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Machtigingsnamen verbergen</string>
+    <string name="store_apk_review_show_permissions">Alle machtigingsnamen tonen</string>
+    <string name="store_apk_review_handoff_failed">Er is geen Android-pakketinstallatieprogramma beschikbaar.</string>
+</resources>

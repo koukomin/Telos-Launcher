@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Posnetki zaslona, objavljeni v repozitoriju</string>
+    <string name="store_fdroid_media_unavailable">Posnetek zaslona ni na voljo</string>
+    <string name="store_fdroid_media_video">Odpri objavljeni videoposnetek</string>
+    <string name="store_fdroid_media_video_failed">Nobena aplikacija ni mogla odpreti tega videoposnetka.</string>
+    <string name="store_queue_title">Čakalna vrsta posodobitev (%1$d)</string>
+    <string name="store_queue_process_local">Čakalna vrsta deluje, dokler je proces Store aktiven. Po ponovnem zagonu znova zahtevajte posodobitve; preverjene delne prenose lahko nadaljujete. Namestitev, ki so že bile predane sistemu Android, tukaj ni mogoče preklicati.</string>
+    <string name="store_queue_cancel_all">Prekliči čakajoče posodobitve</string>
+    <string name="store_queue_root_manual">Namestitve prek Root lahko zahtevajo interaktivno zahtevo za pravice naduporabnika. Namestitve v ozadju zahtevajo že pooblaščeni Shizuku, izbran neposredno ali z izrecno izbiro samodejnega načina. Sistemske seje in zunanji namestitveni programi zahtevajo ročno zahtevo.</string>
+</resources>

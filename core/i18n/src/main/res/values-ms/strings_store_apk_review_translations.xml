@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Semak fail APK</string>
+    <string name="store_apk_review_scope">Fail APK yang dipilih: %1$d</string>
+    <string name="store_apk_review_caution">Pemeriksaan ini membaca fail APK setempat, bukan menilai tingkah laku apl atau kebolehpercayaan pembangun. Cap jari SHA-256 mengenal pasti bait fail atau sijil; ia tidak membuktikan keselamatan. Perbandingan penandatangan hanya terpakai kepada pengguna Android semasa. Android menyemak kelayakan pemasangan, termasuk sejarah penandatanganan. Metadata APK terpisah mungkin tidak tersedia.</string>
+    <string name="store_apk_review_file_sha">SHA-256 fail</string>
+    <string name="store_apk_review_signer_sha">Cap jari SHA-256 sijil penandatanganan semasa</string>
+    <string name="store_apk_review_unavailable">Tidak tersedia</string>
+    <string name="store_apk_review_same_signers">Set penandatangan semasa yang dikesan sepadan dengan apl yang dipasang.</string>
+    <string name="store_apk_review_related_signers">Sejarah sijil penandatanganan yang berkaitan dikesan. Kelayakan kemas kini belum disahkan.</string>
+    <string name="store_apk_review_different_signers">Sijil penandatanganan semasa berbeza; tiada hubungan langsung dalam sejarah penandatanganan dikesan.</string>
+    <string name="store_apk_review_no_visible">Tiada apl terpasang yang kelihatan untuk dibandingkan bagi pengguna Android semasa.</string>
+    <string name="store_apk_review_unverified">Maklumat penandatanganan atau perbandingan dengan penandatangan apl terpasang tidak tersedia.</string>
+    <string name="store_apk_review_manifest_unavailable">Kebenaran yang diminta oleh APK ini tidak dapat dibaca. Kebenaran tersebut tidak diketahui, bukannya sifar.</string>
+    <string name="store_apk_review_permissions">Kebenaran yang diminta dalam APK ini: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Sembunyikan nama kebenaran</string>
+    <string name="store_apk_review_show_permissions">Tunjukkan semua nama kebenaran</string>
+    <string name="store_apk_review_handoff_failed">Tiada pemasang pakej Android tersedia.</string>
+</resources>

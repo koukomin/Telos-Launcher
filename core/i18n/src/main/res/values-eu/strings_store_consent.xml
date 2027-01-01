@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Esteka honetatik aplikazioak inportatu?</string>
+    <string name="store_link_confirm_message">Zerrendatutako iturrietatik %1$d aplikazio gehitu? Aplikazio hauen instalazio automatikoa desgaituta mantenduko da.</string>
+    <string name="store_discovery_opt_in">Instalatutako aplikazioak automatikoki aurkitu</string>
+    <string name="store_discovery_opt_in_summary">Bidali jarraitzen ez diren Playtik kanpoko aplikazioen pakete-izenak onartutako biltegietara eguneraketak aurkitzeko. Aurkitu berri diren aplikazioen instalazio automatikoa desgaituta dago.</string>
+</resources>

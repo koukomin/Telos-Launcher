@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Istoricul versiunilor</string>
+    <string name="store_history_read_only">Istoricul sursei este disponibil doar pentru citire. APK-urile anterioare nu au fost verificate de Telos pentru instalare. Deschiderea unei versiuni publicate nu instalează aplicația și nu o readuce la o versiune anterioară.</string>
+    <string name="store_history_pinned">Aplicația este fixată; actualizările automate sunt întrerupte temporar.</string>
+    <string name="store_history_skipped">Versiune omisă: %1$s</string>
+    <string name="store_history_loading">Se încarcă istoricul versiunilor…</string>
+    <string name="store_history_unsupported">Istoricul versiunilor este momentan disponibil doar pentru surse GitHub. Această sursă nu are o listă de istoric acceptată.</string>
+    <string name="store_history_stale">Nu s-a putut reîmprospăta. Se afișează istoricul preluat anterior.</string>
+    <string name="store_history_scope">Până la 30 de înregistrări recente ale versiunilor GitHub, conform setării pentru pre-lansări. Potrivirea APK-urilor folosește filtrele curente.</string>
+    <string name="store_history_fetched">Preluat la %1$s</string>
+    <string name="store_history_cached">Memorat în cache la %1$s</string>
+    <string name="store_history_empty">Nicio versiune publicată nu corespunde setărilor curente.</string>
+    <string name="store_history_more">Este posibil ca pe GitHub să fie disponibile mai multe versiuni publicate.</string>
+    <string name="store_history_refresh">Reîmprospătează istoricul</string>
+    <string name="store_history_prerelease">Pre-lansare</string>
+    <string name="store_history_no_asset">Niciun nume de fișier APK nu corespunde filtrelor curente ale sursei și dispozitivului.</string>
+    <string name="store_history_asset">Nume de fișier APK corespunzător: %1$s</string>
+    <string name="store_history_digest">SHA-256 raportat de sursă (neverificat): %1$s</string>
+    <string name="store_history_open_release">Deschide versiunea publicată în sursă</string>
+    <string name="store_history_access">GitHub a refuzat accesul sau a atins limita de solicitări. Verifică tokenul sau încearcă din nou mai târziu.</string>
+    <string name="store_history_not_accessible">Istoricul versiunilor publicate nu a putut fi accesat. Verifică URL-ul depozitului și permisiunile.</string>
+    <string name="store_history_invalid_filter">Filtrul numelor de fișiere APK nu este o expresie regulată validă.</string>
+    <string name="store_history_error">Istoricul versiunilor nu a putut fi încărcat. Încearcă din nou.</string>
+    <string name="store_discover_curated">Colecții selectate</string>
+    <string name="store_discover_offline_hint">Numele și sursele aplicațiilor sunt disponibile offline. Detaliile versiunilor provin din verificările salvate ale aplicațiilor urmărite și pot fi depășite.</string>
+    <string name="store_discover_recent">Versiuni recente (30 de zile)</string>
+    <string name="store_discover_recent_hint">Pe baza datelor de publicare salvate din surse. Aplicațiile fără o dată de publicare cunoscută și o verificare reușită nu sunt incluse. Informațiile salvate pot fi depășite.</string>
+    <string name="store_discover_recent_empty">Nu există versiuni salvate publicate în ultimele 30 de zile.</string>
+    <string name="store_discover_cached_version">Versiune salvată: %1$s</string>
+    <string name="store_discover_published">Publicat: %1$s</string>
+    <string name="store_discover_cached_checked">Ultima verificare reușită: %1$s</string>
+    <string name="store_discover_uncached">Nu există informații salvate despre versiune</string>
+</resources>

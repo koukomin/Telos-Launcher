@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Копирани файлове за разширение: %1$d от %2$d. Останалите файлове трябва да се обработят отделно.</string>
+</resources>

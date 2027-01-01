@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Historial de versions</string>
+    <string name="store_history_read_only">Historial de la font només de lectura. Telos no ha verificat els APK antics per instal·lar-los. Obrir una versió publicada no instal·la cap aplicació ni la torna a una versió anterior.</string>
+    <string name="store_history_pinned">L’aplicació està fixada a una versió; les actualitzacions automàtiques estan en pausa.</string>
+    <string name="store_history_skipped">Versió omesa: %1$s</string>
+    <string name="store_history_loading">S’està carregant l’historial de versions…</string>
+    <string name="store_history_unsupported">Actualment l’historial de versions només està disponible per a fonts de GitHub. Aquesta font no té cap llista d’historial compatible.</string>
+    <string name="store_history_stale">No s’ha pogut actualitzar. Es mostra l’historial obtingut anteriorment.</string>
+    <string name="store_history_scope">Fins a 30 registres de publicacions recents de GitHub, respectant la configuració de versions preliminars. Les coincidències d’APK es basen en els filtres actuals.</string>
+    <string name="store_history_fetched">Obtingut el %1$s</string>
+    <string name="store_history_cached">Desat a la memòria cau el %1$s</string>
+    <string name="store_history_empty">Cap versió publicada coincideix amb la configuració actual.</string>
+    <string name="store_history_more">Pot haver-hi més versions publicades disponibles a GitHub.</string>
+    <string name="store_history_refresh">Actualitza l’historial</string>
+    <string name="store_history_prerelease">Versió preliminar</string>
+    <string name="store_history_no_asset">Cap nom de fitxer APK coincideix amb els filtres actuals de font i dispositiu.</string>
+    <string name="store_history_asset">Nom de fitxer APK coincident: %1$s</string>
+    <string name="store_history_digest">SHA-256 indicada per la font (no verificada): %1$s</string>
+    <string name="store_history_open_release">Obre la versió publicada a la font</string>
+    <string name="store_history_access">GitHub ha denegat l’accés o ha arribat al límit de peticions. Comprova el testimoni d’accés o torna-ho a provar més tard.</string>
+    <string name="store_history_not_accessible">No s’ha pogut accedir a l’historial de publicacions. Comprova l’URL del repositori i els permisos.</string>
+    <string name="store_history_invalid_filter">El filtre del nom de fitxer APK no és una expressió regular vàlida.</string>
+    <string name="store_history_error">No s’ha pogut carregar l’historial de versions. Torna-ho a provar.</string>
+    <string name="store_discover_curated">Col·leccions seleccionades</string>
+    <string name="store_discover_offline_hint">Els noms de les aplicacions i les fonts estan disponibles sense connexió. Els detalls de les versions provenen de comprovacions desades de les aplicacions en seguiment i poden estar desactualitzats.</string>
+    <string name="store_discover_recent">Publicacions recents (30 dies)</string>
+    <string name="store_discover_recent_hint">Basat en les dates de publicació desades de les fonts. No s’hi inclouen aplicacions sense data de publicació coneguda i comprovació reeixida. La informació desada pot estar desactualitzada.</string>
+    <string name="store_discover_recent_empty">No hi ha publicacions desades dels darrers 30 dies.</string>
+    <string name="store_discover_cached_version">Versió publicada desada: %1$s</string>
+    <string name="store_discover_published">Publicada: %1$s</string>
+    <string name="store_discover_cached_checked">Darrera comprovació reeixida: %1$s</string>
+    <string name="store_discover_uncached">No hi ha informació de publicació desada</string>
+</resources>

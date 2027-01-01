@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Historia de versiones</string>
+    <string name="store_history_read_only">Historia del fonte pro lectura solmente. Telos non ha verificate le files APK anterior pro installation. Aperir un edition non installa un application ni lo retorna a un version anterior.</string>
+    <string name="store_history_pinned">Le application es fixate a un version; le actualisationes automatic es in pausa.</string>
+    <string name="store_history_skipped">Version saltate: %1$s</string>
+    <string name="store_history_loading">Cargante le historia de versiones…</string>
+    <string name="store_history_unsupported">Le historia de versiones es actualmente disponibile solmente pro fontes GitHub. Iste fonte non ha un lista de historia supportate.</string>
+    <string name="store_history_stale">Non ha essite possibile refrescar. Le historia recuperate anteriormente es monstrate.</string>
+    <string name="store_history_scope">Usque a 30 registros de editiones recente de GitHub, respectante le optiones de pre-editiones. Le concordantias de APK se basa sur le filtros actual.</string>
+    <string name="store_history_fetched">Recuperate le %1$s</string>
+    <string name="store_history_cached">Conservate in cache le %1$s</string>
+    <string name="store_history_empty">Nulle edition publicate concorda con le configuration actual.</string>
+    <string name="store_history_more">Altere editiones pote esser disponibile in GitHub.</string>
+    <string name="store_history_refresh">Refrescar historia</string>
+    <string name="store_history_prerelease">Pre-edition</string>
+    <string name="store_history_no_asset">Nulle nomine de file APK concorda con le filtros actual de fonte e dispositivo.</string>
+    <string name="store_history_asset">Nomine de file APK correspondente: %1$s</string>
+    <string name="store_history_digest">SHA-256 reportate per le fonte (non verificate): %1$s</string>
+    <string name="store_history_open_release">Aperir le edition al fonte</string>
+    <string name="store_history_access">GitHub ha refusate le accesso o attingite su limite de requestas. Verifica tu token de accesso o reproba plus tarde.</string>
+    <string name="store_history_not_accessible">Non ha essite possibile acceder al historia de editiones. Verifica le URL del repositorio e le permissiones.</string>
+    <string name="store_history_invalid_filter">Le filtro de nomines de file APK non es un expression regular valide.</string>
+    <string name="store_history_error">Non ha essite possibile cargar le historia de versiones. Reproba.</string>
+    <string name="store_discover_curated">Collectiones seligite</string>
+    <string name="store_discover_offline_hint">Le nomines e fontes del applicationes es disponibile sin connexion. Le detalios de edition proveni de verificationes conservate de applicationes sub observation e pote esser obsolete.</string>
+    <string name="store_discover_recent">Editiones recente (30 dies)</string>
+    <string name="store_discover_recent_hint">Basate sur le datas de publication conservate ab le fontes. Applicationes sin data de publication cognoscite e sin verification succedite non es includite. Le informationes conservate pote esser obsolete.</string>
+    <string name="store_discover_recent_empty">Nulle edition conservate publicate in le ultime 30 dies.</string>
+    <string name="store_discover_cached_version">Edition conservate: %1$s</string>
+    <string name="store_discover_published">Publicate: %1$s</string>
+    <string name="store_discover_cached_checked">Ultime verification succedite: %1$s</string>
+    <string name="store_discover_uncached">Nulle information de edition conservate</string>
+</resources>

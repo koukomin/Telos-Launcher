@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Kontrola souborů APK</string>
+    <string name="store_apk_review_scope">Vybrané soubory APK: %1$d</string>
+    <string name="store_apk_review_caution">Tato kontrola čte místní soubory APK, nikoli chování aplikace ani důvěryhodnost vývojáře. Otisk SHA-256 identifikuje bajty nebo certifikát, ale nedokazuje bezpečnost. Porovnání podepisujících subjektů se týká pouze aktuálního uživatele Androidu. Android ověřuje způsobilost k instalaci včetně posloupnosti podpisů. Metadata rozdělených balíčků nemusejí být dostupná.</string>
+    <string name="store_apk_review_file_sha">SHA-256 souboru</string>
+    <string name="store_apk_review_signer_sha">Otisky SHA-256 aktuálních podpisových certifikátů</string>
+    <string name="store_apk_review_unavailable">Nedostupné</string>
+    <string name="store_apk_review_same_signers">Zjištěná aktuální sada podepisujících subjektů odpovídá nainstalované aplikaci.</string>
+    <string name="store_apk_review_related_signers">Byla zjištěna historie souvisejících podpisových certifikátů. Způsobilost k aktualizaci nebyla ověřena.</string>
+    <string name="store_apk_review_different_signers">Aktuální podpisové certifikáty se liší; v posloupnosti podpisů nebyla zjištěna přímá souvislost.</string>
+    <string name="store_apk_review_no_visible">U tohoto uživatele Androidu není pro porovnání viditelná žádná nainstalovaná aplikace.</string>
+    <string name="store_apk_review_unverified">Informace o podpisu nebo porovnání s podepisujícími subjekty nainstalované aplikace nejsou dostupné.</string>
+    <string name="store_apk_review_manifest_unavailable">Požadovaná oprávnění nebylo možné z tohoto APK přečíst. Jsou neznámá, nikoli nulová.</string>
+    <string name="store_apk_review_permissions">Oprávnění vyžadovaná tímto APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Skrýt názvy oprávnění</string>
+    <string name="store_apk_review_show_permissions">Zobrazit všechny názvy oprávnění</string>
+    <string name="store_apk_review_handoff_failed">Není dostupný žádný instalátor balíčků pro Android.</string>
+</resources>

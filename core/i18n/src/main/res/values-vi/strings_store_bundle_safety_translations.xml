@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Gói APK vượt quá giới hạn an toàn về kích thước hoặc số lượng tệp.</string>
+    <string name="store_apk_bundle_unsafe">Gói APK chứa tệp không an toàn, trùng lặp hoặc nằm sai vị trí.</string>
+    <string name="store_apk_bundle_invalid">Gói APK bị sai cấu trúc, được mã hóa hoặc sử dụng định dạng lưu trữ không được hỗ trợ.</string>
+    <string name="store_apk_bundle_split_mismatch">Gói APK không có APK cơ sở có thể xác minh, hoặc gói ứng dụng, phiên bản hay bên ký không khớp.</string>
+</resources>

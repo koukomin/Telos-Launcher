@@ -16,12 +16,20 @@ data class StoreDownloadProgress(
     val status: StoreDownloadStatus = StoreDownloadStatus.Downloading,
 )
 
+/** Verified repository APKs must remain at their authenticated exact URL. */
+enum class StoreDownloadRedirectPolicy { HTTPS_ONLY, NO_REDIRECTS }
+
 /** Persistent partial APKs, with one controllable transfer per Store item. */
 interface Downloader {
     val progress: StateFlow<Map<String, StoreDownloadProgress>>
     fun pause(key: String)
     fun resume(key: String)
-    suspend fun download(url: String, suggestedFileName: String, key: String = suggestedFileName): DownloadResult
+    suspend fun download(
+        url: String,
+        suggestedFileName: String,
+        key: String = suggestedFileName,
+        redirectPolicy: StoreDownloadRedirectPolicy = StoreDownloadRedirectPolicy.HTTPS_ONLY,
+    ): DownloadResult
 }
 
 /** Append only a validated partial response that starts at the byte requested. */

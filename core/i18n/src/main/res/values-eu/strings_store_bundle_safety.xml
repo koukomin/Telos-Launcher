@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK sortak tamainaren edo fitxategi kopuruaren segurtasun-muga gainditzen du.</string>
+    <string name="store_apk_bundle_unsafe">APK sortak fitxategi ez-seguru, bikoiztu edo oker kokatu bat du.</string>
+    <string name="store_apk_bundle_invalid">APK sorta hondatuta edo zifratuta dago, edo onartzen ez den artxibo-formatu bat erabiltzen du.</string>
+    <string name="store_apk_bundle_split_mismatch">APK sortak ez du egiazta daitekeen oinarrizko APKrik, edo paketearen izena, bertsioa edo sinatzaileak ez datoz bat.</string>
+</resources>

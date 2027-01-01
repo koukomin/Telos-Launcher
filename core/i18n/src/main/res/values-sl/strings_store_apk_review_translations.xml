@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Preglej datoteke APK</string>
+    <string name="store_apk_review_scope">Izbrane datoteke APK: %1$d</string>
+    <string name="store_apk_review_caution">Ta pregled bere lokalne datoteke APK, ne ocenjuje vedenja aplikacije ali zaupanja v razvijalca. Prstni odtis SHA-256 določa bajte datoteke ali potrdilo; ne dokazuje varnosti. Primerjava podpisnikov velja samo za trenutnega uporabnika Androida. Android preveri, ali je namestitev dovoljena, vključno z zgodovino podpisovanja. Metapodatki razdeljenih datotek APK morda niso na voljo.</string>
+    <string name="store_apk_review_file_sha">SHA-256 datoteke</string>
+    <string name="store_apk_review_signer_sha">Prstni odtisi SHA-256 trenutnih podpisnih potrdil</string>
+    <string name="store_apk_review_unavailable">Ni na voljo</string>
+    <string name="store_apk_review_same_signers">Zaznana množica trenutnih podpisnikov se ujema z nameščeno aplikacijo.</string>
+    <string name="store_apk_review_related_signers">Zaznana je povezana zgodovina podpisnih potrdil. Ustreznost za posodobitev ni bila preverjena.</string>
+    <string name="store_apk_review_different_signers">Trenutna podpisna potrdila se razlikujejo; neposredna povezava v zgodovini podpisovanja ni bila zaznana.</string>
+    <string name="store_apk_review_no_visible">Za trenutnega uporabnika Androida ni vidna nobena nameščena aplikacija za primerjavo.</string>
+    <string name="store_apk_review_unverified">Podatki o podpisovanju ali primerjava s podpisniki nameščene aplikacije niso na voljo.</string>
+    <string name="store_apk_review_manifest_unavailable">Zahtevanih dovoljenj iz te datoteke APK ni bilo mogoče prebrati. Dovoljenja so neznana, ne pa ničelna.</string>
+    <string name="store_apk_review_permissions">Dovoljenja, zahtevana v tej datoteki APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Skrij imena dovoljenj</string>
+    <string name="store_apk_review_show_permissions">Prikaži vsa imena dovoljenj</string>
+    <string name="store_apk_review_handoff_failed">Namestitveni program za pakete Android ni na voljo.</string>
+</resources>

@@ -17,6 +17,8 @@ android {
 
 dependencies {
     testImplementation(libs.bundles.tests)
+    // Use real JSON in JVM tests instead of the Android SDK mockable stubs.
+    testImplementation("org.json:json:20261213")
     implementation(libs.bundles.kotlin)
     implementation(libs.androidx.core)
     implementation(libs.androidx.appcompat)

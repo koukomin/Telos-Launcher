@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Repozitorijā publicētie ekrānuzņēmumi</string>
+    <string name="store_fdroid_media_unavailable">Ekrānuzņēmums nav pieejams</string>
+    <string name="store_fdroid_media_video">Atvērt publicēto video</string>
+    <string name="store_fdroid_media_video_failed">Neviena lietotne nevarēja atvērt šo video.</string>
+    <string name="store_queue_title">Atjauninājumu rinda (%1$d)</string>
+    <string name="store_queue_process_local">Rinda darbojas, kamēr ir aktīvs Store process. Pēc atkārtotas palaišanas pieprasiet atjauninājumus vēlreiz; pārbaudītas daļējās lejupielādes var turpināt. Instalēšanu, kas jau nodota Android, šeit nevar atcelt.</string>
+    <string name="store_queue_cancel_all">Atcelt gaidošos atjauninājumus</string>
+    <string name="store_queue_root_manual">Instalēšanai ar Root var būt nepieciešams interaktīvs superlietotāja pieprasījums. Instalēšanai fonā nepieciešams jau autorizēts Shizuku, kas izvēlēts tieši vai skaidri izvēloties automātisko režīmu. Sistēmas sesijām un ārējiem instalētājiem nepieciešams manuāls pieprasījums.</string>
+</resources>

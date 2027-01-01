@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">已複製擴充檔案：%2$d 個中的 %1$d 個。其餘檔案必須另行處理。</string>
+</resources>

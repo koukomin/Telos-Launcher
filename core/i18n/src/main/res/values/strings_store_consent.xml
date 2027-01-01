@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Import apps from this link?</string>
+    <string name="store_link_confirm_message">Add %1$d apps from the listed sources? Automatic installation stays off for these apps.</string>
+    <string name="store_discovery_opt_in">Discover installed apps automatically</string>
+    <string name="store_discovery_opt_in_summary">Send package names of untracked non-Play apps to supported repositories to find updates. Newly discovered apps have automatic installation disabled.</string>
+</resources>

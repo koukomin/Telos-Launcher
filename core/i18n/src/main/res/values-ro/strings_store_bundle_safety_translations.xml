@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Pachetul APK depășește limita sigură de dimensiune sau de număr de fișiere.</string>
+    <string name="store_apk_bundle_unsafe">Pachetul APK conține un fișier nesigur, duplicat sau plasat incorect.</string>
+    <string name="store_apk_bundle_invalid">Pachetul APK are o structură incorectă, este criptat sau folosește un format de arhivă neacceptat.</string>
+    <string name="store_apk_bundle_split_mismatch">Pachetul APK nu conține un APK de bază verificabil sau numele pachetului, versiunea ori semnatarii nu corespund.</string>
+</resources>

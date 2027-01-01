@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Repozitoridə dərc edilmiş ekran görüntüləri</string>
+    <string name="store_fdroid_media_unavailable">Ekran görüntüsü mövcud deyil</string>
+    <string name="store_fdroid_media_video">Dərc edilmiş videonu aç</string>
+    <string name="store_fdroid_media_video_failed">Heç bir tətbiq bu videonu aça bilmədi.</string>
+    <string name="store_queue_title">Yeniləmə növbəsi (%1$d)</string>
+    <string name="store_queue_process_local">Növbə Mağaza prosesi aktiv olduqda işləyir. Yenidən başladıqdan sonra yeniləmələri təkrar tələb edin; yoxlanılmış qismən endirmələr davam etdirilə bilər. Artıq Android-ə ötürülmüş quraşdırmaları buradan ləğv etmək mümkün deyil.</string>
+    <string name="store_queue_cancel_all">Gözləyən yeniləmələri ləğv et</string>
+    <string name="store_queue_root_manual">Root ilə quraşdırma interaktiv superistifadəçi sorğusu tələb edə bilər. Arxa planda quraşdırma birbaşa və ya açıq Avtomatik seçimi ilə seçilmiş, əvvəlcədən icazəli Shizuku mexanizmi tələb edir. Sistem seansları və xarici quraşdırıcılar əl ilə sorğu tələb edir.</string>
+</resources>

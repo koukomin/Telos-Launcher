@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -61,7 +60,7 @@ fun StoreItemRow(
 
     Box {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 4.dp)
@@ -69,7 +68,7 @@ fun StoreItemRow(
                 1.dp,
                 if (row.updateAvailable) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                RoundedCornerShape(20.dp)
+                MaterialTheme.shapes.large
             )
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
     ) {
@@ -228,7 +227,7 @@ fun AppIcon(packageName: String, name: String, size: Int, installedVersion: Long
                 .crossfade(true)
                 .build(),
             contentDescription = null,
-            modifier = Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier.size(size.dp).clip(MaterialTheme.shapes.medium),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             onError = { remoteIndex++ }
         )
@@ -243,15 +242,22 @@ fun AppIcon(packageName: String, name: String, size: Int, installedVersion: Long
 
 @Composable
 fun StoreActionButton(row: StoreRow, state: StoreInstallUiState, onClick: () -> Unit) {
-    val downloader: de.mm20.launcher2.store.installer.Downloader = org.koin.compose.koinInject()
-    val transfers by downloader.progress.collectAsStateWithLifecycle()
-    val transfer = transfers[row.item.id]
-    val paused = transfer?.status == de.mm20.launcher2.store.installer.StoreDownloadStatus.Paused
-    if (state == StoreInstallUiState.Downloading || paused) {
-        OutlinedButton(onClick = {
-            if (paused) { downloader.resume(row.item.id); onClick() }
-            else downloader.pause(row.item.id)
-        }) { Text(stringResource(if (paused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause)) }
+    val handler: de.mm20.launcher2.store.action.StoreActionHandler = org.koin.compose.koinInject()
+    val queue by handler.queue.state.collectAsStateWithLifecycle()
+    val task = queue.entries.firstOrNull { it.id == row.item.id }
+    if (task != null && task.phase != de.mm20.launcher2.store.updater.StoreQueuePhase.Installing) {
+        val paused = task.paused || queue.paused
+        OutlinedButton(
+            enabled = !queue.paused,
+            onClick = {
+                if (paused) handler.queue.resume(row.item.id)
+                else handler.queue.pause(row.item.id)
+            },
+        ) { Text(stringResource(if (paused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause)) }
+        return
+    }
+    if (task?.phase == de.mm20.launcher2.store.updater.StoreQueuePhase.Installing) {
+        StoreStatusLabel(stringResource(I18nR.string.hf_store_installing), busy = true)
         return
     }
     when (state) {

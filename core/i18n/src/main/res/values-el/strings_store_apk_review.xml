@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Έλεγχος αρχείων APK</string>
+    <string name="store_apk_review_scope">Επιλεγμένα αρχεία APK: %1$d</string>
+    <string name="store_apk_review_caution">Αυτός ο έλεγχος διαβάζει τα τοπικά αρχεία APK, όχι τη συμπεριφορά της εφαρμογής ή την αξιοπιστία του δημιουργού. Ένα αποτύπωμα SHA-256 προσδιορίζει τα δεδομένα ενός αρχείου ή ενός πιστοποιητικού· δεν αποδεικνύει ασφάλεια. Η σύγκριση υπογραφών αφορά μόνο τον τρέχοντα χρήστη Android. Το Android ελέγχει αν επιτρέπεται η εγκατάσταση, συμπεριλαμβανομένου του ιστορικού υπογραφών. Τα μεταδεδομένα των επιμέρους APK ενδέχεται να μην είναι διαθέσιμα.</string>
+    <string name="store_apk_review_file_sha">SHA-256 αρχείου</string>
+    <string name="store_apk_review_signer_sha">Αποτυπώματα SHA-256 των τρεχόντων πιστοποιητικών υπογραφής</string>
+    <string name="store_apk_review_unavailable">Μη διαθέσιμο</string>
+    <string name="store_apk_review_same_signers">Το σύνολο των τρεχουσών υπογραφών που διαβάστηκε συμφωνεί με την εγκατεστημένη εφαρμογή.</string>
+    <string name="store_apk_review_related_signers">Εντοπίστηκε σχετικό ιστορικό πιστοποιητικών υπογραφής. Δεν επαληθεύτηκε αν επιτρέπεται η ενημέρωση.</string>
+    <string name="store_apk_review_different_signers">Τα τρέχοντα πιστοποιητικά υπογραφής διαφέρουν· δεν εντοπίστηκε άμεση σχέση στο ιστορικό υπογραφών.</string>
+    <string name="store_apk_review_no_visible">Δεν είναι ορατή εγκατεστημένη εφαρμογή για σύγκριση στον τρέχοντα χρήστη Android.</string>
+    <string name="store_apk_review_unverified">Οι πληροφορίες υπογραφής ή η σύγκριση με την εγκατεστημένη εφαρμογή δεν είναι διαθέσιμες.</string>
+    <string name="store_apk_review_manifest_unavailable">Δεν ήταν δυνατή η ανάγνωση των ζητούμενων δικαιωμάτων από αυτό το APK. Είναι άγνωστα, όχι μηδενικά.</string>
+    <string name="store_apk_review_permissions">Ζητούμενα δικαιώματα σε αυτό το APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Απόκρυψη ονομάτων δικαιωμάτων</string>
+    <string name="store_apk_review_show_permissions">Εμφάνιση όλων των ονομάτων δικαιωμάτων</string>
+    <string name="store_apk_review_handoff_failed">Δεν είναι διαθέσιμος ο εγκαταστάτης πακέτων Android.</string>
+</resources>

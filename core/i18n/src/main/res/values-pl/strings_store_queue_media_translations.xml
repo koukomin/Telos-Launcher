@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Opublikowane zrzuty ekranu z repozytorium</string>
+    <string name="store_fdroid_media_unavailable">Zrzut ekranu niedostępny</string>
+    <string name="store_fdroid_media_video">Otwórz opublikowany film</string>
+    <string name="store_fdroid_media_video_failed">Żadna aplikacja nie mogła otworzyć tego filmu.</string>
+    <string name="store_queue_title">Kolejka aktualizacji (%1$d)</string>
+    <string name="store_queue_process_local">Kolejka działa, gdy proces Store jest aktywny. Po ponownym uruchomieniu zażądaj aktualizacji ponownie; można wznowić zweryfikowane częściowe pobieranie. Instalacji przekazanych już do Androida nie można tutaj anulować.</string>
+    <string name="store_queue_cancel_all">Anuluj oczekujące aktualizacje</string>
+    <string name="store_queue_root_manual">Instalacje przez Root mogą wymagać interaktywnego żądania uprawnień superużytkownika. Instalacje w tle wymagają już autoryzowanego Shizuku, wybranego bezpośrednio lub poprzez wyraźny wybór trybu automatycznego. Sesje systemowe i instalatory zewnętrzne wymagają ręcznego żądania.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Zgodovina različic</string>
+    <string name="store_history_read_only">Zgodovina vira je samo za branje. Telos ni preveril prejšnjih datotek APK za namestitev. Odpiranje izdaje ne namesti aplikacije in je ne povrne na prejšnjo različico.</string>
+    <string name="store_history_pinned">Aplikacija je pripeta; samodejne posodobitve so začasno ustavljene.</string>
+    <string name="store_history_skipped">Preskočena različica: %1$s</string>
+    <string name="store_history_loading">Nalaganje zgodovine različic…</string>
+    <string name="store_history_unsupported">Zgodovina različic je trenutno na voljo le za vire GitHub. Ta vir nima podprtega seznama zgodovine.</string>
+    <string name="store_history_stale">Osvežitev ni uspela. Prikazana je prej pridobljena zgodovina.</string>
+    <string name="store_history_scope">Do 30 najnovejših zapisov izdaj GitHub ob upoštevanju nastavitve predizdaj. Ujemanje datotek APK uporablja trenutne filtre.</string>
+    <string name="store_history_fetched">Pridobljeno %1$s</string>
+    <string name="store_history_cached">Predpomnjeno %1$s</string>
+    <string name="store_history_empty">Nobena objavljena izdaja se ne ujema s trenutnimi nastavitvami.</string>
+    <string name="store_history_more">Na GitHub so morda na voljo dodatne izdaje.</string>
+    <string name="store_history_refresh">Osveži zgodovino</string>
+    <string name="store_history_prerelease">Predizdaja</string>
+    <string name="store_history_no_asset">Nobeno ime datoteke APK se ne ujema s trenutnimi filtri vira in naprave.</string>
+    <string name="store_history_asset">Ujemajoče se ime datoteke APK: %1$s</string>
+    <string name="store_history_digest">SHA-256, ki ga je sporočil vir (ni preverjen): %1$s</string>
+    <string name="store_history_open_release">Odpri izdajo v viru</string>
+    <string name="store_history_access">GitHub je zavrnil dostop ali je bila dosežena omejitev zahtev. Preverite žeton ali poskusite znova pozneje.</string>
+    <string name="store_history_not_accessible">Dostop do zgodovine izdaj ni mogoč. Preverite URL repozitorija in dovoljenja.</string>
+    <string name="store_history_invalid_filter">Filter imen datotek APK ni veljaven regularni izraz.</string>
+    <string name="store_history_error">Zgodovine različic ni bilo mogoče naložiti. Poskusite znova.</string>
+    <string name="store_discover_curated">Izbrane zbirke</string>
+    <string name="store_discover_offline_hint">Imena in viri aplikacij so na voljo brez povezave. Podrobnosti o izdajah izvirajo iz shranjenih preverjanj spremljanih aplikacij in so lahko zastarele.</string>
+    <string name="store_discover_recent">Nedavne izdaje (30 dni)</string>
+    <string name="store_discover_recent_hint">Na podlagi shranjenih datumov objave iz virov. Aplikacije brez znanega datuma objave in uspešnega preverjanja niso vključene. Shranjeni podatki so lahko zastareli.</string>
+    <string name="store_discover_recent_empty">Ni shranjenih izdaj, objavljenih v zadnjih 30 dneh.</string>
+    <string name="store_discover_cached_version">Shranjena izdaja: %1$s</string>
+    <string name="store_discover_published">Objavljeno: %1$s</string>
+    <string name="store_discover_cached_checked">Zadnje uspešno preverjanje: %1$s</string>
+    <string name="store_discover_uncached">Ni shranjenih podatkov o izdaji</string>
+</resources>

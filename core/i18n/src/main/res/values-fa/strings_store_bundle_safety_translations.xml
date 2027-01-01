@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">بستهٔ APK از حد ایمن اندازه یا تعداد فایل‌ها فراتر رفته است.</string>
+    <string name="store_apk_bundle_unsafe">بستهٔ APK حاوی فایلی ناامن، تکراری یا در مکان نامناسب است.</string>
+    <string name="store_apk_bundle_invalid">ساختار بستهٔ APK نامعتبر یا رمزگذاری شده است، یا از قالب بایگانی پشتیبانی‌نشده استفاده می‌کند.</string>
+    <string name="store_apk_bundle_split_mismatch">بستهٔ APK فاقد APK پایهٔ قابل تأیید است، یا بستهٔ نرم‌افزاری، نسخه یا امضاکنندگان آن مطابقت ندارند.</string>
+</resources>

@@ -7,6 +7,8 @@ import de.mm20.launcher2.store.model.StoreItem
 import de.mm20.launcher2.store.options.ItemOptions
 
 object StoreUpdatePolicy {
+    fun discoveredOptions(): ItemOptions = ItemOptions(autoUpdate = false)
+
     fun discoverInstaller(installerPackage: String?): Boolean = installerPackage != "com.android.vending"
 
     fun checksUpdates(options: ItemOptions): Boolean = options.checkForUpdates

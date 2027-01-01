@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK 파일 검토</string>
+    <string name="store_apk_review_scope">선택한 APK 파일: %1$d</string>
+    <string name="store_apk_review_caution">이 검사는 로컬 APK 파일을 읽으며 앱 동작이나 개발자의 신뢰성을 조사하지 않습니다. SHA-256 지문은 파일의 바이트 또는 인증서를 식별할 뿐 안전성을 증명하지 않습니다. 서명자 비교는 현재 Android 사용자에게만 적용됩니다. Android는 서명 이력을 포함해 설치 가능 여부를 확인합니다. 분할 APK의 메타데이터는 확인하지 못할 수 있습니다.</string>
+    <string name="store_apk_review_file_sha">파일 SHA-256</string>
+    <string name="store_apk_review_signer_sha">현재 서명 인증서의 SHA-256 지문</string>
+    <string name="store_apk_review_unavailable">확인할 수 없음</string>
+    <string name="store_apk_review_same_signers">확인된 현재 서명자 집합이 설치된 앱과 일치합니다.</string>
+    <string name="store_apk_review_related_signers">관련 서명 인증서 이력을 확인했습니다. 업데이트 가능 여부는 검증되지 않았습니다.</string>
+    <string name="store_apk_review_different_signers">현재 서명 인증서가 다르며 직접적인 서명 이력 관계를 확인하지 못했습니다.</string>
+    <string name="store_apk_review_no_visible">현재 Android 사용자에서 비교할 수 있는 설치된 앱이 보이지 않습니다.</string>
+    <string name="store_apk_review_unverified">서명 정보 또는 설치된 앱과의 서명자 비교 결과를 확인할 수 없습니다.</string>
+    <string name="store_apk_review_manifest_unavailable">이 APK에서 요청한 권한을 읽을 수 없었습니다. 권한 수가 0인 것이 아니라 알 수 없는 상태입니다.</string>
+    <string name="store_apk_review_permissions">이 APK가 요청한 권한: %1$d</string>
+    <string name="store_apk_review_hide_permissions">권한 이름 숨기기</string>
+    <string name="store_apk_review_show_permissions">모든 권한 이름 표시</string>
+    <string name="store_apk_review_handoff_failed">사용 가능한 Android 패키지 설치 프로그램이 없습니다.</string>
+</resources>

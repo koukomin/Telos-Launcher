@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">História verzií</string>
+    <string name="store_history_read_only">História zdroja je iba na čítanie. Telos neoveril staršie súbory APK na inštaláciu. Otvorenie vydania nenainštaluje aplikáciu ani ju nevráti na staršiu verziu.</string>
+    <string name="store_history_pinned">Aplikácia je pripnutá; automatické aktualizácie sú pozastavené.</string>
+    <string name="store_history_skipped">Vynechaná verzia: %1$s</string>
+    <string name="store_history_loading">Načítava sa história verzií…</string>
+    <string name="store_history_unsupported">História verzií je momentálne dostupná iba pre zdroje GitHub. Tento zdroj nemá podporovaný zoznam histórie.</string>
+    <string name="store_history_stale">Nepodarilo sa obnoviť. Zobrazuje sa predtým získaná história.</string>
+    <string name="store_history_scope">Až 30 najnovších záznamov vydaní GitHub s ohľadom na nastavenie predbežných vydaní. Zhoda súborov APK používa aktuálne filtre.</string>
+    <string name="store_history_fetched">Získané %1$s</string>
+    <string name="store_history_cached">Uložené vo vyrovnávacej pamäti %1$s</string>
+    <string name="store_history_empty">Žiadne zverejnené vydanie nezodpovedá aktuálnym nastaveniam.</string>
+    <string name="store_history_more">Na GitHub môžu byť dostupné ďalšie vydania.</string>
+    <string name="store_history_refresh">Obnoviť históriu</string>
+    <string name="store_history_prerelease">Predbežné vydanie</string>
+    <string name="store_history_no_asset">Žiadny názov súboru APK nezodpovedá aktuálnym filtrom zdroja a zariadenia.</string>
+    <string name="store_history_asset">Zodpovedajúci názov súboru APK: %1$s</string>
+    <string name="store_history_digest">SHA-256 uvedené zdrojom (neoverené): %1$s</string>
+    <string name="store_history_open_release">Otvoriť vydanie v zdroji</string>
+    <string name="store_history_access">GitHub odmietol prístup alebo dosiahol limit požiadaviek. Skontrolujte token alebo skúste neskôr.</string>
+    <string name="store_history_not_accessible">K histórii vydaní sa nepodarilo získať prístup. Skontrolujte URL repozitára a povolenia.</string>
+    <string name="store_history_invalid_filter">Filter názvov súborov APK nie je platný regulárny výraz.</string>
+    <string name="store_history_error">Históriu verzií sa nepodarilo načítať. Skúste znova.</string>
+    <string name="store_discover_curated">Vybrané kolekcie</string>
+    <string name="store_discover_offline_hint">Názvy a zdroje aplikácií sú dostupné offline. Podrobnosti o vydaniach pochádzajú z uložených kontrol sledovaných aplikácií a môžu byť neaktuálne.</string>
+    <string name="store_discover_recent">Nedávne vydania (30 dní)</string>
+    <string name="store_discover_recent_hint">Na základe uložených dátumov zverejnenia v zdrojoch. Aplikácie bez známeho dátumu zverejnenia a úspešnej kontroly nie sú zahrnuté. Uložené informácie môžu byť neaktuálne.</string>
+    <string name="store_discover_recent_empty">Žiadne uložené vydania zverejnené za posledných 30 dní.</string>
+    <string name="store_discover_cached_version">Uložené vydanie: %1$s</string>
+    <string name="store_discover_published">Zverejnené: %1$s</string>
+    <string name="store_discover_cached_checked">Posledná úspešná kontrola: %1$s</string>
+    <string name="store_discover_uncached">Žiadne uložené informácie o vydaní</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Publiserte skjermbilder fra pakkelageret</string>
+    <string name="store_fdroid_media_unavailable">Skjermbilde utilgjengelig</string>
+    <string name="store_fdroid_media_video">Åpne publisert video</string>
+    <string name="store_fdroid_media_video_failed">Ingen app kunne åpne denne videoen.</string>
+    <string name="store_queue_title">Oppdateringskø (%1$d)</string>
+    <string name="store_queue_process_local">Køen kjører mens Store-prosessen er aktiv. Etter omstart må du be om oppdateringer på nytt; verifiserte delnedlastinger kan fortsette. Installasjoner som allerede er overlatt til Android, kan ikke avbrytes her.</string>
+    <string name="store_queue_cancel_all">Avbryt ventende oppdateringer</string>
+    <string name="store_queue_root_manual">Root-installasjoner kan kreve en interaktiv superbrukerforespørsel. Bakgrunnsinstallasjoner krever allerede autorisert Shizuku, valgt direkte eller ved et uttrykkelig valg av automatisk modus. Systemøkter og eksterne installasjonsprogrammer krever en manuell forespørsel.</string>
+</resources>

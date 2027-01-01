@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Captures de pantalla publicades al repositori</string>
+    <string name="store_fdroid_media_unavailable">Captura de pantalla no disponible</string>
+    <string name="store_fdroid_media_video">Obre el vídeo publicat</string>
+    <string name="store_fdroid_media_video_failed">Cap aplicació no ha pogut obrir aquest vídeo.</string>
+    <string name="store_queue_title">Cua d’actualitzacions (%1$d)</string>
+    <string name="store_queue_process_local">La cua funciona mentre el procés de la botiga és actiu. Després de reiniciar, torneu a demanar les actualitzacions; es poden reprendre les baixades parcials verificades. Les instal·lacions ja lliurades a Android no es poden cancel·lar des d’aquí.</string>
+    <string name="store_queue_cancel_all">Cancel·la les actualitzacions pendents</string>
+    <string name="store_queue_root_manual">Les instal·lacions amb Root poden requerir una sol·licitud interactiva de superusuari. Les instal·lacions en segon pla requereixen un Shizuku ja autoritzat, seleccionat directament o mitjançant una selecció explícita del mode automàtic. Les sessions del sistema i els instal·ladors externs requereixen una sol·licitud manual.</string>
+</resources>

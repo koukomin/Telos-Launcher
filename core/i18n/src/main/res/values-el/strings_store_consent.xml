@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Εισαγωγή εφαρμογών από αυτόν τον σύνδεσμο;</string>
+    <string name="store_link_confirm_message">Να προστεθούν %1$d εφαρμογές από τις παρακάτω πηγές; Η αυτόματη εγκατάσταση παραμένει απενεργοποιημένη για αυτές τις εφαρμογές.</string>
+    <string name="store_discovery_opt_in">Αυτόματος εντοπισμός εγκατεστημένων εφαρμογών</string>
+    <string name="store_discovery_opt_in_summary">Αποστολή ονομάτων πακέτων μη καταχωρισμένων εφαρμογών εκτός Play σε υποστηριζόμενα αποθετήρια για εύρεση ενημερώσεων. Οι νέες εφαρμογές που εντοπίζονται δεν ενημερώνονται αυτόματα.</string>
+</resources>

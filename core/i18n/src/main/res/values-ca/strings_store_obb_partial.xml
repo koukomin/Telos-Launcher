@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Fitxers d’expansió copiats: %1$d de %2$d. Els fitxers restants s’han de gestionar per separat.</string>
+</resources>

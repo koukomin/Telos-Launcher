@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Import aplikasi daripada pautan ini?</string>
+    <string name="store_link_confirm_message">Tambah %1$d aplikasi daripada sumber yang disenaraikan? Pemasangan automatik kekal dimatikan untuk aplikasi ini.</string>
+    <string name="store_discovery_opt_in">Temui aplikasi yang dipasang secara automatik</string>
+    <string name="store_discovery_opt_in_summary">Hantar nama pakej aplikasi di luar Play yang tidak dijejaki kepada repositori yang disokong untuk mencari kemas kini. Pemasangan automatik dinyahdayakan bagi aplikasi yang baru ditemui.</string>
+</resources>

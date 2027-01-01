@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Revider files APK</string>
+    <string name="store_apk_review_scope">Files APK seligite: %1$d</string>
+    <string name="store_apk_review_caution">Iste inspection lege files APK local, non le comportamento del application ni le fidibilitate del disveloppator. Un impression digital SHA-256 identifica bytes o un certificato; illo non prova le securitate. Le comparation del signatores concerne solmente le usator actual de Android. Android verifica si le installation es admissibile, includente le catena de signatura. Le metadatos de pacchettos subdividite pote esser indisponibile.</string>
+    <string name="store_apk_review_file_sha">SHA-256 del file</string>
+    <string name="store_apk_review_signer_sha">Impressiones digital SHA-256 del certificatos de signatura actual</string>
+    <string name="store_apk_review_unavailable">Indisponibile</string>
+    <string name="store_apk_review_same_signers">Le gruppo actual de signatores observate corresponde al application installate.</string>
+    <string name="store_apk_review_related_signers">Un historia de certificatos de signatura connexe ha essite observate. Le admissibilitate del actualisation non ha essite verificate.</string>
+    <string name="store_apk_review_different_signers">Le certificatos de signatura actual differe; nulle relation directe in le catena de signatura ha essite observate.</string>
+    <string name="store_apk_review_no_visible">Nulle application installate es visibile pro comparation pro iste usator de Android.</string>
+    <string name="store_apk_review_unverified">Le information de signatura o le comparation con le signatores del application installate es indisponibile.</string>
+    <string name="store_apk_review_manifest_unavailable">Le permissiones requirite non poteva esser legite de iste APK. Illos es incognite, non zero.</string>
+    <string name="store_apk_review_permissions">Permissiones requirite in iste APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Celar le nomines del permissiones</string>
+    <string name="store_apk_review_show_permissions">Monstrar le nomines de tote le permissiones</string>
+    <string name="store_apk_review_handoff_failed">Nulle installator de pacchettos de Android es disponibile.</string>
+</resources>
