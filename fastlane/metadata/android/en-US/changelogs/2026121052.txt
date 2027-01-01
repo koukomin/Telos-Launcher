@@ -1,0 +1,1 @@
+- test(ermis): scroll to the real retry control and verify the same draft
