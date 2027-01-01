@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">主題風格</string>
+    <string name="preference_theme_style_calm_summary">暖色調的中性色、一種強調色與柔和的形狀</string>
+    <string name="preference_theme_style_mono_summary">黑色、白色與一種訊號色</string>
+    <string name="preference_theme_style_liquid_summary">玻璃質感的導覽列與工具列</string>
+    <string name="preference_theme_style_legacy_summary">經典賽博風格，包含自訂主題</string>
+    <string name="preference_theme_accent">強調色</string>
+    <string name="preference_theme_accent_dynamic">取自桌布</string>
+    <string name="preference_theme_accent_static">固定色彩</string>
+    <string name="preference_theme_dark_variant">深色表面</string>
+    <string name="preference_theme_dark_soft">柔和深色</string>
+    <string name="preference_theme_dark_oled">OLED 純黑</string>
+    <string name="preference_theme_glass">玻璃效果</string>
+    <string name="preference_theme_glass_summary">懸浮於桌布上的模糊背景列</string>
+</resources>
