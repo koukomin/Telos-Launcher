@@ -1,0 +1,4 @@
+- fix(fit,store,games,desktop): states, confirmations, start-menu filtering and accessibility
+- fix(launcher): calculator/weather/settings robustness, search and accessibility
+- fix(camera): retain RAW HDR controls and correct Compose calls
+- feat(camera): redesign camera chrome, settings sheet and mode/zoom panel

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mrec_refresh">Ανανέωση</string>
+    <string name="mrec_show_all">Εμφάνιση όλων</string>
+
+    <string name="mrec_photos_loading">Φόρτωση φωτογραφιών</string>
+    <string name="mrec_photos_empty_title">Δεν υπάρχουν ακόμη φωτογραφίες ή βίντεο</string>
+    <string name="mrec_photos_empty_text">Οι εικόνες και τα βίντεο αυτής της συσκευής θα εμφανίζονται εδώ.</string>
+    <string name="mrec_photos_filter_empty_title">Τίποτα δεν ταιριάζει με αυτό το φίλτρο</string>
+    <string name="mrec_photos_filter_empty_text">Δοκίμασε να εμφανίσεις τα πάντα ή ανανέωσε τη βιβλιοθήκη.</string>
+    <string name="mrec_photo_open">Άνοιγμα φωτογραφίας</string>
+    <string name="mrec_photo_select">Επιλογή φωτογραφίας</string>
+    <string name="mrec_photo_toggle_selection">Εναλλαγή επιλογής φωτογραφίας</string>
+    <string name="mrec_video_item">Βίντεο</string>
+
+    <string name="mrec_docs_loading">Φόρτωση εγγράφων</string>
+    <string name="mrec_docs_clear_recent_title">Εκκαθάριση πρόσφατων εγγράφων;</string>
+    <string name="mrec_docs_clear_recent_text">Η λίστα πρόσφατων θα αδειάσει. Τα ίδια τα έγγραφα δεν διαγράφονται.</string>
+    <string name="mrec_docs_clear_recent_confirm">Εκκαθάριση λίστας</string>
+    <string name="mrec_doc_select">Επιλογή εγγράφου</string>
+
+    <string name="mrec_trim_title_video">LibreCuts Επεξεργασία βίντεο</string>
+    <string name="mrec_trim_title_audio">LibreCuts Επεξεργασία ήχου</string>
+    <string name="mrec_trim_loading">Ανάγνωση μέσου…</string>
+    <string name="mrec_trim_duration_failed">Δεν ήταν δυνατή η ανάγνωση της διάρκειας αυτού του αρχείου. Η περικοπή ίσως αποτύχει· δοκίμασε ξανά ή διάλεξε άλλο αρχείο.</string>
+    <string name="mrec_trim_audio_file">Αρχείο ήχου</string>
+    <string name="mrec_trim_audio_duration">Διάρκεια ήχου: %1$s</string>
+    <string name="mrec_trim_playback_speed">Ταχύτητα αναπαραγωγής</string>
+    <string name="mrec_trim_speed_value">%1$s×</string>
+    <string name="mrec_trim_speed_option">Ταχύτητα αναπαραγωγής %1$s×</string>
+    <string name="mrec_trim_start">Αρχή: %1$s</string>
+    <string name="mrec_trim_end">Τέλος: %1$s</string>
+    <string name="mrec_trim_range">Εύρος περικοπής</string>
+    <string name="mrec_trim_selected_duration">Διάρκεια επιλεγμένου κλιπ: %1$s</string>
+    <string name="mrec_trim_range_invalid">Διάλεξε μεγαλύτερο κλιπ: το τέλος πρέπει να είναι μετά την αρχή.</string>
+    <string name="mrec_trim_mute">Σίγαση ηχητικού κομματιού</string>
+    <string name="mrec_trim_mute_text">Αφαίρεση ήχου υποβάθρου από το περικομμένο βίντεο</string>
+    <string name="mrec_trim_processing">Επεξεργασία…</string>
+    <string name="mrec_trim_action">Περικοπή μέσου</string>
+    <string name="mrec_trim_done">Το κλιπ περικόπηκε</string>
+    <string name="mrec_trim_failed">Δεν ήταν δυνατή η περικοπή. Δοκίμασε άλλο εύρος ή αρχείο.</string>
+    <string name="mrec_trim_extract_action">Εξαγωγή ήχου (μετατροπή σε M4A)</string>
+    <string name="mrec_trim_extract_done">Ο ήχος εξήχθη</string>
+    <string name="mrec_trim_extract_failed">Δεν ήταν δυνατή η εξαγωγή ήχου από αυτό το αρχείο.</string>
+    <string name="mrec_trim_share">Κοινοποίηση κλιπ</string>
+    <string name="mrec_trim_ringtone">Ορισμός ως ήχος κλήσης</string>
+    <string name="mrec_trim_ringtone_done">Ο ήχος κλήσης ορίστηκε</string>
+    <string name="mrec_trim_ringtone_failed">Απαιτείται άδεια για τον ορισμό ήχου κλήσης.</string>
+</resources>

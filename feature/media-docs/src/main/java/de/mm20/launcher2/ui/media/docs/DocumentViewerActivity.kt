@@ -533,7 +533,9 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                         }
                     }
                     Box {
-                        IconButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                        IconButton(onClick = { menu = true }) {
+                Icon(painterResource(de.mm20.launcher2.base.R.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
+            }
                         TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (s is DocState.Pdf) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_search_pdf)) }, onClick = { menu = false; showSearch = true })
@@ -702,9 +704,10 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
         )
     }
     val pdf = (state as? DocState.Pdf)?.doc
-    if (showSearch && pdf != null && searcher != null) {
+    val activeSearcher = searcher
+    if (showSearch && pdf != null && activeSearcher != null) {
         PdfSearchDialog(
-            searcher!!,
+            activeSearcher,
             onJump = { page -> showSearch = false; scope.launch { pdfList.animateScrollToItem(page) } },
             onHighlightAll = { q ->
                 showSearch = false
@@ -863,7 +866,9 @@ private fun load(context: Context, uri: Uri, name: String): DocState = runCatchi
     dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 2 * 60 * 60_000 }?.forEach { it.delete() }
     DocFiles.sweep(context)
     val file = File(dir, "${System.nanoTime()}_" + name.replace('/', '_'))
-    context.contentResolver.openInputStream(uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
+    val input = context.contentResolver.openInputStream(uri)
+        ?: error("Document provider returned no stream")
+    input.use { stream -> file.outputStream().use { stream.copyTo(it) } }
     when {
         DocumentTypes.isPdf(name) || (DocumentTypes.ext(name) == "ai" && GraphicPreviews.isAiPdf(file)) -> DocState.Pdf(PdfDoc(context, file))
         DocumentTypes.isComic(name) -> {

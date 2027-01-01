@@ -15,12 +15,16 @@ import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -113,10 +117,12 @@ fun WeatherIntegrationSettingsScreen() {
                         title = stringResource(I18nR.string.preference_location),
                         summary = stringResource(I18nR.string.preference_location_breezy),
                         onClick = {
-                            val intent =
-                                context.packageManager.getLaunchIntentForPackage("org.breezyweather")
-                                    ?: return@Preference
-                            context.tryStartActivity(intent)
+                            val intent = context.packageManager.getLaunchIntentForPackage("org.breezyweather")
+                            if (intent == null) {
+                                Toast.makeText(context, I18nR.string.all2_weather_breezy_missing, Toast.LENGTH_LONG).show()
+                            } else {
+                                context.tryStartActivity(intent)
+                            }
                         }
                     )
                 } else if (selectedProviderInfo?.managedLocation == true) {
@@ -155,7 +161,12 @@ fun WeatherIntegrationSettingsScreen() {
         }
         item {
             val ongoingEnabled by viewModel.ongoingNotificationEnabled.collectAsState()
-            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (!granted) {
+                    viewModel.setOngoingNotificationEnabled(false)
+                    Toast.makeText(context, I18nR.string.all2_notification_permission_denied, Toast.LENGTH_LONG).show()
+                }
+            }
             PreferenceCategory {
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_weather_ongoing_notification),
@@ -173,8 +184,14 @@ fun WeatherIntegrationSettingsScreen() {
             }
         }
         item {
-            val dailyTime by viewModel.dailyNotificationMinute.collectAsStateWithLifecycle(null)
-            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+            val dailyTimeRaw by viewModel.dailyNotificationMinute.collectAsStateWithLifecycle(null)
+            val dailyTime = dailyTimeRaw?.takeIf { it in 0 until 24 * 60 }
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (!granted) {
+                    viewModel.setDailyNotificationMinute(context.applicationContext, null)
+                    Toast.makeText(context, I18nR.string.all2_notification_permission_denied, Toast.LENGTH_LONG).show()
+                }
+            }
             val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
             val timeText = dailyTime?.let {
                 java.time.LocalTime.of(it / 60, it % 60).format(
@@ -196,6 +213,7 @@ fun WeatherIntegrationSettingsScreen() {
                 dailyTime?.let { minute ->
                     Preference(
                         title = timeText.orEmpty(),
+                        summary = stringResource(I18nR.string.all2_weather_daily_time_summary),
                         onClick = {
                             android.app.TimePickerDialog(context, { _, hour, min ->
                                 viewModel.setDailyNotificationMinute(context.applicationContext, hour * 60 + min)
@@ -207,7 +225,12 @@ fun WeatherIntegrationSettingsScreen() {
         }
         item {
             val alerts by viewModel.alerts.collectAsState()
-            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (!granted) {
+                    viewModel.updateAlerts { it.copy(enabled = false) }
+                    Toast.makeText(context, I18nR.string.all2_notification_permission_denied, Toast.LENGTH_LONG).show()
+                }
+            }
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_weather_alerts)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_weather_alerts),
@@ -355,13 +378,28 @@ fun WeatherIntegrationSettingsScreen() {
         }
         if (BuildConfig.DEBUG) {
             item {
+                var confirmClear by rememberSaveable { mutableStateOf(false) }
+                if (confirmClear) {
+                    AlertDialog(
+                        onDismissRequest = { confirmClear = false },
+                        title = { Text(stringResource(I18nR.string.all2_weather_clear_data)) },
+                        text = { Text(stringResource(I18nR.string.all2_weather_clear_data_confirm)) },
+                        dismissButton = {
+                            TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = { viewModel.clearWeatherData(); confirmClear = false },
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            ) { Text(stringResource(I18nR.string.all2_weather_clear_data)) }
+                        },
+                    )
+                }
                 PreferenceCategory(stringResource(I18nR.string.preference_category_debug)) {
                     Preference(
-                        "Clear weather data",
-                        summary = "Remove weather data from database",
-                        onClick = {
-                            viewModel.clearWeatherData()
-                        })
+                        stringResource(I18nR.string.all2_weather_clear_data),
+                        summary = stringResource(I18nR.string.all2_weather_clear_data_summary),
+                        onClick = { confirmClear = true })
                 }
             }
         }
@@ -377,7 +415,7 @@ fun LocationPreference(
     var showDialog by remember { mutableStateOf(false) }
     Preference(
         title = title,
-        summary = value,
+        summary = value ?: stringResource(I18nR.string.all2_weather_location_not_set),
         enabled = enabled,
         onClick = {
             showDialog = true

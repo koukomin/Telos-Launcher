@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mrtv_music_scan_title">Telos Music</string>
+    <string name="mrtv_music_scan_choose">Διάλεξε πώς θα σαρώνει το Telos Music τα αρχεία ήχου σου:</string>
+    <string name="mrtv_music_scan_entire">Σάρωση όλης της συσκευής</string>
+    <string name="mrtv_music_scan_entire_summary">Σάρωση όλων των αρχείων μουσικής στον αποθηκευτικό χώρο (προεπιλογή)</string>
+    <string name="mrtv_music_scan_folder">Επιλογή συγκεκριμένου φακέλου</string>
+    <string name="mrtv_music_scan_folder_summary">Περιορισμός σάρωσης σε συγκεκριμένο φάκελο μουσικής</string>
+    <string name="mrtv_music_include_hidden">Συμπερίληψη κρυφών &amp; .nomedia</string>
+    <string name="mrtv_music_include_hidden_off">Ανενεργό από προεπιλογή (εξαιρεί φακέλους .nomedia)</string>
+    <string name="mrtv_music_folder_settings">Ρυθμίσεις φακέλου μουσικής</string>
+    <string name="mrtv_music_folder_select">Επίλεξε φάκελο για σάρωση μουσικής:</string>
+    <string name="mrtv_music_folder_path">Διαδρομή / όνομα φακέλου</string>
+    <string name="mrtv_music_folder_example">π.χ. Music ή Music/Rock</string>
+    <string name="mrtv_music_common_folders">Συνηθισμένοι φάκελοι:</string>
+    <string name="mrtv_music_all_device">Όλη η συσκευή</string>
+    <string name="mrtv_music_default_off">Προεπιλογή: ανενεργό</string>
+    <string name="mrtv_music_genre_empty">Δεν υπάρχουν τραγούδια σε αυτό το είδος</string>
+    <string name="mrtv_music_genre_clear">Εμφάνιση όλων των ειδών</string>
+    <string name="mrtv_music_loading">Φόρτωση βιβλιοθήκης μουσικής</string>
+    <string name="mrtv_lyrics_title">Συγχρονισμένοι στίχοι</string>
+    <string name="mrtv_lyrics_empty">Δεν υπάρχουν διαθέσιμοι συγχρονισμένοι στίχοι</string>
+    <string name="mrtv_lyrics_seek">Μετάβαση σε αυτή τη γραμμή</string>
+    <string name="mrtv_lyrics_current">Τρέχουσα γραμμή</string>
+    <string name="mrtv_fx_title">Telos Audio Effects &amp; ενίσχυση 200%</string>
+    <string name="mrtv_fx_open">Εφέ ήχου &amp; ενίσχυση</string>
+    <string name="mrtv_fx_volume_boost">Ενίσχυση έντασης (%1$d%%)</string>
+    <string name="mrtv_fx_bass_boost">Ενίσχυση μπάσων (%1$d%%)</string>
+    <string name="mrtv_fx_spatial">Τρισδιάστατος χωρικός ήχος (%1$d%%)</string>
+    <string name="mrtv_fx_apply">Εφαρμογή</string>
+    <string name="mrtv_tv_delete_body">Αυτό το προσαρμοσμένο κανάλι θα αφαιρεθεί από το Telos TV. Η ενέργεια δεν αναιρείται.</string>
+    <string name="mrtv_tv_clear_title">Εκκαθάριση φίλτρων χώρας και γλώσσας;</string>
+    <string name="mrtv_tv_clear_body">Όλες οι επιλεγμένες χώρες και γλώσσες θα εκκαθαριστούν. Μπορείς να τις επιλέξεις ξανά οποιαδήποτε στιγμή.</string>
+    <string name="mrtv_tv_channel_playing">Παίζει τώρα</string>
+    <string name="mrtv_tv_channel_offline">Η ροή δεν είναι διαθέσιμη</string>
+    <string name="mrtv_tv_channel_options">Επιλογές καναλιού</string>
+    <string name="mrtv_tv_programme_details">Λεπτομέρειες προγράμματος</string>
+    <string name="mrtv_hub_headset_loading">Φόρτωση ρυθμίσεων αναπαραγωγής ακουστικών…</string>
+    <string name="mrtv_hub_progress">Πρόοδος αναπαραγωγής %1$d%%</string>
+    <string name="mrtv_video_stats">Στατιστικά βίντεο</string>
+    <string name="mrtv_video_lock">Κλείδωμα χειριστηρίων</string>
+    <string name="mrtv_video_aspect">Αναλογία διαστάσεων</string>
+    <string name="mrtv_video_pip">Εικόνα σε εικόνα</string>
+    <string name="mrtv_video_overview_expand">Εμφάνιση πλήρους περιγραφής</string>
+    <string name="mrtv_video_overview_collapse">Απόκρυψη πλήρους περιγραφής</string>
+</resources>
