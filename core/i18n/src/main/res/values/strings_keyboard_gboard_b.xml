@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_gboard_b_clear_search">Clear search</string>
+    <string name="kbui_gboard_b_clipboard_clear_all">Clear history</string>
+    <string name="kbui_gboard_b_clipboard_clear_confirm">Delete all clipboard history items? Pinned items are removed too.</string>
+    <string name="kbui_gboard_b_clipboard_no_results">No clipboard items match your search.</string>
+    <string name="kbui_gboard_b_clipboard_pinned">Pinned</string>
+    <string name="kbui_gboard_b_clipboard_recent">Recent</string>
+    <string name="kbui_gboard_b_clipboard_search">Search clipboard</string>
+    <string name="kbui_gboard_b_close">Close</string>
+    <string name="kbui_gboard_b_edit_end">End of line</string>
+    <string name="kbui_gboard_b_edit_home">Start of line</string>
+    <string name="kbui_gboard_b_emoji_activities">Activities</string>
+    <string name="kbui_gboard_b_emoji_all">All</string>
+    <string name="kbui_gboard_b_emoji_animals">Animals</string>
+    <string name="kbui_gboard_b_emoji_food">Food</string>
+    <string name="kbui_gboard_b_emoji_no_recent">Emoji you use will appear here.</string>
+    <string name="kbui_gboard_b_emoji_no_results">No emoji match your search.</string>
+    <string name="kbui_gboard_b_emoji_objects">Objects</string>
+    <string name="kbui_gboard_b_emoji_people">People</string>
+    <string name="kbui_gboard_b_emoji_recent">Recent</string>
+    <string name="kbui_gboard_b_emoji_search">Search emoji</string>
+    <string name="kbui_gboard_b_emoji_smileys">Smileys</string>
+    <string name="kbui_gboard_b_emoji_symbols">Symbols</string>
+    <string name="kbui_gboard_b_emoji_travel">Travel</string>
+    <string name="kbui_gboard_b_key_caps_lock">Caps lock</string>
+    <string name="kbui_gboard_b_key_delete_word">Delete word</string>
+    <string name="kbui_gboard_b_key_emoji">Emoji</string>
+    <string name="kbui_gboard_b_layout_floating">Floating keyboard</string>
+    <string name="kbui_gboard_b_layout_floating_unavailable">Not available in this keyboard window yet.</string>
+    <string name="kbui_gboard_b_layout_height">Keyboard height</string>
+    <string name="kbui_gboard_b_layout_resize">Resize keyboard</string>
+    <string name="kbui_gboard_b_layout_scale">Keyboard size</string>
+    <string name="kbui_gboard_b_layout_title">Keyboard layout</string>
+    <string name="kbui_gboard_b_one_handed_left">Left</string>
+    <string name="kbui_gboard_b_one_handed_off">Off</string>
+    <string name="kbui_gboard_b_one_handed_right">Right</string>
+</resources>

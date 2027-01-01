@@ -15,6 +15,7 @@ enum class KeyboardMode {
     Clipboard,
     TextEditing,
     Numpad,
+    Layout,
 }
 
 enum class OneHandedSide {
@@ -31,6 +32,28 @@ data class ClipboardItem(
     val timestamp: Long = System.currentTimeMillis(),
     val isPinned: Boolean = false
 )
+
+/**
+ * What the real IME actually composed and measured, distinct from the
+ * prediction buffer. No editor text, candidate strings, clipboard content,
+ * or package names are retained.
+ */
+data class KeyboardTopStripLayout(
+    val content: String,
+    val candidateCount: Int,
+    val toolsPinned: Boolean,
+    val editorGeneration: Int,
+    val boundsInWindow: androidx.compose.ui.geometry.Rect,
+)
+
+object KeyboardImeDiagnostics {
+    @Volatile
+    var topStrip: KeyboardTopStripLayout? = null
+        internal set
+    @Volatile
+    var hostLifecycle: String = "not created"
+        internal set
+}
 
 object TelosKeyboardState {
     /**
@@ -49,6 +72,28 @@ object TelosKeyboardState {
     internal var privateEditor by mutableStateOf(false)
     val privateMode: Boolean
         get() = keyboardPrivacyActive(privatePreferenceLoaded, pendingPrivateEnable, isIncognitoMode, privateEditor)
+    internal var onIncognitoChanged: (() -> Unit)? = null
+
+    /**
+     * Mirror a confirmed canonical-setting change (see [isIncognitoMode]):
+     * writers persist through SearchUiSettings, the IME collector calls this.
+     * Entering privacy drops transient clipboard/prediction state at once and
+     * notifies the service so it can stop voice/clipboard observation too.
+     */
+    fun updateIncognito(enabled: Boolean) {
+        if (isIncognitoMode == enabled) return
+        isIncognitoMode = enabled
+        if (privateMode) {
+            activeKeyPreview = null
+            activeKeyBounds = null
+            lastClipboardText = ""
+            lastClipboardItem = null
+            clipboardItems = emptyList()
+            emojiSearchQuery = ""
+            TelosKeyboardBuffer.clear()
+        }
+        onIncognitoChanged?.invoke()
+    }
 
     var currentLanguage by mutableStateOf(KeyboardLanguage.Greek)
     var alphabetExtras by mutableStateOf(false)

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_gboard_b_clear_search">Εκκαθάριση αναζήτησης</string>
+    <string name="kbui_gboard_b_clipboard_clear_all">Εκκαθάριση ιστορικού</string>
+    <string name="kbui_gboard_b_clipboard_clear_confirm">Να διαγραφούν όλα τα στοιχεία του ιστορικού προχείρου; Θα αφαιρεθούν και τα καρφιτσωμένα.</string>
+    <string name="kbui_gboard_b_clipboard_no_results">Κανένα στοιχείο προχείρου δεν ταιριάζει με την αναζήτησή σου.</string>
+    <string name="kbui_gboard_b_clipboard_pinned">Καρφιτσωμένα</string>
+    <string name="kbui_gboard_b_clipboard_recent">Πρόσφατα</string>
+    <string name="kbui_gboard_b_clipboard_search">Αναζήτηση στο πρόχειρο</string>
+    <string name="kbui_gboard_b_close">Κλείσιμο</string>
+    <string name="kbui_gboard_b_edit_end">Τέλος γραμμής</string>
+    <string name="kbui_gboard_b_edit_home">Αρχή γραμμής</string>
+    <string name="kbui_gboard_b_emoji_activities">Δραστηριότητες</string>
+    <string name="kbui_gboard_b_emoji_all">Όλα</string>
+    <string name="kbui_gboard_b_emoji_animals">Ζώα</string>
+    <string name="kbui_gboard_b_emoji_food">Φαγητό</string>
+    <string name="kbui_gboard_b_emoji_no_recent">Τα emoji που χρησιμοποιείς θα εμφανίζονται εδώ.</string>
+    <string name="kbui_gboard_b_emoji_no_results">Κανένα emoji δεν ταιριάζει με την αναζήτησή σου.</string>
+    <string name="kbui_gboard_b_emoji_objects">Αντικείμενα</string>
+    <string name="kbui_gboard_b_emoji_people">Άνθρωποι</string>
+    <string name="kbui_gboard_b_emoji_recent">Πρόσφατα</string>
+    <string name="kbui_gboard_b_emoji_search">Αναζήτηση emoji</string>
+    <string name="kbui_gboard_b_emoji_smileys">Φατσούλες</string>
+    <string name="kbui_gboard_b_emoji_symbols">Σύμβολα</string>
+    <string name="kbui_gboard_b_emoji_travel">Ταξίδια</string>
+    <string name="kbui_gboard_b_key_caps_lock">Κλείδωμα κεφαλαίων</string>
+    <string name="kbui_gboard_b_key_delete_word">Διαγραφή λέξης</string>
+    <string name="kbui_gboard_b_key_emoji">Emoji</string>
+    <string name="kbui_gboard_b_layout_floating">Αιωρούμενο πληκτρολόγιο</string>
+    <string name="kbui_gboard_b_layout_floating_unavailable">Δεν είναι ακόμη διαθέσιμο σε αυτό το παράθυρο πληκτρολογίου.</string>
+    <string name="kbui_gboard_b_layout_height">Ύψος πληκτρολογίου</string>
+    <string name="kbui_gboard_b_layout_resize">Αλλαγή μεγέθους πληκτρολογίου</string>
+    <string name="kbui_gboard_b_layout_scale">Μέγεθος πληκτρολογίου</string>
+    <string name="kbui_gboard_b_layout_title">Διάταξη πληκτρολογίου</string>
+    <string name="kbui_gboard_b_one_handed_left">Αριστερά</string>
+    <string name="kbui_gboard_b_one_handed_off">Ανενεργό</string>
+    <string name="kbui_gboard_b_one_handed_right">Δεξιά</string>
+</resources>

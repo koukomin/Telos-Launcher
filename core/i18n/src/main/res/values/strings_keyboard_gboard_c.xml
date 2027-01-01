@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbgbc_section_languages">Languages</string>
+    <string name="kbgbc_section_preferences">Preferences</string>
+    <string name="kbgbc_section_theme">Theme</string>
+    <string name="kbgbc_section_advanced">Advanced</string>
+    <string name="kbgbc_suggestions_title">Show suggestions</string>
+    <string name="kbgbc_suggestions_summary">Word suggestions above the keyboard. Always hidden in incognito mode.</string>
+    <string name="kbgbc_autocorrect_title">Auto-correction</string>
+    <string name="kbgbc_autocorrect_summary">Fix a single obvious typo when you press space. Unknown words are left alone.</string>
+    <string name="kbgbc_glide_title">Glide typing</string>
+    <string name="kbgbc_glide_summary">Slide across the letters to type a word.</string>
+    <string name="kbgbc_glide_trail_title">Glide trail</string>
+    <string name="kbgbc_glide_trail_summary">Show the fading trail while gliding.</string>
+    <string name="kbgbc_key_preview_title">Key pop-up</string>
+    <string name="kbgbc_key_preview_summary">Show a preview bubble above the key you press.</string>
+    <string name="kbgbc_one_handed_summary">Dock the keyboard to one side by default. You can still switch from the keyboard toolbar.</string>
+    <string name="kbgbc_one_handed_off">Off</string>
+    <string name="kbgbc_one_handed_left">Left</string>
+    <string name="kbgbc_one_handed_right">Right</string>
+    <string name="kbgbc_haptics_title">Haptic feedback</string>
+    <string name="kbgbc_haptics_summary">Vibrate on key press.</string>
+    <string name="kbgbc_haptic_strength_title">Vibration strength</string>
+    <string name="kbgbc_key_sound_title">Key sound</string>
+    <string name="kbgbc_key_sound_summary">Play a sound on key press.</string>
+    <string name="kbgbc_key_sound_volume_title">Key sound volume</string>
+    <string name="kbgbc_dynamic_color_title">Dynamic colour</string>
+    <string name="kbgbc_dynamic_color_summary">Use wallpaper colours on Android 12 and newer. When off, the accent colour below is used instead. Does not apply to the Telos theme.</string>
+    <string name="kbgbc_height_presets_title">Keyboard height</string>
+    <string name="kbgbc_height_compact">Compact</string>
+    <string name="kbgbc_height_default">Default</string>
+    <string name="kbgbc_height_large">Large</string>
+    <string name="kbgbc_preview_description">Keyboard preview</string>
+    <string name="kbgbc_reset_appearance">Reset appearance</string>
+    <string name="kbgbc_incognito_summary">For this session only: no learning, suggestions or clipboard preview. Password fields switch it on automatically.</string>
+</resources>
