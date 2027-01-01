@@ -15,7 +15,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -31,8 +30,6 @@ data object SmartFreezeDashboardRoute : NavKey
 fun SmartFreezeDashboardScreen(tabs: @Composable () -> Unit = {}) {
     val vm: FreezeSettingsScreenVM = viewModel()
     val backend by vm.activeBackend.collectAsStateWithLifecycle()
-    val system by vm.showSystemApps.collectAsStateWithLifecycle()
-    val iconless by vm.showIconlessApps.collectAsStateWithLifecycle()
     val backStack = LocalBackStack.current
     LifecycleResumeEffect(Unit) {
         vm.refreshBackendState()
@@ -56,16 +53,8 @@ fun SmartFreezeDashboardScreen(tabs: @Composable () -> Unit = {}) {
                 modifier = Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodySmall,
             )
-            SwitchPreference(
-                title = stringResource(I18nR.string.preference_freeze_show_system_apps),
-                value = system,
-                onValueChanged = vm::setShowSystemApps,
-            )
-            SwitchPreference(
-                title = stringResource(I18nR.string.preference_freeze_show_iconless_apps),
-                value = iconless,
-                onValueChanged = vm::setShowIconlessApps,
-            )
+            // Show-system/iconless toggles live canonically in Freeze Manager > Apps (section 2),
+            // together with their summaries and the system-apps warning.
         }
     }
 }

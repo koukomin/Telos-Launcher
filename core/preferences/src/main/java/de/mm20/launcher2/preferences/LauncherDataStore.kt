@@ -16,6 +16,7 @@ import de.mm20.launcher2.preferences.migrations.Migration11
 import de.mm20.launcher2.preferences.migrations.Migration12
 import de.mm20.launcher2.preferences.migrations.Migration13
 import de.mm20.launcher2.preferences.migrations.Migration14
+import de.mm20.launcher2.preferences.migrations.Migration15
 import de.mm20.launcher2.backup.FullSnapshotComponent
 import de.mm20.launcher2.backup.FullSnapshotGroup
 import de.mm20.launcher2.settings.BaseSettings
@@ -42,6 +43,7 @@ internal class LauncherDataStore(
         Migration12(),
         Migration13(),
         Migration14(),
+        Migration15(),
     ),
     // Last line of defense: if the file genuinely can't be read despite the serializer's
     // unknown-value tolerance, snapshot it before DataStore overwrites it with the replacement.
