@@ -208,7 +208,10 @@ fun SyncDashboard() {
                         }
                         if (running == null && mode.contains("—")) {
                             Column(
-                                Modifier.fillMaxWidth().telosTechSurface(borderColor = TelosCyber.NeonOrange).padding(16.dp),
+                                Modifier.fillMaxWidth().telosTechSurface(
+                                    borderColor = MaterialTheme.colorScheme.error,
+                                    shape = MaterialTheme.shapes.large,
+                                ).padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(stringResource(I18nR.string.tsync_binary_unavailable), color = MaterialTheme.colorScheme.error)

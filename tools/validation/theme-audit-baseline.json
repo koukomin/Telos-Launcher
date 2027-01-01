@@ -996,9 +996,7 @@
       "hardcoded_shape": 1
     },
     "feature/calculator/src/main/java/de/mm20/launcher2/ui/calculator/CalculatorScreen.kt": {
-      "neon_ref": 4,
-      "cyber_chrome": 10,
-      "hardcoded_shape": 3,
+      "cyber_chrome": 5,
       "hardcoded_font_size": 11
     },
     "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraColorLut.kt": {
@@ -1684,8 +1682,7 @@
       "dot_matrix": 3
     },
     "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncDashboard.kt": {
-      "neon_ref": 1,
-      "cyber_chrome": 4
+      "cyber_chrome": 3
     },
     "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncEditor.kt": {
       "cyber_chrome": 3
@@ -1694,8 +1691,7 @@
       "cyber_chrome": 3
     },
     "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncScreen.kt": {
-      "neon_ref": 3,
-      "cyber_chrome": 8
+      "cyber_chrome": 4
     },
     "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncthingUi.kt": {
       "cyber_chrome": 12
