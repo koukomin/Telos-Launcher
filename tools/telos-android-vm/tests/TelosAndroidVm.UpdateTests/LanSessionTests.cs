@@ -73,4 +73,29 @@ internal static class LanSessionTests
         Assert(!LanSessionSafety.TryGuestText("already%sencoded", out _), "Ambiguous Android input accepted.");
         Assert(!LanSessionSafety.TryGuestText("line\nbreak", out _), "Invisible transformation accepted.");
     }
+
+    internal static Task Localizations()
+    {
+        var supported = Localization.SupportedLanguages.Where(x => x.Code != "auto").Select(x => x.Code).ToHashSet();
+        Assert(supported.SetEquals(LanLocalization.Languages), "LAN localization languages differ from host UI languages.");
+        Assert(LanLocalization.Keys.Count() == 77, "Expected all LAN UI and browser keys.");
+        foreach (var language in LanLocalization.Languages)
+        {
+            Localization.Apply(language);
+            Assert(Localization.CurrentCode == language, "Host language did not resolve.");
+            foreach (var key in LanLocalization.Keys)
+            {
+                var value = LanLocalization.Get(language, key);
+                Assert(!string.IsNullOrWhiteSpace(value) && value != key, "Missing translation.");
+                Assert(Localization.T(key) == value, "Host localization did not use selected language.");
+                Assert(WebUtility.HtmlDecode(LanLocalization.Html(language, key)) == value, "HTML encoding round trip failed.");
+                var js = LanLocalization.Js(language, key);
+                Assert(System.Text.Json.JsonSerializer.Deserialize<string>(js) == value &&
+                    !js.Contains('<') && !js.Contains('>') && !js.Contains('&'), "Unsafe JavaScript string encoding.");
+            }
+        }
+        Assert(LanLocalization.LanguageCode("<script>") == "en", "HTML language injection allowed.");
+        Localization.Apply("en");
+        return Task.CompletedTask;
+    }
 }

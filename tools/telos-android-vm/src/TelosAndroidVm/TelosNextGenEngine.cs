@@ -175,6 +175,7 @@ public sealed class TelosQrHandoffServer : IDisposable
         if (!guest.IsReady) throw new InvalidOperationException("The selected VM is not ready.");
         var address = LanSessionSafety.SelectAddress(lan);
         var pairingToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        string language = LanLocalization.LanguageCode(Localization.CurrentCode);
         var listener = new TcpListener(address, 0);
         try
         {
@@ -184,7 +185,7 @@ public sealed class TelosQrHandoffServer : IDisposable
             int port = ((IPEndPoint)listener.LocalEndpoint).Port;
             _pairingUrl = $"http://{address}:{port}/?t={pairingToken}";
             _ = Task.Run(() => MonitorAsync(session, guest));
-            _ = Task.Run(() => AcceptLoopAsync(listener, pairingToken, session, guest));
+            _ = Task.Run(() => AcceptLoopAsync(listener, pairingToken, session, guest, language));
             return (_pairingUrl, TelosQrEncoder.RenderBitmap(_pairingUrl, scale: 6));
         }
         catch { listener.Stop(); Stop(); throw; }
@@ -208,7 +209,7 @@ public sealed class TelosQrHandoffServer : IDisposable
         old?.Dispose();
     }
 
-    private async Task AcceptLoopAsync(TcpListener listener, string pairingToken, LanSessionSafety session, LanGuestLease guest)
+    private async Task AcceptLoopAsync(TcpListener listener, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language)
     {
         var ct = session.Token;
         while (!ct.IsCancellationRequested)
@@ -218,7 +219,7 @@ public sealed class TelosQrHandoffServer : IDisposable
             {
                 client = await listener.AcceptTcpClientAsync(ct);
                 if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
-                _ = ServeClientAsync(client, pairingToken, session, guest);
+                _ = ServeClientAsync(client, pairingToken, session, guest, language);
             }
             catch
             {
@@ -229,22 +230,25 @@ public sealed class TelosQrHandoffServer : IDisposable
         }
     }
 
-    private async Task ServeClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest)
+    private async Task ServeClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language)
     {
         try
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
             // NetworkStream.ReceiveTimeout does not apply to asynchronous reads.
             deadline.CancelAfter(TimeSpan.FromMinutes(2));
-            await HandleClientAsync(client, pairingToken, session, guest, deadline.Token);
+            await HandleClientAsync(client, pairingToken, session, guest, language, deadline.Token);
         }
         catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
         finally { client.Dispose(); _clientSlots.Release(); }
     }
 
-    private async Task HandleClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest, CancellationToken ct)
+    private async Task HandleClientAsync(TcpClient client, string pairingToken, LanSessionSafety session, LanGuestLease guest, string language, CancellationToken ct)
     {
         session.EnsureReady();
+        string T(string key) => LanLocalization.Get(language, key);
+        string H(string key) => LanLocalization.Html(language, key);
+        string J(string key) => LanLocalization.Js(language, key);
         using var _ = client;
         client.ReceiveTimeout = 10_000;
         client.SendTimeout = 10_000;
@@ -278,7 +282,7 @@ public sealed class TelosQrHandoffServer : IDisposable
 
         if (!VmHostSafety.QueryTokenMatches(rawTarget, "t", pairingToken))
         {
-            await SendHttpAsync(stream, "403 Forbidden", "text/plain", "Invalid pairing token.", ct);
+            await SendHttpAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", T("lan_invalid_token"), ct);
             return;
         }
 
@@ -286,15 +290,17 @@ public sealed class TelosQrHandoffServer : IDisposable
         if (method == "GET" && path == "/")
         {
             var html =
-                "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-                "<title>Telos VM Handoff</title><style>body{background:#090D16;color:#F3F4F6;font-family:sans-serif;max-width:480px;margin:24px auto;padding:16px}" +
+                $"<!doctype html><html lang='{language}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+                $"<title>Telos Android VM · {H("lan_qr_title")}</title>" +
+                "<style>body{background:#090D16;color:#F3F4F6;font-family:sans-serif;max-width:480px;margin:24px auto;padding:16px}" +
                 "input,textarea,button{width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:10px;border:1px solid #334155;background:#111827;color:#F3F4F6}" +
                 "button{background:#4F46E5;border:none;font-weight:bold;cursor:pointer}</style></head><body>" +
-                "<h2>Telos Android VM Handoff</h2><p>Unencrypted local HTTP. Every payload needs approval on the host. This pairing expires after 10 minutes.</p>" +
-                $"<form method='post' action='/text?t={pairingToken}'><textarea name='msg' rows='3' placeholder='Paste URL or clipboard text...'></textarea><button type='submit'>Send Text / Link</button></form>" +
-                $"<form method='post' action='/upload?t={pairingToken}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>Send File / APK</button></form>" +
-                "<p id='s'></p><script>async function up(){const f=document.getElementById('f').files[0];if(!f)return;const s=document.getElementById('s');s.textContent='Sending...';" +
-                $"const r=await fetch('/upload?t={pairingToken}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();}}</script></body></html>";
+                $"<h2>Telos Android VM · {H("lan_qr_title")}</h2><p>{H("lan_qr_web_notice")}</p>" +
+                $"<form method='post' action='/text?t={pairingToken}'><textarea name='msg' rows='3' placeholder='{H("lan_paste_url")}'></textarea><button type='submit'>{H("lan_send_text_link")}</button></form>" +
+                $"<form method='post' action='/upload?t={pairingToken}' enctype='application/octet-stream'><input id='f' type='file'><button type='button' onclick='up()'>{H("lan_send_file_apk")}</button></form>" +
+                "<p id='s'></p><script>async function up(){const f=document.getElementById('f').files[0];if(!f)return;const s=document.getElementById('s');s.textContent=" + J("lan_sending") + ";try{" +
+                $"const r=await fetch('/upload?t={pairingToken}&name='+encodeURIComponent(f.name),{{method:'POST',body:f}});s.textContent=await r.text();" +
+                "}catch{s.textContent=" + J("lan_handoff_failed") + "}}</script></body></html>";
             await SendHttpAsync(stream, "200 OK", "text/html; charset=utf-8", html, ct);
             return;
         }
@@ -303,12 +309,12 @@ public sealed class TelosQrHandoffServer : IDisposable
         {
             if (path is not ("/text" or "/upload"))
             {
-                await SendHttpAsync(stream, "404 Not Found", "text/plain", "Not found.", ct);
+                await SendHttpAsync(stream, "404 Not Found", "text/plain; charset=utf-8", T("lan_not_found"), ct);
                 return;
             }
             if (!_reviewSlot.Wait(0))
             {
-                await SendHttpAsync(stream, "409 Conflict", "text/plain", "Another handoff is waiting for host review.", ct);
+                await SendHttpAsync(stream, "409 Conflict", "text/plain; charset=utf-8", T("lan_review_busy"), ct);
                 return;
             }
             try
@@ -317,12 +323,12 @@ public sealed class TelosQrHandoffServer : IDisposable
                 if (lengthHeaders.Count != 1 || lines.Skip(1).Any(l => l.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase)) ||
                     !long.TryParse(lengthHeaders[0]["Content-Length:".Length..].Trim(), out long contentLen))
                 {
-                    await SendHttpAsync(stream, "400 Bad Request", "text/plain", "A single Content-Length is required.", ct);
+                    await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_content_length"), ct);
                     return;
                 }
                 if (contentLen <= 0 || contentLen > MaxUploadBytes)
                 {
-                    await SendHttpAsync(stream, "413 Payload Too Large", "text/plain", "Empty or >80MB payload rejected.", ct);
+                    await SendHttpAsync(stream, "413 Payload Too Large", "text/plain; charset=utf-8", T("lan_payload_limit"), ct);
                     return;
                 }
 
@@ -330,7 +336,7 @@ public sealed class TelosQrHandoffServer : IDisposable
                 int alreadyRead = headerRead - bodyStart;
                 if (alreadyRead > contentLen)
                 {
-                    await SendHttpAsync(stream, "400 Bad Request", "text/plain", "Unexpected bytes after the payload.", ct);
+                    await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_extra_bytes"), ct);
                     return;
                 }
 
@@ -338,7 +344,7 @@ public sealed class TelosQrHandoffServer : IDisposable
                 {
                     if (contentLen > 64 * 1024)
                     {
-                        await SendHttpAsync(stream, "413 Payload Too Large", "text/plain", "Text >64KB rejected.", ct);
+                        await SendHttpAsync(stream, "413 Payload Too Large", "text/plain; charset=utf-8", T("lan_text_limit"), ct);
                         return;
                     }
                     var body = new byte[(int)contentLen];
@@ -351,8 +357,8 @@ public sealed class TelosQrHandoffServer : IDisposable
                     var review = ReviewPayload;
                     bool approved = !string.IsNullOrWhiteSpace(text) && review != null &&
                         await review("text", text, guest, ct);
-                    await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain",
-                        approved ? "Host approved and completed the handoff." : "Handoff was not approved or did not complete.", ct);
+                    await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain; charset=utf-8",
+                        approved ? T("lan_handoff_approved") : T("lan_handoff_rejected"), ct);
                     return;
                 }
 
@@ -361,14 +367,14 @@ public sealed class TelosQrHandoffServer : IDisposable
                     if (!LanSessionSafety.TryParseQuery(rawTarget, out var query) ||
                         !query.TryGetValue("name", out var encodedName))
                     {
-                        await SendHttpAsync(stream, "400 Bad Request", "text/plain", "A filename is required.", ct);
+                        await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_filename_required"), ct);
                         return;
                     }
                     var safeName = Uri.UnescapeDataString(encodedName);
                     if (!VmHostSafety.IsSafeSharedName(safeName) ||
                         safeName.Any(c => char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format))
                     {
-                        await SendHttpAsync(stream, "400 Bad Request", "text/plain", "Unsafe filename rejected.", ct);
+                        await SendHttpAsync(stream, "400 Bad Request", "text/plain; charset=utf-8", T("lan_filename_unsafe"), ct);
                         return;
                     }
                     // Incoming bytes stay in a private temporary directory, never in the
@@ -382,8 +388,8 @@ public sealed class TelosQrHandoffServer : IDisposable
                         session.EnsureReady();
                         var review = ReviewPayload;
                         bool approved = review != null && await review("file", destPath, guest, ct);
-                        await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain",
-                            approved ? "Host approved and completed the handoff." : "Handoff was not approved or did not complete.", ct);
+                        await SendHttpAsync(stream, approved ? "200 OK" : "409 Conflict", "text/plain; charset=utf-8",
+                            approved ? T("lan_handoff_approved") : T("lan_handoff_rejected"), ct);
                     }
                     finally
                     {
@@ -396,7 +402,7 @@ public sealed class TelosQrHandoffServer : IDisposable
             finally { _reviewSlot.Release(); }
         }
 
-        await SendHttpAsync(stream, "404 Not Found", "text/plain", "Not found.", ct);
+        await SendHttpAsync(stream, "404 Not Found", "text/plain; charset=utf-8", T("lan_not_found"), ct);
     }
 
     private static int FindHeaderEnd(byte[] buf, int len)

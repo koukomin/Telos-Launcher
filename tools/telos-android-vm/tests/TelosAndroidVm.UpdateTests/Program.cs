@@ -37,6 +37,7 @@ internal static class Program
             await Run("LAN pairing exact opaque query tokens and complete bounded non-overwriting uploads", () => HostSafetyTests.LanHandoff(work));
             await Run("LAN guest-bound session expiry, offline revocation and local bind", LanSessionTests.SessionLifetime);
             await Run("LAN bounded HTTP request and explicitly reviewable payloads", LanSessionTests.RequestSafety);
+            await Run("LAN localization covers every host language and safe browser encoding", LanSessionTests.Localizations);
             await Run("addon digest metadata and actual APK install confirmation", HostSafetyTests.AddonMetadata);
             await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
             await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);

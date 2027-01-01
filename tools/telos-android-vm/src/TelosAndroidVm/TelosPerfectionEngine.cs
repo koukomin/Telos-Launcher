@@ -1860,6 +1860,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
         if (!guest.IsReady) throw new InvalidOperationException("The selected VM is not ready.");
         var address = LanSessionSafety.SelectAddress(lan);
         var sessionToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
+        string language = LanLocalization.LanguageCode(Localization.CurrentCode);
         var listener = new TcpListener(address, 0);
         try
         {
@@ -1869,7 +1870,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
             int port = ((IPEndPoint)listener.LocalEndpoint).Port;
             _activeUrl = $"http://{address}:{port}/?token={sessionToken}";
             _ = Task.Run(() => MonitorAsync(session, guest));
-            _ = Task.Run(() => AcceptLoopAsync(listener, sessionToken, session));
+            _ = Task.Run(() => AcceptLoopAsync(listener, sessionToken, session, language));
             return (_activeUrl, TelosQrEncoder.RenderBitmap(_activeUrl, scale: 5));
         }
         catch { listener.Stop(); Stop(); throw; }
@@ -1895,7 +1896,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
 
     public void Dispose() => Stop();
 
-    private async Task AcceptLoopAsync(TcpListener listener, string sessionToken, LanSessionSafety session)
+    private async Task AcceptLoopAsync(TcpListener listener, string sessionToken, LanSessionSafety session, string language)
     {
         var ct = session.Token;
         while (!ct.IsCancellationRequested)
@@ -1905,28 +1906,29 @@ public sealed class BrowserRemoteViewServer : IDisposable
             {
                 client = await listener.AcceptTcpClientAsync(ct);
                 if (!_clientSlots.Wait(0)) { client.Dispose(); continue; }
-                _ = ServeClientAsync(client, sessionToken, session);
+                _ = ServeClientAsync(client, sessionToken, session, language);
             }
             catch (OperationCanceledException) { client?.Dispose(); break; }
             catch { client?.Dispose(); session.Stop(); break; }
         }
     }
 
-    private async Task ServeClientAsync(TcpClient client, string sessionToken, LanSessionSafety session)
+    private async Task ServeClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, string language)
     {
         try
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
             deadline.CancelAfter(TimeSpan.FromSeconds(20));
-            await HandleClientAsync(client, sessionToken, session, deadline.Token);
+            await HandleClientAsync(client, sessionToken, session, language, deadline.Token);
         }
         catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UriFormatException) { }
         finally { client.Dispose(); _clientSlots.Release(); }
     }
 
-    private async Task HandleClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, CancellationToken ct)
+    private async Task HandleClientAsync(TcpClient client, string sessionToken, LanSessionSafety session, string language, CancellationToken ct)
     {
         session.EnsureReady();
+        string T(string key) => LanLocalization.Get(language, key);
         int adbPort = session.Port;
         using (client)
         {
@@ -1944,7 +1946,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
             // Constant-time session token validation on every route
             if (!VmHostSafety.QueryTokenMatches(rawTarget, "token", sessionToken))
             {
-                await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Forbidden: invalid or missing session token. Scan the QR code inside Telos Android VM."), ct);
+                await WriteResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_forbidden")), ct);
                 return;
             }
 
@@ -1953,7 +1955,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
             // State-changing remote actions are explicit POST requests, never GET/prefetch.
             if ((path is "/tap" or "/key" or "/text") && method != "POST")
             {
-                await WriteResponseAsync(stream, "405 Method Not Allowed", "text/plain", Encoding.UTF8.GetBytes("Use POST for remote actions."), ct);
+                await WriteResponseAsync(stream, "405 Method Not Allowed", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_post")), ct);
                 return;
             }
             if (path == "/frame.png" && method == "GET")
@@ -1963,7 +1965,7 @@ public sealed class BrowserRemoteViewServer : IDisposable
                     await WriteResponseAsync(stream, "200 OK", "image/png", png, ct);
                 else
                 {
-                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain", Encoding.UTF8.GetBytes("No frame; session closed"), ct);
+                    await WriteResponseAsync(stream, "503 Service Unavailable", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_remote_no_frame")), ct);
                     session.Stop();
                 }
                 return;
@@ -2007,10 +2009,10 @@ public sealed class BrowserRemoteViewServer : IDisposable
 
             if (path == "/" && method == "GET")
             {
-                var html = BuildRemoteHtml(sessionToken);
+                var html = BuildRemoteHtml(sessionToken, language);
                 await WriteResponseAsync(stream, "200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(html), ct);
             }
-            else await WriteResponseAsync(stream, "404 Not Found", "text/plain", Encoding.UTF8.GetBytes("Not found."), ct);
+            else await WriteResponseAsync(stream, "404 Not Found", "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(T("lan_not_found")), ct);
         }
     }
 
@@ -2090,26 +2092,32 @@ public sealed class BrowserRemoteViewServer : IDisposable
         await s.WriteAsync(body, ct);
     }
 
-    private static string BuildRemoteHtml(string token) =>
-        "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-        "<title>Telos VM Remote</title><style>body{margin:0;background:#090d16;color:#f3f4f6;font-family:system-ui,sans-serif;text-align:center}" +
+    private static string BuildRemoteHtml(string token, string language)
+    {
+        string H(string key) => LanLocalization.Html(language, key);
+        string J(string key) => LanLocalization.Js(language, key);
+        return
+        $"<!doctype html><html lang='{language}'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        $"<title>Telos Android VM · {H("lan_remote_title")}</title>" +
+        "<style>body{margin:0;background:#090d16;color:#f3f4f6;font-family:system-ui,sans-serif;text-align:center}" +
         "#bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#0f172a;border-bottom:1px solid #1f2937}" +
         "button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-size:13px}" +
         "input{background:#020617;color:#f3f4f6;border:1px solid #334155;border-radius:8px;padding:7px;width:160px}" +
         "#scr{max-width:100vw;max-height:80vh;margin:8px auto;display:block;border-radius:10px;border:1px solid #1e293b}</style></head><body>" +
-        "<div id='bar'><button onclick='k(4)'>◀ Back</button><button onclick='k(3)'>● Home</button><button onclick='k(187)'>■ Recents</button>" +
-        "<button onclick='k(85)'>⏯ Media</button><button onclick='k(25)'>🔉</button><button onclick='k(24)'>🔊</button>" +
-        "<input id='tx' maxlength='160' placeholder='Send text...'><button onclick='st()'>Send</button></div><p id='status'>Unencrypted HTTP control. Expires after 10 minutes.</p>" +
+        $"<div id='bar'><button onclick='k(4)'>◀ {H("lan_remote_back")}</button><button onclick='k(3)'>● {H("lan_remote_home")}</button><button onclick='k(187)'>■ {H("lan_remote_recents")}</button>" +
+        $"<button onclick='k(85)'>⏯ {H("lan_remote_media")}</button><button aria-label='{H("lan_volume_down")}' title='{H("lan_volume_down")}' onclick='k(25)'>🔉</button><button aria-label='{H("lan_volume_up")}' title='{H("lan_volume_up")}' onclick='k(24)'>🔊</button>" +
+        $"<input id='tx' maxlength='160' placeholder='{H("lan_send_placeholder")}'><button onclick='st()'>{H("lan_send")}</button></div><p id='status'>{H("lan_remote_notice")}</p>" +
         "<img id='scr' alt='Telos Android VM'/>" +
         "<script>const T='" + token + "';const img=document.getElementById('scr');let live=true,frameUrl=null;" +
-        "function stop(){live=false;if(frameUrl)URL.revokeObjectURL(frameUrl);img.removeAttribute('src');document.getElementById('status').textContent='Session ended. Start a new session on the host.';document.querySelectorAll('button,input').forEach(e=>e.disabled=true)}" +
+        "function stop(){live=false;if(frameUrl)URL.revokeObjectURL(frameUrl);img.removeAttribute('src');document.getElementById('status').textContent=" + J("lan_session_ended") + ";document.querySelectorAll('button,input').forEach(e=>e.disabled=true)}" +
         "async function tick(){if(!live)return;try{const r=await fetch('/frame.png?token='+T,{cache:'no-store'});if(!r.ok){stop();return}const next=URL.createObjectURL(await r.blob());if(!live){URL.revokeObjectURL(next);return}if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=next;img.src=next;setTimeout(tick,650)}catch{stop()}}tick();" +
-        "async function action(path){if(!live)return false;try{const r=await fetch(path,{method:'POST'});if(r.status===400){document.getElementById('status').textContent='Input rejected.';return false}if(!r.ok){stop();return false}return true}catch{stop();return false}}" +
+        "async function action(path){if(!live)return false;try{const r=await fetch(path,{method:'POST'});if(r.status===400){document.getElementById('status').textContent=" + J("lan_input_rejected") + ";return false}if(!r.ok){stop();return false}return true}catch{stop();return false}}" +
         "function k(c){action('/key?token='+T+'&code='+c)}" +
         "async function st(){const v=document.getElementById('tx');if(v.value&&await action('/text?token='+T+'&v='+encodeURIComponent(v.value)))v.value=''}" +
         "img.addEventListener('click',e=>{if(!live||!img.naturalWidth)return;const r=img.getBoundingClientRect();" +
         "const x=Math.round((e.clientX-r.left)*img.naturalWidth/r.width),y=Math.round((e.clientY-r.top)*img.naturalHeight/r.height);" +
         "action('/tap?token='+T+'&x='+x+'&y='+y)});</script></body></html>";
+    }
 }
 
 /// <summary>

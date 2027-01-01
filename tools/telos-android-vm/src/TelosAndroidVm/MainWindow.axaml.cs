@@ -39,6 +39,8 @@ public partial class MainWindow : Window
     private DateTime _lastMacroEventUtc = DateTime.UtcNow;
     private readonly TelosQrHandoffServer _qrServer = new();
     private readonly BrowserRemoteViewServer _remoteViewServer = new();
+    private Func<string> _qrStatusText = () => Localization.T("lan_stopped");
+    private Func<string> _remoteStatusText = () => Localization.T("lan_stopped");
     private DateTime _lastRamGuardUtc = DateTime.MinValue;
     private readonly InputSyncBroadcaster _inputSync = new();
     private DispatcherTimer? _hudTimer;
@@ -92,13 +94,13 @@ public partial class MainWindow : Window
         _vm.Log += msg => Dispatcher.UIThread.Post(() => AppendLog(msg));
         _vm.StateChanged += running => Dispatcher.UIThread.Post(() =>
         {
-            if (!_vm.IsRunning) StopLanServices("VM stopped.");
+            if (!_vm.IsRunning) StopLanServices("lan_vm_stopped");
             UpdateVmStatusUi(_vm.IsRunning);
         });
         _vm.PausedChanged += _ => Dispatcher.UIThread.Post(() => UpdateVmStatusUi(_vm.IsRunning));
         _vm.AdbStateChanged += _ => Dispatcher.UIThread.Post(() =>
         {
-            if (!_vm.AdbReady) StopLanServices("ADB unavailable.");
+            if (!_vm.AdbReady) StopLanServices("lan_adb_unavailable");
             UpdateVmStatusUi(_vm.IsRunning);
         });
         _vm.AppAutoProfileTriggered += profile => Dispatcher.UIThread.Post(async () =>
@@ -213,7 +215,7 @@ public partial class MainWindow : Window
                 catch (OperationCanceledException) { completed.TrySetCanceled(ct); }
                 catch
                 {
-                    if (_qrServer.IsRunning) QrPairingStatusText.Text = "Handoff failed or was not confirmed.";
+                    if (_qrServer.IsRunning) SetQrStatus(() => Localization.T("lan_handoff_failed"));
                     completed.TrySetResult(false);
                 }
             });
@@ -221,11 +223,11 @@ public partial class MainWindow : Window
         };
         _qrServer.Ended += () => Dispatcher.UIThread.Post(() =>
         {
-            if (!_qrServer.IsRunning) ResetQrPairing("Pairing ended or expired.");
+            if (!_qrServer.IsRunning) ResetQrPairing("lan_pairing_expired");
         });
         _remoteViewServer.Ended += () => Dispatcher.UIThread.Post(() =>
         {
-            if (!_remoteViewServer.IsRunning) ResetRemoteView("Remote View ended or expired.");
+            if (!_remoteViewServer.IsRunning) ResetRemoteView("lan_remote_expired");
         });
 
         _inputSync.SyncCommandReceived += cmd => Dispatcher.UIThread.Post(async () =>
@@ -435,6 +437,17 @@ public partial class MainWindow : Window
     private void ApplyLocalization()
     {
         Title = Localization.T("app_title");
+        QrHandoffTitle.Text = Localization.T("lan_qr_title");
+        QrHandoffHint.Text = Localization.T("lan_qr_web_notice");
+        BtnToggleQrServer.Content = Localization.T(_qrServer.IsRunning ? "lan_stop_qr" : "lan_start_qr");
+        BtnCopyQrUrl.Content = Localization.T("lan_copy_url");
+        RemoteViewTitle.Text = Localization.T("lan_remote_title");
+        RemoteViewHint.Text = Localization.T("lan_remote_notice") + " " + Localization.T("lan_remote_notice_suffix");
+        BtnToggleRemoteView.Content = Localization.T(_remoteViewServer.IsRunning ? "lan_stop_remote" : "lan_start_remote");
+        BtnCopyRemoteViewUrl.Content = Localization.T("lan_copy_url");
+        QrPairingStatusText.Text = _qrStatusText();
+        RemoteViewUrlText.Text = _remoteStatusText();
+
         NavHomeBtn.Content = Localization.T("nav_home");
         NavDisplayBtn.Content = Localization.T("nav_display");
         NavUpdatesBtn.Content = Localization.T("nav_updates");
@@ -3034,8 +3047,6 @@ public partial class MainWindow : Window
         using (registration) return await result;
     }
 
-    private string LanLabel(string english, string greek) => Localization.CurrentCode == "el" ? greek : english;
-
     private async Task<string?> ChooseLanActionAsync(string title, string message, string? detail,
         IReadOnlyList<(string Key, string Label)> choices, CancellationToken ct = default)
     {
@@ -3059,7 +3070,7 @@ public partial class MainWindow : Window
             button.Click += (_, _) => dialog.Close(choice.Key);
             buttons.Children.Add(button);
         }
-        var cancel = new Button { Content = LanLabel("Cancel", "Ακύρωση"), Margin = new Thickness(0, 0, 8, 8) };
+        var cancel = new Button { Content = Localization.T("lan_cancel"), Margin = new Thickness(0, 0, 8, 8) };
         cancel.Click += (_, _) => dialog.Close();
         buttons.Children.Add(cancel);
         using var reg = ct.Register(() => Dispatcher.UIThread.Post(() =>
@@ -3071,29 +3082,37 @@ public partial class MainWindow : Window
     }
 
     private Task<string?> ChooseLanExposureAsync(bool remote) => ChooseLanActionAsync(
-        remote ? "Browser Remote View" : "QR Handoff",
-        LanLabel(
-            "Local only is the default. LAN mode uses UNENCRYPTED HTTP on a private IPv4 interface. Anyone on the network who obtains the URL can use it. Use only a trusted network; the session expires in 10 minutes. " +
-                (remote ? "Remote View allows viewing and controlling Android." : "Every received item needs your approval."),
-            "Προεπιλογή: μόνο τοπικά. Η λειτουργία LAN χρησιμοποιεί ΜΗ ΚΡΥΠΤΟΓΡΑΦΗΜΕΝΟ HTTP σε ιδιωτική διεπαφή IPv4. Όποιος στο δίκτυο αποκτήσει τον σύνδεσμο μπορεί να τον χρησιμοποιήσει. Χρησιμοποιήστε μόνο έμπιστο δίκτυο· η συνεδρία λήγει σε 10 λεπτά. " +
-                (remote ? "Η απομακρυσμένη προβολή επιτρέπει προβολή και έλεγχο του Android." : "Κάθε ληφθέν στοιχείο χρειάζεται την έγκρισή σας.")),
-        null, [("local", LanLabel("Local only", "Μόνο τοπικά")), ("lan", LanLabel("Share over LAN (HTTP)", "Κοινή χρήση LAN (HTTP)"))]);
+        Localization.T(remote ? "lan_remote_title" : "lan_qr_title"),
+        Localization.T("lan_notice") + " " + Localization.T(remote ? "lan_remote_notice_suffix" : "lan_qr_notice_suffix"),
+        null, [("local", Localization.T("lan_local_only")), ("lan", Localization.T("lan_share"))]);
 
-    private void ResetQrPairing(string status)
+    private void SetQrStatus(Func<string> text)
+    {
+        _qrStatusText = text;
+        QrPairingStatusText.Text = text();
+    }
+
+    private void SetRemoteStatus(Func<string> text)
+    {
+        _remoteStatusText = text;
+        RemoteViewUrlText.Text = text();
+    }
+
+    private void ResetQrPairing(string statusKey)
     {
         _qrServer.Stop();
-        BtnToggleQrServer.Content = "Start QR Pairing";
+        BtnToggleQrServer.Content = Localization.T("lan_start_qr");
         BtnCopyQrUrl.IsEnabled = false;
         QrCodeFrame.IsVisible = false;
         QrCodeImage.Source = null;
-        QrPairingStatusText.Text = status;
+        SetQrStatus(() => Localization.T(statusKey));
     }
 
-    private void ResetRemoteView(string status)
+    private void ResetRemoteView(string statusKey)
     {
         _remoteViewServer.Stop();
-        BtnToggleRemoteView.Content = "Start Remote View";
-        RemoteViewUrlText.Text = status;
+        BtnToggleRemoteView.Content = Localization.T("lan_start_remote");
+        SetRemoteStatus(() => Localization.T(statusKey));
         RemoteViewQrImage.Source = null;
     }
 
@@ -3111,17 +3130,17 @@ public partial class MainWindow : Window
         var run = GuestTelosInstaller.ForPort(adb, guest.Port);
         if (kind == "text")
         {
-            var choices = new List<(string, string)> { ("copy", LanLabel("Copy to host clipboard", "Αντιγραφή στο πρόχειρο του υπολογιστή")) };
+            var choices = new List<(string, string)> { ("copy", Localization.T("lan_copy_host")) };
             bool web = LanSessionSafety.TryWebUri(value, out var uri);
             if (web)
-                choices.Add(("open", LanLabel("Open in Android", "Άνοιγμα στο Android")));
+                choices.Add(("open", Localization.T("lan_open_android")));
             else if (LanSessionSafety.TryGuestText(value, out _))
-                choices.Add(("type", LanLabel("Type into focused Android field", "Πληκτρολόγηση στο ενεργό πεδίο Android")));
+                choices.Add(("type", Localization.T("lan_type_android")));
             var warning = web
-                ? LanLabel("Destination host: ", "Κεντρικός υπολογιστής προορισμού: ") + uri!.IdnHost +
-                    (uri.Scheme == "http" ? LanLabel("\nHTTP destination is not encrypted.", "\nΟ προορισμός HTTP δεν είναι κρυπτογραφημένος.") : "")
-                : LanLabel("Review the exact received text before choosing an action.", "Ελέγξτε το ακριβές ληφθέν κείμενο πριν επιλέξετε ενέργεια.");
-            choice = await ChooseLanActionAsync("QR Handoff", warning, value, choices, ct);
+                ? (Localization.T("lan_destination_host") + " ") + uri!.IdnHost +
+                    (uri.Scheme == "http" ? ("\n" + Localization.T("lan_http_warning")) : "")
+                : Localization.T("lan_review_text");
+            choice = await ChooseLanActionAsync(Localization.T("lan_qr_title"), warning, value, choices, ct);
             ct.ThrowIfCancellationRequested();
             if (!guest.IsReady || choice == null) return false;
             if (choice == "copy")
@@ -3143,7 +3162,7 @@ public partial class MainWindow : Window
                 if (result.ExitCode != 0) return false;
             }
             else return false;
-            QrPairingStatusText.Text = LanLabel("Approved text action completed.", "Η εγκεκριμένη ενέργεια κειμένου ολοκληρώθηκε.");
+            SetQrStatus(() => Localization.T("lan_text_done"));
             return true;
         }
 
@@ -3156,29 +3175,30 @@ public partial class MainWindow : Window
         var guestDir = "/sdcard/Download/TelosShared/" + id;
         var fileChoices = new List<(string, string)>
         {
-            ("save", apk ? LanLabel("Keep APK for explicit install review", "Διατήρηση APK για ρητό έλεγχο εγκατάστασης")
-                : LanLabel("Keep on host only", "Διατήρηση μόνο στον υπολογιστή"))
+            ("save", apk ? Localization.T("lan_keep_apk")
+                : Localization.T("lan_keep_host"))
         };
-        if (!apk) fileChoices.Add(("transfer", LanLabel("Send to Android", "Αποστολή στο Android")));
-        choice = await ChooseLanActionAsync("QR Handoff",
-            apk ? LanLabel("This APK will not be installed automatically. Keep it for the separate Install APK action.",
-                "Αυτό το APK δεν θα εγκατασταθεί αυτόματα. Διατηρήστε το για τη χωριστή ενέργεια εγκατάστασης APK.")
-                : LanLabel("Review this file before saving on the host or transferring to Android.",
-                    "Ελέγξτε αυτό το αρχείο πριν το αποθηκεύσετε στον υπολογιστή ή το μεταφέρετε στο Android."),
-            $"{name} ({new FileInfo(value).Length:N0} bytes)\nHost: {acceptedDirectory}" +
-                (apk ? "" : $"\nAndroid: {guestDir}"), fileChoices, ct);
+        if (!apk) fileChoices.Add(("transfer", Localization.T("lan_send_android")));
+        choice = await ChooseLanActionAsync(Localization.T("lan_qr_title"),
+            apk ? Localization.T("lan_apk_notice")
+                : Localization.T("lan_review_file"),
+            $"{name} ({new FileInfo(value).Length.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo(Localization.CurrentCode))} {Localization.T("lan_bytes")})\n{Localization.T("lan_host")} {acceptedDirectory}" +
+                (apk ? "" : $"\n{Localization.T("lan_android")} {guestDir}"), fileChoices, ct);
         ct.ThrowIfCancellationRequested();
         if (!guest.IsReady || choice == null) return false;
         if (choice == "save")
         {
             var destination = Path.Combine(acceptedDirectory, name);
             await VmHostSafety.AtomicCopyAsync(value, destination, overwrite: false, ct);
-            QrPairingStatusText.Text = LanLabel("Saved on host: ", "Αποθηκεύτηκε στον υπολογιστή: ") + destination;
+            SetQrStatus(() => Localization.T("lan_saved_host") + " " + destination);
             if (apk)
             {
+                bool scanConfirmed = true;
                 try { AppendLog(await Task.Run(() => ApkPreflightScanner.Inspect(destination).ToSummaryLine(), ct)); }
-                catch { QrPairingStatusText.Text += LanLabel("\nAPK inspection not confirmed.", "\nΟ έλεγχος APK δεν επιβεβαιώθηκε."); }
-                QrPairingStatusText.Text += LanLabel("\nUse Install APK to review and install explicitly.", "\nΧρησιμοποιήστε την Εγκατάσταση APK για ρητό έλεγχο και εγκατάσταση.");
+                catch { scanConfirmed = false; }
+                SetQrStatus(() => Localization.T("lan_saved_host") + " " + destination +
+                    (scanConfirmed ? "" : "\n" + Localization.T("lan_apk_scan_unknown")) + "\n" +
+                    Localization.T("lan_apk_explicit"));
             }
         }
         else if (choice == "transfer" && !apk)
@@ -3197,7 +3217,7 @@ public partial class MainWindow : Window
                     TimeSpan.FromSeconds(15), ct);
                 if (publish.ExitCode != 0 || !guest.IsReady) return false;
                 published = true;
-                QrPairingStatusText.Text = LanLabel("Transferred to Android: ", "Μεταφέρθηκε στο Android: ") + final;
+                SetQrStatus(() => Localization.T("lan_transferred") + " " + final);
             }
             finally
             {
@@ -3217,9 +3237,9 @@ public partial class MainWindow : Window
                         catch { }
                     }
                     if (_qrServer.IsRunning)
-                        QrPairingStatusText.Text = cleaned
-                            ? LanLabel("Transfer not confirmed; temporary file removed.", "Η μεταφορά δεν επιβεβαιώθηκε· το προσωρινό αρχείο αφαιρέθηκε.")
-                            : LanLabel("Transfer not confirmed. Temporary file may remain: ", "Η μεταφορά δεν επιβεβαιώθηκε. Ενδέχεται να παραμένει προσωρινό αρχείο: ") + partial;
+                        SetQrStatus(() => cleaned
+                            ? Localization.T("lan_partial_cleaned")
+                            : Localization.T("lan_partial_remain") + " " + partial);
                 }
             }
         }
@@ -3229,23 +3249,23 @@ public partial class MainWindow : Window
 
     private async void ToggleQrHandoff_Click(object? sender, RoutedEventArgs e)
     {
-        if (_qrServer.IsRunning) { ResetQrPairing("Server stopped."); return; }
+        if (_qrServer.IsRunning) { ResetQrPairing("lan_stopped"); return; }
         var guest = _vm.CaptureLanGuest();
-        if (guest == null) { ResetQrPairing("Start the VM and wait for ADB."); return; }
+        if (guest == null) { ResetQrPairing("lan_start_wait"); return; }
         BtnToggleQrServer.IsEnabled = false;
         try
         {
             var choice = await ChooseLanExposureAsync(remote: false);
             if (choice == null || !guest.IsReady) return;
-            var (url, qrBmp) = _qrServer.Start(guest, choice == "lan");
+            var (_, qrBmp) = _qrServer.Start(guest, choice == "lan");
             QrCodeImage.Source = qrBmp;
             QrCodeFrame.IsVisible = qrBmp != null;
-            BtnToggleQrServer.Content = "Stop QR Pairing";
+            BtnToggleQrServer.Content = Localization.T("lan_stop_qr");
             BtnCopyQrUrl.IsEnabled = true;
-            QrPairingStatusText.Text = $"Unencrypted HTTP · expires in 10 minutes · {url}";
-            AppendLog("QR Handoff started for 10 minutes; each action requires approval.");
+            SetQrStatus(() => Localization.T("lan_active_status") + " · " + _qrServer.PairingUrl);
+            AppendLog(Localization.T("lan_qr_started"));
         }
-        catch { ResetQrPairing("Could not start QR server."); }
+        catch { ResetQrPairing("lan_qr_start_fail"); }
         finally { BtnToggleQrServer.IsEnabled = true; }
     }
 
@@ -4263,21 +4283,21 @@ public partial class MainWindow : Window
     // --- Super Pack Handlers ---
     private async void ToggleRemoteView_Click(object? sender, RoutedEventArgs e)
     {
-        if (_remoteViewServer.IsRunning) { ResetRemoteView("Stopped."); return; }
+        if (_remoteViewServer.IsRunning) { ResetRemoteView("lan_stopped"); return; }
         var guest = _vm.CaptureLanGuest();
-        if (guest == null) { ResetRemoteView("Start the VM and wait for ADB."); return; }
+        if (guest == null) { ResetRemoteView("lan_start_wait"); return; }
         BtnToggleRemoteView.IsEnabled = false;
         try
         {
             var choice = await ChooseLanExposureAsync(remote: true);
             if (choice == null || !guest.IsReady) return;
-            var (url, qrBmp) = _remoteViewServer.Start(guest, choice == "lan");
-            BtnToggleRemoteView.Content = "Stop Remote View";
-            RemoteViewUrlText.Text = $"Unencrypted HTTP · expires in 10 minutes · {url}";
+            var (_, qrBmp) = _remoteViewServer.Start(guest, choice == "lan");
+            BtnToggleRemoteView.Content = Localization.T("lan_stop_remote");
+            SetRemoteStatus(() => Localization.T("lan_active_status") + " · " + _remoteViewServer.ActiveUrl);
             RemoteViewQrImage.Source = qrBmp;
-            AppendLog("Browser Remote View started for 10 minutes.");
+            AppendLog(Localization.T("lan_remote_started"));
         }
-        catch { ResetRemoteView("Could not start Remote View."); }
+        catch { ResetRemoteView("lan_remote_start_fail"); }
         finally { BtnToggleRemoteView.IsEnabled = true; }
     }
 
@@ -4442,7 +4462,7 @@ public partial class MainWindow : Window
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
         {
             e.Cancel = true;
-            StopLanServices("Window hidden; LAN services stopped.");
+            StopLanServices("lan_hidden");
             Hide();
             _vm.SetIdleMode(true);
             if (_cfg.EnableBalloonReclaim)
