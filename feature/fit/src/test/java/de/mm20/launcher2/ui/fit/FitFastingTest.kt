@@ -122,7 +122,14 @@ class FitFastingTest {
             recordEnding(today.minusDays(3)),
         )
         assertEquals(2, FitFastingMath.streak(records, today, zone))
-        assertEquals(2, FitFastingMath.streak(records.drop(1), today, zone)) // ends yesterday
+        // The incomplete day is a break: removing today leaves only yesterday.
+        assertEquals(1, FitFastingMath.streak(records.drop(1), today, zone))
+        val endingYesterday = listOf(
+            recordEnding(today.minusDays(1)), recordEnding(today.minusDays(2)),
+            recordEnding(today.minusDays(2)), // multiple completed fasts on one day count once
+            recordEnding(today.minusDays(3), completed = false),
+        )
+        assertEquals(2, FitFastingMath.streak(endingYesterday, today, zone))
         assertEquals(0, FitFastingMath.streak(records, today.plusDays(2), zone))
         assertEquals(0, FitFastingMath.streak(emptyList(), today, zone))
     }

@@ -70,7 +70,11 @@ class FitScoresTest {
     @Test fun activityDaysAndChallengesUseLastSevenDays() {
         val steps = mapOf(today to 10_000, today.minusDays(1) to 4_999, today.minusDays(8) to 20_000)
         val activity = FitScores.activityDays(setOf(today.minusDays(2)), steps, 10_000)
-        assertEquals(setOf(today, today.minusDays(2)), activity)
+        // Activity dates feed streaks over the full history. Only the challenges
+        // below are restricted to the rolling seven days.
+        assertEquals(setOf(today, today.minusDays(2), today.minusDays(8)), activity)
+        val consecutive = FitScores.activityDays(emptySet(), (0L..8L).associate { today.minusDays(it) to 5_000 }, 10_000)
+        assertEquals(9, FitScores.currentStreak(consecutive, today))
         val logging = (0L..6L).map { today.minusDays(it) }.toSet()
         val challenges = FitScores.challenges(logging, activity, steps, 10_000, today)
         assertEquals(7, challenges[0].progress)

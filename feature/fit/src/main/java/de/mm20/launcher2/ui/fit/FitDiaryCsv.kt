@@ -130,7 +130,8 @@ internal object FitDiaryCsv {
             val ch = text[i]
             when {
                 quoted && ch == '"' && text.getOrNull(i + 1) == '"' -> { field.append('"'); i++ }
-                ch == '"' && field.isEmpty() -> quoted = !quoted
+                quoted && ch == '"' -> quoted = false
+                !quoted && ch == '"' && field.isEmpty() -> quoted = true
                 !quoted && ch == ',' -> endField()
                 !quoted && (ch == '\n' || ch == '\r') -> {
                     if (ch == '\r' && text.getOrNull(i + 1) == '\n') i++
@@ -140,6 +141,7 @@ internal object FitDiaryCsv {
             }
             i++
         }
+        require(!quoted) { "CSV contains an unterminated quoted field" }
         if (field.isNotEmpty() || row.isNotEmpty()) endRow()
         return rows
     }

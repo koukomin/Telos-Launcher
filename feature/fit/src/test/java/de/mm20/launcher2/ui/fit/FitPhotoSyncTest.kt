@@ -42,6 +42,22 @@ class FitPhotoSyncTest {
         assertEquals(imported.id, FitDiaryCsv.parse(FitDiary.exportCsv(listOf(meal))).meals.single().id)
     }
 
+    @Test fun csvParsesCrLfAndMultilineQuotedNames() {
+        val csv = "day,name,category,grams,kcal,protein,carbs,fat\r\n" +
+            "2026-12-15,\"Soup, \"\"home\"\"\r\nmade\",dinner,300,180,9,20,6\r\n" +
+            "2026-12-16,Tea,\"\",100,2,0,0,0\r\n"
+        val parsed = FitDiaryCsv.parse(csv)
+        assertEquals(0, parsed.skippedRows)
+        assertEquals(listOf("Soup, \"home\"\r\nmade", "Tea"), parsed.meals.map { it.name })
+        assertEquals("snack", parsed.meals.last().category)
+    }
+
+    @Test fun csvRejectsUnterminatedQuotedFieldRatherThanDroppingRows() {
+        assertThrows(IllegalArgumentException::class.java) {
+            FitDiaryCsv.parse("day,name,kcal\n2026-12-15,\"Soup,180\n")
+        }
+    }
+
     @Test fun csvImportSkipsInvalidRowsAndAcceptsAliases() {
         val csv = """
             date,food,type,grams,calories,protein,carbs,fat

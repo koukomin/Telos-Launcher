@@ -165,8 +165,9 @@ object OpenFoodFactsApi {
         // Whole-word/phrase matching only: substring matching turned
         // "protein" into egg (via "ei") and "pancake" into bread (via "pan").
         val padded = " $lower "
-        return table.firstOrNull { (words, _) ->
-            words.any { padded.contains(" ${FitFoodMatching.normalize(it)} ") }
+        return table.firstOrNull { (words, english) ->
+            // English terms are also valid whole-word aliases, e.g. "egg white".
+            (words + english).any { padded.contains(" ${FitFoodMatching.normalize(it)} ") }
         }?.second
     }
 

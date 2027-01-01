@@ -34,6 +34,8 @@ class OpenFoodFactsApiTest {
         assertNull(OpenFoodFactsApi.englishFallback("pancake"))
         assertEquals("whey", OpenFoodFactsApi.englishFallback("whey protein"))
         assertEquals("egg", OpenFoodFactsApi.englishFallback("egg white"))
+        assertEquals("apple", OpenFoodFactsApi.englishFallback("red apple"))
+        assertNull(OpenFoodFactsApi.englishFallback("eggplant"))
         assertEquals("apple", OpenFoodFactsApi.englishFallback("κόκκινο μήλο"))
     }
 
