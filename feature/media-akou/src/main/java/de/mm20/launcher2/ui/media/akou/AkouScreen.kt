@@ -20,6 +20,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,6 +43,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -94,6 +102,7 @@ fun AkouScreen() {
     BackHandler(enabled = showHistory) { showHistory = false }
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
+    var historyLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(history) {
         entries = withContext(Dispatchers.IO) {
             val current = history.read()
@@ -109,6 +118,7 @@ fun AkouScreen() {
             }
             if (filled != current) history.replaceAll(filled) else current
         }
+        historyLoaded = true
     }
     val prefs = remember {
         context.applicationContext.getSharedPreferences(
@@ -124,6 +134,9 @@ fun AkouScreen() {
     var showAbout by remember { mutableStateOf(false) }
     var overflow by remember { mutableStateOf(false) }
     var menuSong by remember { mutableStateOf<RecognizedSong?>(null) }
+    var pendingDelete by remember { mutableStateOf<RecognizedSong?>(null) }
+    var pendingClearHistory by remember { mutableStateOf(false) }
+    var historyQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     LaunchedEffect(prefs) {
         val saved =
             withContext(Dispatchers.IO) {
@@ -255,11 +268,13 @@ fun AkouScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .telosTechSurface(borderColor = TelosCyber.NeonCyan.copy(alpha = 0.3f), shape = RoundedCornerShape(16.dp))
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                            }
                             .combinedClickable(
-                                onClick = {
-                                    playSong(song)
-                                },
+                                onClick = { playSong(song) },
                                 onLongClick = { menuSong = song },
+                                onClickLabel = song.title,
                             )
                     ) {
                         Row(
@@ -300,6 +315,12 @@ fun AkouScreen() {
                                 if (meta.isNotBlank()) {
                                     Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
+                                if (selectedSong == song && (searching || resolving)) {
+                                    Text(stringResource(I18nR.string.telos_youtube_searching), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            IconButton(onClick = { menuSong = song }, modifier = Modifier.size(48.dp)) {
+                                Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
                             }
                         }
                     }
@@ -332,9 +353,7 @@ fun AkouScreen() {
                             text = { Text(stringResource(I18nR.string.akou_delete_entry)) },
                             onClick = {
                                 menuSong = null
-                                scope.launch {
-                                    entries = withContext(Dispatchers.IO) { history.remove(song) }
-                                }
+                                pendingDelete = song
                             },
                         )
                     }
@@ -373,10 +392,7 @@ fun AkouScreen() {
                                 enabled = entries.isNotEmpty(),
                                 onClick = {
                                     overflow = false
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) { history.clear() }
-                                        entries = emptyList()
-                                    }
+                                    pendingClearHistory = true
                                 },
                             )
                         }
@@ -426,8 +442,8 @@ fun AkouScreen() {
                         stringResource(status),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
-                        color = TelosCyber.NeonCyan,
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         textAlign = TextAlign.Center
                     )
                 }
@@ -435,8 +451,16 @@ fun AkouScreen() {
             selectedSong?.let { song ->
                 item {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (searching || resolving) Text(stringResource(I18nR.string.telos_youtube_searching))
-                        searchError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                        if (searching || resolving) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text(stringResource(I18nR.string.telos_youtube_searching), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            }
+                        }
+                        searchError?.let {
+                            Text(stringResource(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            TextButton(onClick = { playSong(song) }) { Text(stringResource(I18nR.string.akou_retry)) }
+                        }
                         playerMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         if (selectedUrl != null && playerNow?.mediaId == selectedUrl) {
                             de.mm20.launcher2.ui.media.youtube.YouTubeMiniPlayer(youtubePlayer, true) { showPlayer = true }
@@ -458,10 +482,28 @@ fun AkouScreen() {
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
+            if (!historyLoaded) {
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text(stringResource(I18nR.string.akou_history_loading))
+                    }
+                }
+            } else if (entries.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(I18nR.string.akou_history_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             items(entries.take(2), key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }
-            item {
-                OutlinedButton(onClick = { showHistory = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(I18nR.string.akou_history))
+            if (entries.size > 2) {
+                item {
+                    OutlinedButton(onClick = { showHistory = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(I18nR.string.akou_history_all, entries.size))
+                    }
                 }
             }
         }
@@ -471,9 +513,50 @@ fun AkouScreen() {
         TelosBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.9f), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(I18nR.string.akou_history), style = MaterialTheme.typography.headlineSmall) }
-                items(entries, key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }
+                item {
+                    de.mm20.launcher2.ui.component.TelosSearchBar(historyQuery, { historyQuery = it }, stringResource(I18nR.string.akou_history_search))
+                }
+                val shown = filterAkouHistory(entries, historyQuery)
+                if (shown.isEmpty()) {
+                    item {
+                        if (historyQuery.isBlank()) Text(stringResource(I18nR.string.akou_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else de.mm20.launcher2.ui.component.SearchEmptyState(historyQuery.trim(), onClear = { historyQuery = "" })
+                    }
+                }
+                items(shown, key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }
             }
         }
+    }
+    pendingDelete?.let { song ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(I18nR.string.akou_delete_entry)) },
+            text = { Text(stringResource(I18nR.string.akou_delete_confirm, song.title, song.artist)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDelete = null
+                    scope.launch { entries = withContext(Dispatchers.IO) { history.remove(song) } }
+                }) { Text(stringResource(I18nR.string.akou_delete_entry), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+    if (pendingClearHistory) {
+        AlertDialog(
+            onDismissRequest = { pendingClearHistory = false },
+            title = { Text(stringResource(I18nR.string.akou_clear_history)) },
+            text = { Text(stringResource(I18nR.string.akou_clear_confirm, entries.size)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingClearHistory = false
+                    scope.launch {
+                        withContext(Dispatchers.IO) { history.clear() }
+                        entries = emptyList()
+                    }
+                }) { Text(stringResource(I18nR.string.akou_clear_history), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { pendingClearHistory = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
     }
     if (showAbout)
         AlertDialog(
@@ -483,27 +566,33 @@ fun AkouScreen() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(I18nR.string.akou_provider_disclosure))
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().toggleable(value = autoListen, enabled = preferencesLoaded, role = Role.Switch) {
+                            autoListen = it
+                            prefs.edit().putBoolean("auto_listen", it).apply()
+                        }.padding(vertical = 4.dp),
+                    ) {
                         Switch(
                             checked = autoListen,
-                    enabled = preferencesLoaded,
-                            onCheckedChange = {
-                                autoListen = it
-                                prefs.edit().putBoolean("auto_listen", it).apply()
-                            },
+                            enabled = preferencesLoaded,
+                            onCheckedChange = null,
                         )
                         Text(
                             stringResource(I18nR.string.akou_auto_listen),
                             Modifier.weight(1f).padding(start = 12.dp),
                         )
                     }
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().toggleable(value = showDisclosure, role = Role.Checkbox) {
+                            showDisclosure = it
+                            prefs.edit().putBoolean("show_disclosure", it).apply()
+                        }.padding(vertical = 4.dp),
+                    ) {
                         Checkbox(
                             checked = showDisclosure,
-                            onCheckedChange = {
-                                showDisclosure = it
-                                prefs.edit().putBoolean("show_disclosure", it).apply()
-                            },
+                            onCheckedChange = null,
                         )
                         Text(stringResource(I18nR.string.app_polish_show_info), Modifier.weight(1f))
                     }
@@ -565,6 +654,8 @@ private fun ShazamListeningOrb(
         label = "eqPhase",
     )
 
+    val orbLabel = stringResource(if (listening) I18nR.string.akou_stop_listening else I18nR.string.akou_tap_listen)
+    val orbState = stringResource(when (phase) { 1 -> I18nR.string.akou_listening_now; 2 -> I18nR.string.akou_identifying; else -> I18nR.string.akou_tap_listen })
     val shazamBlue = Color(0xFF0088FF)
     val shazamDeep = Color(0xFF0048BA)
     val shazamGlow = Color(0xFF33C3FF)
@@ -673,6 +764,11 @@ private fun ShazamListeningOrb(
                         ),
                         shape = CircleShape,
                     )
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = orbLabel
+                        stateDescription = orbState
+                    }
                     .clickable(onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) {
@@ -718,7 +814,7 @@ private fun ShazamListeningOrb(
             ),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (listening) shazamGlow else MaterialTheme.colorScheme.onSurface,
+            color = if (listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
