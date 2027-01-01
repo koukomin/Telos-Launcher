@@ -7,6 +7,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.ByteBuffer
@@ -28,15 +29,16 @@ object MediaTrimmerEngine {
         if (!MediaTrimRange.isValid(startMs, endMs, durationMs = 0L)) return@withContext null
         var extractor: MediaExtractor? = null
         var muxer: MediaMuxer? = null
-        var muxerStarted = false
         var wroteSamples = 0
-        var failed = false
+        val output = MediaTrimOutput(outputFile)
         try {
             extractor = MediaExtractor()
             extractor.setDataSource(context, inputUri, null)
 
             val trackCount = extractor.trackCount
-            muxer = MediaMuxer(outputFile.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            output.claim()
+            val activeMuxer = MediaMuxer(outputFile.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = activeMuxer
 
             val trackIndexMap = HashMap<Int, Int>()
             var bufferSize = MediaTrimRange.bufferSizeFor(null)
@@ -47,14 +49,14 @@ object MediaTrimmerEngine {
 
                 if (mime.startsWith("video/")) {
                     extractor.selectTrack(i)
-                    val newTrackIndex = muxer.addTrack(format)
+                    val newTrackIndex = activeMuxer.addTrack(format)
                     trackIndexMap[i] = newTrackIndex
                     if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
                         bufferSize = maxOf(bufferSize, MediaTrimRange.bufferSizeFor(format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)))
                     }
                 } else if (mime.startsWith("audio/") && !removeAudio) {
                     extractor.selectTrack(i)
-                    val newTrackIndex = muxer.addTrack(format)
+                    val newTrackIndex = activeMuxer.addTrack(format)
                     trackIndexMap[i] = newTrackIndex
                     if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
                         bufferSize = maxOf(bufferSize, MediaTrimRange.bufferSizeFor(format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)))
@@ -62,13 +64,10 @@ object MediaTrimmerEngine {
                 }
             }
 
-            if (trackIndexMap.isEmpty()) {
-                runCatching { outputFile.delete() }
-                return@withContext null
-            }
+            if (trackIndexMap.isEmpty()) return@withContext null
 
-            muxer.start()
-            muxerStarted = true
+            activeMuxer.start()
+            output.markStarted()
 
             val startUs = startMs * 1000L
             val endUs = endMs * 1000L
@@ -79,6 +78,7 @@ object MediaTrimmerEngine {
             val bufferInfo = MediaCodec.BufferInfo()
 
             while (true) {
+                ensureActive()
                 bufferInfo.offset = 0
                 bufferInfo.size = extractor.readSampleData(buffer, 0)
                 if (bufferInfo.size < 0) break
@@ -101,7 +101,7 @@ object MediaTrimmerEngine {
                     val trackIndex = extractor.sampleTrackIndex
                     val muxerTrackIndex = trackIndexMap[trackIndex]
                     if (muxerTrackIndex != null) {
-                        muxer.writeSampleData(muxerTrackIndex, buffer, bufferInfo)
+                        activeMuxer.writeSampleData(muxerTrackIndex, buffer, bufferInfo)
                         wroteSamples++
                     }
                 }
@@ -110,27 +110,23 @@ object MediaTrimmerEngine {
 
             // An empty range (e.g. past the last sync sample) must not report success
             // with a header-only file the player cannot open.
-            if (wroteSamples == 0) {
-                runCatching { if (muxerStarted) muxer?.stop() }
-                muxerStarted = false
-                runCatching { outputFile.delete() }
-                null
-            } else {
-                outputFile
+            ensureActive()
+            output.finish(wroteSamples) {
+                activeMuxer.stop()
+                // If the caller cancelled during finalization, do not publish the clip.
+                ensureActive()
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            failed = true
             throw cancelled
         } catch (e: Exception) {
             android.util.Log.e("MediaTrimmerEngine", "Trimming failed", e)
-            failed = true
             null
         } finally {
-            runCatching { if (muxerStarted) muxer?.stop() }
-            runCatching { muxer?.release() }
+            output.cleanup(
+                stop = { muxer?.stop() },
+                release = { muxer?.release() },
+            )
             runCatching { extractor?.release() }
-            // Delete only after the muxer released the file, so no partial clip survives.
-            if (failed) runCatching { outputFile.delete() }
         }
     }
 
@@ -144,9 +140,8 @@ object MediaTrimmerEngine {
     ): File? = withContext(Dispatchers.IO) {
         var extractor: MediaExtractor? = null
         var muxer: MediaMuxer? = null
-        var muxerStarted = false
         var wroteSamples = 0
-        var failed = false
+        val output = MediaTrimOutput(outputFile)
         try {
             extractor = MediaExtractor()
             extractor.setDataSource(context, inputUri, null)
@@ -168,10 +163,12 @@ object MediaTrimmerEngine {
             if (audioTrackIndex < 0 || audioFormat == null) return@withContext null
 
             extractor.selectTrack(audioTrackIndex)
-            muxer = MediaMuxer(outputFile.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            val muxerAudioTrack = muxer.addTrack(audioFormat)
-            muxer.start()
-            muxerStarted = true
+            output.claim()
+            val activeMuxer = MediaMuxer(outputFile.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = activeMuxer
+            val muxerAudioTrack = activeMuxer.addTrack(audioFormat)
+            activeMuxer.start()
+            output.markStarted()
 
             var bufferSize = MediaTrimRange.bufferSizeFor(null)
             if (audioFormat.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
@@ -182,6 +179,7 @@ object MediaTrimmerEngine {
             val bufferInfo = MediaCodec.BufferInfo()
 
             while (true) {
+                ensureActive()
                 bufferInfo.offset = 0
                 bufferInfo.size = extractor.readSampleData(buffer, 0)
                 if (bufferInfo.size < 0) break
@@ -197,32 +195,28 @@ object MediaTrimmerEngine {
                 } else {
                     0
                 }
-                muxer.writeSampleData(muxerAudioTrack, buffer, bufferInfo)
+                activeMuxer.writeSampleData(muxerAudioTrack, buffer, bufferInfo)
                 wroteSamples++
                 extractor.advance()
             }
 
-            if (wroteSamples == 0) {
-                runCatching { if (muxerStarted) muxer?.stop() }
-                muxerStarted = false
-                runCatching { outputFile.delete() }
-                null
-            } else {
-                outputFile
+            ensureActive()
+            output.finish(wroteSamples) {
+                activeMuxer.stop()
+                // If the caller cancelled during finalization, do not publish the clip.
+                ensureActive()
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            failed = true
             throw cancelled
         } catch (e: Exception) {
             android.util.Log.e("MediaTrimmerEngine", "Audio extraction failed", e)
-            failed = true
             null
         } finally {
-            runCatching { if (muxerStarted) muxer?.stop() }
-            runCatching { muxer?.release() }
+            output.cleanup(
+                stop = { muxer?.stop() },
+                release = { muxer?.release() },
+            )
             runCatching { extractor?.release() }
-            // Delete only after the muxer released the file, so no partial clip survives.
-            if (failed) runCatching { outputFile.delete() }
         }
     }
 }
