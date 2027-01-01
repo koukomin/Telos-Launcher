@@ -36,12 +36,13 @@ import de.mm20.launcher2.ui.comms.radioStationSubtitle
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
 import de.mm20.launcher2.ui.launcher.search.tv.MediaTypeIcon
 import de.mm20.launcher2.ui.launcher.search.tv.MediaTypeLabel
+import kotlinx.collections.immutable.ImmutableList
 
 /**
  * Favorite stations of Telos Radio that match the search. A tap starts the station right away
  * (through the same player as the radio screen); tapping the playing station pauses it.
  */
-fun LazyListScope.RadioResults(stations: List<RadioStation>, reverse: Boolean) {
+fun LazyListScope.RadioResults(stations: ImmutableList<RadioStation>, reverse: Boolean) {
     stations.forEachIndexed { index, station ->
         item(key = "radio-${station.id}") {
             val context = LocalContext.current

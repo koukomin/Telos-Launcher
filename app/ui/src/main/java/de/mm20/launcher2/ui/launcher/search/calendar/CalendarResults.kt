@@ -15,9 +15,10 @@ import de.mm20.launcher2.ui.launcher.search.common.ShowAllButton
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItem
 import de.mm20.launcher2.ui.launcher.search.common.list.ListResults
 import kotlin.math.min
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.CalendarResults(
-    events: List<CalendarEvent>,
+    events: ImmutableList<CalendarEvent>,
     missingPermission: Boolean,
     onPermissionRequest: () -> Unit,
     onPermissionRequestRejected: () -> Unit,

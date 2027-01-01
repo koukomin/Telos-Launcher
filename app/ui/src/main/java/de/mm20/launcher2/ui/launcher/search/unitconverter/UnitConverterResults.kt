@@ -41,9 +41,10 @@ import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
 import de.mm20.launcher2.unitconverter.Dimension
 import java.util.Date
 import kotlin.math.min
+import kotlinx.collections.immutable.ImmutableList
 
 fun LazyListScope.UnitConverterResults(
-    converters: List<UnitConverter>,
+    converters: ImmutableList<UnitConverter>,
     truncate: Boolean,
     onShowAll: () -> Unit,
     reverse: Boolean,
