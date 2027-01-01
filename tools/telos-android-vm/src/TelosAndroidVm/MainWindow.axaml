@@ -646,9 +646,9 @@
                                 </StackPanel>
                                 <Button x:Name="BtnProbeGpuCam" Grid.Column="4" Classes="secondary" Content="Probe GPU &amp; Cam" Click="ProbeGpuCam_Click" VerticalAlignment="Bottom" />
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="16">
+                            <StackPanel Spacing="6">
                                 <CheckBox x:Name="StudioMicCheck" Content="Enable Microphone Passthrough" Click="StudioPolicy_Changed" />
-                                <CheckBox x:Name="StudioFastSharedCheck" Content="Enable Fast 9p Shared Folder (Linux/macOS, ADB fallback)" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioFastSharedCheck" Content="" Click="StudioPolicy_Changed" />
                             </StackPanel>
                             <TextBlock x:Name="GpuCamProbeText" Text="—" FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" />
                         </StackPanel>
@@ -678,10 +678,13 @@
                         <Border Grid.Column="0" Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Clipboard, Notifications &amp; ARM Bridge" FontSize="14" FontWeight="SemiBold" />
-                                <CheckBox x:Name="StudioNotifCheck" Content="Forward Android notifications as OS toasts" IsChecked="True" Click="StudioPolicy_Changed" />
-                                <CheckBox x:Name="StudioClipCheck" Content="Enable Clipboard push helper" IsChecked="True" Click="StudioPolicy_Changed" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="BtnPushClipboard" Classes="secondary" Content="Send Host Clipboard" Click="PushClipboard_Click" />
+                                <CheckBox x:Name="StudioNotifCheck" Content="" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioClipCheck" Content="" Click="StudioPolicy_Changed" />
+                                <CheckBox x:Name="StudioShareBridgeCheck" Content="" Click="StudioPolicy_Changed" />
+                                <TextBlock x:Name="StudioSharingReviewText" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                <TextBlock x:Name="StudioSharingWarningText" Text="" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <StackPanel Spacing="6">
+                                    <Button x:Name="BtnPushClipboard" Classes="secondary" Content="" Click="PushClipboard_Click" />
                                     <Button x:Name="BtnProbeArm" Classes="primary" Content="Check / Toggle ARM Bridge" Click="ProbeArmBridge_Click" />
                                 </StackPanel>
                                 <TextBlock x:Name="ArmStatusText" Text="ARM translation: not checked." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
@@ -828,7 +831,7 @@
                                     <CheckBox x:Name="StudioTrimOnStopCheck" Content="Auto Guest fstrim on VM Stop" IsChecked="True" Click="NextGenPolicy_Changed" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="6">
-                                    <CheckBox x:Name="StudioBiClipCheck" Content="Auto Bidirectional Clipboard (VNC CutText + Sync)" IsChecked="True" Click="NextGenPolicy_Changed" />
+                                    <CheckBox x:Name="StudioBiClipCheck" Content="" Click="NextGenPolicy_Changed" />
                                     <CheckBox x:Name="StudioBalloonCheck" Content="Balloon RAM Reclaim when hidden in Tray" IsChecked="True" Click="NextGenPolicy_Changed" />
                                     <CheckBox x:Name="StudioInputSyncCheck" Content="Multi-Instance Input Sync (mirror taps via localhost)" Click="NextGenPolicy_Changed" />
                                 </StackPanel>
@@ -845,12 +848,12 @@
                     <Grid ColumnDefinitions="*,12,*">
                         <Border Grid.Column="0" Classes="card">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="QR Instant Handoff (Phone ↔ VM)" FontSize="14" FontWeight="SemiBold" />
-                                <TextBlock Text="Scan with your phone camera on the same Wi-Fi to beam APKs, files, or links straight into Telos VM." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="BtnToggleQrServer" Classes="emerald" Content="Start QR Pairing" Click="ToggleQrHandoff_Click" />
-                                    <Button x:Name="BtnCopyQrUrl" Classes="secondary" Content="Copy URL" Click="CopyQrUrl_Click" IsEnabled="False" />
-                                </StackPanel>
+                                <TextBlock x:Name="QrHandoffTitle" Text="QR Handoff" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="QrHandoffHint" Text="Unencrypted local HTTP. Each item requires host approval." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Margin="0,0,8,4" x:Name="BtnToggleQrServer" Classes="emerald" Content="Start QR Pairing" Click="ToggleQrHandoff_Click" />
+                                    <Button Margin="0,0,8,4" x:Name="BtnCopyQrUrl" Classes="secondary" Content="Copy URL" Click="CopyQrUrl_Click" IsEnabled="False" />
+                                </WrapPanel>
                                 <Border Background="#FFFFFF" CornerRadius="8" Padding="6" HorizontalAlignment="Left" x:Name="QrCodeFrame" IsVisible="False">
                                     <Image x:Name="QrCodeImage" Width="156" Height="156" Stretch="Uniform" />
                                 </Border>
@@ -1198,14 +1201,14 @@
                     <Grid ColumnDefinitions="*,12,*">
                         <Border Grid.Column="0" Classes="card">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Browser Remote View (Wi-Fi / LAN + QR)" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="RemoteViewTitle" Text="Browser Remote View" FontSize="14" FontWeight="SemiBold" />
                                 <Grid ColumnDefinitions="*,12,Auto">
                                     <StackPanel Grid.Column="0" Spacing="6">
-                                        <TextBlock Text="Scan from any phone, tablet, or TV browser to view and control Android live — zero client app needed, session-token protected." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button x:Name="BtnToggleRemoteView" Classes="emerald" Content="Start Remote View" Click="ToggleRemoteView_Click" />
-                                            <Button Classes="secondary" Content="Copy URL" Click="CopyRemoteViewUrl_Click" />
-                                        </StackPanel>
+                                        <TextBlock x:Name="RemoteViewHint" Text="Unencrypted HTTP control. Expires after 10 minutes." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button Margin="0,0,8,4" x:Name="BtnToggleRemoteView" Classes="emerald" Content="Start Remote View" Click="ToggleRemoteView_Click" />
+                                            <Button Margin="0,0,8,4" x:Name="BtnCopyRemoteViewUrl" Classes="secondary" Content="Copy URL" Click="CopyRemoteViewUrl_Click" />
+                                        </WrapPanel>
                                         <TextBlock x:Name="RemoteViewUrlText" Text="Stopped." FontSize="10.5" Foreground="#38BDF8" FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <Border Grid.Column="2" Width="96" Height="96" Background="#070B12" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="4">

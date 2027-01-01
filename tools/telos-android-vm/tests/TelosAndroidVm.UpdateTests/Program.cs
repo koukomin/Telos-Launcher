@@ -37,6 +37,9 @@ internal static class Program
             await Run("graceful stop is bounded and does not kill on timeout", HostSafetyTests.GracefulShutdown);
             await Run("VNC writes never silently succeed on lock/socket timeout or cancellation", HostSafetyTests.VncWrites);
             await Run("LAN pairing exact opaque query tokens and complete bounded non-overwriting uploads", () => HostSafetyTests.LanHandoff(work));
+            await Run("LAN guest-bound session expiry, offline revocation and local bind", LanSessionTests.SessionLifetime);
+            await Run("LAN bounded HTTP request and explicitly reviewable payloads", LanSessionTests.RequestSafety);
+            await Run("LAN localization covers every host language and safe browser encoding", LanSessionTests.Localizations);
             await Run("addon digest metadata and actual APK install confirmation", HostSafetyTests.AddonMetadata);
             await Run("invalid loopback ports and unsafe shared names rejected", HostSafetyTests.Inputs);
             await Run("invalid framebuffer and rectangles rejected", HostSafetyTests.Framebuffer);
@@ -49,6 +52,9 @@ internal static class Program
             await Run("guest network messages cover all desktop languages and formats", GuestNetworkPolicyTests.LocalizedMessages);
             await Run("physical key release ownership and focus/session loss", VncInputPolicyTests.PhysicalKeys);
             await Run("RFB Unicode scalars, controls and CRLF mapping", VncInputPolicyTests.TextScalars);
+            await Run("explicit versioned sharing consent, clipboard and redacted notification caps", DataSharingTests.ConsentAndText);
+            await Run("automatic file bridge caps, cancellation and synthetic non-overwriting ADB transfers", () => DataSharingTests.Bridge(work));
+            await Run("all ten host languages contain the complete data-sharing consent vocabulary", DataSharingTests.LocalizationCoverage);
             if (args.Length != 0)
                 await Run("real official public x86 APK; offline verified cache fallback", () => TestOfficialCache(work, args[0]));
             Console.WriteLine($"{passed} host update regression groups passed; no Android installation or emulator used.");

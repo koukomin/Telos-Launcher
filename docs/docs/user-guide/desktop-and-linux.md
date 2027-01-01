@@ -24,7 +24,7 @@ Check the latest Android release notes for verified direct desktop download link
 - **Portable or Installed Mode**: choose self-contained portable mode (`portable.flag`) or full install with **Start Menu / Applications & Desktop shortcuts** using the official Telos icon.
 - **OS Keychain Integration**: optional Vault passphrase storage via **Windows DPAPI**, **macOS Keychain**, or **Linux Secret Service (`libsecret`)**.
 - **Update checks enabled by default**: new VM hosts fetch the current verified stable Telos Launcher APK for the guest ABI (ARM64 or x86_64), with no bundled APK; the host and Android OS have separate update channels. Android image verification requires a published expected SHA-256; a missing checksum does not establish verification.
-- **Seamless Bridge**: drag-and-drop APKs/files into the window, clipboard autosync via `scrcpy`, and live bidirectional `TelosShared` (`ToAndroid` / `FromAndroid`) folder sync.
+- **Opt-in data sharing**: drag-and-drop files or explicitly install APKs; automatic Android-to-host clipboard reception, host notification summaries, manual clipboard typing and ADB folder copies each require separate confirmation in Studio. Legacy preferences remain visible for review but do not grant new consent. Automatic folder copies use `TelosShared/ToAndroid` and `TelosShared/FromAndroid` (64 MiB per file, 512 MiB / 128 files per session), never overwrite files or install APKs. Optional 9p shares only `FastShare` after explicit confirmation and a restart. scrcpy clipboard autosync is disabled; automatic sharing is suspended in Incognito.
 
 ### Setup requirements
 

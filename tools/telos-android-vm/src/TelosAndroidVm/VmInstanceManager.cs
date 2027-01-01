@@ -76,14 +76,20 @@ public static class VmInstanceManager
     // --- Fast 9p / virtiofs Shared Folder Helper ---
     public static string BuildFastSharedArgs(VmConfig cfg)
     {
-        if (!cfg.UseFastSharedFolder || string.IsNullOrWhiteSpace(cfg.SharedFolderPath))
+        if (!VmDataSharingPolicy.Automatic(cfg.SharingConsentVersion, cfg.UseFastSharedFolder,
+            cfg.FastSharedFolderConsent, cfg.IncognitoMode) || string.IsNullOrWhiteSpace(cfg.SharedFolderPath))
             return string.Empty;
-        try { Directory.CreateDirectory(cfg.SharedFolderPath); } catch { return string.Empty; }
-
         if (PlatformInfo.IsLinux || PlatformInfo.IsMacOS)
         {
-            // QEMU built-in 9p virtfs (works without separate daemon where supported, graceful fallback via ADB bridge)
-            var safePath = VmHostSafety.QemuQuotedPath(cfg.SharedFolderPath);
+            // Expose an intentionally scoped share, never the parent containing
+            // VM backups, diagnostics, exports and other host files.
+            var directory = Path.Combine(cfg.SharedFolderPath, "FastShare");
+            if (!VmDataSharingPolicy.SafeLocalDirectory(directory))
+                throw new InvalidDataException(Localization.T("p5_fast_symlink"));
+            Directory.CreateDirectory(directory);
+            if (!VmDataSharingPolicy.SafeLocalDirectory(directory))
+                throw new InvalidDataException(Localization.T("p5_fast_symlink"));
+            var safePath = VmHostSafety.QemuQuotedPath(directory);
             return $"-fsdev local,security_model=mapped-xattr,id=fsdev0,path=\"{safePath}\" -device virtio-9p-pci,id=fs0,fsdev=fsdev0,mount_tag=telosshared ";
         }
         return string.Empty;

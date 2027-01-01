@@ -593,6 +593,8 @@ public static class Localization
 
     public static string T(string key)
     {
+        if (VmSharingLocalization.TryGet(CurrentCode, key, out var sharing)) return sharing;
+        if (LanLocalization.TryGet(CurrentCode, key) is { } lan) return lan;
         if (CurrentCode == "el" && El.TryGetValue(key, out var g)) return g;
         if (Extra.TryGetValue(CurrentCode, out var dict) && dict.TryGetValue(key, out var x)) return x;
         if (En.TryGetValue(key, out var e)) return e;
