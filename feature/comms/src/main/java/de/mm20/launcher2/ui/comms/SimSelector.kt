@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.telephony.TelosDialer
+import de.mm20.launcher2.ui.component.virtualAppPopup
 
 /**
  * Which SIM the dialpad preselects, by [android.telecom.PhoneAccountHandle] id: the line the
@@ -106,6 +107,7 @@ internal fun SimPickerDialog(
     if (sims.size < 2) return
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.dual_sim_picker_title)) },
         text = {
             Column(Modifier.selectableGroup()) {
