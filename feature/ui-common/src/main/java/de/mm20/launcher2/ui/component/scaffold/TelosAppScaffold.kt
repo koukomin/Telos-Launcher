@@ -287,7 +287,7 @@ fun TelosAdaptiveTopBarRow(
                                 val badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh
                                 TelosDotMatrixText(
                                     text = subtitle.uppercase(),
-                                    fontSize = 10.sp,
+                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                     letterSpacing = 0.75.sp,
                                     color = readableTechTextColor(
                                         badgeBg,

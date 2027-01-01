@@ -694,7 +694,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.ic_glyph_youtube_music),
                         contentDescription = null,
                         isSelected = current == MediaSpace.YouTubeMusic,
-                        accentColor = Color(0xFFFF1744),
+                        accentColor = MediaSpace.YouTubeMusic.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -775,7 +775,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.ic_glyph_youtube),
                         contentDescription = null,
                         isSelected = current == MediaSpace.YouTube,
-                        accentColor = Color(0xFFFF1744),
+                        accentColor = MediaSpace.YouTube.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -815,7 +815,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.theaters_24px),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Stremio,
-                        accentColor = Color(0xFFD500F9),
+                        accentColor = MediaSpace.Stremio.accentColor,
                         iconSize = 22.dp,
                         showIndicator = false,
                     )

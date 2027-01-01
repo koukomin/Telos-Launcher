@@ -76,7 +76,7 @@ fun DrawerStylePreview(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 2.dp
     ) {
@@ -105,7 +105,7 @@ fun DrawerStylePreview(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.clickable {
                         triggerAnim++
@@ -117,7 +117,7 @@ fun DrawerStylePreview(
                     ) {
                         Text(
                             text = "▶  Replay Demo",
-                            fontSize = 11.sp,
+                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -132,8 +132,8 @@ fun DrawerStylePreview(
                 modifier = Modifier
                     .width(220.dp)
                     .height(280.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .border(2.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge)
                     .background(Color(0xFF0D1117)),
                 contentAlignment = Alignment.BottomCenter
             ) {

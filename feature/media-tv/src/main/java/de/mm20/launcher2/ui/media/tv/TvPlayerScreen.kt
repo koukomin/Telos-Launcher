@@ -477,7 +477,7 @@ private fun OfflinePanel(onRetry: () -> Unit, onBack: () -> Unit) {
     Column(
         Modifier
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(Color(0xB3000000))
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

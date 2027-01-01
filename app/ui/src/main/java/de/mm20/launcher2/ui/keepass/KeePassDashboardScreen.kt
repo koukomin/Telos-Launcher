@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,7 +167,7 @@ fun KeePassDashboardScreen() {
                                         leadingContent = {
                                             Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                         },
-                                        modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                        modifier = Modifier.clickable(role = Role.Button) { viewModel.openGroup(group) },
                                     ) { Text(group.name) }
                                     HorizontalDivider()
                                 }
@@ -183,7 +184,7 @@ fun KeePassDashboardScreen() {
                                         leadingContent = {
                                             Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                         },
-                                        modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                        modifier = Modifier.clickable(role = Role.Button) { viewModel.openEntry(entry) },
                                     ) { Text(title) }
                                     HorizontalDivider()
                                 }
@@ -227,7 +228,7 @@ fun KeePassDashboardScreen() {
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null)
                                     },
-                                    modifier = Modifier.clickable { viewModel.openGroup(group) },
+                                    modifier = Modifier.clickable(role = Role.Button) { viewModel.openGroup(group) },
                                 ) { Text(group.name) }
                                 HorizontalDivider()
                             }
@@ -244,7 +245,7 @@ fun KeePassDashboardScreen() {
                                     leadingContent = {
                                         Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = null)
                                     },
-                                    modifier = Modifier.clickable { viewModel.openEntry(entry) },
+                                    modifier = Modifier.clickable(role = Role.Button) { viewModel.openEntry(entry) },
                                 ) { Text(title) }
                                 HorizontalDivider()
                             }

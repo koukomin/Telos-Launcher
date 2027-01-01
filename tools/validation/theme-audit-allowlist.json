@@ -261,5 +261,159 @@
       "raw_material_theme"
     ],
     "reason": "RadioAppearance is the scoped per-app Radio appearance override (system/light/dark/dynamic) that must not change the launcher or other apps; it preserves host typography and shapes, and 'system' follows the host Telos scheme."
+  },
+  {
+    "glob": "feature/media-video/**/VideoThinHudOverlay.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black HUD foreground and scrims over the playing video: legibility contract in every style, like camera/photo overlays. Shape/font/scaffold categories stay gated."
+  },
+  {
+    "glob": "feature/media-tv/**/TvPlayerScreen.kt",
+    "categories": [
+      "named_color",
+      "hex_color"
+    ],
+    "reason": "White foreground and black gradient scrims over the live TV stream: legibility contract in every style. Shape/font/scaffold categories stay gated."
+  },
+  {
+    "glob": "feature/media-photos/**/PhotoViewerActivity.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black chrome over the viewed photo and its scrim: legibility contract in every style."
+  },
+  {
+    "glob": "feature/media-photos/**/ViewerChrome.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White foreground on the black glass chrome over the viewed photo: legibility contract in every style."
+  },
+  {
+    "glob": "feature/media-photos/**/PhotosScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White selection glyph on the thumbnail scrim badge: legibility contract over photos. Scaffold category stays gated."
+  },
+  {
+    "glob": "feature/media-music/**/MusicScreenLists.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White foreground/scrims over album artwork and its gradient in list and now-playing surfaces: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "feature/media-music/**/MusicArtwork.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White label over the artwork surface: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/VideoHome.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White continue-watching text/progress over the thumbnail scrim: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "app/ui/**/floating/SidebarEditor.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White/black editor chrome over the dark scrim above the wallpaper: legibility contract in every style. Shapes migrated to theme shapes in this batch."
+  },
+  {
+    "glob": "app/ui/**/floating/SidebarCommon.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Floating-sidebar tool identity palette (screenshot/record/flashlight/... enum colours); one definition site, not chrome. Highlight tint migrated to theme tertiary in this batch."
+  },
+  {
+    "glob": "app/ui/**/clock/ClockScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Night-clock mode is deliberately black with red/grey digits for low-light legibility, independent of the selected theme."
+  },
+  {
+    "glob": "feature/media-docs/**/ViewerScreen.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "File-kind identity palette (pdf/doc/xls/... colours on kind tiles) and white glyph on those tiles; one definition site, not chrome."
+  },
+  {
+    "glob": "feature/media-hub/**/MediaHubScreen.kt",
+    "categories": [
+      "hex_color"
+    ],
+    "reason": "Brand accent definitions for YouTube/YouTube Music/Stremio spaces (MediaSpace.accentColor); call sites now reuse that single definition instead of repeating literals."
+  },
+  {
+    "glob": "app/ui/**/screenshot/ScreenshotEditorActivity.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Annotation draw-colour palette plus white/grey chrome on the black screenshot-editing canvas: emitted ink and legibility contract, not app chrome."
+  },
+  {
+    "glob": "app/ui/**/screenrec/ScreenRecorderScreen.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Recording-red record/stop gradient and white glyphs on it: universal recording semantics, independent of theme. Font sizes migrated to typography tokens in this batch."
+  },
+  {
+    "glob": "feature/ui-common/**/scaffold/TelosAppScaffold.kt",
+    "categories": [
+      "neon_ref"
+    ],
+    "reason": "Canonical scaffold is where LegacyNeon is gated: legacyNeon identifiers and the NeonCyan accent exist only in the LegacyNeon branch; other styles use theme primary. Raw-scaffold/dot-matrix already allowlisted by default."
+  },
+  {
+    "glob": "feature/media-video/**/StremioDetails.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Stream format badge palette (DV/HDR/size) and white/black foreground over the backdrop gradient: badge identity plus legibility contract. Shapes/roles migrated in this batch."
+  },
+  {
+    "glob": "feature/media-docs/**/DocumentViewerActivity.kt",
+    "categories": [
+      "hex_color",
+      "named_color"
+    ],
+    "reason": "Document rendering colours (paper/night page, search highlight, epub night ink) are the document surface, not app chrome. Scaffold/font categories stay gated."
+  },
+  {
+    "glob": "feature/media-video/**/StremioScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White progress/label and black track over the poster artwork: legibility contract in every style. Shapes/roles migrated in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/VideoScreen.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Black scrim gradient over video thumbnails: legibility contract in every style. Shapes/roles migrated in this batch."
+  },
+  {
+    "glob": "feature/media-video/**/PlayerLevelControls.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "White normal-level readout on the black player HUD scrim: legibility contract. Warning/error levels migrated to theme tokens in this batch."
   }
 ]
