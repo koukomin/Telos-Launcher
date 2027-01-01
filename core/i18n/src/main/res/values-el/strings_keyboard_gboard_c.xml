@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbgbc_section_languages">Γλώσσες</string>
+    <string name="kbgbc_section_preferences">Προτιμήσεις</string>
+    <string name="kbgbc_section_theme">Θέμα</string>
+    <string name="kbgbc_section_advanced">Για προχωρημένους</string>
+    <string name="kbgbc_suggestions_title">Εμφάνιση προτάσεων</string>
+    <string name="kbgbc_suggestions_summary">Προτάσεις λέξεων πάνω από το πληκτρολόγιο. Κρύβονται πάντα σε κατάσταση ανώνυμης περιήγησης.</string>
+    <string name="kbgbc_autocorrect_title">Αυτόματη διόρθωση</string>
+    <string name="kbgbc_autocorrect_summary">Διορθώνει ένα προφανές τυπογραφικό λάθος όταν πατάς διάστημα. Οι άγνωστες λέξεις μένουν ως έχουν.</string>
+    <string name="kbgbc_glide_title">Πληκτρολόγηση με ολίσθηση</string>
+    <string name="kbgbc_glide_summary">Σύρε το δάχτυλο πάνω από τα γράμματα για να γράψεις μια λέξη.</string>
+    <string name="kbgbc_glide_trail_title">Ίχνος ολίσθησης</string>
+    <string name="kbgbc_glide_trail_summary">Εμφάνιση του ίχνους που σβήνει κατά την ολίσθηση.</string>
+    <string name="kbgbc_key_preview_title">Αναδυόμενο πλήκτρο</string>
+    <string name="kbgbc_key_preview_summary">Εμφάνιση προεπισκόπησης πάνω από το πλήκτρο που πατάς.</string>
+    <string name="kbgbc_one_handed_summary">Το πληκτρολόγιο να αγκυρώνει από προεπιλογή στη μία πλευρά. Μπορείς πάντα να αλλάξεις από τη γραμμή εργαλείων.</string>
+    <string name="kbgbc_one_handed_off">Κλειστό</string>
+    <string name="kbgbc_one_handed_left">Αριστερά</string>
+    <string name="kbgbc_one_handed_right">Δεξιά</string>
+    <string name="kbgbc_haptics_title">Δόνηση πλήκτρων</string>
+    <string name="kbgbc_haptics_summary">Δόνηση στο πάτημα πλήκτρου.</string>
+    <string name="kbgbc_haptic_strength_title">Ένταση δόνησης</string>
+    <string name="kbgbc_key_sound_title">Ήχος πλήκτρων</string>
+    <string name="kbgbc_key_sound_summary">Αναπαραγωγή ήχου στο πάτημα πλήκτρου.</string>
+    <string name="kbgbc_key_sound_volume_title">Ένταση ήχου πλήκτρων</string>
+    <string name="kbgbc_dynamic_color_title">Δυναμικό χρώμα</string>
+    <string name="kbgbc_dynamic_color_summary">Χρήση χρωμάτων ταπετσαρίας σε Android 12 και νεότερο. Όταν είναι κλειστό, χρησιμοποιείται το χρώμα έμφασης παρακάτω. Δεν ισχύει για το θέμα Telos.</string>
+    <string name="kbgbc_height_presets_title">Ύψος πληκτρολογίου</string>
+    <string name="kbgbc_height_compact">Συμπαγές</string>
+    <string name="kbgbc_height_default">Προεπιλογή</string>
+    <string name="kbgbc_height_large">Μεγάλο</string>
+    <string name="kbgbc_preview_description">Προεπισκόπηση πληκτρολογίου</string>
+    <string name="kbgbc_reset_appearance">Επαναφορά εμφάνισης</string>
+    <string name="kbgbc_incognito_summary">Μόνο για αυτή τη συνεδρία: χωρίς εκμάθηση, προτάσεις ή προεπισκόπηση προχείρου. Τα πεδία κωδικού το ενεργοποιούν αυτόματα.</string>
+</resources>

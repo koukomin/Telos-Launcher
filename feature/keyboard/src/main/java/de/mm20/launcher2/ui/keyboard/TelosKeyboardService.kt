@@ -147,7 +147,7 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performAttach()
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        TelosKeyboardAppearance.load(applicationContext)
+        TelosKeyboardAppearance.load(applicationContext, applyOneHandedDefault = true)
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
         }
@@ -523,6 +523,25 @@ class TelosKeyboardService :
 
     private fun handleSpace() {
         lastSuggestion = null
+        // Gboard-style autocorrect on space (opt-in, off by default): replace
+        // the typed word before committing the space; backspace undoes via
+        // lastSuggestion like a tapped suggestion.
+        val typed = TelosKeyboardBuffer.currentWordBuffer
+        val corrected = TelosAutoCorrect.correctionFor(
+            typed, TelosKeyboardState.currentLanguage, TelosKeyboardState.privateMode,
+        )
+        if (corrected != null) {
+            val edit = KeyboardWordEdit.suggestion(typed, corrected)
+            if (edit != null && applyWordEdit(edit)) {
+                lastSuggestion = edit
+                TelosKeyboardDictionary.learnWord(
+                    corrected, TelosKeyboardState.currentLanguage, isIncognito = false,
+                )
+                currentInputConnection?.commitText(" ", 1)
+                TelosKeyboardBuffer.clear()
+                return
+            }
+        }
         currentInputConnection?.commitText(" ", 1)
         if (TelosKeyboardBuffer.currentWordBuffer.isNotBlank()) {
             TelosKeyboardDictionary.learnWord(
@@ -827,15 +846,28 @@ class TelosKeyboardService :
 
     private fun vibrateKey() {
         runCatching {
-            if (Build.VERSION.SDK_INT >= 31) {
-                val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                vm?.defaultVibrator?.vibrate(
-                    VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+            TelosKeyboardAppearance.keySoundVolumeOrNull()?.let { volume ->
+                (getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)
+                    ?.playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD, volume)
+            }
+            val duration = TelosKeyboardAppearance.hapticDurationMs()
+            if (duration <= 0L) return@runCatching
+            if (Build.VERSION.SDK_INT >= 26) {
+                val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                    (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
+                        ?.defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                }
+                vibrator?.vibrate(
+                    VibrationEffect.createOneShot(
+                        duration, TelosKeyboardAppearance.hapticAmplitude(),
+                    )
                 )
             } else {
                 @Suppress("DEPRECATION")
-                val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                @Suppress("DEPRECATION") v?.vibrate(15)
+                (getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.vibrate(duration)
             }
         }
     }
