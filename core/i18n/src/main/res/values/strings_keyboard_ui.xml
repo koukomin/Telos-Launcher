@@ -25,4 +25,12 @@
     <string name="kbui_stt_downloading">Downloading speech model for %1$s…</string>
     <string name="kbui_mic_denied">Microphone permission denied. Voice typing is unavailable.</string>
     <string name="kbui_vault_unlocking">Unlocking…</string>
+    <string name="kbui_panel_clipboard_empty">Copied items will appear here.</string>
+    <string name="kbui_panel_clip_actions">Clipboard item actions</string>
+    <string name="kbui_panel_clip_pin">Pin</string>
+    <string name="kbui_panel_clip_unpin">Unpin</string>
+    <string name="kbui_panel_clip_pinned">Pinned</string>
+    <string name="kbui_panel_clip_delete">Delete from clipboard history</string>
+    <string name="kbui_panel_move_left">Move cursor left</string>
+    <string name="kbui_panel_move_right">Move cursor right</string>
 </resources>

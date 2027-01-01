@@ -25,4 +25,12 @@
     <string name="kbui_stt_downloading">Λήψη μοντέλου ομιλίας για %1$s…</string>
     <string name="kbui_mic_denied">Η άδεια μικροφώνου απορρίφθηκε. Η φωνητική πληκτρολόγηση δεν είναι διαθέσιμη.</string>
     <string name="kbui_vault_unlocking">Ξεκλείδωμα…</string>
+    <string name="kbui_panel_clipboard_empty">Εδώ θα εμφανίζονται τα στοιχεία που αντιγράφεις.</string>
+    <string name="kbui_panel_clip_actions">Ενέργειες στοιχείου προχείρου</string>
+    <string name="kbui_panel_clip_pin">Καρφίτσωμα</string>
+    <string name="kbui_panel_clip_unpin">Ξεκαρφίτσωμα</string>
+    <string name="kbui_panel_clip_pinned">Καρφιτσωμένο</string>
+    <string name="kbui_panel_clip_delete">Διαγραφή από το ιστορικό προχείρου</string>
+    <string name="kbui_panel_move_left">Μετακίνηση δρομέα αριστερά</string>
+    <string name="kbui_panel_move_right">Μετακίνηση δρομέα δεξιά</string>
 </resources>
