@@ -45,7 +45,8 @@ internal object FitWorkoutRest {
     }
     fun deliver(context: Context) {
         val draft = FitWorkoutDraftStore.load(context) ?: return
-        if (!enabled(context) || !canNotify(context) || draft.restUntil <= 0 || System.currentTimeMillis() < draft.restUntil) return
+        if (!enabled(context) || !canNotify(context) || draft.restUntil <= 0) return
+        if (System.currentTimeMillis() < draft.restUntil) { schedule(context, draft.restUntil); return }
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(I18nR.string.fit_rest_timer), NotificationManager.IMPORTANCE_DEFAULT))
         val launch = PendingIntent.getActivity(
@@ -54,8 +55,8 @@ internal object FitWorkoutRest {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(de.mm20.launcher2.base.R.drawable.ic_glyph_fit)
-            .setContentTitle(context.getString(I18nR.string.fit_rest_timer))
-            .setContentText(context.getString(I18nR.string.fit_training))
+            .setContentTitle(context.getString(I18nR.string.fit_rest_finished))
+            .setContentText(draft.routine.title)
             .setContentIntent(launch).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         manager.notify(REQUEST, VirtualAppAppearance.decorate(notification, context, SettingsDeepLinkContract.ROUTE_FIT).build())
     }

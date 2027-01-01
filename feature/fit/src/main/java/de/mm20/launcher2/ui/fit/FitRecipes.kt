@@ -60,15 +60,18 @@ internal fun FitRecipeBuilder(
                 }
                 item {
                     OutlinedTextField(
-                        value = yieldText, onValueChange = { yieldText = it.take(10) },
-                        singleLine = true, label = { Text(stringResource(I18nR.string.fit_cooked_yield)) },
+                        value = yieldText,
+                        onValueChange = { yieldText = it.filter { ch -> ch in '0'..'9' || ch == ',' || ch == '.' }.take(10) },
+                        singleLine = true, isError = yieldGrams == null,
+                        label = { Text(stringResource(I18nR.string.fit_cooked_yield)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     )
                 }
                 item {
                     OutlinedTextField(
                         value = count, onValueChange = { count = it.filter { ch -> ch in '0'..'9' }.take(3) },
-                        singleLine = true, label = { Text(stringResource(I18nR.string.fit_recipe_servings)) },
+                        singleLine = true, isError = servings == null,
+                        label = { Text(stringResource(I18nR.string.fit_recipe_servings)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                 }
@@ -124,7 +127,9 @@ internal fun FitRecipeLogDialog(
                 if (recipe.yieldGrams != null) {
                     item {
                         OutlinedTextField(
-                            value = amount, onValueChange = { amount = it.take(8) }, singleLine = true,
+                            value = amount,
+                            onValueChange = { amount = it.filter { ch -> ch in '0'..'9' || ch == ',' || ch == '.' }.take(8) },
+                            singleLine = true,
                             label = { Text(stringResource(I18nR.string.fit_recipe_servings)) },
                             isError = portion == null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

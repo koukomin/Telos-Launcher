@@ -109,7 +109,10 @@ object FitDiary {
         return (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
             val state = FitMedOutcome.entries.firstOrNull { it.name == item.optString("outcome") } ?: return@mapNotNull null
-            FitMedEvent(item.getString("medicationId"), item.getString("name"), item.getString("day"), state)
+            val id = item.optString("medicationId").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val name = item.optString("name").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val day = item.optString("day").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            FitMedEvent(id, name, day, state)
         }
     }
 
@@ -194,20 +197,20 @@ object FitDiary {
     fun loadGoals(context: Context): FitGoals {
         val p = prefs(context)
         return FitGoals(
-            calories = p.getInt("calorie_goal", 2200),
-            protein = p.getInt("protein_goal", 120),
-            carbs = p.getInt("carbs_goal", 220),
-            fat = p.getInt("fat_goal", 70),
-            waterMl = p.getInt("water_goal", 2500),
-            age = p.getInt("age", 30),
+            calories = p.getInt("calorie_goal", 2200).coerceIn(800, 6000),
+            protein = p.getInt("protein_goal", 120).coerceIn(20, 400),
+            carbs = p.getInt("carbs_goal", 220).coerceIn(40, 600),
+            fat = p.getInt("fat_goal", 70).coerceIn(20, 200),
+            waterMl = p.getInt("water_goal", 2500).coerceIn(500, 6000),
+            age = p.getInt("age", 30).coerceIn(12, 100),
             female = p.getBoolean("female", false),
             activity = p.getString("activity", "moderate") ?: "moderate",
             useKj = p.getBoolean("use_kj", false),
             weightGoalKg = p.getFloat("weight_goal", 0f),
-            breakfastShare = p.getInt("share_bf", 25),
-            lunchShare = p.getInt("share_lunch", 35),
-            dinnerShare = p.getInt("share_dinner", 25),
-            snackShare = p.getInt("share_snack", 15),
+            breakfastShare = p.getInt("share_bf", 25).coerceIn(5, 70),
+            lunchShare = p.getInt("share_lunch", 35).coerceIn(5, 70),
+            dinnerShare = p.getInt("share_dinner", 25).coerceIn(5, 70),
+            snackShare = p.getInt("share_snack", 15).coerceIn(5, 70),
             stepGoal = p.getInt("step_goal", 10_000).coerceIn(500, 100_000),
         )
     }
@@ -253,10 +256,16 @@ object FitDiary {
     fun favorites(library: List<LoggedMeal>): List<LoggedMeal> = library.filter { it.favorite }
 
     fun exportCsv(meals: List<LoggedMeal>): String {
+        // Quote every text field (names may contain commas, quotes or newlines)
+        // and neutralise spreadsheet formulas in user/catalog text.
+        fun field(text: String): String {
+            val safe = if (text.firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'$text" else text
+            return "\"" + safe.replace("\"", "\"\"") + "\""
+        }
         val sb = StringBuilder("day,name,category,grams,kcal,protein,carbs,fat\n")
         meals.forEach { m ->
             val serving = if (m.servingGrams == m.grams.toDouble()) m.grams.toString() else m.servingGrams.toString()
-            sb.append("${m.day},${m.name.replace(',', ' ')},${m.category},$serving,${m.calories},${m.protein},${m.carbs},${m.fat}\n")
+            sb.append("${field(m.day)},${field(m.name)},${field(m.category)},$serving,${m.calories},${m.protein},${m.carbs},${m.fat}\n")
         }
         return sb.toString()
     }
@@ -287,18 +296,20 @@ object FitDiary {
         val array = runCatching { JSONArray(raw ?: "[]") }.getOrDefault(JSONArray())
         return (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
+            fun amount(key: String): Float =
+                o.optDouble(key, 0.0).toFloat().takeIf { it.isFinite() && it >= 0f } ?: 0f
             LoggedMeal(
                 id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
                 name = o.optString("name"),
-                calories = o.optInt("calories"),
-                protein = o.optDouble("protein", 0.0).toFloat(),
-                carbs = o.optDouble("carbs", 0.0).toFloat(),
-                fat = o.optDouble("fat", 0.0).toFloat(),
+                calories = o.optInt("calories").coerceAtLeast(0),
+                protein = amount("protein"),
+                carbs = amount("carbs"),
+                fat = amount("fat"),
                 category = o.optString("category", "snack"),
-                grams = o.optInt("grams", 100),
-                fiber = o.optDouble("fiber", 0.0).toFloat(),
-                sugars = o.optDouble("sugars", 0.0).toFloat(),
-                salt = o.optDouble("salt", 0.0).toFloat(),
+                grams = o.optInt("grams", 100).coerceAtLeast(1),
+                fiber = amount("fiber"),
+                sugars = amount("sugars"),
+                salt = amount("salt"),
                 isSupplement = o.optBoolean("supplement"),
                 dose = o.optString("dose"),
                 day = o.optString("day").ifBlank { today() },
@@ -327,11 +338,11 @@ object FitDiary {
             val o = array.optJSONObject(i) ?: return@mapNotNull null
             BioEntry(
                 day = o.optString("day").ifBlank { today() },
-                glucose = o.optDouble("glucose").takeIf { it > 0 }?.toFloat(),
-                systolic = o.optInt("sys").takeIf { it > 0 },
-                diastolic = o.optInt("dia").takeIf { it > 0 },
-                ketones = o.optDouble("ket").takeIf { it > 0 }?.toFloat(),
-                bodyFat = o.optDouble("bf").takeIf { it > 0 }?.toFloat(),
+                glucose = o.optDouble("glucose").takeIf { it.isFinite() && it > 0 }?.toFloat(),
+                systolic = o.optInt("sys").takeIf { it in 1..400 },
+                diastolic = o.optInt("dia").takeIf { it in 1..300 },
+                ketones = o.optDouble("ket").takeIf { it.isFinite() && it > 0 }?.toFloat(),
+                bodyFat = o.optDouble("bf").takeIf { it.isFinite() && it > 0 && it <= 100 }?.toFloat(),
                 note = o.optString("note"),
             )
         }
@@ -339,7 +350,12 @@ object FitDiary {
 
     fun saveBios(context: Context, items: List<BioEntry>) {
         val array = JSONArray()
-        items.forEach { b ->
+        // JSONObject rejects NaN/Infinity; drop non-finite readings instead of crashing.
+        items.map { b -> b.copy(
+            glucose = b.glucose?.takeIf { it.isFinite() && it > 0 },
+            ketones = b.ketones?.takeIf { it.isFinite() && it > 0 },
+            bodyFat = b.bodyFat?.takeIf { it.isFinite() && it > 0 && it <= 100 },
+        ) }.forEach { b ->
             array.put(
                 JSONObject().put("day", b.day)
                     .put("glucose", b.glucose?.toDouble() ?: 0.0)
@@ -375,12 +391,15 @@ object FitDiary {
         val array = runCatching { JSONArray(prefs(context).getString("weights", "[]")) }.getOrDefault(JSONArray())
         return (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
-            o.optString("day") to o.optDouble("kg").toFloat()
+            val day = o.optString("day").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val kg = o.optDouble("kg").takeIf { it.isFinite() && it in 1.0..500.0 } ?: return@mapNotNull null
+            day to kg.toFloat()
         }
     }
 
     fun saveWeight(context: Context, kg: Float, day: String = today()) {
-        val items = loadWeightLog(context).filterNot { it.first == day } + (day to kg)
+        if (!kg.isFinite() || kg !in 1f..500f) return
+        val items = (loadWeightLog(context).filterNot { it.first == day } + (day to kg)).sortedBy { it.first }
         val array = JSONArray()
         items.takeLast(60).forEach { (d, w) ->
             array.put(JSONObject().put("day", d).put("kg", w.toDouble()))
@@ -396,11 +415,18 @@ object FitDiary {
         val days = intakeByDay.keys.sorted().takeLast(7)
         if (days.isEmpty()) return 2200
         val avgIntake = days.map { intakeByDay[it] ?: 0 }.average().toInt()
-        val ordered = weights.sortedBy { it.first }
+        val ordered = weights.filter { it.second.isFinite() && it.second > 0f }.sortedBy { it.first }
         if (ordered.size < 2) return avgIntake.coerceIn(1200, 4500)
         val span = ordered.takeLast(2)
-        val n = days.size.coerceAtLeast(1)
-        val deltaKcal = ((span[0].second - span[1].second) * 7700f / n).toInt()
+        // Divide by the real time between weigh-ins, not by the number of
+        // logged intake days (two weigh-ins a month apart are not a week).
+        val spanDays = runCatching {
+            java.time.temporal.ChronoUnit.DAYS.between(
+                java.time.LocalDate.parse(span[0].first), java.time.LocalDate.parse(span[1].first),
+            )
+        }.getOrDefault(0L)
+        if (spanDays < 1L) return avgIntake.coerceIn(1200, 4500)
+        val deltaKcal = ((span[0].second - span[1].second) * 7700f / spanDays).toInt()
         return (avgIntake + deltaKcal).coerceIn(1200, 4500)
     }
 

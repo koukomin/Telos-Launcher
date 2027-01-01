@@ -77,6 +77,7 @@ fun FitWidget(widget: FitWidget) {
         val sm = context.getSystemService(SensorManager::class.java)
         val sensor = sm?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         var base = -1f
+        var lastWidgetRefresh = 0L
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
                 val total = event?.values?.firstOrNull() ?: return
@@ -84,6 +85,11 @@ fun FitWidget(widget: FitWidget) {
                 val daily = (total - base).toInt().coerceAtLeast(0)
                 steps = daily
                 FitDiary.saveSteps(context, daily)
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (lastWidgetRefresh == 0L || now - lastWidgetRefresh >= 60_000L) {
+                    lastWidgetRefresh = now
+                    de.mm20.launcher2.ui.fit.FitHomeWidgetProvider.refresh(context)
+                }
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
@@ -114,6 +120,7 @@ fun FitWidget(widget: FitWidget) {
                 scope.launch {
                     try {
                         repository.changeWater(today, 250)
+                        de.mm20.launcher2.ui.fit.FitHomeWidgetProvider.refresh(context)
                         tick++
                         storageError = false
                         FitHealthSharing.tryFlush(context.applicationContext, repository)
@@ -126,6 +133,7 @@ fun FitWidget(widget: FitWidget) {
                 scope.launch {
                     try {
                         repository.addWidgetMeal(snack)
+                        de.mm20.launcher2.ui.fit.FitHomeWidgetProvider.refresh(context)
                         storageError = false
                     } catch (e: CancellationException) { throw e }
                       catch (_: Exception) { storageError = true }
