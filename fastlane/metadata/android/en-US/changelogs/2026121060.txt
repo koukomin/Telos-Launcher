@@ -1,0 +1,3 @@
+- test(store): use real JSON for JVM import validation
+- test(store): embed signed F-Droid entry fixture as base64
+- fix(store): consent/signature/hash hardening, update diff, privilege actions
