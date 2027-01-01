@@ -74,4 +74,40 @@ internal static class HostSafetyTests
         Check(!VmHostSafety.RectangleFits(90, 90, 20, 20, 100, 100));
         return Task.CompletedTask;
     }
+    private sealed class ImageHandler(Func<HttpResponseMessage> response) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(response());
+        }
+    }
+    internal static async Task ImageDownload(string work)
+    {
+        const string url = "https://example.invalid/system.iso";
+        byte[] content = [1, 2, 3, 4, 5];
+        string digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content));
+        string path = Path.Combine(work, "test-system.iso");
+        await File.WriteAllTextAsync(path, "old");
+        HttpClient Make(byte[] data, string type = "application/octet-stream") =>
+            new(new ImageHandler(() =>
+            {
+                var response = new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(data) };
+                response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(type);
+                return response;
+            }));
+        using (var client = Make(content, "text/html"))
+            await RejectAsync(() => VmImageDownload.FetchAsync(client, url, path, digest, null));
+        using (var client = Make([]))
+            await RejectAsync(() => VmImageDownload.FetchAsync(client, url, path, digest, null));
+        using (var client = Make(content))
+            await RejectAsync(() => VmImageDownload.FetchAsync(client, url, path, new string('0', 64), null));
+        using (var client = Make(content))
+            await RejectAsync(() => VmImageDownload.FetchAsync(client, url, path, digest, null, new CancellationToken(true)));
+        Check(File.ReadAllText(path) == "old");
+        Check(!Directory.EnumerateFiles(work, ".test-system.iso-*.partial").Any());
+        using (var client = Make(content))
+            await VmImageDownload.FetchAsync(client, url, path, digest, null);
+        Check(File.ReadAllBytes(path).SequenceEqual(content));
+    }
 }

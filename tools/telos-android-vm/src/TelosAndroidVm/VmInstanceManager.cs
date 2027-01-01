@@ -126,6 +126,7 @@ public static class VmInstanceManager
             var name = Path.GetFileNameWithoutExtension(f);
             long sz = 0;
             try { sz = new FileInfo(f).Length; } catch { }
+            if (!IsSafeName(name) || name.Equals("default", StringComparison.OrdinalIgnoreCase)) continue;
             list.Add(new VmInstanceInfo(name, f, 5557 + idx * 10, 5907 + idx, 4447 + idx * 10, sz));
             idx++;
         }
@@ -199,6 +200,7 @@ public static class VmInstanceManager
         {
             using var lease = VmHostSafety.AcquireVaultLease(ConfigStore.ResolveDataRoot(cfg));
             File.Delete(path);
+            VmHostSafety.TryDelete(Path.Combine(GetInstancesDir(cfg), name.Trim() + ".config.json"));
             return true;
         }
         catch { return false; }

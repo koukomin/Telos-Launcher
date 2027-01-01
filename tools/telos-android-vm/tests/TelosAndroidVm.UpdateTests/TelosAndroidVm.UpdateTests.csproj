@@ -11,5 +11,6 @@
     <Compile Include="../../src/TelosAndroidVm/TelosGuestApkCache.cs" Link="TelosGuestApkCache.cs" />
     <Compile Include="../../src/TelosAndroidVm/GuestTelosInstaller.cs" Link="GuestTelosInstaller.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmHostSafety.cs" Link="VmHostSafety.cs" />
+    <Compile Include="../../src/TelosAndroidVm/VmImageDownload.cs" Link="VmImageDownload.cs" />
   </ItemGroup>
 </Project>

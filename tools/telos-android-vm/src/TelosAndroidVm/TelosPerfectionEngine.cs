@@ -629,22 +629,117 @@ public static class NamedSnapshotManager
 
     public static string ImportPortableTvm(VmConfig cfg, string tvmPath)
     {
+        if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Import profiles from the stopped primary instance.");
         var root = Path.GetFullPath(ConfigStore.ResolveDataRoot(cfg));
-        Directory.CreateDirectory(root);
-        int imported = 0;
-        using var zip = ZipFile.OpenRead(tvmPath);
-        foreach (var entry in zip.Entries)
+        using var lease = VmHostSafety.AcquireVaultLease(root);
+        var staged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var backups = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        try
         {
-            var name = Path.GetFileName(entry.FullName);
-            if (string.IsNullOrEmpty(name) || !AllowedTvmEntries.Contains(name) || name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
-                continue;
-            var dest = Path.GetFullPath(Path.Combine(root, name));
-            if (!dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                throw new InvalidDataException("Unsafe archive entry rejected.");
-            entry.ExtractToFile(dest, overwrite: true);
-            imported++;
+            using var zip = ZipFile.OpenRead(tvmPath);
+            if (zip.Entries.Count > AllowedTvmEntries.Count) throw new InvalidDataException("Too many profile entries.");
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in zip.Entries)
+            {
+                string name = entry.FullName;
+                if (!AllowedTvmEntries.Contains(name) || !names.Add(name) || entry.Length <= 0 ||
+                    entry.Length > 4 * 1024 * 1024)
+                    throw new InvalidDataException("Unexpected, duplicate or oversized profile entry.");
+                var dest = Path.Combine(root, name.ToLowerInvariant());
+                var temp = VmHostSafety.TemporarySibling(dest);
+                staged[dest] = temp;
+                using (var input = entry.Open())
+                using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    byte[] buffer = new byte[65536]; long bytes = 0; int n;
+                    while ((n = input.Read(buffer, 0, buffer.Length)) != 0)
+                    {
+                        bytes += n;
+                        if (bytes > entry.Length || bytes > 4 * 1024 * 1024) throw new InvalidDataException("Profile entry exceeds declared size.");
+                        output.Write(buffer, 0, n);
+                    }
+                    if (bytes != entry.Length) throw new InvalidDataException("Incomplete profile entry.");
+                    output.Flush(true);
+                }
+                using (var json = JsonDocument.Parse(File.ReadAllBytes(temp), new JsonDocumentOptions { MaxDepth = 64 }))
+                {
+                    if (name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (json.RootElement.GetProperty("format").GetString() != "telos-tvm" || json.RootElement.GetProperty("version").GetInt32() != 1)
+                            throw new InvalidDataException("Unsupported profile format.");
+                        continue;
+                    }
+                    if (name.Equals("config.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var imported = JsonSerializer.Deserialize<VmConfig>(json.RootElement.GetRawText(), JsonOpts)
+                            ?? throw new InvalidDataException("Invalid imported settings.");
+                        // Profile transfer may change presentation/preferences, never
+                        // the current vault identity, host paths or authentication.
+                        imported.ActiveInstanceName = cfg.ActiveInstanceName;
+                        imported.InstallMode = cfg.InstallMode;
+                        imported.VaultEncrypted = cfg.VaultEncrypted;
+                        imported.DiskSizeGb = cfg.DiskSizeGb;
+                        imported.StoredSecretRef = cfg.StoredSecretRef;
+                        imported.SharedFolderPath = cfg.SharedFolderPath;
+                        imported.CustomAndroidImagePath = cfg.CustomAndroidImagePath;
+                        imported.CurrentAndroidId = cfg.CurrentAndroidId;
+                        imported.CurrentAndroidVersion = cfg.CurrentAndroidVersion;
+                        imported.CurrentAndroidSha256 = cfg.CurrentAndroidSha256;
+                        imported.PreviousAndroidImage = cfg.PreviousAndroidImage;
+                        imported.PreviousAndroidId = cfg.PreviousAndroidId;
+                        imported.PreviousAndroidVersion = cfg.PreviousAndroidVersion;
+                        imported.PreviousAndroidSha256 = cfg.PreviousAndroidSha256;
+                        imported.AdbPort = cfg.AdbPort; imported.VncPort = cfg.VncPort; imported.MonitorPort = cfg.MonitorPort;
+                        imported.BootFromInstalledDiskOnly = cfg.BootFromInstalledDiskOnly;
+                        imported.CurrentTelosVersionConfirmed = cfg.CurrentTelosVersionConfirmed;
+                        imported.CurrentTelosVersion = cfg.CurrentTelosVersion;
+                        imported.PendingTelosVersion = cfg.PendingTelosVersion;
+                        imported.PendingTelosSha256 = cfg.PendingTelosSha256;
+                        imported.EnableRoot = cfg.EnableRoot;
+                        imported.EnableMicroG = cfg.EnableMicroG;
+                        imported.RootProvider = cfg.RootProvider;
+                        imported.UsbPassthroughDevices = cfg.UsbPassthroughDevices;
+                        imported.EnableMicPassthrough = cfg.EnableMicPassthrough;
+                        imported.EnableClipboardSync = cfg.EnableClipboardSync;
+                        imported.EnableNotificationForwarding = cfg.EnableNotificationForwarding;
+                        imported.HostIconPackPath = cfg.HostIconPackPath;
+                        using var output = new FileStream(temp, FileMode.Truncate, FileAccess.Write, FileShare.None);
+                        JsonSerializer.Serialize(output, imported, JsonOpts);
+                        output.Flush(true);
+                    }
+                }
+            }
+            if (!names.Contains("manifest.json")) throw new InvalidDataException("Profile manifest is missing.");
+            foreach (var (dest, temp) in staged)
+            {
+                if (Path.GetFileName(dest) == "manifest.json") continue;
+                if (File.Exists(dest))
+                {
+                    var backup = VmHostSafety.TemporarySibling(dest, "backup");
+                    VmHostSafety.ReplaceWithBackup(dest, temp, backup);
+                    backups[dest] = backup;
+                }
+                else
+                {
+                    File.Move(temp, dest);
+                    backups[dest] = null;
+                }
+            }
+            int count = backups.Count;
+            foreach (var backup in backups.Values) if (backup != null) VmHostSafety.TryDelete(backup);
+            return $"Imported {count} profile file(s) from {Path.GetFileName(tvmPath)}. Restart app or reload settings.";
         }
-        return $"Imported {imported} profile file(s) from {Path.GetFileName(tvmPath)}. Restart app or reload settings.";
+        catch
+        {
+            foreach (var (dest, backup) in backups.Reverse())
+            {
+                try { if (backup == null) File.Delete(dest); else File.Move(backup, dest, overwrite: true); }
+                catch { /* retain backup if restoration fails */ }
+            }
+            throw;
+        }
+        finally { foreach (var temp in staged.Values) VmHostSafety.TryDelete(temp); }
     }
 
     private static void WriteTextEntry(ZipArchive zip, string name, string content)

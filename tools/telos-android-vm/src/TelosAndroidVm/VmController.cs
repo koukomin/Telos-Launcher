@@ -155,7 +155,7 @@ public sealed class VmController : IDisposable
             if (!string.IsNullOrWhiteSpace(cfg.CustomAndroidImagePath))
                 throw new FileNotFoundException("The selected custom Android image is missing; choose it again.", sysImage);
             var update = await UpdateEngine.CheckAndroidUpdateAsync(cfg);
-            if (!string.IsNullOrEmpty(update.ImageUrl))
+            if (!string.IsNullOrEmpty(update.ImageUrl) && TelosReleaseVersion.IsSha256(update.ExpectedSha256))
             {
                 Log?.Invoke($"Downloading official Android system image ({PlatformInfo.GuestArch})...");
                 await UpdateEngine.DownloadFileWithProgressAsync(
@@ -165,6 +165,7 @@ public sealed class VmController : IDisposable
                     dlProgress ?? new Progress<(double, string)>(p => Log?.Invoke(p.Item2)), ct: ct);
                 cfg.CurrentAndroidId = update.Id;
                 cfg.CurrentAndroidVersion = update.Version;
+                cfg.CurrentAndroidSha256 = update.ExpectedSha256!;
                 ConfigStore.Save(cfg);
             }
             else
