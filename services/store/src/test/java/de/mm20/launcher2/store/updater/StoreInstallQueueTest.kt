@@ -135,4 +135,33 @@ class StoreInstallQueueTest {
         assertTrue(queue.state.value.entries.isEmpty())
         assertEquals(true, queue.run(request("retry")) { true })
     }
+    @Test fun handedOffTimeoutKeepsReservationUntilMonitorActuallyResolves() = runBlocking {
+        val queue = StoreInstallQueue({ true }, {}, {})
+        val terminal = CompletableDeferred<Unit>()
+        assertEquals("pending", queue.run(request("a")) {
+            assertTrue(queue.beginInstall("a", "app.a"))
+            queue.retainPending("a") { terminal.await() }
+            "pending"
+        })
+        assertTrue(queue.state.value.entries.single().awaitingResult)
+        queue.cancelAll()
+        assertTrue(queue.state.value.entries.single().awaitingResult)
+        assertNull(queue.run(request("a")) { error("duplicate item admitted") })
+        assertNull(queue.run(request("other", "app.a")) { error("duplicate package admitted") })
+        terminal.complete(Unit)
+        withTimeout(2_000) { queue.state.first { it.entries.isEmpty() } }
+        assertEquals("retry", queue.run(request("a")) { "retry" })
+    }
+
+    @Test fun matchesResultsByExactSessionOrExternalHandoffNotPackageOnly() {
+        val session = de.mm20.launcher2.store.installer.InstallResult.Pending(sessionId = 12)
+        val external = de.mm20.launcher2.store.installer.InstallResult.Pending(handoffId = "current")
+        fun event(sessionId: Int? = null, handoffId: String? = null) =
+            de.mm20.launcher2.store.installer.InstallEvent("app.a", true, "", sessionId, handoffId)
+        assertFalse(event(13).matches(session))
+        assertTrue(event(12).matches(session))
+        assertFalse(event().matches(session))
+        assertFalse(event(handoffId = "old").matches(external))
+        assertTrue(event(handoffId = "current").matches(external))
+    }
 }

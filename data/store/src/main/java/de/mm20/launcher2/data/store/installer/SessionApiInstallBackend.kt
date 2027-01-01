@@ -36,6 +36,7 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
         apks: List<File>,
         packageName: String,
         freezeToken: String?,
+        onCommitted: (Int) -> Unit = {},
     ): BackendInstallResult {
         if (apks.isEmpty()) return BackendInstallResult.Failed("No APK files provided")
         val packageInstaller = context.packageManager.packageInstaller
@@ -72,6 +73,7 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
                     }
                 }
                 commitSession(s, sessionId, packageName, freezeToken).also {
+                    if (it is BackendInstallResult.Success) onCommitted(sessionId)
                     if (it is BackendInstallResult.Failed) {
                         runCatching { packageInstaller.abandonSession(sessionId) }
                     }
@@ -84,9 +86,9 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
         }
     }
 
-    suspend fun install(apk: File, packageName: String, freezeToken: String?, silentOnly: Boolean = false): BackendInstallResult {
+    suspend fun install(apk: File, packageName: String, freezeToken: String?, silentOnly: Boolean = false, onCommitted: (Int) -> Unit = {}): BackendInstallResult {
         return try {
-            FileInputStream(apk).use { install(it, packageName, apk.length(), freezeToken, silentOnly) }
+            FileInputStream(apk).use { install(it, packageName, apk.length(), freezeToken, silentOnly, onCommitted) }
         } catch (e: Exception) {
             Log.w(TAG, "Session install failed for $packageName", e)
             BackendInstallResult.Failed("Could not read APK file: ${e.message}", e)
@@ -104,6 +106,7 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
         sizeBytes: Long = -1,
         freezeToken: String? = null,
         silentOnly: Boolean = false,
+        onCommitted: (Int) -> Unit = {},
     ): BackendInstallResult {
         if (silentOnly && context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
                 ?.isDeviceOwnerApp(context.packageName) != true) {
@@ -132,6 +135,7 @@ internal class SessionApiInstallBackend(private val context: Context) : InstallB
             session.use { s ->
                 writeApkIntoSession(s, apkStream, sizeBytes)
                 commitSession(s, sessionId, packageName, freezeToken, silentOnly).also {
+                    if (it is BackendInstallResult.Success) onCommitted(sessionId)
                     // a failed commit leaves the session (and its copy of the APK) behind otherwise
                     if (it is BackendInstallResult.Failed) {
                         runCatching { packageInstaller.abandonSession(sessionId) }

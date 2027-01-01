@@ -71,7 +71,9 @@ class InstallResultReceiver : BroadcastReceiver() {
                     Log.w(TAG, "Freeze restoration pending for $packageName")
                 de.mm20.launcher2.store.installer.InstallEvents.report(
                     de.mm20.launcher2.store.installer.InstallEvent(packageName, status == PackageInstaller.STATUS_SUCCESS,
-                        intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(8192)))
+                        intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty().take(8192),
+                        intent.getIntExtra(EXTRA_SESSION_ID, -1).takeIf { it >= 0 },
+                        intent.getStringExtra(EXTRA_HANDOFF_ID)))
                 if (status != PackageInstaller.STATUS_SUCCESS) {
                     Log.w(TAG, "Install failed for $packageName, status=$status")
                     return@launch
@@ -110,6 +112,7 @@ class InstallResultReceiver : BroadcastReceiver() {
         const val ACTION_INSTALL_STATUS = "de.mm20.launcher2.store.INSTALL_SESSION_STATUS"
         const val EXTRA_FREEZE_TOKEN = "de.mm20.launcher2.store.EXTRA_FREEZE_TOKEN"
         const val EXTRA_SILENT_ONLY = "de.mm20.launcher2.store.EXTRA_SILENT_ONLY"
+        const val EXTRA_HANDOFF_ID = "de.mm20.launcher2.store.EXTRA_HANDOFF_ID"
         const val EXTRA_SESSION_ID = "de.mm20.launcher2.store.EXTRA_SESSION_ID"
         const val EXTRA_PACKAGE_NAME = "de.mm20.launcher2.store.EXTRA_PACKAGE_NAME"
     }
