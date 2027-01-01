@@ -29,7 +29,9 @@ Greek and English have Telos wordlists; other layouts can use entries from Andro
 
 Telos does **not** read Gboard’s private dictionary files. It can use the device spell checker / user dictionary APIs when the user has enabled them, and later Hunspell wordlists (LibreOffice/`el`/`en`) downloaded into Telos’ own storage.
 
-Password/PIN and no-learning editors enforce private input independently of the manual incognito preference. Transient word and clipboard state clears when editors change. Such private input does not populate the suggestion buffer.
+Hold Backspace on the letter, symbol or number layout to delete repeatedly. Deletion accelerates until you release the key.
+
+Password/PIN and no-learning editors enforce private input independently of the manual incognito preference. Private input never populates the suggestion buffer or captures clipboard history. The clipboard panel can pin or remove items during the active editor session; nothing from that session is saved to disk, and the history clears when the keyboard closes or the editor changes.
 
 The IME keeps its own opaque input surface while using the launcher’s colors and typography. It displays an immediate Material fallback while theme preferences load and does not load wallpaper blur for the input window.
 

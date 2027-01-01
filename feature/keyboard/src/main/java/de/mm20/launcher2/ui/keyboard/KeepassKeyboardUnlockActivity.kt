@@ -3,6 +3,8 @@ package de.mm20.launcher2.ui.keyboard
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -15,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.keepasstl.KeepassKeyboardBridge
@@ -58,8 +61,29 @@ class KeepassKeyboardUnlockActivity : FragmentActivity() {
                     }
                 }
 
+                val submit: () -> Unit = submit@{
+                    if (busy || password.isEmpty()) return@submit
+                    if (authenticatedRevision != bridge.revision.value) {
+                        finish()
+                        return@submit
+                    }
+                    busy = true
+                    failed = false
+                    scope.launch {
+                        val chars = password.toCharArray()
+                        password = ""
+                        val unlocked = SecretString(chars).use {
+                            chars.fill('\u0000')
+                            bridge.unlock(it)
+                        }
+                        busy = false
+                        if (unlocked) finish() else failed = true
+                    }
+                }
+
                 if (authenticatedRevision != null) AlertDialog(
-                    onDismissRequest = ::finish,
+                    // While unlocking, dismissing would cancel the attempt mid-flight.
+                    onDismissRequest = { if (!busy) finish() },
                     containerColor = virtualAppPopup(),
                     title = { Text(stringResource(I18nR.string.keyboard_vault_unlock)) },
                     text = {
@@ -73,31 +97,28 @@ class KeepassKeyboardUnlockActivity : FragmentActivity() {
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onDone = { submit() },
                             ),
                             singleLine = true,
                         )
                     },
                     confirmButton = {
-                        TextButton(enabled = !busy && password.isNotEmpty(), onClick = {
-                            if (authenticatedRevision != bridge.revision.value) {
-                                finish()
-                                return@TextButton
+                        TextButton(enabled = !busy && password.isNotEmpty(), onClick = submit) {
+                            if (busy) {
+                                CircularProgressIndicator(modifier = androidx.compose.ui.Modifier.size(16.dp))
+                                Text(" " + stringResource(I18nR.string.kbui_vault_unlocking))
+                            } else {
+                                Text(stringResource(I18nR.string.keyboard_vault_unlock))
                             }
-                            busy = true
-                            scope.launch {
-                                val chars = password.toCharArray()
-                                password = ""
-                                val unlocked = SecretString(chars).use {
-                                    chars.fill('\u0000')
-                                    bridge.unlock(it)
-                                }
-                                busy = false
-                                if (unlocked) finish() else failed = true
-                            }
-                        }) { Text(stringResource(android.R.string.ok)) }
+                        }
                     },
                     dismissButton = {
-                        TextButton(onClick = ::finish) { Text(stringResource(android.R.string.cancel)) }
+                        TextButton(enabled = !busy, onClick = ::finish) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
                     },
                 )
             }

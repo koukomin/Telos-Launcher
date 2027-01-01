@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
@@ -19,7 +20,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.base.R as BaseR
@@ -42,6 +49,10 @@ fun TelosKeyboardView(
     onTextEditingAction: (String) -> Unit,
     onVibrate: () -> Unit,
     credentialStrip: @Composable () -> Unit = {},
+    onDeleteClipboardItem: ((ClipboardItem) -> Unit)? = null,
+    onToggleClipboardPin: ((ClipboardItem) -> Unit)? = null,
+    hasEditor: Boolean = true,
+    hasSelection: Boolean = true,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -68,7 +79,7 @@ fun TelosKeyboardView(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().height(44.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.isListeningVoice) {
@@ -108,7 +119,12 @@ fun TelosKeyboardView(
             }
             credentialStrip()
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            var gridOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            var gridWidth by remember { mutableIntStateOf(0) }
+            Box(modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                gridOrigin = it.positionInRoot()
+                gridWidth = it.size.width
+            }) {
                 // Main Keyboard Area
                 when (state.keyboardMode) {
                     KeyboardMode.Letters -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -146,13 +162,22 @@ fun TelosKeyboardView(
                             onVibrate = onVibrate,
                         )
                     KeyboardMode.Emojis ->
-                        EmojiKeyboardGrid { emoji ->
+                        EmojiKeyboardGrid(
+                            height = TelosKeyboardAppearance.scaledKeyHeightDp().dp * 4 +
+                                KeyboardChrome.verticalSpacing * 3 +
+                                (if (TelosKeyboardAppearance.showNumberRow) {
+                                    TelosKeyboardAppearance.scaledKeyHeightDp().dp + KeyboardChrome.verticalSpacing
+                                } else 0.dp),
+                        ) { emoji ->
                             onVibrate()
                             onKeyTap(emoji)
                         }
                     KeyboardMode.Clipboard ->
                         ClipboardPanel(
-                            items = state.clipboardItems,
+                            items = if (state.privateMode) emptyList() else state.clipboardItems,
+                            onDeleteItem = onDeleteClipboardItem.takeUnless { state.privateMode },
+                            onTogglePin = onToggleClipboardPin.takeUnless { state.privateMode },
+                            isPinned = { it.isPinned },
                             onPasteItem = { item ->
                                 onVibrate()
                                 onPasteClipboardItem(item)
@@ -160,6 +185,9 @@ fun TelosKeyboardView(
                         )
                     KeyboardMode.TextEditing ->
                         TextEditingPanel(
+                            hasEditor = hasEditor,
+                            canCopyOrCut = hasSelection && !state.privateMode,
+                            canPaste = !state.privateMode && state.lastClipboardItem != null,
                             onAction = { action ->
                                 onVibrate()
                                 onTextEditingAction(action)
@@ -172,15 +200,7 @@ fun TelosKeyboardView(
                             onEnter = onEnter,
                             onVibrate = onVibrate
                         )
-                    KeyboardMode.Translate ->
-                        SymbolKeyboardGrid(
-                            isSymbols = false,
-                            onKeyTap = onKeyTap,
-                            onBackspace = onBackspace,
-                            onEnter = onEnter,
-                            onSpace = onSpace,
-                            onVibrate = onVibrate
-                        )
+
                 }
 
                 // Visual Swipe Trail Overlay
@@ -188,8 +208,16 @@ fun TelosKeyboardView(
 
                 // Floating Key Preview Bubble (Magnifier)
                 val previewText = state.activeKeyPreview
-                if (previewText != null && !state.privateMode) {
-                    KeyPreviewBubble(text = previewText)
+                val keyBounds = state.activeKeyBounds
+                if (previewText != null && keyBounds != null && !state.privateMode) {
+                    val bubblePx = with(LocalDensity.current) { 54.dp.toPx() }
+                    val x = (keyBounds.center.x - gridOrigin.x - bubblePx / 2)
+                        .coerceIn(0f, (gridWidth - bubblePx).coerceAtLeast(0f))
+                    val y = keyBounds.top - gridOrigin.y - bubblePx
+                    KeyPreviewBubble(
+                        text = previewText,
+                        modifier = Modifier.absoluteOffset { IntOffset(x.roundToInt(), y.roundToInt()) },
+                    )
                 }
             }
         }
@@ -240,7 +268,7 @@ private fun OneHandedContainer(
             horizontalArrangement = if (oneHandedSide == OneHandedSide.Left) Arrangement.Start else Arrangement.End
         ) {
             if (oneHandedSide == OneHandedSide.Right) {
-                OneHandedControls(onExpand = onExpand, onSwitchSide = onSwitchSide)
+                OneHandedControls(side = oneHandedSide, onExpand = onExpand, onSwitchSide = onSwitchSide)
             }
 
             Box(modifier = Modifier.fillMaxWidth(0.85f)) {
@@ -248,54 +276,65 @@ private fun OneHandedContainer(
             }
 
             if (oneHandedSide == OneHandedSide.Left) {
-                OneHandedControls(onExpand = onExpand, onSwitchSide = onSwitchSide)
+                OneHandedControls(side = oneHandedSide, onExpand = onExpand, onSwitchSide = onSwitchSide)
             }
         }
     }
 }
 
 @Composable
-private fun OneHandedControls(onExpand: () -> Unit, onSwitchSide: () -> Unit) {
+private fun OneHandedControls(side: OneHandedSide, onExpand: () -> Unit, onSwitchSide: () -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Arrows point the way the keyboard will grow / move for the current side.
         IconButton(onClick = onExpand) {
-            Icon(painterResource(BaseR.drawable.arrow_forward_24px), contentDescription = "Expand")
+            Icon(
+                painterResource(
+                    if (side == OneHandedSide.Right) BaseR.drawable.arrow_back_24px
+                    else BaseR.drawable.arrow_forward_24px
+                ),
+                contentDescription = stringResource(I18nR.string.kbui_one_handed_expand),
+            )
         }
         IconButton(onClick = onSwitchSide) {
-            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Switch Side")
+            Icon(
+                painterResource(
+                    if (side == OneHandedSide.Right) BaseR.drawable.arrow_forward_24px
+                    else BaseR.drawable.arrow_back_24px
+                ),
+                contentDescription = stringResource(I18nR.string.kbui_one_handed_switch),
+            )
         }
     }
 }
 
 @Composable
-private fun KeyPreviewBubble(text: String) {
+private fun KeyPreviewBubble(text: String, modifier: Modifier) {
+    // Surface installs a pointer-input handler even without an onClick. A
+    // preview floats over other keys, so it must be paint-only and let those
+    // keys receive real touch events while the preview is still visible.
+    val shape = RoundedCornerShape(16.dp)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp),
+        modifier = modifier
+            .size(54.dp)
+            .shadow(6.dp, shape)
+            .background(MaterialTheme.colorScheme.primaryContainer, shape)
+            .clearAndSetSemantics {},
         contentAlignment = Alignment.Center
     ) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 6.dp,
-            modifier = Modifier.size(54.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = text,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
+        Text(
+            text = text,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 
-    LaunchedEffect(text) {
+    val nonce = TelosKeyboardState.activeKeyPreviewNonce
+    LaunchedEffect(text, nonce) {
         delay(180)
         TelosKeyboardState.activeKeyPreview = null
     }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_key_backspace">Backspace</string>
+    <string name="kbui_key_shift">Shift</string>
+    <string name="kbui_key_shift_on">Shift on</string>
+    <string name="kbui_key_caps_lock_on">Caps lock on</string>
+    <string name="kbui_key_enter">Enter</string>
+    <string name="kbui_key_space">Space</string>
+    <string name="kbui_key_numbers">Numbers and symbols</string>
+    <string name="kbui_key_letters">Letters</string>
+    <string name="kbui_key_more_symbols">More symbols</string>
+    <string name="kbui_key_extra_letters">Extra letters</string>
+    <string name="kbui_key_alternates">Alternate characters</string>
+    <string name="kbui_one_handed">One-handed mode</string>
+    <string name="kbui_one_handed_expand">Expand keyboard</string>
+    <string name="kbui_one_handed_switch">Switch side</string>
+    <string name="kbui_voice_listening">Listening…</string>
+    <string name="kbui_voice_stop">Stop voice typing</string>
+    <string name="kbui_voice_error">Voice typing failed. Try again.</string>
+    <string name="kbui_clipboard_image">Clipboard image</string>
+    <string name="kbui_clipboard_image_label">Image</string>
+    <string name="kbui_clipboard_paste">Paste clipboard item</string>
+    <string name="kbui_language_switch">Switch language, current %1$s</string>
+    <string name="kbui_selected">Selected</string>
+    <string name="kbui_stt_downloading">Downloading speech model for %1$s…</string>
+    <string name="kbui_mic_denied">Microphone permission denied. Voice typing is unavailable.</string>
+    <string name="kbui_vault_unlocking">Unlocking…</string>
+    <string name="kbui_panel_clipboard_empty">Copied items will appear here.</string>
+    <string name="kbui_panel_clip_actions">Clipboard item actions</string>
+    <string name="kbui_panel_clip_pin">Pin</string>
+    <string name="kbui_panel_clip_unpin">Unpin</string>
+    <string name="kbui_panel_clip_pinned">Pinned</string>
+    <string name="kbui_panel_clip_delete">Delete from clipboard history</string>
+    <string name="kbui_panel_move_left">Move cursor left</string>
+    <string name="kbui_panel_move_right">Move cursor right</string>
+</resources>

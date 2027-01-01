@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import de.mm20.launcher2.i18n.R as I18nR
 
 class TelosKeyboardMicPermissionActivity : ComponentActivity() {
 
@@ -16,6 +17,11 @@ class TelosKeyboardMicPermissionActivity : ComponentActivity() {
     ) { isGranted ->
         if (isGranted) {
             sendBroadcast(Intent(ACTION_MIC_PERMISSION_GRANTED).setPackage(packageName))
+        } else {
+            // Without feedback the mic key looks broken after a denial.
+            android.widget.Toast.makeText(
+                this, I18nR.string.kbui_mic_denied, android.widget.Toast.LENGTH_LONG,
+            ).show()
         }
         finish()
     }

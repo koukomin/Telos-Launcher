@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kbui_settings_stt_title">Αναγνώριση ομιλίας εκτός σύνδεσης στη συσκευή</string>
+    <string name="kbui_settings_stt_summary">Κατέβασε γλωσσικά μοντέλα για υπαγόρευση εκτός σύνδεσης χωρίς αύξηση του μεγέθους του βασικού APK.</string>
+    <string name="kbui_settings_stt_search">Αναζήτηση σε %1$d υποστηριζόμενες γλώσσες</string>
+    <string name="kbui_settings_stt_language">%1$s (%2$s)</string>
+    <string name="kbui_settings_stt_estimated_size">Εκτιμώμενο μέγεθος: ~%1$s MB</string>
+    <string name="kbui_settings_stt_delete_failed">Αδυναμία διαγραφής μοντέλου ομιλίας. Δοκίμασε ξανά όταν δεν εκτελείται εργασία.</string>
+    <string name="kbui_settings_color_cyan">Κυανό</string>
+    <string name="kbui_settings_color_green">Πράσινο</string>
+    <string name="kbui_settings_color_pink">Ροζ</string>
+    <string name="kbui_settings_color_orange">Πορτοκαλί</string>
+    <string name="kbui_settings_color_white">Λευκό</string>
+    <string name="kbui_settings_color_blue">Μπλε</string>
+    <string name="kbui_settings_color_red">Κόκκινο</string>
+    <string name="kbui_settings_color_violet">Μοβ</string>
+    <string name="kbui_settings_dp">%1$s dp</string>
+    <string name="kbui_settings_sp">%1$s sp</string>
+    <string name="kbui_settings_borders">Εμφάνιση περιγραμμάτων πλήκτρων</string>
+    <string name="kbui_settings_borders_summary">Σχεδίαση περιγραμμάτων γύρω από τα πλήκτρα, όπως στα κλασικά πληκτρολόγια.</string>
+    <string name="kbui_settings_number_row">Εμφάνιση σειράς αριθμών</string>
+    <string name="kbui_settings_number_row_summary">Εμφάνιση ξεχωριστής σειράς αριθμών 1–0 πάνω από το πληκτρολόγιο.</string>
+    <string name="kbui_settings_symbol_hints">Εμφάνιση υποδείξεων συμβόλων</string>
+    <string name="kbui_settings_symbol_hints_summary">Εμφάνιση δευτερευόντων αριθμών και συμβόλων στις γωνίες των πλήκτρων.</string>
+    <string name="kbui_settings_stt_cancelling">Ακύρωση σε εξέλιξη…</string>
+    <string name="kbui_settings_stt_installing">Εγκατάσταση μοντέλου…</string>
+</resources>

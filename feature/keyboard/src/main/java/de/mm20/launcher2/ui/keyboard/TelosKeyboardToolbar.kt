@@ -19,6 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,7 +49,7 @@ fun KeyboardToolbar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -57,11 +62,11 @@ fun KeyboardToolbar(
                 // Cyber Voice Badge
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = TelosCyber.NeonCyan.copy(alpha = 0.2f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+                    color = if (legacy) TelosCyber.NeonCyan.copy(alpha = 0.2f) else colors.primaryContainer,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (legacy) TelosCyber.NeonCyan else colors.primary)
                 ) {
                     Text(
-                        text = if (legacy) "🎙️ STT · ${state.voiceActiveLanguage.uppercase()}" else state.voiceActiveLanguage.uppercase(),
+                        text = state.voiceActiveLanguage.uppercase(java.util.Locale.ROOT),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (legacy) TelosCyber.NeonCyan else colors.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -86,7 +91,7 @@ fun KeyboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.close_24px),
-                    contentDescription = stringResource(I18nR.string.close),
+                    contentDescription = stringResource(I18nR.string.kbui_voice_stop),
                     tint = if (legacy) TelosCyber.NeonMagenta else colors.onSurface,
                     modifier = Modifier.size(20.dp)
                 )
@@ -98,7 +103,7 @@ fun KeyboardToolbar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -108,8 +113,12 @@ fun KeyboardToolbar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val selectedLabel = stringResource(I18nR.string.kbui_selected)
             // Emoji Mode Button
             IconButton(
+                modifier = Modifier.semantics {
+                    if (state.keyboardMode == KeyboardMode.Emojis) stateDescription = selectedLabel
+                },
                 onClick = {
                     onVibrate()
                     state.keyboardMode = if (state.keyboardMode == KeyboardMode.Emojis) KeyboardMode.Letters else KeyboardMode.Emojis
@@ -128,6 +137,9 @@ fun KeyboardToolbar(
 
             // Clipboard Panel Button
             IconButton(
+                modifier = Modifier.semantics {
+                    if (state.keyboardMode == KeyboardMode.Clipboard) stateDescription = selectedLabel
+                },
                 onClick = {
                     onVibrate()
                     state.keyboardMode = if (state.keyboardMode == KeyboardMode.Clipboard) KeyboardMode.Letters else KeyboardMode.Clipboard
@@ -143,6 +155,9 @@ fun KeyboardToolbar(
 
             // D-Pad Text Editing Panel Button
             IconButton(
+                modifier = Modifier.semantics {
+                    if (state.keyboardMode == KeyboardMode.TextEditing) stateDescription = selectedLabel
+                },
                 onClick = {
                     onVibrate()
                     state.keyboardMode = if (state.keyboardMode == KeyboardMode.TextEditing) KeyboardMode.Letters else KeyboardMode.TextEditing
@@ -158,6 +173,9 @@ fun KeyboardToolbar(
 
             // One-Handed Mode Toggle Button
             IconButton(
+                modifier = Modifier.semantics {
+                    if (state.oneHandedSide != OneHandedSide.Off) stateDescription = selectedLabel
+                },
                 onClick = {
                     onVibrate()
                     state.oneHandedSide = when (state.oneHandedSide) {
@@ -169,7 +187,7 @@ fun KeyboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.settings_24px),
-                    contentDescription = "One-Handed Mode",
+                    contentDescription = stringResource(I18nR.string.kbui_one_handed),
                     modifier = Modifier.size(20.dp),
                     tint = if (state.oneHandedSide != OneHandedSide.Off) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -177,6 +195,9 @@ fun KeyboardToolbar(
 
             // Incognito / Private Mode Toggle
             IconButton(
+                modifier = Modifier.semantics {
+                    if (state.privateMode) stateDescription = selectedLabel
+                },
                 onClick = {
                     onVibrate()
                     onToggleIncognito()
@@ -192,6 +213,7 @@ fun KeyboardToolbar(
         }
 
         // Quick Clipboard Snippet Chip (Text or Image Thumbnail)
+        val pasteLabel = stringResource(I18nR.string.kbui_clipboard_paste)
         val lastClip = state.lastClipboardItem.takeUnless { state.privateMode }
         if (lastClip != null && ((lastClip.text != null && lastClip.text.length > 0) || lastClip.imageUri != null)) {
             Surface(
@@ -199,6 +221,10 @@ fun KeyboardToolbar(
                     .weight(1f)
                     .padding(horizontal = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        contentDescription = pasteLabel
+                    }
                     .clickable {
                         onVibrate()
                         onPasteClipboardItem(lastClip)
@@ -213,11 +239,11 @@ fun KeyboardToolbar(
                     if (lastClip.imageUri != null) {
                         AsyncImage(
                             model = lastClip.imageUri,
-                            contentDescription = "Clipboard Image",
+                            contentDescription = stringResource(I18nR.string.kbui_clipboard_image),
                             modifier = Modifier.size(22.dp).clip(RoundedCornerShape(4.dp))
                         )
                         Text(
-                            text = "Image",
+                            text = stringResource(I18nR.string.kbui_clipboard_image_label),
                             maxLines = 1,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
@@ -225,7 +251,7 @@ fun KeyboardToolbar(
                         )
                     } else if (lastClip.text != null) {
                         Text(
-                            text = "📋 " + lastClip.text,
+                            text = lastClip.text,
                             maxLines = 1,
                             fontSize = 12.sp,
                             overflow = TextOverflow.Ellipsis,
@@ -236,20 +262,27 @@ fun KeyboardToolbar(
             }
         }
 
+        val languageSwitchLabel = stringResource(
+            I18nR.string.kbui_language_switch, state.currentLanguage.label,
+        )
         // Language Pill Switcher
         Text(
-            text = state.currentLanguage.locale.language.uppercase(),
+            text = state.currentLanguage.locale.language.uppercase(java.util.Locale.ROOT),
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
             color = primaryColor,
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    contentDescription = languageSwitchLabel
+                }
                 .clickable {
                     onVibrate()
                     onSwitchLanguage()
                 }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         )
     }
 }
@@ -257,7 +290,7 @@ fun KeyboardToolbar(
 @Composable
 fun KeyboardRoundTool(icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
     val colorScheme = MaterialTheme.colorScheme
-    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
         Surface(
             shape = CircleShape,
             color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
@@ -276,7 +309,7 @@ fun KeyboardCandidateStrip(suggestions: List<String>, onSelectWord: (String) -> 
 
     val visible = listOf(suggestions.getOrNull(1), suggestions.first(), suggestions.getOrNull(2))
     Row(
-        modifier = Modifier.fillMaxWidth().height(40.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         visible.forEachIndexed { index, word ->
@@ -288,7 +321,11 @@ fun KeyboardCandidateStrip(suggestions: List<String>, onSelectWord: (String) -> 
             }
             Box(
                 modifier = Modifier.weight(1f).fillMaxHeight()
-                    .then(if (word == null) Modifier else Modifier.clickable { onSelectWord(word) })
+                    .then(
+                        if (word == null) Modifier
+                        else Modifier.semantics(mergeDescendants = true) { role = Role.Button }
+                            .clickable { onSelectWord(word) }
+                    )
                     .padding(horizontal = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
