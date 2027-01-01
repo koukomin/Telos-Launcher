@@ -15,6 +15,7 @@ val storeModule = module {
             downloader = get(),
             fetcherRegistry = get(),
             repository = get(),
+            options = get(),
         )
     }
     single { de.mm20.launcher2.store.options.StoreOptions(androidContext()) }

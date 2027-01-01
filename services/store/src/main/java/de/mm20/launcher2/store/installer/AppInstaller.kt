@@ -37,8 +37,15 @@ interface AppInstaller {
      */
     suspend fun canInstallSilently(): Boolean
 
+    /** Noninteractive check: unlike the foreground probe, this must never request permission. */
+    suspend fun canInstallSilentlyInBackground(): Boolean = false
+
     /** Installs [apk]. Suspends until the install finishes or is handed off to system UI. */
     suspend fun install(apk: File, packageName: String): InstallResult
+
+    /** Background update: do not ask for permissions or fall back to interactive installation. */
+    suspend fun installSilently(apk: File, packageName: String): InstallResult =
+        InstallResult.Failed("Silent installation is not available")
 
     /** Installs a split-APK bundle ([apks] must include the base APK first). */
     suspend fun installSplits(

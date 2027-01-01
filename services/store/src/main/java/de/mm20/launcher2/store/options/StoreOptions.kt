@@ -40,7 +40,7 @@ data class GlobalOptions(
     val checkIntervalHours: Int = 6,
     val wifiOnly: Boolean = true,
     val notifyUpdates: Boolean = true,
-    /** Install updates without asking when Shizuku or root allows it (never otherwise) */
+    /** Background updates only with noninteractive Shizuku or device-owner authorization. */
     val autoInstall: Boolean = true,
     /** Run up to three Store updates concurrently instead of one at a time */
     val parallelUpdates: Boolean = true,

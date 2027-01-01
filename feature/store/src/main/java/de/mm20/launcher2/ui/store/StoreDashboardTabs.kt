@@ -626,6 +626,14 @@ fun StoreSettingsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 )
                 ToggleRow(stringResource(I18nR.string.hf_store_auto_install), g.autoInstall) { v -> viewModel.setGlobal { it.copy(autoInstall = v) } }
+                if (g.installer == "root" && g.autoInstall) {
+                    Text(
+                        stringResource(I18nR.string.store_queue_root_manual),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    )
+                }
                 ToggleRow("Allow Version Downgrades (-d)", g.allowDowngrade) { v -> viewModel.setGlobal { it.copy(allowDowngrade = v) } }
                 Text(
                     "Allow installing updates even if the package version code is lower than installed (default: Disabled)",

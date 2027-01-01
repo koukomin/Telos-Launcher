@@ -21,6 +21,7 @@ import de.mm20.launcher2.store.options.StoreOptions
 import de.mm20.launcher2.store.repository.StoreRepository
 import de.mm20.launcher2.store.updater.CheckSummary
 import de.mm20.launcher2.store.updater.StoreUpdater
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -66,7 +67,7 @@ class StoreUpdaterImpl(
 
         val installed = ArrayList<StoreItem>()
         val global = options.global.value
-        if (background && updates.isNotEmpty() && installer.canInstallSilently()) {
+        if (background && updates.isNotEmpty() && installer.canInstallSilentlyInBackground()) {
             val eligible = ArrayList<StoreItem>()
             for (item in updates.toList()) {
                 if (de.mm20.launcher2.store.updater.StoreUpdatePolicy.isTelosLauncher(item, context.packageName)) continue
@@ -82,16 +83,12 @@ class StoreUpdaterImpl(
                 if (!de.mm20.launcher2.store.updater.StoreUpdatePolicy.automatic(itemOptions, global.autoInstall)) continue
                 eligible += item
             }
-            val results = if (global.parallelUpdates) {
-                coroutineScope {
-                    eligible.chunked(MAX_PARALLEL_UPDATES).flatMap { batch ->
-                        batch.map { item ->
-                            async { item to installSilently(item) }
-                        }.awaitAll()
-                    }
-                }
-            } else {
-                eligible.map { item -> item to installSilently(item) }
+            val results = coroutineScope {
+                // Register all eligible work with the same handler queue used by manual
+                // requests. Cancelling the queue cannot leave an unregistered later chunk.
+                eligible.map { item ->
+                    async(start = CoroutineStart.UNDISPATCHED) { item to installSilently(item) }
+                }.awaitAll()
             }
             for ((item, wasInstalled) in results) {
                 if (wasInstalled) {
@@ -105,7 +102,23 @@ class StoreUpdaterImpl(
     }
 
     private suspend fun installSilently(item: StoreItem): Boolean = try {
-        handler.install(item) is StoreAction.Installed
+        handler.install(item, silentOnly = true, authorize = { current ->
+            // The queue may have waited: recheck user policy, package identity and silent
+            // backend availability again immediately before any download/install.
+            val currentOptions = options.item(current.id)
+            val playManaged = runCatching {
+                val pm = context.packageManager
+                val origin = if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(current.packageName).installingPackageName
+                    else @Suppress("DEPRECATION") pm.getInstallerPackageName(current.packageName)
+                origin == "com.android.vending"
+            }.getOrDefault(true)
+            current.hasUpdate &&
+                !playManaged &&
+                !de.mm20.launcher2.store.updater.StoreUpdatePolicy.isTelosLauncher(current, context.packageName) &&
+                currentOptions.skippedVersion != current.latestRelease?.version &&
+                de.mm20.launcher2.store.updater.StoreUpdatePolicy.automatic(currentOptions, options.global.value.autoInstall) &&
+                installer.canInstallSilentlyInBackground()
+        }) is StoreAction.Installed
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -219,7 +232,6 @@ class StoreUpdaterImpl(
     }.getOrNull()
 
     companion object {
-        private const val MAX_PARALLEL_UPDATES = 3
         private const val CHANNEL = "store_updates"
         private const val NOTIFICATION_ID = 7410
     }

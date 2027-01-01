@@ -35,6 +35,13 @@ class TelosPackageInstaller(
         deviceOwner = isDeviceOwner(),
     )
 
+    override suspend fun canInstallSilentlyInBackground(): Boolean =
+        StoreInstallPolicy.canInstallSilentlyInBackground(
+            selected = options.global.value.installer,
+            shizukuReady = shizuku.isAvailable() && shizuku.hasPermission(),
+            deviceOwner = isDeviceOwner(),
+        )
+
     override fun externalInstallers(): List<de.mm20.launcher2.store.installer.InstallerChoice> =
         externalInstallerActivities(context).map { info ->
             de.mm20.launcher2.store.installer.InstallerChoice(
@@ -62,12 +69,18 @@ class TelosPackageInstaller(
     override suspend fun install(apk: File, packageName: String): InstallResult =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { installOnIo(apk, packageName) }
 
-    private suspend fun installOnIo(apk: File, packageName: String): InstallResult {
+    override suspend fun installSilently(apk: File, packageName: String): InstallResult =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            installOnIo(apk, packageName, silentOnly = true)
+        }
+
+    private suspend fun installOnIo(apk: File, packageName: String, silentOnly: Boolean = false): InstallResult {
+        if (silentOnly && !canInstallSilentlyInBackground()) return failed()
         if (freezeManager.hasPendingFrozenUpdate(packageName)) return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.hf_store_installing))
         val isolate = options.global.value.playUpdateBlockNetwork
         if (isolate) autoFreeze.isolateNetworkForUpdate(packageName)
         val result = try {
-            installApkOnIo(apk, packageName)
+            installApkOnIo(apk, packageName, silentOnly)
         } catch (error: Exception) {
             if (isolate) autoFreeze.endNetworkIsolation(packageName)
             throw error
@@ -78,7 +91,7 @@ class TelosPackageInstaller(
         return result
     }
 
-    private suspend fun installApkOnIo(apk: File, packageName: String): InstallResult {
+    private suspend fun installApkOnIo(apk: File, packageName: String, silentOnly: Boolean): InstallResult {
         StoreInstallSecurity.scanAndLog(context, apk, packageName)
         if (!StoreInstallSecurity.signatureMatchesInstalled(context, apk, packageName)) {
             return InstallResult.Failed("APK signature does not match the installed app.", signatureMismatch = true)
@@ -89,9 +102,10 @@ class TelosPackageInstaller(
             ?: return failed(IllegalArgumentException("Invalid APK"))
         if (archive?.packageName != packageName) return failed(IllegalArgumentException("APK package does not match the selected app"))
         val selected = options.global.value.installer
+        if (silentOnly && selected != "session" && selected != "shizuku") return failed()
         val selectedBackend = when (selected) { "shizuku" -> shizuku; "root" -> root; else -> null }
         val shizukuReady = shizuku.isAvailable()
-        val rootReady = root.isAvailable()
+        val rootReady = !silentOnly && root.isAvailable()
         val privileged = StoreInstallPolicy.backends(selected, shizukuReady, rootReady).mapNotNull { id ->
             when (id) {
                 "shizuku" -> shizuku
@@ -100,8 +114,8 @@ class TelosPackageInstaller(
             }
         }.ifEmpty { listOfNotNull(selectedBackend) }
         for (backend in privileged) {
-            if (!backend.isAvailable() || !backend.requestPermission()) {
-                android.util.Log.w("TelosPackageInstaller", "Shizuku/Root unavailable, falling back to native PackageInstaller")
+            if (!backend.isAvailable() || !(if (silentOnly) backend.hasPermission() else backend.requestPermission())) {
+                android.util.Log.w("TelosPackageInstaller", "Shizuku/Root unavailable")
                 break
             }
             var result: BackendInstallResult = BackendInstallResult.Failed("Install did not start")
@@ -135,11 +149,16 @@ class TelosPackageInstaller(
                 }
                 is BackendInstallResult.Failed -> {
                     CrashReporter.logException(Exception("${backend::class.simpleName}: ${installed.reason}", installed.cause))
-                    android.util.Log.w("TelosPackageInstaller", "Privileged install failed (${installed.reason}), falling back to native PackageInstaller")
+                    android.util.Log.w("TelosPackageInstaller", "Privileged install failed (${installed.reason})")
                     break
                 }
             }
         }
+
+        // A device owner using the session backend can install without a prompt.
+        // Its callback is also marked silent-only, so unexpected confirmation requests
+        // are abandoned rather than launched. Other fallbacks need a fresh foreground request.
+        if (silentOnly && !(selected == "session" && isDeviceOwner())) return failed()
 
         var pending = false
         var lease: String? = null
@@ -148,7 +167,7 @@ class TelosPackageInstaller(
             if (frozen) {
                 runCatching { freezeManager.unfreeze(packageName, fromUser = false) }
             }
-            val restorationBackend = if (frozen) freezeBackend()
+            val restorationBackend = if (silentOnly) "DeviceOwner" else if (frozen) freezeBackend()
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"
             lease = freezeManager.beginFrozenUpdate(packageName, restorationBackend)
@@ -176,7 +195,7 @@ class TelosPackageInstaller(
                 return InstallResult.Pending
             }
             if (selected != "session" && selected != "shizuku" && selected != "root") return failed(IllegalStateException("Unknown installer: $selected"))
-            return when (val result = sessionApi.install(apk, packageName, lease)) {
+            return when (val result = sessionApi.install(apk, packageName, lease, silentOnly = silentOnly)) {
                 is BackendInstallResult.Success -> { pending = true; InstallResult.Pending }
                 is BackendInstallResult.Failed -> failed(result.cause, result.reason)
             }
