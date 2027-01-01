@@ -8,6 +8,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.TextButton
@@ -205,9 +208,10 @@ fun HubMiniPlayer(
                         .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (isTv && lastTv != null) {
+                    val tvLogoChannel = lastTv
+                    if (isTv && tvLogoChannel != null) {
                         de.mm20.launcher2.ui.media.tv.TvLogo(
-                            lastTv!!,
+                            tvLogoChannel,
                             modifier = Modifier.size(48.dp),
                             corner = 8.dp,
                             plate = false,
@@ -277,8 +281,16 @@ fun HubMiniPlayer(
                 }
             }
             if (isMusic && duration > 0L) {
-                val frac = (positionMs.toFloat() / duration).coerceIn(0f, 1f)
-                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(scheme.onSurface.copy(alpha = 0.08f))) {
+                val frac = hubProgressFraction(positionMs, duration)
+                val progressLabel = stringResource(I18nR.string.mrtv_hub_progress, (frac * 100).toInt())
+                Box(
+                    Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp)
+                        .background(scheme.onSurface.copy(alpha = 0.18f))
+                        .semantics {
+                            contentDescription = progressLabel
+                            progressBarRangeInfo = ProgressBarRangeInfo(frac, 0f..1f)
+                        },
+                ) {
                     Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(scheme.primary))
                 }
             }
@@ -302,7 +314,29 @@ fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
     LaunchedEffect(context) {
         options = withContext(Dispatchers.IO) { HeadsetPlayback.load(context) }
     }
-    val current = options ?: return
+    val current = options
+    if (current == null) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            containerColor = virtualAppPopup(),
+            title = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text(
+                        stringResource(I18nR.string.mrtv_hub_headset_loading),
+                        modifier = Modifier.padding(start = 12.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
@@ -326,7 +360,11 @@ fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
                         )
                     }
                 }
-                if (failed) Text(stringResource(I18nR.string.telos_headset_playback_save_failed))
+                if (failed) Text(
+                    stringResource(I18nR.string.telos_headset_playback_save_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
         },
         confirmButton = {
@@ -387,3 +425,8 @@ fun TelosMediaErrorBoundary(spaceName: String, content: @Composable () -> Unit) 
         content()
     }
 }
+
+
+/** Mini-player progress fraction in 0f..1f; 0 when the duration is unknown. */
+internal fun hubProgressFraction(positionMs: Long, durationMs: Long): Float =
+    if (durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)

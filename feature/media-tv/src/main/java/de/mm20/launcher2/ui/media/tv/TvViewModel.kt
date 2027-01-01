@@ -337,7 +337,7 @@ class TvViewModel : ViewModel(), KoinComponent {
     }
 
     fun moveFavorite(channelId: String, toIndex: Int) {
-        viewModelScope.launch { runCatching { repository.moveFavorite(channelId, toIndex) } }
+        viewModelScope.launch { runCatching { repository.moveFavorite(channelId, toIndex.coerceAtLeast(0)) } }
     }
 
     suspend fun saveCustom(id: String, name: String, url: String, logo: String, group: String): TvSaveResult =
@@ -349,6 +349,7 @@ class TvViewModel : ViewModel(), KoinComponent {
         }.getOrDefault(TvSaveResult.INVALID_NAME)
 
     fun deleteCustom(id: String) {
+        if (id.isBlank()) return
         viewModelScope.launch {
             if (controller.currentChannel.value?.id == id) stop()
             runCatching { repository.deleteCustomChannel(id) }

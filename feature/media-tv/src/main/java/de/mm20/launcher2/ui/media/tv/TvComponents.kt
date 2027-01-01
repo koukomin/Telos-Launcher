@@ -39,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
@@ -170,6 +172,9 @@ fun TvChannelCard(
     logoHeight: Dp = 72.dp,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val playingLabel = stringResource(I18nR.string.mrtv_tv_channel_playing)
+    val offlineLabel = stringResource(I18nR.string.mrtv_tv_channel_offline)
+    val optionsLabel = stringResource(I18nR.string.mrtv_tv_channel_options)
     val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val cardShape = RoundedCornerShape(10.dp)
     val info = LocalTvCardInfo.current
@@ -182,9 +187,16 @@ fun TvChannelCard(
             Modifier
                 .fillMaxWidth()
                 .tvPressScale(pressSource, reduceAnimations)
+                .semantics {
+                    if (playing) stateDescription = playingLabel
+                    else if (offline) stateDescription = offlineLabel
+                }
                 .combinedClickable(
                     interactionSource = pressSource,
                     indication = androidx.compose.foundation.LocalIndication.current,
+                    onClickLabel = channel.name,
+                    onLongClickLabel = optionsLabel,
+                    role = Role.Button,
                     onClick = onClick,
                     onLongClick = { menu = true },
                 ),
@@ -213,14 +225,14 @@ fun TvChannelCard(
                     val desc = stringResource(I18nR.string.au13_tvextra_marker_description)
                     Text(
                         stringResource(I18nR.string.au13_tvextra_marker),
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         maxLines = 1,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(4.dp)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f))
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
                             .padding(horizontal = 4.dp, vertical = 1.dp)
                             .semantics { contentDescription = desc },
                     )
@@ -265,7 +277,10 @@ fun TvChannelCard(
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_edit)) }, onClick = { menu = false; it() })
             }
             actions.onDelete?.let {
-                DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_delete)) }, onClick = { menu = false; it() })
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) },
+                    onClick = { menu = false; it() },
+                )
             }
         }
     }

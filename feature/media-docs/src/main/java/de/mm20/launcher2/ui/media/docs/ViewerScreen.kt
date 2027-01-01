@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import de.mm20.launcher2.ui.component.dragSelectList
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -352,7 +353,7 @@ private fun tileColor(ext: String): Color = when (ext) {
     "pdf" -> Color(0xFFD32F2F)
     "doc", "docx", "odt", "rtf", "gdoc" -> Color(0xFF1565C0)
     "xls", "xlsx", "ods", "csv", "tsv", "gsheet" -> Color(0xFF2E7D32)
-    "ppt", "pptx", "odp", "gslides" -> Color(0xFFC2410C)
+    "ppt", "pptx", "odp", "gslides" -> Color(0xFFBF360C)
     "epub" -> Color(0xFF6A1B9A)
     else -> Color(0xFF546E7A)
 }
@@ -540,6 +541,21 @@ private fun DocumentsScreen() {
         { deleteSelected = false },
     )
     var showTrash by remember { mutableStateOf(false) }
+    var confirmClearRecents by remember { mutableStateOf(false) }
+    if (confirmClearRecents) AlertDialog(
+        onDismissRequest = { confirmClearRecents = false },
+        containerColor = virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.mrec_docs_clear_recent_title)) } },
+        text = { Text(stringResource(I18nR.string.mrec_docs_clear_recent_text)) },
+        confirmButton = {
+            TextButton(onClick = { confirmClearRecents = false; vm.clearRecents(context) }) {
+                Text(stringResource(I18nR.string.mrec_docs_clear_recent_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { confirmClearRecents = false }) { Text(stringResource(I18nR.string.hc_cancel)) }
+        },
+    )
     if (showTrash) de.mm20.launcher2.ui.trash.TrashDialog({ showTrash = false }, { vm.scan(context) })
     pendingDelete?.let { target -> de.mm20.launcher2.ui.trash.UriDeleteDialog(target.uri,
         { vm.removeRecent(context, target.uri.toString()); vm.scan(context) }, { pendingDelete = null }) }
@@ -691,7 +707,7 @@ private fun DocumentsScreen() {
                                 accent = TelosCyber.NeonCyan,
                                 modifier = Modifier.weight(1f).padding(start = 4.dp),
                             )
-                            TextButton(onClick = { vm.clearRecents(context) }) { Text(stringResource(I18nR.string.au20_viewer_clear_recent)) }
+                            TextButton(onClick = { confirmClearRecents = true }) { Text(stringResource(I18nR.string.au20_viewer_clear_recent)) }
                         }
                     }
                     item(key = "recent_row") {
@@ -722,6 +738,13 @@ private fun DocumentsScreen() {
                     }
                 }
                 if (loading && !scanFailed) {
+                    item(key = "loading_label") {
+                        Text(
+                            stringResource(I18nR.string.mrec_docs_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     items(6) {
                         Box(
                             Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(20.dp))
@@ -751,6 +774,14 @@ private fun DocumentsScreen() {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                 )
+                                if (category != DocCategory.All) {
+                                    Button(onClick = { category = DocCategory.All }) {
+                                        Text(stringResource(I18nR.string.mrec_show_all))
+                                    }
+                                }
+                                TextButton(onClick = { vm.scan(context) }) {
+                                    Text(stringResource(I18nR.string.mrec_refresh))
+                                }
                             }
                         }
                     }
@@ -866,8 +897,11 @@ private fun DocRow(
                     shape = RoundedCornerShape(20.dp),
                 )
                 .clip(RoundedCornerShape(20.dp))
-                .clickable(onClick = onOpen)
-                .semantics { onLongClick(action = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onSelect(); true }) },
+                .semantics {
+                    this.selected = selected
+                    onLongClick(label = context.getString(I18nR.string.mrec_doc_select), action = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onSelect(); true })
+                }
+                .clickable(onClickLabel = file.name, role = Role.Button, onClick = onOpen),
         ) {
             Row(Modifier.padding(if (compact) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(selected, { onSelect() })
@@ -925,7 +959,10 @@ private fun RecentCard(
                 .clip(RoundedCornerShape(20.dp))
                 .combinedClickable(
                     onClick = onOpen,
+                    onClickLabel = t.name,
                     onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
+                    onLongClickLabel = context.getString(I18nR.string.hc_more),
+                    role = Role.Button,
                 ),
         ) {
             Column(Modifier.padding(if (compact) 8.dp else 12.dp)) {

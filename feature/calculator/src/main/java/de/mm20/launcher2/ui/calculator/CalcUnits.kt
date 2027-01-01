@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.calculator
 
+import java.math.BigInteger
+
 /** A unit that is converted by multiplying with a constant: [factor] is how many of the base unit one of this unit is */
 data class SimpleUnit(val symbol: String, val factor: Double)
 
@@ -43,12 +45,17 @@ object CalcUnits {
 
     /** Converts [text] written in [fromRadix] to [toRadix], or null if it is not a number in that system */
     fun convertRadix(text: String, fromRadix: Int, toRadix: Int): String? {
-        var clean = text.trim().removePrefix("-")
+        if (fromRadix !in radixes || toRadix !in radixes) return null
+        val trimmed = text.trim().replace(" ", "").replace("_", "")
+        val negative = trimmed.startsWith("-")
+        var clean = trimmed.removePrefix("-").removePrefix("+")
         if (fromRadix == 16) clean = clean.removePrefix("0x").removePrefix("0X")
+        if (fromRadix == 8) clean = clean.removePrefix("0o").removePrefix("0O")
         if (fromRadix == 2) clean = clean.removePrefix("0b").removePrefix("0B")
-        if (clean.isEmpty()) return null
-        val value = clean.toLongOrNull(fromRadix) ?: return null
-        val signed = if (text.trim().startsWith("-")) -value else value
+        if (clean.isEmpty() || clean.length > 512) return null
+        // BigInteger, not Long: long hex/binary values (hashes, masks) used to fail silently.
+        val value = runCatching { BigInteger(clean, fromRadix) }.getOrNull() ?: return null
+        val signed = if (negative) value.negate() else value
         return signed.toString(toRadix).uppercase()
     }
 }
