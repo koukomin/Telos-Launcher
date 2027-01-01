@@ -1,12 +1,20 @@
 package de.mm20.launcher2.store.parser
 
-import android.net.Uri
+import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import de.mm20.launcher2.store.model.AppSource
 
 /** A source understood from a web address, with a name to show until the real one is known. */
 data class ParsedStoreUrl(val source: AppSource, val suggestedName: String, val packageName: String? = null)
 
 object StoreUrlParser {
+
+    /** Reject cleartext, credential-bearing and malformed external source addresses before resolution. */
+    fun isHttpsSource(address: String): Boolean {
+        val uri = runCatching { URI(address.trim()) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() && uri.rawUserInfo == null
+    }
 
     private val giteaHosts = setOf("codeberg.org", "gitea.com")
 
@@ -17,15 +25,15 @@ object StoreUrlParser {
      */
     fun parse(urlStr: String): ParsedStoreUrl? {
         val raw = urlStr.trim()
-        val uri = try {
-            Uri.parse(raw)
-        } catch (e: Exception) {
-            return null
-        }
-        val scheme = uri.scheme?.lowercase()
-        if (scheme != "http" && scheme != "https") return null
+        if (!isHttpsSource(raw)) return null
+        val uri = URI(raw)
         val host = uri.host?.lowercase()?.removePrefix("www.") ?: return null
-        val segments = uri.pathSegments ?: emptyList()
+        // Decode each path segment separately, preserving literal plus signs.
+        // Encoded separators would alter paths constructed for repository API calls.
+        val segments = uri.rawPath.orEmpty().split('/').filter { it.isNotEmpty() }.map {
+            URLDecoder.decode(it.replace("+", "%2B"), StandardCharsets.UTF_8.name())
+        }
+        if (segments.any { it == "." || it == ".." || '/' in it || '\\' in it || it.any(Char::isISOControl) }) return null
 
         when {
             host == "github.com" && segments.size >= 2 ->

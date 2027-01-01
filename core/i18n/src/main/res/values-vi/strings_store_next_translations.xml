@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Lịch sử phiên bản</string>
+    <string name="store_history_read_only">Lịch sử nguồn chỉ đọc. Telos chưa xác minh các APK cũ để cài đặt. Mở một bản phát hành không cài đặt hoặc đưa ứng dụng về phiên bản trước.</string>
+    <string name="store_history_pinned">Ứng dụng đã được ghim; cập nhật tự động đang tạm dừng.</string>
+    <string name="store_history_skipped">Phiên bản đã bỏ qua: %1$s</string>
+    <string name="store_history_loading">Đang tải lịch sử phiên bản…</string>
+    <string name="store_history_unsupported">Lịch sử phiên bản hiện chỉ có sẵn cho nguồn GitHub. Nguồn này không có danh sách lịch sử được hỗ trợ.</string>
+    <string name="store_history_stale">Không thể làm mới. Đang hiển thị lịch sử đã lấy trước đó.</string>
+    <string name="store_history_scope">Tối đa 30 bản ghi phát hành GitHub gần đây, tuân theo cài đặt bản phát hành trước. Việc khớp APK sử dụng bộ lọc hiện tại.</string>
+    <string name="store_history_fetched">Đã lấy lúc %1$s</string>
+    <string name="store_history_cached">Đã lưu vào bộ nhớ đệm lúc %1$s</string>
+    <string name="store_history_empty">Không có bản phát hành đã công bố nào khớp với cài đặt hiện tại.</string>
+    <string name="store_history_more">Có thể có thêm bản phát hành trên GitHub.</string>
+    <string name="store_history_refresh">Làm mới lịch sử</string>
+    <string name="store_history_prerelease">Bản phát hành trước</string>
+    <string name="store_history_no_asset">Không có tên tệp APK nào khớp với bộ lọc nguồn và thiết bị hiện tại.</string>
+    <string name="store_history_asset">Tên tệp APK phù hợp: %1$s</string>
+    <string name="store_history_digest">SHA-256 do nguồn báo cáo (chưa xác minh): %1$s</string>
+    <string name="store_history_open_release">Mở bản phát hành tại nguồn</string>
+    <string name="store_history_access">GitHub từ chối truy cập hoặc đã đạt giới hạn yêu cầu. Kiểm tra mã thông báo hoặc thử lại sau.</string>
+    <string name="store_history_not_accessible">Không thể truy cập lịch sử bản phát hành. Kiểm tra URL kho lưu trữ và quyền truy cập.</string>
+    <string name="store_history_invalid_filter">Bộ lọc tên tệp APK không phải biểu thức chính quy hợp lệ.</string>
+    <string name="store_history_error">Không thể tải lịch sử phiên bản. Hãy thử lại.</string>
+    <string name="store_discover_curated">Bộ sưu tập tuyển chọn</string>
+    <string name="store_discover_offline_hint">Tên và nguồn ứng dụng có sẵn khi ngoại tuyến. Chi tiết bản phát hành lấy từ các lần kiểm tra đã lưu của ứng dụng được theo dõi và có thể đã cũ.</string>
+    <string name="store_discover_recent">Bản phát hành gần đây (30 ngày)</string>
+    <string name="store_discover_recent_hint">Dựa trên ngày công bố từ nguồn đã lưu. Không bao gồm ứng dụng không có ngày công bố xác định và lần kiểm tra thành công. Thông tin đã lưu có thể đã cũ.</string>
+    <string name="store_discover_recent_empty">Không có bản phát hành đã lưu nào được công bố trong 30 ngày qua.</string>
+    <string name="store_discover_cached_version">Bản phát hành đã lưu: %1$s</string>
+    <string name="store_discover_published">Công bố: %1$s</string>
+    <string name="store_discover_cached_checked">Lần kiểm tra thành công gần nhất: %1$s</string>
+    <string name="store_discover_uncached">Không có thông tin bản phát hành đã lưu</string>
+</resources>

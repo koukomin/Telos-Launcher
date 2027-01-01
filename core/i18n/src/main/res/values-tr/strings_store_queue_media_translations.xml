@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Depoda yayımlanan ekran görüntüleri</string>
+    <string name="store_fdroid_media_unavailable">Ekran görüntüsü kullanılamıyor</string>
+    <string name="store_fdroid_media_video">Yayımlanan videoyu aç</string>
+    <string name="store_fdroid_media_video_failed">Hiçbir uygulama bu videoyu açamadı.</string>
+    <string name="store_queue_title">Güncelleme kuyruğu (%1$d)</string>
+    <string name="store_queue_process_local">Kuyruk, Store işlemi etkin olduğu sürece çalışır. Yeniden başlattıktan sonra güncellemeleri yeniden isteyin; doğrulanmış kısmi indirmeler sürdürülebilir. Android’e zaten devredilmiş kurulumlar buradan iptal edilemez.</string>
+    <string name="store_queue_cancel_all">Bekleyen güncellemeleri iptal et</string>
+    <string name="store_queue_root_manual">Root ile kurulum, etkileşimli bir süper kullanıcı isteği gerektirebilir. Arka planda kurulum için doğrudan veya Otomatik modun açıkça seçilmesiyle belirlenen, önceden yetkilendirilmiş Shizuku gerekir. Sistem oturumları ve harici yükleyiciler manuel istek gerektirir.</string>
+</resources>

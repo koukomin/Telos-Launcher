@@ -1,6 +1,6 @@
 package de.mm20.launcher2.data.store.installer
 
-/** Which privileged backends to try before the unprivileged session installer. */
+/** Which explicitly selected privileged backend is available; never falls back to native sessions. */
 object StoreInstallPolicy {
     fun backends(selected: String, shizukuReady: Boolean, rootReady: Boolean): List<String> {
         return when (selected) {
@@ -17,11 +17,18 @@ object StoreInstallPolicy {
         }
     }
 
+    fun isPrivilegedSelection(selected: String): Boolean = selected in setOf("shizuku", "root", "auto")
+
+    /** Root can show a superuser prompt; the session backend always requires user action. */
+    @Suppress("UNUSED_PARAMETER")
+    fun canInstallSilentlyInBackground(selected: String, shizukuReady: Boolean, deviceOwner: Boolean): Boolean =
+        (selected == "shizuku" || selected == "auto") && shizukuReady
+
+    @Suppress("UNUSED_PARAMETER")
     fun canInstallSilently(
         selected: String,
         shizukuReady: Boolean,
         rootReady: Boolean,
         deviceOwner: Boolean,
-    ): Boolean = backends(selected, shizukuReady, rootReady).isNotEmpty() ||
-        (selected == "session" && deviceOwner)
+    ): Boolean = backends(selected, shizukuReady, rootReady).isNotEmpty()
 }

@@ -77,4 +77,22 @@ class PrivilegedInstallSessionTest {
             }
         } finally { file.delete() }
     }
+    @Test fun attributionIsPreservedOrTheInstallFails() = runBlocking {
+        val file = apk()
+        try {
+            val calls = mutableListOf<List<String>>()
+            val result = installPrivilegedSession(file, 0, installerPackageName = "com.example.telos") { args, _ ->
+                calls += args
+                InstallCommandResult(1, "Failure")
+            }
+            assertTrue(result is BackendInstallResult.Failed)
+            assertEquals(1, calls.size)
+            assertEquals("com.example.telos", calls.single()[calls.single().indexOf("-i") + 1])
+            val invalid = installPrivilegedSession(file, 0, installerPackageName = "bad package") { _, _ ->
+                fail("Invalid installer must never launch a command")
+                InstallCommandResult(1, "unexpected")
+            }
+            assertTrue(invalid is BackendInstallResult.Failed)
+        } finally { file.delete() }
+    }
 }

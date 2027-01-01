@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">拡張ファイルを %2$d 個中 %1$d 個コピーしました。残りのファイルは個別に処理する必要があります。</string>
+</resources>

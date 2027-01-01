@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Знімки екрана, опубліковані в репозиторії</string>
+    <string name="store_fdroid_media_unavailable">Знімок екрана недоступний</string>
+    <string name="store_fdroid_media_video">Відкрити опубліковане відео</string>
+    <string name="store_fdroid_media_video_failed">Жодна програма не змогла відкрити це відео.</string>
+    <string name="store_queue_title">Черга оновлень (%1$d)</string>
+    <string name="store_queue_process_local">Черга працює, поки процес Store активний. Після перезапуску знову запросіть оновлення; перевірені часткові завантаження можна продовжити. Встановлення, уже передані Android, тут скасувати неможливо.</string>
+    <string name="store_queue_cancel_all">Скасувати оновлення в черзі</string>
+    <string name="store_queue_root_manual">Встановлення через Root може вимагати інтерактивного запиту прав суперкористувача. Для фонового встановлення потрібен уже авторизований Shizuku, вибраний безпосередньо або через явний вибір автоматичного режиму. Системні сеанси та зовнішні інсталятори потребують ручного запиту.</string>
+</resources>

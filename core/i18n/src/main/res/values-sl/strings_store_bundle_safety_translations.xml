@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Sveženj APK presega varno omejitev velikosti ali števila datotek.</string>
+    <string name="store_apk_bundle_unsafe">Sveženj APK vsebuje nevarno, podvojeno ali napačno umeščeno datoteko.</string>
+    <string name="store_apk_bundle_invalid">Sveženj APK ima neveljavno strukturo, je šifriran ali uporablja nepodprto obliko arhiva.</string>
+    <string name="store_apk_bundle_split_mismatch">Sveženj APK nima preverljivega osnovnega APK-ja ali pa se ime paketa, različica ali podpisniki ne ujemajo.</string>
+</resources>

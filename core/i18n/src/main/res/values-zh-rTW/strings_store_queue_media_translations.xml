@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">軟體存放庫發布的螢幕擷取畫面</string>
+    <string name="store_fdroid_media_unavailable">無法取得螢幕擷取畫面</string>
+    <string name="store_fdroid_media_video">開啟已發布的影片</string>
+    <string name="store_fdroid_media_video_failed">沒有應用程式能開啟此影片。</string>
+    <string name="store_queue_title">更新佇列（%1$d）</string>
+    <string name="store_queue_process_local">佇列僅在 Store 程序執行時運作。重新啟動後，請再次要求更新；經驗證的部分下載可以繼續。已交由 Android 處理的安裝無法在此取消。</string>
+    <string name="store_queue_cancel_all">取消待處理的更新</string>
+    <string name="store_queue_root_manual">透過 Root 安裝可能需要互動式超級使用者授權。背景安裝需要已獲授權的 Shizuku，可直接選取或明確選取自動模式使用。系統工作階段和外部安裝程式需要手動提出要求。</string>
+</resources>

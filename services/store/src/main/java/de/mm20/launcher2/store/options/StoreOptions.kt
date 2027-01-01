@@ -25,7 +25,7 @@ data class ItemOptions(
     /** A label to group apps */
     val category: String = "",
     val note: String = "",
-    /** null follows the existing global setting; newly discovered apps follow the global setting. */
+    /** null follows the existing global setting; discovered/imported apps start explicitly disabled. */
     val autoUpdate: Boolean? = null,
     val ignoreAudioFocusLoss: Boolean = false,
     val muteAppAudio: Boolean = false,
@@ -40,12 +40,12 @@ data class GlobalOptions(
     val checkIntervalHours: Int = 6,
     val wifiOnly: Boolean = true,
     val notifyUpdates: Boolean = true,
-    /** Install updates without asking when Shizuku or root allows it (never otherwise) */
+    /** Background updates only with explicitly selected, authorized noninteractive Shizuku (including auto). */
     val autoInstall: Boolean = true,
     /** Run up to three Store updates concurrently instead of one at a time */
     val parallelUpdates: Boolean = true,
     val updateFrozenApps: Boolean = true,
-    /** session, shizuku, root, or external:<package>. */
+    /** session, shizuku, root, auto, or external:<component>. */
     val installer: String = "session",
     /**
      * When updating a frozen Play Store app, if Telos Network VPN is on, block that app's
@@ -55,8 +55,10 @@ data class GlobalOptions(
     /** Raises the GitHub limit from 60 to 5000 requests per hour; optional */
     val githubToken: String = "",
     val lastCheckMillis: Long = 0,
-    /** Pass -d flag to allow version downgrades during Shizuku/Root installs (default false) */
+    /** Legacy preference retained for decoding only; every downgrade requires explicit per-APK authorization. */
     val allowDowngrade: Boolean = false,
+    /** Opt in to checking installed non-Play package IDs against supported public repositories. */
+    val autoDiscoverInstalled: Boolean = false,
 )
 
 /**

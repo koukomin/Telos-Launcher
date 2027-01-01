@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">バージョン履歴</string>
+    <string name="store_history_read_only">読み取り専用のソース履歴です。過去のAPKはTelosによるインストール検証を受けていません。リリースを開いてもアプリのインストールやロールバックは行われません。</string>
+    <string name="store_history_pinned">アプリは固定されています。自動更新は一時停止中です。</string>
+    <string name="store_history_skipped">スキップしたバージョン：%1$s</string>
+    <string name="store_history_loading">バージョン履歴を読み込み中…</string>
+    <string name="store_history_unsupported">現在、バージョン履歴はGitHubソースにのみ対応しています。このソースには対応する履歴一覧がありません。</string>
+    <string name="store_history_stale">更新できませんでした。以前に取得した履歴を表示しています。</string>
+    <string name="store_history_scope">プレリリース設定に基づく最新のGitHubリリース記録を最大30件表示します。APKの一致判定には現在のフィルターを使用します。</string>
+    <string name="store_history_fetched">取得日時：%1$s</string>
+    <string name="store_history_cached">キャッシュ日時：%1$s</string>
+    <string name="store_history_empty">現在の設定に一致する公開済みリリースはありません。</string>
+    <string name="store_history_more">GitHubにさらにリリースが存在する可能性があります。</string>
+    <string name="store_history_refresh">履歴を更新</string>
+    <string name="store_history_prerelease">プレリリース</string>
+    <string name="store_history_no_asset">現在のソースとデバイスのフィルターに一致するAPKファイル名はありません。</string>
+    <string name="store_history_asset">一致するAPKファイル名：%1$s</string>
+    <string name="store_history_digest">ソースが報告したSHA-256（未検証）：%1$s</string>
+    <string name="store_history_open_release">ソースのリリースを開く</string>
+    <string name="store_history_access">GitHubがアクセスを拒否したか、リクエスト上限に達しました。トークンを確認するか、後で再試行してください。</string>
+    <string name="store_history_not_accessible">リリース履歴にアクセスできませんでした。リポジトリURLと権限を確認してください。</string>
+    <string name="store_history_invalid_filter">APKファイル名フィルターは有効な正規表現ではありません。</string>
+    <string name="store_history_error">バージョン履歴を読み込めませんでした。再試行してください。</string>
+    <string name="store_discover_curated">厳選コレクション</string>
+    <string name="store_discover_offline_hint">アプリ名とソースはオフラインでも利用できます。リリース情報は追跡中のアプリの保存済みチェックに基づくため、最新でない可能性があります。</string>
+    <string name="store_discover_recent">最近のリリース（30日間）</string>
+    <string name="store_discover_recent_hint">保存されたソースの公開日に基づきます。公開日が不明、またはチェックに成功していないアプリは含まれません。保存済み情報は最新でない可能性があります。</string>
+    <string name="store_discover_recent_empty">過去30日間に公開された保存済みリリースはありません。</string>
+    <string name="store_discover_cached_version">保存済みリリース：%1$s</string>
+    <string name="store_discover_published">公開日：%1$s</string>
+    <string name="store_discover_cached_checked">最後に成功したチェック：%1$s</string>
+    <string name="store_discover_uncached">保存済みのリリース情報はありません</string>
+</resources>

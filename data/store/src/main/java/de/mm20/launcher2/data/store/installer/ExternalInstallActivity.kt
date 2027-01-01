@@ -42,18 +42,24 @@ class ExternalInstallActivity : Activity() {
     @Deprecated("Legacy result is required by third-party APK handlers")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1) finishWithResult()
+        if (requestCode == 1) finishWithResult(resultCode)
     }
 
-    private fun finishWithResult() {
+    private fun finishWithResult(resultCode: Int? = null) {
         val target = intent.getStringExtra(InstallResultReceiver.EXTRA_PACKAGE_NAME)
         val expected = intent.getLongExtra("version", Long.MAX_VALUE)
         val installed = target?.let { resolveInstalledVersionCode(this, it) }
+        val previous = intent.getLongExtra("previousVersion", Long.MIN_VALUE)
+        // A cancelled reinstall or downgrade must not be reported successful just because
+        // that version (or a newer one) was already installed before the handoff.
+        val confirmed = resultCode != null && installed == expected &&
+            (resultCode == RESULT_OK || installed != previous)
         sendBroadcast(Intent(this, InstallResultReceiver::class.java).apply {
             action = InstallResultReceiver.ACTION_INSTALL_STATUS
             putExtra(InstallResultReceiver.EXTRA_PACKAGE_NAME, target)
             putExtra(InstallResultReceiver.EXTRA_FREEZE_TOKEN, intent.getStringExtra(InstallResultReceiver.EXTRA_FREEZE_TOKEN))
-            putExtra(PackageInstaller.EXTRA_STATUS, if (installed != null && installed >= expected) PackageInstaller.STATUS_SUCCESS else PackageInstaller.STATUS_FAILURE_ABORTED)
+            putExtra(InstallResultReceiver.EXTRA_HANDOFF_ID, intent.getStringExtra(InstallResultReceiver.EXTRA_HANDOFF_ID))
+            putExtra(PackageInstaller.EXTRA_STATUS, if (confirmed) PackageInstaller.STATUS_SUCCESS else PackageInstaller.STATUS_FAILURE_ABORTED)
         })
         intent.getStringExtra("file")?.let { path ->
             val file = File(path)

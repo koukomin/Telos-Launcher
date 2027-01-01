@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Tuodaanko sovelluksia tästä linkistä?</string>
+    <string name="store_link_confirm_message">Lisätäänkö %1$d sovellusta luetelluista lähteistä? Näiden sovellusten automaattinen asennus pysyy poissa käytöstä.</string>
+    <string name="store_discovery_opt_in">Tunnista asennetut sovellukset automaattisesti</string>
+    <string name="store_discovery_opt_in_summary">Lähetä seurannan ulkopuolisten, Playn ulkopuolelta asennettujen sovellusten pakettinimet tuettuihin tietovarastoihin päivitysten etsimiseksi. Uusien löydettyjen sovellusten automaattinen asennus on pois käytöstä.</string>
+</resources>

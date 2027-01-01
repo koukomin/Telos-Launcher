@@ -4,8 +4,10 @@ import android.content.Context
 import de.mm20.launcher2.store.installer.*
 import io.ktor.client.HttpClient
 import io.ktor.client.request.prepareGet
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.HttpResponse
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.net.URI
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -34,6 +37,17 @@ class KtorDownloader internal constructor(
         }, httpClient,
         { context.getString(de.mm20.launcher2.i18n.R.string.telos_store_download_failed) },
     )
+    // Disable implicit redirect handling (including an injected test client). Every
+    // request hop is checked before it is sent, not just the final response.
+    // Use only the shared engine, not its client's metadata-auth/default-header plugins.
+    // The APK requests below send Range/If-Range and no credentials, even across a CDN hop.
+    private val checkedClient = HttpClient(httpClient.engine) {
+        followRedirects = false
+        install(HttpTimeout) {
+            connectTimeoutMillis = 20_000
+            socketTimeoutMillis = 60_000
+        }
+    }
     private val states = MutableStateFlow<Map<String, StoreDownloadProgress>>(emptyMap())
     override val progress: StateFlow<Map<String, StoreDownloadProgress>> = states
     private val paused = ConcurrentHashMap.newKeySet<String>()
@@ -47,7 +61,12 @@ class KtorDownloader internal constructor(
     override fun resume(key: String) { paused.remove(key) }
     private fun publish(key: String, value: StoreDownloadProgress) { states.update { it + (key to value) } }
 
-    override suspend fun download(url: String, suggestedFileName: String, key: String): DownloadResult =
+    override suspend fun download(
+        url: String,
+        suggestedFileName: String,
+        key: String,
+        redirectPolicy: StoreDownloadRedirectPolicy,
+    ): DownloadResult =
         locks.getOrPut(key) { Mutex() }.withLock {
             withContext(Dispatchers.IO) {
                 val dir = directory.apply { mkdirs() }
@@ -62,7 +81,6 @@ class KtorDownloader internal constructor(
                     val destination = File(dir, "$hash-${UUID.randomUUID()}-$safeName")
                     var retry = 0
                     var total: Long? = null
-                    paused.remove(key)
                     while (true) {
                         currentCoroutineContext().ensureActive()
                         while (key in paused) {
@@ -79,16 +97,10 @@ class KtorDownloader internal constructor(
                         var offset = partial.length()
                         publish(key, StoreDownloadProgress(offset, total))
                         try {
-                            val result = httpClient.prepareGet(url) {
-                                header("Accept-Encoding", "identity")
-                                if (offset > 0) {
-                                    header("Range", "bytes=$offset-")
-                                    header("If-Range", validator)
-                                }
-                            }.execute { response ->
+                            val result = withCheckedResponse(url, redirectPolicy, offset, validator) response@{ response ->
                                 val code = response.status.value
                                 if (code == 416) {
-                                    if (offset == 0L || (partial.exists() && !partial.delete())) return@execute DownloadResult.Failed(failureMessage())
+                                    if (offset == 0L || (partial.exists() && !partial.delete())) return@response DownloadResult.Failed(failureMessage())
                                     metadata.delete()
                                     throw RestartTransfer()
                                 }
@@ -99,7 +111,7 @@ class KtorDownloader internal constructor(
                                         metadata.delete()
                                         throw RestartTransfer()
                                     }
-                                    return@execute DownloadResult.Failed(failureMessage())
+                                    return@response DownloadResult.Failed(failureMessage())
                                 }
                                 offset = append
                                 val expectedBytes = if (code == 206) StoreDownloadRange.expectedBytes(response.headers["Content-Range"]) else null
@@ -135,7 +147,7 @@ class KtorDownloader internal constructor(
                                 } finally { channel.cancel(null) }
                                 if (expectedBytes != null && bytes - offset < expectedBytes) throw IOException("Download interrupted")
                                 if (total != null && bytes != total) throw IOException("Download interrupted")
-                                if (bytes == 0L) return@execute DownloadResult.Failed(failureMessage())
+                                if (bytes == 0L) return@response DownloadResult.Failed(failureMessage())
                                 if (!partial.renameTo(destination)) throw IOException("Could not save the APK")
                                 metadata.delete()
                                 DownloadResult.Success(destination)
@@ -178,6 +190,44 @@ class KtorDownloader internal constructor(
                 }
             }
         }
+
+    private suspend fun <T : Any> withCheckedResponse(
+        url: String,
+        policy: StoreDownloadRedirectPolicy,
+        offset: Long,
+        validator: String,
+        block: suspend (HttpResponse) -> T,
+    ): T {
+        fun checked(uri: URI): URI {
+            require(uri.scheme.equals("https", ignoreCase = true) && uri.host != null &&
+                uri.rawUserInfo == null && uri.rawFragment == null && !uri.isOpaque) {
+                "APK download URL is not safe HTTPS"
+            }
+            return uri
+        }
+        var target = checked(URI(url))
+        repeat(6) { hop ->
+            var redirect: URI? = null
+            val result = checkedClient.prepareGet(target.toASCIIString()) {
+                header("Accept-Encoding", "identity")
+                if (offset > 0) {
+                    header("Range", "bytes=$offset-")
+                    header("If-Range", validator)
+                }
+            }.execute { response ->
+                if (response.status.value in setOf(301, 302, 303, 307, 308)) {
+                    require(policy != StoreDownloadRedirectPolicy.NO_REDIRECTS && hop < 5) { "APK redirect not allowed" }
+                    val location = response.headers["Location"] ?: error("APK redirect has no destination")
+                    redirect = checked(target.resolve(location))
+                    response.bodyAsChannel().cancel(null)
+                    null
+                } else block(response)
+            }
+            if (result != null) return result
+            target = redirect ?: error("APK redirect has no destination")
+        }
+        error("Too many APK redirects")
+    }
 
     private suspend fun preparePartial(dir: File, hash: String, partial: File, metadata: File) {
         legacyLocks.getOrPut(hash) { Mutex() }.withLock {

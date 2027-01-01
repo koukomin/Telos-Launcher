@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Capturi de ecran publicate în depozit</string>
+    <string name="store_fdroid_media_unavailable">Captură de ecran indisponibilă</string>
+    <string name="store_fdroid_media_video">Deschide videoclipul publicat</string>
+    <string name="store_fdroid_media_video_failed">Nicio aplicație nu a putut deschide acest videoclip.</string>
+    <string name="store_queue_title">Coada de actualizări (%1$d)</string>
+    <string name="store_queue_process_local">Coada funcționează cât timp procesul Store este activ. După repornire, solicită din nou actualizările; descărcările parțiale verificate pot fi reluate. Instalările deja predate sistemului Android nu pot fi anulate de aici.</string>
+    <string name="store_queue_cancel_all">Anulează actualizările în așteptare</string>
+    <string name="store_queue_root_manual">Instalările prin Root pot necesita o solicitare interactivă de superutilizator. Pentru instalările în fundal este necesar Shizuku deja autorizat, selectat direct sau prin alegerea explicită a modului automat. Sesiunile sistemului și instalatoarele externe necesită o solicitare manuală.</string>
+</resources>

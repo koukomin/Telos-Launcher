@@ -191,7 +191,12 @@ fun AppDetailsScreen(itemId: String) {
                     }
                 }
             }
-            if (screenshotUrls.isNotEmpty()) {
+            val fdroidSource = item.source as? AppSource.FDroid
+            if (fdroidSource != null) {
+                item(key = "fdroid-media:${fdroidSource.repoUrl}:${fdroidSource.packageName}") {
+                    StoreFdroidMediaCarousel(fdroidSource, item.displayName, screenshotUrls)
+                }
+            } else if (screenshotUrls.isNotEmpty()) {
                 item {
                     Card(stringResource(I18nR.string.cfit_store_screenshots)) {
                         LazyRow(
@@ -272,6 +277,7 @@ fun AppDetailsScreen(itemId: String) {
                     item.latestRelease?.size?.let { InfoLine(stringResource(I18nR.string.hf_store_size), formatBytes(it)) }
                     item.latestRelease?.publishedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_published), DateFormat.getDateInstance().format(Date(it))) }
                     item.lastCheckedAt?.let { InfoLine(stringResource(I18nR.string.hf_store_last_checked), DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))) }
+                    StoreVersionHistory(row, onOpenRelease = viewModel::openUrl)
                     if (row.updateAvailable) {
                         TextButton(onClick = { viewModel.setOptions(item.id) { it.copy(skippedVersion = item.latestRelease?.version) } }, contentPadding = PaddingValues(0.dp)) {
                             Text(stringResource(I18nR.string.hc_skip_this_version))

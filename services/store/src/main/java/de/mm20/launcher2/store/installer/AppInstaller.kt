@@ -5,7 +5,7 @@ import java.io.File
 sealed interface InstallResult {
     data object Success : InstallResult
     /** The install was handed off to the system installer UI; the outcome isn't known yet. */
-    data object Pending : InstallResult
+    data class Pending(val sessionId: Int? = null, val handoffId: String? = null, val freezeToken: String? = null) : InstallResult
     data class Failed(val reason: String, val cause: Throwable? = null, val signatureMismatch: Boolean = false) : InstallResult
 }
 
@@ -33,12 +33,30 @@ interface AppInstaller {
 
     /**
      * True only when the selected installer is currently authorized for silent installation.
-     * External handlers never qualify; Android sessions require device-owner privileges.
+     * External handlers and interactive Android sessions never qualify.
      */
     suspend fun canInstallSilently(): Boolean
 
+    /** Noninteractive check: unlike the foreground probe, this must never request permission. */
+    suspend fun canInstallSilentlyInBackground(): Boolean = false
+
     /** Installs [apk]. Suspends until the install finishes or is handed off to system UI. */
     suspend fun install(apk: File, packageName: String): InstallResult
+
+    /** Background update: do not ask for permissions or fall back to interactive installation. */
+    suspend fun installSilently(apk: File, packageName: String): InstallResult =
+        InstallResult.Failed("Silent installation is not available")
+
+    /** Preserve the selected install method across queueing and download. */
+    suspend fun installAuthorized(apk: File, packageName: String, selectedInstaller: String, silentOnly: Boolean): InstallResult =
+        InstallResult.Failed("Selected installer cannot honor this authorization")
+
+    /** True when a previously handed-off system session is still present or cannot be checked safely. */
+    fun hasPendingSystemInstall(packageName: String): Boolean = false
+
+    /** Null/unknown is conservative; a retired exact session permits refreshing observed state,
+     * not claiming success. Implementations must verify that the session is absent again. */
+    suspend fun reconcileRetiredSession(packageName: String, pending: InstallResult.Pending): Boolean = false
 
     /** Installs a split-APK bundle ([apks] must include the base APK first). */
     suspend fun installSplits(

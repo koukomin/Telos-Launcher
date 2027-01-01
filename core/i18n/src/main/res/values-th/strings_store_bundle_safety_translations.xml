@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">ชุด APK มีขนาดหรือจำนวนไฟล์เกินขีดจำกัดที่ปลอดภัย</string>
+    <string name="store_apk_bundle_unsafe">ชุด APK มีไฟล์ที่ไม่ปลอดภัย ไฟล์ซ้ำ หรือไฟล์ที่อยู่ผิดตำแหน่ง</string>
+    <string name="store_apk_bundle_invalid">ชุด APK มีรูปแบบไม่ถูกต้อง ถูกเข้ารหัส หรือใช้รูปแบบไฟล์เก็บข้อมูลที่ไม่รองรับ</string>
+    <string name="store_apk_bundle_split_mismatch">ชุด APK ไม่มี APK ฐานที่ตรวจสอบยืนยันได้ หรือแพ็กเกจ เวอร์ชัน หรือผู้ลงนามไม่ตรงกัน</string>
+</resources>

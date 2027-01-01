@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK 번들이 안전한 크기 또는 파일 개수 한도를 초과했습니다.</string>
+    <string name="store_apk_bundle_unsafe">APK 번들에 안전하지 않거나 중복되었거나 잘못된 위치에 있는 파일이 포함되어 있습니다.</string>
+    <string name="store_apk_bundle_invalid">APK 번들의 형식이 잘못되었거나 암호화되어 있거나 지원되지 않는 아카이브 형식을 사용합니다.</string>
+    <string name="store_apk_bundle_split_mismatch">APK 번들에 검증 가능한 기본 APK가 없거나 패키지, 버전 또는 서명자가 일치하지 않습니다.</string>
+</resources>

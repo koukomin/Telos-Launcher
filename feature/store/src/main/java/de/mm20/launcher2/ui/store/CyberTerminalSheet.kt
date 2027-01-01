@@ -35,7 +35,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.data.store.installer.StoreTerminalLogs
 

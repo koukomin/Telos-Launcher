@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">A csomagtárolóban közzétett képernyőképek</string>
+    <string name="store_fdroid_media_unavailable">A képernyőkép nem érhető el</string>
+    <string name="store_fdroid_media_video">Közzétett videó megnyitása</string>
+    <string name="store_fdroid_media_video_failed">Egyetlen alkalmazás sem tudta megnyitni ezt a videót.</string>
+    <string name="store_queue_title">Frissítési sor (%1$d)</string>
+    <string name="store_queue_process_local">A sor addig működik, amíg az áruház folyamata aktív. Újraindítás után kérje újra a frissítéseket; az ellenőrzött részleges letöltések folytathatók. Az Androidnak már átadott telepítések itt nem szakíthatók meg.</string>
+    <string name="store_queue_cancel_all">Függőben lévő frissítések megszakítása</string>
+    <string name="store_queue_root_manual">A Root-telepítések interaktív szuperfelhasználói kérést igényelhetnek. A háttértelepítéshez már engedélyezett Shizuku szükséges, közvetlenül vagy az automatikus mód kifejezett kiválasztásával. A rendszer-munkamenetek és a külső telepítők kézi kérést igényelnek.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Преглед на APK файлове</string>
+    <string name="store_apk_review_scope">Избрани APK файлове: %1$d</string>
+    <string name="store_apk_review_caution">Тази проверка чете локални APK файлове, а не поведението на приложението или надеждността на разработчика. Отпечатъкът SHA-256 идентифицира байтове или сертификат, но не доказва безопасност. Сравнението на подписващите се отнася само за текущия потребител на Android. Android проверява допустимостта на инсталирането, включително веригата на подписване. Метаданните на разделените пакети може да не са налични.</string>
+    <string name="store_apk_review_file_sha">SHA-256 на файла</string>
+    <string name="store_apk_review_signer_sha">SHA-256 отпечатъци на текущите сертификати за подписване</string>
+    <string name="store_apk_review_unavailable">Недостъпно</string>
+    <string name="store_apk_review_same_signers">Наблюдаваният текущ набор от подписващи съвпада с инсталираното приложение.</string>
+    <string name="store_apk_review_related_signers">Наблюдавана е история на свързани сертификати за подписване. Възможността за обновяване не е потвърдена.</string>
+    <string name="store_apk_review_different_signers">Текущите сертификати за подписване се различават; не е наблюдавана пряка връзка във веригата на подписване.</string>
+    <string name="store_apk_review_no_visible">За този потребител на Android няма видимо инсталирано приложение за сравнение.</string>
+    <string name="store_apk_review_unverified">Информацията за подписване или сравнението с подписващите на инсталираното приложение не е налично.</string>
+    <string name="store_apk_review_manifest_unavailable">Заявените разрешения не можаха да бъдат прочетени от този APK. Те са неизвестни, а не нула.</string>
+    <string name="store_apk_review_permissions">Разрешения, заявени в този APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Скриване на имената на разрешенията</string>
+    <string name="store_apk_review_show_permissions">Показване на всички имена на разрешенията</string>
+    <string name="store_apk_review_handoff_failed">Няма достъпен инсталатор на пакети за Android.</string>
+</resources>

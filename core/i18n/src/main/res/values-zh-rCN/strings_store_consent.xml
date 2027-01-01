@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">从此链接导入应用？</string>
+    <string name="store_link_confirm_message">要从列出的来源添加 %1$d 个应用吗？这些应用将保持关闭自动安装。</string>
+    <string name="store_discovery_opt_in">自动发现已安装的应用</string>
+    <string name="store_discovery_opt_in_summary">将未跟踪的非 Play 应用的包名发送到受支持的软件仓库以查找更新。新发现的应用默认关闭自动安装。</string>
+</resources>

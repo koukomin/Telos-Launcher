@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Examinează fișierele APK</string>
+    <string name="store_apk_review_scope">Fișiere APK selectate: %1$d</string>
+    <string name="store_apk_review_caution">Această verificare citește fișiere APK locale, nu evaluează comportamentul aplicației sau încrederea în dezvoltator. O amprentă SHA-256 identifică octeții unui fișier sau un certificat; nu dovedește siguranța. Compararea semnatarilor se aplică numai utilizatorului Android actual. Android verifică dacă instalarea este permisă, inclusiv istoricul semnăturilor. Metadatele APK-urilor divizate pot fi indisponibile.</string>
+    <string name="store_apk_review_file_sha">SHA-256 al fișierului</string>
+    <string name="store_apk_review_signer_sha">Amprentele SHA-256 ale certificatelor de semnare actuale</string>
+    <string name="store_apk_review_unavailable">Indisponibil</string>
+    <string name="store_apk_review_same_signers">Setul observat de semnatari actuali corespunde celui al aplicației instalate.</string>
+    <string name="store_apk_review_related_signers">A fost observat un istoric asociat al certificatelor de semnare. Nu s-a verificat dacă actualizarea este permisă.</string>
+    <string name="store_apk_review_different_signers">Certificatele de semnare actuale diferă; nu s-a observat o legătură directă în istoricul semnăturilor.</string>
+    <string name="store_apk_review_no_visible">Pentru utilizatorul Android actual nu este vizibilă nicio aplicație instalată care să poată fi comparată.</string>
+    <string name="store_apk_review_unverified">Informațiile despre semnături sau compararea cu semnatarii aplicației instalate sunt indisponibile.</string>
+    <string name="store_apk_review_manifest_unavailable">Permisiunile solicitate de acest APK nu au putut fi citite. Sunt necunoscute, nu zero.</string>
+    <string name="store_apk_review_permissions">Permisiuni solicitate în acest APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Ascunde numele permisiunilor</string>
+    <string name="store_apk_review_show_permissions">Afișează toate numele permisiunilor</string>
+    <string name="store_apk_review_handoff_failed">Nu este disponibil niciun program de instalare a pachetelor Android.</string>
+</resources>

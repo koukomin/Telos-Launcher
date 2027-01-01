@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Veröffentlichte Bildschirmfotos aus dem Repository</string>
+    <string name="store_fdroid_media_unavailable">Bildschirmfoto nicht verfügbar</string>
+    <string name="store_fdroid_media_video">Veröffentlichtes Video öffnen</string>
+    <string name="store_fdroid_media_video_failed">Keine App konnte dieses Video öffnen.</string>
+    <string name="store_queue_title">Aktualisierungswarteschlange (%1$d)</string>
+    <string name="store_queue_process_local">Die Warteschlange läuft, solange der Store-Prozess aktiv ist. Fordern Sie Updates nach einem Neustart erneut an; geprüfte Teildownloads können fortgesetzt werden. Bereits an Android übergebene Installationen können hier nicht abgebrochen werden.</string>
+    <string name="store_queue_cancel_all">Ausstehende Updates abbrechen</string>
+    <string name="store_queue_root_manual">Root-Installationen können eine interaktive Superuser-Anfrage erfordern. Hintergrundinstallationen erfordern ein bereits autorisiertes Shizuku, das direkt oder ausdrücklich über den Automatikmodus ausgewählt wurde. Systemsitzungen und externe Installationsprogramme erfordern eine manuelle Anforderung.</string>
+</resources>

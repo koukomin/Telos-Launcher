@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">בדיקת קובצי APK</string>
+    <string name="store_apk_review_scope">קובצי APK שנבחרו: %1$d</string>
+    <string name="store_apk_review_caution">בדיקה זו קוראת קובצי APK מקומיים בלבד, ואינה בודקת את התנהגות האפליקציה או את מהימנות המפתח. טביעת SHA-256 מזהה נתונים או אישור, אך אינה מוכיחה בטיחות. השוואת החותמים מתייחסת רק למשתמש Android הנוכחי. Android בודקת את כשירות ההתקנה, לרבות שרשרת החתימה. ייתכן שמטא-נתונים של חבילות מפוצלות אינם זמינים.</string>
+    <string name="store_apk_review_file_sha">SHA-256 של הקובץ</string>
+    <string name="store_apk_review_signer_sha">טביעות SHA-256 של אישורי החתימה הנוכחיים</string>
+    <string name="store_apk_review_unavailable">לא זמין</string>
+    <string name="store_apk_review_same_signers">קבוצת החותמים הנוכחית שנצפתה תואמת לאפליקציה המותקנת.</string>
+    <string name="store_apk_review_related_signers">נצפתה היסטוריה של אישורי חתימה קשורים. כשירות העדכון לא אומתה.</string>
+    <string name="store_apk_review_different_signers">אישורי החתימה הנוכחיים שונים; לא נצפה קשר ישיר בשרשרת החתימה.</string>
+    <string name="store_apk_review_no_visible">אין אפליקציה מותקנת שניתן לראות לצורך השוואה אצל משתמש Android זה.</string>
+    <string name="store_apk_review_unverified">מידע החתימה או ההשוואה לחותמי האפליקציה המותקנת אינם זמינים.</string>
+    <string name="store_apk_review_manifest_unavailable">לא ניתן היה לקרוא את ההרשאות המבוקשות מקובץ APK זה. מספרן אינו ידוע, ואין להציגו כאפס.</string>
+    <string name="store_apk_review_permissions">הרשאות המבוקשות בקובץ APK זה: %1$d</string>
+    <string name="store_apk_review_hide_permissions">הסתרת שמות הרשאות</string>
+    <string name="store_apk_review_show_permissions">הצגת כל שמות ההרשאות</string>
+    <string name="store_apk_review_handoff_failed">אין מתקין חבילות Android זמין.</string>
+</resources>

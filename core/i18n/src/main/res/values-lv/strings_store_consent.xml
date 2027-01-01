@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importēt lietotnes no šīs saites?</string>
+    <string name="store_link_confirm_message">Pievienot %1$d lietotnes no norādītajiem avotiem? Šo lietotņu automātiskā instalēšana paliks izslēgta.</string>
+    <string name="store_discovery_opt_in">Automātiski atrast instalētās lietotnes</string>
+    <string name="store_discovery_opt_in_summary">Nosūta nesekoto, ārpus Play iegūto lietotņu pakotņu nosaukumus atbalstītajām krātuvēm, lai meklētu atjauninājumus. Jaunatklātajām lietotnēm automātiskā instalēšana ir atspējota.</string>
+</resources>

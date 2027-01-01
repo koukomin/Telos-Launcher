@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Sprawdź pliki APK</string>
+    <string name="store_apk_review_scope">Wybrane pliki APK: %1$d</string>
+    <string name="store_apk_review_caution">Ta kontrola odczytuje lokalne pliki APK, a nie ocenia zachowania aplikacji ani wiarygodności dewelopera. Odcisk SHA-256 identyfikuje bajty pliku lub certyfikat; nie dowodzi bezpieczeństwa. Porównanie podpisujących dotyczy tylko bieżącego użytkownika Androida. Android sprawdza, czy instalacja jest dopuszczalna, uwzględniając historię podpisów. Metadane podzielonych plików APK mogą być niedostępne.</string>
+    <string name="store_apk_review_file_sha">SHA-256 pliku</string>
+    <string name="store_apk_review_signer_sha">Odciski SHA-256 bieżących certyfikatów podpisujących</string>
+    <string name="store_apk_review_unavailable">Niedostępne</string>
+    <string name="store_apk_review_same_signers">Zaobserwowany zbiór bieżących podpisujących jest zgodny z zainstalowaną aplikacją.</string>
+    <string name="store_apk_review_related_signers">Zaobserwowano powiązaną historię certyfikatów podpisujących. Nie zweryfikowano, czy aktualizacja jest dopuszczalna.</string>
+    <string name="store_apk_review_different_signers">Bieżące certyfikaty podpisujące różnią się; nie zaobserwowano bezpośredniego powiązania w historii podpisów.</string>
+    <string name="store_apk_review_no_visible">Dla bieżącego użytkownika Androida nie jest widoczna żadna zainstalowana aplikacja do porównania.</string>
+    <string name="store_apk_review_unverified">Informacje o podpisach lub porównanie z podpisującymi zainstalowanej aplikacji są niedostępne.</string>
+    <string name="store_apk_review_manifest_unavailable">Nie udało się odczytać uprawnień żądanych przez ten APK. Są nieznane, a nie równe zeru.</string>
+    <string name="store_apk_review_permissions">Uprawnienia żądane w tym APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Ukryj nazwy uprawnień</string>
+    <string name="store_apk_review_show_permissions">Pokaż wszystkie nazwy uprawnień</string>
+    <string name="store_apk_review_handoff_failed">Brak dostępnego instalatora pakietów Androida.</string>
+</resources>

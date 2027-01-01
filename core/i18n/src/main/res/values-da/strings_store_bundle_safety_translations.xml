@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK-pakken overskrider den sikre grænse for størrelse eller antal filer.</string>
+    <string name="store_apk_bundle_unsafe">APK-pakken indeholder en usikker, dubleret eller forkert placeret fil.</string>
+    <string name="store_apk_bundle_invalid">APK-pakken er fejlformet, krypteret eller bruger et arkivformat, der ikke understøttes.</string>
+    <string name="store_apk_bundle_split_mismatch">APK-pakken har ingen verificerbar basis-APK, eller pakkenavn, version eller underskrivere stemmer ikke overens.</string>
+</resources>

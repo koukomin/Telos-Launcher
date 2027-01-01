@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importér apps fra dette link?</string>
+    <string name="store_link_confirm_message">Tilføj %1$d apps fra de angivne kilder? Automatisk installation forbliver slået fra for disse apps.</string>
+    <string name="store_discovery_opt_in">Find installerede apps automatisk</string>
+    <string name="store_discovery_opt_in_summary">Send pakkenavne på apps uden for Play, som ikke følges, til understøttede arkiver for at finde opdateringer. Automatisk installation er slået fra for nyfundne apps.</string>
+</resources>

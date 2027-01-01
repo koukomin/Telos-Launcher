@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">استيراد التطبيقات من هذا الرابط؟</string>
+    <string name="store_link_confirm_message">هل تريد إضافة %1$d تطبيقات من المصادر المدرجة؟ سيظل التثبيت التلقائي معطلاً لهذه التطبيقات.</string>
+    <string name="store_discovery_opt_in">اكتشاف التطبيقات المثبتة تلقائياً</string>
+    <string name="store_discovery_opt_in_summary">إرسال أسماء حزم التطبيقات غير المتتبعة من خارج Play إلى المستودعات المدعومة للبحث عن التحديثات. يكون التثبيت التلقائي معطلاً للتطبيقات المكتشفة حديثاً.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Tangkapan layar yang dipublikasikan di repositori</string>
+    <string name="store_fdroid_media_unavailable">Tangkapan layar tidak tersedia</string>
+    <string name="store_fdroid_media_video">Buka video yang dipublikasikan</string>
+    <string name="store_fdroid_media_video_failed">Tidak ada aplikasi yang dapat membuka video ini.</string>
+    <string name="store_queue_title">Antrean pembaruan (%1$d)</string>
+    <string name="store_queue_process_local">Antrean berjalan selama proses Toko aktif. Setelah mulai ulang, minta pembaruan kembali; unduhan parsial yang telah diverifikasi dapat dilanjutkan. Instalasi yang sudah diserahkan ke Android tidak dapat dibatalkan di sini.</string>
+    <string name="store_queue_cancel_all">Batalkan pembaruan yang tertunda</string>
+    <string name="store_queue_root_manual">Penginstalan melalui Root mungkin memerlukan permintaan superuser interaktif. Penginstalan di latar belakang memerlukan Shizuku yang sudah diotorisasi, dipilih langsung atau melalui pilihan mode Otomatis secara eksplisit. Sesi sistem dan penginstal eksternal memerlukan permintaan manual.</string>
+</resources>

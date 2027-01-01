@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Pregledaj APK datoteke</string>
+    <string name="store_apk_review_scope">Odabrane APK datoteke: %1$d</string>
+    <string name="store_apk_review_caution">Ova provjera čita lokalne APK datoteke, a ne ponašanje aplikacije ili pouzdanost razvojnog programera. Otisak SHA-256 identificira bajtove ili certifikat; ne dokazuje sigurnost. Usporedba potpisnika odnosi se samo na trenutačnog korisnika Androida. Android provjerava uvjete za instalaciju, uključujući lanac potpisa. Metapodaci podijeljenih paketa možda nisu dostupni.</string>
+    <string name="store_apk_review_file_sha">SHA-256 datoteke</string>
+    <string name="store_apk_review_signer_sha">SHA-256 otisci trenutačnih certifikata za potpisivanje</string>
+    <string name="store_apk_review_unavailable">Nedostupno</string>
+    <string name="store_apk_review_same_signers">Uočeni trenutačni skup potpisnika podudara se s instaliranom aplikacijom.</string>
+    <string name="store_apk_review_related_signers">Uočena je povijest povezanih certifikata za potpisivanje. Mogućnost ažuriranja nije potvrđena.</string>
+    <string name="store_apk_review_different_signers">Trenutačni certifikati za potpisivanje razlikuju se; nije uočena izravna povezanost u lancu potpisa.</string>
+    <string name="store_apk_review_no_visible">Za ovog korisnika Androida nije vidljiva nijedna instalirana aplikacija za usporedbu.</string>
+    <string name="store_apk_review_unverified">Podaci o potpisu ili usporedba s potpisnicima instalirane aplikacije nisu dostupni.</string>
+    <string name="store_apk_review_manifest_unavailable">Zatražena dopuštenja nije bilo moguće pročitati iz ovog APK-a. Ona su nepoznata, a ne nula.</string>
+    <string name="store_apk_review_permissions">Dopuštenja zatražena u ovom APK-u: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Sakrij nazive dopuštenja</string>
+    <string name="store_apk_review_show_permissions">Prikaži sve nazive dopuštenja</string>
+    <string name="store_apk_review_handoff_failed">Nije dostupan nijedan instalacijski program za Android pakete.</string>
+</resources>

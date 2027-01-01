@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Das APK-Paket überschreitet die sichere Größen- oder Dateianzahlgrenze.</string>
+    <string name="store_apk_bundle_unsafe">Das APK-Paket enthält eine unsichere, doppelte oder falsch abgelegte Datei.</string>
+    <string name="store_apk_bundle_invalid">Das APK-Paket ist beschädigt, verschlüsselt oder verwendet ein nicht unterstütztes Archivformat.</string>
+    <string name="store_apk_bundle_split_mismatch">Das APK-Paket enthält kein überprüfbares Basis-APK, oder Paketname, Version oder Signaturschlüssel stimmen nicht überein.</string>
+</resources>

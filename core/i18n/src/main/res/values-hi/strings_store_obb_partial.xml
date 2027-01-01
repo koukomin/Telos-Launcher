@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">एक्सपैंशन फ़ाइलें कॉपी की गईं: %2$d में से %1$d। शेष फ़ाइलों को अलग से संभालना होगा।</string>
+</resources>

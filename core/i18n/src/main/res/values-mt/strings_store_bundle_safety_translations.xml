@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Il-pakkett APK jaqbeż il-limitu sigur tad-daqs jew tan-numru ta\' fajls.</string>
+    <string name="store_apk_bundle_unsafe">Il-pakkett APK fih fajl mhux sigur, duplikat jew imqiegħed f\'post ħażin.</string>
+    <string name="store_apk_bundle_invalid">Il-pakkett APK għandu struttura invalida, huwa kriptat jew juża format ta\' arkivju mhux appoġġjat.</string>
+    <string name="store_apk_bundle_split_mismatch">Il-pakkett APK m\'għandux APK bażi li jista\' jiġi vverifikat, jew l-isem tal-pakkett, il-verżjoni jew il-firmatarji ma jaqblux.</string>
+</resources>

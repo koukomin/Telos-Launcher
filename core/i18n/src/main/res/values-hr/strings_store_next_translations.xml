@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Povijest verzija</string>
+    <string name="store_history_read_only">Povijest izvora dostupna je samo za čitanje. Telos nije provjerio starije APK datoteke za instalaciju. Otvaranje izdanja ne instalira aplikaciju niti je vraća na prethodnu verziju.</string>
+    <string name="store_history_pinned">Aplikacija je prikvačena na verziju; automatska ažuriranja su pauzirana.</string>
+    <string name="store_history_skipped">Preskočena verzija: %1$s</string>
+    <string name="store_history_loading">Učitavanje povijesti verzija…</string>
+    <string name="store_history_unsupported">Povijest verzija zasad je dostupna samo za izvore s GitHuba. Ovaj izvor nema podržan popis povijesti.</string>
+    <string name="store_history_stale">Osvježavanje nije uspjelo. Prikazuje se prethodno dohvaćena povijest.</string>
+    <string name="store_history_scope">Do 30 nedavnih zapisa izdanja s GitHuba, uz poštivanje postavke predizdanja. APK datoteke podudaraju se prema trenutačnim filtrima.</string>
+    <string name="store_history_fetched">Dohvaćeno: %1$s</string>
+    <string name="store_history_cached">Spremljeno u predmemoriju: %1$s</string>
+    <string name="store_history_empty">Nema objavljenih izdanja koja odgovaraju trenutačnim postavkama.</string>
+    <string name="store_history_more">Na GitHubu bi moglo biti dostupno više izdanja.</string>
+    <string name="store_history_refresh">Osvježi povijest</string>
+    <string name="store_history_prerelease">Predizdanje</string>
+    <string name="store_history_no_asset">Nijedan naziv APK datoteke ne odgovara trenutačnim filtrima izvora i uređaja.</string>
+    <string name="store_history_asset">Odgovarajući naziv APK datoteke: %1$s</string>
+    <string name="store_history_digest">SHA-256 koji navodi izvor (nije provjeren): %1$s</string>
+    <string name="store_history_open_release">Otvori izdanje na izvoru</string>
+    <string name="store_history_access">GitHub je odbio pristup ili dosegnuo ograničenje zahtjeva. Provjerite pristupni token ili pokušajte ponovno kasnije.</string>
+    <string name="store_history_not_accessible">Nije moguće pristupiti povijesti izdanja. Provjerite URL repozitorija i dozvole.</string>
+    <string name="store_history_invalid_filter">Filtar naziva APK datoteke nije valjan regularni izraz.</string>
+    <string name="store_history_error">Nije moguće učitati povijest verzija. Pokušajte ponovno.</string>
+    <string name="store_discover_curated">Odabrane zbirke</string>
+    <string name="store_discover_offline_hint">Nazivi aplikacija i izvori dostupni su izvan mreže. Pojedinosti o izdanjima potječu iz spremljenih provjera praćenih aplikacija i mogu biti zastarjele.</string>
+    <string name="store_discover_recent">Nedavna izdanja (30 dana)</string>
+    <string name="store_discover_recent_hint">Na temelju spremljenih datuma objave iz izvora. Aplikacije bez poznatog datuma objave i uspješne provjere nisu uključene. Spremljeni podaci mogu biti zastarjeli.</string>
+    <string name="store_discover_recent_empty">Nema spremljenih izdanja objavljenih u posljednjih 30 dana.</string>
+    <string name="store_discover_cached_version">Spremljeno izdanje: %1$s</string>
+    <string name="store_discover_published">Objavljeno: %1$s</string>
+    <string name="store_discover_cached_checked">Posljednja uspješna provjera: %1$s</string>
+    <string name="store_discover_uncached">Nema spremljenih informacija o izdanjima</string>
+</resources>

@@ -109,6 +109,7 @@ fun StoreDashboardScreen(
     val playQuery by viewModel.playQuery.collectAsStateWithLifecycle()
     val playFilterUpdates by viewModel.playFilterUpdates.collectAsStateWithLifecycle()
     val global by viewModel.global.collectAsStateWithLifecycle()
+    val pendingLinkImport by viewModel.pendingLinkImport.collectAsStateWithLifecycle()
     val playTabIndex = if (playStoreInstalled) 3 else -1
 
     var savedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState("store.tab", 0)
@@ -128,7 +129,7 @@ fun StoreDashboardScreen(
 
     // an address that opened the Store is handled once, not again after a rotation
     var linkHandled by rememberSaveable(initialLink) { mutableStateOf(false) }
-    LaunchedEffect(Unit) { viewModel.checkAll() }
+    LaunchedEffect(Unit) { if (initialLink.isBlank()) viewModel.checkAll() }
     LaunchedEffect(playStoreInstalled) {
         if (playStoreInstalled) {
             viewModel.playFilterUpdates.value = true
@@ -166,6 +167,28 @@ fun StoreDashboardScreen(
                 },
             )
         }
+    }
+
+    pendingLinkImport?.let { preview ->
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = viewModel::dismissLinkImport,
+            title = { Text(stringResource(I18nR.string.store_link_confirm_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(I18nR.string.store_link_confirm_message, preview.apps.size))
+                    preview.apps.forEach { app ->
+                        Text(app.name, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = 12.dp))
+                        Text(de.mm20.launcher2.store.parser.StoreUrlParser.toUrl(app.source),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (preview.unsupported > 0) Text(stringResource(I18nR.string.au_store_msg_imported_unsupported, preview.unsupported))
+                }
+            },
+            confirmButton = { TextButton(onClick = viewModel::confirmLinkImport) { Text(stringResource(I18nR.string.hc_add)) } },
+            dismissButton = { TextButton(onClick = viewModel::dismissLinkImport) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
     }
 
     installationError?.let { error ->
@@ -299,6 +322,7 @@ fun StoreDashboardScreen(
                     }
                 }
                 if (tab == 0) {
+                    StoreQueueControls()
                     var selectedDetailId by rememberSaveable { mutableStateOf<String?>(null) }
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                         val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
@@ -377,6 +401,7 @@ fun StoreDashboardScreen(
                     RecommendedTab(
                         tracked = trackedUrls,
                         firstCategory = recommendedCategory,
+                        cachedItems = remember(allRows) { allRows.map { it.item } },
                         onAdd = { app, done ->
                             viewModel.addRecommended(app) { error ->
                                 done()

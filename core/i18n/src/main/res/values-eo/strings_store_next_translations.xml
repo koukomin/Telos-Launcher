@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Historio de versioj</string>
+    <string name="store_history_read_only">Nurlega historio de la fonto. Telos ne kontrolis antaŭajn APK-dosierojn por instalado. Malfermi eldonon nek instalas apon nek revenigas ĝin al pli frua versio.</string>
+    <string name="store_history_pinned">La apo estas fiksita al versio; aŭtomataj ĝisdatigoj estas paŭzigitaj.</string>
+    <string name="store_history_skipped">Pretersaltita versio: %1$s</string>
+    <string name="store_history_loading">Ŝargante historion de versioj…</string>
+    <string name="store_history_unsupported">La historio de versioj nun haveblas nur por fontoj de GitHub. Ĉi tiu fonto ne havas subtenatan historian liston.</string>
+    <string name="store_history_stale">Ne eblis refreŝigi. Montriĝas antaŭe akirita historio.</string>
+    <string name="store_history_scope">Ĝis 30 lastatempaj eldonaj registroj de GitHub, respektante la agordon pri antaŭeldonoj. APK-kongruo sekvas la aktualajn filtrilojn.</string>
+    <string name="store_history_fetched">Akirita je %1$s</string>
+    <string name="store_history_cached">Kaŝmemorigita je %1$s</string>
+    <string name="store_history_empty">Neniu publikigita eldono kongruas kun la aktualaj agordoj.</string>
+    <string name="store_history_more">Pliaj eldonoj eble haveblas ĉe GitHub.</string>
+    <string name="store_history_refresh">Refreŝigi historion</string>
+    <string name="store_history_prerelease">Antaŭeldono</string>
+    <string name="store_history_no_asset">Neniu APK-dosiernomo kongruas kun la aktualaj filtriloj de fonto kaj aparato.</string>
+    <string name="store_history_asset">Kongrua APK-dosiernomo: %1$s</string>
+    <string name="store_history_digest">SHA-256 raportita de la fonto (ne kontrolita): %1$s</string>
+    <string name="store_history_open_release">Malfermi eldonon ĉe la fonto</string>
+    <string name="store_history_access">GitHub rifuzis aliron aŭ atingis sian petolimon. Kontrolu vian alirĵetonon aŭ reprovu poste.</string>
+    <string name="store_history_not_accessible">Ne eblis aliri la eldonhistorion. Kontrolu la URL de la deponejo kaj la permesojn.</string>
+    <string name="store_history_invalid_filter">La APK-dosiernoma filtrilo ne estas valida regula esprimo.</string>
+    <string name="store_history_error">Ne eblis ŝargi la historion de versioj. Reprovu.</string>
+    <string name="store_discover_curated">Elektitaj kolektoj</string>
+    <string name="store_discover_offline_hint">Nomoj kaj fontoj de apoj haveblas senrete. Eldonaj detaloj devenas de konservitaj kontroloj de sekvataj apoj kaj povas esti malaktualaj.</string>
+    <string name="store_discover_recent">Lastatempaj eldonoj (30 tagoj)</string>
+    <string name="store_discover_recent_hint">Bazita sur konservitaj publikigdatoj de fontoj. Apoj sen konata publikigdato kaj sukcesa kontrolo ne estas inkluzivitaj. Konservitaj informoj povas esti malaktualaj.</string>
+    <string name="store_discover_recent_empty">Neniu konservita eldono publikigita en la pasintaj 30 tagoj.</string>
+    <string name="store_discover_cached_version">Konservita eldono: %1$s</string>
+    <string name="store_discover_published">Publikigita: %1$s</string>
+    <string name="store_discover_cached_checked">Lasta sukcesa kontrolo: %1$s</string>
+    <string name="store_discover_uncached">Neniuj konservitaj eldoninformoj</string>
+</resources>

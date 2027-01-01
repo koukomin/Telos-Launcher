@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Fail pengembangan disalin: %1$d daripada %2$d. Fail yang tinggal mesti dikendalikan secara berasingan.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Sürüm geçmişi</string>
+    <string name="store_history_read_only">Salt okunur kaynak geçmişi. Eski APK dosyaları Telos tarafından kuruluma uygunluk açısından doğrulanmamıştır. Bir sürümü açmak uygulamayı kurmaz veya önceki sürüme döndürmez.</string>
+    <string name="store_history_pinned">Uygulama sabitlendi; otomatik güncellemeler duraklatıldı.</string>
+    <string name="store_history_skipped">Atlanan sürüm: %1$s</string>
+    <string name="store_history_loading">Sürüm geçmişi yükleniyor…</string>
+    <string name="store_history_unsupported">Sürüm geçmişi şu anda yalnızca GitHub kaynakları için kullanılabilir. Bu kaynak desteklenen bir geçmiş listesine sahip değil.</string>
+    <string name="store_history_stale">Yenilenemedi. Daha önce alınan geçmiş gösteriliyor.</string>
+    <string name="store_history_scope">Ön sürüm ayarına uygun olarak son 30 GitHub sürüm kaydına kadar. APK eşleşmeleri mevcut filtreleri kullanır.</string>
+    <string name="store_history_fetched">Alınma zamanı: %1$s</string>
+    <string name="store_history_cached">Önbelleğe alınma zamanı: %1$s</string>
+    <string name="store_history_empty">Geçerli ayarlarla eşleşen yayımlanmış sürüm yok.</string>
+    <string name="store_history_more">GitHub üzerinde daha fazla sürüm bulunabilir.</string>
+    <string name="store_history_refresh">Geçmişi yenile</string>
+    <string name="store_history_prerelease">Ön sürüm</string>
+    <string name="store_history_no_asset">Hiçbir APK dosya adı mevcut kaynak ve cihaz filtreleriyle eşleşmiyor.</string>
+    <string name="store_history_asset">Eşleşen APK dosya adı: %1$s</string>
+    <string name="store_history_digest">Kaynağın bildirdiği SHA-256 (doğrulanmadı): %1$s</string>
+    <string name="store_history_open_release">Kaynakta sürümü aç</string>
+    <string name="store_history_access">GitHub erişimi reddetti veya istek sınırına ulaştı. Erişim belirtecinizi kontrol edin ya da daha sonra yeniden deneyin.</string>
+    <string name="store_history_not_accessible">Sürüm geçmişine erişilemedi. Depo URL adresini ve izinleri kontrol edin.</string>
+    <string name="store_history_invalid_filter">APK dosya adı filtresi geçerli bir düzenli ifade değil.</string>
+    <string name="store_history_error">Sürüm geçmişi yüklenemedi. Yeniden deneyin.</string>
+    <string name="store_discover_curated">Seçilmiş koleksiyonlar</string>
+    <string name="store_discover_offline_hint">Uygulama adları ve kaynakları çevrimdışı kullanılabilir. Sürüm ayrıntıları, takip edilen uygulamaların kaydedilmiş kontrollerinden gelir ve güncel olmayabilir.</string>
+    <string name="store_discover_recent">Son sürümler (30 gün)</string>
+    <string name="store_discover_recent_hint">Kaydedilmiş kaynak yayımlanma tarihlerine dayanır. Bilinen yayımlanma tarihi ve başarılı kontrolü olmayan uygulamalar dahil edilmez. Kaydedilmiş bilgiler güncel olmayabilir.</string>
+    <string name="store_discover_recent_empty">Son 30 günde yayımlanmış kayıtlı sürüm yok.</string>
+    <string name="store_discover_cached_version">Kaydedilmiş sürüm: %1$s</string>
+    <string name="store_discover_published">Yayımlanma: %1$s</string>
+    <string name="store_discover_cached_checked">Son başarılı kontrol: %1$s</string>
+    <string name="store_discover_uncached">Kaydedilmiş sürüm bilgisi yok</string>
+</resources>

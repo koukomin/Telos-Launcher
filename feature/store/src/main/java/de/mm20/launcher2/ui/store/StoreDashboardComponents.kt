@@ -242,15 +242,22 @@ fun AppIcon(packageName: String, name: String, size: Int, installedVersion: Long
 
 @Composable
 fun StoreActionButton(row: StoreRow, state: StoreInstallUiState, onClick: () -> Unit) {
-    val downloader: de.mm20.launcher2.store.installer.Downloader = org.koin.compose.koinInject()
-    val transfers by downloader.progress.collectAsStateWithLifecycle()
-    val transfer = transfers[row.item.id]
-    val paused = transfer?.status == de.mm20.launcher2.store.installer.StoreDownloadStatus.Paused
-    if (state == StoreInstallUiState.Downloading || paused) {
-        OutlinedButton(onClick = {
-            if (paused) { downloader.resume(row.item.id); onClick() }
-            else downloader.pause(row.item.id)
-        }) { Text(stringResource(if (paused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause)) }
+    val handler: de.mm20.launcher2.store.action.StoreActionHandler = org.koin.compose.koinInject()
+    val queue by handler.queue.state.collectAsStateWithLifecycle()
+    val task = queue.entries.firstOrNull { it.id == row.item.id }
+    if (task != null && task.phase != de.mm20.launcher2.store.updater.StoreQueuePhase.Installing) {
+        val paused = task.paused || queue.paused
+        OutlinedButton(
+            enabled = !queue.paused,
+            onClick = {
+                if (paused) handler.queue.resume(row.item.id)
+                else handler.queue.pause(row.item.id)
+            },
+        ) { Text(stringResource(if (paused) I18nR.string.telos_store_resume else I18nR.string.telos_store_pause)) }
+        return
+    }
+    if (task?.phase == de.mm20.launcher2.store.updater.StoreQueuePhase.Installing) {
+        StoreStatusLabel(stringResource(I18nR.string.hf_store_installing), busy = true)
         return
     }
     when (state) {

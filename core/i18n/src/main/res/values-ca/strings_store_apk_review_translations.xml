@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Revisa els fitxers APK</string>
+    <string name="store_apk_review_scope">Fitxers APK seleccionats: %1$d</string>
+    <string name="store_apk_review_caution">Aquesta inspecció llegeix fitxers APK locals, no el comportament de l’aplicació ni la confiança en el desenvolupador. Una empremta SHA-256 identifica bytes o un certificat; no demostra la seguretat. La comparació dels signants només és per a l’usuari actual d’Android. Android comprova si la instal·lació és admissible, inclosa la cadena de signatures. És possible que les metadades dels paquets dividits no estiguin disponibles.</string>
+    <string name="store_apk_review_file_sha">SHA-256 del fitxer</string>
+    <string name="store_apk_review_signer_sha">Empremtes SHA-256 dels certificats de signatura actuals</string>
+    <string name="store_apk_review_unavailable">No disponible</string>
+    <string name="store_apk_review_same_signers">El conjunt actual de signants observat coincideix amb l’aplicació instal·lada.</string>
+    <string name="store_apk_review_related_signers">S’ha observat un historial de certificats de signatura relacionats. No s’ha verificat si es pot actualitzar.</string>
+    <string name="store_apk_review_different_signers">Els certificats de signatura actuals són diferents; no s’ha observat una relació directa en la cadena de signatures.</string>
+    <string name="store_apk_review_no_visible">No hi ha cap aplicació instal·lada visible amb què comparar per a aquest usuari d’Android.</string>
+    <string name="store_apk_review_unverified">La informació de signatura o la comparació amb els signants de l’aplicació instal·lada no està disponible.</string>
+    <string name="store_apk_review_manifest_unavailable">No s’han pogut llegir els permisos sol·licitats d’aquest APK. Són desconeguts, no zero.</string>
+    <string name="store_apk_review_permissions">Permisos sol·licitats en aquest APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Amaga els noms dels permisos</string>
+    <string name="store_apk_review_show_permissions">Mostra tots els noms dels permisos</string>
+    <string name="store_apk_review_handoff_failed">No hi ha cap instal·lador de paquets d’Android disponible.</string>
+</resources>
