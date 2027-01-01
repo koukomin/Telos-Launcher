@@ -15,6 +15,8 @@ public sealed class VmController : IDisposable
     private Task? _bootTask;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private IDisposable? _vaultLease;
+    private VmRuntimeReservation? _runtimeReservation;
+    private Process? _forceStopEligibleProcess;
     private volatile bool _transitioning;
     private volatile bool _disposed;
     private int _runningAdbPort;
@@ -339,8 +341,12 @@ public sealed class VmController : IDisposable
 
             ct.ThrowIfCancellationRequested();
             _bootWatch.Restart();
+            // The on-disk crash guard exists BEFORE launching QEMU, so a
+            // host crash during Process.Start cannot look like an unused vault.
+            _runtimeReservation = VmRuntimeReservation.Create(ConfigStore.ResolveDataRoot(cfg), clone ? disk : null, activeDisk);
             var process = Process.Start(psi) ?? throw new InvalidOperationException($"Failed to start {PlatformInfo.QemuBinaryName}.");
             _qemu = process;
+            _runtimeReservation.RecordProcess(process);
             _runningAdbPort = cfg.AdbPort;
             // Redirected pipes must be drained for the lifetime of the exact process, or
             // sufficiently verbose QEMU can block forever on its full stdout/stderr pipe.
@@ -1214,7 +1220,7 @@ public sealed class VmController : IDisposable
         }
     }
 
-    public async Task StopAsync(VmConfig cfg)
+    public async Task StopAsync(VmConfig cfg, bool forceAfterTimeout = false)
     {
         try { _startCts?.Cancel(); } catch { }
         await _lifecycleGate.WaitAsync();
@@ -1223,17 +1229,32 @@ public sealed class VmController : IDisposable
             _transitioning = true;
             if (_qemu is not { } process) { ReleaseVaultAndOverlay(); return; }
             if (!IsAlive(process)) { await CleanupExitedAsync(process); return; }
+            if (forceAfterTimeout)
+            {
+                if (!ReferenceEquals(process, _forceStopEligibleProcess))
+                    throw new InvalidOperationException("No force-stop confirmation is pending for this VM session.");
+                Log?.Invoke("Forced stop confirmed: terminating the owned QEMU process. Unsaved guest data may be lost.");
+                await TerminateOwnedAsync(process);
+                if (IsAlive(process))
+                    throw new InvalidOperationException("QEMU is still running; the vault remains locked. Try stopping it again.");
+                await CleanupExitedAsync(process);
+                return;
+            }
+            _forceStopEligibleProcess = null;
             bool guestWasReady = AdbReady;
             StopBackgroundTasks();
             AdbReady = false;
-            Vnc.Disconnect();
+            // Keep the display connected during graceful shutdown and while
+            // waiting for an owner's decision after timeout.
+            AdbStateChanged?.Invoke(false);
             await JoinBootSetupAsync();
             if (_scrcpy is { } scrcpy) StopAuxiliaryProcess(scrcpy);
             if (guestWasReady && IsAlive(process))
             {
                 if (cfg.AutoGuestTrimOnStop && !cfg.IncognitoMode)
                 {
-                    try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort)); } catch { }
+                    using var trimDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    try { Log?.Invoke(await QemuPerfTuningHelper.RunGuestTrimAsync(_runningAdbPort, trimDeadline.Token)); } catch { }
                 }
                 if (cfg.WarmBootEnabled && !cfg.IncognitoMode)
                 {
@@ -1248,18 +1269,44 @@ public sealed class VmController : IDisposable
             }
             if (IsAlive(process))
             {
-                try { await Monitor.PowerDownAsync(); } catch { }
-                if (guestWasReady)
+                Log?.Invoke("Requesting Android shutdown; waiting up to 45 seconds. No forced stop without confirmation.");
+                bool closed = await VmShutdownPolicy.WaitForGracefulExitAsync(async token =>
                 {
-                    var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
-                    try { await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{_runningAdbPort}", "shell", "reboot", "-p"]); } catch { }
+                    if (IsPaused)
+                    {
+                        try
+                        {
+                            await Monitor.ResumeAsync();
+                            if (await Monitor.GetPausedStateAsync() == false)
+                            {
+                                IsPaused = false;
+                                PausedChanged?.Invoke(false);
+                                Vnc.SetPausedIdle(_windowHiddenOrIdle);
+                            }
+                        }
+                        catch { }
+                    }
+                    if (guestWasReady && _runningAdbPort > 0 && IsAlive(process))
+                    {
+                        using var request = CancellationTokenSource.CreateLinkedTokenSource(token);
+                        request.CancelAfter(TimeSpan.FromSeconds(10));
+                        var adb = PlatformInfo.ResolveTool(PlatformInfo.AdbName);
+                        try { await RunAdbArgsAsync(adb, ["-s", $"127.0.0.1:{_runningAdbPort}", "shell", "reboot", "-p"], request.Token); }
+                        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+                    }
+                    if (IsAlive(process))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try { await Monitor.PowerDownAsync(); } catch { }
+                    }
+                }, token => process.WaitForExitAsync(token), () => IsAlive(process), TimeSpan.FromSeconds(45));
+                if (!closed)
+                {
+                    _forceStopEligibleProcess = process;
+                    Log?.Invoke("Guest shutdown timed out. VM remains running; no forced stop was performed.");
+                    throw new VmShutdownTimeoutException();
                 }
-                using var grace = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                try { await process.WaitForExitAsync(grace.Token); } catch (OperationCanceledException) { }
-                await TerminateOwnedAsync(process);
             }
-            if (IsAlive(process))
-                throw new InvalidOperationException("QEMU is still running; the vault remains locked. Try stopping it again.");
             await CleanupExitedAsync(process);
         }
         finally
@@ -1326,6 +1373,11 @@ public sealed class VmController : IDisposable
         catch { }
         _stdoutDrain = null;
         _stderrDrain = null;
+        // The exact child has exited; only its own reservation may be cleared.
+        try { _runtimeReservation?.ClearAfterConfirmedExit(); }
+        catch (Exception ex) { Log?.Invoke($"VM reservation retained: {ex.Message}"); }
+        _runtimeReservation = null;
+        _forceStopEligibleProcess = null;
         _qemu = null;
         _runningAdbPort = 0;
         _runningVncPort = 0;
@@ -1347,6 +1399,9 @@ public sealed class VmController : IDisposable
             IncognitoSession.CleanupOverlay(_incognitoOverlayPath);
             _incognitoOverlayPath = null;
         }
+        // A pending reservation from a failed launch is retained: Process.Start
+        // may have been interrupted before establishing a process identity.
+        _runtimeReservation = null;
         _vaultLease?.Dispose();
         _vaultLease = null;
     }
@@ -1354,7 +1409,7 @@ public sealed class VmController : IDisposable
     private static async Task TerminateOwnedAsync(Process process)
     {
         if (!IsAlive(process)) return;
-        try { process.Kill(entireProcessTree: true); } catch { }
+        try { process.Kill(); } catch { } // exact owned QEMU, never a PID/name scan
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
         try { await process.WaitForExitAsync(deadline.Token); } catch { }
     }
@@ -1788,7 +1843,9 @@ public sealed class VmController : IDisposable
         var process = _qemu;
         if (process != null)
         {
-            try { if (!process.HasExited) process.Kill(true); } catch { }
+            // Window close must complete graceful/confirmed force stop before
+            // Dispose. Abrupt host disposal cannot safely guess consent.
+            if (IsAlive(process)) Log?.Invoke("VM still running on host disposal; persistent vault reservation retained.");
             _ = HandleProcessExitAsync(process);
         }
         else if (!_transitioning) ReleaseVaultAndOverlay();

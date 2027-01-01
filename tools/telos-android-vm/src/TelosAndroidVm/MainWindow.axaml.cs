@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private string? _startupOpenUri;
     private bool _startupLaunchHandled;
     private bool _allowCloseExit;
+    private bool _closingInProgress;
     private TrayIcon? _trayIcon;
     private List<GuestAndroidApp> _guestApps = new();
     private List<HostUsbDevice> _hostUsbDevices = new();
@@ -386,9 +387,13 @@ public partial class MainWindow : Window
             var quitItem = new NativeMenuItem("Stop VM & Quit");
             quitItem.Click += async (_, _) =>
             {
-                _allowCloseExit = true;
-                if (_vm.IsRunning) await _vm.StopAsync(_cfg);
-                Close();
+                try
+                {
+                    if ((_vm.IsRunning || _vm.IsTransitioning) && !await StopWithConfirmationAsync()) return;
+                    _allowCloseExit = true;
+                    Close();
+                }
+                catch (Exception ex) { AppendLog(ex.Message); }
             };
             menu.Items.Add(openItem);
             menu.Items.Add(displayItem);
@@ -1542,8 +1547,7 @@ public partial class MainWindow : Window
             {
                 AppendLog("Stopping Android VM safely...");
                 if (_isFullscreen) ToggleFullscreen();
-                await _vm.StopAsync(_cfg);
-                RefreshStorageStats();
+                if (await StopWithConfirmationAsync()) RefreshStorageStats();
             }
             else
             {
@@ -2885,7 +2889,7 @@ public partial class MainWindow : Window
         BtnConfirmFullWipe.IsEnabled = false;
         try
         {
-            if (_vm.IsRunning || _vm.IsTransitioning) await _vm.StopAsync(_cfg);
+            if ((_vm.IsRunning || _vm.IsTransitioning) && !await StopWithConfirmationAsync()) return;
             var (_, summary) = FullUninstallHelper.WipeAllData(_cfg, WipeIncludeSharedCheck.IsChecked == true);
             FullWipeStatusText.Text = summary;
             AppendLog(summary);
@@ -4239,6 +4243,42 @@ public partial class MainWindow : Window
         QaLabStatusText.Text = await QaTestingLab.CaptureAndCompareScreenshotAsync(_cfg, saveAsBaseline: false);
     }
 
+    private async Task<bool> StopWithConfirmationAsync()
+    {
+        try { await _vm.StopAsync(_cfg); return true; }
+        catch (VmShutdownTimeoutException ex)
+        {
+            AppendLog(ex.Message);
+            if (!IsVisible) { Show(); WindowState = WindowState.Normal; Activate(); }
+            var dialog = new Window
+            {
+                Title = Localization.T("shutdown_force_title"),
+                Width = 480, SizeToContent = SizeToContent.Height, CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            var keep = new Button { Content = Localization.T("shutdown_keep_running"), IsDefault = true, IsCancel = true };
+            var force = new Button { Content = Localization.T("shutdown_force_confirm") };
+            keep.Click += (_, _) => dialog.Close(false);
+            force.Click += (_, _) => dialog.Close(true);
+            dialog.Content = new StackPanel
+            {
+                Margin = new Thickness(20), Spacing = 16,
+                Children =
+                {
+                    new TextBlock { Text = Localization.T("shutdown_force_body"), TextWrapping = TextWrapping.Wrap },
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Right,
+                        Children = { keep, force }
+                    }
+                }
+            };
+            if (!await dialog.ShowDialog<bool>(this)) return false;
+            await _vm.StopAsync(_cfg, forceAfterTimeout: true);
+            return true;
+        }
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         if (!_allowCloseExit && _cfg.MinimizeToTrayOnClose && _vm.IsRunning && _trayIcon != null)
@@ -4251,6 +4291,23 @@ public partial class MainWindow : Window
             if (_cfg.EcoModeEnabled && !_vm.IsPaused)
                 await _vm.PauseOrResumeAsync();
             GuestPowerTools.ShowHostToast("Telos Android VM", _cfg.EcoModeEnabled ? "Running in Tray (Eco Paused)." : "Running in System Tray — app shortcuts open instantly.");
+            return;
+        }
+        if (_vm.IsRunning || _vm.IsTransitioning)
+        {
+            e.Cancel = true; // do not dispose a live VM while shutdown is pending
+            if (_closingInProgress) return;
+            _closingInProgress = true;
+            try
+            {
+                if (await StopWithConfirmationAsync())
+                {
+                    _allowCloseExit = true;
+                    Close();
+                }
+            }
+            catch (Exception ex) { AppendLog(ex.Message); }
+            finally { _closingInProgress = false; }
             return;
         }
         _autoHideTimer?.Stop();

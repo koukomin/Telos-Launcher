@@ -134,6 +134,10 @@ public static class Localization
         ["lbl_adb_port"] = "ADB Local Port",
         ["lbl_vnc_port"] = "Built-in Display Port (VNC)",
         ["lbl_mon_port"] = "VM monitor (private process pipe)",
+        ["shutdown_force_title"] = "Android is still running",
+        ["shutdown_force_body"] = "Android did not shut down within 45 seconds. A forced stop can lose unsaved data. Keep the VM running or force stop this exact session?",
+        ["shutdown_force_confirm"] = "Force stop",
+        ["shutdown_keep_running"] = "Keep running",
         ["lbl_shared_folder"] = "Shared Folder (Host <-> Android)",
         ["btn_open"] = "Open",
         ["btn_save_settings"] = "Save Settings",
@@ -329,6 +333,10 @@ public static class Localization
         ["lbl_adb_port"] = "Θύρα ADB",
         ["lbl_vnc_port"] = "Θύρα Ενσωματωμένης Οθόνης (VNC)",
         ["lbl_mon_port"] = "Έλεγχος VM (ιδιωτική σύνδεση διεργασίας)",
+        ["shutdown_force_title"] = "Το Android εκτελείται ακόμη",
+        ["shutdown_force_body"] = "Το Android δεν τερματίστηκε σε 45 δευτερόλεπτα. Ο αναγκαστικός τερματισμός μπορεί να προκαλέσει απώλεια μη αποθηκευμένων δεδομένων. Να παραμείνει ενεργή η VM ή να τερματιστεί αναγκαστικά αυτή η συγκεκριμένη συνεδρία;",
+        ["shutdown_force_confirm"] = "Αναγκαστικός τερματισμός",
+        ["shutdown_keep_running"] = "Παραμονή σε λειτουργία",
         ["lbl_shared_folder"] = "Κοινόχρηστος Φάκελος (PC <-> Android)",
         ["btn_open"] = "Άνοιγμα",
         ["btn_save_settings"] = "Αποθήκευση Ρυθμίσεων",
@@ -415,6 +423,11 @@ public static class Localization
     {
         ["de"] = new()
         {
+            ["lbl_mon_port"] = "VM-Steuerung (private Prozess-Pipe)",
+            ["shutdown_force_title"] = "Android läuft noch",
+            ["shutdown_force_body"] = "Android wurde innerhalb von 45 Sekunden nicht heruntergefahren. Ein erzwungener Stopp kann ungespeicherte Daten vernichten. VM weiterlaufen lassen oder diese Sitzung zwangsweise beenden?",
+            ["shutdown_force_confirm"] = "Stopp erzwingen",
+            ["shutdown_keep_running"] = "Weiterlaufen lassen",
             ["nav_display"] = "Live-Anzeige", ["nav_home"] = "Start & Steuerung", ["nav_updates"] = "Updates",
             ["nav_storage"] = "Speicher-Tresor", ["nav_mode"] = "Modus & Setup", ["nav_settings"] = "Einstellungen",
             ["btn_start_vm"] = "Android VM starten", ["btn_stop_vm"] = "VM stoppen", ["btn_auto_setup_start"] = "Auto-Setup & Start",
@@ -424,6 +437,11 @@ public static class Localization
         },
         ["fr"] = new()
         {
+            ["lbl_mon_port"] = "Contrôle de la VM (canal privé du processus)",
+            ["shutdown_force_title"] = "Android fonctionne toujours",
+            ["shutdown_force_body"] = "Android ne s’est pas arrêté en 45 secondes. Un arrêt forcé peut entraîner la perte de données non enregistrées. Laisser la VM fonctionner ou arrêter de force cette session précise ?",
+            ["shutdown_force_confirm"] = "Forcer l’arrêt",
+            ["shutdown_keep_running"] = "Laisser fonctionner",
             ["nav_display"] = "Écran en direct", ["nav_home"] = "Accueil & Contrôle", ["nav_updates"] = "Mises à jour",
             ["nav_storage"] = "Coffre-fort", ["nav_mode"] = "Installation", ["nav_settings"] = "Paramètres",
             ["btn_start_vm"] = "Démarrer la VM Android", ["btn_stop_vm"] = "Arrêter la VM", ["btn_auto_setup_start"] = "Config. auto & Démarrer",
@@ -433,6 +451,11 @@ public static class Localization
         },
         ["es"] = new()
         {
+            ["lbl_mon_port"] = "Control de la VM (canal privado del proceso)",
+            ["shutdown_force_title"] = "Android sigue en ejecución",
+            ["shutdown_force_body"] = "Android no se apagó en 45 segundos. Un cierre forzado puede perder datos sin guardar. ¿Mantener la VM en ejecución o forzar el cierre de esta sesión concreta?",
+            ["shutdown_force_confirm"] = "Forzar cierre",
+            ["shutdown_keep_running"] = "Mantener en ejecución",
             ["nav_display"] = "Pantalla en vivo", ["nav_home"] = "Inicio y Control", ["nav_updates"] = "Actualizaciones",
             ["nav_storage"] = "Bóveda", ["nav_mode"] = "Modo y Setup", ["nav_settings"] = "Ajustes",
             ["btn_start_vm"] = "Iniciar VM Android", ["btn_stop_vm"] = "Detener VM", ["btn_auto_setup_start"] = "Auto-configurar e Iniciar",
@@ -442,6 +465,11 @@ public static class Localization
         },
         ["it"] = new()
         {
+            ["lbl_mon_port"] = "Controllo VM (canale privato del processo)",
+            ["shutdown_force_title"] = "Android è ancora in esecuzione",
+            ["shutdown_force_body"] = "Android non si è arrestato entro 45 secondi. L’arresto forzato può causare la perdita dei dati non salvati. Lasciare la VM in esecuzione o forzare l’arresto di questa sessione?",
+            ["shutdown_force_confirm"] = "Forza arresto",
+            ["shutdown_keep_running"] = "Mantieni in esecuzione",
             ["nav_display"] = "Schermo Live", ["nav_home"] = "Home e Controllo", ["nav_updates"] = "Aggiornamenti",
             ["nav_storage"] = "Vault Archiviazione", ["nav_mode"] = "Modalità Setup", ["nav_settings"] = "Impostazioni",
             ["btn_start_vm"] = "Avvia VM Android", ["btn_stop_vm"] = "Arresta VM", ["btn_auto_setup_start"] = "Setup Auto & Avvia",
@@ -450,6 +478,11 @@ public static class Localization
         },
         ["pt"] = new()
         {
+            ["lbl_mon_port"] = "Controlo da VM (canal privado do processo)",
+            ["shutdown_force_title"] = "O Android continua em execução",
+            ["shutdown_force_body"] = "O Android não encerrou em 45 segundos. O encerramento forçado pode causar perda de dados não guardados. Manter a VM em execução ou forçar o encerramento desta sessão?",
+            ["shutdown_force_confirm"] = "Forçar encerramento",
+            ["shutdown_keep_running"] = "Manter em execução",
             ["nav_display"] = "Tela ao vivo", ["nav_home"] = "Início e Controle", ["nav_updates"] = "Atualizações",
             ["nav_storage"] = "Cofre", ["nav_mode"] = "Modo e Setup", ["nav_settings"] = "Configurações",
             ["btn_start_vm"] = "Iniciar VM Android", ["btn_stop_vm"] = "Parar VM", ["btn_auto_setup_start"] = "Auto-Setup e Iniciar",
@@ -458,6 +491,11 @@ public static class Localization
         },
         ["ru"] = new()
         {
+            ["lbl_mon_port"] = "Управление ВМ (закрытый канал процесса)",
+            ["shutdown_force_title"] = "Android всё ещё работает",
+            ["shutdown_force_body"] = "Android не завершил работу за 45 секунд. Принудительная остановка может привести к потере несохранённых данных. Оставить ВМ работающей или принудительно остановить именно этот сеанс?",
+            ["shutdown_force_confirm"] = "Принудительно остановить",
+            ["shutdown_keep_running"] = "Оставить работающей",
             ["nav_display"] = "Экран ВМ", ["nav_home"] = "Главная", ["nav_updates"] = "Обновления",
             ["nav_storage"] = "Хранилище", ["nav_mode"] = "Режим", ["nav_settings"] = "Настройки",
             ["btn_start_vm"] = "Запустить Android VM", ["btn_stop_vm"] = "Остановить", ["btn_auto_setup_start"] = "Авто-настройка и Запуск",
@@ -466,6 +504,11 @@ public static class Localization
         },
         ["tr"] = new()
         {
+            ["lbl_mon_port"] = "VM denetimi (özel işlem kanalı)",
+            ["shutdown_force_title"] = "Android hâlâ çalışıyor",
+            ["shutdown_force_body"] = "Android 45 saniye içinde kapanmadı. Zorla durdurma kaydedilmemiş verilerin kaybına neden olabilir. VM çalışmaya devam etsin mi, yoksa bu oturum zorla durdurulsun mu?",
+            ["shutdown_force_confirm"] = "Zorla durdur",
+            ["shutdown_keep_running"] = "Çalışmaya devam et",
             ["nav_display"] = "Canlı Ekran", ["nav_home"] = "Ana Sayfa", ["nav_updates"] = "Güncellemeler",
             ["nav_storage"] = "Kasa", ["nav_mode"] = "Kurulum", ["nav_settings"] = "Ayarlar",
             ["btn_start_vm"] = "Android VM Başlat", ["btn_stop_vm"] = "Durdur", ["btn_auto_setup_start"] = "Otomatik Kur ve Başlat",
@@ -474,6 +517,11 @@ public static class Localization
         },
         ["nl"] = new()
         {
+            ["lbl_mon_port"] = "VM-besturing (privéproceskanaal)",
+            ["shutdown_force_title"] = "Android draait nog",
+            ["shutdown_force_body"] = "Android is niet binnen 45 seconden afgesloten. Geforceerd stoppen kan niet-opgeslagen gegevens verloren laten gaan. De VM laten draaien of deze sessie geforceerd stoppen?",
+            ["shutdown_force_confirm"] = "Geforceerd stoppen",
+            ["shutdown_keep_running"] = "Laten draaien",
             ["nav_display"] = "Live scherm", ["nav_home"] = "Start & Beheer", ["nav_updates"] = "Updates",
             ["nav_storage"] = "Opslagkluis", ["nav_mode"] = "Setup & Modus", ["nav_settings"] = "Instellingen",
             ["btn_start_vm"] = "Android VM starten", ["btn_stop_vm"] = "Stop VM", ["btn_auto_setup_start"] = "Auto-setup & Start",

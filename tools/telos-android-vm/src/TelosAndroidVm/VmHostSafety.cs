@@ -210,6 +210,7 @@ internal static class VmHostSafety
             first = OpenLease(baseLock, shared: cloneDisk != null);
             if (cloneDisk != null)
                 second = OpenLease(Path.GetFullPath(cloneDisk) + ".telos.lock", shared: false);
+            VmRuntimeReservation.CheckBeforeUse(dataRoot, cloneDisk);
             return new VaultLease(first, second);
         }
         catch (IOException)

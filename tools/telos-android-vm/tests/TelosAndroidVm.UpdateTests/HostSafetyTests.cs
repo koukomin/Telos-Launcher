@@ -88,6 +88,55 @@ internal static class HostSafetyTests
         return Task.CompletedTask;
     }
 
+    internal static Task RuntimeReservations(string work)
+    {
+        string root = Path.Combine(work, "runtime-reservations");
+        Directory.CreateDirectory(root);
+        string disk = Path.Combine(root, "primary.qcow2");
+        VmRuntimeReservation pending;
+        using (VmHostSafety.AcquireVaultLease(root))
+            pending = VmRuntimeReservation.Create(root, null, disk);
+        Reject(() => VmHostSafety.AcquireVaultLease(root)); // simulates crash before PID record
+        Reject(() => VmRuntimeReservation.CheckBeforeUse(root, null, _ => true)); // pending never guessed away
+        using var current = System.Diagnostics.Process.GetCurrentProcess();
+        pending.RecordProcess(current);
+        Reject(() => VmHostSafety.AcquireVaultLease(root)); // live recorded process, no kill
+        Reject(() => VmRuntimeReservation.CheckBeforeUse(root, null, _ => false));
+        // Fixture proves a recorded, conclusively gone process can clear a stale guard.
+        VmRuntimeReservation.CheckBeforeUse(root, null, identity => identity.Pid == current.Id && identity.StartUtcTicks > 0);
+        using (VmHostSafety.AcquireVaultLease(root))
+        {
+            var clean = VmRuntimeReservation.Create(root, null, disk);
+            clean.RecordProcess(current);
+            clean.ClearAfterConfirmedExit();
+        }
+        string clone1 = Path.Combine(root, "clone1.qcow2"), clone2 = Path.Combine(root, "clone2.qcow2");
+        VmRuntimeReservation cloneGuard;
+        using (VmHostSafety.AcquireVaultLease(root, clone1))
+            cloneGuard = VmRuntimeReservation.Create(root, clone1, clone1);
+        Reject(() => VmHostSafety.AcquireVaultLease(root));
+        Reject(() => VmHostSafety.AcquireVaultLease(root, clone1));
+        using (VmHostSafety.AcquireVaultLease(root, clone2)) { } // unrelated clones remain usable
+        cloneGuard.ClearAfterConfirmedExit();
+        using var final = VmHostSafety.AcquireVaultLease(root);
+        return Task.CompletedTask;
+    }
+
+    internal static async Task GracefulShutdown()
+    {
+        bool alive = true; int requests = 0;
+        bool clean = await VmShutdownPolicy.WaitForGracefulExitAsync(_ => { requests++; return Task.CompletedTask; },
+            _ => { alive = false; return Task.CompletedTask; }, () => alive, TimeSpan.FromSeconds(1));
+        Check(clean && requests == 1 && !alive);
+        alive = true;
+        bool timedOut = await VmShutdownPolicy.WaitForGracefulExitAsync(_ => Task.CompletedTask,
+            token => Task.Delay(Timeout.InfiniteTimeSpan, token), () => alive, TimeSpan.FromMilliseconds(30));
+        Check(!timedOut && alive); // no automatic forced terminate
+        bool stalled = await VmShutdownPolicy.WaitForGracefulExitAsync(token => Task.Delay(Timeout.InfiniteTimeSpan, token),
+            _ => throw new Exception("wait should not be reached"), () => alive, TimeSpan.FromMilliseconds(30));
+        Check(!stalled && alive);
+    }
+
     internal static async Task VncWrites()
     {
         using var writer = new SemaphoreSlim(1, 1);
