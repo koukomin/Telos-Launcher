@@ -144,7 +144,7 @@ class CloudClientsPaginationTest {
     @Test fun graphRejectsHostSchemePortCredentialsPathAndFragmentBeforeGettingToken() {
         for (link in listOf(
             "https://attacker.invalid/v1.0/me/drive/root/children",
-            "http://graph.microsoft.com/v1.0/me/drive/root/children",
+            java.net.URI("http", "graph.microsoft.com", "/v1.0/me/drive/root/children", null).toString(),
             "https://graph.microsoft.com.attacker.invalid/v1.0/me/drive/root/children",
             "https://graph.microsoft.com@attacker.invalid/v1.0/me/drive/root/children",
             "https://user:secret@graph.microsoft.com/v1.0/me/drive/root/children",
