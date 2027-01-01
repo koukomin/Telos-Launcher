@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -72,6 +73,7 @@ fun TelosKeyboardView(
     floating: Boolean = false,
     onFloatingChange: ((Boolean) -> Unit)? = null,
     onFloatingBounds: ((Rect) -> Unit)? = null,
+    onTopStripLayout: ((KeyboardTopStripLayout) -> Unit)? = null,
 ) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -90,6 +92,10 @@ fun TelosKeyboardView(
                 .navigationBarsPadding()
                 .padding(start = 3.dp, end = 3.dp, top = 4.dp, bottom = 4.dp)
         ) {
+            // Observe the current input even when the strip is showing tools.
+            // A fresh word must invalidate the parent strip, not merely a
+            // candidate child which does not yet exist.
+            val typedWord = TelosKeyboardBuffer.currentWordBuffer
             val suggestions = if (state.keyboardMode == KeyboardMode.Letters && TelosKeyboardAppearance.suggestionsVisible(state.privateMode)) {
                 TelosKeyboardBuffer.activeSuggestions.toList()
             } else emptyList()
@@ -100,9 +106,23 @@ fun TelosKeyboardView(
             // the list empties or refills, and the strip is never blank.
             var toolsPinned by remember(state.editorGeneration) { mutableStateOf(false) }
             val showTools = suggestions.isEmpty() || toolsPinned
+            val stripContent = when {
+                state.isListeningVoice -> "voice"
+                showTools -> "tools"
+                else -> "candidates"
+            }
+            var stripBounds by remember { mutableStateOf(Rect.Zero) }
+            SideEffect {
+                onTopStripLayout?.invoke(
+                    KeyboardTopStripLayout(stripContent, suggestions.size, toolsPinned,
+                        state.editorGeneration, stripBounds)
+                )
+            }
 
             Row(
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+                    .testTag("ime_top_strip_" + stripContent)
+                    .onGloballyPositioned { stripBounds = it.boundsInWindow() },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.isListeningVoice) {
@@ -158,7 +178,7 @@ fun TelosKeyboardView(
                         } else {
                             KeyboardCandidateStrip(
                                 suggestions = suggestions,
-                                typedWord = TelosKeyboardBuffer.currentWordBuffer,
+                                typedWord = typedWord,
                                 onRemoveSuggestion = onRemoveSuggestion?.let { remove ->
                                     { word: String -> onVibrate(); remove(word) }
                                 },
@@ -281,7 +301,9 @@ fun TelosKeyboardView(
                 }
 
                 // Visual Swipe Trail Overlay
-                GlideTypingTrailOverlay()
+                // Match the size measured from the real grid; a paint-only
+                // overlay must never grow the IME window or squeeze the strip.
+                GlideTypingTrailOverlay(Modifier.matchParentSize(), gridOrigin)
 
                 // Floating Key Preview Bubble (Magnifier)
                 val previewText = state.activeKeyPreview
@@ -350,17 +372,17 @@ private fun FloatingKeyboardContainer(
 }
 
 @Composable
-private fun GlideTypingTrailOverlay() {
+private fun GlideTypingTrailOverlay(modifier: Modifier, gridOrigin: androidx.compose.ui.geometry.Offset) {
     val pathColor = TelosKeyboardAppearance.accent
     val pts = TelosGlideTyping.trailPoints()
     if (pts.size > 1) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = modifier.clearAndSetSemantics {}) {
             val p = Path()
-            val start = pts[0]
+            val start = pts[0] - gridOrigin
             p.moveTo(start.x, start.y)
             var i = 1
             while (i < pts.size) {
-                val pt = pts[i]
+                val pt = pts[i] - gridOrigin
                 p.lineTo(pt.x, pt.y)
                 i++
             }
@@ -396,7 +418,9 @@ private fun OneHandedContainer(
                 OneHandedControls(side = oneHandedSide, onExpand = onExpand, onSwitchSide = onSwitchSide)
             }
 
-            Box(modifier = Modifier.fillMaxWidth(0.85f)) {
+            // Reserve the controls before measuring the keyboard; a percentage
+            // width plus a fixed control column can overflow narrow windows.
+            Box(modifier = Modifier.weight(1f)) {
                 content()
             }
 

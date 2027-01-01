@@ -162,6 +162,7 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performAttach()
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
         TelosKeyboardAppearance.load(applicationContext, applyOneHandedDefault = true)
         TelosKeyboardDictionary.loadHiddenSuggestions(applicationContext)
         TelosKeyboardState.onIncognitoChanged = ::applyIncognitoChange
@@ -202,6 +203,7 @@ class TelosKeyboardService :
         // onCreateInputView can be called again after a config change; LifecycleRegistry
         // throws if START/RESUME are re-entered from an already-resumed state.
         advanceLifecycleToResumed()
+        KeyboardImeDiagnostics.topStrip = null
         // The window recomposer looks up owners from the IME decor, not only its input view.
         window?.window?.decorView?.let(::installViewOwners)
         composeView?.let { old ->
@@ -236,6 +238,7 @@ class TelosKeyboardService :
                         floating = floatingKeyboard,
                         onFloatingChange = ::updateFloatingKeyboard,
                         onFloatingBounds = ::updateFloatingBounds,
+                        onTopStripLayout = { KeyboardImeDiagnostics.topStrip = it },
                         onOpenKeyboardSettings = {
                             runCatching {
                                 startActivity(de.mm20.launcher2.applock.SettingsDeepLinkContract.virtualAppIntent(
@@ -425,6 +428,11 @@ class TelosKeyboardService :
             newSelStart != newSelEnd
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        advanceLifecycleToResumed()
+    }
+
     override fun onWindowHidden() {
         updateFloatingKeyboard(false)
         stopEditorObservers()
@@ -432,6 +440,7 @@ class TelosKeyboardService :
         stopVoiceTyping()
         clearEditorState()
         super.onWindowHidden()
+        pauseHostLifecycle()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -440,12 +449,19 @@ class TelosKeyboardService :
         clearCredentialFocus()
         stopVoiceTyping()
         super.onFinishInputView(finishingInput)
+        // The service reuses its ComposeView and window recomposer across
+        // InputConnection restarts and hide/show. ON_STOP pauses the window
+        // recomposer frame clock while the same view can remain attached and
+        // touchable. Stop the editor jobs above, but keep the host STARTED
+        // until its composition is disposed in onDestroy.
+        pauseHostLifecycle()
+    }
+
+    private fun pauseHostLifecycle() {
         if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         }
-        if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        }
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
     }
 
     private fun advanceLifecycleToResumed() {
@@ -455,6 +471,7 @@ class TelosKeyboardService :
         if (!mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
@@ -971,6 +988,8 @@ class TelosKeyboardService :
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         }
         mViewModelStore.clear()
+        KeyboardImeDiagnostics.topStrip = null
+        KeyboardImeDiagnostics.hostLifecycle = mLifecycleRegistry.currentState.name
         super.onDestroy()
     }
 }

@@ -33,6 +33,28 @@ data class ClipboardItem(
     val isPinned: Boolean = false
 )
 
+/**
+ * What the real IME actually composed and measured, distinct from the
+ * prediction buffer. No editor text, candidate strings, clipboard content,
+ * or package names are retained.
+ */
+data class KeyboardTopStripLayout(
+    val content: String,
+    val candidateCount: Int,
+    val toolsPinned: Boolean,
+    val editorGeneration: Int,
+    val boundsInWindow: androidx.compose.ui.geometry.Rect,
+)
+
+object KeyboardImeDiagnostics {
+    @Volatile
+    var topStrip: KeyboardTopStripLayout? = null
+        internal set
+    @Volatile
+    var hostLifecycle: String = "not created"
+        internal set
+}
+
 object TelosKeyboardState {
     var isIncognitoMode by mutableStateOf(false)
         private set

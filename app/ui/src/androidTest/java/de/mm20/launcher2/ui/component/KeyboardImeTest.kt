@@ -176,6 +176,23 @@ class KeyboardImeTest {
                 }
                 instrumentation.waitForIdleSync()
             }
+            fun awaitTopStrip(content: String, minCandidates: Int = 0) {
+                val deadline = SystemClock.uptimeMillis() + 5000
+                var layout: KeyboardTopStripLayout? = null
+                while (SystemClock.uptimeMillis() < deadline) {
+                    layout = KeyboardImeDiagnostics.topStrip
+                    val rendered = layout
+                    if (rendered != null && rendered.content == content &&
+                        rendered.candidateCount >= minCandidates &&
+                        rendered.boundsInWindow.width > 0 && rendered.boundsInWindow.height > 0 &&
+                        KeyboardImeDiagnostics.hostLifecycle in setOf("STARTED", "RESUMED")) {
+                        return
+                    }
+                    SystemClock.sleep(50)
+                }
+                fail("IME did not compose a measured $content strip: layout=$layout hostLifecycle=${KeyboardImeDiagnostics.hostLifecycle}")
+            }
+
             fun awaitText(expected: String) {
                 val deadline = SystemClock.uptimeMillis() + 5000
                 var actual = ""
@@ -210,6 +227,9 @@ class KeyboardImeTest {
             tapKey("α")
             tapKey("λ")
             awaitText("καλ")
+            // Prove the actual IME re-rendered after hide/show and InputConnection
+            // restart, not merely that the dictionary generated candidates.
+            awaitTopStrip("candidates", minCandidates = 1)
             tapKey("καλημέρα")
             awaitText("καλημέρα ")
             tapKey("⌫")
@@ -246,11 +266,14 @@ class KeyboardImeTest {
                 root?.let(nodes::add)
                 val labels = mutableListOf<String>()
                 var visited = 0
-                while (nodes.isNotEmpty() && visited++ < 128) {
+                while (nodes.isNotEmpty() && visited++ < 512) {
                     val node = nodes.removeFirst()
                     if (node.isVisibleToUser) {
                         val label = node.contentDescription?.toString() ?: node.text?.toString()
-                        if (!label.isNullOrBlank()) labels += label
+                        if (!label.isNullOrBlank()) {
+                            val bounds = Rect().also(node::getBoundsInScreen)
+                            labels += "$label@$bounds"
+                        }
                     }
                     for (index in 0 until node.childCount) node.getChild(index)?.let(nodes::add)
                 }
@@ -266,8 +289,9 @@ class KeyboardImeTest {
             instrumentation.runOnMainSync {
                 predictions = "mode=${TelosKeyboardState.keyboardMode} private=${TelosKeyboardState.privateMode} suggestionsEnabled=${TelosKeyboardAppearance.suggestionsEnabled} buffer=${TelosKeyboardBuffer.currentWordBuffer} candidates=${TelosKeyboardBuffer.activeSuggestions.toList()}"
             }
+            val render = "hostLifecycle=${KeyboardImeDiagnostics.hostLifecycle} topStrip=${KeyboardImeDiagnostics.topStrip}"
             throw AssertionError(
-                "${failure.message}\nPredictions: $predictions\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
+                "${failure.message}\nPredictions: $predictions\nRender: $render\nIME state:\n$state\nWindows:\n$windows\nIME crash diagnostics:\n$crashes",
                 failure,
             )
         } finally {
