@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Импортиране на приложения от тази връзка?</string>
+    <string name="store_link_confirm_message">Да се добавят %1$d приложения от посочените източници? Автоматичното инсталиране за тях остава изключено.</string>
+    <string name="store_discovery_opt_in">Автоматично откриване на инсталирани приложения</string>
+    <string name="store_discovery_opt_in_summary">Изпращане на имената на пакетите на непроследявани приложения извън Play към поддържаните хранилища за търсене на актуализации. Автоматичното инсталиране е изключено за новооткритите приложения.</string>
+</resources>

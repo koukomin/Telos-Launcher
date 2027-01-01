@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">已复制扩展文件：%2$d 个中的 %1$d 个。剩余文件必须单独处理。</string>
+</resources>

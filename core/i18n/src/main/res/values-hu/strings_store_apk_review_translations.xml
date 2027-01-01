@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK-fájlok áttekintése</string>
+    <string name="store_apk_review_scope">Kiválasztott APK-fájlok: %1$d</string>
+    <string name="store_apk_review_caution">Ez az ellenőrzés helyi APK-fájlokat olvas be, nem az alkalmazás viselkedését vagy a fejlesztő megbízhatóságát vizsgálja. A SHA-256-ujjlenyomat bájtokat vagy tanúsítványt azonosít, de nem igazolja a biztonságot. Az aláírók összehasonlítása csak az aktuális Android-felhasználóra vonatkozik. Az Android az aláírási láncot is figyelembe véve ellenőrzi a telepíthetőséget. Az osztott csomagok metaadatai esetleg nem érhetők el.</string>
+    <string name="store_apk_review_file_sha">A fájl SHA-256 értéke</string>
+    <string name="store_apk_review_signer_sha">A jelenlegi aláírási tanúsítványok SHA-256-ujjlenyomatai</string>
+    <string name="store_apk_review_unavailable">Nem érhető el</string>
+    <string name="store_apk_review_same_signers">A megfigyelt jelenlegi aláírókészlet egyezik a telepített alkalmazáséval.</string>
+    <string name="store_apk_review_related_signers">Kapcsolódó aláírási tanúsítványok előzményei észlelhetők. A frissíthetőség nincs igazolva.</string>
+    <string name="store_apk_review_different_signers">A jelenlegi aláírási tanúsítványok eltérnek; az aláírási láncban nem észlelhető közvetlen kapcsolat.</string>
+    <string name="store_apk_review_no_visible">Ennél az Android-felhasználónál nem látható telepített alkalmazás az összehasonlításhoz.</string>
+    <string name="store_apk_review_unverified">Az aláírási információk vagy a telepített alkalmazás aláíróival való összehasonlítás nem érhetők el.</string>
+    <string name="store_apk_review_manifest_unavailable">A kért engedélyek nem olvashatók ki ebből az APK-ból. A számuk ismeretlen, nem nulla.</string>
+    <string name="store_apk_review_permissions">Ebben az APK-ban kért engedélyek: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Engedélynevek elrejtése</string>
+    <string name="store_apk_review_show_permissions">Összes engedélynév megjelenítése</string>
+    <string name="store_apk_review_handoff_failed">Nem érhető el Android-csomagtelepítő.</string>
+</resources>

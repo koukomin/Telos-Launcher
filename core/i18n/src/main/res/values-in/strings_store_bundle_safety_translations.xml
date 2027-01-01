@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Bundel APK melebihi batas ukuran atau jumlah file yang aman.</string>
+    <string name="store_apk_bundle_unsafe">Bundel APK berisi file yang tidak aman, duplikat, atau berada di lokasi yang salah.</string>
+    <string name="store_apk_bundle_invalid">Bundel APK memiliki struktur yang tidak valid, terenkripsi, atau menggunakan format arsip yang tidak didukung.</string>
+    <string name="store_apk_bundle_split_mismatch">Bundel APK tidak memiliki APK dasar yang dapat diverifikasi, atau paket, versi, maupun penandatangannya tidak cocok.</string>
+</resources>

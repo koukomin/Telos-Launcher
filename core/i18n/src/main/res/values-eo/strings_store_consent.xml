@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Ĉu importi aplikaĵojn el ĉi tiu ligilo?</string>
+    <string name="store_link_confirm_message">Ĉu aldoni %1$d aplikaĵojn el la listigitaj fontoj? Aŭtomata instalado restos malŝaltita por ĉi tiuj aplikaĵoj.</string>
+    <string name="store_discovery_opt_in">Aŭtomate malkovri instalitajn aplikaĵojn</string>
+    <string name="store_discovery_opt_in_summary">Sendi pakaĵnomojn de nesekvataj aplikaĵoj ekster Play al subtenataj deponejoj por trovi ĝisdatigojn. Aŭtomata instalado estas malŝaltita por nove malkovritaj aplikaĵoj.</string>
+</resources>

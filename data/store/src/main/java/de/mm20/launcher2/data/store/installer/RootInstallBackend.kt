@@ -12,7 +12,7 @@ import java.io.File
  * superuser-grant prompt (Magisk, KernelSU, ...) on first use, so availability and permission are
  * the same check here.
  */
-internal class RootInstallBackend : InstallBackend {
+internal class RootInstallBackend(private val ownPackageName: String? = null) : InstallBackend {
 
     private var hasRoot: Boolean? = null
 
@@ -48,7 +48,7 @@ internal class RootInstallBackend : InstallBackend {
                     replaceExisting = options.replaceExisting,
                     grantAllPermissions = options.grantAllPermissions,
                     allUsers = options.allUsers,
-                    installerPackageName = options.installerPackageName,
+                    installerPackageName = options.installerPackageName ?: ownPackageName,
                 ) { command, input ->
                     runInstallCommand(input, startRootShell(command))
                 }
@@ -70,6 +70,7 @@ internal class RootInstallBackend : InstallBackend {
                     preserveEnabled = true,
                     allowDowngrade = allowDowngrade,
                     replaceExisting = replaceExisting,
+                    installerPackageName = ownPackageName,
                 ) { command, input ->
                     runInstallCommand(input, startRootShell(command))
                 }

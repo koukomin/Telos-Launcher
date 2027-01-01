@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Examiner les fichiers APK</string>
+    <string name="store_apk_review_scope">Fichiers APK sélectionnés : %1$d</string>
+    <string name="store_apk_review_caution">Cette inspection lit les fichiers APK locaux, sans analyser le comportement de l’application ni la fiabilité du développeur. Une empreinte SHA-256 identifie des octets ou un certificat ; elle ne prouve pas la sécurité. La comparaison des signataires concerne uniquement l’utilisateur Android actuel. Android vérifie si l’installation est admissible, notamment la chaîne de signatures. Les métadonnées des paquets fractionnés peuvent être indisponibles.</string>
+    <string name="store_apk_review_file_sha">SHA-256 du fichier</string>
+    <string name="store_apk_review_signer_sha">Empreintes SHA-256 des certificats de signature actuels</string>
+    <string name="store_apk_review_unavailable">Indisponible</string>
+    <string name="store_apk_review_same_signers">L’ensemble actuel de signataires observé correspond à celui de l’application installée.</string>
+    <string name="store_apk_review_related_signers">Un historique de certificats de signature liés a été observé. L’admissibilité de la mise à jour n’a pas été vérifiée.</string>
+    <string name="store_apk_review_different_signers">Les certificats de signature actuels diffèrent ; aucun lien direct dans la chaîne de signatures n’a été observé.</string>
+    <string name="store_apk_review_no_visible">Aucune application installée n’est visible pour la comparaison avec cet utilisateur Android.</string>
+    <string name="store_apk_review_unverified">Les informations de signature ou la comparaison avec les signataires de l’application installée sont indisponibles.</string>
+    <string name="store_apk_review_manifest_unavailable">Les autorisations demandées n’ont pas pu être lues dans cet APK. Leur nombre est inconnu, et ne doit pas être considéré comme nul.</string>
+    <string name="store_apk_review_permissions">Autorisations demandées dans cet APK : %1$d</string>
+    <string name="store_apk_review_hide_permissions">Masquer les noms des autorisations</string>
+    <string name="store_apk_review_show_permissions">Afficher tous les noms des autorisations</string>
+    <string name="store_apk_review_handoff_failed">Aucun programme d’installation de paquets Android n’est disponible.</string>
+</resources>

@@ -23,4 +23,6 @@ data class ReleaseArtifact(
     val changelog: String? = null,
     /** When this release was published, if the source reports it. Epoch millis. */
     val publishedAt: Long? = null,
+    /** Expected SHA-256 (hex) of the APK when the source publishes one (GitHub digest, F-Droid hash). */
+    val sha256: String? = null,
 )

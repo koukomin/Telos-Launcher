@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Kopirane razširitvene datoteke: %1$d od %2$d. Preostale datoteke je treba obravnavati ločeno.</string>
+</resources>

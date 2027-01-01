@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">นำเข้าแอปจากลิงก์นี้หรือไม่</string>
+    <string name="store_link_confirm_message">เพิ่มแอป %1$d แอปจากแหล่งที่ระบุหรือไม่ การติดตั้งอัตโนมัติของแอปเหล่านี้จะยังคงปิดอยู่</string>
+    <string name="store_discovery_opt_in">ค้นหาแอปที่ติดตั้งโดยอัตโนมัติ</string>
+    <string name="store_discovery_opt_in_summary">ส่งชื่อแพ็กเกจของแอปนอก Play ที่ยังไม่ได้ติดตามไปยังคลังที่รองรับเพื่อค้นหาการอัปเดต แอปที่เพิ่งค้นพบจะปิดการติดตั้งอัตโนมัติไว้</string>
+</resources>

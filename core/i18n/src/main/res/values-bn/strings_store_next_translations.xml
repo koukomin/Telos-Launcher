@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">সংস্করণের ইতিহাস</string>
+    <string name="store_history_read_only">উৎসের ইতিহাস শুধু পড়ার জন্য। পুরোনো APK ফাইলগুলো ইনস্টল করার উপযোগী কি না, Telos যাচাই করেনি। কোনো রিলিজ খুললে অ্যাপ ইনস্টল হয় না বা আগের সংস্করণে ফিরে যায় না।</string>
+    <string name="store_history_pinned">অ্যাপের সংস্করণ পিন করা আছে; স্বয়ংক্রিয় আপডেট স্থগিত।</string>
+    <string name="store_history_skipped">এড়িয়ে যাওয়া সংস্করণ: %1$s</string>
+    <string name="store_history_loading">সংস্করণের ইতিহাস লোড হচ্ছে…</string>
+    <string name="store_history_unsupported">সংস্করণের ইতিহাস বর্তমানে শুধু GitHub উৎসের জন্য উপলব্ধ। এই উৎসের সমর্থিত ইতিহাসের তালিকা নেই।</string>
+    <string name="store_history_stale">রিফ্রেশ করা যায়নি। আগে আনা ইতিহাস দেখানো হচ্ছে।</string>
+    <string name="store_history_scope">প্রাক-রিলিজ সেটিং মেনে GitHub-এর সাম্প্রতিক সর্বোচ্চ ৩০টি রিলিজ রেকর্ড। বর্তমান ফিল্টার অনুযায়ী APK মেলানো হয়।</string>
+    <string name="store_history_fetched">আনার সময়: %1$s</string>
+    <string name="store_history_cached">ক্যাশে রাখার সময়: %1$s</string>
+    <string name="store_history_empty">বর্তমান সেটিংসের সঙ্গে মেলে এমন প্রকাশিত রিলিজ নেই।</string>
+    <string name="store_history_more">GitHub-এ আরও রিলিজ থাকতে পারে।</string>
+    <string name="store_history_refresh">ইতিহাস রিফ্রেশ করুন</string>
+    <string name="store_history_prerelease">প্রাক-রিলিজ</string>
+    <string name="store_history_no_asset">বর্তমান উৎস ও ডিভাইস ফিল্টারের সঙ্গে কোনো APK ফাইলের নাম মেলে না।</string>
+    <string name="store_history_asset">মিলে যাওয়া APK ফাইলের নাম: %1$s</string>
+    <string name="store_history_digest">উৎসের দেওয়া SHA-256 (যাচাই করা হয়নি): %1$s</string>
+    <string name="store_history_open_release">উৎসে রিলিজ খুলুন</string>
+    <string name="store_history_access">GitHub অ্যাক্সেস প্রত্যাখ্যান করেছে অথবা অনুরোধের সীমায় পৌঁছেছে। আপনার অ্যাক্সেস টোকেন পরীক্ষা করুন বা পরে আবার চেষ্টা করুন।</string>
+    <string name="store_history_not_accessible">রিলিজের ইতিহাস দেখা যায়নি। রিপোজিটরির URL ও অনুমতিগুলো পরীক্ষা করুন।</string>
+    <string name="store_history_invalid_filter">APK ফাইলের নামের ফিল্টারটি বৈধ রেগুলার এক্সপ্রেশন নয়।</string>
+    <string name="store_history_error">সংস্করণের ইতিহাস লোড করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="store_discover_curated">বাছাই করা সংগ্রহ</string>
+    <string name="store_discover_offline_hint">অ্যাপের নাম ও উৎস অফলাইনে পাওয়া যায়। রিলিজের তথ্য ট্র্যাক করা অ্যাপগুলোর সংরক্ষিত পরীক্ষা থেকে আসে এবং পুরোনো হতে পারে।</string>
+    <string name="store_discover_recent">সাম্প্রতিক রিলিজ (৩০ দিন)</string>
+    <string name="store_discover_recent_hint">উৎসের সংরক্ষিত প্রকাশের তারিখের ভিত্তিতে। প্রকাশের তারিখ জানা নেই বা সফল পরীক্ষা হয়নি এমন অ্যাপ অন্তর্ভুক্ত নয়। সংরক্ষিত তথ্য পুরোনো হতে পারে।</string>
+    <string name="store_discover_recent_empty">গত ৩০ দিনে প্রকাশিত কোনো সংরক্ষিত রিলিজ নেই।</string>
+    <string name="store_discover_cached_version">সংরক্ষিত রিলিজ: %1$s</string>
+    <string name="store_discover_published">প্রকাশিত: %1$s</string>
+    <string name="store_discover_cached_checked">সর্বশেষ সফল পরীক্ষা: %1$s</string>
+    <string name="store_discover_uncached">সংরক্ষিত রিলিজের তথ্য নেই</string>
+</resources>

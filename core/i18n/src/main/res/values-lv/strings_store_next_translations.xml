@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Versiju vēsture</string>
+    <string name="store_history_read_only">Tikai lasāma avota vēsture. Telos nav pārbaudījis iepriekšējo APK piemērotību instalēšanai. Atverot laidienu, lietotne netiek instalēta vai atjaunota uz iepriekšējo versiju.</string>
+    <string name="store_history_pinned">Lietotne ir piesprausta; automātiskā atjaunināšana ir apturēta.</string>
+    <string name="store_history_skipped">Izlaistā versija: %1$s</string>
+    <string name="store_history_loading">Ielādē versiju vēsturi…</string>
+    <string name="store_history_unsupported">Versiju vēsture pašlaik pieejama tikai GitHub avotiem. Šim avotam nav atbalstīta vēstures saraksta.</string>
+    <string name="store_history_stale">Neizdevās atsvaidzināt. Tiek rādīta iepriekš iegūtā vēsture.</string>
+    <string name="store_history_scope">Līdz 30 jaunākajiem GitHub laidienu ierakstiem, ņemot vērā pirmslaidienu iestatījumu. APK atbilstībai izmanto pašreizējos filtrus.</string>
+    <string name="store_history_fetched">Iegūts %1$s</string>
+    <string name="store_history_cached">Saglabāts kešatmiņā %1$s</string>
+    <string name="store_history_empty">Nav publicētu laidienu, kas atbilst pašreizējiem iestatījumiem.</string>
+    <string name="store_history_more">GitHub var būt pieejami vēl citi laidieni.</string>
+    <string name="store_history_refresh">Atsvaidzināt vēsturi</string>
+    <string name="store_history_prerelease">Pirmslaidiens</string>
+    <string name="store_history_no_asset">Neviens APK faila nosaukums neatbilst pašreizējiem avota un ierīces filtriem.</string>
+    <string name="store_history_asset">Atbilstošais APK faila nosaukums: %1$s</string>
+    <string name="store_history_digest">Avota norādītais SHA-256 (nav pārbaudīts): %1$s</string>
+    <string name="store_history_open_release">Atvērt avota laidienu</string>
+    <string name="store_history_access">GitHub liedza piekļuvi vai sasniedza pieprasījumu ierobežojumu. Pārbaudiet savu piekļuves pilnvaru vai mēģiniet vēlāk.</string>
+    <string name="store_history_not_accessible">Laidienu vēsturei nevarēja piekļūt. Pārbaudiet repozitorija URL un atļaujas.</string>
+    <string name="store_history_invalid_filter">APK faila nosaukuma filtrs nav derīga regulārā izteiksme.</string>
+    <string name="store_history_error">Neizdevās ielādēt versiju vēsturi. Mēģiniet vēlreiz.</string>
+    <string name="store_discover_curated">Atlasītas kolekcijas</string>
+    <string name="store_discover_offline_hint">Lietotņu nosaukumi un avoti ir pieejami bezsaistē. Laidienu informācija iegūta no saglabātām izsekoto lietotņu pārbaudēm un var būt novecojusi.</string>
+    <string name="store_discover_recent">Jaunākie laidieni (30 dienas)</string>
+    <string name="store_discover_recent_hint">Pamatojas uz saglabātajiem avotu publicēšanas datumiem. Lietotnes bez zināma publicēšanas datuma un sekmīgas pārbaudes netiek iekļautas. Saglabātā informācija var būt novecojusi.</string>
+    <string name="store_discover_recent_empty">Nav saglabātu laidienu, kas publicēti pēdējās 30 dienās.</string>
+    <string name="store_discover_cached_version">Saglabātais laidiens: %1$s</string>
+    <string name="store_discover_published">Publicēts: %1$s</string>
+    <string name="store_discover_cached_checked">Pēdējā sekmīgā pārbaude: %1$s</string>
+    <string name="store_discover_uncached">Nav saglabātas laidiena informācijas</string>
+</resources>

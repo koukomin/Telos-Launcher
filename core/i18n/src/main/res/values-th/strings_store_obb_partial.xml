@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">คัดลอกไฟล์ส่วนขยายแล้ว %1$d จาก %2$d ไฟล์ ต้องจัดการไฟล์ที่เหลือแยกต่างหาก</string>
+</resources>

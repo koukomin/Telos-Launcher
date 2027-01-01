@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Skopiowano pliki rozszerzeń: %1$d z %2$d. Pozostałe pliki trzeba obsłużyć oddzielnie.</string>
+</resources>

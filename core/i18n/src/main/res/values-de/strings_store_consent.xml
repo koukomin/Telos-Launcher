@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Apps über diesen Link importieren?</string>
+    <string name="store_link_confirm_message">%1$d Apps aus den aufgeführten Quellen hinzufügen? Die automatische Installation bleibt für diese Apps deaktiviert.</string>
+    <string name="store_discovery_opt_in">Installierte Apps automatisch erkennen</string>
+    <string name="store_discovery_opt_in_summary">Paketnamen nicht verfolgter Apps außerhalb von Play an unterstützte Repositorien senden, um Aktualisierungen zu finden. Für neu erkannte Apps ist die automatische Installation deaktiviert.</string>
+</resources>

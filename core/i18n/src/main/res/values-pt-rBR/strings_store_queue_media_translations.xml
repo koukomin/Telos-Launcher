@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Capturas de tela publicadas no repositório</string>
+    <string name="store_fdroid_media_unavailable">Captura de tela indisponível</string>
+    <string name="store_fdroid_media_video">Abrir vídeo publicado</string>
+    <string name="store_fdroid_media_video_failed">Nenhum aplicativo conseguiu abrir este vídeo.</string>
+    <string name="store_queue_title">Fila de atualizações (%1$d)</string>
+    <string name="store_queue_process_local">A fila funciona enquanto o processo da Store estiver ativo. Após reiniciar, solicite novamente as atualizações; os downloads parciais verificados podem ser retomados. As instalações já entregues ao Android não podem ser canceladas aqui.</string>
+    <string name="store_queue_cancel_all">Cancelar atualizações pendentes</string>
+    <string name="store_queue_root_manual">As instalações via Root podem exigir uma solicitação interativa de superusuário. As instalações em segundo plano exigem Shizuku já autorizado, selecionado diretamente ou por meio da escolha explícita do modo automático. As sessões do sistema e os instaladores externos exigem uma solicitação manual.</string>
+</resources>

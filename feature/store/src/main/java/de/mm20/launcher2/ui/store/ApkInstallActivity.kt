@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -55,8 +56,11 @@ import de.mm20.launcher2.data.store.installer.BundleFormat
 import de.mm20.launcher2.data.store.installer.BundleParseResult
 import de.mm20.launcher2.data.store.installer.ParsedApkBundle
 import de.mm20.launcher2.data.store.installer.SplitKind
+import de.mm20.launcher2.data.store.installer.SplitApkEntry
+import de.mm20.launcher2.data.store.installer.StoreApkCleanup
 import de.mm20.launcher2.data.store.installer.TelosPackageInstaller
-import de.mm20.launcher2.data.store.security.ApkSecurityReport
+import de.mm20.launcher2.data.store.security.ApkFileInspection
+import de.mm20.launcher2.data.store.security.ApkSignerComparison
 import de.mm20.launcher2.data.store.security.ApkSecurityScanner
 import de.mm20.launcher2.freeze.AutoFreezeController
 import de.mm20.launcher2.freeze.FreezeManager
@@ -67,10 +71,14 @@ import de.mm20.launcher2.store.options.StoreOptions
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.theme.TelosAppSurface
 import de.mm20.launcher2.ui.theme.TelosAppTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import java.io.File
 
 class ApkInstallActivity : BaseActivity() {
 
@@ -140,35 +148,61 @@ private fun ApkInstallerScreen(
     val currentUri = uris.getOrNull(queueIndex) ?: return
 
     var parseResult by remember(currentUri) { mutableStateOf<BundleParseResult?>(null) }
-    var reportState by remember(currentUri) { mutableStateOf<ApkSecurityReport?>(null) }
+    var reportState by remember(currentUri) { mutableStateOf<Map<File, ApkFileInspection>>(emptyMap()) }
+    var keepCached by remember(currentUri) { mutableStateOf(false) }
     var selectedSplits by remember(currentUri) { mutableStateOf<Set<String>>(emptySet()) }
     var isScanning by remember(currentUri) { mutableStateOf(true) }
     var isInstalling by remember { mutableStateOf(false) }
     var statusMessage by remember(currentUri) { mutableStateOf<String?>(null) }
 
     // Install options
-    var allowDowngrade by remember { mutableStateOf(storeOptions.global.value.allowDowngrade) }
-    var grantAllPermissions by remember { mutableStateOf(false) }
-    var replaceExisting by remember { mutableStateOf(true) }
-    var spoofPlayStore by remember { mutableStateOf(false) }
-    var installAllUsers by remember { mutableStateOf(false) }
-    var showAdvancedOptions by remember { mutableStateOf(false) }
+    var allowDowngrade by remember(currentUri) { mutableStateOf(false) }
+    var grantAllPermissions by remember(currentUri) { mutableStateOf(false) }
+    var replaceExisting by remember(currentUri) { mutableStateOf(true) }
+    var spoofPlayStore by remember(currentUri) { mutableStateOf(false) }
+    var installAllUsers by remember(currentUri) { mutableStateOf(false) }
+    var showAdvancedOptions by remember(currentUri) { mutableStateOf(false) }
 
     LaunchedEffect(currentUri) {
         isScanning = true
         statusMessage = null
-        val parsed = ApkBundleParser.parseUri(context, currentUri)
-        parseResult = parsed
-        if (parsed is BundleParseResult.Success) {
-            selectedSplits = parsed.bundle.splits.filter { it.recommended }.map { it.entryName }.toSet()
-            val baseFile = parsed.bundle.baseApk?.file
-            if (baseFile != null) {
-                reportState = withContext(Dispatchers.IO) {
-                    runCatching { ApkSecurityScanner.scanApk(context, baseFile) }.getOrNull()
+        var workDir: File? = null
+        try {
+            val parsed = ApkBundleParser.parseUri(context, currentUri)
+            parseResult = parsed
+            if (parsed is BundleParseResult.Success) {
+                val bundle = parsed.bundle
+                workDir = bundle.workDir
+                selectedSplits = bundle.splits.filter { it.recommended }.map { it.entryName }.toSet()
+                // Inspect all extracted APK files once. The UI displays only the selected
+                // files; changing selection cannot leave a stale or mislabelled base report.
+                val reports = mutableMapOf<File, ApkFileInspection>()
+                for (file in bundle.splits.map { it.file }.distinct()) {
+                    val inspection = try {
+                        ApkSecurityScanner.inspectApk(context, file)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (inspection != null) reports[file] = inspection
                 }
+                reportState = reports.toMap()
+            }
+            isScanning = false
+            // Keep the private bundle alive throughout review and install; release it when
+            // this URI leaves composition unless Android or an in-flight installer may still use it.
+            awaitCancellation()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            parseResult = BundleParseResult.Invalid(context.getString(I18nR.string.store_apk_review_unavailable))
+            isScanning = false
+        } finally {
+            withContext(NonCancellable + Dispatchers.IO) {
+                workDir?.let { StoreApkCleanup.releaseBundle(it, retain = keepCached || isInstalling) }
             }
         }
-        isScanning = false
     }
 
     Column(
@@ -247,8 +281,8 @@ private fun ApkInstallerScreen(
 
                 is BundleParseResult.Success -> {
                     val bundle: ParsedApkBundle = res.bundle
-                    val report = reportState
-                    val selectedFiles = bundle.splits.filter { it.entryName in selectedSplits }.map { it.file }
+                    val selectedEntries = bundle.splits.filter { it.entryName in selectedSplits }
+                    val selectedFiles = selectedEntries.map { it.file }
                     val selectedSize = bundle.splits.filter { it.entryName in selectedSplits }.sumOf { it.sizeBytes } +
                         bundle.obbFiles.sumOf { it.sizeBytes }
 
@@ -324,31 +358,7 @@ private fun ApkInstallerScreen(
                                 }
                             }
 
-                            if (report != null) {
-                                HorizontalDivider()
-                                val riskColor = when (report.riskLevel) {
-                                    ApkSecurityReport.RiskLevel.CLEAN -> MaterialTheme.colorScheme.primary
-                                    ApkSecurityReport.RiskLevel.LOW -> MaterialTheme.colorScheme.secondary
-                                    ApkSecurityReport.RiskLevel.MODERATE -> MaterialTheme.colorScheme.tertiary
-                                    ApkSecurityReport.RiskLevel.HIGH -> MaterialTheme.colorScheme.error
-                                }
-                                Text(
-                                    text = stringResource(I18nR.string.hf_appinfo_permissions) + ": ${report.dangerousPermissions.size}",
-                                    color = riskColor,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Text(
-                                    text = "SHA-256: ${report.sha256.take(24)}…",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                if (report.dangerousPermissions.isNotEmpty()) {
-                                    report.dangerousPermissions.take(5).forEach { perm ->
-                                        Text("• ${perm.substringAfterLast('.')}", style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
-                            }
+
                         }
                     }
 
@@ -370,6 +380,7 @@ private fun ApkInstallerScreen(
                                         fontWeight = FontWeight.Bold,
                                     )
                                     TextButton(
+                                        enabled = !isInstalling,
                                         onClick = {
                                             selectedSplits = bundle.splits.filter { it.recommended }.map { it.entryName }.toSet()
                                         },
@@ -387,7 +398,7 @@ private fun ApkInstallerScreen(
                                     ) {
                                         Checkbox(
                                             checked = checked,
-                                            enabled = !isBase,
+                                            enabled = !isBase && !isInstalling,
                                             onCheckedChange = { on ->
                                                 selectedSplits = if (on) selectedSplits + split.entryName else selectedSplits - split.entryName
                                             },
@@ -419,6 +430,8 @@ private fun ApkInstallerScreen(
                             }
                         }
                     }
+
+                    ApkInspectionCard(selectedEntries, reportState)
 
                     // Advanced install options
                     Card(
@@ -482,42 +495,73 @@ private fun ApkInstallerScreen(
                             onClick = {
                                 if (selectedFiles.isEmpty()) return@Button
                                 isInstalling = true
+                                keepCached = true
                                 statusMessage = null
+                                val selectedInstaller = storeOptions.global.value.installer
                                 scope.launch {
-                                    val installer = TelosPackageInstaller(context, freezeManager, storeOptions, autoFreeze)
-                                    val opts = InstallOptions(
-                                        allowDowngrade = allowDowngrade,
-                                        replaceExisting = replaceExisting,
-                                        grantAllPermissions = grantAllPermissions,
-                                        allUsers = installAllUsers,
-                                        installerPackageName = if (spoofPlayStore) "com.android.vending" else null,
-                                    )
-                                    val result = installer.installSplits(selectedFiles, bundle.packageName, opts)
-                                    if (result is InstallResult.Success && bundle.obbFiles.isNotEmpty()) {
-                                        ApkBundleParser.installObbFiles(bundle.obbFiles, bundle.packageName)
-                                    }
-                                    isInstalling = false
-                                    when (result) {
-                                        is InstallResult.Success -> {
-                                            Toast.makeText(context, I18nR.string.store_installer_success, Toast.LENGTH_SHORT).show()
-                                            if (queueIndex + 1 < uris.size) {
-                                                queueIndex++
-                                            } else {
-                                                onClose()
+                                    try {
+                                        withContext(Dispatchers.IO) { bundle.workDir.setLastModified(System.currentTimeMillis()) }
+                                        val installer = TelosPackageInstaller(context, freezeManager, storeOptions, autoFreeze)
+                                        val opts = InstallOptions(
+                                            allowDowngrade = allowDowngrade,
+                                            replaceExisting = replaceExisting,
+                                            grantAllPermissions = grantAllPermissions,
+                                            allUsers = installAllUsers,
+                                            installerPackageName = if (spoofPlayStore) "com.android.vending" else null,
+                                        )
+                                        val result = installer.installSplitsAuthorized(selectedFiles, bundle.packageName, opts, selectedInstaller)
+                                        val copiedObbs = if (result is InstallResult.Success && bundle.obbFiles.isNotEmpty()) {
+                                            ApkBundleParser.installObbFiles(
+                                                context, bundle.obbFiles, bundle.packageName,
+                                                allowRoot = ApkBundleParser.mayUseRootForObb(
+                                                    selectedInstaller, storeOptions.global.value.installer,
+                                                ),
+                                            )
+                                        } else 0
+                                        keepCached = result is InstallResult.Pending
+                                        isInstalling = false
+                                        if (bundle.obbFiles.isNotEmpty() && copiedObbs < bundle.obbFiles.size &&
+                                            (result is InstallResult.Success || result is InstallResult.Pending)) {
+                                            val notice = context.getString(
+                                                I18nR.string.store_apk_obb_partial, copiedObbs, bundle.obbFiles.size,
+                                            )
+                                            val message = if (result is InstallResult.Pending) {
+                                                context.getString(I18nR.string.store_installer_pending) + "\n" + notice
+                                            } else notice
+                                            statusMessage = message
+                                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                                            // Keep the preview visible; no automatic retry or OBB completion
+                                            // is promised after handing the APK to Android.
+                                            return@launch
+                                        }
+                                        when (result) {
+                                            is InstallResult.Success -> {
+                                                Toast.makeText(context, I18nR.string.store_installer_success, Toast.LENGTH_SHORT).show()
+                                                if (queueIndex + 1 < uris.size) {
+                                                    queueIndex++
+                                                } else {
+                                                    onClose()
+                                                }
+                                            }
+                                            is InstallResult.Pending -> {
+                                                Toast.makeText(context, I18nR.string.store_installer_pending, Toast.LENGTH_SHORT).show()
+                                                if (queueIndex + 1 < uris.size) {
+                                                    queueIndex++
+                                                } else {
+                                                    onClose()
+                                                }
+                                            }
+                                            is InstallResult.Failed -> {
+                                                statusMessage = result.reason
+                                                Toast.makeText(context, result.reason, Toast.LENGTH_LONG).show()
                                             }
                                         }
-                                        is InstallResult.Pending -> {
-                                            Toast.makeText(context, I18nR.string.store_installer_pending, Toast.LENGTH_SHORT).show()
-                                            if (queueIndex + 1 < uris.size) {
-                                                queueIndex++
-                                            } else {
-                                                onClose()
-                                            }
-                                        }
-                                        is InstallResult.Failed -> {
-                                            statusMessage = result.reason
-                                            Toast.makeText(context, result.reason, Toast.LENGTH_LONG).show()
-                                        }
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        statusMessage = context.getString(I18nR.string.pdft_error_title)
+                                    } finally {
+                                        isInstalling = false
                                     }
                                 }
                             },
@@ -543,8 +587,15 @@ private fun ApkInstallerScreen(
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     }
-                                    context.startActivity(fallbackIntent)
-                                    onClose()
+                                    try {
+                                        keepCached = true
+                                        bundle.workDir.setLastModified(System.currentTimeMillis())
+                                        context.startActivity(fallbackIntent)
+                                        onClose()
+                                    } catch (_: android.content.ActivityNotFoundException) {
+                                        keepCached = false
+                                        statusMessage = context.getString(I18nR.string.store_apk_review_handoff_failed)
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
                             ) {
@@ -558,16 +609,20 @@ private fun ApkInstallerScreen(
                                 OutlinedButton(
                                     onClick = {
                                         isInstalling = true
+                                        keepCached = true
                                         scope.launch {
                                             try {
+                                                withContext(Dispatchers.IO) { bundle.workDir.setLastModified(System.currentTimeMillis()) }
                                                 val apk = bundle.baseApk?.file ?: return@launch
                                                 val current = profileManager.getProfile(de.mm20.launcher2.profiles.Profile.Type.Work)
                                                 if (profiles.none { it == profile } || current == null) {
+                                                    keepCached = false
                                                     Toast.makeText(context, I18nR.string.work_install_no_profile, Toast.LENGTH_LONG).show()
                                                     return@launch
                                                 }
                                                 val result = de.mm20.launcher2.data.store.installer.WorkProfileApkInstaller(context)
                                                     .install(apk, bundle.packageName, profile.userHandle)
+                                                keepCached = false
                                                 when (result) {
                                                     de.mm20.launcher2.data.store.installer.WorkProfileInstallResult.Success -> {
                                                         Toast.makeText(context, I18nR.string.work_install_success, Toast.LENGTH_LONG).show()
@@ -576,6 +631,10 @@ private fun ApkInstallerScreen(
                                                     is de.mm20.launcher2.data.store.installer.WorkProfileInstallResult.Failed ->
                                                         Toast.makeText(context, context.getString(I18nR.string.work_install_failed, result.reason), Toast.LENGTH_LONG).show()
                                                 }
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: Exception) {
+                                                statusMessage = context.getString(I18nR.string.pdft_error_title)
                                             } finally {
                                                 isInstalling = false
                                             }
@@ -604,6 +663,7 @@ private fun ApkInstallerScreen(
             if (uris.size > 1 && queueIndex + 1 < uris.size) {
                 OutlinedButton(
                     onClick = { queueIndex++ },
+                    enabled = !isInstalling,
                     modifier = Modifier.sizeIn(minHeight = 48.dp),
                 ) {
                     Text(stringResource(I18nR.string.store_installer_skip_next))
@@ -611,9 +671,107 @@ private fun ApkInstallerScreen(
             }
             OutlinedButton(
                 onClick = onClose,
+                enabled = !isInstalling,
                 modifier = Modifier.sizeIn(minHeight = 48.dp),
             ) {
                 Text(stringResource(I18nR.string.hc_cancel))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ApkInspectionCard(
+    entries: List<SplitApkEntry>,
+    reports: Map<File, ApkFileInspection>,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(I18nR.string.store_apk_review_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                stringResource(I18nR.string.store_apk_review_scope, entries.size),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                stringResource(I18nR.string.store_apk_review_caution),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            entries.forEachIndexed { index, entry ->
+                androidx.compose.runtime.key(index, entry.entryName, entry.file.path) {
+                    var showPermissions by remember { mutableStateOf(false) }
+                    val report = reports[entry.file]
+                    val manifest = report?.manifest
+                    val comparison = report?.signerComparison ?: ApkSignerComparison.UNVERIFIABLE
+                    HorizontalDivider()
+                    Text(
+                        entry.entryName.substringAfterLast('/'),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(stringResource(I18nR.string.store_apk_review_file_sha), style = MaterialTheme.typography.labelMedium)
+                    SelectionContainer {
+                        Text(
+                            report?.sha256 ?: stringResource(I18nR.string.store_apk_review_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Text(stringResource(I18nR.string.store_apk_review_signer_sha), style = MaterialTheme.typography.labelMedium)
+                    SelectionContainer {
+                        Text(
+                            report?.currentSignerSha256?.takeIf { it.isNotEmpty() }?.joinToString("\n")
+                                ?: stringResource(I18nR.string.store_apk_review_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    val comparisonLabel = when (comparison) {
+                        ApkSignerComparison.SAME_CURRENT_SIGNERS -> I18nR.string.store_apk_review_same_signers
+                        ApkSignerComparison.RELATED_LINEAGE -> I18nR.string.store_apk_review_related_signers
+                        ApkSignerComparison.DIFFERENT_SIGNERS -> I18nR.string.store_apk_review_different_signers
+                        ApkSignerComparison.NO_VISIBLE_INSTALLED_APP -> I18nR.string.store_apk_review_no_visible
+                        ApkSignerComparison.UNVERIFIABLE -> I18nR.string.store_apk_review_unverified
+                    }
+                    Text(
+                        stringResource(comparisonLabel),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (comparison == ApkSignerComparison.DIFFERENT_SIGNERS) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (manifest == null) {
+                        Text(
+                            stringResource(I18nR.string.store_apk_review_manifest_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    } else {
+                        Text(
+                            stringResource(I18nR.string.store_apk_review_permissions, manifest.permissions.size),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (manifest.permissions.isNotEmpty()) {
+                            TextButton(
+                                onClick = { showPermissions = !showPermissions },
+                                modifier = Modifier.sizeIn(minHeight = 48.dp),
+                            ) {
+                                Text(stringResource(
+                                    if (showPermissions) I18nR.string.store_apk_review_hide_permissions
+                                    else I18nR.string.store_apk_review_show_permissions,
+                                ))
+                            }
+                            if (showPermissions) SelectionContainer {
+                                Text(
+                                    manifest.permissions.joinToString("\n"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

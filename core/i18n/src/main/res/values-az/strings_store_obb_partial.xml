@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Genişləndirmə faylları kopyalandı: %2$d fayldan %1$d. Qalan fayllar ayrıca işlənməlidir.</string>
+</resources>

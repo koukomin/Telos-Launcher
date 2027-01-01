@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">تتجاوز حزمة APK الحد الآمن للحجم أو عدد الملفات.</string>
+    <string name="store_apk_bundle_unsafe">تحتوي حزمة APK على ملف غير آمن أو مكرر أو موجود في موضع خاطئ.</string>
+    <string name="store_apk_bundle_invalid">حزمة APK غير سليمة البنية أو مشفرة أو تستخدم تنسيق أرشيف غير مدعوم.</string>
+    <string name="store_apk_bundle_split_mismatch">لا تحتوي حزمة APK على ملف APK أساسي قابل للتحقق، أو أن الحزمة أو الإصدار أو الموقّعين لا يتطابقون.</string>
+</resources>

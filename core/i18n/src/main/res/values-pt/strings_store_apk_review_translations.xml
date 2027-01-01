@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Rever ficheiros APK</string>
+    <string name="store_apk_review_scope">Ficheiros APK selecionados: %1$d</string>
+    <string name="store_apk_review_caution">Esta inspeção lê ficheiros APK locais, não avalia o comportamento da aplicação nem a fiabilidade do programador. Uma impressão digital SHA-256 identifica os bytes de um ficheiro ou um certificado; não comprova a segurança. A comparação dos signatários aplica-se apenas ao utilizador Android atual. O Android verifica se a instalação é permitida, incluindo o histórico de assinaturas. Os metadados dos APK divididos podem estar indisponíveis.</string>
+    <string name="store_apk_review_file_sha">SHA-256 do ficheiro</string>
+    <string name="store_apk_review_signer_sha">Impressões digitais SHA-256 dos certificados de assinatura atuais</string>
+    <string name="store_apk_review_unavailable">Indisponível</string>
+    <string name="store_apk_review_same_signers">O conjunto observado de signatários atuais corresponde ao da aplicação instalada.</string>
+    <string name="store_apk_review_related_signers">Foi observado um histórico de certificados de assinatura relacionado. Não foi verificado se a atualização é permitida.</string>
+    <string name="store_apk_review_different_signers">Os certificados de assinatura atuais são diferentes; não foi observada uma relação direta no histórico de assinaturas.</string>
+    <string name="store_apk_review_no_visible">Não está visível nenhuma aplicação instalada para comparação no utilizador Android atual.</string>
+    <string name="store_apk_review_unverified">As informações de assinatura ou a comparação com os signatários da aplicação instalada estão indisponíveis.</string>
+    <string name="store_apk_review_manifest_unavailable">Não foi possível ler as permissões pedidas por este APK. São desconhecidas, não são zero.</string>
+    <string name="store_apk_review_permissions">Permissões pedidas neste APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Ocultar nomes das permissões</string>
+    <string name="store_apk_review_show_permissions">Mostrar todos os nomes das permissões</string>
+    <string name="store_apk_review_handoff_failed">Não está disponível nenhum instalador de pacotes Android.</string>
+</resources>

@@ -87,7 +87,7 @@ internal class ShizukuInstallBackend(private val context: android.content.Contex
                 replaceExisting = options.replaceExisting,
                 grantAllPermissions = options.grantAllPermissions,
                 allUsers = options.allUsers,
-                installerPackageName = options.installerPackageName,
+                installerPackageName = options.installerPackageName ?: context.packageName,
             ) { command, input ->
                 runInstallCommand(input, de.mm20.launcher2.ktx.ShizukuProcesses.start(command.toTypedArray()))
             }
@@ -111,6 +111,7 @@ internal class ShizukuInstallBackend(private val context: android.content.Contex
                     preserveEnabled = true,
                     allowDowngrade = allowDowngrade,
                     replaceExisting = replaceExisting,
+                    installerPackageName = context.packageName,
                 ) { command, input ->
                     runInstallCommand(input, de.mm20.launcher2.ktx.ShizukuProcesses.start(command.toTypedArray()))
                 }

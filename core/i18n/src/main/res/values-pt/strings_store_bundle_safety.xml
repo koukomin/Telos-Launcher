@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">O pacote APK excede o limite seguro de tamanho ou número de ficheiros.</string>
+    <string name="store_apk_bundle_unsafe">O pacote APK contém um ficheiro inseguro, duplicado ou num local incorreto.</string>
+    <string name="store_apk_bundle_invalid">O pacote APK está danificado, encriptado ou utiliza um formato de arquivo não suportado.</string>
+    <string name="store_apk_bundle_split_mismatch">O pacote APK não contém um APK base verificável, ou o nome do pacote, a versão ou os signatários não correspondem.</string>
+</resources>

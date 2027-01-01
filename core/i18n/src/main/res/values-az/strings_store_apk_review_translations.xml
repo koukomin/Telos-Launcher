@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK fayllarını nəzərdən keçirin</string>
+    <string name="store_apk_review_scope">Seçilmiş APK faylları: %1$d</string>
+    <string name="store_apk_review_caution">Bu yoxlama tətbiqin davranışını və ya tərtibatçının etibarlılığını deyil, yerli APK fayllarını oxuyur. SHA-256 barmaq izi baytları və ya sertifikatı müəyyənləşdirir, təhlükəsizliyi sübut etmir. İmzalayanların müqayisəsi yalnız cari Android istifadəçisi üçündür. Android imza ardıcıllığı da daxil olmaqla quraşdırma uyğunluğunu yoxlayır. Bölünmüş paketlərin metadatası əlçatan olmaya bilər.</string>
+    <string name="store_apk_review_file_sha">Faylın SHA-256 dəyəri</string>
+    <string name="store_apk_review_signer_sha">Cari imza sertifikatlarının SHA-256 barmaq izləri</string>
+    <string name="store_apk_review_unavailable">Əlçatan deyil</string>
+    <string name="store_apk_review_same_signers">Müşahidə edilən cari imzalayanlar dəsti quraşdırılmış tətbiqlə uyğun gəlir.</string>
+    <string name="store_apk_review_related_signers">Əlaqəli imza sertifikatlarının tarixçəsi müşahidə edildi. Yeniləmə uyğunluğu təsdiqlənməyib.</string>
+    <string name="store_apk_review_different_signers">Cari imza sertifikatları fərqlidir; imza ardıcıllığında birbaşa əlaqə müşahidə edilmədi.</string>
+    <string name="store_apk_review_no_visible">Bu Android istifadəçisində müqayisə üçün görünən quraşdırılmış tətbiq yoxdur.</string>
+    <string name="store_apk_review_unverified">İmza məlumatı və ya quraşdırılmış tətbiqin imzalayanları ilə müqayisə əlçatan deyil.</string>
+    <string name="store_apk_review_manifest_unavailable">Bu APK-dan tələb olunan icazələr oxuna bilmədi. Onlar naməlumdur, sıfır deyil.</string>
+    <string name="store_apk_review_permissions">Bu APK-da tələb olunan icazələr: %1$d</string>
+    <string name="store_apk_review_hide_permissions">İcazə adlarını gizlət</string>
+    <string name="store_apk_review_show_permissions">Bütün icazə adlarını göstər</string>
+    <string name="store_apk_review_handoff_failed">Heç bir Android paket quraşdırıcısı əlçatan deyil.</string>
+</resources>

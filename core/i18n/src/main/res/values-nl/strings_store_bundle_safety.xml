@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">De APK-bundel overschrijdt de veilige limiet voor grootte of aantal bestanden.</string>
+    <string name="store_apk_bundle_unsafe">De APK-bundel bevat een onveilig, dubbel of verkeerd geplaatst bestand.</string>
+    <string name="store_apk_bundle_invalid">De APK-bundel is beschadigd, versleuteld of gebruikt een niet-ondersteund archiefformaat.</string>
+    <string name="store_apk_bundle_split_mismatch">De APK-bundel bevat geen verifieerbare basis-APK, of de pakketnaam, versie of ondertekenaars komen niet overeen.</string>
+</resources>

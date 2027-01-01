@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Sáraíonn an paca APK an teorainn shábháilte méide nó líon na gcomhad.</string>
+    <string name="store_apk_bundle_unsafe">Tá comhad neamhshábháilte, dúblach nó míshuite sa phaca APK.</string>
+    <string name="store_apk_bundle_invalid">Tá an paca APK míchumtha, criptithe nó úsáideann sé formáid chartlainne nach dtacaítear léi.</string>
+    <string name="store_apk_bundle_split_mismatch">Níl bun-APK infhíoraithe sa phaca APK, nó ní mheaitseálann ainm an phaca, an leagan nó na sínitheoirí.</string>
+</resources>

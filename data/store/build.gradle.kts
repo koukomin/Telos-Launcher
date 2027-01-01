@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.bundles.androidx.lifecycle)
 
     implementation(libs.bundles.ktor)
+    implementation(libs.jackson.core)
+    implementation(libs.commons.compress)
 
     implementation(libs.koin.android)
 

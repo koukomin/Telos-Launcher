@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Bu keçiddən tətbiqlər idxal edilsin?</string>
+    <string name="store_link_confirm_message">Göstərilən mənbələrdən %1$d tətbiq əlavə edilsin? Bu tətbiqlər üçün avtomatik quraşdırma söndürülmüş qalacaq.</string>
+    <string name="store_discovery_opt_in">Quraşdırılmış tətbiqləri avtomatik aşkarlamaq</string>
+    <string name="store_discovery_opt_in_summary">Yeniləmələri tapmaq üçün izlənməyən, Play xaricindən olan tətbiqlərin paket adlarını dəstəklənən repozitorilərə göndər. Yeni aşkarlanan tətbiqlər üçün avtomatik quraşdırma deaktivdir.</string>
+</resources>

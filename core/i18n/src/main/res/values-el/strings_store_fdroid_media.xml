@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Δημοσιευμένα στιγμιότυπα του αποθετηρίου</string>
+    <string name="store_fdroid_media_unavailable">Το στιγμιότυπο δεν είναι διαθέσιμο</string>
+    <string name="store_fdroid_media_video">Άνοιγμα δημοσιευμένου βίντεο</string>
+    <string name="store_fdroid_media_video_failed">Δεν βρέθηκε εφαρμογή για το άνοιγμα αυτού του βίντεο.</string>
+</resources>

@@ -20,6 +20,9 @@ internal fun selectReleaseArtifact(
             ReleaseAsset(it.optString("name"), it.optString("browser_download_url"), it.optLong("size").takeIf { s -> s > 0 })
         }
         val asset = ApkPicker.pick(list, assetNameRegex) ?: continue
+        val digest = (0 until assets.length()).map { assets.getJSONObject(it) }
+            .firstOrNull { it.optString("browser_download_url") == asset.url }
+            ?.optString("digest")?.removePrefix("sha256:")?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }
         return ReleaseArtifact(
             version = release.optString("tag_name").removePrefix("v"),
             versionCode = null,
@@ -28,6 +31,7 @@ internal fun selectReleaseArtifact(
             changelog = release.optString("body").ifBlank { null },
             publishedAt = release.optString("published_at").takeIf { it.isNotBlank() }
                 ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
+            sha256 = digest,
         )
     }
     return null

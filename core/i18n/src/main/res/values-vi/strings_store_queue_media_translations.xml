@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Ảnh chụp màn hình được công bố trong kho phần mềm</string>
+    <string name="store_fdroid_media_unavailable">Ảnh chụp màn hình không khả dụng</string>
+    <string name="store_fdroid_media_video">Mở video đã công bố</string>
+    <string name="store_fdroid_media_video_failed">Không ứng dụng nào có thể mở video này.</string>
+    <string name="store_queue_title">Hàng đợi cập nhật (%1$d)</string>
+    <string name="store_queue_process_local">Hàng đợi hoạt động khi tiến trình Store còn chạy. Sau khi khởi động lại, hãy yêu cầu cập nhật lần nữa; các lượt tải xuống một phần đã được xác minh có thể tiếp tục. Không thể hủy tại đây các lượt cài đặt đã chuyển giao cho Android.</string>
+    <string name="store_queue_cancel_all">Hủy các bản cập nhật đang chờ</string>
+    <string name="store_queue_root_manual">Cài đặt qua Root có thể yêu cầu xác nhận quyền siêu người dùng tương tác. Cài đặt trong nền yêu cầu Shizuku đã được cấp quyền, được chọn trực tiếp hoặc thông qua việc chọn rõ ràng chế độ Tự động. Phiên hệ thống và trình cài đặt bên ngoài yêu cầu thao tác thủ công.</string>
+</resources>

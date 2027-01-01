@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Importera appar från den här länken?</string>
+    <string name="store_link_confirm_message">Lägga till %1$d appar från de angivna källorna? Automatisk installation förblir avstängd för dessa appar.</string>
+    <string name="store_discovery_opt_in">Upptäck installerade appar automatiskt</string>
+    <string name="store_discovery_opt_in_summary">Skicka paketnamn för appar utanför Play som inte följs till arkiv som stöds för att hitta uppdateringar. Automatisk installation är avstängd för nyupptäckta appar.</string>
+</resources>

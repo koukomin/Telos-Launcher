@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Granska APK-filer</string>
+    <string name="store_apk_review_scope">Valda APK-filer: %1$d</string>
+    <string name="store_apk_review_caution">Den här granskningen läser lokala APK-filer, inte appens beteende eller utvecklarens tillförlitlighet. Ett SHA-256-fingeravtryck identifierar filens byte eller ett certifikat; det bevisar inte säkerhet. Jämförelsen av undertecknare gäller endast den aktuella Android-användaren. Android kontrollerar om installation är tillåten, inklusive signeringshistoriken. Metadata för delade APK-filer kan vara otillgängliga.</string>
+    <string name="store_apk_review_file_sha">Filens SHA-256</string>
+    <string name="store_apk_review_signer_sha">SHA-256-fingeravtryck för aktuella signeringscertifikat</string>
+    <string name="store_apk_review_unavailable">Otillgängligt</string>
+    <string name="store_apk_review_same_signers">Den observerade uppsättningen aktuella undertecknare stämmer överens med den installerade appens.</string>
+    <string name="store_apk_review_related_signers">Relaterad historik för signeringscertifikat har observerats. Det har inte verifierats att uppdatering är tillåten.</string>
+    <string name="store_apk_review_different_signers">De aktuella signeringscertifikaten skiljer sig åt; inget direkt samband i signeringshistoriken har observerats.</string>
+    <string name="store_apk_review_no_visible">Ingen installerad app är synlig för jämförelse för den aktuella Android-användaren.</string>
+    <string name="store_apk_review_unverified">Signeringsinformation eller jämförelse med den installerade appens undertecknare är otillgänglig.</string>
+    <string name="store_apk_review_manifest_unavailable">Det gick inte att läsa vilka behörigheter denna APK-fil begär. De är okända, inte noll.</string>
+    <string name="store_apk_review_permissions">Behörigheter som denna APK-fil begär: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Dölj behörigheternas namn</string>
+    <string name="store_apk_review_show_permissions">Visa alla behörigheters namn</string>
+    <string name="store_apk_review_handoff_failed">Inget Android-paketinstallationsprogram är tillgängligt.</string>
+</resources>

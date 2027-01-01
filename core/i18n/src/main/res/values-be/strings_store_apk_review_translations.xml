@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Праверка файлаў APK</string>
+    <string name="store_apk_review_scope">Абраныя файлы APK: %1$d</string>
+    <string name="store_apk_review_caution">Гэтая праверка чытае лакальныя файлы APK, а не паводзіны праграмы ці надзейнасць распрацоўшчыка. Адбітак SHA-256 ідэнтыфікуе байты або сертыфікат, але не даказвае бяспеку. Параўнанне падпісантаў датычыцца толькі бягучага карыстальніка Android. Android правярае магчымасць усталявання, у тым ліку ланцужок подпісаў. Метаданыя падзеленых пакетаў могуць быць недаступныя.</string>
+    <string name="store_apk_review_file_sha">SHA-256 файла</string>
+    <string name="store_apk_review_signer_sha">Адбіткі SHA-256 бягучых сертыфікатаў подпісу</string>
+    <string name="store_apk_review_unavailable">Недаступна</string>
+    <string name="store_apk_review_same_signers">Выяўлены набор бягучых падпісантаў супадае з усталяванай праграмай.</string>
+    <string name="store_apk_review_related_signers">Выяўлена гісторыя звязаных сертыфікатаў подпісу. Магчымасць абнаўлення не пацверджана.</string>
+    <string name="store_apk_review_different_signers">Бягучыя сертыфікаты подпісу адрозніваюцца; прамая сувязь у ланцужку подпісаў не выяўлена.</string>
+    <string name="store_apk_review_no_visible">Для гэтага карыстальніка Android не бачна ўсталяванай праграмы для параўнання.</string>
+    <string name="store_apk_review_unverified">Звесткі пра подпіс або параўнанне з падпісантамі ўсталяванай праграмы недаступныя.</string>
+    <string name="store_apk_review_manifest_unavailable">Запытаныя дазволы не ўдалося прачытаць з гэтага APK. Яны невядомыя, а не нулявыя.</string>
+    <string name="store_apk_review_permissions">Дазволы, запытаныя ў гэтым APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Схаваць назвы дазволаў</string>
+    <string name="store_apk_review_show_permissions">Паказаць усе назвы дазволаў</string>
+    <string name="store_apk_review_handoff_failed">Няма даступнага ўсталёўшчыка пакетаў Android.</string>
+</resources>

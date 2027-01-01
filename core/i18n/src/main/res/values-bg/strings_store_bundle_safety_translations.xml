@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">Пакетът APK надвишава безопасното ограничение за размер или брой файлове.</string>
+    <string name="store_apk_bundle_unsafe">Пакетът APK съдържа опасен, дублиран или неправилно разположен файл.</string>
+    <string name="store_apk_bundle_invalid">Пакетът APK е с неправилна структура, шифрован или използва неподдържан архивен формат.</string>
+    <string name="store_apk_bundle_split_mismatch">В пакета APK няма проверим базов APK или името на пакета, версията или подписващите не съвпадат.</string>
+</resources>

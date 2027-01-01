@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Đã sao chép tệp mở rộng: %1$d trong số %2$d tệp. Các tệp còn lại phải được xử lý riêng.</string>
+</resources>

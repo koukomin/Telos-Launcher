@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Bu bağlantıdan uygulamalar içe aktarılsın mı?</string>
+    <string name="store_link_confirm_message">Listelenen kaynaklardan %1$d uygulama eklensin mi? Bu uygulamalar için otomatik yükleme kapalı kalacak.</string>
+    <string name="store_discovery_opt_in">Yüklü uygulamaları otomatik keşfet</string>
+    <string name="store_discovery_opt_in_summary">Güncellemeleri bulmak için takip edilmeyen Play dışı uygulamaların paket adlarını desteklenen depolara gönder. Yeni keşfedilen uygulamalar için otomatik yükleme devre dışıdır.</string>
+</resources>

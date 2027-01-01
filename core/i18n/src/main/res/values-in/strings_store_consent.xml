@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Impor aplikasi dari tautan ini?</string>
+    <string name="store_link_confirm_message">Tambahkan %1$d aplikasi dari sumber yang tercantum? Instalasi otomatis tetap dinonaktifkan untuk aplikasi tersebut.</string>
+    <string name="store_discovery_opt_in">Temukan aplikasi terinstal secara otomatis</string>
+    <string name="store_discovery_opt_in_summary">Kirim nama paket aplikasi di luar Play yang belum dilacak ke repositori yang didukung untuk mencari pembaruan. Instalasi otomatis dinonaktifkan untuk aplikasi yang baru ditemukan.</string>
+</resources>

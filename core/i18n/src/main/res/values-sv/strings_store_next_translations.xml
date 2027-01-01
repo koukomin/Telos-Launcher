@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Versionshistorik</string>
+    <string name="store_history_read_only">Källhistorik som endast kan läsas. Historiska APK-filer har inte verifierats för installation av Telos. Att öppna en utgåva installerar inte appen eller återställer den till en tidigare version.</string>
+    <string name="store_history_pinned">Appen är fäst; automatiska uppdateringar är pausade.</string>
+    <string name="store_history_skipped">Överhoppad version: %1$s</string>
+    <string name="store_history_loading">Läser in versionshistorik…</string>
+    <string name="store_history_unsupported">Versionshistorik är för närvarande endast tillgänglig för GitHub-källor. Den här källan har ingen historiklista som stöds.</string>
+    <string name="store_history_stale">Det gick inte att uppdatera. Visar tidigare hämtad historik.</string>
+    <string name="store_history_scope">Upp till 30 senaste GitHub-utgåveposter, enligt inställningen för förhandsutgåvor. APK-matchningar använder de aktuella filtren.</string>
+    <string name="store_history_fetched">Hämtad %1$s</string>
+    <string name="store_history_cached">Cachad %1$s</string>
+    <string name="store_history_empty">Inga publicerade utgåvor matchar aktuella inställningar.</string>
+    <string name="store_history_more">Fler utgåvor kan finnas på GitHub.</string>
+    <string name="store_history_refresh">Uppdatera historik</string>
+    <string name="store_history_prerelease">Förhandsutgåva</string>
+    <string name="store_history_no_asset">Inget APK-filnamn matchar aktuella käll- och enhetsfilter.</string>
+    <string name="store_history_asset">Matchande APK-filnamn: %1$s</string>
+    <string name="store_history_digest">SHA-256 rapporterad av källan (inte verifierad): %1$s</string>
+    <string name="store_history_open_release">Öppna utgåvan i källan</string>
+    <string name="store_history_access">GitHub nekade åtkomst eller nådde gränsen för förfrågningar. Kontrollera din åtkomsttoken eller försök igen senare.</string>
+    <string name="store_history_not_accessible">Det gick inte att komma åt utgåvehistoriken. Kontrollera lagringsplatsens URL och behörigheter.</string>
+    <string name="store_history_invalid_filter">APK-filnamnsfiltret är inte ett giltigt reguljärt uttryck.</string>
+    <string name="store_history_error">Det gick inte att läsa in versionshistoriken. Försök igen.</string>
+    <string name="store_discover_curated">Utvalda samlingar</string>
+    <string name="store_discover_offline_hint">Appnamn och källor är tillgängliga utan nätanslutning. Utgåveinformation kommer från sparade kontroller av bevakade appar och kan vara inaktuell.</string>
+    <string name="store_discover_recent">Senaste utgåvor (30 dagar)</string>
+    <string name="store_discover_recent_hint">Baserat på sparade publiceringsdatum från källorna. Appar utan känt publiceringsdatum och lyckad kontroll ingår inte. Sparad information kan vara inaktuell.</string>
+    <string name="store_discover_recent_empty">Inga sparade utgåvor publicerade under de senaste 30 dagarna.</string>
+    <string name="store_discover_cached_version">Sparad utgåva: %1$s</string>
+    <string name="store_discover_published">Publicerad: %1$s</string>
+    <string name="store_discover_cached_checked">Senaste lyckade kontroll: %1$s</string>
+    <string name="store_discover_uncached">Ingen sparad utgåveinformation</string>
+</resources>

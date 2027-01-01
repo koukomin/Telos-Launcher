@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_obb_partial">Скопійовано файлів розширення: %1$d з %2$d. Решту файлів потрібно опрацювати окремо.</string>
+</resources>

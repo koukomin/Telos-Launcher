@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">El paquet APK supera el límit segur de mida o nombre de fitxers.</string>
+    <string name="store_apk_bundle_unsafe">El paquet APK conté un fitxer insegur, duplicat o ubicat incorrectament.</string>
+    <string name="store_apk_bundle_invalid">El paquet APK està malmès, xifrat o utilitza un format d’arxiu no compatible.</string>
+    <string name="store_apk_bundle_split_mismatch">El paquet APK no conté cap APK base verificable, o bé el nom del paquet, la versió o els signants no coincideixen.</string>
+</resources>

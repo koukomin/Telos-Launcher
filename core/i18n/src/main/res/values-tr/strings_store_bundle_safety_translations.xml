@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_bundle_limit">APK paketi güvenli boyut veya dosya sayısı sınırını aşıyor.</string>
+    <string name="store_apk_bundle_unsafe">APK paketi güvensiz, yinelenen veya yanlış konumda bulunan bir dosya içeriyor.</string>
+    <string name="store_apk_bundle_invalid">APK paketinin yapısı bozuk, şifrelenmiş veya desteklenmeyen bir arşiv biçimi kullanıyor.</string>
+    <string name="store_apk_bundle_split_mismatch">APK paketinde doğrulanabilir bir temel APK yok veya paketi, sürümü ya da imzalayanları eşleşmiyor.</string>
+</resources>

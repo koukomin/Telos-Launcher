@@ -24,6 +24,7 @@ internal suspend fun installPrivilegedSession(
     preserveEnabled: Boolean = false,
     allowDowngrade: Boolean = false,
     replaceExisting: Boolean = true,
+    installerPackageName: String? = null,
     run: suspend (List<String>, File?) -> InstallCommandResult,
 ): BackendInstallResult = installPrivilegedSession(
     apks = listOf(apk),
@@ -33,7 +34,7 @@ internal suspend fun installPrivilegedSession(
     replaceExisting = replaceExisting,
     grantAllPermissions = false,
     allUsers = false,
-    installerPackageName = null,
+    installerPackageName = installerPackageName,
     run = run,
 )
 
@@ -61,7 +62,10 @@ internal suspend fun installPrivilegedSession(
     )
     if (allowDowngrade) args.add("-d")
     if (grantAllPermissions) args.add("-g")
-    if (!installerPackageName.isNullOrBlank() && SAFE_INSTALLER_PKG_REGEX.matches(installerPackageName)) {
+    if (installerPackageName != null) {
+        if (!SAFE_INSTALLER_PKG_REGEX.matches(installerPackageName)) {
+            return BackendInstallResult.Failed("Invalid installer package name")
+        }
         args.add("-i")
         args.add(installerPackageName)
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">Voleu importar aplicacions des d’aquest enllaç?</string>
+    <string name="store_link_confirm_message">Voleu afegir %1$d aplicacions de les fonts indicades? La instal·lació automàtica continuarà desactivada per a aquestes aplicacions.</string>
+    <string name="store_discovery_opt_in">Detecta automàticament les aplicacions instal·lades</string>
+    <string name="store_discovery_opt_in_summary">Envia els noms dels paquets d’aplicacions alienes a Play que no se segueixen als repositoris compatibles per cercar actualitzacions. Les aplicacions descobertes tenen la instal·lació automàtica desactivada.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">ตรวจสอบไฟล์ APK</string>
+    <string name="store_apk_review_scope">ไฟล์ APK ที่เลือก: %1$d</string>
+    <string name="store_apk_review_caution">การตรวจสอบนี้อ่านไฟล์ APK ในเครื่อง ไม่ได้ประเมินพฤติกรรมของแอปหรือความน่าเชื่อถือของนักพัฒนา ลายนิ้วมือ SHA-256 ใช้ระบุไบต์ของไฟล์หรือใบรับรอง แต่ไม่ได้พิสูจน์ความปลอดภัย การเปรียบเทียบผู้ลงนามใช้กับผู้ใช้ Android ปัจจุบันเท่านั้น Android จะตรวจสอบว่าอนุญาตให้ติดตั้งหรือไม่ รวมถึงประวัติการลงนาม อาจไม่สามารถอ่านข้อมูลเมตาของ APK แบบแยกส่วนได้</string>
+    <string name="store_apk_review_file_sha">SHA-256 ของไฟล์</string>
+    <string name="store_apk_review_signer_sha">ลายนิ้วมือ SHA-256 ของใบรับรองการลงนามปัจจุบัน</string>
+    <string name="store_apk_review_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="store_apk_review_same_signers">ชุดผู้ลงนามปัจจุบันที่ตรวจพบตรงกับแอปที่ติดตั้งอยู่</string>
+    <string name="store_apk_review_related_signers">ตรวจพบประวัติใบรับรองการลงนามที่เกี่ยวข้อง ยังไม่ได้ยืนยันว่าอนุญาตให้อัปเดตหรือไม่</string>
+    <string name="store_apk_review_different_signers">ใบรับรองการลงนามปัจจุบันแตกต่างกัน ไม่พบความเกี่ยวข้องโดยตรงในประวัติการลงนาม</string>
+    <string name="store_apk_review_no_visible">ไม่พบแอปที่ติดตั้งซึ่งมองเห็นได้สำหรับเปรียบเทียบในผู้ใช้ Android ปัจจุบัน</string>
+    <string name="store_apk_review_unverified">ไม่สามารถอ่านข้อมูลการลงนามหรือเปรียบเทียบกับผู้ลงนามของแอปที่ติดตั้งได้</string>
+    <string name="store_apk_review_manifest_unavailable">ไม่สามารถอ่านสิทธิ์ที่ APK นี้ร้องขอได้ จึงไม่ทราบว่ามีสิทธิ์ใดบ้าง ไม่ได้หมายความว่าเป็นศูนย์</string>
+    <string name="store_apk_review_permissions">สิทธิ์ที่ร้องขอใน APK นี้: %1$d</string>
+    <string name="store_apk_review_hide_permissions">ซ่อนชื่อสิทธิ์</string>
+    <string name="store_apk_review_show_permissions">แสดงชื่อสิทธิ์ทั้งหมด</string>
+    <string name="store_apk_review_handoff_failed">ไม่มีตัวติดตั้งแพ็กเกจ Android ที่พร้อมใช้งาน</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Versionsverlauf</string>
+    <string name="store_history_read_only">Schreibgeschützter Verlauf der Quelle. Telos hat frühere APK-Dateien nicht für die Installation überprüft. Beim Öffnen einer Veröffentlichung wird keine App installiert oder auf eine ältere Version zurückgesetzt.</string>
+    <string name="store_history_pinned">Die App ist auf eine Version fixiert; automatische Updates sind pausiert.</string>
+    <string name="store_history_skipped">Übersprungene Version: %1$s</string>
+    <string name="store_history_loading">Versionsverlauf wird geladen…</string>
+    <string name="store_history_unsupported">Der Versionsverlauf ist derzeit nur für GitHub-Quellen verfügbar. Für diese Quelle wird keine Verlaufsliste unterstützt.</string>
+    <string name="store_history_stale">Aktualisierung fehlgeschlagen. Der zuvor abgerufene Verlauf wird angezeigt.</string>
+    <string name="store_history_scope">Bis zu 30 aktuelle GitHub-Veröffentlichungen unter Berücksichtigung der Vorabversionseinstellung. Passende APK-Dateien werden anhand der aktuellen Filter ermittelt.</string>
+    <string name="store_history_fetched">Abgerufen: %1$s</string>
+    <string name="store_history_cached">Zwischengespeichert: %1$s</string>
+    <string name="store_history_empty">Keine veröffentlichten Versionen entsprechen den aktuellen Einstellungen.</string>
+    <string name="store_history_more">Auf GitHub sind möglicherweise weitere Versionen verfügbar.</string>
+    <string name="store_history_refresh">Verlauf aktualisieren</string>
+    <string name="store_history_prerelease">Vorabversion</string>
+    <string name="store_history_no_asset">Kein APK-Dateiname entspricht den aktuellen Quellen- und Gerätefiltern.</string>
+    <string name="store_history_asset">Passender APK-Dateiname: %1$s</string>
+    <string name="store_history_digest">Von der Quelle angegebener SHA-256-Wert (nicht überprüft): %1$s</string>
+    <string name="store_history_open_release">Veröffentlichung bei der Quelle öffnen</string>
+    <string name="store_history_access">GitHub hat den Zugriff verweigert oder das Anfragelimit erreicht. Überprüfe dein Zugriffstoken oder versuche es später erneut.</string>
+    <string name="store_history_not_accessible">Auf den Versionsverlauf konnte nicht zugegriffen werden. Überprüfe die Repository-URL und die Berechtigungen.</string>
+    <string name="store_history_invalid_filter">Der APK-Dateinamenfilter ist kein gültiger regulärer Ausdruck.</string>
+    <string name="store_history_error">Versionsverlauf konnte nicht geladen werden. Versuche es erneut.</string>
+    <string name="store_discover_curated">Ausgewählte Sammlungen</string>
+    <string name="store_discover_offline_hint">App-Namen und Quellen sind offline verfügbar. Versionsdetails stammen aus gespeicherten Prüfungen beobachteter Apps und können veraltet sein.</string>
+    <string name="store_discover_recent">Aktuelle Veröffentlichungen (30 Tage)</string>
+    <string name="store_discover_recent_hint">Basierend auf gespeicherten Veröffentlichungsdaten der Quellen. Apps ohne bekanntes Veröffentlichungsdatum und erfolgreiche Prüfung werden nicht berücksichtigt. Gespeicherte Informationen können veraltet sein.</string>
+    <string name="store_discover_recent_empty">Keine gespeicherten Veröffentlichungen aus den letzten 30 Tagen.</string>
+    <string name="store_discover_cached_version">Gespeicherte Veröffentlichung: %1$s</string>
+    <string name="store_discover_published">Veröffentlicht: %1$s</string>
+    <string name="store_discover_cached_checked">Letzte erfolgreiche Prüfung: %1$s</string>
+    <string name="store_discover_uncached">Keine gespeicherten Veröffentlichungsinformationen</string>
+</resources>

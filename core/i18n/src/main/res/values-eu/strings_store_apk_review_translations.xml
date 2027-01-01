@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Berrikusi APK fitxategiak</string>
+    <string name="store_apk_review_scope">Hautatutako APK fitxategiak: %1$d</string>
+    <string name="store_apk_review_caution">Ikuskapen honek tokiko APK fitxategiak irakurtzen ditu, ez aplikazioaren portaera edo garatzailearen fidagarritasuna. SHA-256 hatz-markak byteak edo ziurtagiri bat identifikatzen ditu; ez du segurtasuna frogatzen. Sinatzaileen alderaketa uneko Android erabiltzaileari soilik dagokio. Androidek instalazioa onargarria den egiaztatzen du, sinadura-katea barne. Baliteke zatitutako paketeen metadatuak erabilgarri ez egotea.</string>
+    <string name="store_apk_review_file_sha">Fitxategiaren SHA-256</string>
+    <string name="store_apk_review_signer_sha">Uneko sinadura-ziurtagirien SHA-256 hatz-markak</string>
+    <string name="store_apk_review_unavailable">Ez dago erabilgarri</string>
+    <string name="store_apk_review_same_signers">Behatutako uneko sinatzaileen multzoa instalatutako aplikazioarenarekin bat dator.</string>
+    <string name="store_apk_review_related_signers">Lotutako sinadura-ziurtagirien historia ikusi da. Eguneratzeko aukera ez da egiaztatu.</string>
+    <string name="store_apk_review_different_signers">Uneko sinadura-ziurtagiriak desberdinak dira; ez da harreman zuzenik ikusi sinadura-katean.</string>
+    <string name="store_apk_review_no_visible">Android erabiltzaile honentzat ez dago alderatzeko moduko instalatutako aplikazio ikusgarririk.</string>
+    <string name="store_apk_review_unverified">Sinadura-informazioa edo instalatutako aplikazioaren sinatzaileekiko alderaketa ez dago erabilgarri.</string>
+    <string name="store_apk_review_manifest_unavailable">Ezin izan dira APK honetan eskatutako baimenak irakurri. Ezezagunak dira, ez zero.</string>
+    <string name="store_apk_review_permissions">APK honetan eskatutako baimenak: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Ezkutatu baimenen izenak</string>
+    <string name="store_apk_review_show_permissions">Erakutsi baimen guztien izenak</string>
+    <string name="store_apk_review_handoff_failed">Ez dago Android pakete-instalatzaile erabilgarririk.</string>
+</resources>

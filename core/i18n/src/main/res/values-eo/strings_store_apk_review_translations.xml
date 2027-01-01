@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Kontroli APK-dosierojn</string>
+    <string name="store_apk_review_scope">Elektitaj APK-dosieroj: %1$d</string>
+    <string name="store_apk_review_caution">Ĉi tiu inspektado legas lokajn APK-dosierojn, ne kontrolas la konduton de la aplikaĵo aŭ la fidindecon de la programisto. SHA-256-fingrospuro identigas bajtojn aŭ atestilon; ĝi ne pruvas sekurecon. La komparo de subskribintoj validas nur por la nuna uzanto de Android. Android kontrolas la eblecon de instalado, inkluzive de la subskriba devenĉeno. Metadatumoj de disigitaj pakaĵoj eble ne disponeblas.</string>
+    <string name="store_apk_review_file_sha">SHA-256 de la dosiero</string>
+    <string name="store_apk_review_signer_sha">SHA-256-fingrospuroj de aktualaj subskribaj atestiloj</string>
+    <string name="store_apk_review_unavailable">Nedisponebla</string>
+    <string name="store_apk_review_same_signers">La observita aktuala aro de subskribintoj kongruas kun la instalita aplikaĵo.</string>
+    <string name="store_apk_review_related_signers">Historio de rilataj subskribaj atestiloj estis observita. La ebleco ĝisdatigi ne estas kontrolita.</string>
+    <string name="store_apk_review_different_signers">La aktualaj subskribaj atestiloj malsamas; rekta rilato en la subskriba devenĉeno ne estis observita.</string>
+    <string name="store_apk_review_no_visible">Neniu instalita aplikaĵo videblas por komparo ĉe ĉi tiu uzanto de Android.</string>
+    <string name="store_apk_review_unverified">Informoj pri subskribo aŭ komparo kun la subskribintoj de la instalita aplikaĵo ne disponeblas.</string>
+    <string name="store_apk_review_manifest_unavailable">La petitaj permesoj ne povis esti legitaj el ĉi tiu APK. Ili estas nekonataj, ne nul.</string>
+    <string name="store_apk_review_permissions">Permesoj petitaj en ĉi tiu APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Kaŝi nomojn de permesoj</string>
+    <string name="store_apk_review_show_permissions">Montri ĉiujn nomojn de permesoj</string>
+    <string name="store_apk_review_handoff_failed">Neniu pakaĵinstalilo de Android disponeblas.</string>
+</resources>

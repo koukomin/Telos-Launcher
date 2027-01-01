@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_link_confirm_title">このリンクからアプリをインポートしますか？</string>
+    <string name="store_link_confirm_message">一覧にある提供元から %1$d 個のアプリを追加しますか？ これらのアプリの自動インストールは無効のままです。</string>
+    <string name="store_discovery_opt_in">インストール済みアプリを自動検出</string>
+    <string name="store_discovery_opt_in_summary">更新を探すため、追跡していない Play 外のアプリのパッケージ名を対応リポジトリに送信します。新たに検出したアプリの自動インストールは無効です。</string>
+</resources>

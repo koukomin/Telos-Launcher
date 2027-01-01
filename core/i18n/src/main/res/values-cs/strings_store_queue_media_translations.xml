@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Zveřejněné snímky obrazovky z repozitáře</string>
+    <string name="store_fdroid_media_unavailable">Snímek obrazovky není dostupný</string>
+    <string name="store_fdroid_media_video">Otevřít zveřejněné video</string>
+    <string name="store_fdroid_media_video_failed">Žádná aplikace nedokázala toto video otevřít.</string>
+    <string name="store_queue_title">Fronta aktualizací (%1$d)</string>
+    <string name="store_queue_process_local">Fronta běží, dokud je aktivní proces obchodu. Po restartování požádejte o aktualizace znovu; ověřené částečné stahování lze obnovit. Instalace již předané Androidu zde nelze zrušit.</string>
+    <string name="store_queue_cancel_all">Zrušit čekající aktualizace</string>
+    <string name="store_queue_root_manual">Instalace přes Root mohou vyžadovat interaktivní výzvu k oprávnění superuživatele. Instalace na pozadí vyžadují již autorizované Shizuku zvolené přímo nebo výslovnou volbou automatického režimu. Systémové relace a externí instalátory vyžadují ruční požadavek.</string>
+</resources>
