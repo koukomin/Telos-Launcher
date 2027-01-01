@@ -1,0 +1,1 @@
+- fix(settings): share system dashboard navigation contract across features
