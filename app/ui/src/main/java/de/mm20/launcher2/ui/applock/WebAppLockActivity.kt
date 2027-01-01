@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
@@ -13,7 +12,9 @@ import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
+import de.mm20.launcher2.ui.theme.enableTelosWindow
 import de.mm20.launcher2.webapp.WebAppLaunchContract
 import de.mm20.launcher2.webapp.WebAppLockLaunchContract
 import de.mm20.launcher2.webappshortcuts.CustomTabsBrowsers
@@ -37,7 +38,7 @@ class WebAppLockActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableTelosWindow(TelosAppSurface.Opaque)
 
         val url = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_URL)
         val label = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_LABEL)
@@ -66,7 +67,7 @@ class WebAppLockActivity : BaseActivity() {
                 val lockMethod = appLockSettings.lockMethod.first()
                 setContent {
                     ProvideCompositionLocals {
-                        LauncherTheme {
+                        TelosAppTheme(surface = TelosAppSurface.Opaque) {
                             AppLockGateScreen(
                                 appLabel = label,
                                 lockMethod = lockMethod,

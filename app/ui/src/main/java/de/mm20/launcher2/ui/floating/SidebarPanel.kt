@@ -55,7 +55,8 @@ import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.ui.launcher.widgets.WidgetItem
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.SettingsActivity
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import de.mm20.launcher2.widgets.WidgetRepository
 import kotlinx.coroutines.launch
 
@@ -105,7 +106,7 @@ internal fun SidebarPanelContent(
     var editMode by remember { mutableStateOf(startInEditMode) }
     LaunchedEffect(editMode) { onEditModeChanged(editMode) }
 
-    LauncherTheme {
+    TelosAppTheme(surface = TelosAppSurface.Transparent) {
         CompositionLocalProvider(LocalSidebarStyle provides style) {
             OverlayHost {
                 if (editMode) {

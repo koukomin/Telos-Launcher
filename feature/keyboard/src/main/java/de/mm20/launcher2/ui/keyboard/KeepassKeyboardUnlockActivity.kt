@@ -25,7 +25,8 @@ import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.security.SecretString
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.protection.authenticateSettings
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -42,7 +43,7 @@ class KeepassKeyboardUnlockActivity : FragmentActivity() {
             return
         }
         setContent {
-            LauncherTheme(wallpaperGlass = false) {
+            TelosAppTheme(surface = TelosAppSurface.Transparent) {
                 val scope = rememberCoroutineScope()
                 var authenticatedRevision by remember { mutableStateOf<Int?>(null) }
                 var busy by remember { mutableStateOf(false) }

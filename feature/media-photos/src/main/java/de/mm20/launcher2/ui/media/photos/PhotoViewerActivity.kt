@@ -73,7 +73,8 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.services.speech.DocumentScanEngine
@@ -111,7 +112,7 @@ class PhotoViewerActivity : BaseActivity() {
             val start = (selection?.start ?: intent.getIntExtra(EXTRA_INDEX, 0)).coerceIn(0, uris.size - 1)
             setContent {
                 ProvideCompositionLocals {
-                    LauncherTheme { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
+                    TelosAppTheme(surface = TelosAppSurface.Opaque) { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
                 }
             }
         }

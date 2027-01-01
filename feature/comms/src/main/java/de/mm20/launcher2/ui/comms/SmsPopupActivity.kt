@@ -23,7 +23,8 @@ import de.mm20.launcher2.comms.sms.sendReplySms
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,7 +47,7 @@ class SmsPopupActivity : BaseActivity() {
         val text = intent.getStringExtra("text").orEmpty()
         setContent {
             ProvideCompositionLocals {
-                LauncherTheme {
+                TelosAppTheme(surface = TelosAppSurface.Transparent) {
                     var reply by remember { mutableStateOf("") }
                     var sending by remember { mutableStateOf(false) }
                     var failed by remember { mutableStateOf(false) }
