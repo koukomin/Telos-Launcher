@@ -61,7 +61,9 @@ data class FolderImpl(
 
 class FolderSerializer : SearchableSerializer {
     override fun serialize(searchable: SavableSearchable): String {
-        searchable as FolderImpl
+        require(searchable is FolderImpl) {
+            "FolderSerializer can only serialize FolderImpl, got ${searchable::class.java.name}"
+        }
         return jsonObjectOf(
             "id" to searchable.id,
             "label" to searchable.label,
@@ -75,15 +77,25 @@ class FolderSerializer : SearchableSerializer {
 
 class FolderDeserializer : SearchableDeserializer {
     override suspend fun deserialize(serialized: String): SavableSearchable? {
-        val json = JSONObject(serialized)
-        val items = json.optJSONArray("items")?.let { arr ->
-            List(arr.length()) { arr.getString(it) }
-        } ?: emptyList()
-        return FolderImpl(
-            id = json.getString("id"),
-            label = json.getString("label"),
-            itemKeys = items,
-            isCover = json.optBoolean("cover", false),
-        )
+        // Nullable return: malformed/corrupt saved data yields null instead
+        // of crashing the caller while restoring searchables.
+        val json = try {
+            JSONObject(serialized)
+        } catch (e: org.json.JSONException) {
+            return null
+        }
+        return try {
+            val items = json.optJSONArray("items")?.let { arr ->
+                List(arr.length()) { arr.getString(it) }
+            } ?: emptyList()
+            FolderImpl(
+                id = json.getString("id"),
+                label = json.getString("label"),
+                itemKeys = items,
+                isCover = json.optBoolean("cover", false),
+            )
+        } catch (e: org.json.JSONException) {
+            null
+        }
     }
 }

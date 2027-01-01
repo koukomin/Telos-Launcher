@@ -8,7 +8,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -96,6 +96,7 @@ import java.text.DateFormat
 import java.text.DecimalFormatSymbols
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.semantics.Role
 
 @Serializable
 data object CalculatorRoute : NavKey
@@ -140,7 +141,7 @@ fun CalculatorScreen() {
 
 
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsStateWithLifecycle().value
     val isLocked = lockedApps.contains("calculator")
     var authGateUnlocked by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -482,7 +483,7 @@ private fun HistorySheet(vm: CalculatorViewModel, onPick: (String) -> Unit) {
         } else {
             LazyColumn(Modifier.fillMaxWidth()) {
                 items(vm.history) { entry ->
-                    Column(Modifier.fillMaxWidth().clickable { onPick(entry.result) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.End) {
+                    Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(entry.result) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.End) {
                         Text(format.format(Date(entry.time)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(entry.expression.toDisplay(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("= ${entry.result.toDisplay()}", style = MaterialTheme.typography.headlineSmall)
@@ -519,7 +520,7 @@ private fun UnitsPage(onBack: () -> Unit, onPick: (UnitCat) -> Unit) {
                         .heightIn(min = 144.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable { onPick(cat) }
+                        .clickable(role = Role.Button) { onPick(cat) }
                         .padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -622,7 +623,7 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = output != null) { output?.let { copyToClipboard(context, it.toDisplay()) } }
+                        .clickable(enabled = output != null, role = Role.Button) { output?.let { copyToClipboard(context, it.toDisplay()) } }
                         .padding(vertical = 8.dp),
                 )
                 UnitPicker(labels, toIndex) { toIndex = it }
@@ -724,7 +725,7 @@ private fun VatPage(vm: CalculatorViewModel, onBack: () -> Unit, onUseInCalculat
                     )
                     for ((label, value, highlight) in rows) {
                         Row(
-                            Modifier.fillMaxWidth().clickable(enabled = value != null) { value?.let { copyToClipboard(context, it.toPlainString()) } },
+                            Modifier.fillMaxWidth().clickable(enabled = value != null, role = Role.Button) { value?.let { copyToClipboard(context, it.toPlainString()) } },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(label, Modifier.weight(1f), style = if (highlight) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)

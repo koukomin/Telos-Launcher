@@ -8,7 +8,6 @@ import de.mm20.launcher2.services.files.parentOf
 import de.mm20.launcher2.services.files.nameOf
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +24,9 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 
 internal sealed interface FilesDialog {
     data object NewFolder : FilesDialog
@@ -147,8 +149,8 @@ internal fun CompressDialog(vm: FilesViewModel, entries: List<FsEntry>, onDismis
                 Text(stringResource(I18nR.string.au21_arch_format), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     CompressFormat.values().forEach { f ->
-                        Row(Modifier.clickable { format = f }, verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = format == f, onClick = { format = f })
+                        Row(Modifier.selectable(selected = format == f, role = Role.RadioButton) { format = f }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = format == f, onClick = null)
                             Text(stringResource(when (f) {
                                 CompressFormat.Zip -> I18nR.string.au21_arch_fmt_zip
                                 CompressFormat.SevenZ -> I18nR.string.au21_arch_fmt_7z
@@ -214,10 +216,10 @@ internal fun SortDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
             Column {
                 SortKey.values().forEach { key ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { vm.updateSort(vm.sort.copy(key = key)) }.padding(vertical = 10.dp),
+                        Modifier.fillMaxWidth().selectable(selected = vm.sort.key == key, role = Role.RadioButton) { vm.updateSort(vm.sort.copy(key = key)) }.padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = vm.sort.key == key, onClick = { vm.updateSort(vm.sort.copy(key = key)) })
+                        RadioButton(selected = vm.sort.key == key, onClick = null)
                         Text(stringResource(key.labelRes), Modifier.padding(start = 8.dp))
                     }
                 }
@@ -232,9 +234,9 @@ internal fun SortDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
 
 @Composable
 internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch) { onChange(it) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -255,8 +257,8 @@ internal fun RootWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
                     color = MaterialTheme.colorScheme.error,
                 )
                 Text(stringResource(I18nR.string.hc_your_root_manager_magisk_kernelsu_will_a))
-                Row(Modifier.clickable { understood = !understood }, verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = understood, onCheckedChange = { understood = it })
+                Row(Modifier.toggleable(value = understood, role = Role.Checkbox) { understood = it }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = understood, onCheckedChange = null)
                     Text(stringResource(I18nR.string.hc_i_understand_the_risks))
                 }
             }

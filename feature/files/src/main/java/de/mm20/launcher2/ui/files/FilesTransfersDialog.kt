@@ -12,10 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun FilesTransfersDialog(queue: FilesTransferQueue, onDismiss: () -> Unit) {
-    val transfers by queue.items.collectAsState()
+    val transfers by queue.items.collectAsStateWithLifecycle()
     AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_transfers_title))  } },
         text = {

@@ -24,7 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,10 +69,10 @@ fun NetworkUniversalRulesScreen() {
     val fw: FirewallController = koinInject()
     val directory: AppDirectory = koinInject()
     val scope = rememberCoroutineScope()
-    val u by fw.universalRules.collectAsState()
-    val apps by directory.apps.collectAsState()
-    val allowedNew by fw.allowedNewApps.collectAsState()
-    val detection by fw.backgroundDetection.collectAsState()
+    val u by fw.universalRules.collectAsStateWithLifecycle()
+    val apps by directory.apps.collectAsStateWithLifecycle()
+    val allowedNew by fw.allowedNewApps.collectAsStateWithLifecycle()
+    val detection by fw.backgroundDetection.collectAsStateWithLifecycle()
 
     fun set(change: (de.mm20.launcher2.network.api.UniversalRules) -> de.mm20.launcher2.network.api.UniversalRules) {
         scope.launch { fw.setUniversalRules(change(fw.universalRules.value)) }
@@ -177,8 +177,8 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
     val directory: AppDirectory = koinInject()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val ipRules by fw.ipRules.collectAsState()
-    val domainRules by fw.domainRules.collectAsState()
+    val ipRules by fw.ipRules.collectAsStateWithLifecycle()
+    val domainRules by fw.domainRules.collectAsStateWithLifecycle()
     var cq by rememberSaveable { mutableStateOf("") }
     var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) } // true = IP rule, false = domain rule
 
@@ -294,7 +294,7 @@ fun AddRuleDialog(
     var ruleScope by remember { mutableStateOf(initialScope) }
     var action by remember { mutableStateOf(initialAction) }
     var pickApp by remember { mutableStateOf(false) }
-    val apps by directory.apps.collectAsState()
+    val apps by directory.apps.collectAsStateWithLifecycle()
 
     AlertDialog(
         containerColor = virtualAppPopup(),
