@@ -14,7 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -406,7 +405,7 @@ private fun CycleTrackerCard(
         modifier = Modifier
             .fillMaxWidth()
             .telosTechCard(borderColor = telosAccentFor(2)),
-        shape = RoundedCornerShape(20.dp)
+        shape = MaterialTheme.shapes.largeIncreased
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -418,7 +417,7 @@ private fun CycleTrackerCard(
                 Text(
                     stringResource(I18nR.string.fit_cycle_day, currentDayInCycle, cycleLength),
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                    // Theme token, not neon pink: pink on a light surface is ~3.9:1.
+                    // Theme token, not a fixed pink: pink on a light surface is ~3.9:1.
                     color = MaterialTheme.colorScheme.primary,
                 )
             }

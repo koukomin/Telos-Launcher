@@ -14,25 +14,99 @@ object NotesImport {
 
     fun read(context: Context, uris: List<Uri>): List<Note> {
         val out = mutableListOf<Note>()
+        val budget = ImportBudget()
+        if (uris.size > MAX_URIS) throw ImportLimitExceeded()
         for (uri in uris) {
+            if (budget.exhausted) throw ImportLimitExceeded()
             val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: uri.lastPathSegment.orEmpty()
             val input = context.contentResolver.openInputStream(uri) ?: continue
             input.use {
                 if (name.endsWith(".zip", true)) {
-                    ZipInputStream(it).use { zip ->
-                        while (true) {
-                            val e = zip.nextEntry ?: break
-                            if (!e.isDirectory) readLimited(zip, MAX_FILE_BYTES)?.let { out += readFile(e.name.substringAfterLast('/'), it.toString(Charsets.UTF_8)) }
-                        }
-                    }
-                } else readLimited(it, MAX_FILE_BYTES)?.let { b -> out += readFile(name, b.toString(Charsets.UTF_8)) }
+                    out += readArchive(it, budget)
+                } else {
+                    out += readEntry(name, it, budget)
+                }
             }
         }
         return out
     }
 
+    /** Stop the entire import on a limit, before any notes are saved. An
+     * oversized ZIP member must never reach getNextEntry(), which would drain
+     * its remaining decompressed bytes (unbounded work) before moving on. */
+    internal fun readArchive(input: java.io.InputStream, budget: ImportBudget): List<Note> {
+        val out = mutableListOf<Note>()
+        ZipInputStream(input).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                budget.claimEntry()
+                // Archive names are never filesystem destinations; normalize and
+                // reject traversal/absolute member names before deriving titles.
+                val name = entry.name.replace('\\', '/')
+                val path = java.nio.file.Paths.get(name).normalize()
+                require(!path.isAbsolute && !path.startsWith("..") && !Regex("^[A-Za-z]:").containsMatchIn(name) &&
+                    name.split('/').none { it == ".." }) { "Invalid archive member name" }
+                if (entry.isDirectory) {
+                    // Even malformed directory entries can contain compressed data.
+                    val b = readLimited(zip, 0) ?: throw ImportLimitExceeded()
+                    check(b.isEmpty())
+                } else {
+                    out += readEntry(path.fileName.toString(), zip, budget)
+                }
+            }
+        }
+        return out
+    }
+
+    private fun readEntry(name: String, input: java.io.InputStream, budget: ImportBudget): List<Note> {
+        if (budget.exhausted) throw ImportLimitExceeded()
+        val cap = minOf(MAX_FILE_BYTES.toLong(), budget.remainingBytes).toInt()
+        val bytes = readLimited(input, cap) ?: throw ImportLimitExceeded()
+        if (!budget.tryConsume(bytes.size)) throw ImportLimitExceeded()
+        return budget.takeNotes(readFile(name, bytes.toString(Charsets.UTF_8), budget.remainingNotes))
+    }
+
+    internal class ImportLimitExceeded : IllegalStateException("Note import limit exceeded")
+
     private const val MAX_FILE_BYTES = 32 * 1024 * 1024
+    internal const val MAX_TOTAL_BYTES = 128L * 1024 * 1024
+    internal const val MAX_NOTES = 10_000
+    private const val MAX_URIS = 100
+    private const val MAX_ZIP_ENTRIES = 20_000
+
+    /** Total bytes/notes an import may retain, across all files and zip entries. */
+    internal class ImportBudget(
+        maxBytes: Long = MAX_TOTAL_BYTES,
+        maxNotes: Int = MAX_NOTES,
+        maxEntries: Int = MAX_ZIP_ENTRIES,
+    ) {
+        var remainingBytes: Long = maxBytes
+            private set
+        var remainingNotes: Int = maxNotes
+            private set
+        private var remainingEntries = maxEntries
+
+        fun claimEntry() {
+            if (remainingEntries <= 0) throw ImportLimitExceeded()
+            remainingEntries--
+        }
+
+        val exhausted: Boolean
+            get() = remainingBytes <= 0 || remainingNotes <= 0
+
+        fun tryConsume(bytes: Int): Boolean {
+            if (bytes < 0 || bytes > remainingBytes || remainingNotes <= 0) return false
+            remainingBytes -= bytes
+            return true
+        }
+
+        fun takeNotes(notes: List<Note>): List<Note> {
+            val taken = notes.take(remainingNotes.coerceAtLeast(0))
+            remainingNotes -= taken.size
+            return taken
+        }
+    }
 
     /** All bytes of [input], or null if there are more than [max] (protects against huge files and zip bombs). */
     fun readLimited(input: java.io.InputStream, max: Int): ByteArray? {
@@ -47,14 +121,16 @@ object NotesImport {
         return out.toByteArray()
     }
 
-    fun readFile(name: String, text: String): List<Note> = try {
+    fun readFile(name: String, text: String, maxNotes: Int = MAX_NOTES): List<Note> = try {
         when {
             name.endsWith(".json", true) -> listOfNotNull(keep(text))
-            name.endsWith(".enex", true) -> enex(text)
+            name.endsWith(".enex", true) -> enex(text, maxNotes)
             name.endsWith(".md", true) || name.endsWith(".markdown", true) || name.endsWith(".txt", true) ->
                 listOf(parseMarkdown(name.substringBeforeLast('.'), text))
             else -> emptyList()
         }
+    } catch (e: ImportLimitExceeded) {
+        throw e
     } catch (e: Exception) {
         emptyList()
     }
@@ -108,9 +184,10 @@ object NotesImport {
         )
     }
 
-    private fun enex(text: String): List<Note> {
+    private fun enex(text: String, maxNotes: Int): List<Note> {
         val notes = mutableListOf<Note>()
         Regex("<note>(.*?)</note>", RegexOption.DOT_MATCHES_ALL).findAll(text).forEach { m ->
+            if (notes.size >= maxNotes) throw ImportLimitExceeded()
             val s = m.groupValues[1]
             val title = Regex("<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).find(s)?.groupValues?.get(1).orEmpty()
             val content = Regex("<content>\\s*<!\\[CDATA\\[(.*?)]]>\\s*</content>", RegexOption.DOT_MATCHES_ALL).find(s)?.groupValues?.get(1).orEmpty()

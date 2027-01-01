@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,11 @@ fun DesktopTaskbar(
     val scope = rememberCoroutineScope()
 
     val tasksTracker = remember(context) { DesktopRunningTasksTracker(context) }
+    // Without this every taskbar entry/context change left another 1s poller
+    // running forever, retaining its context.
+    DisposableEffect(tasksTracker) {
+        onDispose { tasksTracker.stop() }
+    }
     val runningTasks by tasksTracker.runningTasks.collectAsStateWithLifecycle()
 
     Row(

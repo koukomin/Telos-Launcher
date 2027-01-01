@@ -19,7 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -97,7 +97,7 @@ internal fun FitActivityPane(
             Text(stringResource(I18nR.string.fit_exercise), style = MaterialTheme.typography.headlineLarge)
         }
         item {
-            FitSummaryCard(I18nR.string.date_today, TelosCyber.NeonGreen) {
+            FitSummaryCard(I18nR.string.date_today, telosAccentFor(1)) {
                 Text(
                     stringResource(I18nR.string.fit_steps) + " · " +
                         (displaySteps?.let(number::format) ?: "—") + " / " + number.format(stepGoal),
@@ -120,7 +120,7 @@ internal fun FitActivityPane(
             }
         }
         item {
-            FitSummaryCard(I18nR.string.fit_training, TelosCyber.NeonCyan) {
+            FitSummaryCard(I18nR.string.fit_training, telosAccentFor(0)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { routines = true }) { Text(stringResource(I18nR.string.fit_training)) }
                     OutlinedButton(onClick = { logExercise = true }) { Text(stringResource(I18nR.string.fit_add_exercise)) }
@@ -133,7 +133,7 @@ internal fun FitActivityPane(
             }
         }
         item {
-            FitSummaryCard(I18nR.string.freeze_dashboard_history, TelosCyber.NeonOrange) {
+            FitSummaryCard(I18nR.string.freeze_dashboard_history, telosAccentFor(3)) {
                 Text(start.format(dayFormat) + " – " + end.format(dayFormat))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val previousLabel = stringResource(I18nR.string.fit_previous_week)

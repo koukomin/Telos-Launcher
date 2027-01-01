@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -53,7 +52,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -71,9 +69,9 @@ internal fun FitNutritionPane(
     repository: FitJournalRepository,
     barcode: String,
     initialDay: String?,
-    neonCyan: Color,
-    neonGreen: Color,
-    neonOrange: Color,
+    primaryAccent: Color,
+    successAccent: Color,
+    warningAccent: Color,
     onOpenActivity: () -> Unit,
     onError: () -> Unit,
 ) {
@@ -168,8 +166,8 @@ internal fun FitNutritionPane(
     ) {
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = neonCyan),
-                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = primaryAccent),
+                shape = MaterialTheme.shapes.largeIncreased,
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(stringResource(I18nR.string.fit_nutrition_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -197,11 +195,11 @@ internal fun FitNutritionPane(
                             energy(budget.goalKcal), energy(budget.exerciseKcal),
                             energy(budget.adjustedGoalKcal), energy(budget.foodKcal),
                         ),
-                        style = MaterialTheme.typography.bodySmall, color = neonCyan,
+                        style = MaterialTheme.typography.bodySmall, color = primaryAccent,
                     )
                     Text("TDEE ${energy(tdee)}", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (streak > 0) Text(stringResource(I18nR.string.fit_streak, streak), fontSize = 12.sp, color = neonGreen)
+                    if (streak > 0) Text(stringResource(I18nR.string.fit_streak, streak), style = MaterialTheme.typography.labelMedium, color = successAccent)
                     if (remaining != null) {
                         Text(
                             if (budget.remainingKcal >= 0) stringResource(
@@ -209,8 +207,8 @@ internal fun FitNutritionPane(
                             ) else stringResource(
                                 I18nR.string.fit_budget_over, energy(budget.overKcal), energy(budget.netKcal),
                             ),
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                            color = if (budget.remainingKcal >= 0) neonGreen else MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                            color = if (budget.remainingKcal >= 0) successAccent else MaterialTheme.colorScheme.error,
                         )
                         val budgetCd = stringResource(
                             I18nR.string.fit_budget_progress_cd,
@@ -220,7 +218,7 @@ internal fun FitNutritionPane(
                             progress = { budget.fraction },
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                                 .semantics { contentDescription = budgetCd },
-                            color = if (budget.remainingKcal >= 0) neonGreen else MaterialTheme.colorScheme.error,
+                            color = if (budget.remainingKcal >= 0) successAccent else MaterialTheme.colorScheme.error,
                         )
                     } else {
                         FitCalorieUncertainty(coverage["kcal"] ?: 0, dayMeals.size)
@@ -228,11 +226,11 @@ internal fun FitNutritionPane(
                     Spacer(Modifier.height(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         MacroProgressRow(stringResource(I18nR.string.fit_protein),
-                            FitFoodDiary.macroProgress(dayMeals, "protein", goals.protein), neonGreen)
+                            FitFoodDiary.macroProgress(dayMeals, "protein", goals.protein), successAccent)
                         MacroProgressRow(stringResource(I18nR.string.fit_carbs),
-                            FitFoodDiary.macroProgress(dayMeals, "carbs", goals.carbs), neonCyan)
+                            FitFoodDiary.macroProgress(dayMeals, "carbs", goals.carbs), primaryAccent)
                         MacroProgressRow(stringResource(I18nR.string.fit_fat),
-                            FitFoodDiary.macroProgress(dayMeals, "fat", goals.fat), neonOrange)
+                            FitFoodDiary.macroProgress(dayMeals, "fat", goals.fat), warningAccent)
                         val extras = listOf(
                             I18nR.string.fit_fiber to totals["fiber"],
                             I18nR.string.fit_sugars to totals["sugars"],
@@ -349,7 +347,7 @@ internal fun FitNutritionPane(
                         LinearProgressIndicator(
                             progress = { summary.fraction },
                             modifier = Modifier.fillMaxWidth().semantics { contentDescription = mealCd },
-                            color = neonCyan,
+                            color = primaryAccent,
                         )
                     } else {
                         Text(
@@ -715,12 +713,14 @@ private fun DiaryRow(
     val detailsLabel = stringResource(I18nR.string.cfit_fit_details_for, title)
     Surface(
         modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.large,
     ) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).heightIn(min = 48.dp)
                 .then(if (onDetails != null) Modifier.clickable(
-                    onClickLabel = detailsLabel, onClick = onDetails,
+                    onClickLabel = detailsLabel,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onDetails,
                 ) else Modifier), verticalArrangement = Arrangement.Center) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
