@@ -64,6 +64,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.virtualAppPopup
@@ -704,7 +705,7 @@ private fun DocumentsScreen() {
                         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             TelosCyberSectionLabel(
                                 text = stringResource(I18nR.string.au20_viewer_recent),
-                                accent = TelosCyber.NeonCyan,
+                                accent = telosAccentFor(0),
                                 modifier = Modifier.weight(1f).padding(start = 4.dp),
                             )
                             TextButton(onClick = { confirmClearRecents = true }) { Text(stringResource(I18nR.string.au20_viewer_clear_recent)) }
@@ -732,7 +733,7 @@ private fun DocumentsScreen() {
                     item(key = "all_title") {
                         TelosCyberSectionLabel(
                             text = stringResource(I18nR.string.au20_viewer_cat_all),
-                            accent = TelosCyber.NeonGreen,
+                            accent = telosAccentFor(1),
                             modifier = Modifier.padding(start = 4.dp, top = 16.dp),
                         )
                     }
@@ -747,7 +748,7 @@ private fun DocumentsScreen() {
                     }
                     items(6) {
                         Box(
-                            Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(20.dp))
+                            Modifier.fillMaxWidth().height(76.dp).clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         )
                     }
@@ -846,11 +847,11 @@ private fun InfoLine(label: String, value: String) {
 @Composable
 private fun AccessCard(onAllow: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonOrange, shape = RoundedCornerShape(24.dp)),
+            .telosTechSurface(borderColor = telosAccentFor(3), shape = MaterialTheme.shapes.extraLarge),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(
@@ -888,15 +889,15 @@ private fun DocRow(
     var menu by remember { mutableStateOf(false) }
     Box {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.large,
             color = Color.Transparent,
             modifier = Modifier
                 .fillMaxWidth()
                 .telosTechSurface(
-                    borderColor = if (selected) TelosCyber.NeonCyan else TelosCyber.NeonMagenta.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(20.dp),
+                    borderColor = if (selected) telosAccentFor(0) else telosAccentFor(2).copy(alpha = 0.55f),
+                    shape = MaterialTheme.shapes.large,
                 )
-                .clip(RoundedCornerShape(20.dp))
+                .clip(MaterialTheme.shapes.large)
                 .semantics {
                     this.selected = selected
                     onLongClick(label = context.getString(I18nR.string.mrec_doc_select), action = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onSelect(); true })
@@ -906,7 +907,7 @@ private fun DocRow(
             Row(Modifier.padding(if (compact) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(selected, { onSelect() })
                 val thumb = if (compact) 48.dp else 64.dp
-                ViewerThumbnail(file.uri, file.name, file.modified, Modifier.size(thumb).clip(RoundedCornerShape(14.dp))) { TypeTile(file.ext, thumb) }
+                ViewerThumbnail(file.uri, file.name, file.modified, Modifier.size(thumb).clip(MaterialTheme.shapes.medium)) { TypeTile(file.ext, thumb) }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(file.name, style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (file.folder.isNotEmpty()) {
@@ -951,12 +952,12 @@ private fun RecentCard(
     var menu by remember { mutableStateOf(false) }
     Box {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.large,
             color = Color.Transparent,
             modifier = Modifier
                 .width(if (compact) 112.dp else 164.dp)
-                .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(20.dp))
-                .clip(RoundedCornerShape(20.dp))
+                .telosTechSurface(borderColor = telosAccentFor(0), shape = MaterialTheme.shapes.large)
+                .clip(MaterialTheme.shapes.large)
                 .combinedClickable(
                     onClick = onOpen,
                     onClickLabel = t.name,
@@ -966,7 +967,7 @@ private fun RecentCard(
                 ),
         ) {
             Column(Modifier.padding(if (compact) 8.dp else 12.dp)) {
-                ViewerThumbnail(t.uri, t.name, t.date, Modifier.fillMaxWidth().height(if (compact) 64.dp else 96.dp).clip(RoundedCornerShape(12.dp))) { TypeTile(DocumentTypes.ext(t.name), if (compact) 36.dp else 44.dp) }
+                ViewerThumbnail(t.uri, t.name, t.date, Modifier.fillMaxWidth().height(if (compact) 64.dp else 96.dp).clip(MaterialTheme.shapes.medium)) { TypeTile(DocumentTypes.ext(t.name), if (compact) 36.dp else 44.dp) }
                 Text(
                     t.name,
                     style = MaterialTheme.typography.titleSmall,

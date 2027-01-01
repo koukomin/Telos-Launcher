@@ -1379,10 +1379,8 @@
     },
     "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/ViewerScreen.kt": {
       "hex_color": 6,
-      "neon_ref": 6,
       "cyber_chrome": 19,
-      "named_color": 1,
-      "hardcoded_shape": 11
+      "named_color": 1
     },
     "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/office/LegacyOffice.kt": {
       "argb_int": 2
@@ -1411,13 +1409,11 @@
       "cyber_chrome": 1
     },
     "feature/media-hub/src/main/java/de/mm20/launcher2/ui/media/hub/MediaHubMiniPlayer.kt": {
-      "neon_ref": 3,
       "cyber_chrome": 6,
-      "hardcoded_shape": 5
+      "hardcoded_shape": 2
     },
     "feature/media-hub/src/main/java/de/mm20/launcher2/ui/media/hub/MediaHubScreen.kt": {
       "hex_color": 6,
-      "neon_ref": 10,
       "cyber_chrome": 22
     },
     "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicArtwork.kt": {
@@ -1429,9 +1425,8 @@
       "hardcoded_shape": 3
     },
     "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicScreen.kt": {
-      "neon_ref": 6,
       "cyber_chrome": 12,
-      "hardcoded_shape": 5
+      "hardcoded_shape": 1
     },
     "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicScreenLists.kt": {
       "cyber_chrome": 3,
@@ -1445,17 +1440,12 @@
       "argb_int": 6
     },
     "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/PhotoViewerActivity.kt": {
-      "hex_color": 1,
-      "neon_ref": 5,
       "cyber_chrome": 12,
-      "named_color": 5,
-      "hardcoded_shape": 1
+      "named_color": 5
     },
     "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/PhotosScreen.kt": {
-      "neon_ref": 5,
       "cyber_chrome": 13,
       "named_color": 1,
-      "hardcoded_shape": 2,
       "raw_scaffold": 1
     },
     "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/ViewerChrome.kt": {
@@ -1468,7 +1458,6 @@
     },
     "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvComponents.kt": {
       "hex_color": 1,
-      "neon_ref": 1,
       "cyber_chrome": 4,
       "hardcoded_shape": 3,
       "hardcoded_font_size": 1
@@ -1490,20 +1479,18 @@
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioDetails.kt": {
       "hex_color": 3,
-      "neon_ref": 8,
       "cyber_chrome": 12,
       "named_color": 3,
-      "hardcoded_shape": 7
+      "hardcoded_shape": 2
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioPlusPreferences.kt": {
       "hex_color": 5
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioScreen.kt": {
       "hex_color": 1,
-      "neon_ref": 3,
       "cyber_chrome": 8,
       "named_color": 3,
-      "hardcoded_shape": 4
+      "hardcoded_shape": 1
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/PlayerExtras.kt": {
       "argb_int": 4,
@@ -1545,10 +1532,8 @@
       "hardcoded_shape": 7
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoThinHudOverlay.kt": {
-      "neon_ref": 5,
       "cyber_chrome": 6,
-      "named_color": 49,
-      "hardcoded_shape": 2
+      "named_color": 49
     },
     "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoUi.kt": {
       "named_color": 2,

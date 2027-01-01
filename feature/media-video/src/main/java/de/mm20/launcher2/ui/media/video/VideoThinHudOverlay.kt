@@ -20,7 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -31,9 +31,9 @@ fun UnlockPillOverlay(
 ) {
     Surface(
         modifier = modifier.clickable { onUnlock() },
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = Color.Black.copy(alpha = 0.8f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+        border = androidx.compose.foundation.BorderStroke(1.dp, telosAccentFor(0))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -43,7 +43,7 @@ fun UnlockPillOverlay(
             Icon(
                 painter = painterResource(BaseR.drawable.lock_open_20px),
                 contentDescription = stringResource(I18nR.string.video_tap_to_unlock),
-                tint = TelosCyber.NeonCyan
+                tint = telosAccentFor(0)
             )
             Text(
                 text = stringResource(I18nR.string.video_tap_to_unlock),
@@ -70,15 +70,15 @@ fun VideoCodecStatsOverlay(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         color = Color.Black.copy(alpha = 0.85f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+        border = androidx.compose.foundation.BorderStroke(1.dp, telosAccentFor(0))
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 "📹 ${width}x${height} @ ${java.lang.String.format(java.util.Locale.US, "%.1f", frameRate)} fps",
                 style = MaterialTheme.typography.bodySmall,
-                color = TelosCyber.NeonCyan
+                color = telosAccentFor(0)
             )
             Text(
                 stringResource(I18nR.string.video_stats_video, videoCodec),
@@ -444,7 +444,7 @@ fun VideoSkipButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan),
+        border = androidx.compose.foundation.BorderStroke(1.dp, telosAccentFor(0)),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = Color.Black.copy(alpha = .8f),
             contentColor = Color.White,

@@ -86,6 +86,7 @@ import de.mm20.launcher2.ui.component.frostedGlass
 import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -150,12 +151,13 @@ val MediaSpace.groupLabel: Int get() = when (group) {
     else -> I18nR.string.telos_media_live
 }
 
-val MediaSpace.accentColor: Color get() = when (this) {
-    MediaSpace.Music -> TelosCyber.NeonCyan
-    MediaSpace.Radio -> TelosCyber.NeonGreen
+val MediaSpace.accentColor: Color
+    @Composable get() = when (this) {
+    MediaSpace.Music -> telosAccentFor(0)
+    MediaSpace.Radio -> telosAccentFor(1)
     MediaSpace.YouTubeMusic -> Color(0xFFFF1744)
-    MediaSpace.Video -> TelosCyber.NeonMagenta
-    MediaSpace.Tv -> TelosCyber.NeonOrange
+    MediaSpace.Video -> telosAccentFor(2)
+    MediaSpace.Tv -> telosAccentFor(3)
     MediaSpace.YouTube -> Color(0xFFFF0000)
     MediaSpace.Stremio -> Color(0xFFD500F9)
 }
@@ -652,7 +654,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.headphones_24px),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Music,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                        accentColor = telosAccentFor(0),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -672,7 +674,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.ic_glyph_radio),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Radio,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen,
+                        accentColor = telosAccentFor(1),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -712,7 +714,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.video_library_24px),
                         contentDescription = null,
                         isSelected = false,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta,
+                        accentColor = telosAccentFor(2),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -733,7 +735,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.headphones_24px),
                         contentDescription = null,
                         isSelected = false,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                        accentColor = telosAccentFor(0),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -753,7 +755,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.video_library_24px),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Video,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta,
+                        accentColor = telosAccentFor(2),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
@@ -793,7 +795,7 @@ private fun HubBottomBar(
                         painter = painterResource(BaseR.drawable.tv_24px),
                         contentDescription = null,
                         isSelected = current == MediaSpace.Tv,
-                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonOrange,
+                        accentColor = telosAccentFor(3),
                         iconSize = 22.dp,
                         showIndicator = false,
                     )
