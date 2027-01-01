@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.ermis
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -19,6 +20,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
 
 class ErmisComposeSubmissionTest {
     @get:Rule val compose = createComposeRule()
@@ -56,24 +58,37 @@ class ErmisComposeSubmissionTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val account = ErmisAccount("a", "Account", "sender@example.com", "imap.example.com", smtpHost = "smtp.example.com")
         val saved = ErmisSavedDraft("draft", "a", "recipient@example.com", "Subject", "Original")
-        var attempts = 0
+        val attempts = AtomicInteger()
+        val snapshots = mutableListOf<Pair<String, String>>()
         compose.setContent {
             MaterialTheme {
                 ComposeDialog(listOf(account), "a", null, false, null, saved, false, {},
                     onSave = { _, _, _ -> error("Unexpected explicit save") },
                     onDiscard = { _, _ -> error("Unexpected discard") },
                     onSend = { _, _, _ -> error("Unexpected send") },
-                    onAutosave = { _, _ -> attempts++; if (attempts == 1) error("synthetic failure") })
+                    onAutosave = { id, draft ->
+                        snapshots += id to draft.body
+                        if (attempts.incrementAndGet() == 1) error("synthetic failure")
+                    })
             }
         }
         val auto = context.getString(I18nR.string.ermis_drafts) + " · " + context.getString(I18nR.string.wallpaper_content_auto)
         compose.onNodeWithText(auto).performScrollTo().performClick()
         compose.onNodeWithTag("ermis_compose_body").performScrollTo().performTextReplacement("Updated")
-        compose.waitUntil(10_000) { attempts == 1 }
-        compose.onNodeWithText(context.getString(I18nR.string.au_viewer_save_failed)).assertIsEnabled()
-        compose.onNodeWithText(context.getString(I18nR.string.hc_retry)).performClick()
-        compose.waitUntil(10_000) { attempts == 2 }
-        compose.onNodeWithText(context.getString(I18nR.string.od_saved)).assertIsEnabled()
+        compose.waitUntil(10_000) { attempts.get() == 1 }
+        // Editing scrolls the body into view and opens the IME. The retry control
+        // lives above it in the same scrollable composer, so bring it into view
+        // before injecting a real touch (a semantics node can exist off-screen).
+        compose.onNodeWithText(context.getString(I18nR.string.au_viewer_save_failed))
+            .performScrollTo().assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText(context.getString(I18nR.string.hc_retry))
+            .performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        compose.waitUntil(10_000) { attempts.get() == 2 }
+        compose.onNodeWithText(context.getString(I18nR.string.od_saved))
+            .performScrollTo().assertIsDisplayed().assertIsEnabled()
+        compose.runOnIdle {
+            assertEquals(listOf("draft" to "Updated", "draft" to "Updated"), snapshots)
+        }
     }
 
     private fun verifySubmission(send: Boolean) {
