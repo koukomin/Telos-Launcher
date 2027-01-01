@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Замарозіць зараз</string>
+    <string name="freeze_ready_notification_channel">Гатовыя да замарожвання</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d праграма гатовая да замарожвання</item>
+        <item quantity="few">%1$d праграмы гатовыя да замарожвання</item>
+        <item quantity="many">%1$d праграм гатовыя да замарожвання</item>
+        <item quantity="other">%1$d праграмы гатовыя да замарожвання</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Замарожванне праз Island</string>
+    <string name="freeze_island_notification_title">Націсніце, каб замарозіць праграмы</string>
+    <string name="freeze_island_notification_text">У Island гатовыя да замарожвання праграмы: %d – Android забараняе праграмам рабіць гэта самастойна ў фонавым рэжыме, таму трэба націснуць</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Замразяване сега</string>
+    <string name="freeze_ready_notification_channel">Готови за замразяване</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d приложение е готово за замразяване</item>
+        <item quantity="other">%1$d приложения са готови за замразяване</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Замразяване чрез Island</string>
+    <string name="freeze_island_notification_title">Докоснете, за да замразите приложенията</string>
+    <string name="freeze_island_notification_text">Брой приложения, готови за замразяване в Island: %d – Android не позволява на приложенията да правят това сами във фонов режим, затова е необходимо докосване</string>
+</resources>
