@@ -5,13 +5,30 @@ on:
     branches: [main]
     paths:
       - 'app/ui/**'
-      - 'gradle/libs.versions.toml'
+      - 'feature/ui-common/**'
+      - 'core/i18n/**'
+      - 'core/base/**'
+      - 'gradle/**'
+      - 'build-logic/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'tools/validation/check-roborazzi-baselines.py'
+      - 'tools/validation/test_check_roborazzi_baselines.py'
       - '.github/workflows/visual-regression.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Verify committed baselines, or explicitly record new baselines for review'
+        required: true
+        default: verify
+        type: choice
+        options:
+          - verify
+          - record
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -25,6 +42,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate baseline policy
+        id: baseline
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUESTED_MODE: ${{ inputs.mode || '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/validation -p test_check_roborazzi_baselines.py
+          mode="$(python3 tools/validation/check-roborazzi-baselines.py select-mode \
+            --event "$EVENT" --manual-mode "$REQUESTED_MODE" --base-sha "$BASE_SHA")"
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT" == pull_request && "$mode" == record ]]; then
+            echo '::notice::Bootstrap record only: neither the PR base nor tested tree has committed baselines. Once any baseline lands, PRs must verify the complete set.'
+          fi
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -41,22 +75,54 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # Baselines are not committed yet (PNG files cannot be uploaded through
-      # the current snapshot-push path), so CI records them and uploads the
-      # result for review. Once baselines land in the repo, replace
-      # recordRoborazziDefaultDebug with verifyRoborazziDefaultDebug to gate.
+      - name: Prepare fresh record in temporary CI checkout
+        if: steps.baseline.outputs.mode == 'record'
+        run: python3 tools/validation/check-roborazzi-baselines.py prepare-record
+
       - name: Record Roborazzi screenshots
+        if: steps.baseline.outputs.mode == 'record'
         run: >-
           ./gradlew :app:ui:recordRoborazziDefaultDebug
           --tests "de.mm20.launcher2.ui.screenshot.*"
-          --stacktrace --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+          --stacktrace --no-daemon --no-build-cache --max-workers=1 -Dorg.gradle.parallel=false
 
-      - name: Upload recorded screenshots
+      - name: Validate complete recorded PNG inventory
+        if: steps.baseline.outputs.mode == 'record'
+        run: python3 tools/validation/check-roborazzi-baselines.py validate-record
+
+      - name: Upload exact recorded baselines for human review
+        if: steps.baseline.outputs.mode == 'record'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: roborazzi-baselines
+          path: app/ui/src/test/screenshots/*.png
+          if-no-files-found: error
+
+      - name: Verify Roborazzi screenshots
+        if: steps.baseline.outputs.mode == 'verify'
+        run: >-
+          ./gradlew :app:ui:verifyRoborazziDefaultDebug
+          --tests "de.mm20.launcher2.ui.screenshot.*"
+          --stacktrace --no-daemon --no-build-cache --max-workers=1 -Dorg.gradle.parallel=false
+
+      - name: Verify complete test execution and unchanged baselines
+        if: steps.baseline.outputs.mode == 'verify'
+        run: python3 tools/validation/check-roborazzi-baselines.py validate-verify
+
+      - name: Upload visual test report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: roborazzi-screenshots
+          name: roborazzi-report
           path: |
-            app/ui/build/outputs/roborazzi/**
             app/ui/build/reports/roborazzi/**
+            app/ui/build/test-results/testDefaultDebugUnitTest/TEST-de.mm20.launcher2.ui.screenshot.*.xml
+          if-no-files-found: warn
+
+      - name: Upload comparison images on verification failure
+        if: failure() && steps.baseline.outputs.mode == 'verify'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: roborazzi-compare
+          path: app/ui/build/outputs/roborazzi-compare/**
           if-no-files-found: warn
