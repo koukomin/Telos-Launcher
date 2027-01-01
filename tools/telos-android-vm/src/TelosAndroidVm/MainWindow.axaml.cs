@@ -9,6 +9,9 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 public partial class MainWindow : Window
@@ -19,6 +22,7 @@ public partial class MainWindow : Window
     private AndroidUpdateInfo? _pendingAndroidUpdate;
     private bool _isInitializing = true;
     private bool _syncingGuestNetworkUi;
+    private string? _networkDefaultStatus;
     private bool _isFullscreen;
     private bool _hoveringToolbar;
     private bool _helperBannerDismissed;
@@ -624,6 +628,23 @@ public partial class MainWindow : Window
         UpdateVariantComboLabels(AdvVariantCombo);
         UpdateVariantComboLabels(WizVariantCombo);
 
+        GuestNetworkModeTitleText.Text = NetText.T(NetId.ModeTitle);
+        GuestNetworkIsolationNoteText.Text = NetText.T(NetId.IsolationNote);
+        GuestNetworkVpnNoteText.Text = NetText.T(NetId.VpnNote);
+        GuestNetworkSandboxNoteText.Text = NetText.T(NetId.SandboxNote);
+        BtnToggleNetBlock.Content = NetText.T(NetId.BackgroundButton);
+        foreach (var item in NetThrottleCombo.Items.OfType<ComboBoxItem>())
+        {
+            if (item.Tag is string profile)
+                item.Content = GuestNetworkPolicy.Describe(GuestNetworkPolicy.Resolve(profile, legacyIsolation: false));
+        }
+        // Keep the result of an already performed action rather than replacing it with a generic description.
+        var newDefaultStatus = NetText.T(NetId.BackgroundDefault);
+        if (string.IsNullOrEmpty(NetRuleStatusText.Text) || NetRuleStatusText.Text == _networkDefaultStatus)
+            NetRuleStatusText.Text = newDefaultStatus;
+        _networkDefaultStatus = newDefaultStatus;
+        if (_hostUsbDevices.Count > 0) RenderUsbDevicesList();
+
         UpdateVmStatusUi(_vm.IsRunning);
         RefreshSetupChecklist();
     }
@@ -869,7 +890,7 @@ public partial class MainWindow : Window
             : (running ? Localization.T("status_running") : Localization.T("status_stopped"));
         VmAccelLabel.Text = running
             ? $"Accel: {_vm.ActiveAccel}" + (_vm.ActiveGuestNetworkMode == GuestNetworkMode.Offline
-                ? " · ADB disabled (offline)" : (_vm.AdbReady ? " · ADB ✓" : " · Booting"))
+                ? " · " + NetText.T(NetId.AdbOffline) : (_vm.AdbReady ? " · ADB ✓" : " · Booting"))
             : $"Accel: {PlatformInfo.AccelCandidates[0]}";
         RefreshGuestNetworkUi();
 
@@ -2368,16 +2389,20 @@ public partial class MainWindow : Window
     private void RefreshUsbDevicesList()
     {
         _hostUsbDevices = UsbPassthroughManager.EnumerateDevices();
+        RenderUsbDevicesList();
+    }
+
+    private void RenderUsbDevicesList()
+    {
+        var selected = (UsbDevicesList.SelectedItem as ListBoxItem)?.Tag as string;
         UsbDevicesList.Items.Clear();
         var attached = new HashSet<string>(_cfg.UsbPassthroughDevices ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var dev in _hostUsbDevices)
         {
-            var badge = attached.Contains(dev.Id) ? "[SAVED] " : "";
-            UsbDevicesList.Items.Add(new ListBoxItem
-            {
-                Content = $"{badge}{dev.DisplayLabel}",
-                Tag = dev.Id
-            });
+            var badge = attached.Contains(dev.Id) ? NetText.T(NetId.SavedBadge) + " " : "";
+            var row = new ListBoxItem { Content = $"{badge}{dev.DisplayLabel}", Tag = dev.Id };
+            UsbDevicesList.Items.Add(row);
+            if (string.Equals(selected, dev.Id, StringComparison.OrdinalIgnoreCase)) UsbDevicesList.SelectedItem = row;
         }
         if (_hostUsbDevices.Count == 0)
             UsbDevicesList.Items.Add(new ListBoxItem { Content = "No USB devices detected on host.", Tag = "" });
@@ -2415,10 +2440,10 @@ public partial class MainWindow : Window
             if (_vm.IsRunning && GuestNetworkPolicy.AllowsPhysicalUsb(_vm.ActiveGuestNetworkMode))
             {
                 await _vm.AttachUsbDeviceAsync(norm);
-                AppendLog($"Saved USB passthrough for {norm}; live hot-plug requested.");
+                AppendLog(NetText.T(NetId.UsbLive, norm));
             }
             else
-                AppendLog($"Saved USB passthrough for {norm} (available only in Internet mode).");
+                AppendLog(NetText.T(NetId.UsbSavedInternet, norm));
         }
         RefreshUsbDevicesList();
     }
@@ -3146,7 +3171,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            NetRuleStatusText.Text = $"Saved background-data rule for {pkg}: {(newRule.Blocked ? "restrict" : "remove restriction")} (not applied; ADB unavailable).";
+            NetRuleStatusText.Text = NetText.T(newRule.Blocked ? NetId.BackgroundSavedRestrict : NetId.BackgroundSavedRemove, pkg);
         }
     }
 
@@ -4108,7 +4133,7 @@ public partial class MainWindow : Window
         try
         {
             var (id, dir) = DisposableSandboxManager.CreateEphemeralConfig(_cfg);
-            SandboxStatusText.Text = $"Created disposable sandbox config '{id}' (Incognito + AdGuard DNS + guest isolation requested) → {dir}";
+            SandboxStatusText.Text = NetText.T(NetId.SandboxCreated, id, dir);
             AppendLog(SandboxStatusText.Text);
         }
         catch (Exception ex)

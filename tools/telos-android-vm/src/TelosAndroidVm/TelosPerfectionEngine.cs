@@ -16,6 +16,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 /// <summary>
@@ -2240,7 +2243,7 @@ public static class PresetProfileManager
             await AndroidQuickControlsHelper.SetAnimationScaleAsync(cfg.AdbPort, p.AnimationScale);
             await FormFactorHelper.ApplyPresetAsync(cfg.AdbPort, p.FormFactorId);
         }
-        return $"Applied preset '{p.Name}' ({cfg.RamMb} MB, {cfg.CpuCores} CPU, {cfg.DisplayRefreshHz}Hz, {p.FormFactorId}). Guest network mode applies on the next full VM start.";
+        return NetText.T(NetId.PresetApplied, p.Name, cfg.RamMb, cfg.CpuCores, cfg.DisplayRefreshHz, p.FormFactorId);
     }
 
     public static void ExportPreset(TelosPresetProfile p, string filePath) =>

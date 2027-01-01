@@ -12,6 +12,8 @@
     <Compile Include="../../src/TelosAndroidVm/GuestTelosInstaller.cs" Link="GuestTelosInstaller.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmHostSafety.cs" Link="VmHostSafety.cs" />
     <Compile Include="../../src/TelosAndroidVm/GuestNetworkPolicy.cs" Link="GuestNetworkPolicy.cs" />
+    <Compile Include="../../src/TelosAndroidVm/GuestNetworkText.cs" Link="GuestNetworkText.cs" />
+    <Compile Include="../../src/TelosAndroidVm/Localization.cs" Link="Localization.cs" />
     <Compile Include="../../src/TelosAndroidVm/VmImageDownload.cs" Link="VmImageDownload.cs" />
     <Compile Include="../../src/TelosAndroidVm/QemuMonitorClient.cs" Link="QemuMonitorClient.cs" />
   </ItemGroup>

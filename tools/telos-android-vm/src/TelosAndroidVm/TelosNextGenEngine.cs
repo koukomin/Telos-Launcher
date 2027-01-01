@@ -17,6 +17,9 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 public sealed record VmPerfSnapshot(
@@ -687,8 +690,8 @@ public static class PerAppNetworkControl
         var verb = rule.Blocked ? "add" : "remove";
         var reply = await AdbTcpClient.SendShellAsync(adbPort, $"cmd netpolicy {verb} restrict-background-blacklist {uid}", 3000);
         return reply == null
-            ? $"{rule.PackageName}: background-data request could not be confirmed."
-            : $"{rule.PackageName} (uid {uid}): background-data {(rule.Blocked ? "restriction" : "restriction removal")} requested, not verified.";
+            ? NetText.T(NetId.BackgroundUnconfirmed, rule.PackageName)
+            : NetText.T(rule.Blocked ? NetId.BackgroundRequestRestrict : NetId.BackgroundRequestRemove, rule.PackageName, uid);
     }
 
 

@@ -45,4 +45,44 @@ internal static class GuestNetworkPolicyTests
         Assert(GuestNetworkPolicy.Status(requested, requested).StartsWith("Active: Offline"), "Only actual mode active");
         return Task.CompletedTask;
     }
+    internal static Task LocalizedMessages()
+    {
+        var catalog = GuestNetworkText.Catalog;
+        var languages = Localization.SupportedLanguages.Where(l => l.Code != "auto").Select(l => l.Code).ToHashSet();
+        Assert(languages.SetEquals(catalog.Keys), "Every supported desktop language exactly once");
+        var ids = Enum.GetValues<GuestNetworkTextId>();
+        string[] english = catalog["en"];
+        var previous = Localization.CurrentCode;
+        try
+        {
+            foreach (var language in languages)
+            {
+                Localization.Apply(language);
+                string[] localized = catalog[language];
+                Assert(localized.Length == ids.Length, $"{language}: missing/extra translation");
+                foreach (var id in ids)
+                {
+                    int i = (int)id;
+                    Assert(!string.IsNullOrWhiteSpace(localized[i]), $"{language}: missing {id}");
+                    Assert(language == "en" || localized[i] != english[i], $"{language}: untranslated {id}");
+                    var expected = System.Text.RegularExpressions.Regex.Matches(english[i], @"\{(\d+)\}")
+                        .Select(m => m.Groups[1].Value).Order().ToArray();
+                    var actual = System.Text.RegularExpressions.Regex.Matches(localized[i], @"\{(\d+)\}")
+                        .Select(m => m.Groups[1].Value).Order().ToArray();
+                    Assert(expected.SequenceEqual(actual), $"{language}: placeholders for {id}");
+                    Assert(!string.IsNullOrWhiteSpace(GuestNetworkText.T(id, "arg0", "arg1", "arg2", "arg3", "arg4")), $"{language}: format {id}");
+                }
+                var active = GuestNetworkPolicy.Status(GuestNetworkMode.Internet, GuestNetworkMode.Internet);
+                var pending = GuestNetworkPolicy.Status(GuestNetworkMode.Offline, GuestNetworkMode.Internet);
+                var saved = GuestNetworkPolicy.Status(GuestNetworkMode.Isolated, null);
+                Assert(active.Contains(GuestNetworkPolicy.Describe(GuestNetworkMode.Internet)), $"{language}: active state");
+                Assert(pending.Contains(GuestNetworkPolicy.Describe(GuestNetworkMode.Internet)) &&
+                       pending.Contains(GuestNetworkPolicy.Describe(GuestNetworkMode.Offline)) &&
+                       pending != active, $"{language}: active vs requested");
+                Assert(saved.Contains(GuestNetworkPolicy.Describe(GuestNetworkMode.Isolated)), $"{language}: saved state");
+            }
+        }
+        finally { Localization.Apply(previous); }
+        return Task.CompletedTask;
+    }
 }

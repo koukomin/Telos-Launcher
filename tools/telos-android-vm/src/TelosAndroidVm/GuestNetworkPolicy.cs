@@ -1,3 +1,6 @@
+using NetText = Telos.AndroidVm.GuestNetworkText;
+using NetId = Telos.AndroidVm.GuestNetworkTextId;
+
 namespace Telos.AndroidVm;
 
 internal enum GuestNetworkMode { Internet, Isolated, Offline }
@@ -50,17 +53,16 @@ internal static class GuestNetworkPolicy
 
     internal static string Describe(GuestNetworkMode mode) => mode switch
     {
-        GuestNetworkMode.Internet => "Internet (user NAT; no rate shaping)",
-        GuestNetworkMode.Isolated => "Isolated (guest IP egress blocked; localhost ADB allowed)",
-        GuestNetworkMode.Offline => "Offline (no virtual NIC or ADB forwarding)",
+        GuestNetworkMode.Internet => NetText.T(NetId.Internet),
+        GuestNetworkMode.Isolated => NetText.T(NetId.Isolated),
+        GuestNetworkMode.Offline => NetText.T(NetId.Offline),
         _ => throw new ArgumentOutOfRangeException(nameof(mode))
     };
 
     internal static string Status(GuestNetworkMode requested, GuestNetworkMode? active)
     {
-        if (active == null) return $"Saved for next VM start: {Describe(requested)}.";
-        if (active == requested) return $"Active: {Describe(active.Value)}.";
-        return $"Active: {Describe(active.Value)}. Requested: {Describe(requested)}. " +
-               "Stop and start the VM to apply; the running guest is unchanged.";
+        if (active == null) return NetText.T(NetId.SavedNext, Describe(requested));
+        if (active == requested) return NetText.T(NetId.Active, Describe(active.Value));
+        return NetText.T(NetId.Pending, Describe(active.Value), Describe(requested));
     }
 }
