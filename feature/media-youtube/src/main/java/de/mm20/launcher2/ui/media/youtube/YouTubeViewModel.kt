@@ -126,47 +126,96 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     val selectedPlaylistTracks = MutableStateFlow<Pair<String, List<YouTubeEntry>>?>(null)
     val isLoadingPlaylists = MutableStateFlow(false)
     val sessionExpired = MutableStateFlow(false)
-    /** Signed-in identity for the avatar header; cached value paints instantly. */
-    val accountInfo = MutableStateFlow<YouTubeAccountInfo?>(null)
-    val accountLoggedIn = MutableStateFlow(false)
+    /** Identity and login state are published together for one session revision. */
+    private val currentAccount = MutableStateFlow(
+        YouTubeAccountManager.IdentitySnapshot(-1L, loggedIn = false, expired = false, info = null))
+    val accountState: kotlinx.coroutines.flow.StateFlow<YouTubeAccountManager.IdentitySnapshot> = currentAccount
+    private var accountRefreshJob: Job? = null
+    private var playlistJob: Job? = null
+
+    fun clearAccountDisplay() {
+        accountRefreshJob?.cancel()
+        playlistJob?.cancel()
+        searchJob?.cancel()
+        currentAccount.value = YouTubeAccountManager.IdentitySnapshot(-1L, false, false, null)
+        sessionExpired.value = false
+        userPlaylists.value = emptyList()
+        selectedPlaylistTracks.value = null
+        isLoadingPlaylists.value = false
+    }
+
+    private fun publishAccount(snapshot: YouTubeAccountManager.IdentitySnapshot) {
+        if (snapshot.revision == YouTubeAccountManager.sessionRevision.value) {
+            sessionExpired.value = snapshot.expired
+            currentAccount.value = snapshot
+        }
+    }
 
     fun refreshAccount(context: Context) {
-        viewModelScope.launch {
-            val cached = withContext(Dispatchers.IO) { YouTubeAccountManager.cachedAccountInfo(context) }
-            if (cached != null) accountInfo.value = cached
-            accountLoggedIn.value = withContext(Dispatchers.IO) { repository.isLoggedIn() }
-            if (!accountLoggedIn.value) { accountInfo.value = null; return@launch }
-            repository.fetchAccountInfo()?.let { accountInfo.value = it }
-            if (YouTubeAccountManager.isExpired(context)) {
-                sessionExpired.value = true; accountInfo.value = null; accountLoggedIn.value = false
+        accountRefreshJob?.cancel()
+        val app = context.applicationContext
+        val revision = YouTubeAccountManager.sessionRevision.value
+        if (currentAccount.value.revision != revision) {
+            if (currentAccount.value.revision >= 0L) searchJob?.cancel()
+            currentAccount.value = YouTubeAccountManager.IdentitySnapshot(-1L, false, false, null)
+            sessionExpired.value = false
+            userPlaylists.value = emptyList()
+            selectedPlaylistTracks.value = null
+        }
+        accountRefreshJob = viewModelScope.launch {
+            val initial = withContext(Dispatchers.IO) { YouTubeAccountManager.identitySnapshot(app) }
+            ensureActive()
+            if (initial.revision != YouTubeAccountManager.sessionRevision.value) return@launch
+            publishAccount(initial)
+            if (!initial.loggedIn) return@launch
+            val fresh = repository.fetchAccountInfo(initial.revision)
+            val latest = withContext(Dispatchers.IO) { YouTubeAccountManager.identitySnapshot(app) }
+            ensureActive()
+            if (latest.revision != YouTubeAccountManager.sessionRevision.value) return@launch
+            // Never mix a response (including a cached fallback) with a new session.
+            if (latest.revision != initial.revision) {
+                if (latest.expired && !latest.loggedIn) publishAccount(latest)
+                return@launch
             }
+            publishAccount(latest.copy(info = if (latest.loggedIn) fresh ?: latest.info else null))
         }
     }
 
     fun loadUserPlaylists(context: Context) {
+        playlistJob?.cancel()
         refreshAccount(context)
-        viewModelScope.launch {
-            if (YouTubeAccountManager.isExpired(context)) {
-                sessionExpired.value = true
+        val app = context.applicationContext
+        playlistJob = viewModelScope.launch {
+            val initial = withContext(Dispatchers.IO) { YouTubeAccountManager.identitySnapshot(app) }
+            ensureActive()
+            if (initial.revision != YouTubeAccountManager.sessionRevision.value) return@launch
+            if (!initial.loggedIn) {
+                publishAccount(initial)
                 userPlaylists.value = emptyList()
+                isLoadingPlaylists.value = false
                 return@launch
             }
-            if (!kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { repository.isLoggedIn() }) {
-                userPlaylists.value = emptyList()
-                return@launch
-            }
-            sessionExpired.value = false
             isLoadingPlaylists.value = true
             try {
-                userPlaylists.value = repository.fetchUserPlaylists()
-                if (YouTubeAccountManager.isExpired(context)) {
-                    sessionExpired.value = true
+                val playlists = repository.fetchUserPlaylists()
+                ensureActive()
+                if (initial.revision == YouTubeAccountManager.sessionRevision.value) {
+                    userPlaylists.value = playlists
+                } else {
                     userPlaylists.value = emptyList()
+                    // Snapshot only the current session; do not retain the old user's
+                    // identity when an authenticated playlist request expires it.
+                    val current = withContext(Dispatchers.IO) { YouTubeAccountManager.identitySnapshot(app) }
+                    if (current.expired && !current.loggedIn) publishAccount(current)
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { message.value = context.getString(I18nR.string.telos_youtube_search_failed) }
+            catch (_: Exception) {
+                if (initial.revision == YouTubeAccountManager.sessionRevision.value) {
+                    message.value = context.getString(I18nR.string.telos_youtube_search_failed)
+                }
+            }
             finally {
-                isLoadingPlaylists.value = false
+                if (playlistJob == currentCoroutineContext()[Job]) isLoadingPlaylists.value = false
             }
         }
     }

@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -51,8 +53,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary
+import de.mm20.launcher2.comms.youtube.YouTubeAccountManager
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 
 @Composable
 fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = null, linkRequestId: Long = 0L, openLibraryRequest: Long = 0L) {
@@ -82,11 +87,16 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val allEntries by vm.results.collectAsStateWithLifecycle()
     val favorites by vm.library.favorites.collectAsStateWithLifecycle()
     val playlists by vm.library.playlists.collectAsStateWithLifecycle()
-    val userPlaylists by vm.userPlaylists.collectAsStateWithLifecycle(emptyList<de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary>())
-    val sessionExpired by vm.sessionExpired.collectAsStateWithLifecycle()
+    val playlistsForAccount by vm.userPlaylists.collectAsStateWithLifecycle(emptyList<de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary>())
+    val currentRevision by YouTubeAccountManager.sessionRevision.collectAsStateWithLifecycle()
+    val accountState by vm.accountState.collectAsStateWithLifecycle()
+    val sameAccount = accountState.revision == currentRevision
+    val sessionExpired = sameAccount && accountState.expired
+    val accountLoggedInState = sameAccount && accountState.loggedIn && !sessionExpired
+    val accountInfo = accountState.info.takeIf { accountLoggedInState }
+    val userPlaylists = if (accountLoggedInState) playlistsForAccount else emptyList()
     val loadingAccount by vm.isLoadingPlaylists.collectAsStateWithLifecycle()
-    val accountInfo by vm.accountInfo.collectAsStateWithLifecycle()
-    val accountLoggedInState by vm.accountLoggedIn.collectAsStateWithLifecycle()
+    LaunchedEffect(currentRevision) { vm.loadUserPlaylists(context) }
 
     var shelf by rememberSaveable(music) { mutableStateOf("search") }
     var consumedLibraryRequest by rememberSaveable(music) { mutableLongStateOf(0L) }
@@ -100,7 +110,6 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     }
     var consumedLinkRequest by rememberSaveable(music) { mutableStateOf<Long?>(null) }
     LaunchedEffect(music, initialLink, linkRequestId) {
-        vm.loadUserPlaylists(context)
         val newRequest = consumedLinkRequest != linkRequestId
         if (initialLink != null && (newRequest || (vm.results.value[music].isNullOrEmpty() && !vm.searching.value))) {
             consumedLinkRequest = linkRequestId
@@ -159,7 +168,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                 searchExpanded = !searchExpanded
                 if (searchExpanded) scope.launch { gridState.animateScrollToItem(0) }
             }
-            val accountLoggedIn = accountLoggedInState || accountInfo != null
+            val accountLoggedIn = accountLoggedInState
             if (!music && !de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 var pipOnLeave by remember {
                     mutableStateOf(
@@ -692,7 +701,6 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             onDismiss = { loginPanel = false },
             onSuccess = {
                 loginPanel = false
-                vm.refreshAccount(context)
                 vm.reconnect(context)
                 vm.loadHome(context, music, refresh = true)
             }
@@ -702,6 +710,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     if (accountPanel) {
         var importUrl by remember { mutableStateOf("") }
         var importing by remember { mutableStateOf(false) }
+        var signingOut by remember { mutableStateOf(false) }
 
         AlertDialog(
             containerColor = virtualAppPopup(),
@@ -710,7 +719,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        YouTubeAccountAvatar(info = accountInfo, loggedIn = accountLoggedInState, size = 56.dp)
+                        YouTubeAccountAvatar(info = accountInfo, loggedIn = accountLoggedInState, size = 56.dp, announceName = false)
                         Column(Modifier.weight(1f)) {
                             Text(
                                 accountInfo?.name ?: stringResource(I18nR.string.hc_account),
@@ -745,6 +754,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
 
                     if (!accountLoggedInState) Button(
                         onClick = { loginPanel = true },
+                        enabled = !signingOut,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(I18nR.string.hf_remote_sign_in))
@@ -764,26 +774,32 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         }
                     }
 
-                    TextButton(onClick = {
-                        val cookies = android.webkit.CookieManager.getInstance()
-                        listOf("https://youtube.com", "https://www.youtube.com", "https://music.youtube.com").forEach { origin ->
-                            cookies.getCookie(origin).orEmpty().split(';').map { it.substringBefore('=').trim() }.filter { it.isNotBlank() }.forEach { name ->
-                                cookies.setCookie(origin, "$name=; Max-Age=0; Path=/; Secure")
-                                cookies.setCookie(origin, "$name=; Max-Age=0; Path=/; Secure; Domain=.youtube.com")
-                            }
-                        }
+                    TextButton(enabled = !signingOut, onClick = {
+                        signingOut = true
+                        vm.clearAccountDisplay()
                         scope.launch {
-                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                de.mm20.launcher2.comms.youtube.YouTubeAccountManager.clear(context.applicationContext)
-                                cookies.flush()
-                            }
-                            vm.accountInfo.value = null
-                            vm.accountLoggedIn.value = false
-                            vm.userPlaylists.value = emptyList()
-                            vm.selectedPlaylistTracks.value = null
-                            vm.sessionExpired.value = false
-                            vm.results.value = emptyMap()
-                            vm.loadHome(context, music, refresh = true)
+                            try {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    // Clear the native session even if WebView cookie access is unavailable.
+                                    val cookies = runCatching { android.webkit.CookieManager.getInstance() }.getOrNull()
+                                    runCatching {
+                                        cookies?.let { jar ->
+                                            listOf("https://youtube.com", "https://www.youtube.com", "https://music.youtube.com").forEach { origin ->
+                                                jar.getCookie(origin).orEmpty().split(';').map { it.substringBefore('=').trim() }.filter { it.isNotBlank() }.forEach { name ->
+                                                    jar.setCookie(origin, "$name=; Max-Age=0; Path=/; Secure")
+                                                    jar.setCookie(origin, "$name=; Max-Age=0; Path=/; Secure; Domain=.youtube.com")
+                                                }
+                                            }
+                                        }
+                                    }
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        YouTubeAccountManager.clear(context.applicationContext)
+                                        runCatching { cookies?.flush() }
+                                    }
+                                }
+                                vm.results.value = emptyMap()
+                                vm.loadHome(context, music, refresh = true)
+                            } finally { signingOut = false }
                         }
                     }) { Text(stringResource(I18nR.string.hc_sign_out)) }
                     HorizontalDivider()
@@ -1117,17 +1133,30 @@ fun YouTubeMiniPlayer(vm: YouTubeViewModel, music: Boolean, onOpen: (Boolean) ->
 }
 
 /**
- * Signed-in avatar with initials fallback (brand accounts and photo-less
- * accounts included). Coil caches the Google-hosted photo; no auth header
- * is needed for avatar URLs.
+ * The active account name is announced once. Private profile images are not
+ * retained in Coil's disk/memory cache, and initials remain visible while an
+ * unavailable photo loads/fails. No session credentials are attached.
  */
 @Composable
 fun YouTubeAccountAvatar(
     info: de.mm20.launcher2.comms.youtube.YouTubeAccountInfo?,
     loggedIn: Boolean,
     size: androidx.compose.ui.unit.Dp,
+    announceName: Boolean = true,
 ) {
-    val description = info?.name ?: stringResource(I18nR.string.hc_account)
+    val visibleInfo = info.takeIf { loggedIn }
+    val description = visibleInfo?.name ?: stringResource(I18nR.string.hc_account)
+    val context = LocalContext.current
+    val avatarUrl = visibleInfo?.safeAvatarUrl
+    val request = remember(context, avatarUrl) {
+        avatarUrl?.let {
+            ImageRequest.Builder(context).data(it)
+                .diskCachePolicy(CachePolicy.DISABLED)
+                .memoryCachePolicy(CachePolicy.DISABLED)
+                .build()
+        }
+    }
+    var photoLoaded by remember(avatarUrl) { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .size(size)
@@ -1141,31 +1170,37 @@ fun YouTubeAccountAvatar(
                 color = if (loggedIn) TelosCyber.NeonGreen.copy(alpha = 0.7f)
                 else MaterialTheme.colorScheme.outline,
                 shape = CircleShape,
-            ),
+            )
+            .clearAndSetSemantics {
+                if (announceName) contentDescription = description
+            },
         contentAlignment = Alignment.Center,
     ) {
-        val avatarUrl = info?.avatarUrl
-        if (avatarUrl != null) {
-            AsyncImage(
-                model = avatarUrl,
-                contentDescription = description,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else if (info != null) {
+        if (!photoLoaded && visibleInfo != null) {
             Text(
-                info.initials,
+                visibleInfo.initials,
                 style = if (size >= 48.dp) MaterialTheme.typography.titleLarge
                 else MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-        } else {
+        } else if (visibleInfo == null) {
             Icon(
                 painter = painterResource(BaseR.drawable.person_24px),
-                contentDescription = description,
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(size * 0.55f),
+            )
+        }
+        if (request != null) {
+            AsyncImage(
+                model = request,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+                onLoading = { photoLoaded = false },
+                onSuccess = { photoLoaded = true },
+                onError = { photoLoaded = false },
             )
         }
     }
