@@ -6,17 +6,23 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.network.NetState
@@ -43,24 +49,51 @@ fun NetworkSettingsScreen() {
     val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
     val settings: NetworkSettings = koinInject()
     val engine: NetworkEngine = koinInject()
-    val s by settings.values.collectAsState()
-    val state by engine.state.collectAsState()
+    val s by settings.values.collectAsStateWithLifecycle()
+    val state by engine.state.collectAsStateWithLifecycle()
+
+    var openFailed by rememberSaveable { mutableStateOf(false) }
+    var showRestartConfirm by rememberSaveable { mutableStateOf(false) }
+    var restartRequested by rememberSaveable { mutableStateOf(false) }
 
     fun open(action: String) {
         try {
             context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            openFailed = false
         } catch (e: Exception) {
-            // no settings screen for this on the device
+            // No settings screen for this on the device: tell the user instead of failing silently.
+            openFailed = true
         }
     }
 
     val mtuLabelAuto = stringResource(I18nR.string.net_settings_mtu_auto)
 
-    var showFontDialog by remember { mutableStateOf(false) }
+    var showFontDialog by rememberSaveable { mutableStateOf(false) }
 
-    val networkBackStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
     PreferenceScreen(title = { Text(stringResource(I18nR.string.net_settings_title), modifier = Modifier.padding(horizontal = 16.dp)) }, bottomBar = { NetworkNavigationBar(NetworkSection.Settings) }) {
-        item { de.mm20.launcher2.ui.component.preferences.Preference(title = stringResource(I18nR.string.netproxy_title), onClick = { networkBackStack.add(NetworkProxiesRoute) }) }
+        if (openFailed) {
+            item {
+                Text(
+                    stringResource(I18nR.string.netui_b_settings_open_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        if (restartRequested) {
+            item {
+                Text(
+                    stringResource(I18nR.string.netui_b_settings_restart_requested),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        item { de.mm20.launcher2.ui.component.preferences.Preference(title = stringResource(I18nR.string.netproxy_title), onClick = { backStack.add(NetworkProxiesRoute) }) }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.per_app_font_size)) {
                 Preference(
@@ -134,18 +167,21 @@ fun NetworkSettingsScreen() {
                     value = s.stallOnNoNetwork,
                     onValueChanged = { settings.setStallOnNoNetwork(it) },
                 )
+                val mtuLabels = listOf(0, 1280, 1380, 1420, 1500).associateWith {
+                    if (it == 0) mtuLabelAuto else stringResource(I18nR.string.netui_b_settings_mtu_value, it)
+                }
                 ListPreference(
                     title = stringResource(I18nR.string.net_settings_mtu),
-                    items = listOf(0, 1280, 1380, 1420, 1500).map { (if (it == 0) mtuLabelAuto else it.toString()) to it },
+                    items = mtuLabels.entries.map { it.value to it.key },
                     value = s.mtu,
-                    summary = if (s.mtu == 0) mtuLabelAuto else s.mtu.toString(),
+                    summary = mtuLabels[s.mtu] ?: mtuLabelAuto,
                     onValueChanged = { settings.setMtu(it) },
                 )
                 Preference(
                     title = stringResource(I18nR.string.net_settings_apply),
                     summary = stringResource(I18nR.string.net_settings_apply_sum),
                     enabled = state is NetState.On,
-                    onClick = { engine.restart() },
+                    onClick = { showRestartConfirm = true },
                 )
             }
         }
@@ -188,19 +224,27 @@ fun NetworkSettingsScreen() {
                     value = s.logDns,
                     onValueChanged = { settings.setLogDns(it) },
                 )
+                val logMaxLabels = listOf(1000, 5000, 20000, 100000).associateWith {
+                    pluralStringResource(I18nR.plurals.netui_b_settings_log_max_value, it, it)
+                }
                 ListPreference(
                     title = stringResource(I18nR.string.net_settings_log_max),
-                    items = listOf(1000, 5000, 20000, 100000).map { it.toString() to it },
+                    items = logMaxLabels.entries.map { it.value to it.key },
                     value = s.logMaxEntries,
-                    summary = s.logMaxEntries.toString(),
+                    summary = logMaxLabels[s.logMaxEntries]
+                        ?: pluralStringResource(I18nR.plurals.netui_b_settings_log_max_value, s.logMaxEntries, s.logMaxEntries),
                     onValueChanged = { settings.setLogMaxEntries(it) },
                 )
                 val untilLimit = stringResource(I18nR.string.net_settings_log_days_limit)
+                val logDaysLabels = listOf(0, 1, 3, 7, 30, 90).associateWith {
+                    if (it == 0) untilLimit
+                    else pluralStringResource(I18nR.plurals.netui_b_settings_log_days_value, it, it)
+                }
                 ListPreference(
                     title = stringResource(I18nR.string.net_settings_log_days),
-                    items = listOf(0, 1, 3, 7, 30, 90).map { (if (it == 0) untilLimit else it.toString()) to it },
+                    items = logDaysLabels.entries.map { it.value to it.key },
                     value = s.logRetentionDays,
-                    summary = if (s.logRetentionDays == 0) untilLimit else s.logRetentionDays.toString(),
+                    summary = logDaysLabels[s.logRetentionDays] ?: untilLimit,
                     onValueChanged = { settings.setLogRetentionDays(it) },
                 )
             }
@@ -241,6 +285,28 @@ fun NetworkSettingsScreen() {
                 }
             }
         }
+    }
+
+    if (showRestartConfirm) {
+        AlertDialog(
+            onDismissRequest = { showRestartConfirm = false },
+            title = { Text(stringResource(I18nR.string.netui_b_settings_restart_title)) },
+            text = { Text(stringResource(I18nR.string.netui_b_settings_restart_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRestartConfirm = false
+                        restartRequested = true
+                        engine.restart()
+                    },
+                ) { Text(stringResource(I18nR.string.netui_b_settings_restart_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRestartConfirm = false }) {
+                    Text(stringResource(I18nR.string.netui_b_cancel))
+                }
+            },
+        )
     }
 
     if (showFontDialog) {

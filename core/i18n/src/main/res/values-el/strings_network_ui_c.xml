@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_c_loading">Φόρτωση…</string>
+    <string name="netui_c_copied">Αντιγράφηκε</string>
+    <string name="netui_c_clear_search">Καθαρισμός αναζήτησης</string>
+    <string name="netui_c_no_results">Κανένα αποτέλεσμα δεν ταιριάζει με την αναζήτηση ή τα φίλτρα.</string>
+    <string name="netui_c_show">Εμφάνιση</string>
+    <string name="netui_c_hide">Απόκρυψη</string>
+    <string name="netui_c_active">Ενεργό</string>
+    <string name="netui_c_inactive">Ανενεργό</string>
+    <string name="netui_c_retry">Δοκιμή ξανά</string>
+    <string name="netui_c_enable">Ενεργοποίηση</string>
+    <string name="netui_c_nextdns_profile_hint">Αναγνωριστικό προφίλ 6 χαρακτήρων</string>
+    <string name="netui_c_nextdns_profile_invalid">Το αναγνωριστικό προφίλ πρέπει να έχει 6 χαρακτήρες.</string>
+    <string name="netui_c_nextdns_key_hint">Δεν εμφανίζεται ξανά μετά τη σύνδεση.</string>
+    <string name="netui_c_nextdns_browser_error">Δεν ήταν δυνατό το άνοιγμα του browser. Επισκεφθείτε χειροκίνητα το %1$s.</string>
+    <string name="netui_c_nextdns_forget_body">Αυτό αφαιρεί τα αποθηκευμένα διαπιστευτήρια NextDNS από αυτή τη συσκευή. Το ίδιο το προφίλ NextDNS δεν διαγράφεται.</string>
+    <string name="netui_c_nextdns_domain_hint">Παράδειγμα: example.com</string>
+    <string name="netui_c_nextdns_rule_state">%1$s, %2$s</string>
+    <string name="netui_c_autoconnect_loading">Φόρτωση σύνδεσης NextDNS…</string>
+    <string name="netui_c_autoconnect_error">Η σελίδα NextDNS δεν φορτώθηκε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="netui_c_email_invalid">Εισαγάγετε έγκυρη διεύθυνση email.</string>
+    <string name="netui_c_ts_loading">Φόρτωση κατάστασης Tailscale…</string>
+    <string name="netui_c_ts_load_error">Δεν ήταν δυνατή η ανάγνωση της κατάστασης Tailscale.</string>
+    <string name="netui_c_ts_no_peers">Δεν υπάρχουν peers για εμφάνιση.</string>
+    <string name="netui_c_ts_search">Αναζήτηση peers</string>
+    <string name="netui_c_ts_disconnect_title">Αποσύνδεση Tailscale;</string>
+    <string name="netui_c_ts_disconnect_body">Τα peers δεν θα είναι πλέον προσβάσιμα μέσω Tailscale μέχρι να συνδεθείτε ξανά.</string>
+    <string name="netui_c_ts_copy_peer">Αντιγραφή διεύθυνσης για %1$s</string>
+    <string name="netui_c_wg_dns_placeholder">π.χ. 45.90.28.0 (NextDNS)</string>
+    <string name="netui_c_wg_dns_hint">Προαιρετικό. Αφήστε κενό για να κρατήσετε το DNS της διαμόρφωσης.</string>
+    <string name="netui_c_wg_dns_invalid">Εισαγάγετε έγκυρη διεύθυνση IP ή hostname.</string>
+    <string name="netui_c_wg_clipboard_confirm_title">Εισαγωγή από το πρόχειρο;</string>
+    <string name="netui_c_wg_clipboard_confirm_body">Αυτή η διαμόρφωση περιέχει ιδιωτικό κλειδί. Εισαγάγετέ την μόνο αν την αντιγράψατε από αξιόπιστη πηγή. Αν υπάρχει tunnel με το ίδιο όνομα, ελέγξτε το αποτέλεσμα μετά την εισαγωγή.</string>
+    <string name="netui_c_wg_import">Εισαγωγή</string>
+    <string name="netui_c_rule_on">Ενεργό</string>
+    <string name="netui_c_rule_off">Ανενεργό</string>
+    <string name="netui_c_rule_allowed">Επιτρέπεται</string>
+    <string name="netui_c_rule_blocked">Αποκλείεται</string>
+    <string name="netui_c_rule_state">%1$s: %2$s</string>
+    <string name="netui_c_grid_bypass_title">Παράκαμψη firewall;</string>
+    <string name="netui_c_grid_bypass_body">Αυτή η εφαρμογή θα παρακάμπτει τους κανόνες του firewall. Συνεχίστε μόνο αν την εμπιστεύεστε.</string>
+    <string name="netui_c_grid_exclude_title">Εξαίρεση από το VPN;</string>
+    <string name="netui_c_grid_exclude_body">Η κίνηση αυτής της εφαρμογής θα περνά εκτός VPN και δεν θα προστατεύεται από αυτό.</string>
+</resources>

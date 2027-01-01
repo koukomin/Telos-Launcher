@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_a_stop_title">Διακοπή προστασίας δικτύου;</string>
+    <string name="netui_a_stop_body">Η σήραγγα VPN θα αποσυνδεθεί και η κίνηση δεν θα φιλτράρεται ούτε θα δρομολογείται πλέον μέσω του Telos.</string>
+    <string name="netui_a_stats_loading">Φόρτωση στατιστικών κίνησης…</string>
+    <string name="netui_a_stats_empty">Δεν έχει καταγραφεί κίνηση σε αυτή την περίοδο ακόμη.</string>
+    <string name="netui_a_stats_search">Αναζήτηση εφαρμογών</string>
+    <string name="netui_a_stats_search_clear">Εκκαθάριση αναζήτησης</string>
+    <string name="netui_a_stats_search_empty">Καμία εφαρμογή δεν ταιριάζει με την αναζήτηση.</string>
+    <string name="netui_a_stats_share_desc">%1$s: %2$d%% της συνολικής κίνησης</string>
+    <string name="netui_a_extvpn_active_desc">%1$s ενεργό, διεπαφή %2$s</string>
+    <string name="netui_a_extvpn_rates_desc">Λήψη %1$s, αποστολή %2$s</string>
+    <string name="netui_a_extvpn_dns_state">Λειτουργία συγχρονισμού DNS: %1$s. Πάτημα για αλλαγή.</string>
+    <string name="netui_a_traffic_graph_desc">Γράφημα ζωντανής κίνησης. Λήψη %1$s, αποστολή %2$s.</string>
+    <string name="netui_a_traffic_graph_empty">Γράφημα ζωντανής κίνησης. Δεν υπάρχουν ακόμη δείγματα.</string>
+    <string name="netui_a_gauge_desc">Τρέχουσα ταχύτητα: %1$s</string>
+    <string name="netui_a_gauge_idle">Μετρητής ταχύτητας. Δεν υπάρχει ακόμη μέτρηση.</string>
+    <string name="netui_a_sparkline_desc">Γράφημα ταχύτητας. Μέγιστη λήψη %1$s Mbps, μέγιστη αποστολή %2$s Mbps.</string>
+    <string name="netui_a_server_search">Αναζήτηση διακομιστών</string>
+    <string name="netui_a_server_search_empty">Κανένας διακομιστής δεν ταιριάζει με την αναζήτηση.</string>
+    <string name="netui_a_expanded">Αναπτυγμένο</string>
+    <string name="netui_a_collapsed">Συμπτυγμένο</string>
+    <string name="netui_a_mbps">%1$s Mbps</string>
+    <string name="netui_a_ms">%1$s ms</string>
+</resources>

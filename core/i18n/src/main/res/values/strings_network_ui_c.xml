@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netui_c_loading">Loading…</string>
+    <string name="netui_c_copied">Copied</string>
+    <string name="netui_c_clear_search">Clear search</string>
+    <string name="netui_c_no_results">No results match your search or filters.</string>
+    <string name="netui_c_show">Show</string>
+    <string name="netui_c_hide">Hide</string>
+    <string name="netui_c_active">Active</string>
+    <string name="netui_c_inactive">Inactive</string>
+    <string name="netui_c_retry">Retry</string>
+    <string name="netui_c_enable">Enable</string>
+    <string name="netui_c_nextdns_profile_hint">6-character profile ID</string>
+    <string name="netui_c_nextdns_profile_invalid">Profile ID must be 6 characters.</string>
+    <string name="netui_c_nextdns_key_hint">Never shown again after you connect.</string>
+    <string name="netui_c_nextdns_browser_error">Could not open the browser. Visit %1$s manually.</string>
+    <string name="netui_c_nextdns_forget_body">This removes the saved NextDNS credentials from this device. Your NextDNS profile itself is not deleted.</string>
+    <string name="netui_c_nextdns_domain_hint">Example: example.com</string>
+    <string name="netui_c_nextdns_rule_state">%1$s, %2$s</string>
+    <string name="netui_c_autoconnect_loading">Loading NextDNS sign-in…</string>
+    <string name="netui_c_autoconnect_error">The NextDNS page could not be loaded. Check your connection and try again.</string>
+    <string name="netui_c_email_invalid">Enter a valid email address.</string>
+    <string name="netui_c_ts_loading">Loading Tailscale status…</string>
+    <string name="netui_c_ts_load_error">Could not read Tailscale status.</string>
+    <string name="netui_c_ts_no_peers">No peers to show.</string>
+    <string name="netui_c_ts_search">Search peers</string>
+    <string name="netui_c_ts_disconnect_title">Disconnect Tailscale?</string>
+    <string name="netui_c_ts_disconnect_body">Peers will no longer be reachable through Tailscale until you reconnect.</string>
+    <string name="netui_c_ts_copy_peer">Copy address for %1$s</string>
+    <string name="netui_c_wg_dns_placeholder">e.g. 45.90.28.0 (NextDNS)</string>
+    <string name="netui_c_wg_dns_hint">Optional. Leave empty to keep the configuration DNS.</string>
+    <string name="netui_c_wg_dns_invalid">Enter a valid IP address or hostname.</string>
+    <string name="netui_c_wg_clipboard_confirm_title">Import from clipboard?</string>
+    <string name="netui_c_wg_clipboard_confirm_body">This configuration contains a private key. Only import it if you copied it from a trusted source. If a tunnel with the same name exists, check the result after importing.</string>
+    <string name="netui_c_wg_import">Import</string>
+    <string name="netui_c_rule_on">On</string>
+    <string name="netui_c_rule_off">Off</string>
+    <string name="netui_c_rule_allowed">Allowed</string>
+    <string name="netui_c_rule_blocked">Blocked</string>
+    <string name="netui_c_rule_state">%1$s: %2$s</string>
+    <string name="netui_c_grid_bypass_title">Bypass firewall?</string>
+    <string name="netui_c_grid_bypass_body">This app will bypass firewall rules. Only continue if you trust it.</string>
+    <string name="netui_c_grid_exclude_title">Exclude from VPN?</string>
+    <string name="netui_c_grid_exclude_body">This app\'s traffic will go outside the VPN and will not be protected by it.</string>
+</resources>

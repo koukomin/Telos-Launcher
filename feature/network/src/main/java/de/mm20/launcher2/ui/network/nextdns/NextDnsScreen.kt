@@ -20,8 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,6 +52,7 @@ fun NextDnsScreen() {
     var profile by rememberSaveable { mutableStateOf("") }
     // Account-wide API keys never enter saved instance state or the ViewModel.
     var key by remember { mutableStateOf("") }
+    var keyVisible by remember { mutableStateOf(false) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("nextdns.tab", 0)
     val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
@@ -153,23 +160,75 @@ fun NextDnsScreen() {
                             }) { Text(stringResource(I18nR.string.hc_account)) }
                         }
                         if (browserError) {
-                            Text("my.nextdns.io/account", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                stringResource(I18nR.string.netui_c_nextdns_browser_error, "my.nextdns.io/account"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                            )
                         }
                         Text(stringResource(I18nR.string.nd_setup_instructions), style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(profile, { profile = it.trim() }, enabled = !state.loading,
-                            label = { Text(stringResource(I18nR.string.nd_profile)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            label = { Text(stringResource(I18nR.string.nd_profile)) }, singleLine = true,
+                            isError = profile.isNotEmpty() && profile.length != 6,
+                            supportingText = {
+                                Text(
+                                    stringResource(
+                                        if (profile.isNotEmpty() && profile.length != 6) {
+                                            I18nR.string.netui_c_nextdns_profile_invalid
+                                        } else {
+                                            I18nR.string.netui_c_nextdns_profile_hint
+                                        },
+                                    ),
+                                )
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
+                            modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(key, { key = it }, enabled = !state.loading,
                             label = { Text(stringResource(I18nR.string.nd_key)) }, singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                        Button(enabled = !state.loading && profile.length == 6 && key.isNotBlank(), onClick = {
-                            vm.connect(profile, key)
-                            key = ""
-                        }) { Text(stringResource(I18nR.string.nd_connect)) }
+                            supportingText = { Text(stringResource(I18nR.string.netui_c_nextdns_key_hint)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                            visualTransformation = if (keyVisible) VisualTransformation.None
+                            else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                TextButton(onClick = { keyVisible = !keyVisible }) {
+                                    Text(
+                                        stringResource(
+                                            if (keyVisible) I18nR.string.netui_c_hide
+                                            else I18nR.string.netui_c_show,
+                                        ),
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth())
+                        Button(
+                            enabled = !state.loading && profile.length == 6 && key.isNotBlank(),
+                            onClick = {
+                                vm.connect(profile, key)
+                                key = ""
+                                keyVisible = false
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text(stringResource(I18nR.string.nd_connect)) }
                     }
-                    if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if (state.dnsApplied) Text(stringResource(I18nR.string.nd_applied), color = MaterialTheme.colorScheme.primary)
-                    state.error?.let { Text(stringResource(errorString(it)), color = MaterialTheme.colorScheme.error) }
+                    if (state.loading) {
+                        val loadingLabel = stringResource(I18nR.string.netui_c_loading)
+                        LinearProgressIndicator(
+                            Modifier.fillMaxWidth().semantics { contentDescription = loadingLabel },
+                        )
+                    }
+                    if (state.dnsApplied) Text(
+                        stringResource(I18nR.string.nd_applied),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    state.error?.let {
+                        Text(
+                            stringResource(errorString(it)),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                        )
+                    }
                 }
             }
         }
@@ -212,6 +271,17 @@ fun NextDnsScreen() {
                         }
                     } else if (tab != 4) {
                         OutlinedTextField(query, { query = it.take(250) }, label = { Text(stringResource(I18nR.string.hc_search)) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Search),
+                            trailingIcon = if (query.isEmpty()) null else {
+                                {
+                                    IconButton(onClick = { query = "" }) {
+                                        Icon(
+                                            painterResource(BaseR.drawable.close_24px),
+                                            stringResource(I18nR.string.netui_c_clear_search),
+                                        )
+                                    }
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth())
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (tab == 0) FilterChip(blockedOnly, onClick = { blockedOnly = !blockedOnly; vm.refresh(query, if (blockedOnly) "blocked" else null) }, label = { Text(stringResource(I18nR.string.nd_denylist)) })
@@ -224,7 +294,15 @@ fun NextDnsScreen() {
             when (tab) {
                 0 -> {
                     if (state.logs.isEmpty() && !state.loading) {
-                        item { Text(stringResource(I18nR.string.nd_empty), Modifier.padding(20.dp)) }
+                        item {
+                            Text(
+                                stringResource(
+                                    if (query.isNotBlank() || blockedOnly) I18nR.string.netui_c_no_results
+                                    else I18nR.string.nd_empty,
+                                ),
+                                Modifier.padding(20.dp),
+                            )
+                        }
                     }
                     itemsIndexed(state.logs, key = { index, log -> "${log.timestamp}:${log.domain}:$index" }) { _, log ->
                         Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -272,7 +350,15 @@ fun NextDnsScreen() {
                 }
                 1, 2 -> {
                     if (visibleRules.isEmpty() && !state.loading) {
-                        item { Text(stringResource(I18nR.string.nd_empty), Modifier.padding(20.dp)) }
+                        item {
+                            Text(
+                                stringResource(
+                                    if (query.isNotBlank()) I18nR.string.netui_c_no_results
+                                    else I18nR.string.nd_empty,
+                                ),
+                                Modifier.padding(20.dp),
+                            )
+                        }
                     }
                     items(visibleRules, key = { "$tab:${it.id}" }) { rule ->
                         Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -283,10 +369,21 @@ fun NextDnsScreen() {
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    val ruleDescription = stringResource(
+                                        I18nR.string.netui_c_nextdns_rule_state,
+                                        rule.id,
+                                        stringResource(
+                                            if (rule.active) I18nR.string.netui_c_active
+                                            else I18nR.string.netui_c_inactive,
+                                        ),
+                                    )
                                     Switch(
                                         rule.active,
                                         onCheckedChange = { vm.toggle(tab == 1, rule.id, it) },
                                         enabled = !state.loading,
+                                        modifier = Modifier.semantics {
+                                            contentDescription = ruleDescription
+                                        },
                                     )
                                     TextButton(
                                         enabled = !state.loading,
@@ -445,6 +542,7 @@ fun NextDnsScreen() {
                     { rewriteName = it.take(253) },
                     label = { Text(stringResource(I18nR.string.net_dns_field_name)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -452,6 +550,7 @@ fun NextDnsScreen() {
                     { rewriteContent = it.take(253) },
                     label = { Text(stringResource(I18nR.string.net_dns_detail_address)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -460,7 +559,7 @@ fun NextDnsScreen() {
             TextButton(
                 enabled = !state.loading && rewriteName.isNotBlank() && rewriteContent.isNotBlank(),
                 onClick = {
-                    vm.addRewrite(rewriteName, rewriteContent)
+                    vm.addRewrite(rewriteName.trim(), rewriteContent.trim())
                     editRewrite = false
                 },
             ) { Text(stringResource(I18nR.string.hc_save)) }
@@ -491,8 +590,31 @@ fun NextDnsScreen() {
             },
         )
     }
-    if (forget) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { forget = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_disconnect))  } }, text = { Text(state.profileId.orEmpty()) },
-        confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.disconnect(); key = ""; settings = false; forget = false }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { forget = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
+    if (forget) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { forget = false },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.nd_disconnect)) } },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!state.profileId.isNullOrBlank()) Text(state.profileId.orEmpty())
+                Text(stringResource(I18nR.string.netui_c_nextdns_forget_body))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !state.loading,
+                onClick = {
+                    vm.disconnect(); key = ""; keyVisible = false; settings = false; forget = false
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(I18nR.string.nd_disconnect), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = {
+            TextButton(onClick = { forget = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(I18nR.string.hc_cancel))
+            }
+        },
+    )
     if (showPasswordFallback) {
         NextDnsPasswordLoginDialog(
             onSubmit = { email, password ->
@@ -564,10 +686,18 @@ private fun EditDomainDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("${stringResource(I18nR.string.nd_profile)}: $profileId")
                 Text(stringResource(I18nR.string.nd_intro))
-                OutlinedTextField(domain, { domain = it }, label = { Text(stringResource(I18nR.string.nd_domain)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    domain, { domain = it.trim() },
+                    label = { Text(stringResource(I18nR.string.nd_domain)) },
+                    supportingText = { Text(stringResource(I18nR.string.netui_c_nextdns_domain_hint)) },
+                    singleLine = true,
+                    enabled = !loading,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(editAllow, onClick = { editAllow = true }, label = { Text(stringResource(I18nR.string.nd_allow)) })
-                    FilterChip(!editAllow, onClick = { editAllow = false }, label = { Text(stringResource(I18nR.string.nd_deny)) })
+                    FilterChip(editAllow, onClick = { editAllow = true }, enabled = !loading, label = { Text(stringResource(I18nR.string.nd_allow)) })
+                    FilterChip(!editAllow, onClick = { editAllow = false }, enabled = !loading, label = { Text(stringResource(I18nR.string.nd_deny)) })
                 }
             }
         },
