@@ -30,6 +30,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,7 +76,9 @@ fun SearchablePicker(
         }
         if (viewModel.items.isEmpty() && viewModel.searchQuery.isNotBlank()) {
             item {
-                de.mm20.launcher2.ui.component.SearchEmptyState(query = viewModel.searchQuery.trim())
+                Box(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+                    de.mm20.launcher2.ui.component.SearchEmptyState(query = viewModel.searchQuery.trim())
+                }
             }
         }
         itemsIndexed(viewModel.items) { i, it ->
@@ -114,7 +121,8 @@ fun SearchablePicker(
 
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .semantics { this.selected = selected },
                 shape = shape,
                 color = background,
                 contentColor = foreground,

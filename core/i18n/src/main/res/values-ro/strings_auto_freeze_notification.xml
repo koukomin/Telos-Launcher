@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Amână 1 oră</string>
+    <string name="freeze_ready_action_open_list">Deschide lista</string>
+    <string name="freeze_ready_notification_text_v2">Atinge pentru a deschide lista de înghețare</string>
+    <string name="freeze_result_title">Înghețare automată</string>
+    <string name="freeze_result_text">%1$d înghețate, %2$d eșuate</string>
+    <string name="freeze_result_none">Nimic de înghețat acum</string>
+    <string name="freeze_snoozed_text">Înghețarea automată amânată până la %1$s</string>
+</resources>

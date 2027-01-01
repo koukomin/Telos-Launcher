@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">應用程式抽屜背景模糊程度</string>
+    <string name="preference_drawer_background_color">應用程式抽屜背景色彩</string>
+    <string name="preference_drawer_background_opacity">應用程式抽屜背景不透明度</string>
+</resources>

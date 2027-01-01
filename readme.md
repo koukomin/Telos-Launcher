@@ -31,7 +31,7 @@ Telos is a personal fork of [Kvaesitso](https://github.com/MM2-0/Kvaesitso). It 
 
 [**Documentation**](https://koukomin.github.io/Telos-Launcher/) &nbsp;|&nbsp; [**Download**](https://github.com/koukomin/Telos-Launcher/releases) &nbsp;|&nbsp; [**The launcher**](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/) &nbsp;|&nbsp; [**Built-in apps**](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/) &nbsp;|&nbsp; [**Changelog**](CHANGELOG.md)
 
-Stable phone APKs use the version in `version.properties`. Check the [release assets](https://github.com/koukomin/Telos-Launcher/releases/latest) for downloads.
+`version.properties` identifies the Android source version. Published APKs may lag behind it until the release checks pass. Check the [latest published stable Android release](https://github.com/koukomin/Telos-Launcher/releases/latest) for downloads.
 
 </div>
 
@@ -75,7 +75,7 @@ Android 8.0 (API 26) or newer. Some features require a newer Android version. St
 | --- | --- |
 | `telos-arm64-v8a.apk` | Most modern Android devices (64-bit ARM) |
 | `telos-armeabi-v7a.apk` | Older devices running 32-bit ARM Android |
-| `telos-x86_64.apk` | x86_64 Android VM, if published; not an ARM phone |
+| `telos-x86_64.apk` | x86_64 Android VM; not an ARM phone |
 
 - [Stable releases](https://github.com/koukomin/Telos-Launcher/releases/latest)
 - [Add to Obtainium](https://obtainium.imranr.dev/add?url=https://github.com/koukomin/Telos-Launcher)
@@ -83,7 +83,9 @@ Android 8.0 (API 26) or newer. Some features require a newer Android version. St
 - [Installation and first steps](docs/docs/user-guide/index.md)
 - [Update troubleshooting](docs/docs/user-guide/troubleshooting/update-not-installed.md)
 
-Do not install an `.idsig` sidecar or desktop package on your phone. A debug build is a separate application and is not an update to the stable APK. Back up before changing variants or uninstalling.
+The new Android release inventory includes all three APKs, their `.apk.idsig` sidecars and `SHA256SUMS.txt`. Download from one published tag and compare the APK SHA-256 with that release's manifest. Do not install an `.idsig` sidecar or desktop package on your phone. A debug build is a separate application and is not an update to the stable APK. Back up before changing variants or uninstalling.
+
+Desktop VM and Native Linux DE installers are released separately from Android. New Android release notes link to the latest verified installers available at publication. See [all releases](https://github.com/koukomin/Telos-Launcher/releases) for later desktop versions (`desktop-v2.0.*` and `linux-de-v2.0.*`). New VM packages fetch the matching verified Android APK at runtime rather than bundling one.
 
 ## Development screenshots
 

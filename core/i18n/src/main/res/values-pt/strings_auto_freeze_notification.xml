@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Adiar 1 h</string>
+    <string name="freeze_ready_action_open_list">Abrir lista</string>
+    <string name="freeze_ready_notification_text_v2">Toque para abrir a lista de congelamento</string>
+    <string name="freeze_result_title">Congelamento automático</string>
+    <string name="freeze_result_text">%1$d congeladas, %2$d falharam</string>
+    <string name="freeze_result_none">Nada para congelar agora</string>
+    <string name="freeze_snoozed_text">Congelamento automático adiado até %1$s</string>
+</resources>

@@ -36,7 +36,8 @@ object CalcEngine {
     class CalcException(message: String) : Exception(message)
 
     fun evaluate(expression: String, degrees: Boolean): Double =
-        Parser(expression, degrees).parse()
+        if (expression.length > 4096) throw CalcException("Too long")
+        else Parser(expression, degrees).parse()
 
     fun evaluateOrNull(expression: String, degrees: Boolean): Double? =
         try {
@@ -82,6 +83,10 @@ object CalcEngine {
             return value
         }
 
+        // A later operation (for example NaN^0 or infinity^0) must not hide an invalid intermediate.
+        private fun finite(value: Double): Double =
+            value.takeIf { it.isFinite() } ?: throw CalcException("Non-finite result")
+
         private fun peek(): Char? = s.getOrNull(pos)
 
         private fun accept(c: Char): Boolean {
@@ -99,7 +104,7 @@ object CalcEngine {
                 val (right, rightPct) = term()
                 // 200 + 10% -> 200 + 20
                 val operand = if (rightPct) left * right else right
-                left = if (op == '+') left + operand else left - operand
+                left = finite(if (op == '+') left + operand else left - operand)
                 pct = false
             }
             return left to pct
@@ -113,12 +118,12 @@ object CalcEngine {
                     c == '*' || c == '/' -> {
                         pos++
                         val (right, _) = unary()
-                        left = if (c == '*') left * right else left / right
+                        left = finite(if (c == '*') left * right else left / right)
                         pct = false
                     }
                     startsOperand(c) -> {
                         val (right, _) = unary()
-                        left *= right
+                        left = finite(left * right)
                         pct = false
                     }
                     else -> break
@@ -141,13 +146,13 @@ object CalcEngine {
             val (base, pct) = postfix()
             if (accept('^')) {
                 val (exponent, _) = nested { unary() }
-                return base.pow(exponent) to false
+                return finite(base.pow(exponent)) to false
             }
             return base to pct
         }
 
         private fun postfix(): Pair<Double, Boolean> {
-            var value = primary()
+            var value = finite(primary())
             var pct = false
             while (true) {
                 when {
@@ -183,7 +188,7 @@ object CalcEngine {
                 accept(')')
                 return v
             }
-            return power().first
+            return nested { power().first }
         }
 
         private fun number(): Double {
@@ -203,18 +208,25 @@ object CalcEngine {
         private fun identifier(): Double {
             val start = pos
             while (peek()?.let { it.isLetter() && it != 'π' } == true) pos++
-            if (s.substring(start, pos) == "log" && peek() == '2') pos++
+            if (s.substring(start, pos).equals("log", ignoreCase = true) && peek() == '2') pos++
             val name = s.substring(start, pos).lowercase()
             if (name == "e") return Math.E
             if (name == "pi") return PI
             val arg = operandOfFunction()
             val rad = if (degrees) Math.toRadians(arg) else arg
+            // Snap exact cardinal angles only. A fixed epsilon on the result erases legitimate
+            // tiny values and misclassifies valid angles near, but not at, a tangent asymptote.
+            val halfTurn = if (degrees) 180.0 else PI
+            val atHalfTurn = arg % halfTurn == 0.0
+            val atQuarterTurn = abs(arg % halfTurn) == halfTurn / 2
             return when (name) {
-                "sin" -> snapZero(sin(rad))
-                "cos" -> snapZero(cos(rad))
-                // tan is undefined at odd multiples of a quarter turn; the raw value there is
-                // huge floating-point noise (tan(90°) = 1.6E16), not a result.
-                "tan" -> if (abs(cos(rad)) < 1e-14) throw CalcException("tan undefined") else snapZero(tan(rad))
+                "sin" -> if (atHalfTurn) 0.0 else sin(rad)
+                "cos" -> if (atQuarterTurn) 0.0 else cos(rad)
+                "tan" -> when {
+                    atQuarterTurn -> throw CalcException("tan undefined")
+                    atHalfTurn -> 0.0
+                    else -> tan(rad)
+                }
                 "asin" -> asin(arg).let { if (degrees) Math.toDegrees(it) else it }
                 "acos" -> acos(arg).let { if (degrees) Math.toDegrees(it) else it }
                 "atan" -> atan(arg).let { if (degrees) Math.toDegrees(it) else it }
@@ -231,9 +243,6 @@ object CalcEngine {
                 else -> throw CalcException("Unknown function $name")
             }
         }
-
-        /** sin(180°) is 1.2E-16 in floating point, but 0 for the user */
-        private fun snapZero(v: Double) = if (abs(v) < 1e-14) 0.0 else v
 
         private companion object {
             const val MAX_DEPTH = 64

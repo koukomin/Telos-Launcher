@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Αναβολή 1 ώρα</string>
+    <string name="freeze_ready_action_open_list">Άνοιγμα λίστας</string>
+    <string name="freeze_ready_notification_text_v2">Πατήστε για άνοιγμα της λίστας παγώματος</string>
+    <string name="freeze_result_title">Αυτόματο πάγωμα</string>
+    <string name="freeze_result_text">%1$d πάγωσαν, %2$d απέτυχαν</string>
+    <string name="freeze_result_none">Τίποτα για πάγωμα αυτή τη στιγμή</string>
+    <string name="freeze_snoozed_text">Αναβολή αυτόματου παγώματος έως %1$s</string>
+</resources>

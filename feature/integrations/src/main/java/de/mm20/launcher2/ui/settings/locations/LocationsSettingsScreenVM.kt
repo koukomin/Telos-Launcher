@@ -28,10 +28,6 @@ class LocationsSettingsScreenVM : ViewModel(), KoinComponent {
     val osmLocations = settings.osmLocations
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    fun setOsmLocations(osmLocations: Boolean) {
-        settings.setOsmLocations(osmLocations)
-    }
-
     val measurementSystem = settings.measurementSystem
         .map { ms ->
             if (ms == MeasurementSystem.System) {

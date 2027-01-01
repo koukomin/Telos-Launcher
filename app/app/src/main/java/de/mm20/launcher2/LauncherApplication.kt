@@ -209,7 +209,13 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak.start(this)
         launch(Dispatchers.IO) { de.mm20.launcher2.ui.system.restoreSystemAppOps(this@LauncherApplication) }
         launch(Dispatchers.IO) {
-            runCatching { get<de.mm20.launcher2.appmanagement.battery.BatteryPolicy>().start() }
+            runCatching {
+                get<de.mm20.launcher2.appmanagement.battery.BatteryPolicy>().start {
+                    // The actual queue state also covers downloads running before the foreground
+                    // service starts, including connecting, verifying and torrent seeding.
+                    get<de.mm20.launcher2.downloads.DownloadManager>().tasks.value.any { it.state.isActive }
+                }
+            }
         }
 
         // Reconcile an old call notification after a process crash; Telecom is queried off Main.

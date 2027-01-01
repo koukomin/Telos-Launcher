@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">Stile del tema</string>
+    <string name="preference_theme_style_calm_summary">Tonalità neutre calde, un colore di accento e forme morbide</string>
+    <string name="preference_theme_style_mono_summary">Bianco, nero e un colore di segnalazione</string>
+    <string name="preference_theme_style_liquid_summary">Navigazione e barre degli strumenti con effetto vetro</string>
+    <string name="preference_theme_style_legacy_summary">Il classico look cyber, inclusi i temi personalizzati</string>
+    <string name="preference_theme_accent">Colore di accento</string>
+    <string name="preference_theme_accent_dynamic">Dallo sfondo</string>
+    <string name="preference_theme_accent_static">Colore fisso</string>
+    <string name="preference_theme_dark_variant">Superfici scure</string>
+    <string name="preference_theme_dark_soft">Scuro tenue</string>
+    <string name="preference_theme_dark_oled">Nero OLED</string>
+    <string name="preference_theme_glass">Effetti vetro</string>
+    <string name="preference_theme_glass_summary">Barre flottanti sfocate sullo sfondo</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">تجميد الآن</string>
+    <string name="freeze_ready_notification_channel">جاهز للتجميد</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="zero">%1$d تطبيقات جاهزة للتجميد</item>
+        <item quantity="one">%1$d تطبيق جاهز للتجميد</item>
+        <item quantity="two">%1$d تطبيقان جاهزان للتجميد</item>
+        <item quantity="few">%1$d تطبيقات جاهزة للتجميد</item>
+        <item quantity="many">%1$d تطبيقًا جاهزًا للتجميد</item>
+        <item quantity="other">%1$d تطبيقًا جاهزًا للتجميد</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">التجميد عبر Island</string>
+    <string name="freeze_island_notification_title">انقر لتجميد التطبيقات</string>
+    <string name="freeze_island_notification_text">عدد التطبيقات الجاهزة للتجميد في Island: %d – يمنع Android التطبيقات من تنفيذ ذلك بنفسها في الخلفية، لذا يلزم النقر</string>
+</resources>

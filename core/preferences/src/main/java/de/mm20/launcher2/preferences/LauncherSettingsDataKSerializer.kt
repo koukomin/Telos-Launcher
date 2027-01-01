@@ -14,6 +14,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
+import de.mm20.launcher2.preferences.migrations.fillMissingDedupFields
 
 /**
  * Keeps [LauncherSettingsData]'s on-disk JSON shape flat (every setting at the top level, exactly
@@ -96,7 +97,7 @@ internal object LauncherSettingsDataKSerializer : KSerializer<LauncherSettingsDa
         val json = jsonDecoder.json
         val obj: JsonObject = jsonDecoder.decodeJsonElement().jsonObject
         val schemaVersion = (obj["schemaVersion"] as? JsonPrimitive)?.int ?: 10
-        return LauncherSettingsData(
+        val data = LauncherSettingsData(
             schemaVersion = schemaVersion,
             ui = json.decodeFromJsonElement(UiGroup.serializer(), obj),
             wallpaper = json.decodeFromJsonElement(WallpaperGroup.serializer(), obj),
@@ -148,5 +149,8 @@ internal object LauncherSettingsDataKSerializer : KSerializer<LauncherSettingsDa
             comms = json.decodeFromJsonElement(CommsGroup.serializer(), obj),
             linkRouter = json.decodeFromJsonElement(LinkRouterGroup.serializer(), obj),
         )
+        // Only the flat serialized keys tell us whether a canonical setting has been
+        // explicitly persisted. A default value is not evidence that it is untouched.
+        return fillMissingDedupFields(data, obj.keys)
     }
 }

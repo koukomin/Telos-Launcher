@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Bekukan sekarang</string>
+    <string name="freeze_ready_notification_channel">Siap dibekukan</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">%1$d aplikasi siap dibekukan</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Bekukan melalui Island</string>
+    <string name="freeze_island_notification_title">Ketuk untuk membekukan aplikasi</string>
+    <string name="freeze_island_notification_text">%d aplikasi siap dibekukan di Island – Android mencegah aplikasi melakukannya sendiri di latar belakang, sehingga perlu diketuk</string>
+</resources>

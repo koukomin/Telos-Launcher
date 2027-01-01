@@ -32,13 +32,16 @@ public static class SecretStore
 
         if (PlatformInfo.IsMacOS)
         {
-            RunWithInput("security", new[] { "add-generic-password", "-U", "-s", ServiceName, "-a", AccountName, "-w", plain }, null);
-            return "os-keychain";
+            // NOTE: `-w <password>` is visible in the process list; moving it to
+            // stdin needs on-device verification of `security -i` quoting.
+            return RunWithInput("security", new[] { "add-generic-password", "-U", "-s", ServiceName, "-a", AccountName, "-w", plain }, null)
+                ? "os-keychain" : null;
         }
 
-        // Linux Secret Service (libsecret)
-        RunWithInput("secret-tool", new[] { "store", "--label=Telos Android VM Vault", "service", ServiceName, "account", AccountName }, plain);
-        return "os-keychain";
+        // Linux Secret Service (libsecret). Report failure instead of letting
+        // the user believe the vault password was remembered.
+        return RunWithInput("secret-tool", new[] { "store", "--label=Telos Android VM Vault", "service", ServiceName, "account", AccountName }, plain)
+            ? "os-keychain" : null;
     }
 
     public static string? Load(string? storedToken)
@@ -102,8 +105,17 @@ public static class SecretStore
             foreach (var a in args) psi.ArgumentList.Add(a);
             using var p = Process.Start(psi);
             if (p == null) return null;
-            var text = p.StandardOutput.ReadToEnd().TrimEnd('\r', '\n');
-            p.WaitForExit(10_000);
+            // Read asynchronously: a synchronous ReadToEnd before WaitForExit
+            // makes the timeout unreachable when the keychain prompts/hangs.
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(10_000))
+            {
+                try { p.Kill(entireProcessTree: true); } catch { }
+                return null;
+            }
+            _ = stderr.Result;
+            var text = stdout.Result.TrimEnd('\r', '\n');
             return p.ExitCode == 0 && !string.IsNullOrEmpty(text) ? text : null;
         }
         catch
@@ -112,7 +124,7 @@ public static class SecretStore
         }
     }
 
-    private static void RunWithInput(string file, string[] args, string? stdinText)
+    private static bool RunWithInput(string file, string[] args, string? stdinText)
     {
         try
         {
@@ -127,14 +139,22 @@ public static class SecretStore
             };
             foreach (var a in args) psi.ArgumentList.Add(a);
             using var p = Process.Start(psi);
-            if (p == null) return;
+            if (p == null) return false;
+            var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEndAsync();
             if (stdinText != null)
             {
                 p.StandardInput.Write(stdinText);
                 p.StandardInput.Close();
             }
-            p.WaitForExit(10_000);
+            if (!p.WaitForExit(10_000))
+            {
+                try { p.Kill(entireProcessTree: true); } catch { }
+                return false;
+            }
+            _ = stdout.Result; _ = stderr.Result;
+            return p.ExitCode == 0;
         }
-        catch { }
+        catch { return false; }
     }
 }

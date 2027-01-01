@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Tlačítko pro změnu pořadí oblíbených</string>
+    <string name="preference_widgets_edit_button">Tlačítko pro úpravu widgetů</string>
+    <string name="preference_favorites_widget_edit_button">Tlačítko pro úpravu widgetu oblíbených</string>
+</resources>

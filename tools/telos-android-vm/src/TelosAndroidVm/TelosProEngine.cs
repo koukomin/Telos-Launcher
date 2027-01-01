@@ -424,6 +424,27 @@ public static class FullUninstallHelper
     {
         var removed = 0;
         var dataRoot = ConfigStore.ResolveDataRoot(cfg);
+        if (!string.Equals(cfg.ActiveInstanceName, "default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Run the full wipe from the stopped primary instance.");
+        using var lease = VmHostSafety.AcquireVaultLease(dataRoot);
+        if (includeSharedFolder && !string.IsNullOrWhiteSpace(cfg.SharedFolderPath))
+        {
+            string shared = Path.TrimEndingDirectorySeparator(Path.GetFullPath(cfg.SharedFolderPath));
+            string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dataRoot));
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            bool IsOrContains(string parent, string child) => child.Equals(parent, comparison) ||
+                child.StartsWith(Path.EndsInDirectorySeparator(parent) ? parent : parent + Path.DirectorySeparatorChar, comparison);
+            var protectedFolders = new[] { Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.Desktop,
+                Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic,
+                Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.System, Environment.SpecialFolder.Windows,
+                Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 };
+            if (IsOrContains(shared, root) || protectedFolders.Select(Environment.GetFolderPath)
+                .Where(x => !string.IsNullOrWhiteSpace(x)).Any(x => IsOrContains(shared, Path.GetFullPath(x))))
+                throw new InvalidOperationException("The selected shared folder contains a data root or protected user/system folder. Wipe without shared files instead.");
+            for (DirectoryInfo? directory = new(shared); directory != null && directory.Exists; directory = directory.Parent)
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidOperationException("Shared folder is reached through a symbolic link. Wipe without shared files instead.");
+        }
 
         try { removed += HostAppIntegration.RemoveAllShortcuts(); } catch { }
 
@@ -450,8 +471,7 @@ public static class FullUninstallHelper
             Path.Combine(dataRoot, "app-icons"),
             Path.Combine(dataRoot, "updates"),
             Path.Combine(dataRoot, "recordings"),
-            Path.Combine(dataRoot, "screenshots"),
-            Path.Combine(Path.GetTempPath(), "telos-incognito")
+            Path.Combine(dataRoot, "screenshots")
         ];
 
         foreach (var dir in dirsToDelete)

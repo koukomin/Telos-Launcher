@@ -148,13 +148,13 @@ These are visible in the build files. The final size depends on the build, and n
 
 | Choice | Effect |
 | --- | --- |
-| One APK per CPU type: **arm64-v8a** and **armeabi-v7a** (`-Ptelos.abi`) | Each release APK has only the native libraries (and the torrent engine) of its own CPU, about half the native size of one APK with both. No x86 copies either |
+| One APK per CPU type: **arm64-v8a**, **armeabi-v7a** and **x86_64** (`-Ptelos.abi`) | Each stable release APK includes native libraries for its selected ABI rather than bundling every ABI. Actual package size depends on the build |
 | R8 minification and resource shrinking in release and nightly builds | Removes unused code and resources. Debug builds skip it |
 | R8 full mode, with optimization enabled | Inlining, dead code removal and constant propagation (an old setting that disabled optimization was removed) |
 | `Log.v` and `Log.d` calls stripped in release builds | Less code and no logging cost |
 | R8 obfuscation is **on** in release and nightly builds | Shorter class and member names, so smaller DEX. Stack traces need the build's `mapping.txt` (kept as a CI artifact) and `retrace` to be read. `-Ptelos.keepNames=true` turns renaming off |
 | One APK, two flavors (`default` and `fdroid`) | No separate APK per feature |
-| Bouncy Castle pinned to 1.86 | Avoids duplicated classes and Dependabot CVEs below 1.85 |
+| Bouncy Castle uses the version pinned in `gradle/libs.versions.toml` | Keeps the provider version consistent; see the dependency security guide for current advisory status |
 | Bouncy Castle keep rule limited to its security providers | R8 removes the Bouncy Castle classes that neither Telos nor the providers use |
 | Picnic lookup tables left out of the APK | About 1 MB of Bouncy Castle data files for a signature scheme Telos does not use |
 | Only the translated languages are packaged (`localeFilters`) | Library translations for languages Telos does not support are dropped from `resources.arsc`, which is stored uncompressed |

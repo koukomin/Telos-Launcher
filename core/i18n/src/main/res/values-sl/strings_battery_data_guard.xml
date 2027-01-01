@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Ohrani mobilne podatke med predvajanjem in prenosi</string>
+    <string name="battery_protect_active_data_summary">Mobilni podatki ostanejo vklopljeni, dokler so zaznani prenosi v Telosu, predvajanje zvoka ali promet v mobilnem omrežju. Pred izklopom podatkov počaka 30 sekund brez dejavnosti. Če dejavnosti ni mogoče preveriti, podatki ostanejo vklopljeni; nekateri tokovi drugih aplikacij morda ne bodo zaznani.</string>
+    <string name="battery_weather_owned_data_summary">Vklopi lokacijo za približno 45 sekund. Mobilni podatki se začasno znova vklopijo samo, če jih je Telos izklopil v tem obdobju z izklopljenim zaslonom.</string>
+    <string name="battery_sync_owned_data_summary">Zahteva sinhronizacijo računov. Mobilni podatki se začasno znova vklopijo samo, če jih je Telos izklopil v tem obdobju z izklopljenim zaslonom.</string>
+</resources>

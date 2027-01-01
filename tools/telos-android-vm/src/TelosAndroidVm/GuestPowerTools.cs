@@ -246,7 +246,7 @@ public static class GuestPowerTools
             return "Unsupported URI scheme.";
 
         var serial = $"127.0.0.1:{port}";
-        await RunAdbAsync(adb, new[] { "-s", serial, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", uri });
+        await RunAdbAsync(adb, new[] { "-s", serial, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", VmHostSafety.AdbShellQuote(uri) });
         return $"Opened URI in Android: {uri}";
     }
 
@@ -256,7 +256,7 @@ public static class GuestPowerTools
         var serial = $"127.0.0.1:{port}";
         // Android 12+ `cmd clipboard` or safe input text fallback
         var clean = text.Replace("\r", "").Replace("\n", " ");
-        await RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "text", clean.Replace(" ", "%s") });
+        await RunAdbAsync(adb, new[] { "-s", serial, "shell", "input", "text", VmHostSafety.AdbShellQuote(clean.Replace(" ", "%s")) });
         return "Sent clipboard text to focused Android input.";
     }
 

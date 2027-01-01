@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Desenfoque del fondo del cajón de apps</string>
+    <string name="preference_drawer_background_color">Color del fondo del cajón de apps</string>
+    <string name="preference_drawer_background_opacity">Opacidad del fondo del cajón de apps</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_protect_active_data">Zadrži mobilne podatke uključenima tijekom reprodukcije i prijenosa</string>
+    <string name="battery_protect_active_data_summary">Mobilni podaci ostaju uključeni kada se otkriju preuzimanja u Telosu, reprodukcija zvuka ili promet mobilne mreže. Čeka 30 sekundi bez aktivnosti prije isključivanja podataka. Ako se aktivnost ne može provjeriti, podaci ostaju uključeni; neki vanjski tokovi možda neće biti otkriveni.</string>
+    <string name="battery_weather_owned_data_summary">Uključuje lokaciju na približno 45 sekundi. Mobilni podaci privremeno se ponovno uključuju samo ako ih je Telos isključio tijekom trenutačnog razdoblja s isključenim zaslonom.</string>
+    <string name="battery_sync_owned_data_summary">Zahtijeva sinkronizaciju računa. Mobilni podaci privremeno se ponovno uključuju samo ako ih je Telos isključio tijekom trenutačnog razdoblja s isključenim zaslonom.</string>
+</resources>

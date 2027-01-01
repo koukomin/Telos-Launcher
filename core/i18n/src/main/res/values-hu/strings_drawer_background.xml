@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_drawer_background_blur">Az alkalmazásfiók hátterének elmosása</string>
+    <string name="preference_drawer_background_color">Az alkalmazásfiók háttérszíne</string>
+    <string name="preference_drawer_background_opacity">Az alkalmazásfiók hátterének fedettsége</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">立即凍結</string>
+    <string name="freeze_ready_notification_channel">準備凍結</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">%1$d 個應用程式已準備好凍結</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">透過 Island 凍結</string>
+    <string name="freeze_island_notification_title">輕觸以凍結應用程式</string>
+    <string name="freeze_island_notification_text">有 %d 個應用程式已準備在 Island 中凍結。Android 禁止應用程式在背景自行執行這項操作，因此需要輕觸。</string>
+</resources>

@@ -1,0 +1,4 @@
+- fix(webapps): expose one checkbox action per selection row
+- i18n(magnifier): localize accessible filter names across supported languages
+- fix(flashlight): resolve Morse decoder accent in its composable scope
+- refactor(theme): apps UI sweep batches A/B/C2/D + part3 (launcher/settings/system/network/files/notes/weather, radio/pdf/flashlight/downloads/desktop)

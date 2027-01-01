@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.settings.apps
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -15,7 +14,10 @@ import de.mm20.launcher2.ui.component.preferences.ListPref
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.SwitchPref
+import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,8 +29,7 @@ fun AppSearchSettingsScreen() {
 
     val allApps by viewModel.allApps.collectAsStateWithLifecycle()
     val showAppDetails by viewModel.showAppDetails.collectAsStateWithLifecycle()
-    val showList by viewModel.showList.collectAsStateWithLifecycle()
-    val showListIcons by viewModel.showListIcons.collectAsStateWithLifecycle()
+    val backStack = LocalBackStack.current
     val moveFrozenAppsToEnd by viewModel.moveFrozenAppsToEnd.collectAsStateWithLifecycle()
     val drawerStyle by viewModel.drawerStyle.collectAsStateWithLifecycle()
 
@@ -70,20 +71,13 @@ fun AppSearchSettingsScreen() {
         }
         item {
             PreferenceCategory {
-                SwitchPref(
+                // Canonical owner of grid list style/icons is Settings > Icons > Grid;
+                // this screen only links there instead of duplicating the controls.
+                Preference(
                     title = stringResource(I18nR.string.preference_grid_list_style),
-                    summary = stringResource(I18nR.string.preference_grid_list_style_summary),
-                    value = showList == true,
-                    onValueChanged = viewModel::setShowList
+                    summary = stringResource(I18nR.string.preference_screen_icons_summary),
+                    onClick = { backStack.add(IconsSettingsRoute) }
                 )
-                AnimatedVisibility(showList == true) {
-                    SwitchPref(
-                        title = stringResource(I18nR.string.preference_grid_list_icons),
-                        summary = stringResource(I18nR.string.preference_grid_list_icons_summary),
-                        value = showListIcons == true,
-                        onValueChanged = viewModel::setShowListIcons
-                    )
-                }
                 SwitchPref(
                     title = stringResource(I18nR.string.preference_drawer_frozen_to_end),
                     summary = stringResource(I18nR.string.preference_drawer_frozen_to_end_summary),

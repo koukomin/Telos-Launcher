@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Atzeratu ordubete</string>
+    <string name="freeze_ready_action_open_list">Ireki zerrenda</string>
+    <string name="freeze_ready_notification_text_v2">Sakatu izozte-zerrenda irekitzeko</string>
+    <string name="freeze_result_title">Izozte automatikoa</string>
+    <string name="freeze_result_text">%1$d izoztuta, %2$d huts egin dute</string>
+    <string name="freeze_result_none">Ez dago ezer izozteko orain</string>
+    <string name="freeze_snoozed_text">Izozte automatikoa %1$s arte atzeratuta</string>
+</resources>

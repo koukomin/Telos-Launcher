@@ -2,29 +2,106 @@ package de.mm20.launcher2.ui.tools
 
 import de.mm20.launcher2.i18n.R as I18nR
 
-import android.widget.Toast
 import android.media.ToneGenerator
-import androidx.compose.foundation.layout.*
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import de.mm20.launcher2.ui.component.TelosDotMatrixText
-import de.mm20.launcher2.ui.component.TelosTechPill
-import de.mm20.launcher2.ui.component.telosAccentFor
-import de.mm20.launcher2.ui.component.telosTechCard
-import kotlinx.coroutines.*
+import androidx.compose.ui.text.style.TextOverflow
+import de.mm20.launcher2.ui.layout.UiRadius
+import de.mm20.launcher2.ui.layout.UiSpacing
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * One calm Material 3 section of the advanced sheet: a tonal surface with a
+ * title, all colors taken from the theme. No hardcoded accent colors.
+ */
+@Composable
+private fun FlashlightSection(
+    title: String,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(UiRadius.Large),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(
+            modifier = Modifier.padding(UiSpacing.Content),
+            verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                trailing?.invoke()
+            }
+            content()
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,9 +122,6 @@ internal fun FlashlightAdvancedSheet(
     onSiren: () -> Unit,
     stopSignals: () -> Unit,
 ) {
-    val accentCyan = telosAccentFor(0)
-    val accentMagenta = telosAccentFor(2)
-    val accentOrange = telosAccentFor(3)
     val conversion by produceState<Pair<String, MorseCodec.Encoded>?>(null, morseText) {
         val input = morseText
         value = input to withContext(Dispatchers.IO) { MorseCodec.encode(input) }
@@ -55,54 +129,139 @@ internal fun FlashlightAdvancedSheet(
     val encoded = conversion?.takeIf { it.first == morseText }?.second
     val morseCode = encoded?.code.orEmpty()
 
+    val strobeTitle = stringResource(I18nR.string.app_polish_strobe)
+    val strobeOffLabel = stringResource(I18nR.string.flashlight_strobe_off)
+    val strobeHz = strobeFreqHz.roundToInt()
+    val strobeLabel = if (strobeHz <= 0) strobeOffLabel else "$strobeHz Hz"
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 28.dp)
+            .padding(horizontal = UiSpacing.Content)
+            .padding(bottom = UiSpacing.Large)
             .testTag("flashlight-advanced"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
     ) {
-        TelosDotMatrixText(stringResource(I18nR.string.hc_more), fontSize = 11.sp, color = accentCyan)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .telosTechCard(borderColor = accentOrange, alpha = 0.4f)
-                .padding(12.dp)
+        Text(
+            text = stringResource(I18nR.string.hc_more),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+
+        // Strobe
+        FlashlightSection(
+            title = strobeTitle,
+            trailing = {
+                Text(
+                    text = strobeLabel,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = if (strobeHz > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                )
+            },
         ) {
-            Text(stringResource(I18nR.string.app_polish_strobe), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            Slider(value = strobeFreqHz, onValueChange = onStrobe, valueRange = 0f..15f)
-            Text("${strobeFreqHz.toInt()} Hz", color = MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = strobeFreqHz,
+                onValueChange = onStrobe,
+                valueRange = 0f..15f,
+                steps = 14,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = UiSpacing.TouchTarget)
+                    .semantics {
+                        contentDescription = strobeTitle
+                        stateDescription = strobeLabel
+                    },
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+                verticalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+            ) {
+                listOf(0, 1, 3, 5, 10).forEach { presetHz ->
+                    FilterChip(
+                        selected = strobeHz == presetHz,
+                        onClick = { onStrobe(presetHz.toFloat()) },
+                        label = {
+                            Text(
+                                text = if (presetHz == 0) strobeOffLabel else "$presetHz Hz",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        modifier = Modifier.heightIn(min = UiSpacing.TouchTarget),
+                    )
+                }
+            }
+            Text(
+                text = stringResource(I18nR.string.flashlight_strobe_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .telosTechCard(borderColor = MaterialTheme.colorScheme.error, alpha = 0.5f)
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(stringResource(I18nR.string.app_polish_siren), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = sirenAlternatingColors, onCheckedChange = onSirenAlternating)
-                Text(stringResource(I18nR.string.app_polish_alternating), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall)
+
+        // Siren
+        FlashlightSection(title = stringResource(I18nR.string.app_polish_siren)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = UiSpacing.TouchTarget)
+                    .toggleable(
+                        value = sirenAlternatingColors,
+                        role = Role.Switch,
+                        onValueChange = onSirenAlternating,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
+            ) {
+                Text(
+                    text = stringResource(I18nR.string.app_polish_alternating),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = sirenAlternatingColors,
+                    onCheckedChange = null,
+                )
             }
             Button(
                 onClick = onSiren,
-                colors = ButtonDefaults.buttonColors(containerColor = if (isSirenPlaying) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                colors = if (isSirenPlaying) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = UiSpacing.TouchTarget),
             ) {
-                Text(if (isSirenPlaying) stringResource(I18nR.string.hc_stop) else stringResource(I18nR.string.app_polish_siren), fontWeight = FontWeight.Bold)
+                Text(
+                    text = if (isSirenPlaying) {
+                        stringResource(I18nR.string.hc_stop)
+                    } else {
+                        stringResource(I18nR.string.app_polish_siren)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .telosTechCard(borderColor = accentMagenta, alpha = 0.4f)
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(stringResource(I18nR.string.app_polish_morse), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+
+        // Send Morse
+        FlashlightSection(title = stringResource(I18nR.string.app_polish_morse)) {
             OutlinedTextField(
                 value = morseText,
                 onValueChange = onMorseText,
@@ -110,59 +269,148 @@ internal fun FlashlightAdvancedSheet(
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("morse-input")
+                    .testTag("morse-input"),
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlashlightOutputMode.entries.forEach { mode ->
-                    TelosTechPill(
-                        text = stringResource(
-                            when (mode) {
-                                FlashlightOutputMode.LightOnly -> I18nR.string.morse_light
-                                FlashlightOutputMode.SoundOnly -> I18nR.string.morse_sound
-                                FlashlightOutputMode.LightAndSound -> I18nR.string.morse_light_sound
-                            }
-                        ),
-                        isSelected = outputMode == mode,
+            Text(
+                text = stringResource(I18nR.string.flashlight_output),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val outputModes = listOf(
+                FlashlightOutputMode.SoundOnly,
+                FlashlightOutputMode.LightOnly,
+                FlashlightOutputMode.LightAndSound,
+            )
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                outputModes.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = outputMode == mode,
                         onClick = { onOutputMode(mode) },
-                        accentColor = accentCyan,
-                        // Distinct from MorseDecoderCard's optical "Light" button.
-                        modifier = Modifier.testTag(
-                            when (mode) {
-                                FlashlightOutputMode.LightOnly -> "morse-output-light"
-                                FlashlightOutputMode.SoundOnly -> "morse-output-sound"
-                                FlashlightOutputMode.LightAndSound -> "morse-output-light-sound"
-                            },
-                        ),
+                        shape = SegmentedButtonDefaults.itemShape(index, outputModes.size),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = UiSpacing.TouchTarget)
+                            // Distinct from MorseDecoderCard's optical "Light" button.
+                            .testTag(
+                                when (mode) {
+                                    FlashlightOutputMode.LightOnly -> "morse-output-light"
+                                    FlashlightOutputMode.SoundOnly -> "morse-output-sound"
+                                    FlashlightOutputMode.LightAndSound -> "morse-output-light-sound"
+                                },
+                            ),
+                        label = {
+                            Text(
+                                text = stringResource(
+                                    when (mode) {
+                                        FlashlightOutputMode.LightOnly -> I18nR.string.morse_light
+                                        FlashlightOutputMode.SoundOnly -> I18nR.string.morse_sound
+                                        FlashlightOutputMode.LightAndSound -> I18nR.string.morse_light_sound
+                                    },
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                     )
                 }
             }
-            if (!toneGeneratorReady) Text(stringResource(I18nR.string.virtual_telemetry_unavailable), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(I18nR.string.morse_language_help), style = MaterialTheme.typography.bodySmall)
-            if (encoded?.romanized == true) Text(encoded.readable, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr))
-            if (encoded?.unsupported == true) Text(stringResource(I18nR.string.morse_unsupported), color = MaterialTheme.colorScheme.error)
-            Text(morseCode, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            if (!toneGeneratorReady) {
+                Text(
+                    text = stringResource(I18nR.string.virtual_telemetry_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Text(
+                text = stringResource(I18nR.string.morse_language_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (encoded?.romanized == true) {
+                Text(
+                    text = encoded.readable,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        textDirection = TextDirection.Ltr,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (encoded?.unsupported == true) {
+                Text(
+                    text = stringResource(I18nR.string.morse_unsupported),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(UiRadius.Medium),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Text(
+                    text = morseCode.ifBlank { "—" },
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        textDirection = TextDirection.Ltr,
+                    ),
+                    color = if (morseCode.isBlank()) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = UiSpacing.Content,
+                        vertical = UiSpacing.Medium,
+                    ),
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Button(
                     onClick = { onPlayMorse(morseCode, false) },
                     enabled = isMorsePlaying || morseCode.isNotBlank(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) {
-                    Text(if (isMorsePlaying) stringResource(I18nR.string.hc_stop) else stringResource(I18nR.string.hc_send))
-                }
-                Button(
-                    onClick = onSos,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("morse-sos"),
+                        .heightIn(min = UiSpacing.TouchTarget),
                 ) {
-                    Text(stringResource(I18nR.string.app_polish_sos))
+                    Text(
+                        text = if (isMorsePlaying) {
+                            stringResource(I18nR.string.hc_stop)
+                        } else {
+                            stringResource(I18nR.string.flashlight_send_morse)
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val sosDescription = stringResource(I18nR.string.flashlight_sos_repeat)
+                Button(
+                    onClick = onSos,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = UiSpacing.TouchTarget)
+                        .testTag("morse-sos")
+                        .semantics { contentDescription = sosDescription },
+                ) {
+                    Text(
+                        text = stringResource(I18nR.string.app_polish_sos),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
+
         MorseDecoderCard()
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(UiSpacing.Small))
     }
 }
 
@@ -187,7 +435,6 @@ internal suspend fun playSiren(
 
 @Composable
 internal fun MorseDecoderCard() {
-    val accentGreen = telosAccentFor(1)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -229,14 +476,14 @@ internal fun MorseDecoderCard() {
                 val buffer = imageProxy.planes[0].buffer
                 val data = ByteArray(buffer.remaining())
                 buffer.get(data)
-                
+
                 var sum = 0L
                 for(b in data) {
                     sum += (b.toInt() and 0xFF)
                 }
                 val avgLuminance = sum.toDouble() / data.size
                 val now = System.currentTimeMillis()
-                
+
                 if (!isHigh) {
                     baselineLuminance = baselineLuminance * 0.95 + avgLuminance * 0.05
                 }
@@ -269,7 +516,7 @@ internal fun MorseDecoderCard() {
                 }
                 imageProxy.close()
             }
-            
+
             try {
                 withContext(Dispatchers.Main) {
                     val lifecycleOwner = context as androidx.lifecycle.LifecycleOwner
@@ -283,7 +530,7 @@ internal fun MorseDecoderCard() {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { isOpticalDecoding = false }
             }
-            
+
             // Cleanup on cancel
             try {
                 kotlinx.coroutines.awaitCancellation()
@@ -308,7 +555,11 @@ internal fun MorseDecoderCard() {
 
             if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Microphone permission required for audio Morse decoding", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(I18nR.string.flashlight_mic_permission),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                     isAudioDecoding = false
                 }
                 return@launch
@@ -379,69 +630,128 @@ internal fun MorseDecoderCard() {
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechCard(borderColor = accentGreen, alpha = 0.4f)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        TelosDotMatrixText(stringResource(I18nR.string.app_polish_morse), fontSize = 10.sp, color = accentGreen)
+    val decodeTitle = stringResource(I18nR.string.flashlight_decode_morse)
+    val soundLabel = stringResource(I18nR.string.morse_sound)
+    val lightLabel = stringResource(I18nR.string.morse_light)
+    val stopLabel = stringResource(I18nR.string.hc_stop)
+
+    FlashlightSection(title = decodeTitle) {
         Text(
-            stringResource(I18nR.string.morse_language_help),
+            text = stringResource(I18nR.string.flashlight_decoder_help),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        // Two equal columns on their own row; Clear gets its own row below, so
+        // the Sound/Light labels can never be squeezed into vertical text.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Button(
                 onClick = { if (isAudioDecoding) stopDecoder() else startAudioDecoder() },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (isAudioDecoding) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = UiSpacing.TouchTarget)
+                    .semantics {
+                        contentDescription =
+                            if (isAudioDecoding) stopLabel else "$decodeTitle: $soundLabel"
+                    },
+                colors = if (isAudioDecoding) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
             ) {
-                Text(if (isAudioDecoding) stringResource(I18nR.string.hc_stop) else stringResource(I18nR.string.morse_sound))
+                Text(
+                    text = if (isAudioDecoding) stopLabel else soundLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             Button(
                 onClick = { if (isOpticalDecoding) stopOpticalDecoder() else startOpticalDecoder() },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (isOpticalDecoding) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            ) {
-                Text(if (isOpticalDecoding) stringResource(I18nR.string.hc_stop) else stringResource(I18nR.string.morse_light))
-            }
-            OutlinedButton(
-                onClick = {
-                    if (decodedMorse.isNotBlank()) {
-                        decodedMorse = ""
-                        decodedText = ""
-                    }
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = UiSpacing.TouchTarget)
+                    .semantics {
+                        contentDescription =
+                            if (isOpticalDecoding) stopLabel else "$decodeTitle: $lightLabel"
+                    },
+                colors = if (isOpticalDecoding) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
                 },
-                enabled = decodedMorse.isNotBlank(),
-                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(stringResource(I18nR.string.hc_clear))
+                Text(
+                    text = if (isOpticalDecoding) stopLabel else lightLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
+        OutlinedButton(
+            onClick = {
+                if (decodedMorse.isNotBlank()) {
+                    decodedMorse = ""
+                    decodedText = ""
+                }
+            },
+            enabled = decodedMorse.isNotBlank(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = UiSpacing.TouchTarget),
+        ) {
+            Text(
+                text = stringResource(I18nR.string.hc_clear),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         if (decodedMorse.isNotBlank()) {
             Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(UiRadius.Medium),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(I18nR.string.app_polish_morse), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(
+                    modifier = Modifier.padding(UiSpacing.Medium),
+                    verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
+                ) {
                     Text(
-                        decodedMorse,
+                        text = stringResource(I18nR.string.app_polish_morse),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = decodedMorse,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodyMedium
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            textDirection = TextDirection.Ltr,
+                        ),
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(I18nR.string.app_polish_message), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(UiSpacing.XSmall))
                     Text(
-                        decodedText.ifBlank { "—" },
+                        text = stringResource(I18nR.string.app_polish_message),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = decodedText.ifBlank { "—" },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

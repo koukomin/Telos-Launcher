@@ -6,8 +6,9 @@ Almost every phone made in the last ~8 years is 64-bit. **Download `telos-arm64-
 |---|---|---|
 | **`telos-arm64-v8a.apk`** | All modern phones and tablets (64-bit ARM) | Choose this one if unsure |
 | `telos-armeabi-v7a.apk` | Old 32-bit ARM phones, and some cheap phones with a 32-bit Android | Only if the 64-bit file says "App not installed" / "not compatible with your device" |
+| `telos-x86_64.apk` | x86_64 Android VM | Not for ARM phones |
 
-Install only one of them. They are signed with the same key, so you can later switch from one to the other without uninstalling. Updates inside **Telos Store** pick the right file for your phone automatically. Obtainium picks it automatically as well.
+Install only the APK matching your device. Each APK has a v4 `.idsig` sidecar and `SHA256SUMS.txt` covers every APK and sidecar. They are signed with the same key, so you can later switch from one to the other without uninstalling. Updates inside **Telos Store** pick the right file for your phone automatically. Obtainium picks it automatically as well.
 
 ## Ποιο APK να κατεβάσω;
 

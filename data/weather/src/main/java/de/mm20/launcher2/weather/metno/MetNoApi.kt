@@ -1,15 +1,11 @@
 package de.mm20.launcher2.weather.metno
 
-import de.mm20.launcher2.serialization.Json
-import io.ktor.client.HttpClient
+import de.mm20.launcher2.weather.WeatherApiClient
 import io.ktor.client.call.body
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.http.path
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
@@ -82,16 +78,7 @@ internal data class LocationForecast(
 
 internal class MetNoApi {
 
-    private val httpClient by lazy {
-        HttpClient {
-            install(ContentNegotiation) {
-                json(Json.Lenient)
-            }
-            defaultRequest {
-                url("https://api.met.no")
-            }
-        }
-    }
+    private val httpClient get() = WeatherApiClient.MetNo.client
 
     suspend fun locationForecast(
         lat: Double,

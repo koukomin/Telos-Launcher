@@ -28,7 +28,7 @@ import java.util.UUID
 @Serializable(with = LauncherSettingsDataKSerializer::class)
 @ConsistentCopyVisibility
 data class LauncherSettingsData internal constructor(
-    val schemaVersion: Int = 14,
+    val schemaVersion: Int = 15,
 
     val ui: UiGroup = UiGroup(),
     val wallpaper: WallpaperGroup = WallpaperGroup(),
@@ -904,6 +904,8 @@ data class BatteryGroup(
     val batteryGuardEnabled: Boolean = false,
     val batteryScreenOffGps: Boolean = true,
     val batteryScreenOffData: Boolean = false,
+    /** Prefer keeping data available when active playback or transfers are detected. */
+    val batteryProtectActiveData: Boolean = true,
     val batteryScreenOffMic: Boolean = false,
     val batteryScreenOffCamera: Boolean = false,
     val batteryScreenOffSync: Boolean = false,

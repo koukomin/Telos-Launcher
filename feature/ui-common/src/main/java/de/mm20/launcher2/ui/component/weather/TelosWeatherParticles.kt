@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import de.mm20.launcher2.ui.component.rememberReducedMotion
 import de.mm20.launcher2.weather.Forecast
 import kotlin.math.PI
 import kotlin.math.cos
@@ -97,20 +98,24 @@ fun TelosWeatherAtmosphere(
         WeatherAtmosphereKind.Heat, WeatherAtmosphereKind.Fog -> 5000
         else -> 2800
     }
+    val reducedMotion = rememberReducedMotion()
     val transition = rememberInfiniteTransition(label = "wxAtm")
-    val t by transition.animateFloat(
+    val tRaw by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(period, easing = LinearEasing), RepeatMode.Restart),
         label = "wxT",
     )
-    val flash by transition.animateFloat(
+    val flashRaw by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart),
         label = "wxFlash",
     )
 
+    // Static atmosphere frame when the system asks for reduced motion.
+    val t = if (reducedMotion) 0.35f else tRaw
+    val flash = if (reducedMotion) 0f else flashRaw
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height

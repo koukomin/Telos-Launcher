@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">重新排列我的最愛的按鈕</string>
+    <string name="preference_widgets_edit_button">小工具編輯按鈕</string>
+    <string name="preference_favorites_widget_edit_button">我的最愛小工具編輯按鈕</string>
+</resources>

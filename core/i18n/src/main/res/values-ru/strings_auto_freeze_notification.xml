@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_ready_action_snooze">Отложить на 1 ч</string>
+    <string name="freeze_ready_action_open_list">Открыть список</string>
+    <string name="freeze_ready_notification_text_v2">Нажмите, чтобы открыть список заморозки</string>
+    <string name="freeze_result_title">Автозаморозка</string>
+    <string name="freeze_result_text">Заморожено: %1$d, не удалось: %2$d</string>
+    <string name="freeze_result_none">Сейчас нечего замораживать</string>
+    <string name="freeze_snoozed_text">Автозаморозка отложена до %1$s</string>
+</resources>

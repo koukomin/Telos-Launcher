@@ -86,7 +86,7 @@ fun FavoritesSettingsScreen() {
             val compactTags by viewModel.compactTags.collectAsState()
             PreferenceCategory {
                 SwitchPreference(
-                    title = stringResource(I18nR.string.preference_edit_button),
+                    title = stringResource(I18nR.string.preference_favorites_rearrange_button),
                     summary = stringResource(I18nR.string.preference_favorites_edit_button_summary),
                     value = editButton == true,
                     onValueChanged = {

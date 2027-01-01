@@ -33,6 +33,7 @@ import de.mm20.launcher2.search.ResultScore
 import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.StoreLink
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal data class LauncherApp(
@@ -235,48 +236,53 @@ internal data class LauncherApp(
     override val canShareApk: Boolean = true
     override suspend fun shareApkFile(context: Context) {
         val launcherApps = context.getSystemService<LauncherApps>() ?: return
-        // an app made of several APK files (splits) is shared as one .apks archive with all parts, a plain app as its .apk
-        val result: Pair<java.io.File, String>? = withContext(Dispatchers.IO) {
-            try {
+        var prepared: PreparedApkShare? = null
+        var handedOff = false
+        try {
+            withContext(Dispatchers.IO) {
+                val execution = coroutineContext
+                // The selected profile's public APK files are the only source; never fall back
+                // to another user's package or silently omit an inaccessible split.
                 val info = launcherApps.getApplicationInfo(componentName.packageName, 0, user)
-                val parts = (listOf(info.publicSourceDir) + (info.splitPublicSourceDirs?.toList() ?: emptyList()))
-                    .filterNotNull().map { java.io.File(it) }.filter { it.isFile && it.canRead() }
-                if (parts.isEmpty()) return@withContext null
-                val dir = java.io.File(context.cacheDir, "share").apply { mkdirs() }
-                val base = "${componentName.packageName}-${versionName}".replace(Regex("[^A-Za-z0-9._-]"), "_")
-                if (parts.size == 1) {
-                    val copy = java.io.File(dir, "$base.apk")
-                    parts[0].copyTo(copy, true)
-                    copy to "application/vnd.android.package-archive"
-                } else {
-                    val copy = java.io.File(dir, "$base.apks")
-                    java.util.zip.ZipOutputStream(copy.outputStream().buffered()).use { zip ->
-                        parts.forEach { f ->
-                            zip.putNextEntry(java.util.zip.ZipEntry(f.name))
-                            f.inputStream().use { it.copyTo(zip) }
-                            zip.closeEntry()
-                        }
-                    }
-                    copy to "application/zip"
-                }
-            } catch (e: Exception) {
-                null
+                prepared = prepareApkShare(
+                    cacheDir = context.cacheDir,
+                    packageName = componentName.packageName,
+                    versionName = versionName,
+                    publicBasePath = info.publicSourceDir,
+                    publicSplitPaths = info.splitPublicSourceDirs?.toList().orEmpty(),
+                    expectedSplitCount = info.splitSourceDirs?.size,
+                    checkActive = { execution.ensureActive() },
+                )
             }
-        }
-        if (result == null) return
-        val (fileCopy, mime) = result
-        val shareIntent = Intent(Intent.ACTION_SEND)
-        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val uri = FileProvider.getUriForFile(
-            context,
-            context.applicationContext.packageName + ".fileprovider",
-            fileCopy
-        )
-        shareIntent.putExtra(Intent.EXTRA_STREAM, uri)
-        shareIntent.clipData = android.content.ClipData.newRawUri(null, uri)
-        shareIntent.type = mime
-        withContext(Dispatchers.Main) {
-            context.startActivity(Intent.createChooser(shareIntent, null))
+            val share = prepared ?: return
+            val uri = FileProvider.getUriForFile(
+                context,
+                context.applicationContext.packageName + ".fileprovider",
+                share.file,
+            )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = android.content.ClipData.newRawUri(null, uri)
+                type = share.mime
+            }
+            withContext(Dispatchers.Main) {
+                val chooser = Intent.createChooser(shareIntent, null)
+                if (context !is android.app.Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(chooser)
+                // The receiving activity may read later; retain the completed cache file.
+                handedOff = true
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w("LauncherApp", "Unable to prepare complete APK for sharing", error)
+        } finally {
+            // Cancellation can occur during the IO→Main handoff, before a local result is returned.
+            // Delete only this private temporary directory unless the chooser was launched.
+            if (!handedOff) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                prepared?.discard()
+            }
         }
     }
 

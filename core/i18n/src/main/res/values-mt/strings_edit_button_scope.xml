@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_favorites_rearrange_button">Buttuna biex terġa’ tqassam il-favoriti</string>
+    <string name="preference_widgets_edit_button">Buttuna biex teditja l-widgets</string>
+    <string name="preference_favorites_widget_edit_button">Buttuna biex teditja l-widget tal-favoriti</string>
+</resources>

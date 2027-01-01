@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_widget_freeze_now">Заморозити зараз</string>
+    <string name="freeze_ready_notification_channel">Готово до заморожування</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="one">%1$d застосунок готовий до заморожування</item>
+        <item quantity="few">%1$d застосунки готові до заморожування</item>
+        <item quantity="many">%1$d застосунків готові до заморожування</item>
+        <item quantity="other">Застосунки, готові до заморожування: %1$d</item>
+    </plurals>
+    <string name="freeze_island_notification_channel">Заморозити через Island</string>
+    <string name="freeze_island_notification_title">Торкніться, щоб заморозити застосунки</string>
+    <string name="freeze_island_notification_text">Застосунки, готові до заморожування в Island: %d. Android не дозволяє застосункам робити це самостійно у фоновому режимі, тому потрібне торкання.</string>
+</resources>

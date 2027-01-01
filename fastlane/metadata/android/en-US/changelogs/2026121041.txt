@@ -1,0 +1,7 @@
+- i18n(battery): localize mobile-data protection and restoration in 24 languages
+- i18n(battery): localize mobile data protection in 23 locales
+- fix(battery): protect active playback and transfers with owned mobile data shutdown
+- i18n(battery): define playback and transfer protection and owned-data wake summaries
+- fix(youtube): isolate profile identity across sessions and validate avatar origins
+- feat(youtube): account avatar header, login states and player polish
+- fix(youtube): fetch signe

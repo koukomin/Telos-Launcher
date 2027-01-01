@@ -65,11 +65,11 @@ internal class IslandProvider(private val context: Context) {
     // guard detection for NotificationManagerCompat.notify() doesn't recognize it - known lint
     // limitation, not a missing check.
     @SuppressLint("MissingPermission")
-    fun postFreezeNotification(packageNames: List<String>) {
-        if (packageNames.isEmpty()) return
-        val intent = buildFreezeIntent(packageNames, suspended = true) ?: return
+    fun postFreezeNotification(packageNames: List<String>): Boolean {
+        if (packageNames.isEmpty()) return false
+        val intent = buildFreezeIntent(packageNames, suspended = true) ?: return false
 
-        val nm = context.getSystemService<NotificationManager>() ?: return
+        val nm = context.getSystemService<NotificationManager>() ?: return false
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             nm.createNotificationChannel(
                 NotificationChannel(
@@ -100,12 +100,15 @@ internal class IslandProvider(private val context: Context) {
 
         // areNotificationsEnabled() covers POST_NOTIFICATIONS on API 33+ and the per-app switch below it
         // (checkSelfPermission(POST_NOTIFICATIONS) reports "denied" on API 26-32 even when notifications work).
-        if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+        if (NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+            nm.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE) {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            return true
         } else {
             // Not granted - degrade silently, same as every other best-effort privileged
             // operation in this module.
-            Log.w(TAG, "Cannot post Island freeze notification, POST_NOTIFICATIONS not granted")
+            Log.w(TAG, "Cannot post Island freeze notification; notifications disabled")
+            return false
         }
     }
 
