@@ -1325,4 +1325,24 @@
     <string name="camera_ui_af_pending">Bloqueo de AF pendiente de confirmación</string>
     <string name="camera_ui_af_unfocused">AF bloqueado, enfoque sin confirmar</string>
     <string name="camera_ui_af_hold_failed">No se pudo mantener el enfoque en esta cámara</string>
+    <string name="akou_retry">Reintentar</string>
+    <string name="akou_history_loading">Cargando el historial…</string>
+    <string name="akou_history_empty">Aún no hay canciones reconocidas. Toca la esfera mientras suena música.</string>
+    <string name="akou_history_all">Todo el historial (%1$d)</string>
+    <string name="akou_history_search">Buscar en el historial</string>
+    <string name="akou_clear_confirm">¿Quitar del historial las %1$d canciones reconocidas? Esta acción no se puede deshacer.</string>
+    <string name="akou_stop_listening">Dejar de escuchar</string>
+    <string name="akou_favorite">Favorito</string>
+    <string name="akou_favorites">Favoritos (%1$d)</string>
+    <string name="akou_favorites_empty">Aún no hay favoritos. Fija una canción desde su menú.</string>
+    <string name="akou_pin">Fijar en favoritos</string>
+    <string name="akou_unpin">Quitar de favoritos</string>
+    <string name="akou_deleted">Eliminada del historial</string>
+    <string name="akou_undo">Deshacer</string>
+    <string name="akou_offline">No hay conexión a Internet. Akou necesita Internet para identificar música.</string>
+    <string name="akou_network_unverified">No se ha confirmado el acceso a Internet. El reconocimiento puede fallar.</string>
+    <string name="akou_recording_elapsed">Grabando · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Buscando el enlace de la canción…</string>
+    <string name="akou_share_search_fallback">El enlace de la canción no está disponible. Se compartirá un enlace de búsqueda.</string>
+    <string name="akou_share_unavailable">Ninguna aplicación puede compartir este enlace.</string>
 </resources>

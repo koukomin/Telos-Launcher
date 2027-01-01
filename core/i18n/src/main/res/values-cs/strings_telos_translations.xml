@@ -887,4 +887,24 @@
     <string name="camera_ui_af_pending">Čeká se na potvrzení uzamčení automatického ostření (AF)</string>
     <string name="camera_ui_af_unfocused">Automatické ostření (AF) uzamčeno, zaostření nepotvrzeno</string>
     <string name="camera_ui_af_hold_failed">Na tomto fotoaparátu se nepodařilo udržet zaostření</string>
+    <string name="akou_retry">Zkusit znovu</string>
+    <string name="akou_history_loading">Načítání historie…</string>
+    <string name="akou_history_empty">Zatím žádné rozpoznané skladby. Klepněte na kouli, když hraje hudba.</string>
+    <string name="akou_history_all">Celá historie (%1$d)</string>
+    <string name="akou_history_search">Hledat v historii</string>
+    <string name="akou_clear_confirm">Odstranit všechny rozpoznané skladby z historie (%1$d)? Tuto akci nelze vrátit zpět.</string>
+    <string name="akou_stop_listening">Zastavit poslech</string>
+    <string name="akou_favorite">Oblíbená</string>
+    <string name="akou_favorites">Oblíbené (%1$d)</string>
+    <string name="akou_favorites_empty">Zatím žádné oblíbené skladby. Připněte skladbu pomocí její nabídky.</string>
+    <string name="akou_pin">Připnout do oblíbených</string>
+    <string name="akou_unpin">Odebrat z oblíbených</string>
+    <string name="akou_deleted">Odstraněno z historie</string>
+    <string name="akou_undo">Vrátit zpět</string>
+    <string name="akou_offline">Chybí připojení k internetu. Akou potřebuje internet k rozpoznávání hudby.</string>
+    <string name="akou_network_unverified">Přístup k internetu není potvrzen. Rozpoznávání může selhat.</string>
+    <string name="akou_recording_elapsed">Nahrávání · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Hledání odkazu na skladbu…</string>
+    <string name="akou_share_search_fallback">Odkaz na skladbu není dostupný. Místo něj se sdílí odkaz na vyhledávání.</string>
+    <string name="akou_share_unavailable">Žádná aplikace nedokáže tento odkaz sdílet.</string>
     </resources>

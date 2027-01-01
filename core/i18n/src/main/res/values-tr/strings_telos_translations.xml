@@ -891,4 +891,24 @@
     <string name="camera_ui_af_pending">Otomatik odaklama (AF) kilidi onay bekliyor</string>
     <string name="camera_ui_af_unfocused">Otomatik odaklama (AF) kilitli, odak doğrulanmadı</string>
     <string name="camera_ui_af_hold_failed">Bu kamerada odak sabitlenemedi</string>
+    <string name="akou_retry">Yeniden dene</string>
+    <string name="akou_history_loading">Geçmiş yükleniyor…</string>
+    <string name="akou_history_empty">Henüz tanınan şarkı yok. Müzik çalarken küreye dokunun.</string>
+    <string name="akou_history_all">Tüm geçmiş (%1$d)</string>
+    <string name="akou_history_search">Geçmişte ara</string>
+    <string name="akou_clear_confirm">Tanınan %1$d şarkının tümü geçmişten kaldırılsın mı? Bu işlem geri alınamaz.</string>
+    <string name="akou_stop_listening">Dinlemeyi durdur</string>
+    <string name="akou_favorite">Favori</string>
+    <string name="akou_favorites">Favoriler (%1$d)</string>
+    <string name="akou_favorites_empty">Henüz favori yok. Bir şarkıyı menüsünden sabitleyin.</string>
+    <string name="akou_pin">Favorilere sabitle</string>
+    <string name="akou_unpin">Favorilerden kaldır</string>
+    <string name="akou_deleted">Geçmişten kaldırıldı</string>
+    <string name="akou_undo">Geri al</string>
+    <string name="akou_offline">İnternet bağlantısı yok. Akou müziği tanımak için internete ihtiyaç duyar.</string>
+    <string name="akou_network_unverified">İnternet erişimi doğrulanmadı. Tanıma başarısız olabilir.</string>
+    <string name="akou_recording_elapsed">Kaydediliyor · %1$d / %2$d sn</string>
+    <string name="akou_resolving_share">Şarkı bağlantısı aranıyor…</string>
+    <string name="akou_share_search_fallback">Şarkı bağlantısı kullanılamıyor. Bunun yerine arama bağlantısı paylaşılıyor.</string>
+    <string name="akou_share_unavailable">Bu bağlantıyı paylaşabilecek uygulama yok.</string>
     </resources>

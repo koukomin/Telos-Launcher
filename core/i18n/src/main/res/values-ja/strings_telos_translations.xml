@@ -963,4 +963,24 @@
     <string name="camera_ui_af_pending">AF ロックの確認待ち</string>
     <string name="camera_ui_af_unfocused">AF ロック中、合焦未確認</string>
     <string name="camera_ui_af_hold_failed">このカメラではフォーカスを保持できませんでした</string>
+        <string name="akou_retry">再試行</string>
+    <string name="akou_history_loading">履歴を読み込み中…</string>
+    <string name="akou_history_empty">認識した楽曲はまだありません。音楽が流れているときに丸いボタンをタップしてください。</string>
+    <string name="akou_history_all">すべての履歴 (%1$d)</string>
+    <string name="akou_history_search">履歴を検索</string>
+    <string name="akou_clear_confirm">認識した楽曲全 %1$d 件を履歴から削除しますか？この操作は元に戻せません。</string>
+    <string name="akou_stop_listening">聴き取りを停止</string>
+    <string name="akou_favorite">お気に入り</string>
+    <string name="akou_favorites">お気に入り (%1$d)</string>
+    <string name="akou_favorites_empty">お気に入りはまだありません。楽曲のメニューからピン留めしてください。</string>
+    <string name="akou_pin">お気に入りにピン留め</string>
+    <string name="akou_unpin">お気に入りから削除</string>
+    <string name="akou_deleted">履歴から削除しました</string>
+    <string name="akou_undo">元に戻す</string>
+    <string name="akou_offline">インターネットに接続されていません。Akou で楽曲を認識するにはインターネット接続が必要です。</string>
+    <string name="akou_network_unverified">インターネット接続を確認できません。楽曲を認識できない場合があります。</string>
+    <string name="akou_recording_elapsed">録音中 · %1$d / %2$d 秒</string>
+    <string name="akou_resolving_share">楽曲のリンクを検索中…</string>
+    <string name="akou_share_search_fallback">楽曲のリンクが見つかりません。代わりに検索リンクを共有します。</string>
+    <string name="akou_share_unavailable">このリンクを共有できるアプリがありません。</string>
     </resources>

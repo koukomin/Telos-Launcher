@@ -968,4 +968,24 @@
     <string name="camera_ui_af_pending">Очікується підтвердження фіксації автофокусу (AF)</string>
     <string name="camera_ui_af_unfocused">Автофокус (AF) зафіксовано, різкість не підтверджено</string>
     <string name="camera_ui_af_hold_failed">Не вдалося утримати фокус на цій камері</string>
+    <string name="akou_retry">Спробувати ще раз</string>
+    <string name="akou_history_loading">Завантаження історії…</string>
+    <string name="akou_history_empty">Поки немає розпізнаних пісень. Торкніться сфери, коли лунає музика.</string>
+    <string name="akou_history_all">Уся історія (%1$d)</string>
+    <string name="akou_history_search">Пошук в історії</string>
+    <string name="akou_clear_confirm">Видалити всі розпізнані пісні з історії (%1$d)? Цю дію неможливо скасувати.</string>
+    <string name="akou_stop_listening">Припинити прослуховування</string>
+    <string name="akou_favorite">Обране</string>
+    <string name="akou_favorites">Обране (%1$d)</string>
+    <string name="akou_favorites_empty">В обраному поки нічого немає. Закріпіть пісню через її меню.</string>
+    <string name="akou_pin">Закріпити в обраному</string>
+    <string name="akou_unpin">Видалити з обраного</string>
+    <string name="akou_deleted">Видалено з історії</string>
+    <string name="akou_undo">Скасувати</string>
+    <string name="akou_offline">Немає підключення до інтернету. Akou потребує інтернету для розпізнавання музики.</string>
+    <string name="akou_network_unverified">Доступ до інтернету не підтверджено. Розпізнавання може не вдатися.</string>
+    <string name="akou_recording_elapsed">Запис · %1$d / %2$d с</string>
+    <string name="akou_resolving_share">Пошук посилання на трек…</string>
+    <string name="akou_share_search_fallback">Посилання на трек недоступне. Натомість буде поширено посилання на пошук.</string>
+    <string name="akou_share_unavailable">Немає застосунку, який може поділитися цим посиланням.</string>
 </resources>

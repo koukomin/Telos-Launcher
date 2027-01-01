@@ -942,4 +942,24 @@
     <string name="camera_ui_af_pending">Laukiama AF užrakinimo patvirtinimo</string>
     <string name="camera_ui_af_unfocused">AF užrakintas, fokusavimas nepatvirtintas</string>
     <string name="camera_ui_af_hold_failed">Nepavyko fiksuoti šios kameros fokusavimo</string>
+    <string name="akou_retry">Bandyti dar kartą</string>
+    <string name="akou_history_loading">Įkeliama istorija…</string>
+    <string name="akou_history_empty">Dar nėra atpažintų dainų. Skambant muzikai palieskite rutulį.</string>
+    <string name="akou_history_all">Visa istorija (%1$d)</string>
+    <string name="akou_history_search">Ieškoti istorijoje</string>
+    <string name="akou_clear_confirm">Pašalinti iš istorijos visas atpažintas dainas (%1$d)? Šio veiksmo atšaukti negalima.</string>
+    <string name="akou_stop_listening">Nustoti klausytis</string>
+    <string name="akou_favorite">Mėgstama</string>
+    <string name="akou_favorites">Mėgstamos dainos (%1$d)</string>
+    <string name="akou_favorites_empty">Dar nėra mėgstamų dainų. Pridėkite dainą prie mėgstamų per jos meniu.</string>
+    <string name="akou_pin">Pridėti prie mėgstamų</string>
+    <string name="akou_unpin">Pašalinti iš mėgstamų</string>
+    <string name="akou_deleted">Pašalinta iš istorijos</string>
+    <string name="akou_undo">Atšaukti</string>
+    <string name="akou_offline">Nėra interneto ryšio. Norint atpažinti muziką, Akou reikalingas internetas.</string>
+    <string name="akou_network_unverified">Interneto ryšys nepatvirtintas. Atpažinimas gali nepavykti.</string>
+    <string name="akou_recording_elapsed">Įrašoma · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Ieškoma kūrinio nuorodos…</string>
+    <string name="akou_share_search_fallback">Kūrinio nuoroda nepasiekiama. Vietoj jos bendrinama paieškos nuoroda.</string>
+    <string name="akou_share_unavailable">Nė viena programa negali bendrinti šios nuorodos.</string>
 </resources>

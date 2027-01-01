@@ -760,4 +760,24 @@
     <string name="camera_ui_af_pending">AF blokeoa baieztatzearen zain</string>
     <string name="camera_ui_af_unfocused">AF blokeatuta, fokua baieztatu gabe</string>
     <string name="camera_ui_af_hold_failed">Ezin izan da fokua mantendu kamera honetan</string>
+    <string name="akou_retry">Saiatu berriro</string>
+    <string name="akou_history_loading">Historia kargatzen…</string>
+    <string name="akou_history_empty">Oraindik ez da abestirik ezagutu. Ukitu esfera musika jotzen ari den bitartean.</string>
+    <string name="akou_history_all">Historia osoa (%1$d)</string>
+    <string name="akou_history_search">Bilatu historian</string>
+    <string name="akou_clear_confirm">Ezabatu ezagututako %1$d abestiak historiatik? Ekintza hau ezin da desegin.</string>
+    <string name="akou_stop_listening">Utzi entzuteari</string>
+    <string name="akou_favorite">Gogokoa</string>
+    <string name="akou_favorites">Gogokoak (%1$d)</string>
+    <string name="akou_favorites_empty">Oraindik ez dago gogokorik. Ainguratu abesti bat bere menutik.</string>
+    <string name="akou_pin">Ainguratu gogokoetan</string>
+    <string name="akou_unpin">Kendu gogokoetatik</string>
+    <string name="akou_deleted">Historiatik kenduta</string>
+    <string name="akou_undo">Desegin</string>
+    <string name="akou_offline">Ez dago Interneteko konexiorik. Akouk Internet behar du musika ezagutzeko.</string>
+    <string name="akou_network_unverified">Interneterako sarbidea ez dago baieztatuta. Ezagutzak huts egin dezake.</string>
+    <string name="akou_recording_elapsed">Grabatzen · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Abestiaren esteka bilatzen…</string>
+    <string name="akou_share_search_fallback">Abestiaren esteka ez dago eskuragarri. Horren ordez, bilaketa-esteka partekatuko da.</string>
+    <string name="akou_share_unavailable">Aplikazio batek ere ezin du esteka hau partekatu.</string>
     </resources>

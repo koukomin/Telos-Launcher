@@ -497,4 +497,24 @@
     <string name="camera_ui_af_pending">Menunggu konfirmasi penguncian AF</string>
     <string name="camera_ui_af_unfocused">AF terkunci, fokus belum terkonfirmasi</string>
     <string name="camera_ui_af_hold_failed">Tidak dapat mempertahankan fokus pada kamera ini</string>
+        <string name="akou_retry">Coba lagi</string>
+    <string name="akou_history_loading">Memuat riwayat…</string>
+    <string name="akou_history_empty">Belum ada lagu yang dikenali. Ketuk tombol bulat saat musik diputar.</string>
+    <string name="akou_history_all">Semua riwayat (%1$d)</string>
+    <string name="akou_history_search">Cari riwayat</string>
+    <string name="akou_clear_confirm">Hapus semua %1$d lagu yang dikenali dari riwayat? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="akou_stop_listening">Berhenti mendengarkan</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favorit (%1$d)</string>
+    <string name="akou_favorites_empty">Belum ada favorit. Sematkan lagu melalui menunya.</string>
+    <string name="akou_pin">Sematkan ke favorit</string>
+    <string name="akou_unpin">Hapus dari favorit</string>
+    <string name="akou_deleted">Dihapus dari riwayat</string>
+    <string name="akou_undo">Urungkan</string>
+    <string name="akou_offline">Tidak ada koneksi internet. Akou memerlukan internet untuk mengenali musik.</string>
+    <string name="akou_network_unverified">Akses internet belum terkonfirmasi. Pengenalan mungkin gagal.</string>
+    <string name="akou_recording_elapsed">Merekam · %1$d / %2$d detik</string>
+    <string name="akou_resolving_share">Mencari tautan lagu…</string>
+    <string name="akou_share_search_fallback">Tautan lagu tidak tersedia. Tautan pencarian dibagikan sebagai gantinya.</string>
+    <string name="akou_share_unavailable">Tidak ada aplikasi yang dapat membagikan tautan ini.</string>
     </resources>

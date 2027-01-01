@@ -9,6 +9,7 @@ internal suspend fun fillAkouSample(
     samples: ShortArray,
     deadlineMs: Long,
     elapsedMs: () -> Long,
+    onProgress: (Int) -> Unit = {},
     read: (offset: Int, count: Int) -> Int,
 ) {
     var offset = 0
@@ -19,6 +20,9 @@ internal suspend fun fillAkouSample(
         val count = read(offset, capacity)
         check(count in 0..capacity) { "Microphone read failed: $count" }
         if (count == 0) delay(10)
-        else offset += count
+        else {
+            offset += count
+            onProgress(offset)
+        }
     }
 }

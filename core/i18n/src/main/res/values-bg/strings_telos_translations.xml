@@ -1040,4 +1040,24 @@
     <string name="camera_ui_af_pending">Изчаква се потвърждение за заключване на автофокуса (AF)</string>
     <string name="camera_ui_af_unfocused">Автофокусът (AF) е заключен, фокусът не е потвърден</string>
     <string name="camera_ui_af_hold_failed">Фокусът не може да бъде задържан на тази камера</string>
+    <string name="akou_retry">Опитайте отново</string>
+    <string name="akou_history_loading">Зареждане на историята…</string>
+    <string name="akou_history_empty">Все още няма разпознати песни. Докоснете сферата, докато звучи музика.</string>
+    <string name="akou_history_all">Цялата история (%1$d)</string>
+    <string name="akou_history_search">Търсене в историята</string>
+    <string name="akou_clear_confirm">Да се премахнат ли всички разпознати песни от историята (%1$d)? Това действие не може да бъде отменено.</string>
+    <string name="akou_stop_listening">Спиране на слушането</string>
+    <string name="akou_favorite">Любима</string>
+    <string name="akou_favorites">Любими (%1$d)</string>
+    <string name="akou_favorites_empty">Все още няма любими песни. Закачете песен чрез нейното меню.</string>
+    <string name="akou_pin">Закачи в любими</string>
+    <string name="akou_unpin">Премахни от любими</string>
+    <string name="akou_deleted">Премахнато от историята</string>
+    <string name="akou_undo">Отмени</string>
+    <string name="akou_offline">Няма интернет връзка. Akou се нуждае от интернет, за да разпознава музика.</string>
+    <string name="akou_network_unverified">Достъпът до интернет не е потвърден. Разпознаването може да е неуспешно.</string>
+    <string name="akou_recording_elapsed">Запис · %1$d / %2$d сек</string>
+    <string name="akou_resolving_share">Търсене на връзка към песента…</string>
+    <string name="akou_share_search_fallback">Връзката към песента не е налична. Вместо нея ще бъде споделена връзка за търсене.</string>
+    <string name="akou_share_unavailable">Няма приложение, което може да сподели тази връзка.</string>
 </resources>

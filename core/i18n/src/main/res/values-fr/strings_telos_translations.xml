@@ -1317,4 +1317,24 @@
     <string name="camera_ui_af_pending">Verrouillage AF en attente de confirmation</string>
     <string name="camera_ui_af_unfocused">AF verrouillé, mise au point non confirmée</string>
     <string name="camera_ui_af_hold_failed">Impossible de maintenir la mise au point sur cette caméra</string>
+    <string name="akou_retry">Réessayer</string>
+    <string name="akou_history_loading">Chargement de l’historique…</string>
+    <string name="akou_history_empty">Aucun morceau reconnu pour le moment. Appuyez sur la sphère pendant la lecture de musique.</string>
+    <string name="akou_history_all">Tout l’historique (%1$d)</string>
+    <string name="akou_history_search">Rechercher dans l’historique</string>
+    <string name="akou_clear_confirm">Supprimer les %1$d morceaux reconnus de l’historique ? Cette action est irréversible.</string>
+    <string name="akou_stop_listening">Arrêter l’écoute</string>
+    <string name="akou_favorite">Favori</string>
+    <string name="akou_favorites">Favoris (%1$d)</string>
+    <string name="akou_favorites_empty">Aucun favori pour le moment. Épinglez un morceau depuis son menu.</string>
+    <string name="akou_pin">Épingler dans les favoris</string>
+    <string name="akou_unpin">Retirer des favoris</string>
+    <string name="akou_deleted">Supprimé de l’historique</string>
+    <string name="akou_undo">Annuler</string>
+    <string name="akou_offline">Aucune connexion Internet. Akou a besoin d’Internet pour identifier la musique.</string>
+    <string name="akou_network_unverified">L’accès à Internet n’est pas confirmé. La reconnaissance peut échouer.</string>
+    <string name="akou_recording_elapsed">Enregistrement · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Recherche du lien du morceau…</string>
+    <string name="akou_share_search_fallback">Lien du morceau indisponible. Un lien de recherche sera partagé à la place.</string>
+    <string name="akou_share_unavailable">Aucune application ne peut partager ce lien.</string>
 </resources>

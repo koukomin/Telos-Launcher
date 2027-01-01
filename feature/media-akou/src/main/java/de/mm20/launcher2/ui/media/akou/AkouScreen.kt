@@ -60,6 +60,9 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.comms.akou.AkouHistory
 import de.mm20.launcher2.comms.akou.AkouRecognition
 import de.mm20.launcher2.comms.akou.RecognizedSong
+import de.mm20.launcher2.comms.akou.canonicalAkouTrackUrl
+import de.mm20.launcher2.comms.akou.historyKey
+import de.mm20.launcher2.comms.akou.sameAs
 import de.mm20.launcher2.comms.media.ItunesArtwork
 import de.mm20.launcher2.comms.youtube.YouTubeRepository
 import de.mm20.launcher2.i18n.R as I18nR
@@ -73,6 +76,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 
 @Serializable data object AkouRoute : NavKey
@@ -103,22 +109,29 @@ fun AkouScreen() {
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
     var historyLoaded by remember { mutableStateOf(false) }
+    val historyMutex = remember { Mutex() }
+    suspend fun updateHistory(action: () -> List<RecognizedSong>) {
+        historyMutex.withLock { entries = withContext(Dispatchers.IO) { action() } }
+    }
     LaunchedEffect(history) {
-        entries = withContext(Dispatchers.IO) {
-            val current = history.read()
-            val filled = current.map { song ->
+        updateHistory(history::read)
+        historyLoaded = true
+        val current = entries
+        val filled = withContext(Dispatchers.IO) {
+            current.map { song ->
                 if (song.coverUrl.isNotBlank() && song.year.length == 4) song
                 else {
-                    val hit = runCatching { ItunesArtwork.song(song.artist, song.title) }.getOrNull()
+                    val hit = try { ItunesArtwork.song(song.artist, song.title) }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { null }
                     song.copy(
                         coverUrl = song.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },
                         year = song.year.ifBlank { hit?.year.orEmpty() },
                     )
                 }
             }
-            if (filled != current) history.replaceAll(filled) else current
         }
-        historyLoaded = true
+        if (filled != current) updateHistory { history.mergeArtwork(filled) }
     }
     val prefs = remember {
         context.applicationContext.getSharedPreferences(
@@ -134,9 +147,18 @@ fun AkouScreen() {
     var showAbout by remember { mutableStateOf(false) }
     var overflow by remember { mutableStateOf(false) }
     var menuSong by remember { mutableStateOf<RecognizedSong?>(null) }
-    var pendingDelete by remember { mutableStateOf<RecognizedSong?>(null) }
+    var menuInHistory by remember { mutableStateOf(false) }
+    LaunchedEffect(showHistory) { menuSong = null }
+    val historySnackbar = remember { SnackbarHostState() }
+    var undoJob by remember { mutableStateOf<Job?>(null) }
+    var shareJob by remember { mutableStateOf<Job?>(null) }
+    var sharingHistorySong by remember { mutableStateOf<RecognizedSong?>(null) }
+    val networkState = rememberAkouNetworkStatus(context)
+    val recordingProgress = remember { MutableStateFlow(0) }
+    val elapsedSeconds by recordingProgress.collectAsStateWithLifecycle()
     var pendingClearHistory by remember { mutableStateOf(false) }
     var historyQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var favoritesOnly by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(prefs) {
         val saved =
             withContext(Dispatchers.IO) {
@@ -150,6 +172,61 @@ fun AkouScreen() {
     var status by remember { mutableIntStateOf(0) }
     var job by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+
+    fun currentNetwork(): AkouNetworkStatus =
+        akouNetworkStatus(context).also { networkState.value = it }
+
+    fun canStartRecognition(): Boolean {
+        if (currentNetwork() == AkouNetworkStatus.Offline) {
+            status = 0 // The persistent offline notice explains why no recording started.
+            return false
+        }
+        return true
+    }
+
+    fun removeWithUndo(song: RecognizedSong) {
+        if (sharingHistorySong?.sameAs(song) == true) shareJob?.cancel()
+        undoJob?.cancel()
+        undoJob = scope.launch {
+            var removed: RecognizedSong? = null
+            updateHistory {
+                removed = history.read().firstOrNull { it.sameAs(song) }
+                if (removed == null) history.read() else history.remove(requireNotNull(removed))
+            }
+            val deleted = removed ?: return@launch
+            val result = historySnackbar.showSnackbar(
+                message = context.getString(I18nR.string.akou_deleted),
+                actionLabel = context.getString(I18nR.string.akou_undo),
+                duration = SnackbarDuration.Long,
+                withDismissAction = true,
+            )
+            if (result == SnackbarResult.ActionPerformed) updateHistory { history.restore(deleted) }
+        }
+    }
+
+    fun shareFromHistory(song: RecognizedSong) {
+        if (shareJob?.isActive == true) return
+        sharingHistorySong = song
+        shareJob = scope.launch {
+            try {
+                val cached = canonicalAkouTrackUrl(song.resolvedUrl)
+                val resolved = cached ?: if (currentNetwork() == AkouNetworkStatus.Offline) null else try {
+                    resolvedAkouTrackUrl(song, youtubeRepository.search("${song.artist} ${song.title}".trim(), true))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+                if (resolved != null) {
+                    updateHistory { history.resolveTrack(song, resolved) }
+                } else {
+                    android.widget.Toast.makeText(context, I18nR.string.akou_share_search_fallback, android.widget.Toast.LENGTH_LONG).show()
+                }
+                shareAkouSong(context, song, resolved)
+            } finally { sharingHistorySong = null }
+        }
+    }
+
     fun playSong(song: RecognizedSong) {
         val generation = ++searchGeneration
         searchJob?.cancel()
@@ -167,6 +244,9 @@ fun AkouScreen() {
                 else {
                     selectedUrl = match.url
                     youtubePlayer.play(context, match, true, hits)
+                    resolvedAkouTrackUrl(song, listOf(match))?.let { url ->
+                        updateHistory { history.resolveTrack(song, url) }
+                    }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { if (generation == searchGeneration) searchError = I18nR.string.telos_youtube_search_failed }
@@ -174,19 +254,22 @@ fun AkouScreen() {
         }
     }
     fun start() {
-        if (phase != 0) return
+        if (phase != 0 || job?.isActive == true || !canStartRecognition()) return
         job = scope.launch {
             status = 0
+            recordingProgress.value = 0
             phase = 1
             var recording: ShortArray? = null
             try {
-                recording = AkouRecognition.record()
+                recording = AkouRecognition.record { recordingProgress.value = it }
+                // Connection may have disappeared while recording; do not submit a fingerprint offline.
+                if (currentNetwork() == AkouNetworkStatus.Offline) return@launch
                 phase = 2
                 val result = AkouRecognition.recognize(recording)
                 if (result == null) status = I18nR.string.akou_no_match
                 else {
-                    entries = withContext(Dispatchers.IO) {
-                        val hit = if (result.coverUrl.isBlank() || result.year.length != 4) {
+                    val hit = withContext(Dispatchers.IO) {
+                        if (result.coverUrl.isBlank() || result.year.length != 4) {
                             try {
                                 ItunesArtwork.song(result.artist, result.title)
                             } catch (e: CancellationException) {
@@ -195,13 +278,13 @@ fun AkouScreen() {
                                 null
                             }
                         } else null
-                        ensureActive()
-                        history.add(
-                            result.copy(
-                                coverUrl = result.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },
-                                year = result.year.ifBlank { hit?.year.orEmpty() },
-                            ),
-                        )
+                    }
+                    ensureActive()
+                    updateHistory {
+                        history.add(result.copy(
+                            coverUrl = result.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },
+                            year = result.year.ifBlank { hit?.year.orEmpty() },
+                        ))
                     }
                     status = I18nR.string.akou_matched
                 }
@@ -223,6 +306,7 @@ fun AkouScreen() {
         }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         foreground = true
+        currentNetwork()
         scope.launch {
             officialMusicAvailable =
                 withContext(Dispatchers.IO) {
@@ -238,6 +322,8 @@ fun AkouScreen() {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         foreground = false
         job?.cancel()
+        shareJob?.cancel()
+        sharingHistorySong = null
         if (context.akouActivity()?.isChangingConfigurations != true)
             entryState.autoAttempted = false
     }
@@ -257,10 +343,10 @@ fun AkouScreen() {
                 if (foreground) start()
             }
         },
-        onPermissionDenied = { status = I18nR.string.akou_microphone_denied },
+        onPermissionDenied = { if (canStartRecognition()) status = I18nR.string.akou_microphone_denied },
     )
     DisposableEffect(Unit) { onDispose { job?.cancel(); searchJob?.cancel() } }
-    val songRow: @Composable (RecognizedSong) -> Unit = { song ->
+    val songRow: @Composable (RecognizedSong, Boolean) -> Unit = { song, inHistory ->
                 Box {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -273,7 +359,7 @@ fun AkouScreen() {
                             }
                             .combinedClickable(
                                 onClick = { playSong(song) },
-                                onLongClick = { menuSong = song },
+                                onLongClick = { menuInHistory = inHistory; menuSong = song },
                                 onClickLabel = song.title,
                             )
                     ) {
@@ -315,21 +401,28 @@ fun AkouScreen() {
                                 if (meta.isNotBlank()) {
                                     Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                if (selectedSong == song && (searching || resolving)) {
+                                if (song.pinned) {
+                                    Text(stringResource(I18nR.string.akou_favorite), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                }
+                                if (sharingHistorySong?.sameAs(song) == true) {
+                                    Text(stringResource(I18nR.string.akou_resolving_share), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                }
+                                if (selectedSong?.sameAs(song) == true && (searching || resolving)) {
                                     Text(stringResource(I18nR.string.telos_youtube_searching), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
-                            IconButton(onClick = { menuSong = song }, modifier = Modifier.size(48.dp)) {
+                            IconButton(onClick = { menuInHistory = inHistory; menuSong = song }, modifier = Modifier.size(48.dp)) {
                                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
                             }
                         }
                     }
-                    TelosDropdownMenu(expanded = menuSong == song, onDismissRequest = { menuSong = null }) {
+                    TelosDropdownMenu(expanded = menuInHistory == inHistory && menuSong?.sameAs(song) == true, onDismissRequest = { menuSong = null }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.akou_youtube_music)) },
                             onClick = {
                                 menuSong = null
-                                openOfficialYouTubeMusic(context, song, officialMusicAvailable)
+                                openOfficialYouTubeMusic(context, song, officialMusicAvailable, song.resolvedUrl)
                             },
                         )
                         DropdownMenuItem(
@@ -344,16 +437,24 @@ fun AkouScreen() {
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.menu_share)) },
+                            enabled = sharingHistorySong == null,
                             onClick = {
                                 menuSong = null
-                                shareAkouSong(context, song, resolvedUrl = null)
+                                shareFromHistory(song)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (song.pinned) I18nR.string.akou_unpin else I18nR.string.akou_pin)) },
+                            onClick = {
+                                menuSong = null
+                                scope.launch { updateHistory { history.setPinned(song, !song.pinned) } }
                             },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.akou_delete_entry)) },
                             onClick = {
                                 menuSong = null
-                                pendingDelete = song
+                                removeWithUndo(song)
                             },
                         )
                     }
@@ -361,6 +462,7 @@ fun AkouScreen() {
     }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { if (!showHistory) SnackbarHost(historySnackbar) },
         topBar = {
             TopAppBar(
                 title = { de.mm20.launcher2.ui.component.TelosCyberAppBarTitle(stringResource(I18nR.string.telos_akou_app_label)) },
@@ -424,9 +526,11 @@ fun AkouScreen() {
                 ShazamListeningOrb(
                     listening = phase != 0,
                     phase = phase,
+                    elapsedSeconds = elapsedSeconds,
                     reduceAnimations = reduceAnimations,
                     onClick = {
                         if (phase != 0) job?.cancel()
+                        else if (!canStartRecognition()) Unit
                         else if (
                             ContextCompat.checkSelfPermission(
                                 context,
@@ -437,6 +541,17 @@ fun AkouScreen() {
                         else permission.launch(Manifest.permission.RECORD_AUDIO)
                     }
                 )
+                if (phase == 0 && networkState.value in setOf(AkouNetworkStatus.Offline, AkouNetworkStatus.Unverified)) {
+                    Text(
+                        stringResource(if (networkState.value == AkouNetworkStatus.Offline)
+                            I18nR.string.akou_offline else I18nR.string.akou_network_unverified),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 if (status != 0) {
                     Text(
                         stringResource(status),
@@ -498,8 +613,8 @@ fun AkouScreen() {
                     )
                 }
             }
-            items(entries.take(2), key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }
-            if (entries.size > 2) {
+            items(entries.take(2), key = { it.historyKey() }) { song -> songRow(song, false) }
+            if (entries.isNotEmpty()) {
                 item {
                     OutlinedButton(onClick = { showHistory = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(I18nR.string.akou_history_all, entries.size))
@@ -511,35 +626,34 @@ fun AkouScreen() {
     if (showPlayer) de.mm20.launcher2.ui.media.youtube.YouTubeMusicPlayerSheet(youtubePlayer) { showPlayer = false }
     if (showHistory) {
         TelosBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.9f), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text(stringResource(I18nR.string.akou_history), style = MaterialTheme.typography.headlineSmall) }
-                item {
-                    de.mm20.launcher2.ui.component.TelosSearchBar(historyQuery, { historyQuery = it }, stringResource(I18nR.string.akou_history_search))
-                }
-                val shown = filterAkouHistory(entries, historyQuery)
-                if (shown.isEmpty()) {
+            Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
+                LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item { Text(stringResource(I18nR.string.akou_history), style = MaterialTheme.typography.headlineSmall) }
                     item {
-                        if (historyQuery.isBlank()) Text(stringResource(I18nR.string.akou_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else de.mm20.launcher2.ui.component.SearchEmptyState(historyQuery.trim(), onClear = { historyQuery = "" })
+                        de.mm20.launcher2.ui.component.TelosSearchBar(historyQuery, { historyQuery = it }, stringResource(I18nR.string.akou_history_search))
                     }
+                    item {
+                        FilterChip(
+                            selected = favoritesOnly,
+                            onClick = { favoritesOnly = !favoritesOnly },
+                            label = { Text(stringResource(I18nR.string.akou_favorites, entries.count { it.pinned })) },
+                        )
+                    }
+                    val shown = filterAkouHistory(if (favoritesOnly) entries.filter { it.pinned } else entries, historyQuery)
+                    if (shown.isEmpty()) {
+                        item {
+                            if (historyQuery.isBlank()) Text(
+                                stringResource(if (favoritesOnly) I18nR.string.akou_favorites_empty else I18nR.string.akou_history_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            else de.mm20.launcher2.ui.component.SearchEmptyState(historyQuery.trim(), onClear = { historyQuery = "" })
+                        }
+                    }
+                    items(shown, key = { it.historyKey() }) { song -> songRow(song, true) }
                 }
-                items(shown, key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }
+                SnackbarHost(historySnackbar)
             }
         }
-    }
-    pendingDelete?.let { song ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(I18nR.string.akou_delete_entry)) },
-            text = { Text(stringResource(I18nR.string.akou_delete_confirm, song.title, song.artist)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingDelete = null
-                    scope.launch { entries = withContext(Dispatchers.IO) { history.remove(song) } }
-                }) { Text(stringResource(I18nR.string.akou_delete_entry), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(android.R.string.cancel)) } },
-        )
     }
     if (pendingClearHistory) {
         AlertDialog(
@@ -549,10 +663,10 @@ fun AkouScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     pendingClearHistory = false
-                    scope.launch {
-                        withContext(Dispatchers.IO) { history.clear() }
-                        entries = emptyList()
-                    }
+                    undoJob?.cancel()
+                    shareJob?.cancel()
+                    historySnackbar.currentSnackbarData?.dismiss()
+                    scope.launch { updateHistory { history.clear(); emptyList() } }
                 }) { Text(stringResource(I18nR.string.akou_clear_history), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { pendingClearHistory = false }) { Text(stringResource(android.R.string.cancel)) } },
@@ -617,6 +731,7 @@ private fun android.content.Context.akouActivity(): android.app.Activity? =
 private fun ShazamListeningOrb(
     listening: Boolean,
     phase: Int,
+    elapsedSeconds: Int,
     reduceAnimations: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -818,13 +933,18 @@ private fun ShazamListeningOrb(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
-        if (phase == 1 && !compactLandscape) {
+        if (phase == 1) {
+            val total = AkouRecognition.RECORDING_SECONDS
             Text(
-                text = stringResource(I18nR.string.akou_recording),
+                text = stringResource(I18nR.string.akou_recording_elapsed, elapsedSeconds.coerceIn(0, total), total),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 16.dp, end = 16.dp),
+            )
+            LinearProgressIndicator(
+                progress = { elapsedSeconds.coerceIn(0, total).toFloat() / total },
+                modifier = Modifier.fillMaxWidth(if (compactLandscape) 0.6f else 0.8f).padding(top = 4.dp),
             )
         }
     }

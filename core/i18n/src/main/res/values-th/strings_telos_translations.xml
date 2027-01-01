@@ -511,4 +511,24 @@
     <string name="camera_ui_af_pending">กำลังรอการยืนยันการล็อก AF</string>
     <string name="camera_ui_af_unfocused">ล็อก AF แล้ว แต่ยังไม่ยืนยันโฟกัส</string>
     <string name="camera_ui_af_hold_failed">ไม่สามารถคงโฟกัสบนกล้องนี้ได้</string>
+        <string name="akou_retry">ลองอีกครั้ง</string>
+    <string name="akou_history_loading">กำลังโหลดประวัติ…</string>
+    <string name="akou_history_empty">ยังไม่มีเพลงที่ระบุได้ แตะปุ่มวงกลมขณะกำลังเล่นเพลง</string>
+    <string name="akou_history_all">ประวัติทั้งหมด (%1$d)</string>
+    <string name="akou_history_search">ค้นหาประวัติ</string>
+    <string name="akou_clear_confirm">นำเพลงที่ระบุได้ทั้ง %1$d เพลงออกจากประวัติหรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="akou_stop_listening">หยุดฟัง</string>
+    <string name="akou_favorite">รายการโปรด</string>
+    <string name="akou_favorites">รายการโปรด (%1$d)</string>
+    <string name="akou_favorites_empty">ยังไม่มีรายการโปรด ปักหมุดเพลงผ่านเมนูของเพลง</string>
+    <string name="akou_pin">ปักหมุดในรายการโปรด</string>
+    <string name="akou_unpin">นำออกจากรายการโปรด</string>
+    <string name="akou_deleted">นำออกจากประวัติแล้ว</string>
+    <string name="akou_undo">เลิกทำ</string>
+    <string name="akou_offline">ไม่มีการเชื่อมต่ออินเทอร์เน็ต Akou ต้องใช้อินเทอร์เน็ตเพื่อระบุเพลง</string>
+    <string name="akou_network_unverified">ยังไม่สามารถยืนยันการเข้าถึงอินเทอร์เน็ต การระบุเพลงอาจล้มเหลว</string>
+    <string name="akou_recording_elapsed">กำลังบันทึกเสียง · %1$d / %2$d วินาที</string>
+    <string name="akou_resolving_share">กำลังค้นหาลิงก์เพลง…</string>
+    <string name="akou_share_search_fallback">ไม่พบลิงก์เพลง จะแชร์ลิงก์การค้นหาแทน</string>
+    <string name="akou_share_unavailable">ไม่มีแอปที่สามารถแชร์ลิงก์นี้ได้</string>
     </resources>

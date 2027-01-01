@@ -816,4 +816,24 @@
     <string name="camera_ui_af_pending">Is-serratura AF qed tistenna konferma</string>
     <string name="camera_ui_af_unfocused">AF msakkar, il-fokus mhux ikkonfermat</string>
     <string name="camera_ui_af_hold_failed">Ma setax jinżamm il-fokus fuq din il-kamera</string>
+    <string name="akou_retry">Erġa’ pprova</string>
+    <string name="akou_history_loading">Qed titgħabba l-istorja…</string>
+    <string name="akou_history_empty">Għadha ma ġiet rikonoxxuta l-ebda kanzunetta. Tektek iċ-ċirku waqt li qed tindaqq il-mużika.</string>
+    <string name="akou_history_all">L-istorja kollha (%1$d)</string>
+    <string name="akou_history_search">Fittex fl-istorja</string>
+    <string name="akou_clear_confirm">Tneħħi l-%1$d kanzunetta rikonoxxuta kollha mill-istorja? Din l-azzjoni ma tistax titreġġa’ lura.</string>
+    <string name="akou_stop_listening">Ieqaf isma’</string>
+    <string name="akou_favorite">Favorit</string>
+    <string name="akou_favorites">Favoriti (%1$d)</string>
+    <string name="akou_favorites_empty">Għad m’hemmx favoriti. Waħħal kanzunetta mill-menu tagħha.</string>
+    <string name="akou_pin">Waħħal mal-favoriti</string>
+    <string name="akou_unpin">Neħħi mill-favoriti</string>
+    <string name="akou_deleted">Tneħħiet mill-istorja</string>
+    <string name="akou_undo">Erġa’ lura</string>
+    <string name="akou_offline">M’hemmx konnessjoni tal-internet. Akou jeħtieġ l-internet biex jagħraf il-mużika.</string>
+    <string name="akou_network_unverified">L-aċċess għall-internet mhuwiex ikkonfermat. Ir-rikonoxximent jista’ jfalli.</string>
+    <string name="akou_recording_elapsed">Qed jirrekordja · %1$d / %2$d s</string>
+    <string name="akou_resolving_share">Qed tinstab link għall-kanzunetta…</string>
+    <string name="akou_share_search_fallback">Il-link tal-kanzunetta mhix disponibbli. Minflok se tinqasam link tat-tfittxija.</string>
+    <string name="akou_share_unavailable">L-ebda app ma tista’ taqsam din il-link.</string>
     </resources>
