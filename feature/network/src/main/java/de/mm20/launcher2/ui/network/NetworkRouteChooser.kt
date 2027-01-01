@@ -20,6 +20,7 @@ import de.mm20.launcher2.network.api.NetworkSettings
 import de.mm20.launcher2.network.api.WireguardController
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Shared control: changes the actual engine routing, never just the displayed tunnel name. */
 @Composable
@@ -27,10 +28,10 @@ fun NetworkRouteChooser() {
     val settings: NetworkSettings = koinInject()
     val wireguard: WireguardController = koinInject()
     val engine: NetworkEngine = koinInject()
-    val config by settings.values.collectAsState()
-    val tunnels by wireguard.configs.collectAsState()
-    val selected by wireguard.systemDefault.collectAsState()
-    val engineState by engine.state.collectAsState()
+    val config by settings.values.collectAsStateWithLifecycle()
+    val tunnels by wireguard.configs.collectAsStateWithLifecycle()
+    val selected by wireguard.systemDefault.collectAsStateWithLifecycle()
+    val engineState by engine.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
     val label = if (config.torSystemDefault) "Tor" else tunnels.firstOrNull { it.id == selected }?.name ?: stringResource(I18nR.string.nwg_none)

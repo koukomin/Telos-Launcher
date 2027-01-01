@@ -28,7 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,9 +112,9 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
     var confirmClear by remember { mutableStateOf(false) }
     var confirmClearApp by remember { mutableStateOf<Int?>(null) }
 
-    val values by settings.values.collectAsState()
-    val stats by logs.stats.collectAsState()
-    val summaries by logs.appSummaries.collectAsState()
+    val values by settings.values.collectAsStateWithLifecycle()
+    val stats by logs.stats.collectAsStateWithLifecycle()
+    val summaries by logs.appSummaries.collectAsStateWithLifecycle()
 
     val filter = LogFilter(
         query = null,
@@ -122,8 +122,8 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
         blocked = when (blockedFilter) { 1 -> true; 2 -> false; else -> null },
         limit = if (query.isBlank()) 500 else 5000,
     )
-    val connectionsRaw by remember(query.isBlank(), appFilter, blockedFilter) { logs.connections(filter) }.collectAsState(emptyList())
-    val dnsRaw by remember(query.isBlank(), appFilter, blockedFilter) { logs.dns(filter) }.collectAsState(emptyList())
+    val connectionsRaw by remember(query.isBlank(), appFilter, blockedFilter) { logs.connections(filter) }.collectAsStateWithLifecycle(emptyList())
+    val dnsRaw by remember(query.isBlank(), appFilter, blockedFilter) { logs.dns(filter) }.collectAsStateWithLifecycle(emptyList())
     val connections = if (query.isBlank()) connectionsRaw else connectionsRaw.filter {
         de.mm20.launcher2.comms.search.TelosSearch.matches(query, it.domain, it.destIp, directory.labelFor(it.uid))
     }.take(500)

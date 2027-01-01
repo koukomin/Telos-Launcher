@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Рэдагаванне тэксту / клавішы курсора</string>
+    <string name="keyboard_panel_clipboard_title">📋 Буфер абмену Telos</string>
+    <string name="keyboard_panel_paste_image">Націсніце, каб уставіць выяву</string>
+    <string name="keyboard_stt_listening">Праслухоўванне…</string>
+    <string name="keyboard_stt_ready">Стан: гатова (усталявана)</string>
+    <string name="keyboard_stt_downloading_pct">Спампоўванне: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Праверка цэласнасці мадэлі…</string>
+    <string name="keyboard_stt_error">Памылка: %1$s</string>
+    <string name="keyboard_stt_size">Памер: ~40 МБ</string>
+    <string name="keyboard_stt_download_language">Спампоўваецца мадэль распазнавання маўлення для %1$s…</string>
+    <string name="keyboard_stt_models_title">Афлайн-дыктоўка і мадэлі</string>
+    <string name="more_a_media_space_error">⚠️ У %1$s узнікла часовая праблема</string>
+</resources>

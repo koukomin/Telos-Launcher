@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -119,7 +120,7 @@ fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> Unit) {
                     SwitchPreference(title = stringResource(I18nR.string.au22_stremio_notify_episodes), value = s.notifyNewEpisodes,
                         onValueChanged = { settings = s.copy(notifyNewEpisodes = it) })
 
-                    val plusState by StremioPlusPreferences.state.collectAsState()
+                    val plusState by StremioPlusPreferences.state.collectAsStateWithLifecycle()
                     LaunchedEffect(context) { StremioPlusPreferences.load(context) }
                     SwitchPreference(
                         title = stringResource(I18nR.string.stremio_plus_auto_sub_sync),

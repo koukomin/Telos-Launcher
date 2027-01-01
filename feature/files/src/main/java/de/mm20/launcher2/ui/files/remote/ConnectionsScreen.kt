@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -146,6 +146,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
     val connectingText = stringResource(I18nR.string.au_files_connecting)
     val cloudName = stringResource(I18nR.string.au_files_cloud_default_name)
     var busy by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val type = c.type
 
     AlertDialog(
@@ -168,7 +169,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
                 } else if (!type.cloud) {
                     Field(stringResource(I18nR.string.hc_server), c.host, if (type == RemoteType.Smb) "nas.local or 192.168.1.10 or smb://nas/share" else "cloud.example.com") { c = c.copy(host = it, fingerprint = if (it == c.host) c.fingerprint else "") }
                     if (type == RemoteType.Smb) {
-                        val hosts by remember { SmbLan.discover(context) }.collectAsState(emptyList())
+                        val hosts by remember { SmbLan.discover(context) }.collectAsStateWithLifecycle(emptyList())
                         if (hosts.isNotEmpty()) {
                             Text(stringResource(I18nR.string.telos_files_smb_nearby), style = MaterialTheme.typography.labelMedium)
                             hosts.take(12).forEach { h ->
@@ -231,7 +232,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
         confirmButton = { TextButton(enabled = c.name.isNotBlank() && !busy && (type != RemoteType.System || c.host.isNotBlank()), onClick = { onSave(c) }) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = {
             Row {
-                if (!isNew) TextButton(onClick = onDelete) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) }
+                if (!isNew) TextButton(enabled = !busy, onClick = { confirmDelete = true }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) }
                 TextButton(enabled = !busy, onClick = {
                     busy = true; statusOk = true; status = connectingText
                     scope.launch {
@@ -249,6 +250,14 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
                 TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) }
             }
         },
+    )
+    if (confirmDelete) AlertDialog(
+        containerColor = virtualAppPopup(),
+        onDismissRequest = { confirmDelete = false },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_delete)) } },
+        text = { Text(c.name) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }
 

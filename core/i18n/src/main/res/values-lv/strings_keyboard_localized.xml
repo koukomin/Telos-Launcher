@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Teksta rediģēšana / kursora taustiņi</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos starpliktuves pārvaldnieks</string>
+    <string name="keyboard_panel_paste_image">Pieskarieties, lai ielīmētu attēlu</string>
+    <string name="keyboard_stt_listening">Klausās…</string>
+    <string name="keyboard_stt_ready">Statuss: gatavs (instalēts)</string>
+    <string name="keyboard_stt_downloading_pct">Lejupielāde: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Modeļa integritātes pārbaude…</string>
+    <string name="keyboard_stt_error">Kļūda: %1$s</string>
+    <string name="keyboard_stt_size">Izmērs: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Tiek lejupielādēts runas atpazīšanas modelis valodai %1$s…</string>
+    <string name="keyboard_stt_models_title">Bezsaistes balss ievade un modeļi</string>
+    <string name="more_a_media_space_error">⚠️ Lietotnē %1$s radās īslaicīga problēma</string>
+</resources>

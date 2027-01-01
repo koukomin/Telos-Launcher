@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
-def get_changed_files(base: str | None = None, head: str = "HEAD") -> list[str]:
+def get_changed_files(base: str | None = None, head: str = "HEAD") -> list[str] | None:
     cmd = ["git", "diff", "--name-only", "-z"]
     if base:
         cmd.extend([base, head])
@@ -28,10 +28,13 @@ def get_changed_files(base: str | None = None, head: str = "HEAD") -> list[str]:
         cmd.extend(["HEAD"])
     cmd.extend(["--"])
     try:
-        out = subprocess.check_output(cmd, cwd=ROOT_DIR, text=True)
+        out = subprocess.check_output(cmd, cwd=ROOT_DIR, text=True,
+                                      stderr=subprocess.STDOUT)
         return [f for f in out.split("\0") if f]
-    except Exception:
-        return []
+    except Exception as e:
+        # Fail closed: an unreadable diff must not look like a clean one.
+        print(f"\u274c Could not compute changed files ({' '.join(cmd)}): {e}")
+        return None
 
 def check_file_guardrails(changed_files: list[str]) -> bool:
     failed = False
@@ -105,7 +108,8 @@ def check_git_diff_content(base: str | None = None, head: str = "HEAD") -> bool:
         cwd=ROOT_DIR, capture_output=True, text=True,
     )
     if result.returncode != 0:
-        return True
+        print(f"\u274c Could not read git diff: {result.stderr.strip()[:300]}")
+        return False
 
     added_lines = "\n".join(
         line for line in result.stdout.splitlines()
@@ -175,6 +179,8 @@ def main():
     args = parser.parse_args()
 
     changed_files = get_changed_files(args.base, args.head)
+    if changed_files is None:
+        sys.exit(1)
 
     file_pass = check_file_guardrails(changed_files)
     diff_pass = check_git_diff_content(args.base, args.head)

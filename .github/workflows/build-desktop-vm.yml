@@ -39,6 +39,7 @@ jobs:
           dotnet-version: "8.0.x"
       - run: dotnet publish tools/telos-android-vm/src/TelosAndroidVm/TelosAndroidVm.csproj -c Release -r linux-x64 --self-contained true
       - run: python tools/release-shizuku-native-check-test.py
+      - run: bash tools/telos-android-vm/scripts/test_package_linux_appimage.sh
 
   validate-windows:
     name: Validate Windows desktop compilation

@@ -75,7 +75,7 @@ fun KeyboardToolbar(
                 }
 
                 Text(
-                    text = state.voicePartialText.ifBlank { stringResource(I18nR.string.kbui_voice_listening) },
+                    text = state.voicePartialText.ifBlank { stringResource(I18nR.string.keyboard_stt_listening) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (legacy && state.voicePartialText.isNotBlank()) TelosCyber.NeonGreen else colors.onSurfaceVariant,
                     maxLines = 1,

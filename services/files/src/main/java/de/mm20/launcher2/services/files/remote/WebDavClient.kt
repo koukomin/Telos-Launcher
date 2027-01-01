@@ -58,7 +58,8 @@ class WebDavClient(
         http.newCall(req).execute().use { response ->
             if (response.code == 401 || response.code == 403) throw IOException("Access denied. Check the user name and password.")
             if (!response.isSuccessful) throw IOException("The server answered ${response.code}")
-            return parse(response.body!!.byteStream(), path)
+            val body = response.body ?: throw IOException("The server sent no listing")
+            return parse(body.byteStream(), path)
         }
     }
 
@@ -87,7 +88,7 @@ class WebDavClient(
                 XmlPullParser.END_TAG -> when (name) {
                     "href" -> href = text.trim()
                     "getcontentlength" -> size = text.trim().toLongOrNull() ?: -1
-                    "getlastmodified" -> modified = runCatching { date.parse(text.trim())!!.time }.getOrDefault(0)
+                    "getlastmodified" -> modified = runCatching { date.parse(text.trim())?.time ?: 0L }.getOrDefault(0)
                     "response" -> {
                         // the address on the server, without the part that leads to our root
                         // Uri.path is decoded already; decoding it again would turn a name like "100%25.txt" into "100%.txt"
@@ -111,7 +112,9 @@ class WebDavClient(
     override fun openRead(path: String): InputStream {
         val response = http.newCall(request(url(path), "GET")).execute()
         if (!response.isSuccessful) { response.close(); throw IOException("The server answered ${response.code}") }
-        return response.body!!.byteStream()
+        // A successful answer without a body would leak the response if we just NPE'd on it.
+        val body = response.body ?: run { response.close(); throw IOException("The server sent no data") }
+        return body.byteStream()
     }
 
     /** The data is collected in a file and sent when the stream is closed */

@@ -76,7 +76,7 @@ fun AkouScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val performanceSettings: de.mm20.launcher2.preferences.ui.PerformanceSettings = koinInject()
-    val reduceAnimations by remember(performanceSettings) { performanceSettings.reduceAnimations }.collectAsState(false)
+    val reduceAnimations by remember(performanceSettings) { performanceSettings.reduceAnimations }.collectAsStateWithLifecycle(false)
     val youtubeRepository: YouTubeRepository = koinInject()
     val youtubePlayer: de.mm20.launcher2.ui.media.youtube.YouTubeViewModel = viewModel()
     val playerNow by youtubePlayer.nowPlaying.collectAsStateWithLifecycle()

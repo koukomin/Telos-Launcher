@@ -21,17 +21,20 @@ def audit() -> None:
     if branch:
         raw = run("gh", "run", "list", "--branch", branch, "--limit", "20",
                   "--json", "databaseId,headSha,name,status,conclusion,url")
-        runs = json.loads(raw) if raw else []
+        try:
+            runs = json.loads(raw) if raw else []
+        except json.JSONDecodeError:
+            runs = []
         if runs:
-            latest_head = runs[0]["headSha"]
+            latest_head = runs[0].get("headSha", "")
             latest_by_name = {}
             for item in runs:
-                if item["headSha"] == latest_head:
-                    latest_by_name.setdefault(item["name"], item)
-            failures = [item for item in latest_by_name.values() if item["conclusion"] == "failure"]
+                if item.get("headSha") == latest_head:
+                    latest_by_name.setdefault(item.get("name", "?"), item)
+            failures = [item for item in latest_by_name.values() if item.get("conclusion") == "failure"]
             for item in failures[:3]:
-                print(f"CI failure on {branch}@{latest_head[:8]}: {item['name']} {item['url']}")
-            if failures:
+                print(f"CI failure on {branch}@{latest_head[:8]}: {item.get('name', '?')} {item.get('url', '')}")
+            if failures and failures[0].get("databaseId"):
                 log = run("gh", "run", "view", str(failures[0]["databaseId"]), "--log-failed")
                 diagnostics = list(dict.fromkeys(
                     line.split("\t")[-1].strip() for line in log.splitlines()

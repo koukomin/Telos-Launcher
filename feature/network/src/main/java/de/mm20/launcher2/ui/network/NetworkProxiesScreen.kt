@@ -24,6 +24,7 @@ import de.mm20.launcher2.ui.component.preferences.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Serializable data object NetworkProxiesRoute : NavKey
 
@@ -31,9 +32,9 @@ import org.koin.compose.koinInject
 fun NetworkProxiesScreen() {
     val controller: ProxyController = koinInject()
     val engine: NetworkEngine = koinInject()
-    val endpoints by controller.endpoints.collectAsState()
-    val selected by controller.systemDefault.collectAsState()
-    val ready by controller.ready.collectAsState()
+    val endpoints by controller.endpoints.collectAsStateWithLifecycle()
+    val selected by controller.systemDefault.collectAsStateWithLifecycle()
+    val ready by controller.ready.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
@@ -117,8 +118,8 @@ fun NetworkProxiesScreen() {
 fun NetworkProxyAssignmentPreference(appId: Int) {
     val controller: ProxyController = koinInject()
     val engine: NetworkEngine = koinInject()
-    val endpoints by controller.endpoints.collectAsState()
-    val assignments by controller.assignments.collectAsState()
+    val endpoints by controller.endpoints.collectAsStateWithLifecycle()
+    val assignments by controller.assignments.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val assignment = assignments[appId] ?: ProxyAssignment.SystemDefault

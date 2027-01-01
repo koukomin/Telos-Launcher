@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sysui_a_checking">Проверка…</string>
+    <string name="sysui_a_shizuku_starting">Запуск Shizuku…</string>
+    <string name="sysui_a_shizuku_start_failed">Не удалось запустить Shizuku. Проверьте указанные ниже шаги настройки и повторите попытку.</string>
+    <string name="sysui_a_shizuku_stop_confirm_title">Остановить Shizuku?</string>
+    <string name="sysui_a_shizuku_stop_confirm_body">Функции с повышенными привилегиями (заморозка, настройки, защита аккумулятора) перестанут работать до повторного запуска Shizuku.</string>
+    <string name="sysui_a_shizuku_stop_confirm">Остановить</string>
+    <string name="sysui_a_shell_confirm_title">Выполнить привилегированную команду?</string>
+    <string name="sysui_a_shell_confirm_body">Команда выполняется с привилегиями Shizuku/root и может изменять системные настройки:\n\n%1$s</string>
+    <string name="sysui_a_shell_running">Выполнение…</string>
+    <string name="sysui_a_shell_exit_code">Код завершения: %1$d</string>
+    <string name="sysui_a_shell_truncated">Вывод ограничен первыми %1$d символами.</string>
+    <string name="sysui_a_shell_timed_out">Время выполнения команды истекло.</string>
+    <string name="sysui_a_shell_empty_output">(нет вывода)</string>
+    <string name="sysui_a_shell_failed">Не удалось выполнить команду. Убедитесь, что Shizuku или root доступны.</string>
+    <string name="sysui_a_battery_checking">Проверка привилегированного доступа…</string>
+    <string name="sysui_a_battery_status_on">Защита аккумулятора включена, привилегированный доступ доступен.</string>
+    <string name="sysui_a_battery_status_off">Защита аккумулятора выключена.</string>
+    <string name="sysui_a_battery_status_no_privileged">Защита аккумулятора включена, но привилегированный доступ отсутствует, поэтому её правила не будут применяться.</string>
+    <string name="sysui_a_battery_not_applied">Не будет применено без Shizuku или root.</string>
+    <string name="sysui_a_battery_open_shizuku">Открыть настройки Shizuku</string>
+    <string name="sysui_a_battery_radio_2g_warning">2G работает очень медленно и может задерживать сообщения и звонки через интернет; некоторые сети больше не поддерживают 2G.</string>
+    <string name="sysui_a_battery_data_warning">Отключение мобильных данных при выключенном экране может задерживать сообщения, почту и звонки через интернет до пробуждения устройства.</string>
+    <string name="sysui_a_battery_holds_gps_label">Исключения GPS: %1$s</string>
+    <string name="sysui_a_battery_holds_call_label">Исключения для звонков: %1$s</string>
+    <string name="sysui_a_battery_holds_none">нет установленных</string>
+    <string name="sysui_a_tweaks_checking">Проверка привилегированного доступа…</string>
+    <string name="sysui_a_tweaks_no_backend">Привилегированный механизм не подключён. Запустите Shizuku или предоставьте root-доступ, затем проверьте снова.</string>
+    <string name="sysui_a_tweaks_recheck">Проверить подключение снова</string>
+    <string name="sysui_a_tweaks_toggle_failed">Не удалось применить настройку. Проверьте, доступны ли Shizuku или root.</string>
+    <string name="sysui_a_tweaks_unsupported">Не поддерживается на этом устройстве.</string>
+    <string name="sysui_a_tweaks_pending">Применение…</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Teksto redagavimas / žymeklio rodyklės</string>
+    <string name="keyboard_panel_clipboard_title">📋 „Telos“ iškarpinės tvarkytuvė</string>
+    <string name="keyboard_panel_paste_image">Palieskite, kad įklijuotumėte vaizdą</string>
+    <string name="keyboard_stt_listening">Klausomasi…</string>
+    <string name="keyboard_stt_ready">Būsena: paruošta (įdiegta)</string>
+    <string name="keyboard_stt_downloading_pct">Atsisiunčiama: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Tikrinamas modelio vientisumas…</string>
+    <string name="keyboard_stt_error">Klaida: %1$s</string>
+    <string name="keyboard_stt_size">Dydis: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Atsisiunčiamas kalbos atpažinimo modelis, skirtas %1$s…</string>
+    <string name="keyboard_stt_models_title">Balso įvestis neprisijungus ir modeliai</string>
+    <string name="more_a_media_space_error">⚠️ %1$s kilo laikina problema</string>
+</resources>

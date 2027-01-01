@@ -142,11 +142,12 @@ internal data class LauncherApp(
             // bitmap and drops circular packs.
 
             if (icon is AdaptiveIconDrawable) {
-                if (themed && isAtLeastApiLevel(33) && icon.monochrome != null) {
+                val monochrome = if (themed && isAtLeastApiLevel(33)) icon.monochrome else null
+                if (monochrome != null) {
                     return StaticLauncherIcon(
                         foregroundLayer = TintedIconLayer(
                             scale = 1.5f,
-                            icon = icon.monochrome!!,
+                            icon = monochrome,
                         ),
                         backgroundLayer = ColorLayer()
                     )
@@ -172,7 +173,7 @@ internal data class LauncherApp(
 
     override fun launch(context: Context, options: Bundle?): Boolean {
         de.mm20.launcher2.security.AppLaunchGate.notifyPreLaunch(context, componentName.packageName)
-        val launcherApps = context.getSystemService<LauncherApps>()!!
+        val launcherApps = context.getSystemService<LauncherApps>() ?: return false
         try {
             launcherApps.startMainActivity(
                 componentName,
@@ -214,7 +215,7 @@ internal data class LauncherApp(
 
     override fun openAppDetails(context: Context) {
         if (componentName.className.isNotEmpty()) {
-            val launcherApps = context.getSystemService<LauncherApps>()!!
+            val launcherApps = context.getSystemService<LauncherApps>() ?: return
 
             launcherApps.startAppDetailsActivity(
                 componentName,
@@ -233,7 +234,7 @@ internal data class LauncherApp(
 
     override val canShareApk: Boolean = true
     override suspend fun shareApkFile(context: Context) {
-        val launcherApps = context.getSystemService<LauncherApps>()!!
+        val launcherApps = context.getSystemService<LauncherApps>() ?: return
         // an app made of several APK files (splits) is shared as one .apks archive with all parts, a plain app as its .apk
         val result: Pair<java.io.File, String>? = withContext(Dispatchers.IO) {
             try {

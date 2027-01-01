@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Search: loading and no-results states, pressed feedback and accessibility labels on grid/list items, lifecycle-aware flow collection.
+- Architecture: screens extracted from the `:app:ui` shell into `:feature:*` modules
+  (`ui-common`, calculator, notes, weather, camera, fit, files, sync, keyboard, downloads,
+  store, network, games, desktopmode, system, the media sub-features and comms); `:app:ui`
+  keeps the launcher shell, navigation graph and settings host. Shared Gradle setup moved
+  to convention plugins in `build-logic`.
+- Build: AGP 9.5.3, Kotlin 2.4.21.
 - CI: affected-module unit test selector and Roborazzi screenshot test infrastructure.
 
 ## 1.45.79

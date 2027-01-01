@@ -595,11 +595,7 @@ class TelosKeyboardService :
             lifecycleScope.launch {
                 offlineSttManager.downloadModel(langCode)
             }
-            android.widget.Toast.makeText(
-                this,
-                getString(I18nR.string.kbui_stt_downloading, langCode),
-                android.widget.Toast.LENGTH_SHORT,
-            ).show()
+            android.widget.Toast.makeText(this, getString(I18nR.string.keyboard_stt_download_language, langCode), android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         TelosKeyboardState.isListeningVoice = true

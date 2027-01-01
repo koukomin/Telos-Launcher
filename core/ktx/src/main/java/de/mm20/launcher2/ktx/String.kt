@@ -3,7 +3,15 @@ package de.mm20.launcher2.ktx
 import java.net.URLDecoder
 
 fun String.decodeUrl(charset: String): String? {
-    return URLDecoder.decode(this, charset)
+    // URLDecoder throws on malformed %-escapes / unknown charsets; the
+    // nullable return type already promises null for undecodable input.
+    return try {
+        URLDecoder.decode(this, charset)
+    } catch (e: IllegalArgumentException) {
+        null
+    } catch (e: java.io.UnsupportedEncodingException) {
+        null
+    }
 }
 
 fun String.stripStartOrNull(s: String): String?

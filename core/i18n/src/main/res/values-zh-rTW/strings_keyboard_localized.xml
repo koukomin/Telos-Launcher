@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ 文字編輯 / 游標方向鍵</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos 剪貼簿管理員</string>
+    <string name="keyboard_panel_paste_image">輕觸以貼上圖片</string>
+    <string name="keyboard_stt_listening">正在聆聽…</string>
+    <string name="keyboard_stt_ready">狀態：就緒（已安裝）</string>
+    <string name="keyboard_stt_downloading_pct">正在下載：%1$.0f%%</string>
+    <string name="keyboard_stt_verifying">正在驗證模型完整性…</string>
+    <string name="keyboard_stt_error">錯誤：%1$s</string>
+    <string name="keyboard_stt_size">大小：約 40 MB</string>
+    <string name="keyboard_stt_download_language">正在下載 %1$s 的語音辨識模型…</string>
+    <string name="keyboard_stt_models_title">離線語音輸入與模型</string>
+    <string name="more_a_media_space_error">⚠️ %1$s 發生暫時性問題</string>
+</resources>

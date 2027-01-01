@@ -27,7 +27,7 @@ class NextcloudNotesClient(
     /** All notes as a JSON array string; throws on a non-success status. */
     fun listNotes(): String = http.newCall(request(base).build()).execute().use {
         if (!it.isSuccessful) error("Nextcloud ${it.code}")
-        it.body!!.string()
+        it.body?.string() ?: error("Nextcloud ${it.code}: empty body")
     }
 
     /** True when the note is gone on the server (deleted or already absent). */
@@ -39,12 +39,12 @@ class NextcloudNotesClient(
     /** Creates a note; returns the created note JSON, or null on failure. */
     fun createNote(jsonBody: String): String? =
         http.newCall(request(base).post(jsonBody.toRequestBody(json)).build()).execute().use { resp ->
-            if (resp.isSuccessful) resp.body!!.string() else null
+            if (resp.isSuccessful) resp.body?.string() else null
         }
 
     /** Updates a note; returns the updated note JSON, or null on failure. */
     fun updateNote(id: String, jsonBody: String): String? =
         http.newCall(request("$base/$id").put(jsonBody.toRequestBody(json)).build()).execute().use { resp ->
-            if (resp.isSuccessful) resp.body!!.string() else null
+            if (resp.isSuccessful) resp.body?.string() else null
         }
 }

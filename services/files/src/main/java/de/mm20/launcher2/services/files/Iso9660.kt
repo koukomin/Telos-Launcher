@@ -30,6 +30,7 @@ internal class Iso9660(private val file: File) {
                 return if (n <= 0) -1 else b[0].toInt() and 0xFF
             }
             override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (len == 0) return 0
                 if (pos >= item.size) return -1
                 val n = minOf(len.toLong(), item.size - pos).toInt()
                 synchronized(raf) {
@@ -60,7 +61,7 @@ internal class Iso9660(private val file: File) {
             }
             val root = jolietRoot ?: pvdRoot ?: throw IOException("Not an ISO 9660 image")
             val found = LinkedHashMap<String, IsoItem>()
-            walk(raf, root, "", jolietRoot != null, found)
+            walk(raf, root, "", jolietRoot != null, found, depth = 0, visited = HashSet())
             return found.values.toList()
         }
     }
@@ -75,11 +76,19 @@ internal class Iso9660(private val file: File) {
     private fun isJoliet(block: ByteArray): Boolean =
         block[88] == 0x25.toByte() && block[89] == 0x2F.toByte() && (block[90] == 0x45.toByte() || block[90] == 0x40.toByte() || block[90] == 0x43.toByte())
 
-    private fun walk(raf: RandomAccessFile, dir: DirRef, prefix: String, joliet: Boolean, out: LinkedHashMap<String, IsoItem>) {
+    private fun walk(
+        raf: RandomAccessFile, dir: DirRef, prefix: String, joliet: Boolean,
+        out: LinkedHashMap<String, IsoItem>, depth: Int, visited: MutableSet<Long>,
+    ) {
+        // A crafted image can point a directory at itself (endless recursion),
+        // nest absurdly deep, or claim a directory size that overflows Int /
+        // exhausts memory. None of that occurs on a real disc.
+        if (depth > MAX_DEPTH || !visited.add(dir.lba)) return
+        if (dir.size <= 0 || dir.size > MAX_DIR_SIZE) return
         var offset = 0L
-        val data = ByteArray(dir.size.toInt().coerceAtLeast(1))
+        val data = ByteArray(dir.size.toInt())
         raf.seek(dir.lba * SECTOR)
-        raf.readFully(data, 0, minOf(data.size, dir.size.toInt()))
+        raf.readFully(data, 0, data.size)
         while (offset < dir.size) {
             val recLen = data[offset.toInt()].toInt() and 0xFF
             if (recLen == 0) {
@@ -88,11 +97,15 @@ internal class Iso9660(private val file: File) {
                 offset = next
                 continue
             }
+            // A directory record is at least 34 bytes and must fit in the
+            // directory; anything else is corruption, so stop this directory
+            // instead of indexing past the array.
+            if (recLen < 34 || offset + recLen > dir.size) break
             val rec = data.copyOfRange(offset.toInt(), offset.toInt() + recLen)
             offset += recLen
             val flags = rec[25].toInt() and 0xFF
             val idLen = rec[32].toInt() and 0xFF
-            if (idLen <= 0) continue
+            if (idLen <= 0 || 33 + idLen > rec.size) continue
             val rawName = rec.copyOfRange(33, 33 + idLen)
             val name = decodeName(rawName, joliet)
             if (name == "." || name == "..") continue
@@ -102,11 +115,15 @@ internal class Iso9660(private val file: File) {
             val size = u32le(rec, 10).toLong()
             val modified = decodeDate(rec, 18)
             out[path] = IsoItem(path, isDir, if (isDir) -1 else size, lba, modified)
-            if (isDir) walk(raf, DirRef(lba, size), path, joliet, out)
+            if (isDir) walk(raf, DirRef(lba, size), path, joliet, out, depth + 1, visited)
         }
     }
 
     private fun decodeName(bytes: ByteArray, joliet: Boolean): String {
+        // The "." and ".." records carry a single 0x00 / 0x01 byte, not text;
+        // without this they surface as a NUL-named entry in the listing.
+        if (bytes.size == 1 && bytes[0] == 0.toByte()) return "."
+        if (bytes.size == 1 && bytes[0] == 1.toByte()) return ".."
         val raw = if (joliet) String(bytes, Charset.forName("UTF-16BE")).trimEnd('\u0000')
         else String(bytes, Charsets.ISO_8859_1)
         return raw.substringBefore(';').trim().ifEmpty { raw }
@@ -130,5 +147,8 @@ internal class Iso9660(private val file: File) {
 
     companion object {
         private const val SECTOR = 2048
+        private const val MAX_DEPTH = 32
+        // Real directory extents are a few sectors; 64 MiB is generous headroom.
+        private const val MAX_DIR_SIZE = 64L * 1024 * 1024
     }
 }

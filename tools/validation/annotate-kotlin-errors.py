@@ -9,8 +9,12 @@ def escape(value):
     return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-root = Path.cwd()
-pattern = re.compile(r"^e: file://(.+\.kt):(\d+):(\d+) (.+)$")
+if len(sys.argv) < 2:
+    print("usage: annotate-kotlin-errors.py <gradle-log-file>", file=sys.stderr)
+    raise SystemExit(2)
+
+root = Path.cwd().resolve()
+pattern = re.compile(r"^e: file://(.+\.kts?):(\d+):(\d+) (.+)$")
 seen = set()
 with Path(sys.argv[1]).open(errors="replace") as log:
     for row in log:

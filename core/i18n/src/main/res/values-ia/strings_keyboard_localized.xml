@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Modification de texto / claves del cursor</string>
+    <string name="keyboard_panel_clipboard_title">📋 Gestor del area de transferentia Telos</string>
+    <string name="keyboard_panel_paste_image">Tocca pro collar le imagine</string>
+    <string name="keyboard_stt_listening">Ascoltante…</string>
+    <string name="keyboard_stt_ready">Stato: preste (installate)</string>
+    <string name="keyboard_stt_downloading_pct">Discargante: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Verification del integritate del modello…</string>
+    <string name="keyboard_stt_error">Error: %1$s</string>
+    <string name="keyboard_stt_size">Dimension: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Discargante modello de recognoscentia vocal pro %1$s…</string>
+    <string name="keyboard_stt_models_title">Entrata vocal offline e modellos</string>
+    <string name="more_a_media_space_error">⚠️ %1$s ha incontrate un problema temporari</string>
+</resources>

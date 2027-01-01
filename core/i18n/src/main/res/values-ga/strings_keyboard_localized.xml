@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Eagarthóireacht téacs / saigheada cúrsóra</string>
+    <string name="keyboard_panel_clipboard_title">📋 Bainisteoir ghearrthaisce Telos</string>
+    <string name="keyboard_panel_paste_image">Tapáil chun an íomhá a ghreamú</string>
+    <string name="keyboard_stt_listening">Ag éisteacht…</string>
+    <string name="keyboard_stt_ready">Stádas: réidh (suiteáilte)</string>
+    <string name="keyboard_stt_downloading_pct">Á íoslódáil: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Sláine na samhla á seiceáil…</string>
+    <string name="keyboard_stt_error">Earráid: %1$s</string>
+    <string name="keyboard_stt_size">Méid: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Samhail aitheanta cainte do %1$s á híoslódáil…</string>
+    <string name="keyboard_stt_models_title">Clóscríobh gutha as líne agus samhlacha</string>
+    <string name="more_a_media_space_error">⚠️ Bhí fadhb shealadach ag %1$s</string>
+</resources>

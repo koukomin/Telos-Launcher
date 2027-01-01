@@ -17,7 +17,7 @@ echo "portable" > "${TAR_STAGE}/portable.flag"
 tar -C "${TAR_STAGE}" -czf "${OUT_DIR}/telos-android-vm-linux-${ARCH}-${VERSION}-portable.tar.gz" .
 rm -rf "${TAR_STAGE}"
 
-# 2. AppDir + AppImage (if appimagetool is installed on the runner)
+# 2. AppDir + AppImage (required for release packaging)
 APPDIR="$(mktemp -d)/TelosAndroidVm.AppDir"
 mkdir -p "${APPDIR}/usr/bin" "${APPDIR}/usr/share/applications" "${APPDIR}/usr/share/icons/hicolor/256x256/apps"
 cp -R "${STAGE_DIR}/." "${APPDIR}/usr/bin/"
@@ -47,9 +47,13 @@ exec "${HERE}/usr/bin/TelosAndroidVm" "$@"
 EOF
 chmod +x "${APPDIR}/AppRun"
 
-if command -v appimagetool >/dev/null 2>&1 && [ "${ARCH}" = "x64" ]; then
-  ARCH=x86_64 appimagetool "${APPDIR}" "${OUT_DIR}/telos-android-vm-linux-${ARCH}-${VERSION}.AppImage" || true
-fi
+case "${ARCH}" in
+  x64) APPIMAGE_ARCH=x86_64 ;;
+  arm64) APPIMAGE_ARCH=aarch64 ;;
+  *) echo "Unsupported Linux AppImage architecture: ${ARCH}" >&2; exit 1 ;;
+esac
+ARCH="${APPIMAGE_ARCH}" appimagetool "${APPDIR}" "${OUT_DIR}/telos-android-vm-linux-${ARCH}-${VERSION}.AppImage"
+test -s "${OUT_DIR}/telos-android-vm-linux-${ARCH}-${VERSION}.AppImage"
 
 rm -rf "$(dirname "${APPDIR}")"
 echo "Linux packages written to ${OUT_DIR}"

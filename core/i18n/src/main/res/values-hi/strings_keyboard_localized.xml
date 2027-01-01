@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ टेक्स्ट संपादन / कर्सर बटन</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos क्लिपबोर्ड प्रबंधक</string>
+    <string name="keyboard_panel_paste_image">चित्र पेस्ट करने के लिए टैप करें</string>
+    <string name="keyboard_stt_listening">सुन रहा है…</string>
+    <string name="keyboard_stt_ready">स्थिति: तैयार (इंस्टॉल किया गया)</string>
+    <string name="keyboard_stt_downloading_pct">डाउनलोड हो रहा है: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">मॉडल की अखंडता जाँची जा रही है…</string>
+    <string name="keyboard_stt_error">त्रुटि: %1$s</string>
+    <string name="keyboard_stt_size">आकार: लगभग 40 एमबी</string>
+    <string name="keyboard_stt_download_language">%1$s के लिए वाक् पहचान मॉडल डाउनलोड हो रहा है…</string>
+    <string name="keyboard_stt_models_title">ऑफ़लाइन वॉइस टाइपिंग और मॉडल</string>
+    <string name="more_a_media_space_error">⚠️ %1$s में एक अस्थायी समस्या आई</string>
+</resources>

@@ -40,6 +40,7 @@ import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.foundation.border
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -458,9 +459,8 @@ fun PhotosScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(albums.size) { i ->
-                        val a = albums[i]
-                        Column(Modifier.clickable { album = a }) {
+                    items(albums, key = { it.items.first().uri.toString() }) { a ->
+                        Column(Modifier.clickable(onClickLabel = a.name, role = Role.Button) { album = a }) {
                             Thumb(
                                 a.items.first(),
                                 Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)),
@@ -482,7 +482,7 @@ fun PhotosScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(stories, key = { it.name }) { s ->
-                            Column(Modifier.width(88.dp).clickable { album = s }) {
+                            Column(Modifier.width(88.dp).clickable(onClickLabel = s.name, role = Role.Button) { album = s }) {
                                 Thumb(
                                     s.items.first(),
                                     Modifier.size(88.dp).clip(RoundedCornerShape(20.dp)),

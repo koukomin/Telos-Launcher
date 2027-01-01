@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.downloads
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.downloads.TorrentRoute
@@ -14,7 +14,7 @@ import org.koin.compose.koinInject
 @Composable
 fun torrentWgStatusText(route: TorrentRoute): String? {
     val wg: WireguardController = koinInject()
-    val configs by wg.configs.collectAsState()
+    val configs by wg.configs.collectAsStateWithLifecycle()
     return when (route) {
         is TorrentRoute.Wireguard -> stringResource(
             I18nR.string.au5_wgtorrent_status_ready,

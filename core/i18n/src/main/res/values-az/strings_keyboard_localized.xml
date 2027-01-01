@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Mətn redaktəsi / kursor düymələri</string>
+    <string name="keyboard_panel_clipboard_title">📋 Telos mübadilə buferi</string>
+    <string name="keyboard_panel_paste_image">Şəkli yapışdırmaq üçün toxunun</string>
+    <string name="keyboard_stt_listening">Dinlənilir…</string>
+    <string name="keyboard_stt_ready">Vəziyyət: hazır (quraşdırılıb)</string>
+    <string name="keyboard_stt_downloading_pct">Endirilir: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Modelin bütövlüyü yoxlanılır…</string>
+    <string name="keyboard_stt_error">Xəta: %1$s</string>
+    <string name="keyboard_stt_size">Ölçü: ~40 MB</string>
+    <string name="keyboard_stt_download_language">%1$s üçün nitq modeli endirilir…</string>
+    <string name="keyboard_stt_models_title">Oflayn səsli yazı və modellər</string>
+    <string name="more_a_media_space_error">⚠️ %1$s müvəqqəti problemlə üzləşdi</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ Uređivanje teksta / tipke pokazivača</string>
+    <string name="keyboard_panel_clipboard_title">📋 Upravitelj međuspremnika Telos</string>
+    <string name="keyboard_panel_paste_image">Dodirnite za lijepljenje slike</string>
+    <string name="keyboard_stt_listening">Slušanje…</string>
+    <string name="keyboard_stt_ready">Stanje: spremno (instalirano)</string>
+    <string name="keyboard_stt_downloading_pct">Preuzimanje: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">Provjera cjelovitosti modela…</string>
+    <string name="keyboard_stt_error">Pogreška: %1$s</string>
+    <string name="keyboard_stt_size">Veličina: ~40 MB</string>
+    <string name="keyboard_stt_download_language">Preuzimanje modela prepoznavanja govora za %1$s…</string>
+    <string name="keyboard_stt_models_title">Izvanmrežni glasovni unos i modeli</string>
+    <string name="more_a_media_space_error">⚠️ %1$s naišao je na privremeni problem</string>
+</resources>

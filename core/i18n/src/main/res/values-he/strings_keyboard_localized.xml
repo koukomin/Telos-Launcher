@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_panel_edit_title">✂️ עריכת טקסט / מקשי הסמן</string>
+    <string name="keyboard_panel_clipboard_title">📋 מנהל הלוח של Telos</string>
+    <string name="keyboard_panel_paste_image">יש להקיש להדבקת התמונה</string>
+    <string name="keyboard_stt_listening">מאזין…</string>
+    <string name="keyboard_stt_ready">מצב: מוכן (מותקן)</string>
+    <string name="keyboard_stt_downloading_pct">מוריד: %1$.0f%%</string>
+    <string name="keyboard_stt_verifying">בודק את שלמות המודל…</string>
+    <string name="keyboard_stt_error">שגיאה: %1$s</string>
+    <string name="keyboard_stt_size">גודל: כ־40 מ״ב</string>
+    <string name="keyboard_stt_download_language">מוריד מודל זיהוי דיבור עבור %1$s…</string>
+    <string name="keyboard_stt_models_title">הקלדה קולית לא מקוונת ומודלים</string>
+    <string name="more_a_media_space_error">⚠️ אירעה בעיה זמנית ב־%1$s</string>
+</resources>

@@ -38,7 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -314,7 +314,7 @@ fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChanged: () -
         if (pageUrl != null) {
             // Each web app has its own isolated cookies: the user picks which one is the cookie source.
             // The cookies are read for pageUrl only, so they are never sent to another host.
-            val webApps by remember { webAppRepository.search("", false) }.collectAsState(emptyList())
+            val webApps by remember { webAppRepository.search("", false) }.collectAsStateWithLifecycle(emptyList())
             var sourceMenu by remember { mutableStateOf(false) }
             fun takeOver(webApp: WebAppShortcut?) {
                 val header = runCatching {
