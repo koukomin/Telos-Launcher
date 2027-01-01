@@ -33,6 +33,7 @@ import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -364,7 +365,13 @@ fun CommsDashboardScreen(
                                         foregroundColor = LocalContentColor.current,
                                     )
                                 },
-                                label = { Text(stringResource(tab.label)) },
+                                label = {
+                                    Text(
+                                        stringResource(tab.label),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                             )
                         }
                     }
@@ -376,7 +383,14 @@ fun CommsDashboardScreen(
             ) {
             Row(modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).fillMaxSize()) {
                 if (showRail) {
-                    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    // Short landscape (e.g. dialpad): icon-only, narrower rail so the
+                    // content keeps the width; labels would truncate/wrap anyway.
+                    val compactRail = maxHeight < 480.dp ||
+                        LocalDensity.current.fontScale > 1.3f
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = if (compactRail) Modifier.width(64.dp) else Modifier,
+                    ) {
                         navTabs.forEach { (tab, icon) ->
                             NavigationRailItem(
                                 selected = selectedTab == tab,
@@ -384,7 +398,7 @@ fun CommsDashboardScreen(
                                 icon = {
                                     TelosCyberIcon(
                                         painter = painterResource(icon),
-                                        contentDescription = null,
+                                        contentDescription = if (compactRail) stringResource(tab.label) else null,
                                         isSelected = selectedTab == tab,
                                         accentColor = when (tab) {
                                             CommsTab.Recents -> TelosCyber.NeonGreen
@@ -397,7 +411,18 @@ fun CommsDashboardScreen(
                                         foregroundColor = LocalContentColor.current,
                                     )
                                 },
-                                label = { Text(stringResource(tab.label)) },
+                                label = if (compactRail) {
+                                    null
+                                } else {
+                                    {
+                                        Text(
+                                            stringResource(tab.label),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                },
+                                alwaysShowLabel = !compactRail,
                             )
                         }
                     }

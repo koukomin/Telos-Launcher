@@ -8,6 +8,7 @@ import android.media.ToneGenerator
 import android.provider.ContactsContract
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,7 +57,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -211,6 +219,9 @@ fun DialpadScreen(initialNumber: String = "") {
                     val number = speedDials[digit.toInt()]
                     if (number != null) viewModel.dial(context, number)
                     else Toast.makeText(context, context.getString(I18nR.string.hc_speed_dial_not_assigned), Toast.LENGTH_SHORT).show()
+                } else {
+                    playTone(digit.first())
+                    viewModel.onKeyPressed(digit.first())
                 }
             } else {
                 playTone(digit.first())
@@ -247,9 +258,11 @@ fun DialpadScreen(initialNumber: String = "") {
                             text = stringResource(I18nR.string.hc_no_contacts_found),
                             style = MaterialTheme.typography.bodyLarge,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 24.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -270,11 +283,32 @@ fun DialpadScreen(initialNumber: String = "") {
             }
         }
 
-        val dialpadPanel: @Composable (Modifier) -> Unit = { modifier ->
-            Column(
-                modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
-            ) {
+        // Key height is derived from the height actually available (not only the width),
+        // and the call row is pinned below the keys, so the call button can never be
+        // pushed under the navigation bar or off-screen in short landscape. The keys
+        // themselves scroll only when large font scale makes them taller than the panel.
+        val dialpadPanel: @Composable (Modifier, androidx.compose.ui.unit.Dp) -> Unit = { modifier, availableHeight ->
+            val callRowHeight = 84.dp // 68dp call button + vertical padding
+            val keyHeight = ((availableHeight - callRowHeight - 20.dp) / 4)
+                .coerceIn(48.dp, keySize)
+            val fontScale = LocalDensity.current.fontScale
+            // Estimated key content height (digit + sublabel) at the current font scale.
+            val keysFit = (42.dp * fontScale) <= keyHeight + 4.dp
+            Column(modifier = modifier.padding(horizontal = 12.dp)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (keysFit) Modifier
+                            else Modifier.verticalScroll(rememberScrollState())
+                        )
+                        .padding(top = 8.dp),
+                    verticalArrangement = if (keysFit) {
+                        Arrangement.SpaceEvenly
+                    } else {
+                        Arrangement.spacedBy(4.dp)
+                    },
+                ) {
                 for (row in DIALPAD_KEYS.chunked(3)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -288,13 +322,21 @@ fun DialpadScreen(initialNumber: String = "") {
                             }.ifEmpty { if (key.digit == "0") "+" else "" }
                             DialpadKey(
                                 size = keySize,
+                                height = keyHeight,
                                 digit = key.digit,
                                 sublabel = if (hideLetters) "" else letters,
+                                longClickLabel = when (key.digit) {
+                                    "0" -> "+"
+                                    "1" -> stringResource(I18nR.string.dialpad_voicemail)
+                                    "*", "#" -> null
+                                    else -> stringResource(I18nR.string.hc_speed_dial)
+                                },
                                 onClick = { onDigit(key.digit, long = false) },
                                 onLongClick = { onDigit(key.digit, long = true) },
                             )
                         }
                     }
+                }
                 }
 
                 // SIM chips (dual SIM/eSIM only; renders nothing for a single line)
@@ -323,6 +365,10 @@ fun DialpadScreen(initialNumber: String = "") {
                                     .size(68.dp)
                                     .clip(CircleShape)
                                     .background(RdCallGreen)
+                                    .alpha(if (input.isNotBlank()) 1f else 0.38f)
+                                    .semantics(mergeDescendants = true) {
+                                        if (input.isBlank()) disabled()
+                                    }
                                     .combinedClickable(
                                         role = androidx.compose.ui.semantics.Role.Button,
                                         onClick = {
@@ -363,7 +409,9 @@ fun DialpadScreen(initialNumber: String = "") {
                                 onClick = { viewModel.dial(context) },
                                 containerColor = RdCallGreen,
                                 contentColor = Color.White,
-                                modifier = Modifier.size(68.dp),
+                                modifier = Modifier.size(68.dp)
+                                    .alpha(if (input.isNotBlank()) 1f else 0.38f)
+                                    .semantics { if (input.isBlank()) disabled() },
                                 shape = CircleShape,
                             ) {
                                 Icon(
@@ -385,7 +433,12 @@ fun DialpadScreen(initialNumber: String = "") {
                                 },
                                 containerColor = MaterialTheme.colorScheme.tertiary,
                                 contentColor = MaterialTheme.colorScheme.onTertiary,
-                                modifier = Modifier.size(56.dp),
+                                modifier = Modifier.size(56.dp)
+                                    .alpha(if (input.isNotBlank()) 1f else 0.38f)
+                                    .semantics(mergeDescendants = true) {
+                                        contentDescription = context.getString(I18nR.string.dialpad_call_via_sip)
+                                        if (input.isBlank()) disabled()
+                                    },
                                 shape = CircleShape,
                             ) {
                                 Text("SIP", style = MaterialTheme.typography.labelSmall)
@@ -393,14 +446,17 @@ fun DialpadScreen(initialNumber: String = "") {
                         }
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                      if (input.isEmpty()) {
+                        Spacer(Modifier.size(56.dp))
+                      } else {
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(CircleShape)
-                                .alpha(if (input.isNotEmpty()) 1f else 0f)
                                 .combinedClickable(
-                                    enabled = input.isNotEmpty(),
                                     role = androidx.compose.ui.semantics.Role.Button,
+                                    onClickLabel = stringResource(I18nR.string.au_phonea_backspace),
+                                    onLongClickLabel = stringResource(I18nR.string.hc_clear),
                                     onClick = {
                                         if (vibrate) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         viewModel.onBackspace()
@@ -414,10 +470,11 @@ fun DialpadScreen(initialNumber: String = "") {
                         ) {
                             Icon(
                                 painterResource(BaseR.drawable.rd_ic_backspace),
-                                contentDescription = stringResource(I18nR.string.au_phonea_backspace),
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
+                      }
                     }
                 }
             }
@@ -425,50 +482,70 @@ fun DialpadScreen(initialNumber: String = "") {
 
         val headerPanel: @Composable () -> Unit = {
             Column(modifier = Modifier.fillMaxWidth()) {
+                val emptyNumberLabel = stringResource(I18nR.string.dialpad_number_empty)
                 Text(
                     text = input.ifEmpty { " " },
                     style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (useTwoPanes) 28.sp else 36.sp),
                     fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .horizontalScroll(rememberScrollState(), reverseScrolling = true)
-                        .heightIn(min = 56.dp),
+                        .heightIn(min = 56.dp)
+                        .semantics {
+                            contentDescription = input.ifBlank { emptyNumberLabel }
+                        },
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 ) {
+                    // Both actions are the same TextButton style and always present
+                    // (Add is disabled with no number), so sizes match and the row
+                    // does not jump when typing starts.
                     TextButton(
                         modifier = Modifier.heightIn(min = 48.dp),
                         onClick = {
                             val clip = context.getSystemService(android.content.ClipboardManager::class.java)
                                 ?.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
-                            clip.filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
-                                .forEach { viewModel.onKeyPressed(it) }
+                            val digits = clip.filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
+                            if (digits.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(I18nR.string.dialpad_clipboard_empty),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                digits.forEach { viewModel.onKeyPressed(it) }
+                            }
                         },
-                    ) { Text(stringResource(I18nR.string.hc_paste)) }
-                    if (input.isNotBlank()) {
+                    ) {
                         Text(
-                            text = stringResource(I18nR.string.search_action_contact),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    val intent = Intent(Intent.ACTION_INSERT).apply {
-                                        type = ContactsContract.RawContacts.CONTENT_TYPE
-                                        putExtra(ContactsContract.Intents.Insert.PHONE, input)
-                                    }
-                                    context.tryStartActivity(intent)
-                                }
-                                .heightIn(min = 48.dp)
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            stringResource(I18nR.string.hc_paste),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                        )
+                    }
+                    TextButton(
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        enabled = input.isNotBlank(),
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_INSERT).apply {
+                                type = ContactsContract.RawContacts.CONTENT_TYPE
+                                putExtra(ContactsContract.Intents.Insert.PHONE, input)
+                            }
+                            context.tryStartActivity(intent)
+                        },
+                    ) {
+                        Text(
+                            stringResource(I18nR.string.search_action_contact),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -481,19 +558,21 @@ fun DialpadScreen(initialNumber: String = "") {
                     headerPanel()
                     resultsPanel(Modifier.weight(1f).fillMaxWidth())
                 }
-                dialpadPanel(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()))
+                dialpadPanel(Modifier.weight(1f).fillMaxHeight(), maxHeight)
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 headerPanel()
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    // Leave room for contacts and recents even when the scaled keypad must scroll.
-                    val keypadMaxHeight = maxHeight * 0.75f
+                    // Fixed dialpad height derived from the space left after the header:
+                    // keys shrink to fit (min 48dp) instead of scrolling the call button
+                    // under the navigation bar, while results keep at least one row.
+                    val dialpadHeight = (maxHeight - 64.dp).coerceIn(0.dp, 440.dp)
                     Column(Modifier.fillMaxSize()) {
                         resultsPanel(Modifier.weight(1f).fillMaxWidth())
                         dialpadPanel(
-                            Modifier.fillMaxWidth().heightIn(max = keypadMaxHeight)
-                                .verticalScroll(rememberScrollState())
+                            Modifier.fillMaxWidth().height(dialpadHeight),
+                            dialpadHeight,
                         )
                     }
                 }
@@ -521,29 +600,36 @@ fun DialpadKey(
     sublabel: String,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    height: androidx.compose.ui.unit.Dp = size,
+    longClickLabel: String? = null,
 ) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val keyDescription = if (sublabel.isBlank()) digit else "$digit, $sublabel"
     Box(
         modifier = Modifier
             .width(size)
-            .heightIn(min = size)
+            .heightIn(min = height.coerceAtLeast(48.dp))
             .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
             .combinedClickable(
                 role = androidx.compose.ui.semantics.Role.Button,
+                onClickLabel = keyDescription,
+                onLongClickLabel = longClickLabel,
                 onClick = {
                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                     onClick()
                 },
                 onLongClick = onLongClick,
             )
+            .semantics(mergeDescendants = true) { contentDescription = keyDescription }
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = digit,
-                fontSize = 26.sp,
+                fontSize = if (height < 60.dp) 22.sp else 26.sp,
                 fontWeight = FontWeight.Normal,
                 lineHeight = 1.1.em,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -552,8 +638,9 @@ fun DialpadKey(
                 text = sublabel.ifEmpty { " " },
                 fontSize = 11.sp,
                 lineHeight = 1.2.em,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
             )
         }
     }
@@ -565,10 +652,15 @@ private fun T9ContactRow(
     onCall: () -> Unit,
     onDetails: () -> Unit,
 ) {
+    val detailsLabel = stringResource(I18nR.string.contact_details_title)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onDetails)
+            .clickable(
+                onClickLabel = detailsLabel,
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onDetails,
+            )
             .heightIn(min = 64.dp)
             .padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -587,7 +679,7 @@ private fun T9ContactRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = contact.phoneNumbers.firstOrNull().orEmpty(),
+                text = formatPhoneNumberDisplay(contact.phoneNumbers.firstOrNull()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -597,7 +689,9 @@ private fun T9ContactRow(
         IconButton(onClick = onCall) {
             Icon(
                 painterResource(BaseR.drawable.rd_ic_phone_green_vector),
-                contentDescription = stringResource(I18nR.string.search_action_call),
+                contentDescription = stringResource(
+                    I18nR.string.comms_call_contact, contact.displayName
+                ),
                 tint = RdGreenCall,
             )
         }

@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -26,6 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,7 +48,7 @@ import androidx.compose.ui.text.withStyle
 import de.mm20.launcher2.comms.search.GreekText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import android.telephony.PhoneNumberUtils
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.comms.model.CallType
@@ -61,15 +71,15 @@ fun SimBadge(slot: Int, color: Color, modifier: Modifier = Modifier, label: Stri
     val text = label?.trim()?.takeIf { it.isNotEmpty() }?.take(3) ?: (slot + 1).toString()
     Box(
         modifier = modifier
-            .height(16.dp)
+            .heightIn(min = 16.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(color)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = readableOnColor(color),
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
@@ -80,8 +90,8 @@ fun SimBadge(slot: Int, color: Color, modifier: Modifier = Modifier, label: Stri
 val CommsCardShape = RoundedCornerShape(24.dp)
 val CommsDetailShape = RoundedCornerShape(16.dp)
 val CommsRowShape = RoundedCornerShape(20.dp)
-val RdGreenCall = Color(0xFF34C759)
-val RdCallGreen = Color(0xFF1AB467)
+val RdGreenCall = Color(0xFF1B8A4B)
+val RdCallGreen = Color(0xFF12805C)
 val RdRedCall = Color(0xFFFF3B30)
 val RdSwipePurple = Color(0xFF5E5CE6)
 
@@ -96,6 +106,30 @@ private val AvatarPalette = listOf(
     Color(0xFF5856D6),
 )
 
+/** Black or white, whichever reads better on [background] (avatar/SIM badge fills are light). */
+fun readableOnColor(background: Color): Color =
+    if (background.luminance() > 0.20f) Color.Black else Color.White
+
+/**
+ * Display formatting for phone numbers everywhere in the dialer (T9 matches, recents,
+ * contacts, in-call). Short codes, USSD/MMI strings and anything with letters or
+ * pause/wait characters are shown verbatim; only plain dialable numbers are formatted.
+ */
+internal fun shouldFormatPhoneNumber(value: String): Boolean {
+    if (value.count { it.isDigit() } < 7) return false
+    if (value.count { it == '+' } > 1) return false
+    if ('+' in value && !value.startsWith("+")) return false
+    return value.all { it.isDigit() || it == '+' || it == ' ' || it == '-' || it == '(' || it == ')' || it == '.' }
+}
+
+fun formatPhoneNumberDisplay(raw: String?): String {
+    val value = raw?.trim().orEmpty()
+    if (!shouldFormatPhoneNumber(value)) return value
+    return runCatching {
+        PhoneNumberUtils.formatNumber(value, Locale.getDefault().country)
+    }.getOrNull()?.takeIf { it.isNotBlank() } ?: value
+}
+
 fun avatarColorFor(name: String): Color {
     if (name.isEmpty()) return AvatarPalette[0]
     return AvatarPalette[name.hashCode().and(0x7fffffff) % AvatarPalette.size]
@@ -103,21 +137,32 @@ fun avatarColorFor(name: String): Color {
 
 @Composable
 fun EmptyCommsTab(title: String, message: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        Column(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -157,7 +202,7 @@ fun CommsAvatar(
                     MaterialTheme.typography.titleSmall
                 },
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = readableOnColor(avatarColorFor(name)),
             )
         }
     }
@@ -172,7 +217,13 @@ fun CommsRoundAction(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = label
+            role = Role.Button
+        },
+    ) {
         Box(
             modifier = Modifier
                 .size(56.dp)
@@ -211,6 +262,10 @@ fun CommsActionCard(
     Card(
         modifier = modifier
             .clip(CommsDetailShape)
+            .semantics(mergeDescendants = true) {
+                contentDescription = label
+                role = Role.Button
+            }
             .clickable(enabled = enabled, onClick = onClick),
         shape = CommsDetailShape,
         colors = CardDefaults.cardColors(containerColor = container),
@@ -231,11 +286,10 @@ fun CommsActionCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
                 color = tint,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
