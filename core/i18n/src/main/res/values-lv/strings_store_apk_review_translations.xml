@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Pārskatīt APK failus</string>
+    <string name="store_apk_review_scope">Atlasītie APK faili: %1$d</string>
+    <string name="store_apk_review_caution">Šajā pārbaudē tiek nolasīti lokālie APK faili, nevis vērtēta lietotnes darbība vai izstrādātāja uzticamība. SHA-256 kontrolsumma identificē faila baitus vai sertifikātu, taču nepierāda drošumu. Parakstītāju salīdzinājums attiecas tikai uz pašreizējo Android lietotāju. Android pārbauda, vai instalēšana ir atļauta, tostarp parakstīšanas sertifikātu vēsturi. Sadalīto APK metadati var nebūt pieejami.</string>
+    <string name="store_apk_review_file_sha">Faila SHA-256</string>
+    <string name="store_apk_review_signer_sha">Pašreizējo parakstīšanas sertifikātu SHA-256 kontrolsummas</string>
+    <string name="store_apk_review_unavailable">Nav pieejams</string>
+    <string name="store_apk_review_same_signers">Konstatētā pašreizējo parakstītāju kopa atbilst instalētajai lietotnei.</string>
+    <string name="store_apk_review_related_signers">Konstatēta saistīta parakstīšanas sertifikātu vēsture. Nav pārbaudīts, vai atjaunināšana ir atļauta.</string>
+    <string name="store_apk_review_different_signers">Pašreizējie parakstīšanas sertifikāti atšķiras; tieša saistība parakstīšanas vēsturē nav konstatēta.</string>
+    <string name="store_apk_review_no_visible">Pašreizējam Android lietotājam nav redzama instalēta lietotne, ar kuru salīdzināt.</string>
+    <string name="store_apk_review_unverified">Parakstīšanas informācija vai salīdzinājums ar instalētās lietotnes parakstītājiem nav pieejams.</string>
+    <string name="store_apk_review_manifest_unavailable">Neizdevās nolasīt šī APK pieprasītās atļaujas. Tās nav zināmas, nevis ir nulle.</string>
+    <string name="store_apk_review_permissions">Šajā APK pieprasītās atļaujas: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Paslēpt atļauju nosaukumus</string>
+    <string name="store_apk_review_show_permissions">Rādīt visu atļauju nosaukumus</string>
+    <string name="store_apk_review_handoff_failed">Nav pieejams Android pakotņu instalētājs.</string>
+</resources>

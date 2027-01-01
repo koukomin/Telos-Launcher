@@ -84,6 +84,18 @@ class KtorDownloaderTest {
         }
     }
 
+    @Test fun pauseBeforeStartingDoesNotOpenAnyNetworkRequestUntilResume() = runBlocking {
+        Fixture(128L * 1024).use { f ->
+            f.downloader.pause("prepaused")
+            val job = async { f.downloader.download("https://example.test/paused.apk", "paused.apk", "prepaused") }
+            withTimeout(10_000) { f.downloader.progress.first { it["prepaused"]?.status == StoreDownloadStatus.Paused } }
+            assertTrue(f.requests.isEmpty())
+            f.downloader.resume("prepaused")
+            val result = withTimeout(10_000) { job.await() } as DownloadResult.Success
+            assertEquals(f.size, result.file.length())
+        }
+    }
+
     @Test fun interruptedNetworkAutomaticallyResumesWithoutDuplicatingBytes() = runBlocking {
         Fixture(1024L * 1024, failFirst = true).use { f ->
             val job = async { f.downloader.download("https://example.test/app.apk", "retry.apk", "retry") }

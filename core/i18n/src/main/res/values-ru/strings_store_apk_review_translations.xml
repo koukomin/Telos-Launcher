@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Проверить файлы APK</string>
+    <string name="store_apk_review_scope">Выбранные файлы APK: %1$d</string>
+    <string name="store_apk_review_caution">Эта проверка считывает локальные файлы APK, а не оценивает поведение приложения или надёжность разработчика. Отпечаток SHA-256 идентифицирует байты файла или сертификат, но не доказывает безопасность. Сравнение подписантов относится только к текущему пользователю Android. Android проверяет допустимость установки, в том числе историю сертификатов подписи. Метаданные разделённых APK могут быть недоступны.</string>
+    <string name="store_apk_review_file_sha">SHA-256 файла</string>
+    <string name="store_apk_review_signer_sha">Отпечатки SHA-256 текущих сертификатов подписи</string>
+    <string name="store_apk_review_unavailable">Недоступно</string>
+    <string name="store_apk_review_same_signers">Обнаруженное множество текущих подписантов совпадает с таковым у установленного приложения.</string>
+    <string name="store_apk_review_related_signers">Обнаружена связанная история сертификатов подписи. Допустимость обновления не проверена.</string>
+    <string name="store_apk_review_different_signers">Текущие сертификаты подписи различаются; прямой связи в истории подписи не обнаружено.</string>
+    <string name="store_apk_review_no_visible">У текущего пользователя Android нет видимого установленного приложения для сравнения.</string>
+    <string name="store_apk_review_unverified">Сведения о подписи или сравнение с подписантами установленного приложения недоступны.</string>
+    <string name="store_apk_review_manifest_unavailable">Не удалось прочитать разрешения, запрашиваемые этим APK. Они неизвестны, а не равны нулю.</string>
+    <string name="store_apk_review_permissions">Разрешения, запрашиваемые этим APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Скрыть названия разрешений</string>
+    <string name="store_apk_review_show_permissions">Показать все названия разрешений</string>
+    <string name="store_apk_review_handoff_failed">Установщик пакетов Android недоступен.</string>
+</resources>

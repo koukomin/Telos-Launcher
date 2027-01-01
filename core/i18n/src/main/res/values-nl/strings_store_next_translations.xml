@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Versiegeschiedenis</string>
+    <string name="store_history_read_only">Alleen-lezen brongeschiedenis. Eerdere APK\'s zijn niet door Telos geverifieerd voor installatie. Het openen van een release installeert geen app en zet deze niet terug naar een vorige versie.</string>
+    <string name="store_history_pinned">App is vastgezet; automatische updates zijn gepauzeerd.</string>
+    <string name="store_history_skipped">Overgeslagen versie: %1$s</string>
+    <string name="store_history_loading">Versiegeschiedenis laden…</string>
+    <string name="store_history_unsupported">Versiegeschiedenis is momenteel alleen beschikbaar voor GitHub-bronnen. Deze bron heeft geen ondersteunde geschiedenislijst.</string>
+    <string name="store_history_stale">Vernieuwen mislukt. Eerder opgehaalde geschiedenis wordt getoond.</string>
+    <string name="store_history_scope">Tot 30 recente GitHub-releaserecords, met inachtneming van de instelling voor prereleases. APK-matches gebruiken de huidige filters.</string>
+    <string name="store_history_fetched">Opgehaald op %1$s</string>
+    <string name="store_history_cached">Gecachet op %1$s</string>
+    <string name="store_history_empty">Geen gepubliceerde releases komen overeen met de huidige instellingen.</string>
+    <string name="store_history_more">Mogelijk zijn meer releases beschikbaar op GitHub.</string>
+    <string name="store_history_refresh">Geschiedenis vernieuwen</string>
+    <string name="store_history_prerelease">Prerelease</string>
+    <string name="store_history_no_asset">Geen APK-bestandsnaam komt overeen met de huidige bron- en apparaatfilters.</string>
+    <string name="store_history_asset">Overeenkomende APK-bestandsnaam: %1$s</string>
+    <string name="store_history_digest">SHA-256 gemeld door de bron (niet geverifieerd): %1$s</string>
+    <string name="store_history_open_release">Bronrelease openen</string>
+    <string name="store_history_access">GitHub heeft toegang geweigerd of de verzoeklimiet bereikt. Controleer je token of probeer het later opnieuw.</string>
+    <string name="store_history_not_accessible">Releasegeschiedenis kon niet worden geopend. Controleer de repository-URL en machtigingen.</string>
+    <string name="store_history_invalid_filter">Het APK-bestandsnaamfilter is geen geldige reguliere expressie.</string>
+    <string name="store_history_error">Versiegeschiedenis kon niet worden geladen. Probeer het opnieuw.</string>
+    <string name="store_discover_curated">Samengestelde collecties</string>
+    <string name="store_discover_offline_hint">Appnamen en bronnen zijn offline beschikbaar. Releasedetails komen van opgeslagen controles van gevolgde apps en kunnen verouderd zijn.</string>
+    <string name="store_discover_recent">Recente releases (30 dagen)</string>
+    <string name="store_discover_recent_hint">Gebaseerd op opgeslagen publicatiedatums van bronnen. Apps zonder bekende publicatiedatum en geslaagde controle zijn niet inbegrepen. Opgeslagen informatie kan verouderd zijn.</string>
+    <string name="store_discover_recent_empty">Geen opgeslagen releases gepubliceerd in de afgelopen 30 dagen.</string>
+    <string name="store_discover_cached_version">Opgeslagen release: %1$s</string>
+    <string name="store_discover_published">Gepubliceerd: %1$s</string>
+    <string name="store_discover_cached_checked">Laatste geslaagde controle: %1$s</string>
+    <string name="store_discover_uncached">Geen opgeslagen release-informatie</string>
+</resources>

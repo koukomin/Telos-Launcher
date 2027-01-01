@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">APK dosyalarını incele</string>
+    <string name="store_apk_review_scope">Seçilen APK dosyaları: %1$d</string>
+    <string name="store_apk_review_caution">Bu inceleme yerel APK dosyalarını okur; uygulama davranışını veya geliştiricinin güvenilirliğini değerlendirmez. SHA-256 parmak izi bir dosyanın baytlarını veya bir sertifikayı tanımlar, güvenliği kanıtlamaz. İmzalayanların karşılaştırılması yalnızca geçerli Android kullanıcısı için yapılır. Android, imzalama geçmişi de dahil olmak üzere yüklemenin uygunluğunu denetler. Bölünmüş APK üstverileri kullanılamayabilir.</string>
+    <string name="store_apk_review_file_sha">Dosyanın SHA-256 değeri</string>
+    <string name="store_apk_review_signer_sha">Geçerli imzalama sertifikalarının SHA-256 parmak izleri</string>
+    <string name="store_apk_review_unavailable">Kullanılamıyor</string>
+    <string name="store_apk_review_same_signers">Gözlemlenen geçerli imzalayan kümesi yüklü uygulamanınkiyle eşleşiyor.</string>
+    <string name="store_apk_review_related_signers">İlişkili imzalama sertifikası geçmişi gözlemlendi. Güncellemeye uygunluk doğrulanmadı.</string>
+    <string name="store_apk_review_different_signers">Geçerli imzalama sertifikaları farklı; imzalama geçmişinde doğrudan bir ilişki gözlemlenmedi.</string>
+    <string name="store_apk_review_no_visible">Geçerli Android kullanıcısında karşılaştırma yapılabilecek görünür bir yüklü uygulama yok.</string>
+    <string name="store_apk_review_unverified">İmzalama bilgileri veya yüklü uygulamanın imzalayanlarıyla karşılaştırma kullanılamıyor.</string>
+    <string name="store_apk_review_manifest_unavailable">Bu APK tarafından istenen izinler okunamadı. İzinler bilinmiyor; sıfır olduğu anlamına gelmez.</string>
+    <string name="store_apk_review_permissions">Bu APK tarafından istenen izinler: %1$d</string>
+    <string name="store_apk_review_hide_permissions">İzin adlarını gizle</string>
+    <string name="store_apk_review_show_permissions">Tüm izin adlarını göster</string>
+    <string name="store_apk_review_handoff_failed">Kullanılabilir Android paket yükleyicisi yok.</string>
+</resources>

@@ -17,11 +17,18 @@ object StoreInstallPolicy {
         }
     }
 
+    fun isPrivilegedSelection(selected: String): Boolean = selected in setOf("shizuku", "root", "auto")
+
+    /** Root can show a superuser prompt; the session backend always requires user action. */
+    @Suppress("UNUSED_PARAMETER")
+    fun canInstallSilentlyInBackground(selected: String, shizukuReady: Boolean, deviceOwner: Boolean): Boolean =
+        (selected == "shizuku" || selected == "auto") && shizukuReady
+
+    @Suppress("UNUSED_PARAMETER")
     fun canInstallSilently(
         selected: String,
         shizukuReady: Boolean,
         rootReady: Boolean,
         deviceOwner: Boolean,
-    ): Boolean = backends(selected, shizukuReady, rootReady).isNotEmpty() ||
-        (selected == "session" && deviceOwner)
+    ): Boolean = backends(selected, shizukuReady, rootReady).isNotEmpty()
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">تصاویر صفحهٔ منتشرشده در مخزن</string>
+    <string name="store_fdroid_media_unavailable">تصویر صفحه در دسترس نیست</string>
+    <string name="store_fdroid_media_video">باز کردن ویدئوی منتشرشده</string>
+    <string name="store_fdroid_media_video_failed">هیچ برنامه‌ای نتوانست این ویدئو را باز کند.</string>
+    <string name="store_queue_title">صف به‌روزرسانی‌ها (%1$d)</string>
+    <string name="store_queue_process_local">صف تا زمانی که فرایند فروشگاه فعال باشد، کار می‌کند. پس از راه‌اندازی مجدد، به‌روزرسانی‌ها را دوباره درخواست کنید؛ بارگیری‌های ناقص تأییدشده قابل ادامه هستند. نصب‌هایی را که قبلاً به Android واگذار شده‌اند نمی‌توان از اینجا لغو کرد.</string>
+    <string name="store_queue_cancel_all">لغو به‌روزرسانی‌های در انتظار</string>
+    <string name="store_queue_root_manual">نصب‌های Root ممکن است به درخواست تعاملی کاربر ارشد نیاز داشته باشند. نصب در پس‌زمینه مستلزم Shizuku از پیش مجاز است که مستقیم یا با انتخاب صریح حالت خودکار انتخاب شده باشد. نشست‌های سیستم و نصب‌کننده‌های خارجی به درخواست دستی نیاز دارند.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">بررسی فایل‌های APK</string>
+    <string name="store_apk_review_scope">فایل‌های APK انتخاب‌شده: %1$d</string>
+    <string name="store_apk_review_caution">این بررسی فایل‌های محلی APK را می‌خواند، نه رفتار برنامه یا قابل‌اعتماد بودن توسعه‌دهنده را. اثر انگشت SHA-256 بایت‌ها یا گواهی را مشخص می‌کند و ایمنی را ثابت نمی‌کند. مقایسه امضاکنندگان فقط برای کاربر فعلی Android است. Android شرایط نصب، از جمله زنجیره امضا، را بررسی می‌کند. ممکن است فراداده بسته‌های چندبخشی در دسترس نباشد.</string>
+    <string name="store_apk_review_file_sha">SHA-256 فایل</string>
+    <string name="store_apk_review_signer_sha">اثر انگشت‌های SHA-256 گواهی‌های امضای فعلی</string>
+    <string name="store_apk_review_unavailable">در دسترس نیست</string>
+    <string name="store_apk_review_same_signers">مجموعه امضاکنندگان فعلی مشاهده‌شده با برنامه نصب‌شده مطابقت دارد.</string>
+    <string name="store_apk_review_related_signers">سابقه گواهی‌های امضای مرتبط مشاهده شد. امکان به‌روزرسانی تأیید نشده است.</string>
+    <string name="store_apk_review_different_signers">گواهی‌های امضای فعلی متفاوت‌اند؛ رابطه مستقیمی در زنجیره امضا مشاهده نشد.</string>
+    <string name="store_apk_review_no_visible">هیچ برنامه نصب‌شده قابل مشاهده‌ای برای مقایسه در این کاربر Android وجود ندارد.</string>
+    <string name="store_apk_review_unverified">اطلاعات امضا یا مقایسه با امضاکنندگان برنامه نصب‌شده در دسترس نیست.</string>
+    <string name="store_apk_review_manifest_unavailable">مجوزهای درخواستی از این APK خوانده نشدند. تعداد آن‌ها نامعلوم است، نه صفر.</string>
+    <string name="store_apk_review_permissions">مجوزهای درخواستی در این APK: %1$d</string>
+    <string name="store_apk_review_hide_permissions">پنهان کردن نام مجوزها</string>
+    <string name="store_apk_review_show_permissions">نمایش نام همه مجوزها</string>
+    <string name="store_apk_review_handoff_failed">هیچ نصب‌کننده بسته Android در دسترس نیست.</string>
+</resources>

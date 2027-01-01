@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Tinjau berkas APK</string>
+    <string name="store_apk_review_scope">Berkas APK yang dipilih: %1$d</string>
+    <string name="store_apk_review_caution">Pemeriksaan ini membaca berkas APK lokal, bukan perilaku aplikasi atau keterpercayaan pengembang. Sidik jari SHA-256 mengidentifikasi byte atau sertifikat; tidak membuktikan keamanan. Perbandingan penanda tangan hanya untuk pengguna Android saat ini. Android memeriksa kelayakan penginstalan, termasuk rantai penandatanganan. Metadata paket terpisah mungkin tidak tersedia.</string>
+    <string name="store_apk_review_file_sha">SHA-256 berkas</string>
+    <string name="store_apk_review_signer_sha">Sidik jari SHA-256 sertifikat penandatanganan saat ini</string>
+    <string name="store_apk_review_unavailable">Tidak tersedia</string>
+    <string name="store_apk_review_same_signers">Kumpulan penanda tangan saat ini yang teramati cocok dengan aplikasi terinstal.</string>
+    <string name="store_apk_review_related_signers">Riwayat sertifikat penandatanganan terkait teramati. Kelayakan pembaruan belum diverifikasi.</string>
+    <string name="store_apk_review_different_signers">Sertifikat penandatanganan saat ini berbeda; tidak teramati hubungan langsung dalam rantai penandatanganan.</string>
+    <string name="store_apk_review_no_visible">Tidak ada aplikasi terinstal yang terlihat untuk dibandingkan pada pengguna Android ini.</string>
+    <string name="store_apk_review_unverified">Informasi penandatanganan atau perbandingan dengan penanda tangan aplikasi terinstal tidak tersedia.</string>
+    <string name="store_apk_review_manifest_unavailable">Izin yang diminta dari APK ini tidak dapat dibaca. Izin tersebut tidak diketahui, bukan nol.</string>
+    <string name="store_apk_review_permissions">Izin yang diminta dalam APK ini: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Sembunyikan nama izin</string>
+    <string name="store_apk_review_show_permissions">Tampilkan semua nama izin</string>
+    <string name="store_apk_review_handoff_failed">Tidak ada penginstal paket Android yang tersedia.</string>
+</resources>

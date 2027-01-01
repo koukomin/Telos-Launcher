@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Tarkista APK-tiedostot</string>
+    <string name="store_apk_review_scope">Valitut APK-tiedostot: %1$d</string>
+    <string name="store_apk_review_caution">Tämä tarkastus lukee paikallisia APK-tiedostoja, ei sovelluksen toimintaa tai kehittäjän luotettavuutta. SHA-256-sormenjälki tunnistaa tavut tai varmenteen, mutta ei todista turvallisuutta. Allekirjoittajien vertailu koskee vain nykyistä Android-käyttäjää. Android tarkistaa asennuskelpoisuuden, mukaan lukien allekirjoitusketjun. Jaettujen pakettien metatiedot eivät välttämättä ole saatavilla.</string>
+    <string name="store_apk_review_file_sha">Tiedoston SHA-256</string>
+    <string name="store_apk_review_signer_sha">Nykyisten allekirjoitusvarmenteiden SHA-256-sormenjäljet</string>
+    <string name="store_apk_review_unavailable">Ei saatavilla</string>
+    <string name="store_apk_review_same_signers">Havaittu nykyinen allekirjoittajajoukko vastaa asennettua sovellusta.</string>
+    <string name="store_apk_review_related_signers">Havaittiin toisiinsa liittyvien allekirjoitusvarmenteiden historia. Päivityskelpoisuutta ei ole vahvistettu.</string>
+    <string name="store_apk_review_different_signers">Nykyiset allekirjoitusvarmenteet eroavat; suoraa yhteyttä allekirjoitusketjussa ei havaittu.</string>
+    <string name="store_apk_review_no_visible">Tälle Android-käyttäjälle ei näy asennettua sovellusta vertailua varten.</string>
+    <string name="store_apk_review_unverified">Allekirjoitustiedot tai vertailu asennetun sovelluksen allekirjoittajiin eivät ole saatavilla.</string>
+    <string name="store_apk_review_manifest_unavailable">Tämän APK:n pyytämiä käyttöoikeuksia ei voitu lukea. Ne ovat tuntemattomia, eivät nolla.</string>
+    <string name="store_apk_review_permissions">Tässä APK:ssa pyydetyt käyttöoikeudet: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Piilota käyttöoikeuksien nimet</string>
+    <string name="store_apk_review_show_permissions">Näytä kaikkien käyttöoikeuksien nimet</string>
+    <string name="store_apk_review_handoff_failed">Androidin pakettiasenninta ei ole saatavilla.</string>
+</resources>

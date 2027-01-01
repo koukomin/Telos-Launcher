@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Kiểm tra tệp APK</string>
+    <string name="store_apk_review_scope">Tệp APK đã chọn: %1$d</string>
+    <string name="store_apk_review_caution">Quá trình kiểm tra này đọc các tệp APK cục bộ, không đánh giá hành vi của ứng dụng hoặc độ tin cậy của nhà phát triển. Dấu vân tay SHA-256 dùng để nhận diện các byte của tệp hoặc chứng chỉ; nó không chứng minh tính an toàn. Việc so sánh bên ký chỉ áp dụng cho người dùng Android hiện tại. Android kiểm tra xem có được phép cài đặt hay không, bao gồm cả lịch sử ký. Siêu dữ liệu của các APK thành phần có thể không khả dụng.</string>
+    <string name="store_apk_review_file_sha">SHA-256 của tệp</string>
+    <string name="store_apk_review_signer_sha">Dấu vân tay SHA-256 của các chứng chỉ ký hiện tại</string>
+    <string name="store_apk_review_unavailable">Không khả dụng</string>
+    <string name="store_apk_review_same_signers">Tập hợp bên ký hiện tại được quan sát khớp với tập hợp của ứng dụng đã cài đặt.</string>
+    <string name="store_apk_review_related_signers">Quan sát thấy lịch sử chứng chỉ ký có liên quan. Chưa xác minh xem có được phép cập nhật hay không.</string>
+    <string name="store_apk_review_different_signers">Các chứng chỉ ký hiện tại khác nhau; không quan sát thấy mối liên hệ trực tiếp trong lịch sử ký.</string>
+    <string name="store_apk_review_no_visible">Không thấy ứng dụng đã cài đặt nào để so sánh đối với người dùng Android hiện tại.</string>
+    <string name="store_apk_review_unverified">Không có thông tin chữ ký hoặc kết quả so sánh với bên ký của ứng dụng đã cài đặt.</string>
+    <string name="store_apk_review_manifest_unavailable">Không thể đọc các quyền mà APK này yêu cầu. Chưa biết các quyền này, không có nghĩa là bằng không.</string>
+    <string name="store_apk_review_permissions">Các quyền được yêu cầu trong APK này: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Ẩn tên quyền</string>
+    <string name="store_apk_review_show_permissions">Hiện tất cả tên quyền</string>
+    <string name="store_apk_review_handoff_failed">Không có trình cài đặt gói Android khả dụng.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Versijų istorija</string>
+    <string name="store_history_read_only">Tik skaitoma šaltinio istorija. Telos nepatikrino ankstesnių APK tinkamumo diegti. Atidarius leidimą programa neįdiegiama ir negrąžinama ankstesnė jos versija.</string>
+    <string name="store_history_pinned">Programa prisegta; automatiniai naujinimai pristabdyti.</string>
+    <string name="store_history_skipped">Praleista versija: %1$s</string>
+    <string name="store_history_loading">Įkeliama versijų istorija…</string>
+    <string name="store_history_unsupported">Versijų istorija šiuo metu pasiekiama tik GitHub šaltiniams. Šis šaltinis neturi palaikomo istorijos sąrašo.</string>
+    <string name="store_history_stale">Nepavyko atnaujinti. Rodoma anksčiau gauta istorija.</string>
+    <string name="store_history_scope">Iki 30 naujausių GitHub leidimų įrašų, atsižvelgiant į išankstinių leidimų nustatymą. APK atitikčiai naudojami dabartiniai filtrai.</string>
+    <string name="store_history_fetched">Gauta %1$s</string>
+    <string name="store_history_cached">Išsaugota talpykloje %1$s</string>
+    <string name="store_history_empty">Nėra paskelbtų leidimų, atitinkančių dabartinius nustatymus.</string>
+    <string name="store_history_more">Daugiau leidimų gali būti pasiekiama GitHub.</string>
+    <string name="store_history_refresh">Atnaujinti istoriją</string>
+    <string name="store_history_prerelease">Išankstinis leidimas</string>
+    <string name="store_history_no_asset">Joks APK failo pavadinimas neatitinka dabartinių šaltinio ir įrenginio filtrų.</string>
+    <string name="store_history_asset">Atitinkantis APK failo pavadinimas: %1$s</string>
+    <string name="store_history_digest">Šaltinio nurodyta SHA-256 (nepatikrinta): %1$s</string>
+    <string name="store_history_open_release">Atidaryti šaltinio leidimą</string>
+    <string name="store_history_access">GitHub atmetė prieigą arba pasiekta užklausų riba. Patikrinkite prieigos raktą arba bandykite vėliau.</string>
+    <string name="store_history_not_accessible">Nepavyko pasiekti leidimų istorijos. Patikrinkite saugyklos URL ir leidimus.</string>
+    <string name="store_history_invalid_filter">APK failo pavadinimo filtras nėra taisyklinga reguliarioji išraiška.</string>
+    <string name="store_history_error">Nepavyko įkelti versijų istorijos. Bandykite dar kartą.</string>
+    <string name="store_discover_curated">Atrinktos kolekcijos</string>
+    <string name="store_discover_offline_hint">Programų pavadinimai ir šaltiniai pasiekiami neprisijungus. Leidimų informacija gaunama iš išsaugotų stebimų programų patikrų ir gali būti pasenusi.</string>
+    <string name="store_discover_recent">Naujausi leidimai (30 dienų)</string>
+    <string name="store_discover_recent_hint">Remiamasi išsaugotomis šaltinių paskelbimo datomis. Programos be žinomos paskelbimo datos ir sėkmingos patikros neįtraukiamos. Išsaugota informacija gali būti pasenusi.</string>
+    <string name="store_discover_recent_empty">Nėra išsaugotų leidimų, paskelbtų per pastarąsias 30 dienų.</string>
+    <string name="store_discover_cached_version">Išsaugotas leidimas: %1$s</string>
+    <string name="store_discover_published">Paskelbta: %1$s</string>
+    <string name="store_discover_cached_checked">Paskutinė sėkminga patikra: %1$s</string>
+    <string name="store_discover_uncached">Nėra išsaugotos informacijos apie leidimą</string>
+</resources>

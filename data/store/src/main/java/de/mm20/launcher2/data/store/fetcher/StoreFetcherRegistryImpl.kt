@@ -3,6 +3,7 @@ package de.mm20.launcher2.data.store.fetcher
 import de.mm20.launcher2.store.fetcher.StoreFetcherRegistry
 import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.model.ReleaseArtifact
+import de.mm20.launcher2.store.model.ReleaseHistoryResult
 import io.ktor.client.HttpClient
 
 class StoreFetcherRegistryImpl(
@@ -16,6 +17,12 @@ class StoreFetcherRegistryImpl(
 
     override suspend fun fetchLatestRelease(source: AppSource): ReleaseArtifact? =
         resolveLatestRelease(source).getOrNull()
+
+    override suspend fun resolveReleaseHistory(source: AppSource, forceRefresh: Boolean): ReleaseHistoryResult =
+        when (source) {
+            is AppSource.GitHub -> gitHubFetcher.releaseHistory(source, forceRefresh)
+            else -> ReleaseHistoryResult.Unsupported
+        }
 
     /** Like [fetchLatestRelease], but with the reason in words when it fails */
     override suspend fun resolveLatestRelease(source: AppSource): Result<ReleaseArtifact> = try {

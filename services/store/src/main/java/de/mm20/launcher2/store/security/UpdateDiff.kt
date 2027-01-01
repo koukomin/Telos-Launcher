@@ -2,7 +2,7 @@ package de.mm20.launcher2.store.security
 
 /**
  * Pre-install update diff: what actually changes between the installed app and the candidate
- * APK, computed locally from manifest data. No competitor store shows this before install.
+ * APK, computed locally from manifest data.
  * Pure logic, no Android types, so it is unit-testable and reusable by UI and notifications.
  */
 data class UpdateDiff(
@@ -12,6 +12,8 @@ data class UpdateDiff(
     val signerChanged: Boolean,
     val versionCodeDelta: Long?,
     val sizeDeltaBytes: Long?,
+    val permissionsComparable: Boolean = true,
+    val signersComparable: Boolean = true,
 ) {
     val hasRiskyChange: Boolean get() = signerChanged || addedDangerousPermissions.isNotEmpty()
 
@@ -20,7 +22,10 @@ data class UpdateDiff(
             "android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS",
             "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.RECORD_AUDIO", "android.permission.CAMERA",
-            "android.permission.READ_SMS", "android.permission.SEND_SMS",
+            "android.permission.READ_SMS", "android.permission.SEND_SMS", "android.permission.RECEIVE_SMS",
+            "android.permission.READ_MEDIA_AUDIO", "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_CALL_LOG",
+            "android.permission.POST_NOTIFICATIONS",
             "android.permission.READ_PHONE_STATE", "android.permission.CALL_PHONE",
             "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
             "android.permission.BIND_DEVICE_ADMIN", "android.permission.SYSTEM_ALERT_WINDOW",
@@ -29,22 +34,25 @@ data class UpdateDiff(
         )
 
         fun compute(
-            installedPermissions: Collection<String>,
-            candidatePermissions: Collection<String>,
-            installedSigners: Collection<String>,
-            candidateSigners: Collection<String>,
+            installedPermissions: Collection<String>?,
+            candidatePermissions: Collection<String>?,
+            installedSigners: Collection<String>?,
+            candidateSigners: Collection<String>?,
             installedVersionCode: Long?,
             candidateVersionCode: Long?,
             installedSizeBytes: Long?,
             candidateSizeBytes: Long?,
         ): UpdateDiff {
-            val added = (candidatePermissions.toSet() - installedPermissions.toSet()).sorted()
+            val comparable = installedPermissions != null && candidatePermissions != null
+            val added = if (comparable) (candidatePermissions.orEmpty().toSet() - installedPermissions.orEmpty().toSet()).sorted() else emptyList()
+            val signersComparable = !installedSigners.isNullOrEmpty() && !candidateSigners.isNullOrEmpty()
             return UpdateDiff(
                 addedPermissions = added,
-                removedPermissions = (installedPermissions.toSet() - candidatePermissions.toSet()).sorted(),
+                removedPermissions = if (comparable) (installedPermissions.orEmpty().toSet() - candidatePermissions.orEmpty().toSet()).sorted() else emptyList(),
                 addedDangerousPermissions = added.filter { it in DANGEROUS },
-                signerChanged = installedSigners.isNotEmpty() && candidateSigners.isNotEmpty() &&
-                    installedSigners.toSet() != candidateSigners.toSet(),
+                signerChanged = signersComparable && installedSigners.orEmpty().toSet() != candidateSigners.orEmpty().toSet(),
+                permissionsComparable = comparable,
+                signersComparable = signersComparable,
                 versionCodeDelta = if (installedVersionCode != null && candidateVersionCode != null)
                     candidateVersionCode - installedVersionCode else null,
                 sizeDeltaBytes = if (installedSizeBytes != null && candidateSizeBytes != null)
@@ -71,9 +79,12 @@ object TrustBreakdown {
         if (signerContinuity != null) add(TrustFactor("signer", signerContinuity, if (signerContinuity) "Same signer as installed" else "Signer changed"))
         if (diff != null) add(
             TrustFactor(
-                "permissions", diff.addedDangerousPermissions.isEmpty(),
-                if (diff.addedDangerousPermissions.isEmpty()) "No new dangerous permissions"
-                else "New dangerous: ${diff.addedDangerousPermissions.joinToString()}",
+                "permissions", diff.permissionsComparable && diff.addedDangerousPermissions.isEmpty(),
+                when {
+                    !diff.permissionsComparable -> "Permission comparison unavailable"
+                    diff.addedDangerousPermissions.isEmpty() -> "No new listed permission flags"
+                    else -> "New listed permission flags: ${diff.addedDangerousPermissions.joinToString()}"
+                },
             ),
         )
         add(TrustFactor("changelog", hasChangelog, if (hasChangelog) "Changelog provided" else "No changelog"))

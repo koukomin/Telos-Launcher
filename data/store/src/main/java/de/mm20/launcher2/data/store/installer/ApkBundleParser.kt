@@ -8,12 +8,19 @@ import android.os.Build
 import android.os.Environment
 import android.provider.OpenableColumns
 import de.mm20.launcher2.ktx.TelosShellEngine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.Locale
+import java.util.UUID
 import java.util.zip.ZipFile
 
 enum class BundleFormat(val label: String) {
@@ -227,14 +234,36 @@ object ApkBundleParser {
         val minSdk: Int?,
     )
 
-    suspend fun parseUri(context: Context, uri: Uri): BundleParseResult = withContext(Dispatchers.IO) {
+    suspend fun parseUri(context: Context, uri: Uri): BundleParseResult {
+        // Keep ownership across the dispatcher boundary: even prompt cancellation while
+        // returning a successful parse must not strand the new private cache directory.
+        val workDir = File(context.cacheDir, "apk-bundles/bundle_${UUID.randomUUID()}")
+        var delivered = false
+        StoreApkCleanup.markBundleActive(workDir)
+        try {
+            val result = parseUriInWorkDir(context, uri, workDir)
+            delivered = result is BundleParseResult.Success
+            return result
+        } finally {
+            if (!delivered) withContext(NonCancellable + Dispatchers.IO) { StoreApkCleanup.releaseBundle(workDir, retain = false) }
+        }
+    }
+
+    private suspend fun parseUriInWorkDir(
+        context: Context,
+        uri: Uri,
+        workDir: File,
+    ): BundleParseResult = withContext(Dispatchers.IO) {
+        StoreApkCleanup.sweepBundles(context)
         val displayName = resolveDisplayName(context, uri) ?: "package.apk"
-        val workDir = File(context.cacheDir, "apk-bundles/bundle_${System.currentTimeMillis()}").apply { mkdirs() }
+        if (!workDir.mkdirs()) return@withContext BundleParseResult.Invalid("Could not create APK cache directory")
         val sourceFile = File(workDir, sanitizeFileName(displayName))
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(sourceFile).use { output -> input.copyTo(output, 64 * 1024) }
+                FileOutputStream(sourceFile).use { output -> copyCancellable(input, output) }
             } ?: return@withContext BundleParseResult.Invalid("Could not open file")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             return@withContext BundleParseResult.Invalid("Could not read file: ${e.message}")
         }
@@ -304,6 +333,7 @@ object ApkBundleParser {
             var basePkgInfo: PackageInfo? = null
 
             for (entry in entries) {
+                currentCoroutineContext().ensureActive()
                 if (entry.isDirectory) continue
                 val safeRel = entry.name.replace('\\', '/').trimStart('/')
                 if (safeRel.contains("..")) continue
@@ -314,8 +344,10 @@ object ApkBundleParser {
                         if (!outFile.canonicalPath.startsWith(extractDirCanonical)) continue
                         try {
                             zf.getInputStream(entry).use { input ->
-                                FileOutputStream(outFile).use { output -> input.copyTo(output, 64 * 1024) }
+                                FileOutputStream(outFile).use { output -> copyCancellable(input, output) }
                             }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
                         } catch (e: Exception) {
                             if (format == BundleFormat.APKM) {
                                 return@withContext BundleParseResult.EncryptedApkm(displayName)
@@ -352,10 +384,10 @@ object ApkBundleParser {
                         if (!outFile.canonicalPath.startsWith(extractDirCanonical)) continue
                         runCatching {
                             zf.getInputStream(entry).use { input ->
-                                FileOutputStream(outFile).use { output -> input.copyTo(output, 64 * 1024) }
+                                FileOutputStream(outFile).use { output -> copyCancellable(input, output) }
                             }
                             obbEntries.add(ObbEntry(outFile, safeRel, outFile.length()))
-                        }
+                        }.onFailure { if (it is CancellationException) throw it }
                     }
                 }
             }
@@ -406,6 +438,17 @@ object ApkBundleParser {
                     installedVersionCode = installedCode,
                 ),
             )
+        }
+    }
+
+    private suspend fun copyCancellable(input: InputStream, output: OutputStream) {
+        val coroutine = currentCoroutineContext()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            coroutine.ensureActive()
+            val read = input.read(buffer)
+            if (read == -1) return
+            output.write(buffer, 0, read)
         }
     }
 

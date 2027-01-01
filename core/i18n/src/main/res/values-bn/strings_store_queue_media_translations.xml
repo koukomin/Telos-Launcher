@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">রিপোজিটরিতে প্রকাশিত স্ক্রিনশট</string>
+    <string name="store_fdroid_media_unavailable">স্ক্রিনশট পাওয়া যাচ্ছে না</string>
+    <string name="store_fdroid_media_video">প্রকাশিত ভিডিও খুলুন</string>
+    <string name="store_fdroid_media_video_failed">কোনো অ্যাপ এই ভিডিওটি খুলতে পারেনি।</string>
+    <string name="store_queue_title">আপডেটের সারি (%1$d)</string>
+    <string name="store_queue_process_local">স্টোরের প্রক্রিয়া সক্রিয় থাকা পর্যন্ত সারিটি চলবে। পুনরায় চালু করার পর আপডেটের অনুরোধ আবার করুন; যাচাই করা আংশিক ডাউনলোড পুনরায় শুরু করা যাবে। ইতিমধ্যে Android-এর কাছে হস্তান্তর করা ইনস্টলেশন এখান থেকে বাতিল করা যাবে না।</string>
+    <string name="store_queue_cancel_all">অপেক্ষমাণ আপডেট বাতিল করুন</string>
+    <string name="store_queue_root_manual">Root-এর মাধ্যমে ইনস্টলে ইন্টারঅ্যাক্টিভ সুপারইউজার অনুমতি চাওয়া হতে পারে। পটভূমিতে ইনস্টলের জন্য সরাসরি বা স্পষ্টভাবে স্বয়ংক্রিয় মোড বেছে নিয়ে নির্বাচিত, আগে থেকেই অনুমোদিত Shizuku প্রয়োজন। সিস্টেম সেশন ও বাইরের ইনস্টলারের জন্য হাতে অনুরোধ করতে হয়।</string>
+</resources>

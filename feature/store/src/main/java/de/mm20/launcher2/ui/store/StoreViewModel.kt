@@ -24,7 +24,6 @@ import de.mm20.launcher2.freeze.AutoFreezeController
 import de.mm20.launcher2.freeze.FreezeManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -36,7 +35,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.koin.core.component.KoinComponent
@@ -158,7 +156,11 @@ class StoreViewModel : ViewModel(), KoinComponent {
 
     /** [_installStates] without the transient entries of apps that now show as installed and current */
     val installStates: StateFlow<Map<String, StoreInstallUiState>> =
-        combine(items, _installStates) { items, states ->
+        combine(items, _installStates, actionHandler.queue.state) { items, localStates, queue ->
+            val states = localStates + queue.entries.associate { entry ->
+                entry.id to if (entry.phase == de.mm20.launcher2.store.updater.StoreQueuePhase.Installing)
+                    StoreInstallUiState.Installing else StoreInstallUiState.Downloading
+            }
             val itemsById = items.associateBy { it.id }
             states.filterKeys { id ->
                 val item = itemsById[id] ?: return@filterKeys true
@@ -347,28 +349,13 @@ class StoreViewModel : ViewModel(), KoinComponent {
     private fun performUpdates(targets: List<StoreItem>) {
         if (targets.isEmpty()) return
         viewModelScope.launch {
-            val (launcher, otherApps) = targets
-                .sortedWith(storeBulkUpdateOrder(context.packageName))
-                .partition { it.isTelosLauncher(context.packageName) }
-            val gate = kotlinx.coroutines.sync.Semaphore(3)
+            // Register every approved request now; the shared queue, not each ViewModel,
+            // admits at most three (or one) and reserves a launcher-exclusive final slot.
             coroutineScope {
-                otherApps.forEach { item ->
-                    launch { gate.withPermit { installForBatch(item, targets.size == 1) } }
+                targets.sortedWith(storeBulkUpdateOrder(context.packageName)).forEach { item ->
+                    launch(start = CoroutineStart.UNDISPATCHED) { installNow(item, targets.size == 1) }
                 }
             }
-            launcher.forEach { installForBatch(it, targets.size == 1) }
-        }
-    }
-
-    private suspend fun installForBatch(item: StoreItem, openSourceOnMismatch: Boolean) = coroutineScope {
-        val completion = async(start = CoroutineStart.UNDISPATCHED) {
-            de.mm20.launcher2.store.installer.InstallEvents.events.first { it.packageName == item.packageName }
-        }
-        installNow(item, openSourceOnMismatch)
-        if (_installStates.value[item.id] == StoreInstallUiState.Installing) {
-            kotlinx.coroutines.withTimeoutOrNull(10 * 60 * 1000L) { completion.await() }
-        } else {
-            completion.cancel()
         }
     }
 
@@ -377,15 +364,13 @@ class StoreViewModel : ViewModel(), KoinComponent {
      * that are only tracked, the source page opens instead (they are never installed from here).
      */
     fun resumeDownload(item: StoreItem) {
-        downloader.resume(item.id)
-        viewModelScope.launch { installNow(item) }
+        if (actionHandler.queue.resume(item.id)) return
+        // A cancelled or previous-process partial is not an install authorization.
+        requestUpdates(listOf(item))
     }
 
     fun onAppActionClicked(item: StoreItem) {
-        if (downloader.progress.value[item.id]?.status == de.mm20.launcher2.store.installer.StoreDownloadStatus.Paused) {
-            resumeDownload(item)
-            return
-        }
+        if (actionHandler.queue.state.value.entries.any { it.id == item.id }) return
         val o = options.item(item.id)
         if (item.installedVersionCode != null && !item.hasUpdate) {
             openApp(item.packageName)
@@ -393,6 +378,10 @@ class StoreViewModel : ViewModel(), KoinComponent {
         }
         if (o.trackOnly) {
             openUrl(StoreUrlParser.toUrl(item.source))
+            return
+        }
+        if (downloader.progress.value[item.id]?.status == de.mm20.launcher2.store.installer.StoreDownloadStatus.Paused) {
+            resumeDownload(item)
             return
         }
         if (item.installedVersionCode != null && item.hasUpdate) requestUpdates(listOf(item))
@@ -413,8 +402,8 @@ class StoreViewModel : ViewModel(), KoinComponent {
         }
         when (val action = result) {
             is StoreAction.Installed -> setState(item.id, StoreInstallUiState.Installed)
-            is StoreAction.Installing -> setState(item.id, StoreInstallUiState.Installing)
-            is StoreAction.LaunchedPlayStore -> setState(item.id, StoreInstallUiState.Idle)
+            is StoreAction.Installing -> setState(item.id, StoreInstallUiState.Idle) // retained queue entry owns the pending UI
+            is StoreAction.Skipped, is StoreAction.LaunchedPlayStore -> setState(item.id, StoreInstallUiState.Idle)
             is StoreAction.Failed -> {
                 if (action.signatureMismatch && openSourceOnMismatch && openInstallingStore(item.packageName)) {
                     setState(item.id, StoreInstallUiState.Idle)
@@ -446,6 +435,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
     fun uninstall(item: StoreItem) = actionHandler.uninstall(item.packageName)
 
     fun remove(item: StoreItem) {
+        actionHandler.queue.cancel(item.id)
         viewModelScope.launch {
             repository.deleteItem(item.id)
             options.remove(item.id)
@@ -468,8 +458,10 @@ class StoreViewModel : ViewModel(), KoinComponent {
             else -> return
         }
         viewModelScope.launch {
-            repository.insertItem(item.copy(source = source))
-            updater.checkOne(item.copy(source = source))
+            // A release from the old asset filter is not authorization for the new source.
+            val changed = item.copy(source = source, latestRelease = null, lastCheckedAt = null)
+            repository.insertItem(changed)
+            updater.checkOne(changed)
         }
     }
 

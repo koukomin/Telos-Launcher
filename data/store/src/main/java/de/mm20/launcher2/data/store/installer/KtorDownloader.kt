@@ -62,7 +62,6 @@ class KtorDownloader internal constructor(
                     val destination = File(dir, "$hash-${UUID.randomUUID()}-$safeName")
                     var retry = 0
                     var total: Long? = null
-                    paused.remove(key)
                     while (true) {
                         currentCoroutineContext().ensureActive()
                         while (key in paused) {

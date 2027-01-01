@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Objavljene snimke zaslona iz repozitorija</string>
+    <string name="store_fdroid_media_unavailable">Snimka zaslona nije dostupna</string>
+    <string name="store_fdroid_media_video">Otvori objavljeni videozapis</string>
+    <string name="store_fdroid_media_video_failed">Nijedna aplikacija nije mogla otvoriti ovaj videozapis.</string>
+    <string name="store_queue_title">Red čekanja ažuriranja (%1$d)</string>
+    <string name="store_queue_process_local">Red čekanja radi dok je proces Trgovine aktivan. Nakon ponovnog pokretanja ponovno zatražite ažuriranja; provjerena djelomična preuzimanja mogu se nastaviti. Instalacije koje su već predane Androidu ne mogu se ovdje otkazati.</string>
+    <string name="store_queue_cancel_all">Otkaži ažuriranja na čekanju</string>
+    <string name="store_queue_root_manual">Instalacije putem Roota mogu zahtijevati interaktivni zahtjev za ovlasti superkorisnika. Pozadinske instalacije zahtijevaju već autorizirani Shizuku, odabran izravno ili izričitim odabirom automatskog načina. Sistemske sesije i vanjski instalateri zahtijevaju ručni zahtjev.</string>
+</resources>

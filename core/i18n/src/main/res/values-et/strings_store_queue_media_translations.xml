@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Hoidlas avaldatud kuvatõmmised</string>
+    <string name="store_fdroid_media_unavailable">Kuvatõmmis pole saadaval</string>
+    <string name="store_fdroid_media_video">Ava avaldatud video</string>
+    <string name="store_fdroid_media_video_failed">Ükski rakendus ei saanud seda videot avada.</string>
+    <string name="store_queue_title">Värskenduste järjekord (%1$d)</string>
+    <string name="store_queue_process_local">Järjekord töötab seni, kuni poe protsess on aktiivne. Pärast taaskäivitamist taotle värskendusi uuesti; kontrollitud osalisi allalaadimisi saab jätkata. Juba Androidile üle antud paigaldusi ei saa siin tühistada.</string>
+    <string name="store_queue_cancel_all">Tühista ootel värskendused</string>
+    <string name="store_queue_root_manual">Root-paigaldused võivad nõuda interaktiivset superkasutaja õiguste päringut. Taustal paigaldamiseks on vaja juba volitatud Shizukut, mis on valitud otse või automaatrežiimi selgesõnalise valikuga. Süsteemiseansid ja välised paigaldajad nõuavad käsitsi tehtud päringut.</string>
+</resources>

@@ -299,6 +299,7 @@ fun StoreDashboardScreen(
                     }
                 }
                 if (tab == 0) {
+                    StoreQueueControls()
                     var selectedDetailId by rememberSaveable { mutableStateOf<String?>(null) }
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                         val sideBySide = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
@@ -377,6 +378,7 @@ fun StoreDashboardScreen(
                     RecommendedTab(
                         tracked = trackedUrls,
                         firstCategory = recommendedCategory,
+                        cachedItems = remember(allRows) { allRows.map { it.item } },
                         onAdd = { app, done ->
                             viewModel.addRecommended(app) { error ->
                                 done()

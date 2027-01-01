@@ -31,4 +31,11 @@ class UpdateDiffTest {
         val trust = TrustBreakdown.evaluate(true, true, true, diff, true, null)
         assertTrue(trust.all { it.positive })
     }
+    @Test fun unknownPermissionsAreNotPositiveEvidence() {
+        val diff = UpdateDiff.compute(null, listOf("android.permission.RECEIVE_SMS"), null, null, null, null, null, null)
+        val factor = TrustBreakdown.evaluate(true, null, null, diff, false, null).first { it.id == "permissions" }
+        org.junit.Assert.assertFalse(factor.positive)
+        org.junit.Assert.assertFalse(diff.permissionsComparable)
+        org.junit.Assert.assertFalse(diff.signersComparable)
+    }
 }

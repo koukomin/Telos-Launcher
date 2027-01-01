@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="store_history_title">Storja tal-verżjonijiet</string>
+    <string name="store_history_read_only">Storja tas-sors għall-qari biss. L-APKs preċedenti ma ġewx ivverifikati minn Telos għall-installazzjoni. Il-ftuħ ta’ rilaxx ma jinstallax jew ma jreġġax lura verżjoni ta’ app.</string>
+    <string name="store_history_pinned">L-app hija ppinnjata; l-aġġornamenti awtomatiċi huma mwaqqfa temporanjament.</string>
+    <string name="store_history_skipped">Verżjoni maqbuża: %1$s</string>
+    <string name="store_history_loading">Qed titgħabba l-istorja tal-verżjonijiet…</string>
+    <string name="store_history_unsupported">L-istorja tal-verżjonijiet bħalissa hija disponibbli għal sorsi GitHub biss. Dan is-sors ma għandux lista ta’ storja appoġġjata.</string>
+    <string name="store_history_stale">Ma setax jiġi aġġornat. Qed tintwera l-istorja miksuba qabel.</string>
+    <string name="store_history_scope">Sa 30 rekord riċenti ta’ rilaxxi GitHub, skont is-setting ta’ qabel ir-rilaxx. It-tqabbil tal-APKs juża l-filtri kurrenti.</string>
+    <string name="store_history_fetched">Miksub fi %1$s</string>
+    <string name="store_history_cached">Issejvjat fil-cache fi %1$s</string>
+    <string name="store_history_empty">L-ebda rilaxx ippubblikat ma jaqbel mas-settings kurrenti.</string>
+    <string name="store_history_more">Jista’ jkun hemm aktar rilaxxi fuq GitHub.</string>
+    <string name="store_history_refresh">Aġġorna l-istorja</string>
+    <string name="store_history_prerelease">Qabel ir-rilaxx</string>
+    <string name="store_history_no_asset">L-ebda isem ta’ fajl APK ma jaqbel mal-filtri kurrenti tas-sors u tal-apparat.</string>
+    <string name="store_history_asset">Isem ta’ fajl APK li jaqbel: %1$s</string>
+    <string name="store_history_digest">SHA-256 irrapportat mis-sors (mhux ivverifikat): %1$s</string>
+    <string name="store_history_open_release">Iftaħ ir-rilaxx tas-sors</string>
+    <string name="store_history_access">GitHub ċaħad l-aċċess jew intlaħaq il-limitu tat-talbiet. Iċċekkja t-token tiegħek jew erġa’ pprova aktar tard.</string>
+    <string name="store_history_not_accessible">Ma setgħetx tiġi aċċessata l-istorja tar-rilaxxi. Iċċekkja l-URL tar-repożitorju u l-permessi.</string>
+    <string name="store_history_invalid_filter">Il-filtru tal-isem tal-fajl APK mhuwiex espressjoni regolari valida.</string>
+    <string name="store_history_error">Ma setgħetx titgħabba l-istorja tal-verżjonijiet. Erġa’ pprova.</string>
+    <string name="store_discover_curated">Kollezzjonijiet magħżula</string>
+    <string name="store_discover_offline_hint">L-ismijiet u s-sorsi tal-apps huma disponibbli offline. Id-dettalji tar-rilaxxi jiġu minn kontrolli ssejvjati tal-apps segwiti u jistgħu ma jkunux aġġornati.</string>
+    <string name="store_discover_recent">Rilaxxi riċenti (30 jum)</string>
+    <string name="store_discover_recent_hint">Ibbażat fuq id-dati tal-pubblikazzjoni tas-sorsi ssejvjati. Apps mingħajr data tal-pubblikazzjoni magħrufa u kontroll b’suċċess mhumiex inklużi. L-informazzjoni ssejvjata tista’ ma tkunx aġġornata.</string>
+    <string name="store_discover_recent_empty">L-ebda rilaxx issejvjat ippubblikat fl-aħħar 30 jum.</string>
+    <string name="store_discover_cached_version">Rilaxx issejvjat: %1$s</string>
+    <string name="store_discover_published">Ippubblikat: %1$s</string>
+    <string name="store_discover_cached_checked">L-aħħar kontroll b’suċċess: %1$s</string>
+    <string name="store_discover_uncached">Ebda informazzjoni ssejvjata dwar ir-rilaxx</string>
+</resources>

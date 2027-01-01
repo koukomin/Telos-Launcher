@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">Captures d’écran publiées dans le dépôt</string>
+    <string name="store_fdroid_media_unavailable">Capture d’écran indisponible</string>
+    <string name="store_fdroid_media_video">Ouvrir la vidéo publiée</string>
+    <string name="store_fdroid_media_video_failed">Aucune application n’a pu ouvrir cette vidéo.</string>
+    <string name="store_queue_title">File d’attente des mises à jour (%1$d)</string>
+    <string name="store_queue_process_local">La file d’attente fonctionne tant que le processus de la boutique est actif. Après un redémarrage, demandez à nouveau les mises à jour ; les téléchargements partiels vérifiés peuvent reprendre. Les installations déjà confiées à Android ne peuvent pas être annulées ici.</string>
+    <string name="store_queue_cancel_all">Annuler les mises à jour en attente</string>
+    <string name="store_queue_root_manual">Les installations via Root peuvent nécessiter une demande interactive de privilèges superutilisateur. Les installations en arrière-plan nécessitent Shizuku déjà autorisé, sélectionné directement ou via un choix explicite du mode automatique. Les sessions système et les installateurs externes nécessitent une demande manuelle.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_history_title">Verzióelőzmények</string>
+    <string name="store_history_read_only">A forrás előzményei csak olvashatók. A Telos nem ellenőrizte a korábbi APK-fájlokat telepítésre. Egy kiadás megnyitása nem telepíti az alkalmazást, és nem állítja vissza egy korábbi verzióra.</string>
+    <string name="store_history_pinned">Az alkalmazás verziója rögzítve van; az automatikus frissítések szünetelnek.</string>
+    <string name="store_history_skipped">Kihagyott verzió: %1$s</string>
+    <string name="store_history_loading">Verzióelőzmények betöltése…</string>
+    <string name="store_history_unsupported">A verzióelőzmények jelenleg csak GitHub-forrásokhoz érhetők el. Ez a forrás nem rendelkezik támogatott előzménylistával.</string>
+    <string name="store_history_stale">Nem sikerült frissíteni. A korábban lekért előzmények láthatók.</string>
+    <string name="store_history_scope">Legfeljebb 30 közelmúltbeli GitHub-kiadási rekord, az előzetes kiadások beállításának figyelembevételével. Az APK-k egyezése az aktuális szűrők alapján történik.</string>
+    <string name="store_history_fetched">Lekérve: %1$s</string>
+    <string name="store_history_cached">Gyorsítótárazva: %1$s</string>
+    <string name="store_history_empty">Nincs az aktuális beállításoknak megfelelő közzétett kiadás.</string>
+    <string name="store_history_more">További kiadások is elérhetők lehetnek a GitHubon.</string>
+    <string name="store_history_refresh">Előzmények frissítése</string>
+    <string name="store_history_prerelease">Előzetes kiadás</string>
+    <string name="store_history_no_asset">Egyetlen APK-fájlnév sem felel meg az aktuális forrás- és eszközszűrőknek.</string>
+    <string name="store_history_asset">Egyező APK-fájlnév: %1$s</string>
+    <string name="store_history_digest">A forrás által közölt SHA-256 (nem ellenőrzött): %1$s</string>
+    <string name="store_history_open_release">Kiadás megnyitása a forrásnál</string>
+    <string name="store_history_access">A GitHub megtagadta a hozzáférést vagy elérte a kérések korlátját. Ellenőrizze a hozzáférési tokenjét, vagy próbálja újra később.</string>
+    <string name="store_history_not_accessible">Nem sikerült hozzáférni a kiadási előzményekhez. Ellenőrizze a tároló URL-jét és a jogosultságokat.</string>
+    <string name="store_history_invalid_filter">Az APK-fájlnévszűrő nem érvényes reguláris kifejezés.</string>
+    <string name="store_history_error">Nem sikerült betölteni a verzióelőzményeket. Próbálja újra.</string>
+    <string name="store_discover_curated">Válogatott gyűjtemények</string>
+    <string name="store_discover_offline_hint">Az alkalmazásnevek és a források offline is elérhetők. A kiadási adatok a követett alkalmazások mentett ellenőrzéseiből származnak, és elavultak lehetnek.</string>
+    <string name="store_discover_recent">Legutóbbi kiadások (30 nap)</string>
+    <string name="store_discover_recent_hint">A forrásokból mentett közzétételi dátumok alapján. Az ismert közzétételi dátummal és sikeres ellenőrzéssel nem rendelkező alkalmazások kimaradnak. A mentett információk elavultak lehetnek.</string>
+    <string name="store_discover_recent_empty">Nincs az elmúlt 30 napban közzétett mentett kiadás.</string>
+    <string name="store_discover_cached_version">Mentett kiadás: %1$s</string>
+    <string name="store_discover_published">Közzétéve: %1$s</string>
+    <string name="store_discover_cached_checked">Utolsó sikeres ellenőrzés: %1$s</string>
+    <string name="store_discover_uncached">Nincs mentett kiadási információ</string>
+</resources>

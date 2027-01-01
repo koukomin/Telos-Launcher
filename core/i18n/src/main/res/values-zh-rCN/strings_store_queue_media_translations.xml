@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_fdroid_media_source">软件仓库发布的截图</string>
+    <string name="store_fdroid_media_unavailable">截图不可用</string>
+    <string name="store_fdroid_media_video">打开已发布的视频</string>
+    <string name="store_fdroid_media_video_failed">没有应用能够打开此视频。</string>
+    <string name="store_queue_title">更新队列（%1$d）</string>
+    <string name="store_queue_process_local">队列仅在 Store 进程运行时工作。重启后，请重新请求更新；已验证的部分下载可以继续。已交给 Android 的安装无法在此取消。</string>
+    <string name="store_queue_cancel_all">取消待处理的更新</string>
+    <string name="store_queue_root_manual">通过 Root 安装可能需要交互式超级用户授权。后台安装需要已获授权的 Shizuku，可直接选择或通过明确选择自动模式使用。系统会话和外部安装程序需要手动发起请求。</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_discover_curated">Curated collections</string>
+    <string name="store_discover_offline_hint">App names and sources are available offline. Release details come from saved checks of tracked apps and may be out of date.</string>
+    <string name="store_discover_recent">Recent releases (30 days)</string>
+    <string name="store_discover_recent_hint">Based on saved source publication dates. Apps without a known publication date and successful check are not included. Saved information may be out of date.</string>
+    <string name="store_discover_recent_empty">No saved releases published in the last 30 days.</string>
+    <string name="store_discover_cached_version">Saved release: %1$s</string>
+    <string name="store_discover_published">Published: %1$s</string>
+    <string name="store_discover_cached_checked">Last successful check: %1$s</string>
+    <string name="store_discover_uncached">No saved release information</string>
+</resources>

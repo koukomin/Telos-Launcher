@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_apk_review_title">Peržiūrėti APK failus</string>
+    <string name="store_apk_review_scope">Pasirinkti APK failai: %1$d</string>
+    <string name="store_apk_review_caution">Atliekant šią patikrą skaitomi vietiniai APK failai, o ne vertinama programėlės elgsena ar kūrėjo patikimumas. SHA-256 kontrolinė reikšmė identifikuoja failo baitus arba sertifikatą, tačiau neįrodo saugumo. Pasirašiusiųjų palyginimas taikomas tik dabartiniam „Android“ naudotojui. „Android“ tikrina, ar galima įdiegti paketą, įskaitant pasirašymo sertifikatų istoriją. Suskaidytų APK metaduomenys gali būti nepasiekiami.</string>
+    <string name="store_apk_review_file_sha">Failo SHA-256</string>
+    <string name="store_apk_review_signer_sha">Dabartinių pasirašymo sertifikatų SHA-256 kontrolinės reikšmės</string>
+    <string name="store_apk_review_unavailable">Nepasiekiama</string>
+    <string name="store_apk_review_same_signers">Aptikta dabartinių pasirašiusiųjų aibė sutampa su įdiegtos programėlės.</string>
+    <string name="store_apk_review_related_signers">Aptikta susijusi pasirašymo sertifikatų istorija. Nepatikrinta, ar galima atnaujinti.</string>
+    <string name="store_apk_review_different_signers">Dabartiniai pasirašymo sertifikatai skiriasi; tiesioginis pasirašymo istorijos ryšys neaptiktas.</string>
+    <string name="store_apk_review_no_visible">Dabartiniam „Android“ naudotojui nematoma įdiegta programėlė, su kuria būtų galima palyginti.</string>
+    <string name="store_apk_review_unverified">Pasirašymo informacija arba palyginimas su įdiegtos programėlės pasirašiusiaisiais nepasiekiamas.</string>
+    <string name="store_apk_review_manifest_unavailable">Nepavyko nuskaityti šio APK prašomų leidimų. Jie nežinomi, o ne lygūs nuliui.</string>
+    <string name="store_apk_review_permissions">Šio APK prašomi leidimai: %1$d</string>
+    <string name="store_apk_review_hide_permissions">Slėpti leidimų pavadinimus</string>
+    <string name="store_apk_review_show_permissions">Rodyti visus leidimų pavadinimus</string>
+    <string name="store_apk_review_handoff_failed">Nėra pasiekiamos „Android“ paketų diegimo programos.</string>
+</resources>
