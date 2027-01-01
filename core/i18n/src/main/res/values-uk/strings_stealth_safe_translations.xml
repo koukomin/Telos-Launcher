@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Доступ до захищених налаштувань надано. Зміни потребують явного вибору.</string>
+    <string name="stealth_cloak_safe_missing">Немає доступу до захищених налаштувань. Telos не змінюватиме параметри розробника чи ADB.</string>
+    <string name="stealth_cloak_safe_consent">Telos змінює загальні для пристрою параметри розробника, USB ADB і бездротовий ADB лише під час відкриття явно вибраної програми або явного ввімкнення постійного режиму. Пропозиції ніколи не змінюють налаштування. Перегляньте попередні вибори ще раз. Ця функція ніколи автоматично не приховує зовнішній Shizuku.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Застосовується під час увімкнення. Telos не змінюватиме налаштування повторно й не перезаписуватиме виявлені ручні зміни. Вимкнення відновлює раніше записані значення лише тоді, коли можна підтвердити, хто вніс зміни.</string>
+    <string name="stealth_cloak_safe_flags">Параметри розробника: %1$d · USB ADB: %2$d · Бездротовий ADB: %3$d (0 = вимкнено, 1 = увімкнено, −1 = невідомо)</string>
+    <string name="stealth_cloak_safe_pending">Не вдалося перевірити попередню зміну чи відновлення. Перегляньте параметри розробника Android; Telos не вгадуватиме, які прапорці вмикати.</string>
+    <string name="stealth_cloak_safe_restore">Відновити записані значення</string>
+    <string name="stealth_cloak_safe_forget">Забути нерозв’язаний стан (без зміни налаштувань)</string>
+    <string name="stealth_cloak_safe_suggested">Запропоновано</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d нових пропозицій. Налаштування залишатимуться незмінними до явного вибору.</string>
+</resources>

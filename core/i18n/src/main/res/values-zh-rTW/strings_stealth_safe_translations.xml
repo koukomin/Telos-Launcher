@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">已授予安全設定存取權限。變更需要明確選取。</string>
+    <string name="stealth_cloak_safe_missing">缺少安全設定存取權限。Telos 不會變更開發人員選項或 ADB。</string>
+    <string name="stealth_cloak_safe_consent">只有在開啟明確選取的應用程式，或明確啟用永久模式時，Telos 才會變更整部裝置的開發人員選項、USB ADB 和無線 ADB。建議絕不會變更設定。請重新檢查先前的選取項目。此功能絕不會自動隱藏外部 Shizuku。</string>
+    <string name="stealth_cloak_safe_permanent_summary">開啟時套用。Telos 不會反覆變更設定或覆寫偵測到的手動變更。關閉時，只有在能確認變更由誰執行的情況下，才還原先前記錄的值。</string>
+    <string name="stealth_cloak_safe_flags">開發人員選項：%1$d · USB ADB：%2$d · 無線 ADB：%3$d（0 = 關閉，1 = 開啟，−1 = 未知）</string>
+    <string name="stealth_cloak_safe_pending">無法驗證先前的變更或還原操作。請檢查 Android 的開發人員選項；Telos 不會猜測應啟用哪些標記。</string>
+    <string name="stealth_cloak_safe_restore">還原已記錄的值</string>
+    <string name="stealth_cloak_safe_forget">忘記未解決的狀態（不變更設定）</string>
+    <string name="stealth_cloak_safe_suggested">建議</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d 則新建議。在明確選取之前，設定將保持不變。</string>
+</resources>

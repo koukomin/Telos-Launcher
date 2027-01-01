@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stealth_cloak_safe_granted">Toegang tot beveiligde instellingen verleend. Wijzigingen vereisen een expliciete keuze.</string>
+    <string name="stealth_cloak_safe_missing">Geen toegang tot beveiligde instellingen. Telos wijzigt de ontwikkelaarsopties of ADB niet.</string>
+    <string name="stealth_cloak_safe_consent">Telos wijzigt de apparaatbrede ontwikkelaarsopties, USB ADB en draadloze ADB alleen wanneer je een expliciet gekozen app opent of de permanente modus expliciet inschakelt. Suggesties wijzigen nooit instellingen. Controleer eerdere keuzes opnieuw. Externe Shizuku wordt door deze functie nooit automatisch verborgen.</string>
+    <string name="stealth_cloak_safe_permanent_summary">Toepassen bij het inschakelen. Telos wijzigt instellingen niet herhaaldelijk en overschrijft waargenomen handmatige wijzigingen niet. Uitschakelen herstelt eerder vastgelegde waarden alleen wanneer kan worden vastgesteld wie de wijzigingen heeft aangebracht.</string>
+    <string name="stealth_cloak_safe_flags">Ontwikkelaarsopties: %1$d · USB ADB: %2$d · Draadloze ADB: %3$d (0 = uit, 1 = aan, −1 = onbekend)</string>
+    <string name="stealth_cloak_safe_pending">Een eerdere wijziging of herstelactie kon niet worden geverifieerd. Controleer de Android-ontwikkelaarsopties; Telos raadt niet welke schakelaars moeten worden ingeschakeld.</string>
+    <string name="stealth_cloak_safe_restore">Vastgelegde waarden herstellen</string>
+    <string name="stealth_cloak_safe_forget">Onopgeloste status vergeten (geen instellingen wijzigen)</string>
+    <string name="stealth_cloak_safe_suggested">Voorgesteld</string>
+    <string name="stealth_cloak_safe_suggestions">%1$d nieuwe suggesties. Instellingen blijven ongewijzigd totdat je expliciet kiest.</string>
+</resources>
