@@ -1,6 +1,9 @@
 package de.mm20.launcher2.ui.network.logs
 
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -28,7 +31,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -251,7 +253,7 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
                 Text(
                     stringResource(I18nR.string.netfw_l_logging_off),
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
@@ -271,7 +273,7 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
                                 selected = true,
                                 onClick = { appFilter = null },
                                 label = { Text(directory.labelFor(id)) },
-                                trailingIcon = { Icon(painterResource(IconsNetworkLogsScreen.close_20px), contentDescription = null) },
+                                trailingIcon = { Icon(painterResource(IconsNetworkLogsScreen.close_20px), contentDescription = stringResource(I18nR.string.bnext_clear_app_filter)) },
                             )
                         }
                     }

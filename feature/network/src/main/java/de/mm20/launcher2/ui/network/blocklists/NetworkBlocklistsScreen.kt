@@ -1,6 +1,12 @@
 package de.mm20.launcher2.ui.network.blocklists
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -18,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +77,8 @@ fun NetworkBlocklistsScreen() {
     val counts by blocklists.blockCounts.collectAsStateWithLifecycle()
     val bypass by blocklists.bypass.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmRemoveDownloaded by remember { mutableStateOf(false) }
+    var confirmRemoveBypass by remember { mutableStateOf<(() -> Unit)?>(null) }
     var addBypass by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf<Boolean?>(null) }
     val number = remember { NumberFormat.getInstance() }
@@ -157,7 +164,7 @@ fun NetworkBlocklistsScreen() {
                         title = stringResource(I18nR.string.netfw_b_remove),
                         summary = stringResource(I18nR.string.netfw_b_storage, Formatter.formatShortFileSize(context, storage)),
                         icon = IconsNetworkBlocklistsScreen.delete_24px,
-                        onClick = { scope.launch { blocklists.removeDownloaded() } },
+                        onClick = { confirmRemoveDownloaded = true },
                     )
                 }
             }
@@ -244,8 +251,8 @@ fun NetworkBlocklistsScreen() {
                             )
                         },
                         controls = {
-                            IconButton(onClick = { scope.launch { blocklists.removeBypass(b.id) } }) {
-                                Icon(painterResource(IconsNetworkBlocklistsScreen.delete_24px), contentDescription = stringResource(I18nR.string.hc_delete))
+                            IconButton(onClick = { confirmRemoveBypass = { scope.launch { blocklists.removeBypass(b.id) } } }) {
+                                Icon(painterResource(IconsNetworkBlocklistsScreen.delete_24px), contentDescription = stringResource(I18nR.string.bnext_delete_named, b.domain))
                             }
                         },
                     )
@@ -261,6 +268,16 @@ fun NetworkBlocklistsScreen() {
         }
     }
 
+    if (confirmRemoveDownloaded) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDownloaded = false },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_blocklists_remove_title)) } },
+        text = { Text(stringResource(I18nR.string.bnext_blocklists_remove_body)) },
+        confirmButton = { TextButton(onClick = { confirmRemoveDownloaded = false; scope.launch { blocklists.removeDownloaded() } }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemoveDownloaded = false }) { Text(stringResource(I18nR.string.bnext_cancel)) } })
+    confirmRemoveBypass?.let { removeBypass -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveBypass = null },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_bypass_remove_title)) } },
+        text = { Text(stringResource(I18nR.string.bnext_bypass_remove_body)) },
+        confirmButton = { TextButton(onClick = { confirmRemoveBypass = null; removeBypass() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemoveBypass = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
     if (addBypass) {
         AddRuleDialog(
             isIp = false,

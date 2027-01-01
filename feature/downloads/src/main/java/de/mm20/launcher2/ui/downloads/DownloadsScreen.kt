@@ -312,7 +312,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                         }
                     }, onDismiss = { handledClip = c; clip = null })
                 }
-                if (blocked != null) BlockBanner(blocked!!)
+                blocked?.let { BlockBanner(it) }
                 SpeedHeader(tasks)
                 if (filter == Filter.Torrents) TorrentSpeedHeader(tasks)
                 if (visible.isEmpty() && query.isNotBlank() && tasks.isNotEmpty()) {
@@ -558,7 +558,7 @@ private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails
                 Text(task.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.size(2.dp))
                 Text(
-                    if (failed && !task.error.isNullOrBlank()) task.error!! else stateLabel(task) + " · " + progressText(task),
+                    (if (failed) task.error?.takeIf { it.isNotBlank() } else null) ?: stateLabel(task) + " · " + progressText(task),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -679,20 +679,20 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Upload File to Cloud", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(stringResource(I18nR.string.task_c_dl_upload_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
 
-            Text("Select a file from your device and upload to anonymous cloud file hosting.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(I18nR.string.task_c_dl_upload_text), style = MaterialTheme.typography.bodyMedium)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { picker.launch("*/*") }, enabled = !busy) {
-                    Text(if (selectedUri != null) "Change File" else "Choose File")
+                    Text(stringResource(if (selectedUri != null) I18nR.string.task_c_dl_change_file else I18nR.string.task_c_dl_choose_file))
                 }
                 selectedUri?.let { uri ->
-                    Text(uri.lastPathSegment ?: "File selected", style = MaterialTheme.typography.bodySmall)
+                    Text(uri.lastPathSegment ?: stringResource(I18nR.string.task_c_dl_file_selected), style = MaterialTheme.typography.bodySmall)
                 }
             }
 
-            Text("Target Hosting Service:", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(I18nR.string.task_c_dl_target_service), style = MaterialTheme.typography.titleSmall)
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 de.mm20.launcher2.downloads.UploadService.entries.forEach { service ->
@@ -719,24 +719,24 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                     colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Upload Complete!", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("File: ${result.fileName} (${Formatting.size(result.sizeBytes)})", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(I18nR.string.task_c_dl_upload_complete), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(I18nR.string.task_c_dl_file_size, result.fileName, Formatting.size(result.sizeBytes)), style = MaterialTheme.typography.bodySmall)
                         androidx.compose.material3.OutlinedTextField(
                             value = result.downloadUrl,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Share Link") },
+                            label = { Text(stringResource(I18nR.string.task_c_dl_share_link)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
                             onClick = {
                                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Upload Link", result.downloadUrl))
-                                Toast.makeText(context, "Link copied to clipboard!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, I18nR.string.task_c_dl_link_copied, Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Copy Link")
+                            Text(stringResource(I18nR.string.task_c_dl_copy_link))
                         }
                     }
                 }
@@ -750,7 +750,7 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                     },
                     enabled = selectedUri != null && !busy
                 ) {
-                    Text("Start Upload")
+                    Text(stringResource(I18nR.string.task_c_dl_start_upload))
                 }
             }
         }
@@ -778,16 +778,16 @@ fun TransferTorrentCreatorSheet(onDismiss: () -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Create Torrent & Magnet", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(stringResource(I18nR.string.task_c_dl_create_torrent_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
 
-            Text("Generate a .torrent file and Magnet URI to seed or share any local file.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(I18nR.string.task_c_dl_create_torrent_text), style = MaterialTheme.typography.bodyMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { picker.launch("*/*") }, enabled = !busy) {
-                    Text(if (selectedUri != null) "Change File" else "Choose File")
+                    Text(stringResource(if (selectedUri != null) I18nR.string.task_c_dl_change_file else I18nR.string.task_c_dl_choose_file))
                 }
                 selectedUri?.let { uri ->
-                    Text(uri.lastPathSegment ?: "File selected", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(uri.lastPathSegment ?: stringResource(I18nR.string.task_c_dl_file_selected), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
 
@@ -802,24 +802,24 @@ fun TransferTorrentCreatorSheet(onDismiss: () -> Unit) {
             torrentResult?.let { result ->
                 Card(colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Torrent & Magnet Generated!", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("File: ${result.name} (${Formatting.size(result.sizeBytes)})", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(I18nR.string.task_c_dl_torrent_generated), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(I18nR.string.task_c_dl_file_size, result.name, Formatting.size(result.sizeBytes)), style = MaterialTheme.typography.bodySmall)
                         androidx.compose.material3.OutlinedTextField(
                             value = result.magnetUrl,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Magnet Link") },
+                            label = { Text(stringResource(I18nR.string.task_c_dl_magnet_link)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
                             onClick = {
                                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Magnet Link", result.magnetUrl))
-                                Toast.makeText(context, "Magnet link copied to clipboard!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, I18nR.string.task_c_dl_magnet_copied, Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Copy Magnet Link")
+                            Text(stringResource(I18nR.string.task_c_dl_copy_magnet))
                         }
                     }
                 }
@@ -839,13 +839,13 @@ fun TransferTorrentCreatorSheet(onDismiss: () -> Unit) {
                             res.onSuccess {
                                 torrentResult = it
                             }.onFailure {
-                                error = it.message ?: "Torrent creation failed"
+                                error = it.message ?: context.getString(I18nR.string.task_c_dl_torrent_failed)
                             }
                         }
                     },
                     enabled = selectedUri != null && !busy
                 ) {
-                    Text("Create Torrent")
+                    Text(stringResource(I18nR.string.task_c_dl_create_torrent))
                 }
             }
         }

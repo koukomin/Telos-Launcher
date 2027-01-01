@@ -1,5 +1,11 @@
 package de.mm20.launcher2.ui.network
 import de.mm20.launcher2.i18n.R as I18nR
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.base.R as BaseR
 
 import android.Manifest
@@ -19,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -161,6 +166,10 @@ fun PrivateDnsScreen() {
                         label = { Text(stringResource(I18nR.string.net_dns_field_dot)) },
                         singleLine = true,
                         enabled = !state.loading,
+                        isError = state.error == PrivateDnsError.INVALID_HOSTNAME,
+                        supportingText = if (state.error == PrivateDnsError.INVALID_HOSTNAME) {
+                            { Text(stringResource(I18nR.string.bnext_invalid_hostname), color = MaterialTheme.colorScheme.error) }
+                        } else null,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     TextButton(
@@ -176,6 +185,7 @@ fun PrivateDnsScreen() {
                     Text(
                         stringResource(I18nR.string.net_hub_state_permission),
                         color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     )
                     TextButton(enabled = !state.loading, onClick = vm::requestPermission) {
                         Text(stringResource(I18nR.string.freeze_permission_not_granted))
@@ -184,6 +194,7 @@ fun PrivateDnsScreen() {
                     Text(
                         stringResource(I18nR.string.freeze_permission_not_granted),
                         color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     )
                 } else {
                     state.error?.let {
@@ -194,7 +205,7 @@ fun PrivateDnsScreen() {
                     }
                 }
                 if (state.loading) {
-                    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                    val loadingLabel = stringResource(I18nR.string.bnext_loading); androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = loadingLabel })
                 }
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Text(stringResource(I18nR.string.net_wifi_dns_automation), style = MaterialTheme.typography.titleLarge)
@@ -285,14 +296,22 @@ fun PrivateDnsScreen() {
                     Text(
                         stringResource(I18nR.string.net_wifi_dns_invalid_rule),
                         color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     )
                 }
                 if (automationPermissionError) {
                     Text(
                         stringResource(I18nR.string.net_wifi_dns_permission_error),
                         color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     )
                 }
+                var confirmRemoveWifiRule by remember { mutableStateOf<(() -> Unit)?>(null) }
+                confirmRemoveWifiRule?.let { removeRule -> androidx.compose.material3.AlertDialog(onDismissRequest = { confirmRemoveWifiRule = null },
+                    title = { Text(stringResource(I18nR.string.bnext_wifi_rule_remove_title)) },
+                    text = { Text(stringResource(I18nR.string.bnext_wifi_rule_remove_body)) },
+                    confirmButton = { TextButton(onClick = { confirmRemoveWifiRule = null; removeRule() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+                    dismissButton = { TextButton(onClick = { confirmRemoveWifiRule = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
                 config.wifiDnsRules.forEach { rule ->
                     Column(Modifier.fillMaxWidth()) {
                         Text(rule.ssid, style = MaterialTheme.typography.titleMedium)
@@ -303,7 +322,7 @@ fun PrivateDnsScreen() {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         TextButton(
-                            onClick = {
+                            onClick = { confirmRemoveWifiRule = {
                                 networkSettings.update {
                                     it.copy(wifiDnsRules = it.wifiDnsRules.filterNot { saved ->
                                         WifiDnsRules.normalizeSsid(saved.ssid) == rule.ssid
@@ -312,7 +331,7 @@ fun PrivateDnsScreen() {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { networkSettings.flush() }
                                 }
-                            },
+                            } },
                         ) {
                             Text(stringResource(I18nR.string.hc_remove))
                         }

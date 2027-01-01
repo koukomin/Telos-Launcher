@@ -1,5 +1,11 @@
 package de.mm20.launcher2.ui.network
 import de.mm20.launcher2.i18n.R as I18nR
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -32,7 +38,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Serializable data object NetworkPrivacyRoute : NavKey
 @Serializable data object NetworkTorAppsRoute : NavKey
@@ -66,8 +71,8 @@ fun NetworkPrivacyScreen() {
                     TorStatus.Ready -> I18nR.string.nwg_status_up
                     TorStatus.Unavailable -> I18nR.string.nwg_status_down
                 }))
-                if (status == TorStatus.Starting) Text("$progress%", Modifier.padding(16.dp))
-                torError?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
+                if (status == TorStatus.Starting) Text(stringResource(I18nR.string.bnext_tor_progress, progress), Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                torError?.let { Text(it, Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Assertive }, color = MaterialTheme.colorScheme.error) }
                 SwitchPreference(
                     title = stringResource(I18nR.string.nt_auto), summary = stringResource(I18nR.string.nt_auto_hint),
                     value = config.torAutoStart, enabled = config.torEnabled,
@@ -100,6 +105,7 @@ fun NetworkTorAppsScreen() {
     }
     PreferenceScreen(title = { Text(stringResource(I18nR.string.nt_apps), Modifier.padding(horizontal = 16.dp)) }) {
         item { de.mm20.launcher2.ui.component.TelosSearchBar(query, { query = it }, stringResource(I18nR.string.nwg_search)) }
+        if (shown.isEmpty()) item { Text(stringResource(if (query.isBlank()) I18nR.string.bnext_tor_apps_empty else I18nR.string.bnext_search_empty, query.trim()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(shown, key = { it.appId }) { app ->
             SwitchPreference(title = app.label, summary = app.packages.joinToString("\n"),
                 value = app.appId in config.torAppIds, enabled = config.torEnabled,
@@ -128,13 +134,19 @@ private fun TorGeoIpRow() {
             "SHA-256: ${s.sha256Short}… · ${android.text.format.Formatter.formatFileSize(context, s.sizeBytes)}"
         is de.mm20.launcher2.network.tor.TorGeoIpState.Error -> s.message
     }
+    var confirmRemove by remember { mutableStateOf(false) }
+    if (confirmRemove) AlertDialog(onDismissRequest = { confirmRemove = false },
+        title = { Text(stringResource(I18nR.string.bnext_geoip_remove_title)) },
+        text = { Text(stringResource(I18nR.string.bnext_geoip_remove_body)) },
+        confirmButton = { TextButton(onClick = { confirmRemove = false; de.mm20.launcher2.network.tor.TorGeoIpManager.remove(context) }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(I18nR.string.bnext_cancel)) } })
     Preference(
         title = "Tor GeoIP (IPv4 + IPv6)",
         summary = summary,
         enabled = geoState !is de.mm20.launcher2.network.tor.TorGeoIpState.Downloading,
         onClick = {
             if (geoState is de.mm20.launcher2.network.tor.TorGeoIpState.Installed) {
-                de.mm20.launcher2.network.tor.TorGeoIpManager.remove(context)
+                confirmRemove = true
             } else {
                 scope.launch { de.mm20.launcher2.network.tor.TorGeoIpManager.download(context) }
             }
@@ -180,7 +192,8 @@ private fun Web3Lookup() {
                     finally { if (generation == request) loading = false }
                 }
             }) { Text(stringResource(I18nR.string.ts_search)) }
-        if (loading) CircularProgressIndicator()
+        val loadingLabel = stringResource(I18nR.string.bnext_loading)
+        if (loading) CircularProgressIndicator(Modifier.semantics { contentDescription = loadingLabel })
         if (failed) Text(stringResource(I18nR.string.nwg_status_error), color = MaterialTheme.colorScheme.error)
         result?.let { resolution ->
             Text(resolution.name, style = MaterialTheme.typography.titleMedium)
@@ -189,7 +202,7 @@ private fun Web3Lookup() {
             resolution.wallets.forEach { (chain, address) ->
                 SelectionContainer { Text("$chain\n$address") }
                 TextButton(onClick = {
-                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(chain, address))
+                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(chain, address)); android.widget.Toast.makeText(context, I18nR.string.bnext_copied, android.widget.Toast.LENGTH_SHORT).show()
                 }) { Text(stringResource(I18nR.string.au8_traktweb_copy_redirect)) }
             }
             resolution.website?.let { url ->

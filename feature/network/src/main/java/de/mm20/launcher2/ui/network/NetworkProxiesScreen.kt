@@ -1,6 +1,12 @@
 package de.mm20.launcher2.ui.network
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -24,7 +30,6 @@ import de.mm20.launcher2.ui.component.preferences.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Serializable data object NetworkProxiesRoute : NavKey
 
@@ -55,9 +60,11 @@ fun NetworkProxiesScreen() {
         IconButton(onClick = { editing = null; adding = true }, enabled = !busy) { Icon(painterResource(BaseR.drawable.add_24px), stringResource(I18nR.string.hc_add)) }
     }) {
         item { Text(stringResource(I18nR.string.netproxy_hint), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall) }
+        if (busy) item { val busyLabel = stringResource(I18nR.string.bnext_working); LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = busyLabel }) }
+        if (endpoints.isEmpty()) item { Text(stringResource(I18nR.string.bnext_proxies_empty), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         item {
             val choices = listOf(ListPreferenceItem<Int?>(stringResource(I18nR.string.dl_t_select_none), null)) + endpoints.map { ListPreferenceItem<Int?>(it.name, it.id) } +
-                if (selected != null && endpoints.none { it.id == selected }) listOf(ListPreferenceItem<Int?>(stringResource(I18nR.string.netproxy_missing, selected!!), selected)) else emptyList()
+                if (selected != null && endpoints.none { it.id == selected }) listOf(ListPreferenceItem<Int?>(stringResource(I18nR.string.netproxy_missing, selected ?: 0), selected)) else emptyList()
             ListPreference(title = stringResource(I18nR.string.netproxy_default), items = choices, value = selected,
                 enabled = !busy, onValueChanged = { id -> perform { controller.setDefault(id) } })
         }
@@ -99,7 +106,7 @@ fun NetworkProxiesScreen() {
                 OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text(stringResource(I18nR.string.netproxy_port)) }, enabled = !busy, singleLine = true)
                 OutlinedTextField(username, { username = it.take(512) }, label = { Text(stringResource(I18nR.string.netproxy_username)) }, enabled = !busy, singleLine = true)
                 OutlinedTextField(password, { password = it.take(512) }, label = { Text(stringResource(I18nR.string.netproxy_password)) }, enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation())
-                OutlinedTextField(ja3Fingerprint, { ja3Fingerprint = it.take(200) }, label = { Text("Custom JA3 TLS Fingerprint (Optional)") }, enabled = !busy, singleLine = true)
+                OutlinedTextField(ja3Fingerprint, { ja3Fingerprint = it.take(200) }, label = { Text(stringResource(I18nR.string.bnext_ja3_label)) }, enabled = !busy, singleLine = true)
             } },
             confirmButton = { TextButton(onClick = {
                 val numericPort = port.toIntOrNull() ?: return@TextButton

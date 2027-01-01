@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.network.wireguard
 
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -19,7 +20,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +78,7 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
     val configurations by wg.configs.collectAsStateWithLifecycle()
     val peers = remember { mutableStateListOf<PeerDraft>().also { l -> initial.peers.forEach { l.add(PeerDraft(it)) } } }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmRemovePeer by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(privateKey) { publicKey = wg.publicKeyOf(privateKey) }
 
@@ -108,7 +109,7 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
                     Text(stringResource(I18nR.string.nwg_public_key, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(onClick = {
-                    scope.launch { wg.generatePrivateKey().onSuccess { privateKey = it } }
+                    scope.launch { wg.generatePrivateKey().onSuccess { privateKey = it }.onFailure { android.widget.Toast.makeText(context, errorText(context, it), android.widget.Toast.LENGTH_LONG).show() } }
                 }) { Text(stringResource(I18nR.string.nwg_generate)) }
                 Field(stringResource(I18nR.string.nwg_addresses), addresses, "10.2.0.2/32") { addresses = it }
                 Field(stringResource(I18nR.string.nwg_dns), dns, "1.1.1.1") { dns = it }
@@ -122,7 +123,7 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
                     Field(stringResource(I18nR.string.nwg_endpoint), p.endpoint, "vpn.example.com:51820") { p.endpoint = it }
                     Field(stringResource(I18nR.string.nwg_allowed_ips), p.allowed, "0.0.0.0/0, ::/0") { p.allowed = it }
                     Field(stringResource(I18nR.string.nwg_keepalive), p.keepalive, number = true) { p.keepalive = it.filter(Char::isDigit) }
-                    if (peers.size > 1) TextButton(onClick = { peers.removeAt(index) }) { Text(stringResource(I18nR.string.nwg_remove_peer)) }
+                    if (peers.size > 1) TextButton(onClick = { confirmRemovePeer = index }) { Text(stringResource(I18nR.string.nwg_remove_peer)) }
                 }
                 TextButton(onClick = {
                     peers.add(PeerDraft(WgPeer(publicKey = "", allowedIps = listOf("0.0.0.0/0", "::/0"), persistentKeepalive = 25)))
@@ -170,6 +171,11 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
         },
     )
 
+    confirmRemovePeer?.let { peerIndex -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemovePeer = null },
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_peer_remove_title)) } },
+        text = { Text(stringResource(I18nR.string.bnext_peer_remove_body, peerIndex + 1)) },
+        confirmButton = { TextButton(onClick = { if (peerIndex in peers.indices && peers.size > 1) peers.removeAt(peerIndex); confirmRemovePeer = null }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmRemovePeer = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
     if (confirmDelete) {
         AlertDialog(
             containerColor = virtualAppPopup(),

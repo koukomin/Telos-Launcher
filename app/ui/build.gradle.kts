@@ -239,6 +239,10 @@ dependencies {
     
     implementation(project(":services:keepasstl"))
     implementation(project(path = ":libs:kotpass", configuration = "shadow"))
+    implementation(project(":feature:appearance"))
+    implementation(project(":feature:applock"))
+    implementation(project(":feature:locale"))
+    implementation(project(":feature:integrations"))
 }
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated
 configurations.all {
@@ -249,10 +253,6 @@ configurations.all {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.bouncycastle") useVersion(libs.versions.bouncycastle.get())
     }
-    implementation(project(":feature:appearance"))
-    implementation(project(":feature:applock"))
-    implementation(project(":feature:locale"))
-    implementation(project(":feature:integrations"))
 }
 
 // Roborazzi: baselines live in the repo (src/test/screenshots), not build/.
