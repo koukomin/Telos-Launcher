@@ -629,22 +629,117 @@ public static class NamedSnapshotManager
 
     public static string ImportPortableTvm(VmConfig cfg, string tvmPath)
     {
+        if (!cfg.ActiveInstanceName.Equals("default", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Import profiles from the stopped primary instance.");
         var root = Path.GetFullPath(ConfigStore.ResolveDataRoot(cfg));
-        Directory.CreateDirectory(root);
-        int imported = 0;
-        using var zip = ZipFile.OpenRead(tvmPath);
-        foreach (var entry in zip.Entries)
+        using var lease = VmHostSafety.AcquireVaultLease(root);
+        var staged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var backups = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        try
         {
-            var name = Path.GetFileName(entry.FullName);
-            if (string.IsNullOrEmpty(name) || !AllowedTvmEntries.Contains(name) || name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
-                continue;
-            var dest = Path.GetFullPath(Path.Combine(root, name));
-            if (!dest.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                throw new InvalidDataException("Unsafe archive entry rejected.");
-            entry.ExtractToFile(dest, overwrite: true);
-            imported++;
+            using var zip = ZipFile.OpenRead(tvmPath);
+            if (zip.Entries.Count > AllowedTvmEntries.Count) throw new InvalidDataException("Too many profile entries.");
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in zip.Entries)
+            {
+                string name = entry.FullName;
+                if (!AllowedTvmEntries.Contains(name) || !names.Add(name) || entry.Length <= 0 ||
+                    entry.Length > 4 * 1024 * 1024)
+                    throw new InvalidDataException("Unexpected, duplicate or oversized profile entry.");
+                var dest = Path.Combine(root, name.ToLowerInvariant());
+                var temp = VmHostSafety.TemporarySibling(dest);
+                staged[dest] = temp;
+                using (var input = entry.Open())
+                using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    byte[] buffer = new byte[65536]; long bytes = 0; int n;
+                    while ((n = input.Read(buffer, 0, buffer.Length)) != 0)
+                    {
+                        bytes += n;
+                        if (bytes > entry.Length || bytes > 4 * 1024 * 1024) throw new InvalidDataException("Profile entry exceeds declared size.");
+                        output.Write(buffer, 0, n);
+                    }
+                    if (bytes != entry.Length) throw new InvalidDataException("Incomplete profile entry.");
+                    output.Flush(true);
+                }
+                using (var json = JsonDocument.Parse(File.ReadAllBytes(temp), new JsonDocumentOptions { MaxDepth = 64 }))
+                {
+                    if (name.Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (json.RootElement.GetProperty("format").GetString() != "telos-tvm" || json.RootElement.GetProperty("version").GetInt32() != 1)
+                            throw new InvalidDataException("Unsupported profile format.");
+                        continue;
+                    }
+                    if (name.Equals("config.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var imported = JsonSerializer.Deserialize<VmConfig>(json.RootElement.GetRawText(), JsonOpts)
+                            ?? throw new InvalidDataException("Invalid imported settings.");
+                        // Profile transfer may change presentation/preferences, never
+                        // the current vault identity, host paths or authentication.
+                        imported.ActiveInstanceName = cfg.ActiveInstanceName;
+                        imported.InstallMode = cfg.InstallMode;
+                        imported.VaultEncrypted = cfg.VaultEncrypted;
+                        imported.DiskSizeGb = cfg.DiskSizeGb;
+                        imported.StoredSecretRef = cfg.StoredSecretRef;
+                        imported.SharedFolderPath = cfg.SharedFolderPath;
+                        imported.CustomAndroidImagePath = cfg.CustomAndroidImagePath;
+                        imported.CurrentAndroidId = cfg.CurrentAndroidId;
+                        imported.CurrentAndroidVersion = cfg.CurrentAndroidVersion;
+                        imported.CurrentAndroidSha256 = cfg.CurrentAndroidSha256;
+                        imported.PreviousAndroidImage = cfg.PreviousAndroidImage;
+                        imported.PreviousAndroidId = cfg.PreviousAndroidId;
+                        imported.PreviousAndroidVersion = cfg.PreviousAndroidVersion;
+                        imported.PreviousAndroidSha256 = cfg.PreviousAndroidSha256;
+                        imported.AdbPort = cfg.AdbPort; imported.VncPort = cfg.VncPort; imported.MonitorPort = cfg.MonitorPort;
+                        imported.BootFromInstalledDiskOnly = cfg.BootFromInstalledDiskOnly;
+                        imported.CurrentTelosVersionConfirmed = cfg.CurrentTelosVersionConfirmed;
+                        imported.CurrentTelosVersion = cfg.CurrentTelosVersion;
+                        imported.PendingTelosVersion = cfg.PendingTelosVersion;
+                        imported.PendingTelosSha256 = cfg.PendingTelosSha256;
+                        imported.EnableRoot = cfg.EnableRoot;
+                        imported.EnableMicroG = cfg.EnableMicroG;
+                        imported.RootProvider = cfg.RootProvider;
+                        imported.UsbPassthroughDevices = cfg.UsbPassthroughDevices;
+                        imported.EnableMicPassthrough = cfg.EnableMicPassthrough;
+                        imported.EnableClipboardSync = cfg.EnableClipboardSync;
+                        imported.EnableNotificationForwarding = cfg.EnableNotificationForwarding;
+                        imported.HostIconPackPath = cfg.HostIconPackPath;
+                        using var output = new FileStream(temp, FileMode.Truncate, FileAccess.Write, FileShare.None);
+                        JsonSerializer.Serialize(output, imported, JsonOpts);
+                        output.Flush(true);
+                    }
+                }
+            }
+            if (!names.Contains("manifest.json")) throw new InvalidDataException("Profile manifest is missing.");
+            foreach (var (dest, temp) in staged)
+            {
+                if (Path.GetFileName(dest) == "manifest.json") continue;
+                if (File.Exists(dest))
+                {
+                    var backup = VmHostSafety.TemporarySibling(dest, "backup");
+                    VmHostSafety.ReplaceWithBackup(dest, temp, backup);
+                    backups[dest] = backup;
+                }
+                else
+                {
+                    File.Move(temp, dest);
+                    backups[dest] = null;
+                }
+            }
+            int count = backups.Count;
+            foreach (var backup in backups.Values) if (backup != null) VmHostSafety.TryDelete(backup);
+            return $"Imported {count} profile file(s) from {Path.GetFileName(tvmPath)}. Restart app or reload settings.";
         }
-        return $"Imported {imported} profile file(s) from {Path.GetFileName(tvmPath)}. Restart app or reload settings.";
+        catch
+        {
+            foreach (var (dest, backup) in backups.Reverse())
+            {
+                try { if (backup == null) File.Delete(dest); else File.Move(backup, dest, overwrite: true); }
+                catch { /* retain backup if restoration fails */ }
+            }
+            throw;
+        }
+        finally { foreach (var temp in staged.Values) VmHostSafety.TryDelete(temp); }
     }
 
     private static void WriteTextEntry(ZipArchive zip, string name, string content)
@@ -682,7 +777,7 @@ public static class DiskCompactAndPrecheck
                 warnings.Add($"Port {port} ({label}) is already in use by another process.");
         }
 
-        var disk = StorageEngine.GetDiskPath(cfg);
+        var disk = StorageEngine.GetActiveDiskPath(cfg);
         if (File.Exists(disk))
         {
             try
@@ -716,38 +811,24 @@ public static class DiskCompactAndPrecheck
 
     public static async Task<string> CompactDiskOfflineAsync(VmConfig cfg)
     {
-        var src = StorageEngine.GetDiskPath(cfg);
-        if (!File.Exists(src)) return "No disk image found to compact.";
-        if (cfg.VaultEncrypted) return "Encrypted LUKS vault compaction requires manual passphrase unlock; skipped for safety.";
-
-        var qemuImg = PlatformInfo.ResolveTool(PlatformInfo.QemuImgName);
-        var beforeBytes = new FileInfo(src).Length;
-        var tmp = src + ".compact.tmp";
-        if (File.Exists(tmp)) File.Delete(tmp);
-
-        var psi = new ProcessStartInfo { FileName = qemuImg, CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true };
-        foreach (var a in new[] { "convert", "-O", "qcow2", "-c", src, tmp }) psi.ArgumentList.Add(a);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Could not launch qemu-img.");
-        var err = await proc.StandardError.ReadToEndAsync();
-        await proc.WaitForExitAsync();
-
-        if (proc.ExitCode != 0 || !File.Exists(tmp) || new FileInfo(tmp).Length < 65536)
+        try
         {
-            try { File.Delete(tmp); } catch { }
-            return $"Compact failed: {err.Trim()}";
+            var stats = StorageEngine.GetStats(cfg);
+            if (!stats.Exists) return "No disk image found to compact.";
+            if (!stats.MetadataVerified) return "Disk metadata could not be verified.";
+            if (stats.Encrypted) return "Encrypted LUKS vault compaction requires passphrase unlock in Storage.";
+            string result = "";
+            var log = new SynchronousProgress(msg => result = msg);
+            await StorageEngine.CompactAndShrinkAsync(cfg, (int)Math.Ceiling(stats.VirtualGb), "", log);
+            return result;
         }
-
-        var afterBytes = new FileInfo(tmp).Length;
-        if (afterBytes >= beforeBytes)
-        {
-            try { File.Delete(tmp); } catch { }
-            return $"Disk already compact ({beforeBytes / (1024 * 1024)} MB).";
-        }
-
-        File.Move(tmp, src, overwrite: true);
-        double savedMb = (beforeBytes - afterBytes) / (1024.0 * 1024.0);
-        return $"Compacted disk: saved {savedMb:F1} MB ({beforeBytes / (1024 * 1024)} MB → {afterBytes / (1024 * 1024)} MB).";
+        catch (Exception ex) { return $"Compact failed: {ex.Message}"; }
     }
+    private sealed class SynchronousProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
+    }
+
 }
 
 /// <summary>

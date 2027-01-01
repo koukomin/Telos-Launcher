@@ -10,7 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import de.mm20.launcher2.ui.base.BaseActivity
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 
 class MediaTrimmerActivity : BaseActivity() {
 
@@ -22,7 +23,7 @@ class MediaTrimmerActivity : BaseActivity() {
         val uri = uriStr?.let { Uri.parse(it) }
 
         setContent {
-            LauncherTheme {
+            TelosAppTheme(surface = TelosAppSurface.Opaque) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

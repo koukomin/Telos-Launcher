@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme engine (TelosThemeStyle) strings. -->
+<resources>
+    <string name="preference_theme_style">থিমের ধরন</string>
+    <string name="preference_theme_style_calm_summary">উষ্ণ নিরপেক্ষ রং, একটি অ্যাকসেন্ট রং ও কোমল আকৃতি</string>
+    <string name="preference_theme_style_mono_summary">কালো, সাদা ও একটি সংকেতের রং</string>
+    <string name="preference_theme_style_liquid_summary">কাচের মতো নেভিগেশন ও টুলবার</string>
+    <string name="preference_theme_style_legacy_summary">ক্লাসিক সাইবার শৈলী, কাস্টম থিমসহ</string>
+    <string name="preference_theme_accent">অ্যাকসেন্ট রং</string>
+    <string name="preference_theme_accent_dynamic">ওয়ালপেপার থেকে</string>
+    <string name="preference_theme_accent_static">নির্দিষ্ট রং</string>
+    <string name="preference_theme_dark_variant">গাঢ় পৃষ্ঠতল</string>
+    <string name="preference_theme_dark_soft">কোমল গাঢ়</string>
+    <string name="preference_theme_dark_oled">OLED কালো</string>
+    <string name="preference_theme_glass">কাচের ইফেক্ট</string>
+    <string name="preference_theme_glass_summary">ওয়ালপেপারের ওপর ঝাপসা ভাসমান বার</string>
+</resources>

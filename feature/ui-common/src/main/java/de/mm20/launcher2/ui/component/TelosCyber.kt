@@ -34,7 +34,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.preferences.ui.theme.TelosThemeStyle
 import de.mm20.launcher2.ui.layout.UiSpacing
+import de.mm20.launcher2.ui.theme.style.LocalTelosTheme
 import de.mm20.launcher2.ui.theme.LocalOnWallpaper
 import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 
@@ -42,6 +44,10 @@ import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
  * Shared Cyber-Tech accent palette for Telos virtual apps. Neon borders + opaque Material
  * containers (never transparent surface as icon/text). Surface role names live in
  * [TelosSurfaceTokens] (mirrors ui-kmp Helix kit).
+ *
+ * Neon is the LegacyNeon identity only: component defaults below are nullable
+ * and resolve to neon in LegacyNeon, to theme tokens in every other style.
+ * Explicitly passed neon colours still render as passed (caller migration).
  */
 object TelosCyber {
     val NeonGreen = Color(0xFF00E676)
@@ -49,6 +55,7 @@ object TelosCyber {
     val NeonMagenta = Color(0xFFFF007F)
     val NeonOrange = Color(0xFFFF9100)
 
+    /** LegacyNeon palette by index. Non-composable: prefer [telosAccentFor] in UI. */
     fun accentFor(index: Int): Color =
         when (index.mod(4)) {
             0 -> NeonCyan
@@ -58,15 +65,38 @@ object TelosCyber {
         }
 }
 
+/**
+ * Style-gated accent by index: neon rotation in LegacyNeon, theme tokens
+ * (primary/success/tertiary/warning) in Calm/Monochrome/Liquid.
+ */
+@Composable
+fun telosAccentFor(index: Int): Color {
+    val tokens = LocalTelosTheme.current
+    if (tokens.style == TelosThemeStyle.LegacyNeon) return TelosCyber.accentFor(index)
+    return when (index.mod(4)) {
+        0 -> MaterialTheme.colorScheme.primary
+        1 -> tokens.success
+        2 -> MaterialTheme.colorScheme.tertiary
+        else -> tokens.warning
+    }
+}
+
+/** Null accent = style default: [legacy] neon in LegacyNeon, [token] otherwise. */
+@Composable
+private fun resolveCyberAccent(accent: Color?, legacy: Color, token: Color): Color =
+    accent ?: if (LocalTelosTheme.current.style == TelosThemeStyle.LegacyNeon) legacy else token
+
 /** Opaque tonal tech card: neon border over [TelosSurfaceTokens.cardOpaque] (glass-safe). */
 @Composable
 fun Modifier.telosTechSurface(
-    borderColor: Color = TelosCyber.NeonCyan,
+    borderColor: Color? = null,
     shape: Shape = RoundedCornerShape(18.dp),
     borderWidth: Dp = 1.2.dp,
 ): Modifier =
     telosTechCard(
-        borderColor = borderColor,
+        borderColor = resolveCyberAccent(
+            borderColor, TelosCyber.NeonCyan, MaterialTheme.colorScheme.primary,
+        ),
         shape = shape,
         borderWidth = borderWidth,
         alpha = 0.92f,
@@ -77,7 +107,7 @@ fun Modifier.telosTechSurface(
 fun TelosCyberAppBarTitle(
     title: String,
     status: String? = null,
-    statusColor: Color = TelosCyber.NeonCyan,
+    statusColor: Color? = null,
     modifier: Modifier = Modifier,
     titleColor: Color? = null,
 ) {
@@ -101,7 +131,9 @@ fun TelosCyberAppBarTitle(
                     letterSpacing = 0.75.sp,
                     color = readableTechTextColor(
                         statusBackground,
-                        statusColor,
+                        resolveCyberAccent(
+                            statusColor, TelosCyber.NeonCyan, MaterialTheme.colorScheme.primary,
+                        ),
                         MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                     modifier = Modifier
@@ -131,12 +163,12 @@ fun TelosCyberHeading(modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 fun TelosCyberSectionLabel(
     text: String,
-    accent: Color = TelosCyber.NeonCyan,
+    accent: Color? = null,
     modifier: Modifier = Modifier,
 ) {
     val resolvedAccent = readableTechTextColor(
         TelosSurfaceTokens.cardOpaque(),
-        accent,
+        resolveCyberAccent(accent, TelosCyber.NeonCyan, MaterialTheme.colorScheme.primary),
         MaterialTheme.colorScheme.primary,
     )
     TelosDotMatrixText(
@@ -154,8 +186,11 @@ fun TelosCyberHubTile(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: Color = TelosCyber.NeonCyan,
+    accent: Color? = null,
 ) {
+    val resolvedAccent = resolveCyberAccent(
+        accent, TelosCyber.NeonCyan, MaterialTheme.colorScheme.primary,
+    )
     val shape = MaterialTheme.shapes.large
     val fill = TelosSurfaceTokens.cardOpaque()
     val colors = MaterialTheme.colorScheme
@@ -168,14 +203,14 @@ fun TelosCyberHubTile(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 108.dp)
-                .telosTechSurface(borderColor = accent, shape = shape),
+                .telosTechSurface(borderColor = resolvedAccent, shape = shape),
     ) {
         Column(Modifier.padding(UiSpacing.Content)) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = readableTechTextColor(fill, accent, colors.primary),
+                tint = readableTechTextColor(fill, resolvedAccent, colors.primary),
             )
             Spacer(Modifier.height(UiSpacing.Gap))
             Text(
@@ -198,13 +233,16 @@ fun TelosCyberStatChip(
     value: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: Color = TelosCyber.NeonMagenta,
+    accent: Color? = null,
 ) {
+    val resolvedAccent = resolveCyberAccent(
+        accent, TelosCyber.NeonMagenta, MaterialTheme.colorScheme.tertiary,
+    )
     val colors = MaterialTheme.colorScheme
     val fill = TelosSurfaceTokens.cardOpaque()
     Column(
         modifier
-            .telosTechSurface(borderColor = accent, shape = MaterialTheme.shapes.medium)
+            .telosTechSurface(borderColor = resolvedAccent, shape = MaterialTheme.shapes.medium)
             .heightIn(min = UiSpacing.TouchTarget)
             .clickable(onClick = onClick)
             .padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small)
@@ -213,7 +251,7 @@ fun TelosCyberStatChip(
             value,
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
-            color = readableTechTextColor(fill, accent, colors.primary),
+            color = readableTechTextColor(fill, resolvedAccent, colors.primary),
         )
         Text(
             label,
@@ -228,11 +266,11 @@ fun TelosCyberMetricRow(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    accent: Color = TelosCyber.NeonGreen,
+    accent: Color? = null,
 ) {
     val resolvedAccent = readableTechTextColor(
         TelosSurfaceTokens.cardOpaque(),
-        accent,
+        resolveCyberAccent(accent, TelosCyber.NeonGreen, LocalTelosTheme.current.success),
         MaterialTheme.colorScheme.primary,
     )
     Row(

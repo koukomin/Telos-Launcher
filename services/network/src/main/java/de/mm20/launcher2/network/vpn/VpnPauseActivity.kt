@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import de.mm20.launcher2.network.NetworkEngine
+import de.mm20.launcher2.theme.TelosThemeSnapshot
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
@@ -23,13 +24,19 @@ class VpnPauseActivity : Activity(), KoinComponent {
         }
         val labels = listOf(getString(I18nR.string.dl_t_minutes, 5), getString(I18nR.string.dl_t_minutes, 30),
             getString(I18nR.string.dl_t_hours, 1), getString(I18nR.string.dl_t_hours, 2))
+        // No ui-common dep in this module: platform dialog painted from the
+        // sync theme snapshot (dark flag + surface/accent colours).
+        val colors = TelosThemeSnapshot.read(this)
         val content = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             val pad = (20 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad, pad, pad)
-            addView(android.widget.TextView(context).apply { setText(I18nR.string.net_pause_explanation) })
+            addView(android.widget.TextView(context).apply {
+                setText(I18nR.string.net_pause_explanation)
+                setTextColor(colors.onSurfaceVariant)
+            })
         }
-        val builder = AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this, TelosThemeSnapshot.dialogThemeRes(this))
             .setTitle(getString(I18nR.string.au_radio_pause) + " VPN")
             .setView(android.widget.ScrollView(this).apply { addView(content) })
             .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
@@ -44,6 +51,8 @@ class VpnPauseActivity : Activity(), KoinComponent {
         labels.forEachIndexed { index, label ->
             content.addView(android.widget.Button(this).apply {
                 text = label
+                backgroundTintList = android.content.res.ColorStateList.valueOf(colors.surfaceContainerHigh)
+                setTextColor(colors.onSurface)
                 setOnClickListener {
                     get<NetworkEngine>().pause(VpnPausePolicy.durationsMs[index])
                     dialog.dismiss()
@@ -53,9 +62,12 @@ class VpnPauseActivity : Activity(), KoinComponent {
         }
         content.addView(android.widget.Button(this).apply {
             setText(I18nR.string.net_notif_stop)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(colors.surfaceContainerHigh)
+            setTextColor(colors.onSurface)
             setOnClickListener { get<NetworkEngine>().stop(); dialog.dismiss(); finish() }
         })
         dialog.show()
+        TelosThemeSnapshot.applyToDialog(dialog)
     }
     private fun resumeVpn() {
         val engine = get<NetworkEngine>()

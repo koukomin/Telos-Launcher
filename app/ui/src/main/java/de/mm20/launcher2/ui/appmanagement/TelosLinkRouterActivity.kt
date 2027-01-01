@@ -34,7 +34,8 @@ import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.parser.StoreUrlParser
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.media.youtube.telosYouTubeIntent
-import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.theme.TelosAppSurface
+import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,7 +92,7 @@ class TelosLinkRouterActivity : ComponentActivity() {
         val showStore = storeSource != null && storeSource !is AppSource.Html
         setContent {
             var failed by remember { mutableStateOf(false) }
-            LauncherTheme(wallpaperGlass = false) {
+            TelosAppTheme(surface = TelosAppSurface.Transparent) {
                 AlertDialog(
                     onDismissRequest = ::finish,
                     containerColor = virtualAppPopup(),

@@ -47,7 +47,7 @@ class RecentsWidgetProvider : AppWidgetProvider(), KoinComponent {
                     )
                     views.setOnClickPendingIntent(R.id.widget_recents_title, open)
                     views.setOnClickPendingIntent(R.id.widget_recents_body, open)
-                    appWidgetManager.updateAppWidget(id, views)
+                    CommsWidgetTheme.updateRecents(context, appWidgetManager, id, views)
                 }
             } finally {
                 pending.finish()

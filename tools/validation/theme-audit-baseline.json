@@ -1,0 +1,2392 @@
+{
+  "version": 2,
+  "gated_categories": [
+    "hex_color",
+    "argb_int",
+    "neon_ref",
+    "cyber_chrome",
+    "named_color",
+    "hardcoded_shape",
+    "hardcoded_font_size",
+    "raw_scaffold",
+    "raw_material_theme",
+    "window_flag_scatter",
+    "neon_default_param",
+    "dot_matrix",
+    "xml_hex_color"
+  ],
+  "files": {
+    "app/ui/src/main/java/de/mm20/launcher2/ui/apps/AppsScreen.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 7,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/apps/DexOptimizationTab.kt": {
+      "neon_ref": 8,
+      "cyber_chrome": 14,
+      "named_color": 1,
+      "hardcoded_font_size": 1,
+      "dot_matrix": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/apps/FavoriteMediaDrawerPage.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 12,
+      "hardcoded_shape": 5
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/apps/PrivacyAuditTab.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 8,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/apps/VirtualAppsManagerScreen.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/backup/AutoBackupSetupSheet.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 4,
+      "hardcoded_shape": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/backup/TelosBackupScreen.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 6,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/calendar/CalendarBackup.kt": {
+      "argb_int": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/calendar/CalendarScreen.kt": {
+      "argb_int": 1,
+      "neon_ref": 2,
+      "cyber_chrome": 10,
+      "raw_scaffold": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/clock/ClockScreen.kt": {
+      "hex_color": 6,
+      "neon_ref": 8,
+      "cyber_chrome": 8,
+      "named_color": 4,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 1,
+      "raw_scaffold": 1,
+      "dot_matrix": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/NavBarEffects.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosAmbientShadow.kt": {
+      "hex_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosAudioSpectrum.kt": {
+      "hex_color": 1,
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosBiometricGlow.kt": {
+      "hex_color": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosDynamicCapsule.kt": {
+      "hex_color": 8,
+      "named_color": 1,
+      "hardcoded_shape": 4,
+      "hardcoded_font_size": 6
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosHoloGlow.kt": {
+      "hex_color": 9
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosMatrixBackground.kt": {
+      "hex_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosScanlineOverlay.kt": {
+      "hex_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/WebOfTrustBadge.kt": {
+      "hex_color": 8,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/component/ZapParticles.kt": {
+      "hex_color": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/ermis/ErmisHtmlBody.kt": {
+      "argb_int": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/ermis/ErmisScreen.kt": {
+      "hex_color": 4,
+      "neon_ref": 3,
+      "cyber_chrome": 17,
+      "hardcoded_shape": 1,
+      "raw_scaffold": 2,
+      "raw_material_theme": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/floating/FloatingLauncherService.kt": {
+      "argb_int": 1,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/floating/SidebarCommon.kt": {
+      "hex_color": 12,
+      "named_color": 2,
+      "hardcoded_shape": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/floating/SidebarEditor.kt": {
+      "named_color": 16,
+      "hardcoded_shape": 3
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/floating/SidebarPanel.kt": {
+      "named_color": 1,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/help/HelpDashboardScreen.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 14,
+      "hardcoded_shape": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/help/HelpIntroHost.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/islandoverlay/DynamicIslandService.kt": {
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/keepass/KeePassDashboardScreen.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 17,
+      "raw_scaffold": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherScaffoldVM.kt": {
+      "window_flag_scatter": 3
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/TelosRecentsActivity.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt": {
+      "window_flag_scatter": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/SafeModeScaffold.kt": {
+      "hex_color": 2,
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/HomeScreenMenuComponent.kt": {
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/LauncherSettingsComponent.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/RecentsComponent.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/ScaffoldEditToolbar.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/ScreenOffComponent.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/components/SearchComponent.kt": {
+      "named_color": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/common/grid/GridItem.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/palette/CommandPalette.kt": {
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/tv/TvResults.kt": {
+      "hardcoded_shape": 3,
+      "hardcoded_font_size": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/unitconverter/UnitConverterItem.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/unitconverter/UnitConverterResults.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/webappshortcut/WebAppShortcutItem.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/sheets/AppInfoSheet.kt": {
+      "hex_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/sheets/EditTagSheet.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/WidgetsTutorialOverlay.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/ClockWidget.kt": {
+      "named_color": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/WatchFaceSelector.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/clocks/AnalogClock.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/clocks/OrbitClock.kt": {
+      "named_color": 5
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/parts/FavoritesPartProvider.kt": {
+      "named_color": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/external/AppWidget.kt": {
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/fit/FitWidget.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/music/MusicWidget.kt": {
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/notes/NotesWidget.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/system/SystemWidget.kt": {
+      "hex_color": 3,
+      "hardcoded_shape": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/weather/WeatherWidgetParts.kt": {
+      "hardcoded_font_size": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/screenrec/ScreenRecorderScreen.kt": {
+      "hex_color": 4,
+      "neon_ref": 14,
+      "cyber_chrome": 21,
+      "named_color": 2,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 4,
+      "dot_matrix": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/screenshot/ScreenshotEditorActivity.kt": {
+      "hex_color": 4,
+      "named_color": 6
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/screenshot/ScreenshotScreen.kt": {
+      "cyber_chrome": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/advanced/AdvancedSettingsScreen.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/homescreen/HomescreenSettingsScreenVM.kt": {
+      "window_flag_scatter": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/homescreen/dock/DockSettingsScreen.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/homescreen/wallpaper/WallpaperSettingsScreen.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 8,
+      "hardcoded_shape": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/searchactions/EditSearchActionSheet.kt": {
+      "cyber_chrome": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/settings/webapps/WebAppsSettingsScreen.kt": {
+      "cyber_chrome": 9
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightExtras.kt": {
+      "hex_color": 5,
+      "neon_ref": 7,
+      "cyber_chrome": 5,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 2,
+      "dot_matrix": 3
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightPowerTools.kt": {
+      "hex_color": 4,
+      "named_color": 1
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/tools/FlashlightScreen.kt": {
+      "hex_color": 8,
+      "neon_ref": 14,
+      "cyber_chrome": 8,
+      "named_color": 9,
+      "hardcoded_font_size": 3,
+      "raw_scaffold": 1,
+      "dot_matrix": 4
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/tools/MagnifierScreen.kt": {
+      "hex_color": 4,
+      "neon_ref": 14,
+      "cyber_chrome": 3,
+      "named_color": 2,
+      "hardcoded_shape": 3,
+      "hardcoded_font_size": 1,
+      "dot_matrix": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/trash/TrashScreen.kt": {
+      "hex_color": 2,
+      "neon_ref": 3,
+      "cyber_chrome": 10,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 3,
+      "raw_scaffold": 1,
+      "dot_matrix": 3
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/voice/VoiceRecorderExtras.kt": {
+      "hex_color": 6,
+      "neon_ref": 2,
+      "cyber_chrome": 1,
+      "named_color": 2,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 2,
+      "dot_matrix": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/voice/VoiceRecorderScreen.kt": {
+      "hex_color": 3,
+      "neon_ref": 7,
+      "cyber_chrome": 3,
+      "hardcoded_font_size": 1,
+      "dot_matrix": 2
+    },
+    "app/ui/src/main/java/de/mm20/launcher2/ui/webapp/WebAppActivity.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "app/ui/src/main/res/drawable/ic_tile_freeze.xml": {
+      "xml_hex_color": 1
+    },
+    "app/ui/src/main/res/drawable/ic_tile_shield.xml": {
+      "xml_hex_color": 1
+    },
+    "app/ui/src/main/res/drawable/ic_tile_tor.xml": {
+      "xml_hex_color": 1
+    },
+    "app/ui/src/main/res/values-night/weather_colors.xml": {
+      "xml_hex_color": 11
+    },
+    "app/ui/src/main/res/values/weather_colors.xml": {
+      "xml_hex_color": 11
+    },
+    "core/base/src/debug/res/values/ic_launcher_background.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/java/de/mm20/launcher2/icons/TelosIcons.kt": {
+      "named_color": 9
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/AppShortcut.kt": {
+      "argb_int": 2
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/Application.kt": {
+      "argb_int": 2
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/Contact.kt": {
+      "argb_int": 3
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/SettingsSearchItem.kt": {
+      "argb_int": 3
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/TelosAppAccents.kt": {
+      "hex_color": 15
+    },
+    "core/base/src/main/java/de/mm20/launcher2/search/TelosIconThemeEngine.kt": {
+      "argb_int": 124
+    },
+    "core/base/src/main/java/de/mm20/launcher2/theme/TelosCyberPalettes.kt": {
+      "hex_color": 25,
+      "neon_ref": 2,
+      "cyber_chrome": 8
+    },
+    "core/base/src/main/java/de/mm20/launcher2/theme/TelosThemeSnapshot.kt": {
+      "argb_int": 14,
+      "window_flag_scatter": 1
+    },
+    "core/base/src/main/res/drawable/anim_ic_edit_add.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/anim_ic_menu_clear.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/anim_ic_play_pause.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/anim_weather_sun_moon.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/auto_awesome_20dp.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/auto_awesome_24dp.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/breezy_weather.xml": {
+      "xml_hex_color": 37
+    },
+    "core/base/src/main/res/drawable/cut_corner_20px.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/fdroid.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/github.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/headphones_24px.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_akou_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_akou_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_apps_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_apps_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_backup_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_backup_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_calculator_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_calculator_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_calendar_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_calendar_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_camera_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_camera_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_clock_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_clock_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_contacts_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_contacts_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_downloads_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_downloads_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_ermis_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_ermis_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_files_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_files_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_fit_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_fit_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_flashlight_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_flashlight_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_games_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_games_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_keepass_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_keepass_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_keyboard_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_keyboard_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_magnifier_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_magnifier_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_media_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_media_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_messages_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_messages_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_music_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_music_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_network_fg.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_network_full.xml": {
+      "xml_hex_color": 5
+    },
+    "core/base/src/main/res/drawable/ic_app_notes_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_notes_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_phone_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_phone_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_photos_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_photos_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_radio_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_radio_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_screen_recorder_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_screen_recorder_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_screenshot_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_screenshot_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_share_guard_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_share_guard_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_store_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_store_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_stremio_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_stremio_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_sync_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_sync_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_system_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_system_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_trash_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_trash_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_tv_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_tv_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_video_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_video_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_viewer_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_viewer_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_voice_recorder_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_voice_recorder_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_weather_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_weather_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_youtube_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_youtube_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_app_youtube_music_fg.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_app_youtube_music_full.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_badge_nextcloud.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/ic_badge_owncloud.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/ic_calc_area.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_data.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_energy.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_grid.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_length.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_pressure.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_speed.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_temperature.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_time.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_vat.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_volume.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_calc_weight.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_akou.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_apps.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_backup.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_calculator.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_calendar.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_camera.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_clock.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_contacts.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_downloads.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_ermis.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_files.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_fit.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_flashlight.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_keepass.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_keyboard.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_launcher.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_link_router.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_magnifier.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_media.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_messages.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_music.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_network.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/ic_glyph_notes.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_phone.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_photos.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_radio.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_screen_recorder.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_screenshot.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_share_guard.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_store.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_stremio.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_sync.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_system.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_trash.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_tv.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_video.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_viewer.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_voice_recorder.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_weather.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_youtube.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_glyph_youtube_music.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_launcher_monochrome.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_sidebar_file_dock.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_sidebar_partial_screenshot.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_sidebar_screenshot.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_sidebar_scrolling_screenshot.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_voice_pause.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/ic_voice_play.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/nextcloud.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/owncloud.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_backspace.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_call_accept.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_call_end.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_call_swap_vector.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_messages.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_pause_vector.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_signal_vector.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/rd_ic_sim_vector.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_star_vector.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/rd_ic_telegram_vector.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/rd_ic_viber_vector.xml": {
+      "xml_hex_color": 7
+    },
+    "core/base/src/main/res/drawable/rd_ic_whatsapp_vector.xml": {
+      "xml_hex_color": 3
+    },
+    "core/base/src/main/res/drawable/rounded_corner_alt_24px.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/telegram.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/toll_off_20px.xml": {
+      "xml_hex_color": 2
+    },
+    "core/base/src/main/res/drawable/tv_24px.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/video_library_24px.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/drawable/wikipedia.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/values/ic_launcher_background.xml": {
+      "xml_hex_color": 1
+    },
+    "core/base/src/main/res/values/themes.xml": {
+      "xml_hex_color": 5
+    },
+    "core/crashreporter/src/main/res/drawable/ic_warning_black_24dp.xml": {
+      "xml_hex_color": 1
+    },
+    "core/preferences/src/main/java/de/mm20/launcher2/preferences/LauncherSettingsData.kt": {
+      "argb_int": 1
+    },
+    "core/preferences/src/main/java/de/mm20/launcher2/preferences/ui/UiSettings.kt": {
+      "window_flag_scatter": 6
+    },
+    "data/applications/src/main/java/de/mm20/launcher2/applications/FolderImpl.kt": {
+      "argb_int": 1
+    },
+    "data/appshortcuts/src/main/java/de/mm20/launcher2/appshortcuts/LauncherShortcut.kt": {
+      "argb_int": 2
+    },
+    "data/appshortcuts/src/main/java/de/mm20/launcher2/appshortcuts/UnavailableShortcut.kt": {
+      "argb_int": 2
+    },
+    "data/comms/src/main/java/de/mm20/launcher2/data/comms/VirtualCommsApps.kt": {
+      "argb_int": 31
+    },
+    "data/comms/src/main/java/de/mm20/launcher2/data/comms/VirtualToolsApps.kt": {
+      "argb_int": 7
+    },
+    "data/comms/src/main/java/de/mm20/launcher2/data/comms/VirtualTrashApp.kt": {
+      "argb_int": 1
+    },
+    "data/contacts/src/main/java/de/mm20/launcher2/contacts/providers/AndroidContact.kt": {
+      "argb_int": 1
+    },
+    "data/store/src/main/java/de/mm20/launcher2/data/store/VirtualStoreApp.kt": {
+      "argb_int": 1
+    },
+    "data/weather/src/main/res/drawable/ic_weather_alert.xml": {
+      "xml_hex_color": 1
+    },
+    "data/weather/src/main/res/drawable/weather_notif_alert_badge.xml": {
+      "xml_hex_color": 2
+    },
+    "data/weather/src/main/res/drawable/weather_refresh.xml": {
+      "xml_hex_color": 1
+    },
+    "data/webappshortcuts/src/main/java/de/mm20/launcher2/webappshortcuts/WebAppShortcutImpl.kt": {
+      "argb_int": 1
+    },
+    "data/webappshortcuts/src/main/res/drawable/ic_web_app_shortcut.xml": {
+      "xml_hex_color": 1
+    },
+    "data/websites/src/main/java/de/mm20/launcher2/websites/Website.kt": {
+      "argb_int": 1
+    },
+    "data/websites/src/main/res/drawable/ic_website.xml": {
+      "xml_hex_color": 1
+    },
+    "data/wikipedia/src/main/java/de/mm20/launcher2/wikipedia/Wikipedia.kt": {
+      "argb_int": 2
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/appearance/ImportThemeSettingsScreen.kt": {
+      "raw_material_theme": 1
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/colorscheme/ColorSchemePreferenceCategory.kt": {
+      "raw_material_theme": 1
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/colorscheme/ThemeColorPreference.kt": {
+      "named_color": 1
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/shapes/ShapeSchemeSettingsScreen.kt": {
+      "raw_material_theme": 1
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/transparencies/Checkerboard.kt": {
+      "named_color": 2
+    },
+    "feature/appearance/src/main/java/de/mm20/launcher2/ui/settings/typography/TypographyComponents.kt": {
+      "hardcoded_font_size": 2,
+      "raw_material_theme": 1
+    },
+    "feature/applock/src/main/java/de/mm20/launcher2/ui/settings/applock/IntruderPhotosScreen.kt": {
+      "named_color": 3,
+      "hardcoded_shape": 1
+    },
+    "feature/calculator/src/main/java/de/mm20/launcher2/ui/calculator/CalculatorScreen.kt": {
+      "neon_ref": 4,
+      "cyber_chrome": 10,
+      "hardcoded_shape": 3,
+      "hardcoded_font_size": 11
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraColorLut.kt": {
+      "argb_int": 2
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraHdr.kt": {
+      "argb_int": 1
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraLevelIndicator.kt": {
+      "hex_color": 1,
+      "named_color": 1,
+      "hardcoded_shape": 1
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraProBar.kt": {
+      "named_color": 5
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraScreen.kt": {
+      "hex_color": 8,
+      "cyber_chrome": 2,
+      "named_color": 62,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 7,
+      "raw_scaffold": 1,
+      "raw_material_theme": 1
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/CameraSettingsUi.kt": {
+      "hex_color": 2,
+      "named_color": 7
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/DocumentScannerDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/camera/src/main/java/de/mm20/launcher2/ui/camera/ScanCornerEditor.kt": {
+      "named_color": 3
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/CallConfirmationDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/CallScreen.kt": {
+      "neon_ref": 10,
+      "cyber_chrome": 20,
+      "named_color": 2,
+      "hardcoded_shape": 5
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/CommsDashboardScreen.kt": {
+      "neon_ref": 9,
+      "cyber_chrome": 16,
+      "raw_scaffold": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/CommsUIUtils.kt": {
+      "hex_color": 19,
+      "named_color": 2,
+      "hardcoded_shape": 4,
+      "hardcoded_font_size": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/ContactActions.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/ContactDetailsScreen.kt": {
+      "cyber_chrome": 7,
+      "named_color": 1,
+      "raw_scaffold": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/ContactsScreen.kt": {
+      "cyber_chrome": 2,
+      "named_color": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/DialpadScreen.kt": {
+      "named_color": 1,
+      "hardcoded_shape": 2,
+      "hardcoded_font_size": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/DuplicateContactsScreen.kt": {
+      "cyber_chrome": 2,
+      "hardcoded_shape": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/MessagesScreen.kt": {
+      "cyber_chrome": 4,
+      "hardcoded_shape": 1,
+      "raw_scaffold": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/MessagesThread.kt": {
+      "cyber_chrome": 3,
+      "hardcoded_shape": 5
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/RadioMiniPlayer.kt": {
+      "neon_ref": 8,
+      "cyber_chrome": 11,
+      "hardcoded_shape": 3,
+      "hardcoded_font_size": 1,
+      "dot_matrix": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/RecentsScreen.kt": {
+      "neon_ref": 7,
+      "cyber_chrome": 10
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/SipCallActivity.kt": {
+      "named_color": 1,
+      "hardcoded_font_size": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioAddActivity.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioDashboardScreen.kt": {
+      "neon_ref": 4,
+      "cyber_chrome": 16,
+      "hardcoded_shape": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioHome.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 5,
+      "hardcoded_shape": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioNowPlaying.kt": {
+      "hex_color": 1,
+      "neon_ref": 2,
+      "cyber_chrome": 5,
+      "named_color": 8,
+      "hardcoded_shape": 5
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/radio/RadioSettingsScreen.kt": {
+      "raw_material_theme": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/contacts/ContactLabelDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/contacts/ContactOnlineActions.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/contacts/ContactTrashScreen.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/contacts/TelosContactsScreen.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/settings/comms/CommsSettingsScreen.kt": {
+      "cyber_chrome": 7
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/settings/comms/RdSettingsCategory.kt": {
+      "hardcoded_shape": 1
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/settings/comms/RemotePhonebookSettings.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/comms/src/main/java/de/mm20/launcher2/ui/settings/comms/SipSettings.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/DesktopStartMenu.kt": {
+      "hardcoded_shape": 3
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/DesktopTaskbar.kt": {
+      "hardcoded_shape": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/DesktopWorkspace.kt": {
+      "named_color": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/cursor/TelosCursorEngine.kt": {
+      "hex_color": 23,
+      "neon_ref": 2,
+      "named_color": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeRepository.kt": {
+      "neon_ref": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/theme/DesktopThemeSettingsWindow.kt": {
+      "neon_ref": 5,
+      "hardcoded_shape": 1
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/TelosWindowFrame.kt": {
+      "hex_color": 3,
+      "named_color": 1,
+      "hardcoded_shape": 2
+    },
+    "feature/desktopmode/src/main/java/de/mm20/launcher2/ui/desktopmode/wm/WindowDecorationTheme.kt": {
+      "neon_ref": 2,
+      "named_color": 1
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/AddMediaSheet.kt": {
+      "hardcoded_shape": 3
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/DownloadsScreen.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 11,
+      "hardcoded_shape": 8
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/DownloadsSettingsScreen.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/TaskDetailSheet.kt": {
+      "hardcoded_shape": 1
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/TorrentDetailSheet.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/TorrentSettings.kt": {
+      "cyber_chrome": 2,
+      "hardcoded_shape": 1
+    },
+    "feature/downloads/src/main/java/de/mm20/launcher2/ui/downloads/TorrentUi.kt": {
+      "hardcoded_shape": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/BatchRenameDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilePeek.kt": {
+      "hardcoded_shape": 3
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FileThumbs.kt": {
+      "hex_color": 13
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FileTiles.kt": {
+      "named_color": 6,
+      "hardcoded_shape": 1
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesAppManager.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesCollectionsDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesDialogsComponents.kt": {
+      "cyber_chrome": 10
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesDragAndDrop.kt": {
+      "hex_color": 1
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesEncryptionDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesScreen.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 5,
+      "raw_scaffold": 1
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesScreenChrome.kt": {
+      "neon_ref": 4,
+      "cyber_chrome": 10,
+      "hardcoded_shape": 13,
+      "raw_scaffold": 1
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesSearchDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesSharingDialog.kt": {
+      "cyber_chrome": 2,
+      "named_color": 1,
+      "hardcoded_shape": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesTransfersDialog.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/FilesWorkspace.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 7,
+      "hardcoded_shape": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/StorageAnalysisDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/remote/ConnectionsScreen.kt": {
+      "cyber_chrome": 4,
+      "raw_scaffold": 1
+    },
+    "feature/files/src/main/java/de/mm20/launcher2/ui/files/remote/FilesFtpServer.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitActivityPane.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 4
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitDashboardScreen.kt": {
+      "hex_color": 6,
+      "neon_ref": 6,
+      "cyber_chrome": 3,
+      "named_color": 1,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 4
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitFoodSearch.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitNutritionPane.kt": {
+      "neon_ref": 14,
+      "cyber_chrome": 14,
+      "hardcoded_shape": 2,
+      "hardcoded_font_size": 4
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitOverview.kt": {
+      "neon_ref": 9,
+      "cyber_chrome": 14
+    },
+    "feature/fit/src/main/java/de/mm20/launcher2/ui/fit/FitSourcesPane.kt": {
+      "hex_color": 2,
+      "neon_ref": 2,
+      "cyber_chrome": 3,
+      "hardcoded_shape": 2
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/ArcadeScreen.kt": {
+      "named_color": 1
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/BlocksGame.kt": {
+      "hex_color": 11,
+      "named_color": 3
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/BricksGame.kt": {
+      "hex_color": 7,
+      "named_color": 2
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/DinoGame.kt": {
+      "hex_color": 10
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/FlappyGame.kt": {
+      "hex_color": 7,
+      "named_color": 3
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/Game2048.kt": {
+      "hex_color": 16,
+      "named_color": 1
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/MinerGame.kt": {
+      "hex_color": 13,
+      "named_color": 1
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/MiniGameConfig.kt": {
+      "hex_color": 2
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/PairsGame.kt": {
+      "hex_color": 12
+    },
+    "feature/games/src/main/java/de/mm20/launcher2/ui/games/arcade/SnakeGame.kt": {
+      "hex_color": 3,
+      "named_color": 2
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/KeyboardVaultSuggestions.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 2
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/KeyboardVisualTheme.kt": {
+      "raw_material_theme": 1
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardKeys.kt": {
+      "hardcoded_font_size": 13
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardPanels.kt": {
+      "hardcoded_shape": 2
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardService.kt": {
+      "raw_material_theme": 1,
+      "window_flag_scatter": 1
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardSettingsScreen.kt": {
+      "neon_ref": 7,
+      "cyber_chrome": 15,
+      "named_color": 2,
+      "hardcoded_shape": 5
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardToolbar.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 6,
+      "hardcoded_shape": 4,
+      "hardcoded_font_size": 5
+    },
+    "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardView.kt": {
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 1
+    },
+    "feature/media-akou/src/main/java/de/mm20/launcher2/ui/media/akou/AkouScreen.kt": {
+      "hex_color": 3,
+      "neon_ref": 2,
+      "cyber_chrome": 8,
+      "named_color": 3,
+      "hardcoded_shape": 3,
+      "raw_scaffold": 1
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/DocumentViewerActivity.kt": {
+      "hex_color": 4,
+      "cyber_chrome": 5,
+      "named_color": 6,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 2,
+      "raw_scaffold": 1
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/ViewerScreen.kt": {
+      "hex_color": 6,
+      "neon_ref": 6,
+      "cyber_chrome": 19,
+      "named_color": 1,
+      "hardcoded_shape": 11
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/office/LegacyOffice.kt": {
+      "argb_int": 2
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/office/OfficeUi.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/pdf/PdfToolConversionPanels.kt": {
+      "argb_int": 1
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/pdf/PdfToolPanels.kt": {
+      "hex_color": 1,
+      "argb_int": 8,
+      "named_color": 1
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/pdf/PdfToolsActivity.kt": {
+      "cyber_chrome": 4,
+      "raw_scaffold": 1
+    },
+    "feature/media-docs/src/main/java/de/mm20/launcher2/ui/media/docs/pdf/PdfUi.kt": {
+      "cyber_chrome": 3,
+      "named_color": 5,
+      "raw_scaffold": 1
+    },
+    "feature/media-hub/src/main/java/de/mm20/launcher2/ui/media/hub/MediaCrossSearch.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/media-hub/src/main/java/de/mm20/launcher2/ui/media/hub/MediaHubMiniPlayer.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 6,
+      "hardcoded_shape": 5
+    },
+    "feature/media-hub/src/main/java/de/mm20/launcher2/ui/media/hub/MediaHubScreen.kt": {
+      "hex_color": 6,
+      "neon_ref": 10,
+      "cyber_chrome": 22
+    },
+    "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicArtwork.kt": {
+      "argb_int": 1,
+      "named_color": 2,
+      "hardcoded_shape": 2
+    },
+    "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicHome.kt": {
+      "hardcoded_shape": 3
+    },
+    "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicScreen.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 12,
+      "hardcoded_shape": 5
+    },
+    "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicScreenLists.kt": {
+      "cyber_chrome": 3,
+      "named_color": 9,
+      "hardcoded_shape": 7
+    },
+    "feature/media-music/src/main/java/de/mm20/launcher2/ui/media/music/MusicUi.kt": {
+      "hardcoded_shape": 3
+    },
+    "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/PhotoMarkup.kt": {
+      "argb_int": 6
+    },
+    "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/PhotoViewerActivity.kt": {
+      "hex_color": 1,
+      "neon_ref": 5,
+      "cyber_chrome": 12,
+      "named_color": 5,
+      "hardcoded_shape": 1
+    },
+    "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/PhotosScreen.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 13,
+      "named_color": 1,
+      "hardcoded_shape": 2,
+      "raw_scaffold": 1
+    },
+    "feature/media-photos/src/main/java/de/mm20/launcher2/ui/media/photos/ViewerChrome.kt": {
+      "named_color": 3,
+      "hardcoded_shape": 1
+    },
+    "feature/media-trim/src/main/java/de/mm20/launcher2/ui/media/trim/MediaTrimmerScreen.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvComponents.kt": {
+      "hex_color": 1,
+      "neon_ref": 1,
+      "cyber_chrome": 4,
+      "hardcoded_shape": 3,
+      "hardcoded_font_size": 1
+    },
+    "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvHomeUi.kt": {
+      "hardcoded_shape": 4
+    },
+    "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvPlayerScreen.kt": {
+      "hex_color": 9,
+      "named_color": 16,
+      "hardcoded_shape": 1,
+      "window_flag_scatter": 1
+    },
+    "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvScreen.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvStatic.kt": {
+      "named_color": 4
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioDetails.kt": {
+      "hex_color": 3,
+      "neon_ref": 8,
+      "cyber_chrome": 12,
+      "named_color": 3,
+      "hardcoded_shape": 7
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioPlusPreferences.kt": {
+      "hex_color": 5
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/stremio/StremioScreen.kt": {
+      "hex_color": 1,
+      "neon_ref": 3,
+      "cyber_chrome": 8,
+      "named_color": 3,
+      "hardcoded_shape": 4
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/PlayerExtras.kt": {
+      "argb_int": 4,
+      "cyber_chrome": 2
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/PlayerLevelControls.kt": {
+      "hex_color": 4,
+      "cyber_chrome": 5,
+      "named_color": 3,
+      "hardcoded_shape": 2,
+      "hardcoded_font_size": 1,
+      "dot_matrix": 1
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/TraktDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoHome.kt": {
+      "named_color": 10,
+      "hardcoded_shape": 3
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoOnline.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoOrganize.kt": {
+      "cyber_chrome": 4
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoPlayerActivity.kt": {
+      "window_flag_scatter": 1
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoPlayerScreen.kt": {
+      "hex_color": 4,
+      "cyber_chrome": 2,
+      "named_color": 9,
+      "hardcoded_shape": 1
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoScreen.kt": {
+      "cyber_chrome": 1,
+      "named_color": 1,
+      "hardcoded_shape": 7
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoThinHudOverlay.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 6,
+      "named_color": 49,
+      "hardcoded_shape": 2
+    },
+    "feature/media-video/src/main/java/de/mm20/launcher2/ui/media/video/VideoUi.kt": {
+      "named_color": 2,
+      "hardcoded_shape": 2
+    },
+    "feature/media-youtube/src/main/java/de/mm20/launcher2/ui/media/youtube/YouTubeLoginDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/media-youtube/src/main/java/de/mm20/launcher2/ui/media/youtube/YouTubeMusicPlayerSheet.kt": {
+      "hardcoded_shape": 1
+    },
+    "feature/media-youtube/src/main/java/de/mm20/launcher2/ui/media/youtube/YouTubeScreen.kt": {
+      "neon_ref": 10,
+      "cyber_chrome": 14,
+      "named_color": 15,
+      "hardcoded_shape": 9
+    },
+    "feature/media-youtube/src/main/java/de/mm20/launcher2/ui/media/youtube/YouTubeUseNotice.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/ExternalVpnCard.kt": {
+      "neon_ref": 4,
+      "cyber_chrome": 8,
+      "hardcoded_shape": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkHomeScreen.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 39,
+      "hardcoded_shape": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkNavigationBar.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 6
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkProxiesScreen.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkRouteChooser.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkScanScreen.kt": {
+      "neon_ref": 11,
+      "cyber_chrome": 15
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkSpeedTestScreen.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 12,
+      "named_color": 1
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/NetworkStatsScreen.kt": {
+      "hex_color": 1
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/SpeedTestGauge.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 3
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/blocklists/NetworkBlocklistsScreen.kt": {
+      "cyber_chrome": 4
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/dns/DnsDialogs.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/dns/NetworkDnsScreen.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/firewall/NetworkFirewallScreen.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 7,
+      "hardcoded_shape": 1
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/firewall/NetworkRulesScreens.kt": {
+      "cyber_chrome": 4
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/logs/NetworkLogsScreen.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/nextdns/NextDnsAutoConnectDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/nextdns/NextDnsScreen.kt": {
+      "cyber_chrome": 6
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/tailscale/NetworkTailscaleScreen.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 4,
+      "raw_scaffold": 1
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/wireguard/NetworkWireguardAppsScreen.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/wireguard/NetworkWireguardEditor.kt": {
+      "cyber_chrome": 4
+    },
+    "feature/network/src/main/java/de/mm20/launcher2/ui/network/wireguard/NetworkWireguardScreen.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "feature/notes/src/main/java/de/mm20/launcher2/ui/notes/NotesScreen.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 10,
+      "named_color": 2,
+      "raw_scaffold": 1
+    },
+    "feature/notes/src/main/java/de/mm20/launcher2/ui/notes/NotesStore.kt": {
+      "argb_int": 9
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/AppDetailsScreen.kt": {
+      "cyber_chrome": 3,
+      "hardcoded_shape": 3
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/CyberTerminalSheet.kt": {
+      "hex_color": 7,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 2
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardComponents.kt": {
+      "hex_color": 3,
+      "hardcoded_shape": 3
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardScreen.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 9
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardTabs.kt": {
+      "neon_ref": 5,
+      "cyber_chrome": 11,
+      "hardcoded_shape": 3
+    },
+    "feature/store/src/main/java/de/mm20/launcher2/ui/store/StoreTransferUi.kt": {
+      "hex_color": 2,
+      "cyber_chrome": 2,
+      "hardcoded_shape": 2
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/settings/backup/FullSnapshotDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/settings/cloud/CloudSignOutButton.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/ConflictReview.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/RemoteGallery.kt": {
+      "cyber_chrome": 5
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncActivity.kt": {
+      "cyber_chrome": 4
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncCards.kt": {
+      "cyber_chrome": 5,
+      "hardcoded_shape": 2,
+      "dot_matrix": 3
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncDashboard.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 4
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncEditor.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncHistory.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncScreen.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 8
+    },
+    "feature/sync/src/main/java/de/mm20/launcher2/ui/sync/SyncthingUi.kt": {
+      "cyber_chrome": 12
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/art/ArtOptimizerAppSearch.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/art/ArtOptimizerCards.kt": {
+      "hardcoded_shape": 5
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/easteregg/EasterEggSettingsScreen.kt": {
+      "hardcoded_font_size": 2
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/floating/FloatingLauncherSettingsScreen.kt": {
+      "hex_color": 1,
+      "argb_int": 1,
+      "hardcoded_shape": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/freeze/FreezeAppPolicyDialog.kt": {
+      "cyber_chrome": 3
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/freeze/FreezeDashboardScreen.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/freeze/FreezeSettingsScreen.kt": {
+      "cyber_chrome": 2,
+      "hardcoded_shape": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/license/LicenseScreen.kt": {
+      "cyber_chrome": 2,
+      "raw_scaffold": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/settings/tweaks/TweaksSettingsScreen.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/AppHardeningSheets.kt": {
+      "neon_ref": 17,
+      "cyber_chrome": 27,
+      "hardcoded_shape": 4
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/FreezeDeskGrid.kt": {
+      "neon_ref": 13,
+      "cyber_chrome": 16,
+      "named_color": 2,
+      "hardcoded_shape": 1
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/GraphicsApiPreferences.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/StartupScriptsPreference.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppDetailsScreen.kt": {
+      "neon_ref": 12,
+      "cyber_chrome": 17,
+      "hardcoded_shape": 2
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppOpsScreen.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 2
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemAppsTab.kt": {
+      "neon_ref": 27,
+      "cyber_chrome": 32,
+      "hardcoded_shape": 3
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemDashboardScreen.kt": {
+      "neon_ref": 31,
+      "cyber_chrome": 39
+    },
+    "feature/system/src/main/java/de/mm20/launcher2/ui/system/SystemWatchdogTab.kt": {
+      "neon_ref": 3,
+      "cyber_chrome": 6,
+      "dot_matrix": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/common/RestoreBackupSheet.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/comms/QrBitmap.kt": {
+      "argb_int": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/BlockListsSection.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/CyberGauges.kt": {
+      "hex_color": 4,
+      "neon_ref": 13,
+      "named_color": 5,
+      "hardcoded_shape": 4,
+      "hardcoded_font_size": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/DrawerStylePreview.kt": {
+      "hex_color": 9,
+      "neon_ref": 18,
+      "hardcoded_shape": 7,
+      "hardcoded_font_size": 6,
+      "dot_matrix": 3
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/FrostedGlass.kt": {
+      "named_color": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/InnerCard.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/LauncherCard.kt": {
+      "named_color": 4,
+      "raw_material_theme": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/PerAppFontScaleSetting.kt": {
+      "hardcoded_shape": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/ShapedLauncherIcon.kt": {
+      "named_color": 2,
+      "hardcoded_shape": 1,
+      "hardcoded_font_size": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosCommandHud.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 6,
+      "hardcoded_font_size": 1,
+      "neon_default_param": 2,
+      "dot_matrix": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosCyberIcon.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 5,
+      "hardcoded_shape": 1,
+      "neon_default_param": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosDotMatrix.kt": {
+      "dot_matrix": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosExpressiveControls.kt": {
+      "named_color": 1,
+      "hardcoded_shape": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosFeatureHub.kt": {
+      "neon_ref": 6,
+      "cyber_chrome": 9,
+      "hardcoded_shape": 1,
+      "neon_default_param": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosPinnedActions.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosRadialGauge.kt": {
+      "hex_color": 1,
+      "cyber_chrome": 1,
+      "hardcoded_font_size": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosSearchBar.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/TelosSharedUi.kt": {
+      "neon_ref": 2,
+      "cyber_chrome": 3,
+      "hardcoded_shape": 3
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/colorpicker/HctColorPicker.kt": {
+      "named_color": 3
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/colorpicker/HsvColorPicker.kt": {
+      "named_color": 3
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/dialogs/TelosPopups.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/markdown/MarkdownText.kt": {
+      "hardcoded_font_size": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/preferences/ColorPreference.kt": {
+      "named_color": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/preferences/Preference.kt": {
+      "neon_ref": 1,
+      "cyber_chrome": 4
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/preferences/PreferenceCategory.kt": {
+      "cyber_chrome": 1,
+      "hardcoded_shape": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/scaffold/TelosAppScaffold.kt": {
+      "neon_ref": 7,
+      "cyber_chrome": 5,
+      "hardcoded_font_size": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/weather/Graphics.kt": {
+      "named_color": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/weather/TelosWeatherParticles.kt": {
+      "hex_color": 9,
+      "named_color": 5
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/component/weather/WeatherIconColors.kt": {
+      "hex_color": 30,
+      "argb_int": 5,
+      "neon_ref": 4
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/files/FsModel.kt": {
+      "hex_color": 9
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/ktx/ContentDrawState.kt": {
+      "named_color": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/AudioSpectrumVisualizer.kt": {
+      "hex_color": 3,
+      "neon_ref": 6,
+      "hardcoded_shape": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/MediaCommon.kt": {
+      "cyber_chrome": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/MediaTabButton.kt": {
+      "cyber_chrome": 4,
+      "hardcoded_shape": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/media/video/RemoteVideo.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/modifier/FadingEdges.kt": {
+      "named_color": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/modifier/Scrims.kt": {
+      "named_color": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/settings/protection/CustomLockDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/system/SavedWifiPasswordsPreference.kt": {
+      "cyber_chrome": 8,
+      "hardcoded_shape": 2,
+      "raw_scaffold": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/system/StatusTagChip.kt": {
+      "hardcoded_shape": 1
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/trash/TrashDeleteDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/trash/TrashDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/ui-common/src/main/java/de/mm20/launcher2/ui/trash/UriDeleteDialog.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/weather/src/main/java/de/mm20/launcher2/ui/weather/WeatherArtwork.kt": {
+      "hex_color": 16
+    },
+    "feature/weather/src/main/java/de/mm20/launcher2/ui/weather/WeatherRadar.kt": {
+      "cyber_chrome": 2
+    },
+    "feature/weather/src/main/java/de/mm20/launcher2/ui/weather/WeatherScreen.kt": {
+      "hex_color": 4,
+      "cyber_chrome": 3,
+      "named_color": 1,
+      "raw_scaffold": 1,
+      "raw_material_theme": 1
+    },
+    "feature/weather/src/main/java/de/mm20/launcher2/ui/weather/WeatherTrendCharts.kt": {
+      "hex_color": 5
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/app_detail/AppDetailScreen.kt": {
+      "hardcoded_shape": 3
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/app_detail/AppOpModeEditorComponents.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/app_list/AppListScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/batch/BatchSelectionControls.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/components/AppIcon.kt": {
+      "hardcoded_shape": 2
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/components/CompactSearchField.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/components/MainPageChrome.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/components/StatusGlyph.kt": {
+      "hex_color": 4,
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/ExperimentalListLayout.kt": {
+      "hardcoded_shape": 2
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/ExperimentalScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/MonitorExamplesScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/MonitorPointDetailScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/MonitorTargetsScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/experimental/WatchersScreen.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/history/HistoryFilterControls.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/history/HistoryScreen.kt": {
+      "hardcoded_shape": 2
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/permissions/PermissionAppListItem.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/permissions/PermissionListContent.kt": {
+      "hardcoded_shape": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/settings/SavedHistorySettings.kt": {
+      "hex_color": 2,
+      "hardcoded_shape": 4
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/settings/SettingsScreen.kt": {
+      "hardcoded_shape": 2
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/settings/UpdateRow.kt": {
+      "hex_color": 1
+    },
+    "libs/appops-next/src/main/java/dev/izumi/appopsnext/presentation/templates/TemplatesScreen.kt": {
+      "hardcoded_shape": 4
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_action_batch.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_action_close.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_arrow_back.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_chevron_right.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_drag_handle.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_launcher_foreground.xml": {
+      "xml_hex_color": 3
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_launcher_monochrome.xml": {
+      "xml_hex_color": 3
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_navigation_apps.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_navigation_history.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_navigation_settings.xml": {
+      "xml_hex_color": 2
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_navigation_templates.xml": {
+      "xml_hex_color": 2
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_permission_camera.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_permission_clipboard.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_permission_location.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_permission_microphone.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_address_book.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_alarm.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_app_window.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_archive.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_arrow_left.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_arrow_square_out.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_bell.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_bluetooth.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_bluetooth_connected.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_broadcast.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_calendar_blank.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_camera.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_caret_right.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_chart_bar.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_chat_text.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_check_circle.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_clipboard_text.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_clock_counter_clockwise.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_clock_counter_clockwise_fill.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_copy.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_cpu.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_dots_six_vertical.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_dots_three.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_eye.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_file_text.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_file_text_fill.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_film_strip.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_flask.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_folder_simple.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_gear.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_gear_fill.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_hash.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_heartbeat.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_identification_card.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_image.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_images.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_info.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_link.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_list_checks.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_list_plus.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_lock_key.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_magnifying_glass.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_map_pin.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_map_pin_area.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_microphone.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_music_notes.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_network.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_note_pencil.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_package.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_pencil_simple.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_person_simple_walk.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_phone.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_phone_incoming.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_phone_list.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_phone_outgoing.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_picture_in_picture.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_play_circle.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_plus.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_shield.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_squares_four.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_squares_four_fill.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_sun.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_translate.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_trash.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_user.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_user_circle.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_vibrate.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_warning_circle.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_wifi_high.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/appops-next/src/main/res/drawable/appopsnext_ic_ph_x.xml": {
+      "xml_hex_color": 1
+    },
+    "libs/material-color-utilities/src/main/java/score/Score.kt": {
+      "argb_int": 2
+    },
+    "libs/nextcloud/src/main/java/de/mm20/launcher2/nextcloud/LoginActivity.kt": {
+      "hex_color": 64,
+      "argb_int": 2
+    },
+    "libs/nextcloud/src/main/res/drawable/ic_nextcloud_logo.xml": {
+      "xml_hex_color": 10
+    },
+    "libs/owncloud/src/main/java/de/mm20/launcher2/owncloud/LoginActivity.kt": {
+      "hex_color": 64,
+      "argb_int": 2
+    },
+    "libs/owncloud/src/main/res/drawable-night/ic_owncloud_logo.xml": {
+      "xml_hex_color": 3
+    },
+    "libs/owncloud/src/main/res/drawable/ic_owncloud_logo.xml": {
+      "xml_hex_color": 3
+    },
+    "services/camera/src/main/java/de/mm20/launcher2/services/camera/RawFusion.kt": {
+      "argb_int": 1
+    },
+    "services/comms/src/main/java/de/mm20/launcher2/comms/akou/fingerprint/SignatureFormat.kt": {
+      "argb_int": 2
+    },
+    "services/comms/src/main/java/de/mm20/launcher2/comms/media/video/VideoPrefs.kt": {
+      "argb_int": 2
+    },
+    "services/icons/src/main/java/de/mm20/launcher2/icons/TelosBuiltInIconPack.kt": {
+      "argb_int": 112
+    },
+    "services/network/src/main/res/drawable/ic_network_notification.xml": {
+      "xml_hex_color": 1
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/LinuxIconGenerator.kt": {
+      "hex_color": 38,
+      "named_color": 5
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/Main.kt": {
+      "hex_color": 18,
+      "named_color": 2,
+      "hardcoded_shape": 32,
+      "hardcoded_font_size": 40
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/PlasmaFeatures.kt": {
+      "hex_color": 12,
+      "named_color": 1,
+      "hardcoded_shape": 20,
+      "hardcoded_font_size": 76
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/TelosFilesDialog.kt": {
+      "hex_color": 17,
+      "hardcoded_shape": 19,
+      "hardcoded_font_size": 52
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/TelosNetworkDialog.kt": {
+      "hex_color": 12,
+      "named_color": 2,
+      "hardcoded_shape": 22,
+      "hardcoded_font_size": 30
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/TelosOskDialog.kt": {
+      "hex_color": 6,
+      "hardcoded_shape": 4,
+      "hardcoded_font_size": 3
+    },
+    "tools/telos-linux-de/src/main/kotlin/com/dimitris/telos/desktop/TelosSystemDialog.kt": {
+      "hex_color": 21,
+      "named_color": 5,
+      "hardcoded_shape": 24,
+      "hardcoded_font_size": 26
+    },
+    "ui-kmp/src/commonMain/kotlin/de/mm20/launcher2/uikmp/SharedScreens.kt": {
+      "hardcoded_font_size": 6
+    },
+    "ui-kmp/src/commonMain/kotlin/de/mm20/launcher2/uikmp/TelosSharedTheme.kt": {
+      "hex_color": 11,
+      "named_color": 4,
+      "hardcoded_font_size": 4
+    }
+  }
+}
