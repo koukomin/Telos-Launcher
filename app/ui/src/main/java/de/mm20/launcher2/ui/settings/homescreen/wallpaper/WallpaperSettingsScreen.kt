@@ -65,9 +65,6 @@ import de.mm20.launcher2.wallpapers.WallpaperMediaType
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object WallpaperSettingsRoute : NavKey
-
-@Serializable
 data class WallpaperLibraryRoute(val appendVideo: Boolean = false) : NavKey
 
 @Composable

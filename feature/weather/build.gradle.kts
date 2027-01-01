@@ -67,4 +67,5 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)
+    implementation(project(":data:applications"))
 }

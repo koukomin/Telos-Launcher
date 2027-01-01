@@ -5,6 +5,10 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "de.mm20.launcher2.feature.system"
 
     kotlin {
@@ -68,4 +72,11 @@ implementation(project(":feature:ui-common"))
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)
+    implementation(project(":data:weather"))
+    implementation(project(":data:searchable"))
+    implementation(project(":data:customattrs"))
+    implementation(project(":core:crashreporter"))
+    implementation(libs.coil.core)
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.browser)
 }

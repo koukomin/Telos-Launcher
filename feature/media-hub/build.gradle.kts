@@ -5,6 +5,10 @@ plugins {
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "de.mm20.launcher2.feature.mediahub"
 
     kotlin {
@@ -57,4 +61,9 @@ implementation(project(":feature:ui-common"))
     androidTestImplementation(project(":feature:media-docs"))
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)
+    implementation(project(":services:music"))
+    implementation(project(":services:icons"))
+    implementation(project(":data:applications"))
+    implementation(project(":core:permissions"))
+    implementation(libs.androidx.appcompat)
 }

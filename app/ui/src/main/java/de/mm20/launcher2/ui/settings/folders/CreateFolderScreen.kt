@@ -38,9 +38,6 @@ import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
-@Serializable
-data object CreateFolderRoute : NavKey
-
 /**
  * Alternative to drag-one-app-onto-another folder creation, which doesn't exist in the app grid
  * (there's no in-grid drop target for it - the only prior folder creation path was the Dock's

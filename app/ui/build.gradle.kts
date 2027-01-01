@@ -249,6 +249,10 @@ configurations.all {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.bouncycastle") useVersion(libs.versions.bouncycastle.get())
     }
+    implementation(project(":feature:appearance"))
+    implementation(project(":feature:applock"))
+    implementation(project(":feature:locale"))
+    implementation(project(":feature:integrations"))
 }
 
 // Roborazzi: baselines live in the repo (src/test/screenshots), not build/.
