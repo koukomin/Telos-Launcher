@@ -22,8 +22,7 @@
       "dot_matrix": 2
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/apps/FavoriteMediaDrawerPage.kt": {
-      "neon_ref": 6,
-      "cyber_chrome": 12,
+      "cyber_chrome": 5,
       "hardcoded_shape": 5
     },
     "app/ui/src/main/java/de/mm20/launcher2/ui/apps/PrivacyAuditTab.kt": {
