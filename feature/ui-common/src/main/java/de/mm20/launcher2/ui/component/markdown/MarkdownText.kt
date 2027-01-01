@@ -347,25 +347,7 @@ fun CheckboxNode(node: ASTNode, text: String, onTextChange: (String) -> Unit = {
 @Composable
 fun TableNode(node: ASTNode, text: String) {
     val raw = text.substring(node.startOffset, node.endOffset)
-    val rows = remember(raw) {
-        raw.lines()
-            .map { it.trim() }
-            .filter { it.contains('|') }
-            .filterNot { line ->
-                // separator row: only pipes, dashes, colons, spaces
-                line.all { it == '|' || it == '-' || it == ':' || it == ' ' }
-            }
-            .map { line ->
-                line.trim('|').split('|').map { cell ->
-                    cell.trim()
-                        .replace(Regex("""\[([^]]+)]\([^)]*\)"""), "$1")
-                        .replace("**", "")
-                        .replace("__", "")
-                        .replace("`", "")
-                }
-            }
-            .filter { it.isNotEmpty() }
-    }
+    val rows = remember(raw) { parseMarkdownTableRows(raw) }
     if (rows.isEmpty()) return
     val columns = rows.maxOf { it.size }
     Column(
@@ -402,3 +384,19 @@ fun TableNode(node: ASTNode, text: String) {
         }
     }
 }
+
+internal fun parseMarkdownTableRows(raw: String): List<List<String>> =
+    raw.lines()
+        .map { it.trim() }
+        .filter { it.contains('|') }
+        .filterNot { line -> line.all { it == '|' || it == '-' || it == ':' || it == ' ' } }
+        .map { line ->
+            line.trim('|').split('|').map { cell ->
+                cell.trim()
+                    .replace(Regex("""\[([^]]+)]\([^)]*\)"""), "$1")
+                    .replace("**", "")
+                    .replace("__", "")
+                    .replace("`", "")
+            }
+        }
+        .filter { it.isNotEmpty() }
