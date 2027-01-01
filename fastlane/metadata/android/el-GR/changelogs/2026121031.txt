@@ -1,0 +1,1 @@
+- fix(media): photos/docs/trim states, confirmations, i18n and accessibility
