@@ -251,3 +251,10 @@ configurations.all {
     }
 }
 
+// Roborazzi: baselines live in the repo (src/test/screenshots), not build/.
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+    compare {
+        outputDir.set(layout.buildDirectory.dir("outputs/roborazzi-compare"))
+    }
+}
