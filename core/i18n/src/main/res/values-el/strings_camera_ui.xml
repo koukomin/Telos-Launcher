@@ -21,4 +21,22 @@
     <string name="camera_ui_level">Οριζόντια στάθμη</string>
     <string name="camera_ui_levelled">Ευθυγραμμισμένο</string>
     <string name="camera_ui_not_levelled">Μη ευθυγραμμισμένο</string>
+    <string name="camera_ui_pro_presets">Προεπιλογές Pro</string>
+    <string name="camera_ui_pro_presets_hint">Αποθήκευσε έκθεση, ισορροπία λευκού και εστίαση για αυτόν τον φακό. Αντικατάστησε μια θέση για ενημέρωση.</string>
+    <string name="camera_ui_preset_save">Αποθήκευση %1$d</string>
+    <string name="camera_ui_preset_replace">Αντικατάσταση %1$d</string>
+    <string name="camera_ui_preset_load">Φόρτωση %1$d</string>
+    <string name="camera_ui_clipping_warning">Προειδοποίηση έκθεσης προεπισκόπησης</string>
+    <string name="camera_ui_clipping_hint">Προειδοποιεί όταν μεγάλες περιοχές της προεπισκόπησης πλησιάζουν το μαύρο ή το λευκό. Αφορά τη φωτεινότητα της προεπισκόπησης, όχι τον κορεσμό RAW.</string>
+    <string name="camera_ui_clipping_both">Προεπισκόπηση: σκιές και φωτεινά κοντά στον κορεσμό</string>
+    <string name="camera_ui_clipping_shadows">Προεπισκόπηση: σκιές κοντά στο μαύρο</string>
+    <string name="camera_ui_clipping_highlights">Προεπισκόπηση: φωτεινά κοντά στο λευκό</string>
+    <string name="camera_ui_ae_locked">AE κλειδωμένη</string>
+    <string name="camera_ui_ae_pending">Αναμονή επιβεβαίωσης κλειδώματος AE</string>
+    <string name="camera_ui_af_hold">Κλείδωμα αυτόματης εστίασης</string>
+    <string name="camera_ui_af_hold_hint">Κρατά την εστίαση στο τελευταίο σημείο που πάτησες ή στο κέντρο. Ξεκλείδωσε για νέα εστίαση με πάτημα.</string>
+    <string name="camera_ui_af_locked">AF κλειδωμένη</string>
+    <string name="camera_ui_af_pending">Αναμονή επιβεβαίωσης κλειδώματος AF</string>
+    <string name="camera_ui_af_unfocused">AF κλειδωμένη, χωρίς επιβεβαίωση εστίασης</string>
+    <string name="camera_ui_af_hold_failed">Δεν ήταν δυνατό το κλείδωμα εστίασης σε αυτήν την κάμερα</string>
 </resources>

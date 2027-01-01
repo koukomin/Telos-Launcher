@@ -1148,4 +1148,25 @@
     <string name="fit_photo_candidates">Possíveis alimentos: toque em um para preencher o nome e confira os valores.</string>
     <string name="fit_photo_text_hints">Texto lido da foto: toque para usar como nome.</string>
     <string name="fit_csv_export">Exportar arquivo CSV</string>
+    <string name="camera_ui_switch_front">Mudar para a câmera frontal</string>
+    <string name="camera_ui_switch_back">Mudar para a câmera traseira</string>
+    <string name="camera_ui_gallery_latest">Abrir galeria, última foto</string>
+    <string name="camera_ui_tools_open">Ferramentas da câmera, expandidas, toque para fechar</string>
+    <string name="camera_ui_tools_closed">Ferramentas da câmera, recolhidas, toque para abrir</string>
+    <string name="camera_ui_focus_point">Ponto de foco</string>
+    <string name="camera_ui_focus_metering">Pontos de foco e medição</string>
+    <string name="camera_ui_pro_presets_hint">Salve a exposição, o balanço de branco e o foco para esta lente. Substitua uma posição existente para atualizá-la.</string>
+    <string name="camera_ui_preset_save">Salvar predefinição %1$d</string>
+    <string name="camera_ui_clipping_warning">Aviso de exposição na visualização</string>
+    <string name="camera_ui_clipping_hint">Avisa quando áreas significativas da visualização estão próximas do preto ou do branco. Luminância da visualização, não clipping RAW.</string>
+    <string name="camera_ui_clipping_both">Visualização: sombras e realces próximos do clipping</string>
+    <string name="camera_ui_clipping_shadows">Visualização: sombras próximas do clipping</string>
+    <string name="camera_ui_clipping_highlights">Visualização: realces próximos do clipping</string>
+    <string name="camera_ui_ae_pending">Bloqueio de AE aguardando confirmação</string>
+    <string name="camera_ui_af_hold">Manter o foco automático</string>
+    <string name="camera_ui_af_hold_hint">Mantém o foco no último ponto tocado ou no centro. Desbloqueie para voltar a focar por toque.</string>
+    <string name="camera_ui_af_locked">AF bloqueado</string>
+    <string name="camera_ui_af_pending">Bloqueio de AF aguardando confirmação</string>
+    <string name="camera_ui_af_unfocused">AF bloqueado, foco não confirmado</string>
+    <string name="camera_ui_af_hold_failed">Não foi possível manter o foco nesta câmera</string>
 </resources>
