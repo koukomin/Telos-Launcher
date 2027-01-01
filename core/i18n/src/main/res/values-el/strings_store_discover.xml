@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_discover_curated">Επιλεγμένες συλλογές</string>
+    <string name="store_discover_offline_hint">Τα ονόματα και οι πηγές των εφαρμογών είναι διαθέσιμα εκτός σύνδεσης. Οι πληροφορίες εκδόσεων προέρχονται από αποθηκευμένους ελέγχους παρακολουθούμενων εφαρμογών και ενδέχεται να μην είναι ενημερωμένες.</string>
+    <string name="store_discover_recent">Πρόσφατες εκδόσεις (30 ημέρες)</string>
+    <string name="store_discover_recent_hint">Με βάση τις αποθηκευμένες ημερομηνίες δημοσίευσης από τις πηγές. Δεν περιλαμβάνονται εφαρμογές χωρίς γνωστή ημερομηνία δημοσίευσης και επιτυχή έλεγχο. Οι αποθηκευμένες πληροφορίες ενδέχεται να μην είναι ενημερωμένες.</string>
+    <string name="store_discover_recent_empty">Δεν υπάρχουν αποθηκευμένες εκδόσεις που δημοσιεύτηκαν τις τελευταίες 30 ημέρες.</string>
+    <string name="store_discover_cached_version">Αποθηκευμένη έκδοση: %1$s</string>
+    <string name="store_discover_published">Δημοσίευση: %1$s</string>
+    <string name="store_discover_cached_checked">Τελευταίος επιτυχής έλεγχος: %1$s</string>
+    <string name="store_discover_uncached">Δεν υπάρχουν αποθηκευμένες πληροφορίες έκδοσης</string>
+</resources>

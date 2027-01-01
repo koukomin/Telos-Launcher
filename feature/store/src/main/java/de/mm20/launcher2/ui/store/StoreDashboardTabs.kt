@@ -37,6 +37,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import org.koin.compose.koinInject
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,13 +70,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.store.catalog.RecommendedApp
-import de.mm20.launcher2.store.catalog.RecommendedApps
 import de.mm20.launcher2.store.catalog.RecommendedCategory
 import de.mm20.launcher2.store.catalog.TelosApp
 import de.mm20.launcher2.store.catalog.TelosApps
+import de.mm20.launcher2.store.model.StoreItem
 import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.store.parser.StoreUrlParser
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 /**
  * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.
@@ -363,83 +366,208 @@ fun AppsTab(
 }
 
 
-/** Suggested free apps in four groups; "Add" puts one into the tracked apps (it is then installed and updated like any other) */
+/** Offline curated collections; adding an app still uses the existing tracked-source workflow. */
 @Composable
 fun RecommendedTab(
     tracked: Set<String>,
     firstCategory: RecommendedCategory?,
+    cachedItems: List<StoreItem> = emptyList(),
     onAdd: (RecommendedApp, () -> Unit) -> Unit,
 ) {
-    val context = LocalContext.current
     var adding by remember { mutableStateOf(setOf<String>()) }
-    var discoverQuery by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize()) {
-    de.mm20.launcher2.ui.component.TelosSearchBar(discoverQuery, { discoverQuery = it }, stringResource(I18nR.string.hf_store_search))
-    val anyMatch = RecommendedCategory.entries.any { category ->
-        RecommendedApps.forCategory(category).any { app ->
-            de.mm20.launcher2.comms.search.TelosSearch.matches(discoverQuery, app.name, app.packageName)
+    var discoverQuery by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var recentOnly by rememberSaveable { mutableStateOf(false) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            now = System.currentTimeMillis()
         }
     }
-    if (!anyMatch) {
-        de.mm20.launcher2.ui.component.SearchEmptyState(discoverQuery.trim(), onClear = { discoverQuery = "" })
-    } else LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
-        for (category in RecommendedCategory.entries.sortedBy { it != firstCategory }) {
-            val categoryApps = RecommendedApps.forCategory(category).filter { app ->
-                de.mm20.launcher2.comms.search.TelosSearch.matches(discoverQuery, app.name, app.packageName)
-            }
-            if (categoryApps.isEmpty()) continue
-            item(key = "header_${category.name}") {
-                Text(
-                    stringResource(
-                        when (category) {
-                            RecommendedCategory.Stores -> I18nR.string.au21_store_cat_stores
-                            RecommendedCategory.Tools -> I18nR.string.hc_tools
-                            RecommendedCategory.Browsers -> I18nR.string.recommendation_category_browsers
-                            RecommendedCategory.Media -> I18nR.string.dl_m_tab
-                            RecommendedCategory.Emulators -> I18nR.string.recommendation_category_emulators
-                        }
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+
+    val selectedCategory = RecommendedCategory.entries.firstOrNull { it.name == selectedCategoryName }
+    val orderedCategories = RecommendedCategory.entries.sortedBy { it != firstCategory }
+    val catalog = remember(cachedItems, now) { StoreDiscoverCatalog.entries(cachedItems, now) }
+    val shown = remember(catalog, discoverQuery, selectedCategory, recentOnly, now) {
+        StoreDiscoverCatalog.filter(catalog, discoverQuery, selectedCategory, recentOnly, now)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        de.mm20.launcher2.ui.component.TelosSearchBar(
+            discoverQuery, { discoverQuery = it }, stringResource(I18nR.string.hf_store_search),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "all") {
+                FilterChip(
+                    selected = selectedCategory == null && !recentOnly,
+                    onClick = { selectedCategoryName = null; recentOnly = false },
+                    label = { Text(stringResource(I18nR.string.hf_store_filter_all)) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.apps_24px), contentDescription = null) },
                 )
             }
-            items(categoryApps, key = { "${category.name}_${it.name}" }) { app ->
-                val isTracked = StoreUrlParser.toUrl(app.source).lowercase() in tracked
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.source.projectPageUrl()))) }
-                    },
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        AppIcon(app.packageName, app.name, 44, source = app.source)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(app.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text(app.source.summary(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            item(key = "recent") {
+                FilterChip(
+                    selected = recentOnly,
+                    onClick = { selectedCategoryName = null; recentOnly = true },
+                    label = { Text(stringResource(I18nR.string.store_discover_recent)) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.schedule_24px), contentDescription = null) },
+                )
+            }
+            items(orderedCategories, key = { it.name }) { category ->
+                FilterChip(
+                    selected = selectedCategory == category && !recentOnly,
+                    onClick = { selectedCategoryName = category.name; recentOnly = false },
+                    label = { Text(stringResource(recommendedCategoryLabel(category))) },
+                    leadingIcon = { Icon(painterResource(recommendedCategoryIcon(category)), contentDescription = null) },
+                )
+            }
+        }
+        LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
+            item(key = "information") {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
+                    Text(
+                        stringResource(if (recentOnly) I18nR.string.store_discover_recent else I18nR.string.store_discover_curated),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        stringResource(if (recentOnly) I18nR.string.store_discover_recent_hint else I18nR.string.store_discover_offline_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (shown.isEmpty()) {
+                item(key = "empty") {
+                    if (discoverQuery.isNotBlank()) {
+                        de.mm20.launcher2.ui.component.SearchEmptyState(discoverQuery.trim(), onClear = { discoverQuery = "" })
+                    } else if (recentOnly) {
+                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(stringResource(I18nR.string.store_discover_recent_empty), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { recentOnly = false }) {
+                                Text(stringResource(I18nR.string.hf_store_filter_all))
+                            }
                         }
                     }
-                    Box(Modifier.align(Alignment.End)) {
-                        if (isTracked) {
-                            StoreStatusLabel(stringResource(I18nR.string.dl_detail_created))
-                        } else if (app.name in adding) {
-                            StoreStatusLabel(stringResource(I18nR.string.ermis_loading), busy = true)
-                        } else {
-                            Button(onClick = {
+                }
+            } else {
+                if (recentOnly) {
+                    items(shown, key = { "recent_" + it.app.category.name + "_" + it.app.name }) { entry ->
+                        RecommendedDiscoverRow(entry, tracked, adding, onAdd = { app ->
+                            adding = adding + app.name
+                            onAdd(app) { adding = adding - app.name }
+                        })
+                    }
+                } else {
+                    for (category in orderedCategories) {
+                        val categoryApps = shown.filter { it.app.category == category }
+                        if (categoryApps.isEmpty()) continue
+                        item(key = "header_${category.name}") {
+                            Text(
+                                stringResource(recommendedCategoryLabel(category)),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
+                            )
+                        }
+                        items(categoryApps, key = { "${category.name}_${it.app.name}" }) { entry ->
+                            RecommendedDiscoverRow(entry, tracked, adding, onAdd = { app ->
                                 adding = adding + app.name
-                                // the button comes back when adding is done (it then shows "Added", or "Add" again after an error)
                                 onAdd(app) { adding = adding - app.name }
-                            }) { Text(stringResource(I18nR.string.hc_add)) }
+                            })
                         }
-                    }
                     }
                 }
             }
         }
     }
+}
+
+private fun recommendedCategoryLabel(category: RecommendedCategory): Int = when (category) {
+    RecommendedCategory.Stores -> I18nR.string.au21_store_cat_stores
+    RecommendedCategory.Tools -> I18nR.string.hc_tools
+    RecommendedCategory.Browsers -> I18nR.string.recommendation_category_browsers
+    RecommendedCategory.Media -> I18nR.string.dl_m_tab
+    RecommendedCategory.Emulators -> I18nR.string.recommendation_category_emulators
+}
+
+private fun recommendedCategoryIcon(category: RecommendedCategory): Int = when (category) {
+    RecommendedCategory.Stores -> BaseR.drawable.apps_24px
+    RecommendedCategory.Tools -> BaseR.drawable.extension_24px
+    RecommendedCategory.Browsers -> BaseR.drawable.language_24px
+    RecommendedCategory.Media -> BaseR.drawable.movie_24px
+    RecommendedCategory.Emulators -> BaseR.drawable.sports_esports_24px
+}
+
+@Composable
+private fun RecommendedDiscoverRow(
+    entry: DiscoverEntry,
+    tracked: Set<String>,
+    adding: Set<String>,
+    onAdd: (RecommendedApp) -> Unit,
+) {
+    val context = LocalContext.current
+    val app = entry.app
+    val cached = entry.cachedRelease
+    val isTracked = StoreUrlParser.toUrl(app.source).lowercase() in tracked
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.source.projectPageUrl()))) }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                AppIcon(app.packageName, app.name, 44, source = app.source)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(app.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(app.source.summary(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (cached != null) {
+                        val dateFlags = android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_YEAR
+                        cached.version?.let {
+                            Text(
+                                stringResource(I18nR.string.store_discover_cached_version, it),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        cached.publishedAt?.let {
+                            Text(
+                                stringResource(I18nR.string.store_discover_published, android.text.format.DateUtils.formatDateTime(context, it, dateFlags)),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        Text(
+                            stringResource(I18nR.string.store_discover_cached_checked, android.text.format.DateUtils.formatDateTime(context, cached.checkedAt, dateFlags or android.text.format.DateUtils.FORMAT_SHOW_TIME)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            stringResource(I18nR.string.store_discover_uncached),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Box(Modifier.align(Alignment.End)) {
+                if (isTracked) {
+                    StoreStatusLabel(stringResource(I18nR.string.dl_detail_created))
+                } else if (app.name in adding) {
+                    StoreStatusLabel(stringResource(I18nR.string.ermis_loading), busy = true)
+                } else {
+                    Button(onClick = { onAdd(app) }) { Text(stringResource(I18nR.string.hc_add)) }
+                }
+            }
+        }
     }
 }
 

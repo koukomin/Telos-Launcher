@@ -377,6 +377,7 @@ fun StoreDashboardScreen(
                     RecommendedTab(
                         tracked = trackedUrls,
                         firstCategory = recommendedCategory,
+                        cachedItems = remember(allRows) { allRows.map { it.item } },
                         onAdd = { app, done ->
                             viewModel.addRecommended(app) { error ->
                                 done()
