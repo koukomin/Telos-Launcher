@@ -1,7 +1,6 @@
 name: Build Telos Native Linux Desktop Environment
 
 # Independent native Linux DE channel; only source/packaging changes or manual dispatch build it.
-
 on:
   pull_request:
     branches: [main]
@@ -78,6 +77,9 @@ jobs:
             cp assets/icons/Telos.png "$STAGE/telos.png"
           fi
           chmod +x "$STAGE/session/telos-session" "$STAGE/session/labwc-autostart" "$STAGE/scripts/install.sh" "$STAGE/scripts/install-android-runtime.sh"
+          if [ -f "$STAGE/scripts/telos-ultra-ctl" ]; then
+            chmod +x "$STAGE/scripts/telos-ultra-ctl"
+          fi
           tar -C "$STAGE" -czf "$OUT/telos-linux-de-${{ steps.ver.outputs.version }}-linux.tar.gz" .
 
       - name: Upload artifact
@@ -103,6 +105,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+
       - name: Require existing repository security gate
         env:
           SECURITY_GATE_TOKEN: ${{ secrets.SECURITY_GATE_TOKEN }}
@@ -112,11 +115,13 @@ jobs:
           else
             python3 tools/validation/check_github_security_gate.py
           fi
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           # A single artifact is extracted directly into path, not a named subdirectory.
           name: telos-linux-de-2.0.${{ github.run_number }}
           path: release-artifacts/telos-linux-de-2.0.${{ github.run_number }}
+
       - name: Stage exact inventory and publish independent release
         run: |
           set -euo pipefail

@@ -23,6 +23,7 @@ sudo install -d \
   /usr/share/telos-desktop/session/labwc \
   /usr/share/telos-desktop/session/waybar \
   /usr/share/telos-desktop/session/mako \
+  /usr/share/telos-desktop/session/fuzzel \
   /usr/share/themes/TelosWin11Dark/openbox-3 \
   /usr/share/wayland-sessions \
   /usr/share/xsessions \
@@ -39,6 +40,9 @@ fi
 
 sudo install -m 755 "${ROOT_DIR}/session/telos-session" /usr/local/bin/telos-session
 sudo install -m 755 "${ROOT_DIR}/session/labwc-autostart" /usr/share/telos-desktop/session/labwc-autostart
+if [ -f "${ROOT_DIR}/scripts/telos-ultra-ctl" ]; then
+  sudo install -m 755 "${ROOT_DIR}/scripts/telos-ultra-ctl" /usr/local/bin/telos-ultra-ctl
+fi
 sudo install -m 644 "${ROOT_DIR}/session/telos-wayland.desktop" /usr/share/wayland-sessions/telos.desktop
 sudo install -m 644 "${ROOT_DIR}/session/telos-x11.desktop" /usr/share/xsessions/telos.desktop
 sudo install -m 755 "${ROOT_DIR}/scripts/install-android-runtime.sh" /usr/share/telos-desktop/scripts/install-android-runtime.sh
@@ -62,6 +66,9 @@ fi
 if [ -f "${ROOT_DIR}/session/mako/config" ]; then
   sudo install -m 644 "${ROOT_DIR}/session/mako/config" /usr/share/telos-desktop/session/mako/config
 fi
+if [ -f "${ROOT_DIR}/session/fuzzel/fuzzel.ini" ]; then
+  sudo install -m 644 "${ROOT_DIR}/session/fuzzel/fuzzel.ini" /usr/share/telos-desktop/session/fuzzel/fuzzel.ini
+fi
 
 if [ -f "${ROOT_DIR}/telos.png" ]; then
   sudo install -m 644 "${ROOT_DIR}/telos.png" /usr/share/icons/hicolor/256x256/apps/telos.png
@@ -74,6 +81,6 @@ if [ "${WITH_ATL}" -eq 1 ]; then
   sudo bash "${ROOT_DIR}/scripts/install-android-runtime.sh" atl "${RT_SOURCE}"
 fi
 
-echo "[Telos Linux DE] Installed with TelosWin11Dark theme (labwc + optional Waybar taskbar & mako toasts)."
+echo "[Telos Linux DE] Installed Ultra Edition (labwc + Floating Glass Waybar Dock + mako + telos-ultra-ctl)."
 echo "[Telos Linux DE] Log out and choose 'Telos Desktop (Wayland)' or 'Telos Desktop (X11)' from GDM/SDDM/LightDM."
-echo "[Telos Linux DE] Tip: install 'labwc waybar mako swaybg grim' for the full Windows 11 desktop experience."
+echo "[Telos Linux DE] Recommended packages: labwc waybar mako swaybg swayidle swaylock grim slurp wl-clipboard cliphist kanshi wlsunset fuzzel wf-recorder playerctl power-profiles-daemon xdg-desktop-portal-wlr wireplumber"

@@ -107,6 +107,7 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
     var showFilesDialog by remember { mutableStateOf(false) }
     var showSystemDialog by remember { mutableStateOf(false) }
     var showNetworkDialog by remember { mutableStateOf(false) }
+    var showUltraCenter by remember { mutableStateOf(false) }
     var showOsk by remember(config.oskEnabled) { mutableStateOf(config.oskEnabled) }
     var systemStats by remember { mutableStateOf(SystemStats()) }
     var installLogs by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -377,6 +378,10 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
 
                     IconButton(onClick = { showSpectacleDialog = true }) {
                         Icon(Icons.Rounded.ScreenshotMonitor, contentDescription = I18n.t(uiLang, "screenshot"), tint = TelosMuted)
+                    }
+
+                    IconButton(onClick = { showUltraCenter = true }) {
+                        Icon(Icons.Rounded.DashboardCustomize, contentDescription = "Ultra Control Center", tint = accentSoft)
                     }
 
                     IconButton(onClick = { showSettingsDialog = true }) {
@@ -759,6 +764,13 @@ private fun TelosDesktopShell(onExitSession: () -> Unit) {
                 accentSoft = accentSoft,
                 onStatus = { statusBanner = it },
                 onDismiss = { showNetworkDialog = false },
+            )
+        }
+        if (showUltraCenter) {
+            UltraControlCenterDialog(
+                accentSoft = accentSoft,
+                onStatus = { statusBanner = it },
+                onDismiss = { showUltraCenter = false },
             )
         }
         if (showOsk) {
