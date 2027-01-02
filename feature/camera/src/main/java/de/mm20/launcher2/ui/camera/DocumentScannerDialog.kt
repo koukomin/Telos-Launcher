@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -35,14 +36,14 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
     val context = LocalContext.current
     // Dialog owns a separate window; retain the host's user font density there.
     val hostDensity = androidx.compose.ui.platform.LocalDensity.current
-    val pages by vm.pages.collectAsState()
-    val busy by vm.busy.collectAsState()
-    val error by vm.error.collectAsState()
-    val progress by vm.progress.collectAsState()
-    val export by vm.export.collectAsState()
-    val saved by vm.saved.collectAsState()
-    val savedDocument by vm.savedDocument.collectAsState()
-    val languages by vm.languages.collectAsState()
+    val pages by vm.pages.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val error by vm.error.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
+    val export by vm.export.collectAsStateWithLifecycle()
+    val saved by vm.saved.collectAsStateWithLifecycle()
+    val savedDocument by vm.savedDocument.collectAsStateWithLifecycle()
+    val languages by vm.languages.collectAsStateWithLifecycle()
     var languagePicker by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<String?>(null) }
     var pendingRemovePage by remember { mutableStateOf<Pair<String, Int>?>(null) }

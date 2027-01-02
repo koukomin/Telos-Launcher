@@ -3,7 +3,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,7 +30,7 @@ fun UnitConverterSettingsScreen() {
     ) {
         item {
             PreferenceCategory {
-                val unitConverter by viewModel.unitConverter.collectAsState()
+                val unitConverter by viewModel.unitConverter.collectAsStateWithLifecycle()
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_search_unitconverter),
                     summary = stringResource(I18nR.string.preference_search_unitconverter_summary),
@@ -39,7 +39,7 @@ fun UnitConverterSettingsScreen() {
                         viewModel.setUnitConverter(it)
                     }
                 )
-                val currencyConverter by viewModel.currencyConverter.collectAsState()
+                val currencyConverter by viewModel.currencyConverter.collectAsStateWithLifecycle()
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_search_currencyconverter),
                     summary = stringResource(I18nR.string.preference_search_currencyconverter_summary),

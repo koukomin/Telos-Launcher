@@ -14,7 +14,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -38,7 +38,7 @@ fun CrashReportScreen(fileName: String) {
     val viewModel: CrashReportScreenVM = viewModel()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
-    val crashReport by remember(fileName) { viewModel.getCrashReport(fileName) }.collectAsState(null)
+    val crashReport by remember(fileName) { viewModel.getCrashReport(fileName) }.collectAsStateWithLifecycle(null)
     val notFound by viewModel.notFound
     PreferenceScreen(
         title = when (crashReport?.type) {

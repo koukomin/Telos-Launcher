@@ -1,0 +1,1 @@
+- refactor(ui): collect feature state with the lifecycle owner

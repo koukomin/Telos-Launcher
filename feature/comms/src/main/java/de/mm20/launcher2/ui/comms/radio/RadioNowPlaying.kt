@@ -41,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,7 +102,7 @@ private fun stationOf(id: String, stations: List<RadioStation>) = stations.first
 @Composable
 fun RadioNowPlayingBar(stations: List<RadioStation>, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val player: RadioViewModel = viewModel()
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     val visible by player.isVisible.collectAsStateWithLifecycle()
     val stationId by player.stationId.collectAsStateWithLifecycle()
     val name by player.stationName.collectAsStateWithLifecycle()
@@ -177,7 +176,7 @@ fun RadioNowPlayingSheet(
 ) {
     val player: RadioViewModel = viewModel()
     val context = LocalContext.current
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     val stationId by player.stationId.collectAsStateWithLifecycle()
     val name by player.stationName.collectAsStateWithLifecycle()
     val track by player.nowPlayingMetadata.collectAsStateWithLifecycle()
