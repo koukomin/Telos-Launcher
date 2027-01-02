@@ -64,7 +64,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.aspectRatioIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -193,8 +193,8 @@ fun HubMiniPlayer(
             color = Color.Transparent,
             contentColor = scheme.onSurface,
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = 640.dp)
+                .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .telosTechSurface(borderColor = miniAccent, shape = miniShape),
         ) {
