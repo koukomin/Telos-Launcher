@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
@@ -1563,3 +1564,299 @@ private fun PowerTile(label: String, icon: ImageVector, tint: Color, modifier: M
         Text(label, fontSize = 12.sp, color = PlasmaText)
     }
 }
+
+// --- Telos Ultra Control Center & Autostart Manager ---
+data class AutostartEntry(
+    val fileName: String,
+    val displayName: String,
+    val enabled: Boolean,
+)
+
+object UltraCtlHelper {
+    private val HEX_ACCENT_REGEX = Regex("^#[0-9A-Fa-f]{6}$")
+    private val ALLOWED_ACTIONS = setOf(
+        "game-mode",
+        "cycle-power",
+        "lock",
+        "region-shot",
+        "record-screen",
+        "record-region",
+        "toggle-dnd",
+        "toggle-dock",
+        "auto-theme",
+        "doctor",
+    )
+
+    fun isInstalled(): Boolean =
+        File("/usr/local/bin/telos-ultra-ctl").canExecute() || SystemControls.hasCommand("telos-ultra-ctl")
+
+    private fun executable(): String {
+        val local = File("/usr/local/bin/telos-ultra-ctl")
+        return if (local.canExecute()) local.absolutePath else "telos-ultra-ctl"
+    }
+
+    fun runAction(action: String): String {
+        if (action !in ALLOWED_ACTIONS) return "Blocked unknown action."
+        return exec(listOf(executable(), action), timeoutSec = 8)
+    }
+
+    fun applyAccent(hex: String): String {
+        if (!HEX_ACCENT_REGEX.matches(hex)) return "Invalid accent color (use #RRGGBB)."
+        return exec(listOf(executable(), "apply-accent", hex), timeoutSec = 6)
+    }
+
+    private fun exec(args: List<String>, timeoutSec: Long): String {
+        return try {
+            val proc = ProcessBuilder(args).redirectErrorStream(true).start()
+            val finished = proc.waitFor(timeoutSec, TimeUnit.SECONDS)
+            if (!finished) {
+                proc.destroyForcibly()
+                return "Timed out waiting for ${args.getOrNull(1) ?: "command"}."
+            }
+            val out = proc.inputStream.bufferedReader().readText().trim()
+            if (out.isNotEmpty()) out else "Done: ${args.getOrNull(1) ?: "ok"}"
+        } catch (e: Exception) {
+            "Could not run telos-ultra-ctl: ${e.message ?: "missing helper"}"
+        }
+    }
+}
+
+object AutostartManager {
+    private fun autostartDir(): File = File(System.getProperty("user.home"), ".config/autostart")
+
+    fun listEntries(): List<AutostartEntry> {
+        val dir = autostartDir()
+        if (!dir.isDirectory) return emptyList()
+        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".desktop") } ?: return emptyList()
+        return files.sortedBy { it.name.lowercase() }.mapNotNull { file ->
+            try {
+                val lines = file.readLines()
+                val name = lines.firstOrNull { it.startsWith("Name=") }?.substringAfter("Name=")?.trim()
+                    ?.ifBlank { file.nameWithoutExtension } ?: file.nameWithoutExtension
+                val hiddenLine = lines.firstOrNull { it.startsWith("Hidden=") }?.substringAfter("Hidden=")?.trim()
+                val enabled = !hiddenLine.equals("true", ignoreCase = true)
+                AutostartEntry(file.name, name, enabled)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    fun setEnabled(fileName: String, enabled: Boolean): Boolean {
+        if (!fileName.endsWith(".desktop") || fileName.contains('/') || fileName.contains('\\') || fileName.contains("..")) {
+            return false
+        }
+        val base = autostartDir().canonicalFile
+        val target = File(base, fileName).canonicalFile
+        if (!target.path.startsWith(base.path + File.separator) || !target.isFile) return false
+        return try {
+            val lines = target.readLines().toMutableList()
+            val idx = lines.indexOfFirst { it.startsWith("Hidden=") }
+            val newLine = "Hidden=${if (enabled) "false" else "true"}"
+            if (idx >= 0) {
+                lines[idx] = newLine
+            } else {
+                val entryIdx = lines.indexOfFirst { it.trim() == "[Desktop Entry]" }
+                if (entryIdx >= 0) lines.add(entryIdx + 1, newLine) else lines.add(newLine)
+            }
+            target.writeText(lines.joinToString("\n") + "\n")
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
+
+@Composable
+fun UltraControlCenterDialog(
+    accentSoft: Color,
+    onStatus: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var activeTab by remember { mutableStateOf(0) }
+    var outputText by remember { mutableStateOf("Quick toggles powered by telos-ultra-ctl") }
+    var autostartItems by remember { mutableStateOf<List<AutostartEntry>>(emptyList()) }
+    val swatches = remember {
+        listOf("#60CDFF", "#818CF8", "#34D399", "#F59E0B", "#F472B6", "#38BDF8")
+    }
+
+    LaunchedEffect(activeTab) {
+        if (activeTab == 1) {
+            autostartItems = withContext(Dispatchers.IO) { AutostartManager.listEntries() }
+        }
+    }
+
+    fun trigger(action: String) {
+        scope.launch {
+            outputText = "Running $action..."
+            val res = withContext(Dispatchers.IO) { UltraCtlHelper.runAction(action) }
+            outputText = res
+            onStatus(res.lineSequence().firstOrNull() ?: res)
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            color = PlasmaBg,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .width(560.dp)
+                .heightIn(max = 580.dp)
+                .border(1.dp, PlasmaBorder, RoundedCornerShape(16.dp)),
+        ) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.DashboardCustomize, contentDescription = null, tint = accentSoft, modifier = Modifier.size(20.dp))
+                        Text("Telos Ultra Control Center", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PlasmaText)
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = PlasmaMuted)
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = activeTab == 0,
+                        onClick = { activeTab = 0 },
+                        label = { Text("Quick Controls", fontSize = 12.sp) },
+                    )
+                    FilterChip(
+                        selected = activeTab == 1,
+                        onClick = { activeTab = 1 },
+                        label = { Text("Autostart Manager", fontSize = 12.sp) },
+                    )
+                }
+
+                if (activeTab == 0) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PowerTile("Dock Style", Icons.Rounded.WebAsset, accentSoft, Modifier.weight(1f)) { trigger("toggle-dock") }
+                        PowerTile("Game Mode", Icons.Rounded.SportsEsports, Color(0xFF34D399), Modifier.weight(1f)) { trigger("game-mode") }
+                        PowerTile("Power Mode", Icons.Rounded.Bolt, Color(0xFFFBBF24), Modifier.weight(1f)) { trigger("cycle-power") }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PowerTile("DND Toggle", Icons.Rounded.NotificationsOff, Color(0xFFF472B6), Modifier.weight(1f)) { trigger("toggle-dnd") }
+                        PowerTile("Auto Theme", Icons.Rounded.BrightnessAuto, Color(0xFF818CF8), Modifier.weight(1f)) { trigger("auto-theme") }
+                        PowerTile("Region Shot", Icons.Rounded.Crop, Color(0xFF38BDF8), Modifier.weight(1f)) { trigger("region-shot") }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PowerTile("Record Full", Icons.Rounded.Videocam, Color(0xFFEF4444), Modifier.weight(1f)) { trigger("record-screen") }
+                        PowerTile("Record Area", Icons.Rounded.FiberManualRecord, Color(0xFFFB7185), Modifier.weight(1f)) { trigger("record-region") }
+                        PowerTile("Lock Screen", Icons.Rounded.Lock, accentSoft, Modifier.weight(1f)) { trigger("lock"); onDismiss() }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Accent Color (Waybar / Mako / Fuzzel):", fontSize = 12.sp, color = PlasmaMuted)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            swatches.forEach { hex ->
+                                val col = Color(java.lang.Long.parseLong("FF" + hex.removePrefix("#"), 16))
+                                Box(
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(col)
+                                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                        .clickable {
+                                            scope.launch {
+                                                val res = withContext(Dispatchers.IO) { UltraCtlHelper.applyAccent(hex) }
+                                                outputText = res
+                                                onStatus("Accent applied: $hex")
+                                            }
+                                        },
+                                )
+                            }
+                        }
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { trigger("doctor") },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Rounded.HealthAndSafety, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("System Doctor (Check Packages)", fontSize = 12.sp)
+                        }
+                    }
+
+                    Surface(
+                        color = PlasmaCard,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp, max = 120.dp).border(1.dp, PlasmaBorder, RoundedCornerShape(10.dp)),
+                    ) {
+                        LazyColumn(modifier = Modifier.padding(10.dp)) {
+                            item {
+                                Text(outputText, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = PlasmaMuted)
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        "Toggle startup apps in ~/.config/autostart (uses Hidden=true, never deletes files).",
+                        fontSize = 11.5.sp,
+                        color = PlasmaMuted,
+                    )
+                    if (autostartItems.isEmpty()) {
+                        Surface(
+                            color = PlasmaCard,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth().border(1.dp, PlasmaBorder, RoundedCornerShape(10.dp)),
+                        ) {
+                            Text(
+                                "No custom .desktop files in ~/.config/autostart yet.",
+                                fontSize = 12.sp,
+                                color = PlasmaMuted,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            items(autostartItems, key = { it.fileName }) { entry ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(PlasmaCard)
+                                        .border(1.dp, PlasmaBorder, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(entry.displayName, fontSize = 13.sp, color = PlasmaText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(entry.fileName, fontSize = 10.5.sp, color = PlasmaMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    Switch(
+                                        checked = entry.enabled,
+                                        onCheckedChange = { checked ->
+                                            scope.launch {
+                                                val ok = withContext(Dispatchers.IO) { AutostartManager.setEnabled(entry.fileName, checked) }
+                                                if (ok) {
+                                                    autostartItems = withContext(Dispatchers.IO) { AutostartManager.listEntries() }
+                                                    onStatus("${entry.displayName}: ${if (checked) "enabled" else "disabled"} on login")
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

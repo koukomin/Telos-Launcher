@@ -4,8 +4,8 @@
 border.width: 1
 window.active.border.color: #3D3D3D
 window.inactive.border.color: #2A2A2A
-window.active.cornerRadius: 10
-window.inactive.cornerRadius: 10
+window.active.cornerRadius: 12
+window.inactive.cornerRadius: 12
 
 # Drop shadows (subtle Windows 11 elevation)
 window.active.shadow.size: 36

@@ -6,11 +6,29 @@ export XDG_CURRENT_DESKTOP=Telos
 export XDG_SESSION_DESKTOP=telos
 export XDG_DATA_DIRS="${HOME}/.local/share:/usr/local/share:/usr/share"
 
+# Modern Wayland-native rendering defaults for speed & crisp HiDPI
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+export GDK_BACKEND="wayland,x11,*"
+export SDL_VIDEODRIVER=wayland
+export CLUTTER_BACKEND=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export _JAVA_AWT_WM_NONREPARENTING=1
+
 THEME_SRC="/usr/share/themes/TelosWin11Dark"
 SESSION_SRC="/usr/share/telos-desktop/session"
 
 if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
-  mkdir -p "${HOME}/.config/labwc" "${HOME}/.local/share/themes/TelosWin11Dark/openbox-3" "${HOME}/.config/waybar" "${HOME}/.config/mako"
+  mkdir -p \
+    "${HOME}/.config/labwc" \
+    "${HOME}/.local/share/themes/TelosWin11Dark/openbox-3" \
+    "${HOME}/.config/waybar" \
+    "${HOME}/.config/mako" \
+    "${HOME}/.config/fuzzel" \
+    "${HOME}/.config/kanshi" \
+    "${HOME}/Pictures/Screenshots" \
+    "${HOME}/Videos/Recordings"
 
   # Sync Windows 11 Dark Fluent theme assets into user profile
   if [ -d "${THEME_SRC}/openbox-3" ]; then
@@ -38,8 +56,14 @@ if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
   if ! grep -q '^XKB_DEFAULT_OPTIONS=' "${ENV_FILE}"; then
     echo 'XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle,eurosign:e' >> "${ENV_FILE}"
   fi
+  if ! grep -q '^MOZ_ENABLE_WAYLAND=' "${ENV_FILE}"; then
+    echo 'MOZ_ENABLE_WAYLAND=1' >> "${ENV_FILE}"
+  fi
+  if ! grep -q '^ELECTRON_OZONE_PLATFORM_HINT=' "${ENV_FILE}"; then
+    echo 'ELECTRON_OZONE_PLATFORM_HINT=auto' >> "${ENV_FILE}"
+  fi
 
-  # Seed Windows 11 centered taskbar (Waybar) & toast notifications (mako)
+  # Seed Floating Glass Dock (Waybar) & Fluent grouped notifications (mako)
   if [ -f "${SESSION_SRC}/waybar/config.jsonc" ] && [ ! -f "${HOME}/.config/waybar/telos-win11.jsonc" ]; then
     cp "${SESSION_SRC}/waybar/config.jsonc" "${HOME}/.config/waybar/telos-win11.jsonc"
   fi
@@ -48,6 +72,23 @@ if [ "${MODE}" = "wayland" ] && command -v labwc >/dev/null 2>&1; then
   fi
   if [ -f "${SESSION_SRC}/mako/config" ] && [ ! -f "${HOME}/.config/mako/telos-win11.conf" ]; then
     cp "${SESSION_SRC}/mako/config" "${HOME}/.config/mako/telos-win11.conf"
+  fi
+  if [ -f "${SESSION_SRC}/fuzzel/fuzzel.ini" ] && [ ! -f "${HOME}/.config/fuzzel/fuzzel.ini" ]; then
+    cp "${SESSION_SRC}/fuzzel/fuzzel.ini" "${HOME}/.config/fuzzel/fuzzel.ini"
+  fi
+
+  # Seed empty kanshi multi-monitor profile file so user can edit hot-plug layouts
+  if [ ! -f "${HOME}/.config/kanshi/config" ]; then
+    cat > "${HOME}/.config/kanshi/config" <<'EOF'
+# Telos multi-monitor auto-profiles (uncomment & adjust output names from `wlr-randr`)
+# profile laptop-only {
+#   output eDP-1 enable scale 1.0
+# }
+# profile docked {
+#   output eDP-1 enable position 0,0
+#   output DP-1 enable position 1920,0
+# }
+EOF
   fi
 
   exec labwc

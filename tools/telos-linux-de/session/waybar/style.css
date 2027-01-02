@@ -1,6 +1,6 @@
-/* TelosWin11Dark — Windows 11 centered translucent taskbar for Waybar */
+/* TelosWin11Dark Ultra — Floating Glass Dock & translucent pill styling for Waybar */
 * {
-  font-family: "Segoe UI", "Inter", "Noto Sans", sans-serif;
+  font-family: "Inter", "Segoe UI", "Noto Sans", sans-serif;
   font-size: 12px;
   min-height: 0;
   border: none;
@@ -8,60 +8,114 @@
 }
 
 window#waybar {
-  background-color: rgba(32, 32, 32, 0.88);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f3f3f3;
+  background-color: rgba(18, 22, 32, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  color: #f3f5f8;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+#workspaces button {
+  padding: 0 9px;
+  margin: 7px 2px;
+  border-radius: 8px;
+  color: #9aa6ba;
+  background-color: transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+#workspaces button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f3f5f8;
+}
+
+#workspaces button.active {
+  background-color: rgba(96, 205, 255, 0.18);
+  color: #60cdff;
+}
+
+#mpris {
+  padding: 0 12px;
+  margin: 7px 4px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #dbeafe;
+  font-size: 11px;
+}
+
+#mpris:hover {
+  background-color: rgba(96, 205, 255, 0.14);
 }
 
 #custom-start {
   font-size: 19px;
   color: #60cdff;
   padding: 0 12px;
-  margin: 5px 3px;
-  border-radius: 6px;
+  margin: 6px 4px;
+  border-radius: 10px;
   transition: background-color 140ms ease;
 }
 
 #custom-start:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(96, 205, 255, 0.16);
 }
 
 #taskbar button {
   padding: 0 10px;
-  margin: 5px 2px;
-  border-radius: 6px;
+  margin: 6px 2px;
+  border-radius: 10px;
   border-bottom: 2px solid transparent;
   background-color: transparent;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 #taskbar button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.09);
 }
 
 #taskbar button.active {
-  background-color: rgba(255, 255, 255, 0.11);
+  background-color: rgba(255, 255, 255, 0.13);
   border-bottom: 2px solid #60cdff;
 }
 
 #tray,
+#idle_inhibitor,
+#custom-gamemode,
+#custom-dnd,
 #pulseaudio,
 #network,
 #battery,
 #clock {
-  padding: 0 10px;
-  margin: 5px 1px;
-  border-radius: 6px;
-  color: #f0f0f0;
-  transition: background-color 140ms ease;
+  padding: 0 9px;
+  margin: 6px 1px;
+  border-radius: 10px;
+  color: #eef2f7;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 #tray:hover,
+#idle_inhibitor:hover,
+#custom-gamemode:hover,
+#custom-dnd:hover,
 #pulseaudio:hover,
 #network:hover,
 #battery:hover,
 #clock:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+#idle_inhibitor.activated {
+  background-color: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+}
+
+#battery.warning {
+  color: #fcd34d;
+}
+
+#battery.critical {
+  color: #fca5a5;
+  background-color: rgba(239, 68, 68, 0.22);
 }
 
 #clock {
@@ -71,10 +125,10 @@ window#waybar {
 
 #custom-showdesktop {
   min-width: 8px;
-  margin: 8px 2px 8px 6px;
-  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  margin: 10px 4px 10px 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 #custom-showdesktop:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(96, 205, 255, 0.24);
 }

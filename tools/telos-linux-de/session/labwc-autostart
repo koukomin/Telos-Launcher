@@ -1,25 +1,69 @@
 #!/usr/bin/env bash
-# Autostart script for labwc running Telos Native Linux Desktop Environment (Windows 11 Dark Fluent theme)
+# Autostart script for labwc running Telos Native Linux Desktop Environment (Ultra Edition)
+
+# Export Wayland environment to D-Bus & systemd user session (fixes screen sharing, portals, dialogs)
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP QT_QPA_PLATFORM GDK_BACKEND ELECTRON_OZONE_PLATFORM_HINT >/dev/null 2>&1 || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP >/dev/null 2>&1 || true
+fi
 
 # Subtle dark Windows 11-style background fallback
 if command -v swaybg >/dev/null 2>&1; then
-  swaybg -c "#141A24" &
+  swaybg -c "#101520" &
 fi
 
-# Network & audio
+# Audio & WirePlumber (only start manually if systemd user units are not active)
+if command -v pipewire >/dev/null 2>&1 && ! pgrep -x pipewire >/dev/null 2>&1; then
+  pipewire &
+  if command -v wireplumber >/dev/null 2>&1 && ! pgrep -x wireplumber >/dev/null 2>&1; then
+    wireplumber &
+  fi
+  if command -v pipewire-pulse >/dev/null 2>&1 && ! pgrep -x pipewire-pulse >/dev/null 2>&1; then
+    pipewire-pulse &
+  fi
+fi
+
+# Network tray
 if command -v nm-applet >/dev/null 2>&1; then
   nm-applet --indicator &
 fi
-if command -v pipewire >/dev/null 2>&1; then
-  pipewire &
+
+# Persistent Wayland clipboard history (never lose copied items when an app closes)
+if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; then
+  wl-paste --type text --watch cliphist store &
+  wl-paste --type image --watch cliphist store &
 fi
 
-# Windows 11-style Fluent toast notifications (optional)
+# Automatic multi-monitor hot-plug profiles
+if command -v kanshi >/dev/null 2>&1; then
+  kanshi &
+fi
+
+# Adaptive warm Night Light after sunset (lightweight zero-config default)
+if command -v wlsunset >/dev/null 2>&1 && ! pgrep -x wlsunset >/dev/null 2>&1; then
+  wlsunset -t 4200 -T 6500 -S 07:00 -s 20:30 &
+fi
+
+# Auto idle / dim / blurred lock / battery-only suspend
+if command -v swayidle >/dev/null 2>&1; then
+  swayidle -w \
+    timeout 180 'command -v brightnessctl >/dev/null 2>&1 && brightnessctl -s set 25%' \
+    resume 'command -v brightnessctl >/dev/null 2>&1 && brightnessctl -r' \
+    timeout 300 'command -v telos-ultra-ctl >/dev/null 2>&1 && telos-ultra-ctl lock' \
+    timeout 420 'command -v wlopm >/dev/null 2>&1 && wlopm --off \*' \
+    resume 'command -v wlopm >/dev/null 2>&1 && wlopm --on \*' \
+    timeout 900 'sh -c "if [ -r /sys/class/power_supply/AC/online ] && [ \"$(cat /sys/class/power_supply/AC/online)\" = \"0\" ]; then systemctl suspend; fi"' \
+    before-sleep 'command -v telos-ultra-ctl >/dev/null 2>&1 && telos-ultra-ctl lock' &
+fi
+
+# Fluent grouped toast notifications
 if command -v mako >/dev/null 2>&1 && [ -f "${HOME}/.config/mako/telos-win11.conf" ]; then
   mako -c "${HOME}/.config/mako/telos-win11.conf" &
 fi
 
-# Windows 11-style centered translucent taskbar (optional)
+# Floating Glass Dock / centered translucent taskbar
 if command -v waybar >/dev/null 2>&1 && [ -f "${HOME}/.config/waybar/telos-win11.jsonc" ]; then
   waybar -c "${HOME}/.config/waybar/telos-win11.jsonc" -s "${HOME}/.config/waybar/telos-win11.css" &
 fi

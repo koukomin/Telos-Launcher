@@ -1,19 +1,29 @@
-# TelosWin11Dark — Windows 11 Fluent dark toast notifications for mako
-font=Segoe UI, Inter, Noto Sans 10
-background-color=#202020E8
-text-color=#F3F3F3
-border-color=#3C3C3C
+# TelosWin11Dark Ultra — Fluent grouped toast notifications for mako
+font=Inter, Segoe UI, Noto Sans 10
+background-color=#141824EB
+text-color=#F3F5F8
+border-color=#60CDFF55
 border-size=1
-border-radius=10
+border-radius=12
 padding=14
 margin=16
-width=340
-height=110
+width=350
+height=115
 anchor=bottom-right
-default-timeout=5000
+default-timeout=4500
 group-by=app-name
+format=<b>%s</b>\n%b
 progress-color=over #60CDFF
+layer=overlay
+max-visible=4
+
+[urgency=low]
+border-color=#334155
+default-timeout=2800
 
 [urgency=high]
 border-color=#60CDFF
 default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1

@@ -1,0 +1,231 @@
+#!/usr/bin/env bash
+# Telos Linux DE Ultra Controller — fast, safe runtime toggles (zero heavy daemons)
+set -euo pipefail
+
+CMD="${1:-help}"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/telos-ultra-${UID}"
+mkdir -p "${STATE_DIR}"
+chmod 700 "${STATE_DIR}" 2>/dev/null || true
+
+notify() {
+  local title="$1"
+  local body="${2:-}"
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Telos" -t 2600 -- "${title}" "${body}" >/dev/null 2>&1 || true
+  fi
+}
+
+case "${CMD}" in
+  game-mode)
+    FLAG="${STATE_DIR}/gamemode.on"
+    if [ -f "${FLAG}" ]; then
+      rm -f "${FLAG}"
+      command -v makoctl >/dev/null 2>&1 && makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
+      command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set balanced >/dev/null 2>&1 || true
+      notify "Game Mode: OFF" "Balanced power & notifications restored"
+    else
+      touch "${FLAG}"
+      command -v makoctl >/dev/null 2>&1 && makoctl mode -a do-not-disturb >/dev/null 2>&1 || true
+      command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set performance >/dev/null 2>&1 || true
+    fi
+    ;;
+
+  cycle-power)
+    if ! command -v powerprofilesctl >/dev/null 2>&1; then
+      notify "Power Profiles" "Install power-profiles-daemon to switch modes"
+      exit 0
+    fi
+    CUR="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+    case "${CUR}" in
+      power-saver) NEXT="balanced" ;;
+      balanced) NEXT="performance" ;;
+      *) NEXT="power-saver" ;;
+    esac
+    powerprofilesctl set "${NEXT}" >/dev/null 2>&1 || true
+    notify "Power Profile" "Switched to ${NEXT}"
+    ;;
+
+  lock)
+    if command -v swaylock >/dev/null 2>&1; then
+      if pgrep -x swaylock >/dev/null 2>&1; then
+        exit 0
+      fi
+      exec swaylock -f -c 101520 --indicator-radius 52 --ring-color 60cdff --inside-color 141824cc --text-color f3f5f8
+    elif command -v loginctl >/dev/null 2>&1; then
+      loginctl lock-session >/dev/null 2>&1 || true
+    fi
+    ;;
+
+  region-shot)
+    if ! command -v grim >/dev/null 2>&1 || ! command -v slurp >/dev/null 2>&1; then
+      notify "Region Screenshot" "Install grim, slurp and wl-clipboard"
+      exit 0
+    fi
+    OUT_DIR="${HOME}/Pictures/Screenshots"
+    mkdir -p "${OUT_DIR}"
+    FILE="${OUT_DIR}/Telos-$(date +%Y%m%d-%H%M%S).png"
+    GEOM="$(slurp 2>/dev/null || true)"
+    [ -z "${GEOM}" ] && exit 0
+    grim -g "${GEOM}" "${FILE}"
+    if command -v wl-copy >/dev/null 2>&1; then
+      wl-copy --type image/png < "${FILE}" || true
+    fi
+    notify "Screenshot Saved & Copied" "$(basename "${FILE}")"
+    ;;
+
+  record-screen|record-region)
+    if ! command -v wf-recorder >/dev/null 2>&1; then
+      notify "Screen Recorder" "Install wf-recorder (and slurp for region)"
+      exit 0
+    fi
+    if pgrep -x wf-recorder >/dev/null 2>&1; then
+      pkill -INT -x wf-recorder >/dev/null 2>&1 || true
+      notify "Recording Stopped" "Saved to ~/Videos/Recordings"
+      exit 0
+    fi
+    REC_DIR="${HOME}/Videos/Recordings"
+    mkdir -p "${REC_DIR}"
+    OUT_FILE="${REC_DIR}/Telos-$(date +%Y%m%d-%H%M%S).mp4"
+    if [ "${CMD}" = "record-region" ]; then
+      if ! command -v slurp >/dev/null 2>&1; then
+        notify "Region Recorder" "Install slurp first"
+        exit 0
+      fi
+      GEOM="$(slurp 2>/dev/null || true)"
+      [ -z "${GEOM}" ] && exit 0
+      nohup wf-recorder -g "${GEOM}" -f "${OUT_FILE}" >/dev/null 2>&1 &
+    else
+      nohup wf-recorder -f "${OUT_FILE}" >/dev/null 2>&1 &
+    fi
+    notify "Recording Started" "Run again or press Win+Shift+R to stop"
+    ;;
+
+  toggle-dnd)
+    if ! command -v makoctl >/dev/null 2>&1; then
+      exit 0
+    fi
+    if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+      makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
+      notify "Do Not Disturb: OFF" "Notifications enabled"
+    else
+      makoctl mode -a do-not-disturb >/dev/null 2>&1 || true
+    fi
+    ;;
+
+  toggle-dock)
+    WB_CFG="${HOME}/.config/waybar/telos-win11.jsonc"
+    WB_CSS="${HOME}/.config/waybar/telos-win11.css"
+    [ -f "${WB_CFG}" ] && [ -f "${WB_CSS}" ] || exit 0
+    if grep -q '"margin-bottom": 8' "${WB_CFG}"; then
+      sed -i 's/"margin-bottom": 8/"margin-bottom": 0/g; s/"margin-left": 14/"margin-left": 0/g; s/"margin-right": 14/"margin-right": 0/g' "${WB_CFG}"
+      sed -i 's/border-radius: 16px;/border-radius: 0;/g' "${WB_CSS}"
+      LABEL="Classic Full Taskbar"
+    else
+      sed -i 's/"margin-bottom": 0/"margin-bottom": 8/g; s/"margin-left": 0/"margin-left": 14/g; s/"margin-right": 0/"margin-right": 14/g' "${WB_CFG}"
+      sed -i 's/border-radius: 0;/border-radius: 16px;/g' "${WB_CSS}"
+      LABEL="Floating Glass Dock"
+    fi
+    if command -v waybar >/dev/null 2>&1; then
+      pkill -x waybar >/dev/null 2>&1 || true
+      sleep 0.15
+      nohup waybar -c "${WB_CFG}" -s "${WB_CSS}" >/dev/null 2>&1 &
+    fi
+    notify "Taskbar Style" "${LABEL}"
+    ;;
+
+  clip-pick)
+    if ! command -v cliphist >/dev/null 2>&1 || ! command -v wl-copy >/dev/null 2>&1; then
+      notify "Clipboard History" "Install cliphist and wl-clipboard"
+      exit 0
+    fi
+    if command -v fuzzel >/dev/null 2>&1; then
+      SEL="$(cliphist list | fuzzel --dmenu -p 'Clipboard > ' || true)"
+    elif command -v rofi >/dev/null 2>&1; then
+      SEL="$(cliphist list | rofi -dmenu -p 'Clipboard' || true)"
+    else
+      notify "Clipboard History" "Install fuzzel or rofi for the picker"
+      exit 0
+    fi
+    [ -z "${SEL}" ] && exit 0
+    printf '%s\n' "${SEL}" | cliphist decode | wl-copy
+    notify "Clipboard" "Copied selection"
+    ;;
+
+  apply-accent)
+    ACCENT="${2:-}"
+    if [[ ! "${ACCENT}" =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+      echo "Usage: telos-ultra-ctl apply-accent #RRGGBB" >&2
+      exit 1
+    fi
+    LOWER="$(printf '%s' "${ACCENT}" | tr '[:upper:]' '[:lower:]')"
+    HEX_NO_HASH="${LOWER#\#}"
+    WB_CSS="${HOME}/.config/waybar/telos-win11.css"
+    MAKO_CFG="${HOME}/.config/mako/telos-win11.conf"
+    FUZZEL_CFG="${HOME}/.config/fuzzel/fuzzel.ini"
+    STATE_ACCENT="${STATE_DIR}/last-accent.hex"
+    PREV="60cdff"
+    if [ -f "${STATE_ACCENT}" ]; then
+      RAW_PREV="$(cat "${STATE_ACCENT}" 2>/dev/null || true)"
+      if [[ "${RAW_PREV}" =~ ^[0-9a-f]{6}$ ]]; then
+        PREV="${RAW_PREV}"
+      fi
+    fi
+    if [ -f "${WB_CSS}" ]; then
+      sed -i -E "s/#${PREV}/#${HEX_NO_HASH}/gi" "${WB_CSS}"
+    fi
+    if [ -f "${MAKO_CFG}" ]; then
+      sed -i -E "s/#${PREV}/#${HEX_NO_HASH}/gi" "${MAKO_CFG}"
+    fi
+    if [ -f "${FUZZEL_CFG}" ]; then
+      sed -i -E "s/${PREV}/${HEX_NO_HASH}/gi" "${FUZZEL_CFG}"
+    fi
+    printf '%s' "${HEX_NO_HASH}" > "${STATE_ACCENT}"
+    command -v makoctl >/dev/null 2>&1 && makoctl reload >/dev/null 2>&1 || true
+    notify "Accent Updated" "Applied ${ACCENT}"
+    ;;
+
+  auto-theme)
+    HOUR="$(date +%H)"
+    HOUR=$((10#${HOUR}))
+    if [ "${HOUR}" -ge 20 ] || [ "${HOUR}" -lt 7 ]; then
+      SCHEME="prefer-dark"
+    else
+      SCHEME="prefer-light"
+    fi
+    if command -v gsettings >/dev/null 2>&1; then
+      gsettings set org.gnome.desktop.interface color-scheme "${SCHEME}" >/dev/null 2>&1 || true
+    fi
+    notify "Auto Theme" "Applied ${SCHEME}"
+    ;;
+
+  doctor)
+    MISSING=()
+    for bin in labwc waybar mako swaybg swayidle swaylock grim slurp wl-copy cliphist kanshi wlsunset fuzzel wf-recorder playerctl powerprofilesctl; do
+      if command -v "${bin}" >/dev/null 2>&1; then
+        printf "  [OK]      %s\n" "${bin}"
+      else
+        printf "  [MISSING] %s\n" "${bin}"
+        MISSING+=("${bin}")
+      fi
+    done
+    if [ "${#MISSING[@]}" -eq 0 ]; then
+      echo "All Telos Linux DE Ultra tools are installed."
+    else
+      echo ""
+      echo "Missing count: ${#MISSING[@]}"
+      if command -v apt >/dev/null 2>&1; then
+        echo "Debian/Ubuntu: sudo apt install labwc waybar mako-notifier swaybg swayidle swaylock grim slurp wl-clipboard cliphist kanshi wlsunset fuzzel wf-recorder playerctl power-profiles-daemon xdg-desktop-portal-wlr wireplumber"
+      elif command -v pacman >/dev/null 2>&1; then
+        echo "Arch Linux:    sudo pacman -S labwc waybar mako swaybg swayidle swaylock grim slurp wl-clipboard cliphist kanshi wlsunset fuzzel wf-recorder playerctl power-profiles-daemon xdg-desktop-portal-wlr wireplumber"
+      elif command -v dnf >/dev/null 2>&1; then
+        echo "Fedora:        sudo dnf install labwc waybar mako swaybg swayidle swaylock grim slurp wl-clipboard cliphist kanshi wlsunset fuzzel wf-recorder playerctl power-profiles-daemon xdg-desktop-portal-wlr wireplumber"
+      else
+        echo "Install missing tools: ${MISSING[*]}"
+      fi
+    fi
+    ;;
+
+  *)
+    echo "Usage: telos-ultra-ctl {game-mode|cycle-power|lock|region-shot|record-screen|record-region|toggle-dnd|toggle-dock|clip-pick|apply-accent #RRGGBB|auto-theme|doctor}"
+    ;;
+esac
