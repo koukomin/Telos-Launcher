@@ -24,7 +24,7 @@ dependencies {
 
     implementation(libs.koin.android)
 
-    implementation("io.github.iamr0s:Dhizuku-API:2.9.0")
+    implementation(libs.dhizuku.api)
 
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
