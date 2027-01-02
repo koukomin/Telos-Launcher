@@ -311,6 +311,7 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
         catch (e: Exception) { failure = syncFailure(e) }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { close(null) }, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.pdft_save_choose_folder)) },
         text = {

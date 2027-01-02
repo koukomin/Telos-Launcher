@@ -482,6 +482,7 @@ fun CommsDashboardScreen(
         var selectedIndex by rememberSaveable { mutableIntStateOf(ranges.lastIndex) }
         var deleting by remember { mutableStateOf(false) }
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { if (!deleting) showClearHistoryDialog = false },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_clear_history)) } },

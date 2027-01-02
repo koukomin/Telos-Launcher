@@ -27,6 +27,7 @@ class YouTubeNoticePreferences(context: Context) {
 @Composable
 fun YouTubeUseNoticeDialog(onAcknowledge: () -> Unit, onDismiss: () -> Unit) {
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.tweaks_warning_title)) } },

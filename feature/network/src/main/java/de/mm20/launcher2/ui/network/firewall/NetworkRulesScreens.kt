@@ -309,6 +309,7 @@ fun AddRuleDialog(
     val apps by directory.apps.collectAsStateWithLifecycle()
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(title ?: stringResource(if (isIp) I18nR.string.netfw_c_add_ip else I18nR.string.netfw_c_add_domain))  } },

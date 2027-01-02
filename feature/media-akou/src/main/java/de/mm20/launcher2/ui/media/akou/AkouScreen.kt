@@ -675,6 +675,7 @@ fun AkouScreen() {
     }
     if (showAbout)
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { showAbout = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_akou_app_label))  } },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),

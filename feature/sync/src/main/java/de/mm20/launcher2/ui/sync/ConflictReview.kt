@@ -79,6 +79,7 @@ fun ConflictReview(job: SyncJob, entry: PreviewEntry, dismiss: () -> Unit, apply
         catch (e: Exception) { failure = syncFailure(e) }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = dismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.tsync_file_details)) },
         text = {

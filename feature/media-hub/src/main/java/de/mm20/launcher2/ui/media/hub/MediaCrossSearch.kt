@@ -254,6 +254,7 @@ fun MediaCrossSearch(
     }
 
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { resetSearch(); onClose() },
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { de.mm20.launcher2.ui.component.TelosCyberHeading { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) } },

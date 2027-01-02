@@ -92,6 +92,7 @@ fun TraktDialog(onDismiss: () -> Unit) {
     val l = login ?: return
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { job?.cancel(); onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_trakt_title))  } },

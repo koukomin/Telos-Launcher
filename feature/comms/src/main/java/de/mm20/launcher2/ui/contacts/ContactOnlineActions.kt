@@ -130,6 +130,7 @@ fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) {
     }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_search_online)) } },

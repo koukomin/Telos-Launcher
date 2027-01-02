@@ -713,6 +713,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
         var signingOut by remember { mutableStateOf(false) }
 
         TelosDialog(
+            scrollableBody = false,
             containerColor = virtualAppPopup(),
             onDismissRequest = { accountPanel = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_account))  } },

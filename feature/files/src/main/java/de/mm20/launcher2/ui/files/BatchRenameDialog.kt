@@ -31,6 +31,7 @@ internal fun BatchRenameDialog(vm: FilesViewModel, items: List<FsEntry>, onDismi
         }.getOrNull()
     }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_batch_rename))  } },

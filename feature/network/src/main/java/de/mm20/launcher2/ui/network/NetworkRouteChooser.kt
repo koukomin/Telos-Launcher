@@ -51,7 +51,7 @@ fun NetworkRouteChooser() {
         }
         Icon(painterResource(BaseR.drawable.arrow_drop_down_24px), null)
     }
-    if (expanded) TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { expanded = false },
+    if (expanded) TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = { expanded = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nwg_system_default))  } },
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(I18nR.string.nwg_system_default_summary), style = MaterialTheme.typography.bodySmall)

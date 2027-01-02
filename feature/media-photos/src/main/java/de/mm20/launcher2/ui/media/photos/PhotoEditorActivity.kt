@@ -334,6 +334,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     }
 
     if (showExport) TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { showExport = false },
         title = { Text(stringResource(I18nR.string.au_viewer_save_copy)) },

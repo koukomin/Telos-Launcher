@@ -47,7 +47,7 @@ internal fun FilesSearchDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
         (after.isBlank() || start != null) && (before.isBlank() || end != null) &&
         (min == null || max == null || min <= max) && (start == null || end == null || start <= end) &&
         extensionSet.size <= 32 && extensionSet.all { it.length <= 32 && '/' !in it && '\\' !in it }
-    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_search_filters))  } }, text = {
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_search_filters))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(kind == null, { kind = null }, label = { Text(stringResource(I18nR.string.hf_store_filter_all)) })

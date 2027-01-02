@@ -383,6 +383,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
         }
     }
     if (slideshowSettings) TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { slideshowSettings = false },
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.viewer_slideshow)) } },
@@ -636,6 +637,7 @@ private fun ExifDialog(
     }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_details))  } },

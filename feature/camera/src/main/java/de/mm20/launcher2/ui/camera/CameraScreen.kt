@@ -547,6 +547,7 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
         val action = remember(code) { cameraCodeAction(code) }
         val webAddress = action.web
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { detectedCode = null },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.camera_scan_code))  } },

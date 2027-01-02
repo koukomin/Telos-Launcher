@@ -38,7 +38,7 @@ internal fun StorageAnalysisDialog(path: String, onOpenFolder: (String) -> Unit,
           catch (_: Exception) { failed = true }
         finally { busy = false }
     }
-    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_analyze))  } },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

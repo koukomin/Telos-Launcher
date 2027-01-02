@@ -154,6 +154,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
     val type = c.type
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(if (isNew) stringResource(I18nR.string.hf_remote_new_connection, type.label) else c.name)  } },

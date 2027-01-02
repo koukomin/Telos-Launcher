@@ -717,6 +717,7 @@ fun StoreSettingsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
     val dailyLabel = stringResource(I18nR.string.hf_store_daily)
     val hoursLabel = { h: Int -> context.getString(I18nR.string.au_store_hours_short, h) }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { viewModel.setGlobal { it.copy(githubToken = token.trim()) }; onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_store_settings))  } },

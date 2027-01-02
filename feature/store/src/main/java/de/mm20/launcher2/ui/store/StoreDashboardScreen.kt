@@ -171,6 +171,7 @@ fun StoreDashboardScreen(
 
     pendingLinkImport?.let { preview ->
         TelosDialog(
+            scrollableBody = false,
             containerColor = virtualAppPopup(),
             onDismissRequest = viewModel::dismissLinkImport,
             title = { Text(stringResource(I18nR.string.store_link_confirm_title)) },
@@ -192,7 +193,7 @@ fun StoreDashboardScreen(
     }
 
     installationError?.let { error ->
-        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
+        TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_store_msg_install_failed))  } },
             text = { androidx.compose.foundation.text.selection.SelectionContainer {
                 Text(error, modifier = Modifier.verticalScroll(rememberScrollState()))

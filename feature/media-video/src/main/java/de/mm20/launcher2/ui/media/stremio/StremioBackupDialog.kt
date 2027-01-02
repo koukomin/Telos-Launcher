@@ -111,6 +111,7 @@ fun StremioBackupDialog(onDismiss: () -> Unit) {
     }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) close() },
         title = { Text(stringResource(I18nR.string.preference_screen_backup)) },

@@ -415,6 +415,7 @@ private fun VerdictIcon(blocked: Boolean) {
 private fun DetailDialog(rows: List<Pair<String, String>>, actions: List<LogAction>, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },

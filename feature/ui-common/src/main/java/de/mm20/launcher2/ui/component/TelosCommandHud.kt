@@ -182,6 +182,7 @@ fun TelosCommandHud(
     }
     if (helpOpen) {
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { helpOpen = false },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.help)) } },

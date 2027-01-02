@@ -98,6 +98,7 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
     )
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.nwg_new_title else I18nR.string.nwg_edit_title))  } },

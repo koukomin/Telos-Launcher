@@ -489,7 +489,7 @@ fun IncomingCallActions(rejectSms: String, answerStyle: String,
             }) { Text(stringResource(I18nR.string.hc_reject_sms)) }
         }
     }
-    if (remindOpen) TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { remindOpen = false },
+    if (remindOpen) TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = { remindOpen = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remind_me_to_call_back))  } },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             listOf(5, 15, 30, 60).forEach { minutes ->

@@ -159,6 +159,7 @@ fun StremioScreen(
     }
 
     if (showNetworkRules) TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { showNetworkRules = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_settings_rules))  } },

@@ -141,6 +141,7 @@ fun VideoServicesDialog(onDismiss: () -> Unit) {
     if (showTrakt) TraktDialog { showTrakt = false }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_video_services))  } },

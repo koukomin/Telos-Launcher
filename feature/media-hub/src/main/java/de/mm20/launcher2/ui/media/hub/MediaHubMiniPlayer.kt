@@ -348,6 +348,7 @@ fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },

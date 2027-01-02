@@ -534,6 +534,7 @@ fun NextDnsScreen() {
         Text("${state.profileId.orEmpty()} · ${target.second}\n${stringResource(if (target.first) I18nR.string.nd_allowlist else I18nR.string.nd_denylist)}\n${stringResource(I18nR.string.nd_intro)}")
     }, confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.delete(target.first, target.second); remove = null }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
     if (editRewrite) TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { editRewrite = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },
@@ -681,6 +682,7 @@ private fun EditDomainDialog(
     var domain by remember(initial) { mutableStateOf(initial) }
     var editAllow by remember(allow) { mutableStateOf(allow) }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },

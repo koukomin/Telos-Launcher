@@ -47,6 +47,7 @@ fun TelosPinnedActions(
     }
     if (editing) {
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = onDismiss,
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.action_more_actions)) } },

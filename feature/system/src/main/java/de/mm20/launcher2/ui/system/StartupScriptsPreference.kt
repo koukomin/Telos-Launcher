@@ -102,6 +102,7 @@ fun StartupScriptsPreference() {
     }
     editing?.let { id ->
         TelosDialog(
+            scrollableBody = false,
             containerColor = virtualAppPopup(),
             onDismissRequest = { editing = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.startup_scripts_title))  } },

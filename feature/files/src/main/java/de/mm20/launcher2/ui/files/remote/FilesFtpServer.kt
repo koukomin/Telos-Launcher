@@ -45,7 +45,7 @@ fun FilesFtpServerDialog(path: String, onDismiss: () -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { disposed.set(true); lifecycle.removeObserver(observer); pending.getAndSet(null)?.close(); server?.close() }
     }
-    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text("FTP")  } }, text = {
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text("FTP")  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(stringResource(I18nR.string.nf_ftp_scope))
             Text(path, Modifier.padding(vertical = 8.dp))

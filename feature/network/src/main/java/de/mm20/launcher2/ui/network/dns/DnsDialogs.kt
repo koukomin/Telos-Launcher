@@ -113,6 +113,7 @@ fun DnsServerForm(
     )
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.net_dns_form_add else I18nR.string.net_dns_form_edit))  } },
@@ -284,6 +285,7 @@ fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
     }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_nextdns))  } },

@@ -92,7 +92,7 @@ fun NetworkProxiesScreen() {
         var name by remember { mutableStateOf(editing?.name.orEmpty()) }; var host by remember { mutableStateOf(editing?.host.orEmpty()) }; var port by remember { mutableStateOf(editing?.port?.toString() ?: "1080") }
         var username by remember { mutableStateOf("") }; var password by remember { mutableStateOf("") }; var kind by remember { mutableStateOf(editing?.kind ?: ProxyKind.Socks5) }
         var ja3Fingerprint by remember { mutableStateOf(editing?.ja3Fingerprint.orEmpty()) }
-        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!busy) adding = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netproxy_title))  } },
+        TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = { if (!busy) adding = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netproxy_title))  } },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (editing != null) Text(stringResource(I18nR.string.netproxy_reenter_credentials), style = MaterialTheme.typography.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

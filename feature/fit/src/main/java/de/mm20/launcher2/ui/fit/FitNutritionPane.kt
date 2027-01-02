@@ -1097,6 +1097,7 @@ private fun QuickAddDialog(
     val hasInput = kcal > 0 || listOf(proteinText, carbsText, fatText, fiberText).any { it.isNotBlank() }
     val canSave = kcalValid && macrosValid && hasInput
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },

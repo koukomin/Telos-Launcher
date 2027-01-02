@@ -494,6 +494,7 @@ private fun RadioDashboardContent(
             )
         } else {
             TelosDialog(
+                scrollableBody = false,
                 containerColor = virtualAppPopup(),
                 onDismissRequest = { editTarget = null },
                 title = { TelosCyberHeading {  Text(stringResource(if (values.editMetadata || values.editStreamUrls) I18nR.string.hc_edit else I18nR.string.hc_rename_station))  } },

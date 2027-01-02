@@ -141,6 +141,7 @@ internal fun CompressDialog(vm: FilesViewModel, entries: List<FsEntry>, onDismis
     val mismatch = format.supportsPassword && password.isNotEmpty() && password != repeat
     val hide = if (visible) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation()
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au21_arch_compress))  } },
@@ -245,6 +246,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
 internal fun RootWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     var understood by remember { mutableStateOf(false) }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(BaseR.drawable.terminal_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) },
@@ -283,6 +285,7 @@ internal fun PropertiesDialog(vm: FilesViewModel, entry: FsEntry, onDismiss: () 
         if (entry.isDir) count = vm.childCount(entry)
     }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis)  } },

@@ -398,6 +398,7 @@ fun ContactsScreen(
             )
         }
         if (showAccounts) TelosDialog(
+            scrollableBody = false,
             containerColor = virtualAppPopup(),
             onDismissRequest = { showAccounts = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.contacts_accounts))  } },

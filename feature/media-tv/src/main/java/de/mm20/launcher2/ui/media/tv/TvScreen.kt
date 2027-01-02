@@ -1129,6 +1129,7 @@ private fun TvChannelDialog(vm: TvViewModel, channel: TvChannel?, onDismiss: () 
     var busy by remember { mutableStateOf(false) }
 
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = {
