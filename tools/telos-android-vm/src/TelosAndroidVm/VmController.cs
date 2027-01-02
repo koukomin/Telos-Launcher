@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Text;
 
 using NetText = Telos.AndroidVm.GuestNetworkText;
@@ -251,6 +252,8 @@ public sealed class VmController : IDisposable
 
         Vnc.EnableZlibCompression = cfg.EnableVncZlib;
         ActiveAccel = ProbeAccel(qemu);
+        if (PlatformInfo.IsWindows && ActiveAccel.StartsWith("tcg", StringComparison.OrdinalIgnoreCase))
+            Log?.Invoke("⚠ WHPX (Windows Hypervisor Platform) is not active on this PC — falling back to software emulation (tcg,thread=multi). Enable 'Windows Hypervisor Platform' in Windows Features and reboot for full speed.");
         var vncDisplay = Math.Clamp(cfg.VncPort - 5900, 0, 99);
         Log?.Invoke($"Starting {PlatformInfo.QemuBinaryName} ({PlatformInfo.HostRid}) · accel={ActiveAccel} · VNC=127.0.0.1:{cfg.VncPort} (zlib={cfg.EnableVncZlib})");
 
@@ -1823,14 +1826,52 @@ public sealed class VmController : IDisposable
         _ => ex.GetType().Name,
     };
 
+    [DllImport("WinHvPlatform.dll")]
+    private static extern int WHvGetCapability(
+        uint capabilityCode,
+        out int capabilityBuffer,
+        uint capabilityBufferSizeInBytes,
+        out uint writtenSizeInBytes);
+
+    private static bool IsWhpxAvailable()
+    {
+        if (!PlatformInfo.IsWindows) return false;
+        try
+        {
+            // WHvCapabilityCodeHypervisorPresent = 0x00000000
+            int hr = WHvGetCapability(0u, out int present, sizeof(int), out uint written);
+            return hr == 0 && written >= sizeof(int) && present != 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsHaxmInstalled()
+    {
+        if (!PlatformInfo.IsWindows) return false;
+        try
+        {
+            var sysDir = Environment.GetFolderPath(Environment.SpecialFolder.System);
+            return File.Exists(Path.Combine(sysDir, "drivers", "intelhaxm.sys"));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static string ProbeAccel(string qemu)
     {
         // -version exits before initializing an accelerator, and cannot prove
-        // acceleration is supported. Ask QEMU for its actual compiled options.
+        // acceleration is supported. Ask QEMU for its actual compiled options,
+        // then verify the host hypervisor is actually enabled.
+        string tcgFallback = Environment.ProcessorCount >= 2 ? "tcg,thread=multi" : "tcg";
         try
         {
             var result = HostToolProbe.Run(qemu, ["-accel", "help"], TimeSpan.FromSeconds(6));
-            if (!result.Succeeded) return "tcg";
+            if (!result.Succeeded) return tcgFallback;
             string listed = result.Combined;
             foreach (var accel in PlatformInfo.AccelCandidates)
             {
@@ -1840,11 +1881,23 @@ public sealed class VmController : IDisposable
                     try { using var device = File.Open("/dev/kvm", FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
                     catch { continue; }
                 }
+                else if (PlatformInfo.IsWindows && accel.StartsWith("whpx", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!IsWhpxAvailable()) continue;
+                }
+                else if (PlatformInfo.IsWindows && string.Equals(accel, "hax", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!IsHaxmInstalled()) continue;
+                }
+                else if (string.Equals(accel, "tcg", StringComparison.OrdinalIgnoreCase))
+                {
+                    return tcgFallback;
+                }
                 return accel;
             }
         }
         catch { }
-        return "tcg";
+        return tcgFallback;
     }
 
     private async Task WaitForTcpAsync(string host, int port, TimeSpan timeout, CancellationToken ct)
