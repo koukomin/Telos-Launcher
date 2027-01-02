@@ -1,0 +1,3 @@
+- fix(tv): sample loaded artwork through Coil result bitmap
+- fix(tv): favorites screen keeps only favorites, no recents shelf
+- fix(ui): one canonical search component, TV visual fixes, component audit
