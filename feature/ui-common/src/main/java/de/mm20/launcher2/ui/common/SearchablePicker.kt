@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.DockedSearchBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -163,52 +160,14 @@ fun SearchablePicker(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerSearchHeader(query: String, onQueryChange: (String) -> Unit) {
-    val colorSurface = MaterialTheme.colorScheme.surfaceContainerLow
-    DockedSearchBar(
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0.5f to colorSurface,
-                        0.5f to colorSurface.copy(alpha = 0f),
-                    )
-                )
-            }
-            .padding(bottom = 16.dp),
-        expanded = false,
-        onExpandedChange = {},
-        inputField = {
-            SearchBarDefaults.InputField(
-                leadingIcon = {
-                    Icon(
-                        painterResource(BaseR.drawable.search_24px),
-                        contentDescription = null
-                    )
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(
-                            modifier = Modifier.offset(16.dp),
-                            onClick = { onQueryChange("") },
-                        ) {
-                            Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.action_clear))
-                        }
-                    }
-                },
-                onSearch = {},
-                expanded = false,
-                onExpandedChange = {},
-                query = query,
-                onQueryChange = onQueryChange,
-                placeholder = {
-                    Text(stringResource(I18nR.string.search_bar_placeholder))
-                },
-            )
-        }
-    ) {
-    }
+    // Canonical search only: no DockedSearchBar variant in pickers.
+    de.mm20.launcher2.ui.component.TelosSearchBar(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = stringResource(I18nR.string.search_bar_placeholder),
+        modifier = Modifier.padding(bottom = 16.dp),
+        variant = de.mm20.launcher2.ui.component.TelosSearchVariant.Compact,
+    )
 }

@@ -80,14 +80,17 @@ val LocalTvCardInfo = compositionLocalOf { TvCardInfo() }
 
 /** Rounded tile with the channel logo; the first letter of the name when there is no logo or it fails to load */
 @Composable
-fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp, plate: Boolean = true) {
+fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 12.dp, plate: Boolean = true) {
     val context = LocalContext.current
     val candidates = remember(channel.id, channel.logoUrl, channel.name) {
         TvLogoFallbacks.candidates(channel.name, channel.id, channel.logoUrl)
     }
     var candidateIndex by remember(candidates) { mutableStateOf(0) }
     val resolved = candidates.getOrNull(candidateIndex)
-    val darkPlate = TvLogoFallbacks.needsDarkPlate(resolved)
+    // Plate follows the actual artwork: light/white logos get a dark plate,
+    // dark logos a light one. URL heuristics only seed the first frame.
+    var lightArtwork by remember(resolved) { mutableStateOf<Boolean?>(null) }
+    val darkPlate = lightArtwork ?: TvLogoFallbacks.needsDarkPlate(resolved)
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
@@ -124,6 +127,12 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
                 contentScale = ContentScale.Fit,
                 onError = {
                     if (candidates.getOrNull(candidateIndex) == resolved) candidateIndex++
+                },
+                onSuccess = { state ->
+                    val bitmap = (state.painter as? androidx.compose.ui.graphics.painter.BitmapPainter)?.bitmap
+                    if (bitmap != null && lightArtwork == null) {
+                        lightArtwork = logoArtworkIsLight(bitmap)
+                    }
                 },
                 modifier = Modifier.fillMaxSize().padding(horizontal = if (plate) 12.dp else 2.dp, vertical = if (plate) 8.dp else 2.dp),
             )
@@ -179,7 +188,6 @@ fun TvChannelCard(
     val offlineLabel = stringResource(I18nR.string.mrtv_tv_channel_offline)
     val optionsLabel = stringResource(I18nR.string.mrtv_tv_channel_options)
     val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val cardShape = MaterialTheme.shapes.small
     val info = LocalTvCardInfo.current
     val programmes = remember(info.key, channel.id) { info.nowNext(channel.id) }
     val nowTitle = programmes?.current?.title
@@ -209,60 +217,14 @@ fun TvChannelCard(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .then(
-                        if (playing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+                        if (playing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
                         else Modifier
                     ),
             ) {
-                TvLogo(channel, Modifier.fillMaxSize(), corner = 16.dp, plate = true)
-                if (offline) {
-                    TvStaticMini(Modifier.fillMaxSize().clip(cardShape).alpha(0.6f))
-                }
-                if (channel.isExtra) {
-                    val desc = stringResource(I18nR.string.au13_tvextra_marker_description)
-                    Text(
-                        stringResource(I18nR.string.au13_tvextra_marker),
-                        fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(4.dp)
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .background(MaterialTheme.colorScheme.secondaryContainer)
-                            .padding(horizontal = 4.dp, vertical = 1.dp)
-                            .semantics { contentDescription = desc },
-                    )
-                }
-                if (playing) {
-                    TvEqualizer(reduceAnimations, Modifier.align(Alignment.BottomStart).padding(4.dp))
-                }
-                if (favorite) {
-                    Text(
-                        "★",
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                            .padding(horizontal = 4.dp),
-                    )
-                }
-                val quality = channel.streams.firstOrNull()?.quality.orEmpty()
-                if (quality.isNotBlank()) {
-                    Text(
-                        quality,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp)
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
-                    )
-                }
+                TvLogo(channel, Modifier.fillMaxSize(), corner = 12.dp, plate = true)
                 val current = programmes?.current
                 if (current != null && current.stop > current.start) {
                     val done = ((System.currentTimeMillis() - current.start).toFloat() /
@@ -275,13 +237,37 @@ fun TvChannelCard(
                     }
                 }
             }
-            Text(
-                channel.name,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    channel.name,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (favorite) {
+                    Text("★", color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            val quality = channel.streams.firstOrNull()?.quality.orEmpty()
+            if (quality.isNotBlank() || channel.isExtra || offline) {
+                Text(
+                    listOfNotNull(
+                        quality.takeIf { it.isNotBlank() },
+                        if (channel.isExtra) stringResource(I18nR.string.au13_tvextra_marker) else null,
+                        if (offline) offlineLabel else null,
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (nowTitle != null) {
                 Text(
                     nowTitle,
@@ -318,4 +304,25 @@ fun TvChannelCard(
             }
         }
     }
+}
+
+/** True when the opaque pixels of a logo are mostly light (white lettering). */
+internal fun logoArtworkIsLight(bitmap: androidx.compose.ui.graphics.ImageBitmap): Boolean {
+    val w = bitmap.width; val h = bitmap.height
+    if (w == 0 || h == 0) return false
+    val pixels = IntArray(w * h)
+    bitmap.readPixels(pixels)
+    var opaque = 0; var light = 0
+    var i = 0
+    while (i < pixels.size) {
+        val px = pixels[i]
+        val alpha = (px ushr 24) and 0xFF
+        if (alpha > 128) {
+            opaque++
+            val r = (px ushr 16) and 0xFF; val g = (px ushr 8) and 0xFF; val b = px and 0xFF
+            if (0.299f * r + 0.587f * g + 0.114f * b > 180f) light++
+        }
+        i += 16 // sample every 16th pixel; logos are flat artwork
+    }
+    return opaque > 0 && light.toFloat() / opaque > 0.6f
 }

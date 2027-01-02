@@ -57,15 +57,26 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Modern pill shaped search field used by all Telos apps. Intentionally
- * separate from [SearchBar], the launcher home bar with style/level
- * transitions and wallpaper-aware colors.
+ * The ONE canonical Telos search field. Every search surface in Telos goes
+ * through this component so height, shape, container, icon, clear button and
+ * focus ring are identical in all four theme styles; screens must not build
+ * their own search pill from TextField/BasicTextField/DockedSearchBar.
+ *
+ * Variants exist only for real behaviour differences, never for looks:
+ * - [TelosSearchVariant.InApp]: default in-app pill (56dp, own padding).
+ * - [TelosSearchVariant.Compact]: title-slot / picker header (48dp touch
+ *   target, no outer padding).
+ * The launcher home bar ([SearchBar]) keeps its wallpaper/level behaviour
+ * but mirrors these exact visual tokens (pill shape, 56dp, bodyLarge,
+ * 22dp icon) so it reads as the same component.
  *
  * @param leading replaces the search icon
  * @param trailing extra actions (filter, sort, mic ...) shown after the clear button
  * @param filters filter chips below the pill. Emit chips directly: this component
  * owns the scrolling row; a nested horizontal scroller receives unbounded width.
  */
+enum class TelosSearchVariant { InApp, Compact }
+
 @Composable
 fun TelosSearchBar(
     value: String,
@@ -79,17 +90,23 @@ fun TelosSearchBar(
     filters: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     onFocusChanged: (Boolean) -> Unit = {},
+    variant: TelosSearchVariant = TelosSearchVariant.InApp,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val compact = variant == TelosSearchVariant.Compact
+    Column(
+        modifier.fillMaxWidth()
+            .then(if (compact) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    ) {
         SearchPill(
-            value, onValueChange, placeholder, Modifier.fillMaxWidth(), 56.dp,
+            value, onValueChange, placeholder, Modifier.fillMaxWidth(),
+            if (compact) 48.dp else 56.dp,
             autoFocus, onSearch, leading, trailing, enabled, onFocusChanged,
         )
         if (filters != null) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .padding(top = if (compact) 4.dp else 8.dp)
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -99,7 +116,9 @@ fun TelosSearchBar(
 }
 
 /**
- * Compact variant (44dp, no horizontal padding) for the title slot of a TopAppBar.
+ * Compact title-slot search. Thin alias for [TelosSearchBar] with
+ * [TelosSearchVariant.Compact] so existing callers keep compiling while
+ * there is exactly one implementation.
  */
 @Composable
 fun TelosSearchTopBar(
@@ -114,24 +133,20 @@ fun TelosSearchTopBar(
     filters: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     onFocusChanged: (Boolean) -> Unit = {},
-) {
-    Column(modifier.fillMaxWidth()) {
-        SearchPill(
-            value, onValueChange, placeholder, Modifier.fillMaxWidth(), 44.dp,
-            autoFocus, onSearch, leading, trailing, enabled, onFocusChanged,
-        )
-        if (filters != null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) { filters() }
-        }
-    }
-}
+) = TelosSearchBar(
+    value = value,
+    onValueChange = onValueChange,
+    placeholder = placeholder,
+    modifier = modifier,
+    autoFocus = autoFocus,
+    onSearch = onSearch,
+    leading = leading,
+    trailing = trailing,
+    filters = filters,
+    enabled = enabled,
+    onFocusChanged = onFocusChanged,
+    variant = TelosSearchVariant.Compact,
+)
 
 @Composable
 private fun SearchPill(

@@ -139,7 +139,7 @@ fun TvSegmentedControl(
     )
     val indicator = MaterialTheme.colorScheme.primaryContainer
     Row(
-        modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp)
+        modifier.fillMaxWidth().height(48.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .drawWithContent {
@@ -159,16 +159,17 @@ fun TvSegmentedControl(
             val active = i == selected
             Row(
                 Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
-                    .clickable(role = Role.Tab) { onSelect(i) }.padding(horizontal = 8.dp, vertical = 8.dp),
+                    .clickable(role = Role.Tab) { onSelect(i) }.padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(icons[i]), null,
                     tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.size(16.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                     color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp))
+                    modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -193,13 +194,12 @@ fun TvHeroCard(
             .shadow(3.dp, shape)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(tint, MaterialTheme.colorScheme.surfaceContainerHigh)))
-            .aspectRatio(16f / 9f)
             .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onPlay),
     ) {
         TvLogo(
             channel,
-            Modifier.align(Alignment.Center).padding(bottom = 36.dp).size(96.dp),
-            corner = 24.dp,
+            Modifier.align(Alignment.TopEnd).padding(16.dp).width(112.dp).height(64.dp),
+            corner = 12.dp,
         )
         Row(
             Modifier
@@ -220,7 +220,7 @@ fun TvHeroCard(
             )
         }
         Row(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp),
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 96.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {

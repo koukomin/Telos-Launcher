@@ -9,6 +9,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,9 +55,10 @@ import org.koin.compose.koinInject
 
 /**
  * Launcher home search bar: style/level transitions, wallpaper-aware colors,
- * menu/actions slots and private-keyboard support. This is intentionally
- * separate from [TelosSearchBar], the in-app pill field used inside Telos
- * apps; unifying them would drop launcher-specific behavior.
+ * menu/actions slots and private-keyboard support. Behaviour stays launcher-
+ * specific, but the visual tokens mirror the one canonical [TelosSearchBar]
+ * exactly (pill shape, 56dp row, 22dp icon, bodyLarge) so home and in-app
+ * search read as the same component in every theme style.
  */
 @Composable
 fun SearchBar(
@@ -145,6 +148,7 @@ fun SearchBar(
             .alpha(opacity),
         backgroundOpacity = backgroundOpacity,
         elevation = elevation,
+        shape = CircleShape,
         contentColor = resolvedContentColor
     ) {
         CompositionLocalProvider(
@@ -154,7 +158,7 @@ fun SearchBar(
                 verticalArrangement = if (reverse) Arrangement.BottomReversed else Arrangement.Top
             ) {
                 Row(
-                    modifier = Modifier.heightIn(min = de.mm20.launcher2.ui.layout.UiSpacing.TouchTarget),
+                    modifier = Modifier.heightIn(min = 56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -163,7 +167,8 @@ fun SearchBar(
                                 onClick = onFocus,
                                 onClickLabel = context.getString(I18nR.string.search_bar_placeholder),
                             )
-                            .padding(12.dp),
+                            .padding(start = 16.dp, end = 12.dp)
+                            .size(22.dp),
                         painter = painterResource(BaseR.drawable.search_24px),
                         contentDescription = stringResource(I18nR.string.search_bar_placeholder),
                         tint = resolvedContentColor
@@ -181,7 +186,7 @@ fun SearchBar(
                                 .semantics {
                                     contentDescription = context.getString(I18nR.string.search_bar_placeholder)
                                 },
-                            textStyle = MaterialTheme.typography.titleMedium.copy(
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = resolvedContentColor
                             ),
                             singleLine = true,
