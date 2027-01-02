@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">開啟 Telos System：隱私盾與內建 Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">已啟用</string>
     <string name="security_hub_grant_privs">授予特權權限</string>
     <string name="security_hub_revoke_privs">撤銷特權權限</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">@string/menu_force_stop</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>

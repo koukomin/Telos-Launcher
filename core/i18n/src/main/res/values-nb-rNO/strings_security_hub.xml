@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Åpner Telos System: personvernskjold og innebygd Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">@string/dl_tab_active</string>
     <string name="security_hub_grant_privs">Gi privilegerte tillatelser</string>
     <string name="security_hub_revoke_privs">Tilbakekall privilegerte tillatelser</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">@string/menu_force_stop</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>

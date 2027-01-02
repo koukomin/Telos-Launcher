@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Opent Telos System: privacyschild en ingebouwde Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">Actief</string>
     <string name="security_hub_grant_privs">Bevoorrechte rechten geven</string>
     <string name="security_hub_revoke_privs">Bevoorrechte rechten intrekken</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">Toestaan</string>
+    <string name="security_hub_force_stop">Geforceerd stoppen</string>
+    <string name="security_hub_scrub_off">Uit</string>
     </resources>

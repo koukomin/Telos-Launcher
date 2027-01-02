@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
+<string name="security_hub_summary">Aperi Telos System: scuto de confidentialitate e Shizuku integrate</string>
     <string name="security_hub_active">Active</string>
     <string name="security_hub_grant_privs">Concede permissiones privilegiate</string>
     <string name="security_hub_revoke_privs">Revoca permissiones privilegiate</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">Fortiar arresto</string>
+    <string name="security_hub_scrub_off">Disactivate</string>
     </resources>
