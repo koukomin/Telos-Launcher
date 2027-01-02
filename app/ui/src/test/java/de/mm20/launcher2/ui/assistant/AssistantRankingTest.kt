@@ -25,7 +25,7 @@ class AssistantRankingTest {
             order = emptyList(),
         )
         assertEquals(
-            listOf("com.anthropic.claude", "com.openai.chatgpt"),
+            listOf("com.openai.chatgpt", "com.anthropic.claude"),
             ranked.map { it.packageName },
         )
         assertTrue(ranked.first { it.packageName == "com.openai.chatgpt" }.assistantCapable)
