@@ -1,0 +1,1 @@
+- refactor(deps): centralize dependency versions in version catalogs
