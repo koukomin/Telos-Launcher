@@ -32,6 +32,7 @@ import de.mm20.launcher2.services.health.HealthTrendRepository
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal enum class FitTrendMetric { Energy, Protein, Weight, Steps, Sleep }
 internal data class FitTrendHistory(
@@ -182,7 +183,7 @@ internal fun FitTrendsPane(
     })
     weightEntry?.let { current ->
         val amount = FitServing.amount(current, max = 500.0)?.takeIf { it >= 1.0 }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { weightEntry = null },
             title = { Text(stringResource(I18nR.string.fit_weight)) },

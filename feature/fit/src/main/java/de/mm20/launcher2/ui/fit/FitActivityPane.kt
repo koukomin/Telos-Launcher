@@ -28,6 +28,7 @@ import java.time.format.FormatStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitActivityPane(
@@ -189,7 +190,8 @@ internal fun FitActivityPane(
     if (progress) FitStrengthProgress(repository) { progress = false }
     if (gps) FitGpsPane { gps = false }
     if (route != null) {
-        AlertDialog(
+        TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { routeId = null }, containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.fit_gps_workout)) },
             text = {
@@ -203,7 +205,7 @@ internal fun FitActivityPane(
                 { TextButton(onClick = { confirmDelete = true }) { Text(stringResource(I18nR.string.fit_delete_route)) } }
             },
         )
-        if (confirmDelete) AlertDialog(
+        if (confirmDelete) TelosDialog(
             onDismissRequest = { confirmDelete = false }, containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.fit_delete_route)) },
             confirmButton = { TextButton(onClick = {
@@ -236,7 +238,7 @@ internal fun FitActivityPane(
 internal fun FitStepGoalDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var text by rememberSaveable(initial) { mutableStateOf(initial.toString()) }
     val value = text.toIntOrNull()?.takeIf { it in 500..100_000 }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_goals)) },

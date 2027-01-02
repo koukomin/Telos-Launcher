@@ -36,6 +36,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -> Unit) {
@@ -74,7 +75,7 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
         return
     }
     if (discardDraft && savedDraft != null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { discardDraft = false },
             title = { Text(stringResource(I18nR.string.fit_discard_workout)) },
@@ -90,7 +91,7 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
         return
     }
     deleting?.let { id ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(I18nR.string.cfit_fit_delete_entry_title,
                 routines.firstOrNull { it.id == id }?.title.orEmpty())) },
@@ -109,7 +110,8 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
         )
         return
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (inspection == null) onDismiss() else inspection = null },
         title = { Text(inspected?.title ?: stringResource(I18nR.string.fit_training)) },
         containerColor = virtualAppPopup(),
@@ -217,7 +219,8 @@ private fun FitRoutineEditor(existing: FitRoutine?, repository: FitJournalReposi
     fun change(index: Int, move: FitDraftMove) {
         encodedMoves = Json.encodeToString(codec, moves.mapIndexed { i, old -> if (i == index) move else old })
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(if (existing == null) I18nR.string.fit_new_routine else I18nR.string.fit_edit_routine)) },
         containerColor = virtualAppPopup(),
@@ -341,7 +344,8 @@ private fun FitTrainingSession(
             finally { busy = false }
         }
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) close() },
         title = { Text(routine.title) },
         containerColor = virtualAppPopup(),
@@ -432,7 +436,7 @@ private fun FitTrainingSession(
         },
         dismissButton = { TextButton(enabled = !busy, onClick = ::close) { Text(stringResource(I18nR.string.close)) } },
     )
-    if (confirmFinish) AlertDialog(
+    if (confirmFinish) TelosDialog(
         onDismissRequest = { confirmFinish = false }, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_finish_partial_title)) },
         text = { Text(stringResource(I18nR.string.fit_finish_partial_body, completed.size, sets.size)) },

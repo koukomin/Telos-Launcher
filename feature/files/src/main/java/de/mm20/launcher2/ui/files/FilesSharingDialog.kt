@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Telos Drop: P2P Wi-Fi File Transfer with instant QR code scanning and direct web download. */
 @Composable
@@ -46,7 +47,7 @@ fun FilesSharingDialog(path: String, onDismiss: () -> Unit) {
         onDispose { disposed.set(true); pending.getAndSet(null)?.close(); lifecycle.removeObserver(observer); server?.close(); server = null }
     }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = {

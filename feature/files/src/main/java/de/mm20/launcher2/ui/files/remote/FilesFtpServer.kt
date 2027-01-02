@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun FilesFtpServerDialog(path: String, onDismiss: () -> Unit) {
@@ -44,7 +45,7 @@ fun FilesFtpServerDialog(path: String, onDismiss: () -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { disposed.set(true); lifecycle.removeObserver(observer); pending.getAndSet(null)?.close(); server?.close() }
     }
-    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text("FTP")  } }, text = {
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text("FTP")  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(stringResource(I18nR.string.nf_ftp_scope))
             Text(path, Modifier.padding(vertical = 8.dp))

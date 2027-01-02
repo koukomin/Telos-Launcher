@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -60,6 +59,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Serializable
 data object NetworkScanRoute : NavKey
@@ -127,9 +127,7 @@ fun NetworkScanScreen() {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Intro Card
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -156,9 +154,7 @@ fun NetworkScanScreen() {
                 }
 
                 // Bypass VPN Toggle
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -193,9 +189,7 @@ fun NetworkScanScreen() {
                 }
 
                 // Subnet Scan Controls
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             stringResource(I18nR.string.net_scan_subnet),
@@ -411,10 +405,7 @@ fun NetworkScanScreen() {
                 Spacer(Modifier.height(8.dp))
 
                 // Quintz Wi-Fi Band Steering & BSSID Pinning
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = stringResource(I18nR.string.netui_b_scan_wifi_title),
@@ -494,10 +485,7 @@ fun NetworkScanScreen() {
                 }
 
                 // Ping Section
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             stringResource(I18nR.string.net_ping_title),

@@ -30,6 +30,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.services.speech.DocumentScanEngine
 import de.mm20.launcher2.services.speech.CameraOcrModels
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Composable
 fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -54,7 +56,7 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
     LaunchedEffect(saved) { if (saved > previousSaved) Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show(); previousSaved = saved }
 
     pendingRemovePage?.let { (pageId, pageIndex) ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pendingRemovePage = null },
             title = { Text(stringResource(I18nR.string.pdft_remove)) },
@@ -98,7 +100,7 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
                         }
                     }
                     itemsIndexed(pages, key = { _, page -> page.id }) { index, page ->
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 val preview by produceState<Bitmap?>(null, page) {
                                     value = withContext(Dispatchers.IO) { runCatching {
@@ -170,7 +172,7 @@ fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, o
     if (languagePicker) {
         var search by remember { mutableStateOf("") }
         val options = remember(search) { CameraOcrModels.languages.filter { it.name.contains(search, true) || it.code.contains(search, true) }.sortedBy { it.name } }
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { languagePicker = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.camera_scan_ocr))  } },
+        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { languagePicker = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.camera_scan_ocr))  } },
             text = { Column {
                 Text(stringResource(I18nR.string.camera_scan_ocr_hint))
                 OutlinedTextField(search, { search = it }, label = { Text(stringResource(I18nR.string.au12_tvui_languages)) }, modifier = Modifier.fillMaxWidth())

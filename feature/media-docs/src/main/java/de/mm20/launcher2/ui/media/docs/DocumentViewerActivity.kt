@@ -51,7 +51,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -140,6 +139,7 @@ import de.mm20.launcher2.services.files.pdf.PdfFontFallback
 import de.mm20.launcher2.services.files.pdf.PdfGlyph
 import de.mm20.launcher2.services.files.pdf.PdfSource
 import de.mm20.launcher2.services.files.pdf.Bookmark
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private const val TEXT_EDIT_LIMIT = 2 * 1024 * 1024
 
@@ -695,7 +695,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     }
 
     if (confirmDiscard && (office != null || editing)) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmDiscard = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_discard_title))  } },
@@ -745,7 +745,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 Result.failure(failure)
             }
         }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showBookmarks = false },
             title = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) },
@@ -776,7 +776,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
             input.trim().toIntOrNull()?.let { p -> showJump = false; scope.launch { pdfList.animateScrollToItem((p - 1).coerceIn(0, pdf.count - 1)) } }
             Unit
         }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showJump = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_go_to_page))  } },
@@ -815,7 +815,7 @@ private fun PdfSearchDialog(
             results = found; noText = !searcher.hasText; busy = false
         }
     }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_search_pdf))  } },

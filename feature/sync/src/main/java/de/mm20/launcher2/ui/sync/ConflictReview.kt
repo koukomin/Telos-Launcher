@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun ConflictSelector(value: Conflict, change: (Conflict) -> Unit) {
@@ -77,7 +78,8 @@ fun ConflictReview(job: SyncJob, entry: PreviewEntry, dismiss: () -> Unit, apply
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { failure = syncFailure(e) }
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = dismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.tsync_file_details)) },
         text = {

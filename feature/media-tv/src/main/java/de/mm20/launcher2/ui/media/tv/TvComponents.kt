@@ -221,14 +221,14 @@ fun TvChannelCard(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .then(
-                        if (playing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                        if (playing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
                         else Modifier
                     ),
             ) {
-                TvLogo(channel, Modifier.fillMaxSize(), corner = 12.dp, plate = true)
+                TvLogo(channel, Modifier.fillMaxSize(), corner = 0.dp, plate = true)
                 val current = programmes?.current
                 if (current != null && current.stop > current.start) {
                     val done = ((System.currentTimeMillis() - current.start).toFloat() /

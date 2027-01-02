@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -64,6 +63,7 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.MediaFrame
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.
@@ -170,7 +170,8 @@ fun StoreDashboardScreen(
     }
 
     pendingLinkImport?.let { preview ->
-        AlertDialog(
+        TelosDialog(
+            scrollableBody = false,
             containerColor = virtualAppPopup(),
             onDismissRequest = viewModel::dismissLinkImport,
             title = { Text(stringResource(I18nR.string.store_link_confirm_title)) },
@@ -192,7 +193,7 @@ fun StoreDashboardScreen(
     }
 
     installationError?.let { error ->
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
+        TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_store_msg_install_failed))  } },
             text = { androidx.compose.foundation.text.selection.SelectionContainer {
                 Text(error, modifier = Modifier.verticalScroll(rememberScrollState()))

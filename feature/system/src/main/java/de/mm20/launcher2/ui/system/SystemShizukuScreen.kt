@@ -32,11 +32,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -91,6 +89,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Composable
 fun SystemShizukuTab() {
@@ -254,7 +254,7 @@ fun SystemShizukuTab() {
     }
 
     if (showDevOptsDialog) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showDevOptsDialog = false },
             title = { Text(stringResource(I18nR.string.telos_shizuku_devopts_dialog_title)) },
@@ -278,7 +278,7 @@ fun SystemShizukuTab() {
     }
 
     if (showStopConfirm) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showStopConfirm = false },
             title = { Text(stringResource(I18nR.string.sysui_a_shizuku_stop_confirm_title)) },
@@ -312,7 +312,7 @@ fun SystemShizukuTab() {
     }
 
     if (showShellConfirm) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showShellConfirm = false },
             title = { Text(stringResource(I18nR.string.sysui_a_shell_confirm_title)) },
@@ -370,16 +370,9 @@ fun SystemShizukuTab() {
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium)) {
         // 1. Hero Status Card with Single Primary Start/Stop Control
         item {
-            Card(
-                modifier = Modifier
+            TelosCard(modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(UiRadius.Large),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (running) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-            ) {
+                    .fillMaxWidth(), shape = RoundedCornerShape(UiRadius.Large), containerColor = if (running) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(
                     Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),

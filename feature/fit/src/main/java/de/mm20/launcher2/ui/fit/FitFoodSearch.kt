@@ -25,6 +25,7 @@ import java.text.NumberFormat
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun CatalogSearchDialog(
@@ -135,7 +136,8 @@ internal fun CatalogSearchDialog(
         else -> I18nR.string.fit_food_search_title
     }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (selected != null) selected = null else onDismiss() },
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(title)) } },
@@ -306,7 +308,8 @@ internal fun FitNutritionDetails(
     entryCount: Int = 0,
     onEdit: (() -> Unit)? = null,
 ) {
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(meal?.name ?: stringResource(I18nR.string.fit_nutrition)) },

@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -79,6 +78,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private enum class RecentsFilter {
     All, Today, Missed, Incoming, Outgoing, Rejected, TalkTime
@@ -335,7 +335,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
             }
         }
         pendingDelete?.let { group ->
-            AlertDialog(
+            TelosDialog(
                 onDismissRequest = { pendingDelete = null },
                 containerColor = virtualAppPopup(),
                 title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_calls_confirm)) } },

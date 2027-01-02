@@ -63,6 +63,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun CallScreen(
@@ -277,7 +278,7 @@ fun CallScreen(
             var draft by remember(state.number) {
                 mutableStateOf(notesMap[state.number].orEmpty())
             }
-            AlertDialog(
+            TelosDialog(
                 onDismissRequest = { showNotes = false },
                 containerColor = virtualAppPopup(),
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_call_note))  } },
@@ -488,7 +489,7 @@ fun IncomingCallActions(rejectSms: String, answerStyle: String,
             }) { Text(stringResource(I18nR.string.hc_reject_sms)) }
         }
     }
-    if (remindOpen) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { remindOpen = false },
+    if (remindOpen) TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = { remindOpen = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remind_me_to_call_back))  } },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             listOf(5, 15, 30, 60).forEach { minutes ->

@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.media.stremio
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun StremioProfilesMenuItems(vm: StremioViewModel, onCloseMenu: () -> Unit, onShowSheet: () -> Unit) {
@@ -30,7 +30,7 @@ fun StremioProfilesDialog(vm: StremioViewModel, onDismiss: () -> Unit) {
     var names by remember { mutableStateOf(vm.localProfileNames()) }
     var active by remember { mutableStateOf(vm.activeLocalProfile()) }
     var draft by remember { mutableStateOf("") }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { Text("${stringResource(I18nR.string.au22_stremio_profiles)} (${names.size}/${StremioPlusPreferences.MAX_PROFILES})") },

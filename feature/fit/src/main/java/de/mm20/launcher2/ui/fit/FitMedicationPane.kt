@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitMedicationPane(
@@ -47,7 +48,7 @@ internal fun FitMedicationPane(
         // The entry was removed while its editor was open: say so instead of
         // silently turning the editor into an "add medication" form.
         if (editing!!.isNotEmpty() && editingItem == null) {
-            AlertDialog(
+            TelosDialog(
                 onDismissRequest = { editing = null },
                 containerColor = virtualAppPopup(),
                 title = { Text(stringResource(I18nR.string.cfit_fit_med_not_found)) },
@@ -67,7 +68,8 @@ internal fun FitMedicationPane(
         return
     }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(I18nR.string.fit_medication_title)) },
         containerColor = virtualAppPopup(),
@@ -206,7 +208,8 @@ private fun MedicationEditor(
             runCatching { context.startActivity(intent) }
         }
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(if (item == null) I18nR.string.fit_add_medication else I18nR.string.edit)) },
@@ -244,7 +247,7 @@ private fun MedicationEditor(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
-    if (confirmRemove && onRemove != null) AlertDialog(
+    if (confirmRemove && onRemove != null) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { confirmRemove = false },
         title = { Text(stringResource(I18nR.string.hc_delete)) },

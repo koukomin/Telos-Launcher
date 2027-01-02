@@ -91,6 +91,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * Fixed chrome colours for an arbitrary camera preview, not wallpaper/theme colours.
@@ -545,7 +546,8 @@ private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     detectedCode?.let { code ->
         val action = remember(code) { cameraCodeAction(code) }
         val webAddress = action.web
-        AlertDialog(
+        TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { detectedCode = null },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.camera_scan_code))  } },

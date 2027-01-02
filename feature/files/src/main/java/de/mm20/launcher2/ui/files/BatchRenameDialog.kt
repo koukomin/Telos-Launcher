@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.helper.BatchNames
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun BatchRenameDialog(vm: FilesViewModel, items: List<FsEntry>, onDismiss: () -> Unit) {
@@ -29,7 +30,8 @@ internal fun BatchRenameDialog(vm: FilesViewModel, items: List<FsEntry>, onDismi
             BatchNames.plan(items.map { BatchNames.Input(it.name, it.isDir) }, pattern, first, find, replacement, regex)
         }.getOrNull()
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_batch_rename))  } },

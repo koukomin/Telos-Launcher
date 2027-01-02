@@ -30,7 +30,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +62,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Preview and editor of an Office document. */
 @Composable
@@ -291,7 +291,7 @@ private fun SheetView(c: OfficeController) {
         val formula = sheet.formula(r, col)
         val initial = if (formula != null && sheet.formulaEditable) formula else sheet.value(r, col)
         var text by remember(r, col, index) { mutableStateOf(initial) }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { editCell = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_edit_cell, colName(col) + (r + 1)))  } },

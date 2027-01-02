@@ -11,7 +11,6 @@ import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import de.mm20.launcher2.comms.media.video.VideoItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** One file that would move, and the media store folder it would move to */
 private data class OrganizeMove(val item: VideoItem, val target: String, val series: Boolean)
@@ -82,7 +82,7 @@ fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { onClose(false) },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },
@@ -120,7 +120,7 @@ fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> Unit) {
     }
     if (moves == null) return
     if (moves.isEmpty()) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { onClose(false) },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },
@@ -131,7 +131,7 @@ fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> Unit) {
     }
     val films = moves.count { !it.series }
     val episodes = moves.count { it.series }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { onClose(false) },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },

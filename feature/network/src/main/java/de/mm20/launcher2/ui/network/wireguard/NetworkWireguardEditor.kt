@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +41,7 @@ import de.mm20.launcher2.network.api.WgPeer
 import de.mm20.launcher2.network.api.WireguardConfig
 import de.mm20.launcher2.network.api.WireguardController
 import kotlinx.coroutines.launch
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private class PeerDraft(p: WgPeer) {
     var publicKey by mutableStateOf(p.publicKey)
@@ -97,7 +97,8 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
         hopVia = hopVia,
     )
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.nwg_new_title else I18nR.string.nwg_edit_title))  } },
@@ -171,13 +172,13 @@ fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: WireguardContr
         },
     )
 
-    confirmRemovePeer?.let { peerIndex -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemovePeer = null },
+    confirmRemovePeer?.let { peerIndex -> TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemovePeer = null },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_peer_remove_title)) } },
         text = { Text(stringResource(I18nR.string.bnext_peer_remove_body, peerIndex + 1)) },
         confirmButton = { TextButton(onClick = { if (peerIndex in peers.indices && peers.size > 1) peers.removeAt(peerIndex); confirmRemovePeer = null }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { confirmRemovePeer = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
     if (confirmDelete) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nwg_delete))  } },

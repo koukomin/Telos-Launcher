@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitRecipeBuilder(
@@ -46,7 +47,8 @@ internal fun FitRecipeBuilder(
             encoded = FitDiary.encodeMeals(ingredients.map { if (it.id == meal.id) meal else it })
             editingId = null
         })
-    } else AlertDialog(
+    } else TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (existing == null) I18nR.string.fit_create_recipe else I18nR.string.edit)) },
         containerColor = virtualAppPopup(),
@@ -118,7 +120,8 @@ internal fun FitRecipeLogDialog(
     val portion = remember(recipe, day, category, servingCount) {
         servingCount?.let { FitServing.recipeMeal(recipe, it, day, category) }
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(recipe.name) },
         containerColor = virtualAppPopup(),

@@ -45,7 +45,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import androidx.compose.material3.AlertDialog
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.sms.BlockedMessage
 import de.mm20.launcher2.comms.sms.BlockedMessages
@@ -102,6 +101,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.sms.ScheduledSmsStore
 import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** The kept messages of blocked numbers, and the blocked numbers with a way to unblock them */
 @Composable
@@ -222,7 +222,7 @@ fun BlockedMessagesView(onBack: () -> Unit) {
         }
     }
     pendingDelete?.let { m ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { if (busyKey == null) pendingDelete = null },
             containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.messages_delete_blocked_confirm)) },
@@ -766,7 +766,7 @@ fun MessagesScreen(
     }
 
     pendingDelete?.let { conversation ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { if (!deleteBusy) pendingDelete = null },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_conversation)) } },
@@ -790,7 +790,7 @@ fun MessagesScreen(
 
     if (newMessage) {
         var number by remember { mutableStateOf("") }
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { newMessage = false },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_new_message))  } },

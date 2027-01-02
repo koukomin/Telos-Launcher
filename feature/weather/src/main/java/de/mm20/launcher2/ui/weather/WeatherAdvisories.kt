@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +38,7 @@ import de.mm20.launcher2.weather.NationalWeatherAdvisory
 import de.mm20.launcher2.weather.loadNationalWeatherAdvisories
 import kotlinx.coroutines.CancellationException
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun WeatherAdvisoriesSection(point: LatLon?) {
@@ -75,7 +75,7 @@ internal fun WeatherAdvisoriesSection(point: LatLon?) {
                     Result.failure(e)
                 }
             }
-            AlertDialog(
+            TelosDialog(
                 onDismissRequest = { showAdvisories = false },
                 title = { Text(stringResource(I18nR.string.all2_weather_nws_title)) },
                 text = {
