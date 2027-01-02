@@ -133,6 +133,14 @@ fun HelpDashboardScreen() {
                         )
                     }
                 }
+                item(key = "ch-advanced") {
+                    ChapterCard(
+                        title = stringResource(I18nR.string.adv_title),
+                        summary = stringResource(I18nR.string.adv_subtitle),
+                        accent = telosAccentFor(2),
+                        onClick = { backStack.add(AdvancedHelpRoute) },
+                    )
+                }
                 if (showSettings) {
                     item(key = "ch-settings") {
                         ChapterCard(

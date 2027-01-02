@@ -721,6 +721,34 @@ class UiSettings internal constructor(
         }
     }
 
+    val onboardingState
+        get() = launcherDataStore.data.map { it.home.onboardingState }.distinctUntilChanged()
+
+    val onboardingStep
+        get() = launcherDataStore.data.map { it.home.onboardingStep }.distinctUntilChanged()
+
+    val onboardingSkippedSteps
+        get() = launcherDataStore.data.map { it.home.onboardingSkippedSteps }.distinctUntilChanged()
+
+    val onboardingPreviousLook
+        get() = launcherDataStore.data.map { it.home.onboardingPreviousLook }.distinctUntilChanged()
+
+    fun setOnboarding(state: String, step: Int, preset: String? = null, skipped: List<String>? = null) {
+        launcherDataStore.update {
+            it.copy(home = it.home.copy(
+                onboardingState = state,
+                onboardingStep = step,
+                onboardingPreset = preset ?: it.home.onboardingPreset,
+                onboardingSkippedSteps = skipped ?: it.home.onboardingSkippedSteps,
+                helpIntroShown = state == "completed" || state == "skipped" || it.home.helpIntroShown,
+            ))
+        }
+    }
+
+    fun setOnboardingPreviousLook(encoded: String) {
+        launcherDataStore.update { it.copy(home = it.home.copy(onboardingPreviousLook = encoded)) }
+    }
+
     val homeScreenPageCount
         get() = launcherDataStore.data.map {
             it.home.homeScreenPageCount

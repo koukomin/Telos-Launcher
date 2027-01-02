@@ -173,6 +173,16 @@ data class HomeGroup(
     val widgetsTutorialShown: Boolean = false,
     /** False until the user accepts or skips the one-time Help intro on the home screen. */
     val helpIntroShown: Boolean = false,
+    /** Onboarding lifecycle: not_started | in_progress | skipped | completed. */
+    val onboardingState: String = "not_started",
+    /** Last onboarding step index, so setup can resume where it stopped. */
+    val onboardingStep: Int = 0,
+    /** Applied curated preset id (calm/monochrome/liquid/minimal/productivity), empty = none. */
+    val onboardingPreset: String = "",
+    /** Steps the user explicitly skipped; shown as incomplete in the finish summary. */
+    val onboardingSkippedSteps: List<String> = emptyList(),
+    /** Encoded previous look (theme prefs) so a preset apply can be undone. */
+    val onboardingPreviousLook: String = "",
     /** 1 = the single, original home screen (default, matches all prior behavior). Up to 9
      * enables extra swipeable pages to the right, each an independent widget area. */
     val homeScreenPageCount: Int = 1,
