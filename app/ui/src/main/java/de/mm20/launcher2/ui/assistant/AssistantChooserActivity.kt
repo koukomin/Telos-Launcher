@@ -90,7 +90,7 @@ open class AssistantChooserActivity : BaseActivity() {
                             onTelosSearch = {
                                 startActivity(
                                     Intent().setComponent(
-                                        ComponentName(this, AssistantActivity::class.java),
+                                        ComponentName(this@AssistantChooserActivity, AssistantActivity::class.java),
                                     ),
                                 )
                                 finish()
