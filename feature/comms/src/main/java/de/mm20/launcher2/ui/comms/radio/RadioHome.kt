@@ -37,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -180,7 +179,7 @@ fun RadioStationCard(
     modifier: Modifier = Modifier,
 ) {
     val uiSettings = LocalRadioUiSettings.current
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     val playingId by player.stationId.collectAsStateWithLifecycle()
     val playWhenReady by player.playWhenReady.collectAsStateWithLifecycle()
     val playing = playingId == station.id && playWhenReady
@@ -246,7 +245,7 @@ fun RadioHome(
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by koinInject<PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     val shown = remember(favorites) {
         val lastPlayed = favorites.maxByOrNull { it.lastPlayedAt }
         val rest = favorites.filter { it.id != lastPlayed?.id }.sortedBy { it.name }

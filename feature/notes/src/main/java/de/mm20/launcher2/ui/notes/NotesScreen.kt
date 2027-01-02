@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -74,16 +75,16 @@ private fun noteColor(i: Int, fallback: Color): Color =
 fun NotesScreen() {
     val vm: NotesViewModel = viewModel()
     val context = LocalContext.current
-    val notes by vm.visible.collectAsState()
-    val labels by vm.labels.collectAsState()
-    val query by vm.query.collectAsState()
-    val filter by vm.filter.collectAsState()
-    val label by vm.label.collectAsState()
-    val syncing by vm.syncing.collectAsState()
-    val destinationResults by vm.destinationResults.collectAsState()
-    val lastSuccessfulSync by vm.lastSuccessfulSync.collectAsState()
-    val syncHadIssues by vm.syncHadIssues.collectAsState()
-    val message by vm.message.collectAsState()
+    val notes by vm.visible.collectAsStateWithLifecycle()
+    val labels by vm.labels.collectAsStateWithLifecycle()
+    val query by vm.query.collectAsStateWithLifecycle()
+    val filter by vm.filter.collectAsStateWithLifecycle()
+    val label by vm.label.collectAsStateWithLifecycle()
+    val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val destinationResults by vm.destinationResults.collectAsStateWithLifecycle()
+    val lastSuccessfulSync by vm.lastSuccessfulSync.collectAsStateWithLifecycle()
+    val syncHadIssues by vm.syncHadIssues.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
     // saved with the instance state, so that a rotation does not throw away the note that is being written
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
     var edited by rememberSaveable { mutableStateOf(false) }

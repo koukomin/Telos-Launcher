@@ -20,7 +20,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,8 +57,8 @@ fun WeatherIntegrationSettingsScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
 
-    val availableProviders by viewModel.availableProviders.collectAsState(emptyList())
-    val weatherProvider by viewModel.weatherProvider.collectAsState()
+    val availableProviders by viewModel.availableProviders.collectAsStateWithLifecycle(emptyList())
+    val weatherProvider by viewModel.weatherProvider.collectAsStateWithLifecycle()
 
     val selectedProviderInfo by remember {
         derivedStateOf { availableProviders.find { it.id == weatherProvider } }
@@ -132,8 +131,8 @@ fun WeatherIntegrationSettingsScreen() {
                         enabled = false
                     )
                 } else {
-                    val hasPermission by viewModel.hasLocationPermission.collectAsState()
-                    val autoLocation by viewModel.autoLocation.collectAsState()
+                    val hasPermission by viewModel.hasLocationPermission.collectAsStateWithLifecycle()
+                    val autoLocation by viewModel.autoLocation.collectAsStateWithLifecycle()
                     GuardedPreference(
                         locked = hasPermission == false,
                         description = stringResource(I18nR.string.missing_permission_auto_location),
@@ -160,7 +159,7 @@ fun WeatherIntegrationSettingsScreen() {
             }
         }
         item {
-            val ongoingEnabled by viewModel.ongoingNotificationEnabled.collectAsState()
+            val ongoingEnabled by viewModel.ongoingNotificationEnabled.collectAsStateWithLifecycle()
             val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                 if (!granted) {
                     viewModel.setOngoingNotificationEnabled(false)
@@ -224,7 +223,7 @@ fun WeatherIntegrationSettingsScreen() {
             }
         }
         item {
-            val alerts by viewModel.alerts.collectAsState()
+            val alerts by viewModel.alerts.collectAsStateWithLifecycle()
             val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                 if (!granted) {
                     viewModel.updateAlerts { it.copy(enabled = false) }
