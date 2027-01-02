@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -307,7 +306,7 @@ fun PluginSettingsScreen(pluginId: String) {
                                 stringResource(I18nR.string.plugin_type_calendar),
                                 iconPadding = false,
                             ) {
-                                val excludedCalendars by viewModel.excludedCalendars.collectAsState(
+                                val excludedCalendars by viewModel.excludedCalendars.collectAsStateWithLifecycle(
                                     emptySet()
                                 )
                                 for (plugin in calendarPlugins) {

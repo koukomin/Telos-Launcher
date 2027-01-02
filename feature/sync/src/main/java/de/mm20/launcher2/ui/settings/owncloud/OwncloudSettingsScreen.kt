@@ -19,7 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,7 +49,7 @@ fun OwncloudSettingsScreen() {
 
     val owncloudUser by viewModel.owncloudUser
     val loading by viewModel.loading
-    val searchFiles by viewModel.searchFiles.collectAsState(null)
+    val searchFiles by viewModel.searchFiles.collectAsStateWithLifecycle(null)
 
     LaunchedEffect(null) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {

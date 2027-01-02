@@ -4,6 +4,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,7 +25,7 @@ data object BuildInfoSettingsRoute: NavKey
 fun BuildInfoSettingsScreen() {
     val viewModel: BuildInfoSettingsScreenVM = viewModel()
     val context = LocalContext.current
-    val buildFeatures by viewModel.buildFeatures.collectAsState(emptyMap())
+    val buildFeatures by viewModel.buildFeatures.collectAsStateWithLifecycle(emptyMap())
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_buildinfo)) {
         item {
             PreferenceCategory {

@@ -133,8 +133,8 @@ fun cameraControlDensity(density: Float): Density = Density(density, fontScale =
 @Composable
 private fun CameraContent(onFoodBarcode: ((String) -> Unit)?) {
     val scanner: DocumentScannerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-    val scanPages by scanner.pages.collectAsState()
-    val scanBusy by scanner.busy.collectAsState()
+    val scanPages by scanner.pages.collectAsStateWithLifecycle()
+    val scanBusy by scanner.busy.collectAsStateWithLifecycle()
     var scanMode by remember { mutableStateOf(false) }
     var reviewScan by remember { mutableStateOf(false) }
     val context = LocalContext.current

@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +62,7 @@ fun AppearanceSettingsScreen() {
     val typographyThemeName by viewModel.typographyThemeName.collectAsStateWithLifecycle(null)
     val shapeThemeName by viewModel.shapeThemeName.collectAsStateWithLifecycle(null)
     val transparencyThemeName by viewModel.transparencyThemeName.collectAsStateWithLifecycle(null)
-    val compatModeColors by viewModel.compatModeColors.collectAsState()
+    val compatModeColors by viewModel.compatModeColors.collectAsStateWithLifecycle()
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it == null) {
@@ -116,7 +115,7 @@ fun AppearanceSettingsScreen() {
                     }
                 )
                 
-                val theme by viewModel.colorScheme.collectAsState()
+                val theme by viewModel.colorScheme.collectAsStateWithLifecycle()
                 ListPreference(
                     title = stringResource(id = I18nR.string.preference_theme),
                     items = listOf(
@@ -133,8 +132,8 @@ fun AppearanceSettingsScreen() {
                 )
                 AnimatedVisibility(theme == ColorScheme.Time) {
                     Column {
-                        val nightStart by viewModel.colorSchemeNightStart.collectAsState()
-                        val dayStart by viewModel.colorSchemeDayStart.collectAsState()
+                        val nightStart by viewModel.colorSchemeNightStart.collectAsStateWithLifecycle()
+                        val dayStart by viewModel.colorSchemeDayStart.collectAsStateWithLifecycle()
                         SliderPreference(
                             title = stringResource(id = I18nR.string.preference_theme_night_start),
                             value = nightStart ?: 20,
