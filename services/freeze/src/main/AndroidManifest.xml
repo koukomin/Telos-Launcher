@@ -12,6 +12,8 @@
 
     <!-- Optional Island (com.oasisfeng.island) freeze backend. Harmless if Island isn't installed. -->
     <uses-permission android:name="com.oasisfeng.island.permission.FREEZE_PACKAGE" />
+    <!-- Reschedule refreeze-session alarms after reboot (deadlines are epoch-based). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- So we can resolve/launch the Island app for its freeze intents on Android 11+. -->
     <queries>
@@ -20,6 +22,17 @@
 
     <application>
         <receiver android:name=".ScreenOffFreezeReceiver" android:exported="false" />
+        <!-- Refreeze-session alarms/actions + boot restore; manifest so they survive process death. -->
+        <receiver android:name=".RefreezeSessionReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.freeze.ACTION_REFREEZE_DUE" />
+                <action android:name="de.mm20.launcher2.freeze.ACTION_REFREEZE_EXTEND_15" />
+                <action android:name="de.mm20.launcher2.freeze.ACTION_REFREEZE_EXTEND_60" />
+                <action android:name="de.mm20.launcher2.freeze.ACTION_REFREEZE_FREEZE_NOW" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Auto-freeze notification actions; manifest-declared so taps work after process death. -->
         <receiver android:name=".AutoFreezeActionReceiver" android:exported="false">
             <intent-filter>

@@ -26,6 +26,9 @@ internal class RecentsRemovalScheduler(
     
     var gracePeriodMs: Long = 0L
 
+    /** Per-app recents delay in ms; null return = never freeze this app on recents removal. */
+    var gracePeriodForPackage: (suspend (String) -> Long?)? = null
+
     fun reset() {
         session.incrementAndGet()
         jobs.values.forEach { it.cancel() }
@@ -44,8 +47,11 @@ internal class RecentsRemovalScheduler(
         val generation = session.get()
         jobs[removed.packageName] = scope.launch {
             try {
-                if (gracePeriodMs > 0L) {
-                    delay(gracePeriodMs)
+                val perAppGrace = gracePeriodForPackage?.invoke(removed.packageName)
+                if (gracePeriodForPackage != null && perAppGrace == null) return@launch
+                val effectiveGrace = perAppGrace ?: gracePeriodMs
+                if (effectiveGrace > 0L) {
+                    delay(effectiveGrace)
                 } else {
                     delay(debounceMillis)
                 }

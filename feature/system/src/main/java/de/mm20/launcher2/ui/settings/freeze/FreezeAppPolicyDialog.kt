@@ -35,6 +35,10 @@ fun FreezePackagePolicyDialog(pkg: String, label: String, user: android.os.UserH
     val never by vm.neverFreezeApps.collectAsStateWithLifecycle()
     val methods by vm.freezeMethods.collectAsStateWithLifecycle()
     val delays by vm.screenOffDelays.collectAsStateWithLifecycle()
+    val refreezeGrace by vm.refreezeGraceMinutes.collectAsStateWithLifecycle()
+    val refreezeIdle by vm.refreezeIdleMinutes.collectAsStateWithLifecycle()
+    var customGrace by rememberSaveable(pkg) { mutableStateOf("") }
+    var customIdle by rememberSaveable(pkg) { mutableStateOf("") }
     val enabled by vm.companionEnabled.collectAsStateWithLifecycle()
     val rules by vm.companionExtras.collectAsStateWithLifecycle()
     val choices by vm.companionChoices.collectAsStateWithLifecycle()
@@ -70,6 +74,44 @@ fun FreezePackagePolicyDialog(pkg: String, label: String, user: android.os.UserH
                         stringResource(I18nR.string.app_lock_grace_period_immediately) to 0) +
                         listOf(1, 5, 10, 15, 30, 60, 120).map { stringResource(I18nR.string.au3_commsfreeze_minutes, it) to it },
                     onValueChanged = { choice -> if (choice != null) vm.setDelay(pkg, choice.takeIf { it >= 0 }) })
+                Text(stringResource(I18nR.string.freeze_refreeze_grace_help), style = MaterialTheme.typography.bodySmall)
+                ListPreference(title = stringResource(I18nR.string.freeze_refreeze_grace),
+                    value = refreezeGrace[pkg] ?: Int.MIN_VALUE,
+                    enabled = currentUser,
+                    items = listOf(stringResource(I18nR.string.freeze_refreeze_default) to Int.MIN_VALUE,
+                        stringResource(I18nR.string.freeze_refreeze_never) to -1,
+                        stringResource(I18nR.string.app_lock_grace_period_immediately) to 0) +
+                        listOf(5, 15, 30, 60, 120, 240, 480, 1440).map {
+                            stringResource(I18nR.string.au3_commsfreeze_minutes, it) to it },
+                    onValueChanged = { choice -> if (choice != null) {
+                        vm.setRefreezeGrace(pkg, choice.takeIf { it != Int.MIN_VALUE }) } })
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    OutlinedTextField(value = customGrace, onValueChange = { customGrace = it.filter { c -> c.isDigit() } },
+                        label = { Text(stringResource(I18nR.string.freeze_refreeze_custom_minutes)) },
+                        singleLine = true, enabled = currentUser,
+                        modifier = Modifier.weight(1f))
+                    TextButton(enabled = currentUser && customGrace.isNotEmpty(), onClick = {
+                        customGrace.toIntOrNull()?.let { vm.setRefreezeGrace(pkg, it.coerceIn(0, 10080)) }
+                    }) { Text(stringResource(I18nR.string.freeze_refreeze_apply)) }
+                }
+                Text(stringResource(I18nR.string.freeze_refreeze_idle_help), style = MaterialTheme.typography.bodySmall)
+                ListPreference(title = stringResource(I18nR.string.freeze_refreeze_idle),
+                    value = refreezeIdle[pkg] ?: Int.MIN_VALUE,
+                    enabled = currentUser,
+                    items = listOf(stringResource(I18nR.string.freeze_refreeze_default) to Int.MIN_VALUE) +
+                        listOf(0, 1, 5, 10, 15, 30, 60).map {
+                            stringResource(I18nR.string.au3_commsfreeze_minutes, it) to it },
+                    onValueChanged = { choice -> if (choice != null) {
+                        vm.setRefreezeIdle(pkg, choice.takeIf { it != Int.MIN_VALUE }) } })
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    OutlinedTextField(value = customIdle, onValueChange = { customIdle = it.filter { c -> c.isDigit() } },
+                        label = { Text(stringResource(I18nR.string.freeze_refreeze_custom_minutes)) },
+                        singleLine = true, enabled = currentUser,
+                        modifier = Modifier.weight(1f))
+                    TextButton(enabled = currentUser && customIdle.isNotEmpty(), onClick = {
+                        customIdle.toIntOrNull()?.let { vm.setRefreezeIdle(pkg, it.coerceIn(0, 1440)) }
+                    }) { Text(stringResource(I18nR.string.freeze_refreeze_apply)) }
+                }
                 Text(stringResource(I18nR.string.freeze_hub_companion_help), style = MaterialTheme.typography.bodySmall)
                 SwitchPreference(title = stringResource(I18nR.string.freeze_hub_companions), value = pkg in enabled,
                     enabled = currentUser && selected.isNotEmpty(),

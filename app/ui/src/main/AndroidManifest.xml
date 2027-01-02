@@ -37,6 +37,20 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <!-- Assistant chooser detection: installed assistant-capable apps. -->
+        <intent>
+            <action android:name="android.intent.action.ASSIST" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
+        </intent>
+        <intent>
+            <action android:name="android.service.voice.VoiceInteractionService" />
+        </intent>
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.android.apps.googleassistant" />
+        <package android:name="ai.perplexity.app.android" />
+        <package android:name="com.meta.ai" />
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -165,6 +179,79 @@
             </intent-filter>
         </activity>
 
+        <!-- Assistant chooser: long-press Home target when Telos is the default assistant,
+             plus QS-tile/settings fallback. May show over the lock screen; launching an
+             assistant from it requires unlock (enforced in the activity). -->
+        <activity
+            android:name=".assistant.AssistantChooserActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/assistant_chooser_title"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="de.mm20.launcher2.assistant"
+            android:theme="@style/AssistantTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:enableOnBackInvokedCallback="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.ASSISTANT_CHOOSER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Separate private entry point: only trusted in-app code can enable automatic launch. -->
+        <activity
+            android:name=".assistant.InternalAssistantChooserActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/assistant_chooser_title"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="de.mm20.launcher2.assistant"
+            android:theme="@style/AssistantTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:enableOnBackInvokedCallback="true" />
+
+        <service
+            android:name=".assistant.TelosVoiceInteractionService"
+            android:exported="true"
+            android:label="@string/assistant_chooser_title"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/voice_interaction_service" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".assistant.TelosVoiceInteractionSessionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionSessionService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".assistant.TelosRecognitionService"
+            android:exported="true"
+            android:label="@string/assistant_chooser_title">
+            <meta-data
+                android:name="android.speech"
+                android:resource="@xml/recognition_service" />
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".comms.CallActivity"
             android:excludeFromRecents="true"
@@ -274,6 +361,17 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_shield"
             android:label="@string/security_hub_tab_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tiles.AssistantTileService"
+            android:exported="true"
+            android:icon="@drawable/mic_24px"
+            android:label="@string/assistant_tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
