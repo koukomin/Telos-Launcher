@@ -1,0 +1,3 @@
+- fix(i18n): localize TV Cinema guide and controls across supported languages
+- fix(tv): use supported Compose mini-player width constraint
+- feat(tv): Telos TV Cinema hero, 16:9 logo plates, guide tab, mini player
