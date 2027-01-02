@@ -301,7 +301,7 @@ private fun RadioDashboardContent(
                         searchQuery, { viewModel.updateSearchQuery(it) }, stringResource(I18nR.string.tsm_search_radio_browser),
                         expanded = searchExpanded, onClose = { viewModel.updateSearchQuery(""); searchExpanded = false },
                     )
-                    val reduceAnim by org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>().reduceAnimations.collectAsState(false)
+                    val reduceAnim by org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
                     if (isSearching && searchResults.isEmpty()) {
                         RadioRowsSkeleton(reduceAnim, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                     } else if (isSearching) {
@@ -534,7 +534,7 @@ private fun StationRow(
     player: RadioViewModel,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val reduce by org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>().reduceAnimations.collectAsState(false)
+    val reduce by org.koin.compose.koinInject<de.mm20.launcher2.preferences.ui.PerformanceSettings>().reduceAnimations.collectAsStateWithLifecycle(false)
     Box(
         modifier = Modifier
             .fillMaxWidth()

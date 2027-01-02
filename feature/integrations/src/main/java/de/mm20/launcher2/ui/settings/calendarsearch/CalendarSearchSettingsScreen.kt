@@ -3,7 +3,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,8 +29,8 @@ fun CalendarSearchSettingsScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
 
-    val hasCalendarPermission by viewModel.hasCalendarPermission.collectAsState(null)
-    val hasTasksPermission by viewModel.hasTasksPermission.collectAsState(null)
+    val hasCalendarPermission by viewModel.hasCalendarPermission.collectAsStateWithLifecycle(null)
+    val hasTasksPermission by viewModel.hasTasksPermission.collectAsStateWithLifecycle(null)
     val isTasksAppInstalled by viewModel.isTasksAppInstalled.collectAsStateWithLifecycle(false)
     val plugins by viewModel.availablePlugins.collectAsStateWithLifecycle(
         emptyList(),

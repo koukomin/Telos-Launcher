@@ -14,7 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,8 +37,8 @@ data object UnitConverterHelpSettingsRoute: NavKey
 fun UnitConverterHelpSettingsScreen() {
     val viewModel: UnitConverterSettingsScreenVM = viewModel()
 
-    val availableConverters by viewModel.availableConverters.collectAsState(emptyList())
-    val availableUnits by viewModel.availableUnits.collectAsState(emptyList())
+    val availableConverters by viewModel.availableConverters.collectAsStateWithLifecycle(emptyList())
+    val availableUnits by viewModel.availableUnits.collectAsStateWithLifecycle(emptyList())
 
     PreferenceScreen(
         title = stringResource(I18nR.string.preference_search_unitconverter),

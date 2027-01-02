@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -74,8 +73,8 @@ fun FileSearchSettingsScreen() {
         }
         item {
             PreferenceCategory {
-                val localFiles by viewModel.localFiles.collectAsState()
-                val hasFilePermission by viewModel.hasFilePermission.collectAsState()
+                val localFiles by viewModel.localFiles.collectAsStateWithLifecycle()
+                val hasFilePermission by viewModel.hasFilePermission.collectAsStateWithLifecycle()
                 GuardedPreference(
                     locked = hasFilePermission == false,
                     onUnlock = {
@@ -96,7 +95,7 @@ fun FileSearchSettingsScreen() {
                     )
                 }
 
-                val nextcloud by viewModel.nextcloud.collectAsState()
+                val nextcloud by viewModel.nextcloud.collectAsStateWithLifecycle()
                 val nextcloudAccount by viewModel.nextcloudAccount
                 GuardedPreference(
                     locked = nextcloudAccount == null,
@@ -120,7 +119,7 @@ fun FileSearchSettingsScreen() {
                     )
                 }
 
-                val owncloud by viewModel.owncloud.collectAsState()
+                val owncloud by viewModel.owncloud.collectAsStateWithLifecycle()
                 val owncloudAccount by viewModel.owncloudAccount
                 GuardedPreference(
                     locked = owncloudAccount == null,
@@ -153,9 +152,9 @@ fun FileSearchSettingsScreen() {
             }
         }
         item {
-            val localFiles by viewModel.localFiles.collectAsState()
-            val hasFilePermission by viewModel.hasFilePermission.collectAsState()
-            val typeFilters by viewModel.typeFilters.collectAsState()
+            val localFiles by viewModel.localFiles.collectAsStateWithLifecycle()
+            val hasFilePermission by viewModel.hasFilePermission.collectAsStateWithLifecycle()
+            val typeFilters by viewModel.typeFilters.collectAsStateWithLifecycle()
             val filters = typeFilters
             if (localFiles == true && hasFilePermission == true && filters != null) {
                 PreferenceCategory(title = stringResource(I18nR.string.preference_file_search_types)) {

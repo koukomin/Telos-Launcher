@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.wikipedia
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,7 +22,7 @@ fun WikipediaSettingsScreen() {
     PreferenceScreen(title = stringResource(I18nR.string.preference_search_wikipedia)) {
         item {
             PreferenceCategory {
-                val wikipedia by viewModel.wikipedia.collectAsState()
+                val wikipedia by viewModel.wikipedia.collectAsStateWithLifecycle()
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_search_wikipedia),
                     summary = stringResource(I18nR.string.preference_search_wikipedia_summary),
@@ -31,7 +31,7 @@ fun WikipediaSettingsScreen() {
                         viewModel.setWikipedia(it)
                     }
                 )
-                val customUrl by viewModel.customUrl.collectAsState()
+                val customUrl by viewModel.customUrl.collectAsStateWithLifecycle()
                 TextPreference(
                     title = stringResource(I18nR.string.preference_wikipedia_customurl),
                     value = customUrl ?: "",

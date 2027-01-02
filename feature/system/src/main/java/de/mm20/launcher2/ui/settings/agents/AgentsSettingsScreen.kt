@@ -15,13 +15,7 @@ import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
-import android.app.role.RoleManager
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings
-import androidx.compose.ui.platform.LocalContext
-import de.mm20.launcher2.ui.component.preferences.ListPreference
-import de.mm20.launcher2.ui.component.preferences.PreferenceItem
+import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
