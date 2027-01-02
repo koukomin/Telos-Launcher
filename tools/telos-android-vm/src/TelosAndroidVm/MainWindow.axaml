@@ -3,7 +3,7 @@
         x:Class="Telos.AndroidVm.MainWindow"
         Title="Telos Android VM"
         Width="1160" Height="740"
-        MinWidth="920" MinHeight="620"
+        MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Background="#090D16"
         Foreground="#F3F4F6"
@@ -33,6 +33,7 @@
                     </StackPanel>
                 </Border>
 
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False" Margin="0,0,0,10">
                 <StackPanel Spacing="4">
                     <Button x:Name="NavHomeBtn" Classes="nav active" Content="Home &amp; Control" Tag="Home" Click="Nav_Click" />
                     <Button x:Name="NavDisplayBtn" Classes="nav" Content="Live Display" Tag="Display" Click="Nav_Click" />
@@ -43,13 +44,14 @@
                     <Button x:Name="NavModeBtn" Classes="nav" Content="Setup &amp; Mode" Tag="Mode" Click="Nav_Click" />
                     <Button x:Name="NavSettingsBtn" Classes="nav" Content="Settings" Tag="Settings" Click="Nav_Click" />
                 </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
         <!-- Main Panels Area -->
         <Grid x:Name="MainContentHost" Grid.Column="1" Margin="22,18">
             <!-- HOME -->
-            <ScrollViewer x:Name="PanelHome">
+            <ScrollViewer x:Name="PanelHome" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False">
                 <StackPanel Spacing="12">
                     <DockPanel>
                         <StackPanel>
@@ -264,7 +266,7 @@
                         VerticalAlignment="Bottom" HorizontalAlignment="Center"
                         PointerEntered="Toolbar_PointerEntered"
                         PointerExited="Toolbar_PointerExited">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                             <Button x:Name="TbBackDashBtn" Classes="tb" Content="Dashboard" Click="TbBackDash_Click" />
                             <Rectangle Width="1" Height="20" Fill="#334155" Margin="2,0" />
@@ -302,7 +304,7 @@
             </Grid>
 
             <!-- UPDATES -->
-            <ScrollViewer x:Name="PanelUpdates" IsVisible="False">
+            <ScrollViewer x:Name="PanelUpdates" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="14">
                     <DockPanel>
                         <StackPanel>
@@ -378,7 +380,7 @@
             </ScrollViewer>
 
             <!-- STORAGE VAULT -->
-            <ScrollViewer x:Name="PanelStorage" IsVisible="False">
+            <ScrollViewer x:Name="PanelStorage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="14">
                     <DockPanel>
                         <StackPanel>
@@ -422,7 +424,7 @@
             </ScrollViewer>
 
             <!-- ADVANCED, PREREQUISITES, GAPPS, MICROG & ROOT -->
-            <ScrollViewer x:Name="PanelAdvanced" IsVisible="False">
+            <ScrollViewer x:Name="PanelAdvanced" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="12">
                     <StackPanel>
                         <TextBlock x:Name="AdvTitleText" Text="Advanced, Prerequisites &amp; Add-ons" FontSize="22" FontWeight="Bold" />
@@ -596,7 +598,7 @@
             </ScrollViewer>
 
             <!-- PRO TOOLS & ALL-18 TWEAKS -->
-            <ScrollViewer x:Name="PanelStudio" IsVisible="False">
+            <ScrollViewer x:Name="PanelStudio" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="12">
                     <StackPanel>
                         <TextBlock x:Name="StudioTitleText" Text="Pro Tools, Performance &amp; Desktop Integration" FontSize="22" FontWeight="Bold" />
@@ -1308,7 +1310,7 @@
             </ScrollViewer>
 
             <!-- SETUP & MODE -->
-            <ScrollViewer x:Name="PanelMode" IsVisible="False">
+            <ScrollViewer x:Name="PanelMode" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="14">
                     <TextBlock x:Name="ModeTitleText" Text="Setup &amp; Installation Mode" FontSize="22" FontWeight="Bold" />
                     <Border Classes="card">
@@ -1354,7 +1356,7 @@
             </ScrollViewer>
 
             <!-- SETTINGS -->
-            <ScrollViewer x:Name="PanelSettings" IsVisible="False">
+            <ScrollViewer x:Name="PanelSettings" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AllowAutoHide="False" IsVisible="False">
                 <StackPanel Spacing="14">
                     <TextBlock x:Name="SettingsTitleText" Text="VM Hardware, Display &amp; Language Settings" FontSize="22" FontWeight="Bold" />
                     <Border Classes="card">
@@ -1419,8 +1421,12 @@
 
         <!-- FIRST-RUN SETUP WIZARD OVERLAY -->
         <Grid x:Name="WizardOverlay" Grid.ColumnSpan="2" Background="#E6060911" IsVisible="False">
-            <Border MaxWidth="590" MaxHeight="680" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="16" Padding="22" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border x:Name="WizardCardBorder" MaxWidth="610" MaxHeight="680" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="16" Padding="20" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <DockPanel LastChildFill="True">
+                    <Border DockPanel.Dock="Bottom" BorderBrush="#1F2937" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                        <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
+                    </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
                     <StackPanel Spacing="10" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <Border Width="40" Height="40" CornerRadius="10" Background="#1E1B4B" BorderBrush="#4F46E5" BorderThickness="1">
@@ -1479,10 +1485,9 @@
                         <Border x:Name="WizErrorBanner" Background="#3B1219" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="8" Padding="10,7" IsVisible="False">
                             <TextBlock x:Name="WizErrorText" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#FECACA" TextWrapping="Wrap" />
                         </Border>
-
-                        <Button x:Name="WizFinishBtn" Classes="primary" Content="Finish Setup &amp; Open Dashboard" Click="WizardFinish_Click" HorizontalAlignment="Right" Padding="20,10" />
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
 
