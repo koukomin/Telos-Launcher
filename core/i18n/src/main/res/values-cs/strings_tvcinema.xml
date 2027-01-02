@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programový průvodce</string>
+    <string name="tvcinema_guide_empty_title">Programový průvodce zatím není k dispozici</string>
+    <string name="tvcinema_guide_empty_text">Průvodce se zde zobrazí, až budou dostupné údaje o pořadech vašich kanálů. Nyní je dostupný pro řecké kanály a lze jej zapnout v sekci Země.</string>
+    <string name="tvcinema_guide_open_countries">Otevřít Země</string>
+    <string name="tvcinema_remind">Připomenout mi</string>
+    <string name="tvcinema_pip">Obraz v obraze</string>
+    <string name="tvcinema_now">Právě teď</string>
+    <string name="tvcinema_next">Následuje</string>
+</resources>

@@ -58,6 +58,17 @@ class TvChannelProgrammes(
         return TvProgrammes(if (cur >= 0) at(cur) else null, if (nxt >= 0) at(nxt) else null)
     }
 
+    /** The programme on at [now] plus the following ones, at most [limit]; empty when the guide knows nothing */
+    fun upcoming(now: Long, limit: Int = 6): List<TvProgramme> {
+        val out = ArrayList<TvProgramme>(limit.coerceAtLeast(0))
+        for (i in starts.indices) {
+            if (stops[i] <= now) continue
+            out.add(at(i))
+            if (out.size >= limit) break
+        }
+        return out
+    }
+
     companion object {
         fun of(list: List<TvProgramme>): TvChannelProgrammes {
             val s = list.sortedBy { it.start }.distinctBy { it.start }
@@ -222,6 +233,15 @@ class TvEpg(
         if (!isActive()) return null
         return data[channelId]?.nowNext(now)
     }
+
+    /** Upcoming programmes of [channelId] from the real guide; empty when there is no guide data for it */
+    fun programmes(channelId: String, limit: Int = 6, now: Long = System.currentTimeMillis()): List<TvProgramme> {
+        if (!isActive()) return emptyList()
+        return data[channelId]?.upcoming(now, limit).orEmpty()
+    }
+
+    /** True when guide data is loaded for at least one channel */
+    fun hasData(): Boolean = isActive() && data.isNotEmpty()
 
     /** Loads the cached guide and, when the last check is older than 6 hours, updates it. Silent on failure. */
     suspend fun refreshEpgIfStale() {

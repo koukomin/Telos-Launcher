@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Πρόγραμμα</string>
+    <string name="tvcinema_guide_empty_title">Δεν υπάρχει πρόγραμμα ακόμη</string>
+    <string name="tvcinema_guide_empty_text">Το πρόγραμμα εμφανίζεται εδώ όταν υπάρχουν δεδομένα για τα κανάλια σας. Παρέχεται για ελληνικά κανάλια και ενεργοποιείται από τις Χώρες.</string>
+    <string name="tvcinema_guide_open_countries">Άνοιγμα Χωρών</string>
+    <string name="tvcinema_remind">Υπενθύμιση</string>
+    <string name="tvcinema_pip">Εικόνα σε εικόνα</string>
+    <string name="tvcinema_now">Τώρα</string>
+    <string name="tvcinema_next">Επόμενο</string>
+</resources>

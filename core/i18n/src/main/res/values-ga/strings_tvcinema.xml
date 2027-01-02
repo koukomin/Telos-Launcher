@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Treoir clár</string>
+    <string name="tvcinema_guide_empty_title">Níl treoir clár ann fós</string>
+    <string name="tvcinema_guide_empty_text">Beidh an treoir le feiceáil anseo nuair a bheidh sonraí clár ar fáil do do chainéil. Tá sí ar fáil faoi láthair do chainéil Ghréagacha agus is féidir í a chumasú sa rannán Tíortha.</string>
+    <string name="tvcinema_guide_open_countries">Oscail Tíortha</string>
+    <string name="tvcinema_remind">Cuir i gcuimhne dom</string>
+    <string name="tvcinema_pip">Pictiúr i bpictiúr</string>
+    <string name="tvcinema_now">Anois</string>
+    <string name="tvcinema_next">Ar aghaidh</string>
+</resources>

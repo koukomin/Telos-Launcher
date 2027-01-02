@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programmu ceļvedis</string>
+    <string name="tvcinema_guide_empty_title">Programmu ceļveža vēl nav</string>
+    <string name="tvcinema_guide_empty_text">Ceļvedis tiks rādīts šeit, kad būs pieejami jūsu kanālu raidījumu dati. Pašlaik tas ir pieejams Grieķijas kanāliem, un to var ieslēgt sadaļā Valstis.</string>
+    <string name="tvcinema_guide_open_countries">Atvērt Valstis</string>
+    <string name="tvcinema_remind">Atgādināt man</string>
+    <string name="tvcinema_pip">Attēls attēlā</string>
+    <string name="tvcinema_now">Tagad</string>
+    <string name="tvcinema_next">Nākamais</string>
+</resources>

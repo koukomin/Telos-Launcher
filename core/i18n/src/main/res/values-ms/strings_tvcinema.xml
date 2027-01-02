@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Panduan rancangan</string>
+    <string name="tvcinema_guide_empty_title">Belum ada panduan rancangan</string>
+    <string name="tvcinema_guide_empty_text">Panduan akan dipaparkan di sini apabila data rancangan tersedia untuk saluran anda. Buat masa ini, panduan tersedia untuk saluran Greece dan boleh didayakan dalam bahagian Negara.</string>
+    <string name="tvcinema_guide_open_countries">Buka Negara</string>
+    <string name="tvcinema_remind">Ingatkan saya</string>
+    <string name="tvcinema_pip">Gambar dalam gambar</string>
+    <string name="tvcinema_now">Sekarang</string>
+    <string name="tvcinema_next">Seterusnya</string>
+</resources>

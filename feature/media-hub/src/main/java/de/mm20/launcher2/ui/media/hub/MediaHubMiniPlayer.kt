@@ -62,6 +62,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -168,8 +170,9 @@ fun HubMiniPlayer(
         val title = if (isMusic) musicNow?.title?.ifBlank { unknownTitle } ?: unknownTitle
         else if (isTv) lastTv?.name.orEmpty()
         else stationName.ifEmpty { unknownStation }
+        val tvNowTitle = if (isTv) lastTv?.let { tvVm.nowNext(it.id)?.current?.title } else null
         val subtitle = if (isMusic) musicNow?.artist.orEmpty()
-        else if (isTv) tvSubtitle
+        else if (isTv) tvNowTitle ?: tvSubtitle
         else radioError?.let { stringResource(it) } ?: radioMeta
 
         val scheme = MaterialTheme.colorScheme
@@ -190,8 +193,8 @@ fun HubMiniPlayer(
             color = Color.Transparent,
             contentColor = scheme.onSurface,
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = 640.dp)
+                .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .telosTechSurface(borderColor = miniAccent, shape = miniShape),
         ) {
@@ -212,9 +215,9 @@ fun HubMiniPlayer(
                     if (isTv && tvLogoChannel != null) {
                         de.mm20.launcher2.ui.media.tv.TvLogo(
                             tvLogoChannel,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.width(72.dp).aspectRatio(16f / 9f),
                             corner = 8.dp,
-                            plate = false,
+                            plate = true,
                         )
                     } else {
                     Box(
@@ -274,7 +277,14 @@ fun HubMiniPlayer(
                             )
                         }
                     }
-                    // a radio or TV stream has no next track: stop ends it and removes the bar
+                    if (isTv) {
+                        IconButton(onClick = { tvVm.controller.previous() }) {
+                            Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous))
+                        }
+                        IconButton(onClick = { tvVm.controller.next() }) {
+                            Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next))
+                        }
+                    }
                     IconButton(onClick = { if (isTv) tvVm.stop() else radioVm.stop() }) {
                         Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.hc_stop))
                     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programski vodič</string>
+    <string name="tvcinema_guide_empty_title">Još nema programskog vodiča</string>
+    <string name="tvcinema_guide_empty_text">Vodič će se prikazati ovdje kada budu dostupni podaci o emisijama vaših kanala. Trenutno je dostupan za grčke kanale i može se uključiti u odjeljku Države.</string>
+    <string name="tvcinema_guide_open_countries">Otvori Države</string>
+    <string name="tvcinema_remind">Podsjeti me</string>
+    <string name="tvcinema_pip">Slika u slici</string>
+    <string name="tvcinema_now">Sada</string>
+    <string name="tvcinema_next">Slijedi</string>
+</resources>

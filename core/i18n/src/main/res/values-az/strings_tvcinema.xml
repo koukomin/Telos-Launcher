@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Proqram bələdçisi</string>
+    <string name="tvcinema_guide_empty_title">Hələ proqram bələdçisi yoxdur</string>
+    <string name="tvcinema_guide_empty_text">Kanallarınız üçün proqram məlumatları mövcud olduqda bələdçi burada görünəcək. Hazırda Yunanıstan kanalları üçün təqdim olunur və Ölkələr bölməsindən aktivləşdirilə bilər.</string>
+    <string name="tvcinema_guide_open_countries">Ölkələri aç</string>
+    <string name="tvcinema_remind">Mənə xatırlat</string>
+    <string name="tvcinema_pip">Şəkil içində şəkil</string>
+    <string name="tvcinema_now">İndi</string>
+    <string name="tvcinema_next">Növbəti</string>
+</resources>

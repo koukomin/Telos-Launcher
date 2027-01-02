@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Yayın rehberi</string>
+    <string name="tvcinema_guide_empty_title">Henüz yayın rehberi yok</string>
+    <string name="tvcinema_guide_empty_text">Kanallarınızın yayın verileri mevcut olduğunda rehber burada görünecektir. Şu anda Yunan kanalları için sunulmaktadır ve Ülkeler bölümünden etkinleştirilebilir.</string>
+    <string name="tvcinema_guide_open_countries">Ülkeleri aç</string>
+    <string name="tvcinema_remind">Hatırlat</string>
+    <string name="tvcinema_pip">Resim içinde resim</string>
+    <string name="tvcinema_now">Şu anda</string>
+    <string name="tvcinema_next">Sırada</string>
+</resources>

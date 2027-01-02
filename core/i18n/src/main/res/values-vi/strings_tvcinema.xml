@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Lịch chương trình</string>
+    <string name="tvcinema_guide_empty_title">Chưa có lịch chương trình</string>
+    <string name="tvcinema_guide_empty_text">Lịch sẽ xuất hiện ở đây khi có dữ liệu chương trình cho các kênh của bạn. Hiện tại lịch được cung cấp cho các kênh Hy Lạp và có thể bật trong mục Quốc gia.</string>
+    <string name="tvcinema_guide_open_countries">Mở Quốc gia</string>
+    <string name="tvcinema_remind">Nhắc tôi</string>
+    <string name="tvcinema_pip">Hình trong hình</string>
+    <string name="tvcinema_now">Đang chiếu</string>
+    <string name="tvcinema_next">Tiếp theo</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Telekava</string>
+    <string name="tvcinema_guide_empty_title">Telekava pole veel saadaval</string>
+    <string name="tvcinema_guide_empty_text">Telekava kuvatakse siin, kui teie kanalite saateandmed on saadaval. Praegu on see saadaval Kreeka kanalitele ja selle saab sisse lülitada jaotises Riigid.</string>
+    <string name="tvcinema_guide_open_countries">Ava Riigid</string>
+    <string name="tvcinema_remind">Tuleta mulle meelde</string>
+    <string name="tvcinema_pip">Pilt pildis</string>
+    <string name="tvcinema_now">Praegu</string>
+    <string name="tvcinema_next">Järgmisena</string>
+</resources>

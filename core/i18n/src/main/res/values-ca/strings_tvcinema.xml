@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Guia de programació</string>
+    <string name="tvcinema_guide_empty_title">Encara no hi ha guia de programació</string>
+    <string name="tvcinema_guide_empty_text">La guia apareixerà aquí quan hi hagi dades de programació dels vostres canals. Actualment està disponible per als canals grecs i es pot activar a Països.</string>
+    <string name="tvcinema_guide_open_countries">Obre Països</string>
+    <string name="tvcinema_remind">Recorda-m\'ho</string>
+    <string name="tvcinema_pip">Imatge sobre imatge</string>
+    <string name="tvcinema_now">Ara</string>
+    <string name="tvcinema_next">Tot seguit</string>
+</resources>

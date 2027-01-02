@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">कार्यक्रम गाइड</string>
+    <string name="tvcinema_guide_empty_title">अभी कोई कार्यक्रम गाइड नहीं है</string>
+    <string name="tvcinema_guide_empty_text">आपके चैनलों के कार्यक्रमों का डेटा उपलब्ध होने पर गाइड यहाँ दिखाई देगी। अभी यह ग्रीक चैनलों के लिए उपलब्ध है और इसे देश अनुभाग से चालू किया जा सकता है।</string>
+    <string name="tvcinema_guide_open_countries">देश खोलें</string>
+    <string name="tvcinema_remind">मुझे याद दिलाएँ</string>
+    <string name="tvcinema_pip">पिक्चर-इन-पिक्चर</string>
+    <string name="tvcinema_now">अभी</string>
+    <string name="tvcinema_next">आगे</string>
+</resources>

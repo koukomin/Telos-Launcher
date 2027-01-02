@@ -10,6 +10,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,8 +55,6 @@ import coil.request.ImageRequest
 import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvLogoFallbacks
 import de.mm20.launcher2.comms.tv.TvProgrammes
-import de.mm20.launcher2.ui.component.telosAccentFor
-import de.mm20.launcher2.ui.component.telosTechCard
 
 /** Actions of the long-press menu of a channel; null entries are not shown */
 class TvCardActions(
@@ -93,8 +91,10 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
+            // Cinema plate: logos are designed for light backgrounds (Star/Kontra are black-on-transparent),
+            // so the plate stays white in every theme; white-lettering logos get a black plate instead.
             .then(if (plate || darkPlate) Modifier.background(
-                if (darkPlate) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerHighest,
+                if (darkPlate) Color.Black else Color.White,
             ) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -109,7 +109,7 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
             val request = remember(resolved) {
                 ImageRequest.Builder(context)
                     .data(resolved)
-                    .size(256)
+                    .size(384)
                     .memoryCacheKey(resolved)
                     .crossfade(false)
                     .build()
@@ -121,7 +121,7 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
                 onError = {
                     if (candidates.getOrNull(candidateIndex) == resolved) candidateIndex++
                 },
-                modifier = Modifier.fillMaxSize().padding(if (plate) 10.dp else 2.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = if (plate) 12.dp else 2.dp, vertical = if (plate) 8.dp else 2.dp),
             )
         }
     }
@@ -177,7 +177,8 @@ fun TvChannelCard(
     val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val cardShape = MaterialTheme.shapes.small
     val info = LocalTvCardInfo.current
-    val nowTitle = remember(info.key, channel.id) { info.nowNext(channel.id)?.current?.title }
+    val programmes = remember(info.key, channel.id) { info.nowNext(channel.id) }
+    val nowTitle = programmes?.current?.title
     val offline = remember(info.badUrls, channel.id) {
         channel.streams.isNotEmpty() && channel.streams.all { it.url in info.badUrls }
     }
@@ -203,20 +204,15 @@ fun TvChannelCard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .heightIn(min = logoHeight.coerceAtMost(112.dp))
-                    .clip(cardShape)
+                    .aspectRatio(16f / 9f)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .then(
-                        if (playing) Modifier.telosTechCard(
-                            borderColor = telosAccentFor(2),
-                            shape = cardShape,
-                            borderWidth = 1.5.dp,
-                            alpha = 0.95f,
-                            backgroundColor = Color.Transparent,
-                        ) else Modifier
+                        if (playing) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+                        else Modifier
                     ),
             ) {
-                TvLogo(channel, Modifier.fillMaxSize(), corner = 10.dp, plate = false)
+                TvLogo(channel, Modifier.fillMaxSize(), corner = 16.dp, plate = true)
                 if (offline) {
                     TvStaticMini(Modifier.fillMaxSize().clip(cardShape).alpha(0.6f))
                 }
@@ -238,6 +234,41 @@ fun TvChannelCard(
                 }
                 if (playing) {
                     TvEqualizer(reduceAnimations, Modifier.align(Alignment.BottomStart).padding(4.dp))
+                }
+                if (favorite) {
+                    Text(
+                        "★",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                            .padding(horizontal = 4.dp),
+                    )
+                }
+                val quality = channel.streams.firstOrNull()?.quality.orEmpty()
+                if (quality.isNotBlank()) {
+                    Text(
+                        quality,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                            .padding(horizontal = 4.dp, vertical = 1.dp),
+                    )
+                }
+                val current = programmes?.current
+                if (current != null && current.stop > current.start) {
+                    val done = ((System.currentTimeMillis() - current.start).toFloat() /
+                        (current.stop - current.start)).coerceIn(0f, 1f)
+                    Box(
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp)
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
+                    ) {
+                        Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                    }
                 }
             }
             Text(

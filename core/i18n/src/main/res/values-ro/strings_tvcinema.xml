@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Ghid TV</string>
+    <string name="tvcinema_guide_empty_title">Nu există încă un ghid TV</string>
+    <string name="tvcinema_guide_empty_text">Ghidul va apărea aici când vor fi disponibile datele de program pentru canalele dvs. În prezent este disponibil pentru canalele grecești și poate fi activat din secțiunea Țări.</string>
+    <string name="tvcinema_guide_open_countries">Deschide Țări</string>
+    <string name="tvcinema_remind">Amintește-mi</string>
+    <string name="tvcinema_pip">Imagine în imagine</string>
+    <string name="tvcinema_now">Acum</string>
+    <string name="tvcinema_next">Urmează</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Műsorújság</string>
+    <string name="tvcinema_guide_empty_title">Még nincs műsorújság</string>
+    <string name="tvcinema_guide_empty_text">A műsorújság itt jelenik meg, amikor elérhetővé válnak a csatornáid műsoradatai. Jelenleg a görög csatornákhoz érhető el, és az Országok részben kapcsolható be.</string>
+    <string name="tvcinema_guide_open_countries">Országok megnyitása</string>
+    <string name="tvcinema_remind">Emlékeztess</string>
+    <string name="tvcinema_pip">Kép a képben</string>
+    <string name="tvcinema_now">Most</string>
+    <string name="tvcinema_next">Következik</string>
+</resources>
