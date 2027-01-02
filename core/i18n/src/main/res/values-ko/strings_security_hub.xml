@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Telos System을 엽니다. 프라이버시 실드와 내장 Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">활성</string>
     <string name="security_hub_grant_privs">권한 있는 권한 부여</string>
     <string name="security_hub_revoke_privs">권한 있는 권한 철회</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">@string/menu_force_stop</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>

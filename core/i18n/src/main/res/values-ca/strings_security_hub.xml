@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
-    <string name="security_hub_active">Active</string>
+<string name="security_hub_summary">Obre Telos System: escut de privadesa i Shizuku integrat</string>
+    <string name="security_hub_active">Actiu</string>
     <string name="security_hub_grant_privs">Concedeix permisos privilegiats</string>
     <string name="security_hub_revoke_privs">Revoca permisos privilegiats</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">Permet</string>
+    <string name="security_hub_force_stop">Força l’aturada</string>
+    <string name="security_hub_scrub_off">Desactivat</string>
     </resources>

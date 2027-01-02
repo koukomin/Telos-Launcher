@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Ouvre Telos System : bouclier vie privée et Shizuku intégré</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">Actif</string>
     <string name="security_hub_grant_privs">Accorder les droits privilégiés</string>
     <string name="security_hub_revoke_privs">Révoquer les droits privilégiés</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">Autoriser</string>
+    <string name="security_hub_force_stop">Forcer l’arrêt</string>
+    <string name="security_hub_scrub_off">Désactivé</string>
     </resources>

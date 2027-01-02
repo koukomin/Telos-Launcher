@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
-    <string name="security_hub_active">Active</string>
+<string name="security_hub_summary">Telos System irekitzen du: pribatutasun-ezkutua eta Shizuku integratua</string>
+    <string name="security_hub_active">Aktibo</string>
     <string name="security_hub_grant_privs">Eman baimen pribilegiatuak</string>
     <string name="security_hub_revoke_privs">Kendu baimen pribilegiatuak</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">Baimendu</string>
+    <string name="security_hub_force_stop">Behartu gelditzea</string>
+    <string name="security_hub_scrub_off">Desaktibatuta</string>
     </resources>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
-    <string name="security_hub_active">Active</string>
+<string name="security_hub_summary">Malfermas Telos System: privatecan ŝildon kaj enkonstruitan Shizuku</string>
+    <string name="security_hub_active">Aktiva</string>
     <string name="security_hub_grant_privs">Doni privilegiitajn permesojn</string>
     <string name="security_hub_revoke_privs">Forpreni privilegiitajn permesojn</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">Devige haltigi</string>
+    <string name="security_hub_scrub_off">Malŝaltita</string>
     </resources>

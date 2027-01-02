@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Abre o Telos System: escudo de privacidade e Shizuku integrado</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">Ativo</string>
     <string name="security_hub_grant_privs">Conceder permissões privilegiadas</string>
     <string name="security_hub_revoke_privs">Revogar permissões privilegiadas</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">Permitir</string>
+    <string name="security_hub_force_stop">Forçar parada</string>
+    <string name="security_hub_scrub_off">Desativado</string>
     </resources>

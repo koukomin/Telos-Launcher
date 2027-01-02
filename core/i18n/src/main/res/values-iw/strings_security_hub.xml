@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
-    <string name="security_hub_active">Active</string>
+<string name="security_hub_summary">פותח את Telos System: מגן פרטיות ו-Shizuku מובנה</string>
+    <string name="security_hub_active">פעיל</string>
     <string name="security_hub_grant_privs">הענק הרשאות מיוחסות</string>
     <string name="security_hub_revoke_privs">בטל הרשאות מיוחסות</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">אפשר</string>
+    <string name="security_hub_force_stop">עצירה כפויה</string>
+    <string name="security_hub_scrub_off">כבוי</string>
     </resources>

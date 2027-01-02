@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Jiftaħ Telos System: tarka tal-privatezza u Shizuku integrat</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">@string/dl_tab_active</string>
     <string name="security_hub_grant_privs">Agħti permessi privileġġjati</string>
     <string name="security_hub_revoke_privs">Neħħi permessi privileġġjati</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">Waqqaf bil-forza</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>

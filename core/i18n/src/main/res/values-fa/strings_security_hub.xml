@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="security_hub_summary">Shizuku clients, banking cloak, and clipboard privacy</string>
-    <string name="security_hub_active">Active</string>
+<string name="security_hub_summary">Telos System را باز می‌کند: سپر حریم خصوصی و Shizuku داخلی</string>
+    <string name="security_hub_active">فعال</string>
     <string name="security_hub_grant_privs">اعطای مجوزهای ویژه</string>
     <string name="security_hub_revoke_privs">لغو مجوزهای ویژه</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">توقف اجباری</string>
+    <string name="security_hub_scrub_off">خاموش</string>
     </resources>

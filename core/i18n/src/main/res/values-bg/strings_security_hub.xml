@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Отваря Telos System: щит за поверителност и вграден Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">@string/dl_tab_active</string>
     <string name="security_hub_grant_privs">Дай привилегировани права</string>
     <string name="security_hub_revoke_privs">Отнеми привилегировани права</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">Принудително спиране</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>

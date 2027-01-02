@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="security_hub_summary">Otvara Telos System: štit privatnosti i ugrađeni Shizuku</string>
-    <string name="security_hub_active">Active</string>
+    <string name="security_hub_active">Aktivno</string>
     <string name="security_hub_grant_privs">Dodijeli privilegirane dozvole</string>
     <string name="security_hub_revoke_privs">Opozovi privilegirane dozvole</string>
-    <string name="security_hub_allow">Allow</string>
-    <string name="security_hub_force_stop">Force stop</string>
-    <string name="security_hub_scrub_off">Off</string>
+    <string name="security_hub_allow">@string/hc_allow</string>
+    <string name="security_hub_force_stop">Prisilno zaustavi</string>
+    <string name="security_hub_scrub_off">@string/hc_off</string>
     </resources>
