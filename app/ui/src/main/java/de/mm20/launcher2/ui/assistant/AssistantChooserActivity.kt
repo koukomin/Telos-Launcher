@@ -44,7 +44,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -498,14 +499,14 @@ private fun AssistantChooserScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = scrimAlpha))
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClickLabel = stringResource(I18nR.string.assistant_chooser_title),
                 ) { onClose() },
         )
-        val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        val sheetShape = BottomSheetDefaults.ExpandedShape
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -535,7 +536,7 @@ private fun AssistantChooserScreen(
                     .align(Alignment.CenterHorizontally)
                     .padding(top = 10.dp, bottom = 4.dp)
                     .size(width = 36.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
             )
             Row(
@@ -594,7 +595,7 @@ private fun AssistantChooserScreen(
                 if (sharedText != null) {
                     item(key = "consent") {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.75f),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -799,7 +800,7 @@ private fun AssistantChooserScreen(
                 }
                 item(key = "telos-search") {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -879,7 +880,7 @@ private fun AssistantChooserScreen(
                                             record, System.currentTimeMillis(),
                                         )
                                         Surface(
-                                            shape = RoundedCornerShape(20.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.75f),
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
@@ -1094,7 +1095,7 @@ private fun AssistantRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(if (hero) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large)
                     .background(
                         if (direction == SwipeToDismissBoxValue.StartToEnd) {
                             MaterialTheme.colorScheme.primaryContainer
@@ -1123,7 +1124,7 @@ private fun AssistantRow(
         },
     ) {
     Surface(
-        shape = RoundedCornerShape(if (hero) 24.dp else 20.dp),
+        shape = if (hero) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
         color = if (hero) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
         } else {
@@ -1161,7 +1162,7 @@ private fun AssistantRow(
                 update = { view -> view.setImageDrawable(icon) },
                 modifier = Modifier
                     .size(if (hero) 56.dp else 44.dp)
-                    .clip(RoundedCornerShape(if (hero) 16.dp else 12.dp)),
+                    .clip(if (hero) MaterialTheme.shapes.medium else MaterialTheme.shapes.small),
             )
             Spacer(Modifier.size(14.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -1305,7 +1306,7 @@ private fun AssistantRow(
 @Composable
 private fun ChooserPill(text: String, hero: Boolean) {
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = CircleShape,
         color = if (hero) {
             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
         } else {
