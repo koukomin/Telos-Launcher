@@ -921,7 +921,6 @@
       "named_color": 1
     },
     "feature/comms/src/main/java/de/mm20/launcher2/ui/comms/DialpadScreen.kt": {
-      "named_color": 1,
       "hardcoded_shape": 2,
       "hardcoded_font_size": 2
     },
@@ -1095,7 +1094,7 @@
       "raw_material_theme": 1
     },
     "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardKeys.kt": {
-      "hardcoded_font_size": 13
+      "hardcoded_font_size": 8
     },
     "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardPanels.kt": {
       "hardcoded_shape": 2
@@ -1105,8 +1104,7 @@
       "window_flag_scatter": 1
     },
     "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardSettingsScreen.kt": {
-      "neon_ref": 7,
-      "cyber_chrome": 15,
+      "cyber_chrome": 3,
       "named_color": 2,
       "hardcoded_shape": 5
     },

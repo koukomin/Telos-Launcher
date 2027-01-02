@@ -415,5 +415,12 @@
       "named_color"
     ],
     "reason": "White normal-level readout on the black player HUD scrim: legibility contract. Warning/error levels migrated to theme tokens in this batch."
+  },
+  {
+    "glob": "feature/media-tv/src/main/java/de/mm20/launcher2/ui/media/tv/TvLogoPalette.kt",
+    "categories": [
+      "named_color"
+    ],
+    "reason": "Fixed black/white logo plates preserve contrast of transparent third-party broadcaster artwork across themes. Missing-logo text and all other TV chrome use theme colors."
   }
 ]

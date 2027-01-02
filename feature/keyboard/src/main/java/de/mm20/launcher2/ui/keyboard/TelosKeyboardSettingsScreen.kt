@@ -58,8 +58,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
+import de.mm20.launcher2.ui.component.readableTechTextColor
+import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
@@ -68,13 +68,27 @@ import de.mm20.launcher2.services.speech.OfflineSttModelManager
 import de.mm20.launcher2.services.speech.SttModelStatus
 
 @Composable
+private fun KeyboardSettingsSectionLabel(text: String, accent: Color) {
+    Text(
+        text = text,
+        color = readableTechTextColor(
+            MaterialTheme.colorScheme.surface,
+            accent,
+            MaterialTheme.colorScheme.onSurface,
+        ),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(vertical = 4.dp).semantics { heading() },
+    )
+}
+
+@Composable
 fun TelosKeyboardSettingsScreen() {
     val context = LocalContext.current
 
     TelosAppScaffold(
         title = stringResource(I18nR.string.settings_keyboard),
         subtitle = stringResource(I18nR.string.keyboard_settings_category),
-        accentColor = TelosCyber.NeonCyan,
+        accentColor = telosAccentFor(0),
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -96,16 +110,16 @@ fun TelosKeyboardSettingsScreen() {
                 onDispose { appearanceSaver.flush() }
             }
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.keyboard_enable_title),
-                accent = TelosCyber.NeonGreen,
+                accent = telosAccentFor(1),
             )
 
             Column(
                 modifier =
                     Modifier.fillMaxWidth()
                         .telosTechSurface(
-                            borderColor = TelosCyber.NeonCyan,
+                            borderColor = telosAccentFor(0),
                             shape = RoundedCornerShape(18.dp),
                         )
                         .padding(16.dp),
@@ -145,9 +159,9 @@ fun TelosKeyboardSettingsScreen() {
             }
 
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.kbgbc_section_languages),
-                accent = TelosCyber.NeonGreen,
+                accent = telosAccentFor(1),
             )
 
             var keyboardLanguage by remember { mutableStateOf(KeyboardLanguagePreferences.active(context)) }
@@ -169,9 +183,9 @@ fun TelosKeyboardSettingsScreen() {
                 )
             }
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.keyboard_stt_models_title),
-                accent = TelosCyber.NeonCyan,
+                accent = telosAccentFor(0),
             )
 
             val sttManager = org.koin.compose.koinInject<OfflineSttModelManager>()
@@ -185,7 +199,7 @@ fun TelosKeyboardSettingsScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .telosTechSurface(
-                        borderColor = TelosCyber.NeonCyan,
+                        borderColor = telosAccentFor(0),
                         shape = RoundedCornerShape(18.dp),
                     )
                     .padding(16.dp),
@@ -277,7 +291,7 @@ fun TelosKeyboardSettingsScreen() {
                                     androidx.compose.material3.OutlinedButton(
                                         onClick = { deleteError = false; pendingDeleteModel = langCode to displayName }
                                     ) {
-                                        Text(stringResource(I18nR.string.hc_delete), color = TelosCyber.NeonMagenta)
+                                        Text(stringResource(I18nR.string.hc_delete), color = MaterialTheme.colorScheme.error)
                                     }
                                 } else {
                                     Button(
@@ -320,9 +334,9 @@ fun TelosKeyboardSettingsScreen() {
             }
 
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.kbgbc_section_preferences),
-                accent = TelosCyber.NeonCyan,
+                accent = telosAccentFor(0),
             )
             if (!appearanceLoaded) {
                 CircularProgressIndicator()
@@ -476,9 +490,9 @@ fun TelosKeyboardSettingsScreen() {
                 )
             }
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.kbgbc_section_theme),
-                accent = TelosCyber.NeonMagenta,
+                accent = telosAccentFor(2),
             )
             if (!appearanceLoaded) {
                 CircularProgressIndicator()
@@ -676,9 +690,9 @@ fun TelosKeyboardSettingsScreen() {
                 }
             }
 
-            TelosCyberSectionLabel(
+            KeyboardSettingsSectionLabel(
                 stringResource(I18nR.string.kbgbc_section_advanced),
-                accent = TelosCyber.NeonCyan,
+                accent = telosAccentFor(0),
             )
             PreferenceCategory(title = stringResource(I18nR.string.kbgbc_section_advanced)) {
                 // Canonical owner: DataStore searchBar.privateKeyboard (same key as
@@ -735,7 +749,7 @@ private fun KeyboardSettingsPreview(modifier: Modifier = Modifier) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(6.dp)
                 .clearAndSetSemantics { contentDescription = description },

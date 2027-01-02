@@ -14,7 +14,7 @@ import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -413,7 +413,7 @@ private fun ShiftKey(modifier: Modifier, onVibrate: () -> Unit) {
                 if (state.isShifted && !state.isCapsLock) {
                     Box(
                         Modifier.size(width = 14.dp, height = 2.dp)
-                            .clip(RoundedCornerShape(1.dp))
+                            .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primary)
                     )
                 }
@@ -1030,7 +1030,7 @@ private fun AlternatesStrip(
         properties = PopupProperties(focusable = false),
     ) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             shadowElevation = 6.dp,
             modifier = Modifier.clearAndSetSemantics {},
@@ -1041,7 +1041,7 @@ private fun AlternatesStrip(
                     Box(
                         modifier = Modifier
                             .size(width = 46.dp, height = 54.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .background(
                                 if (selected) {
                                     MaterialTheme.colorScheme.primary

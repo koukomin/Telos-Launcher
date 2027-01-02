@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -165,7 +166,7 @@ fun TelosKeyboardView(
                         Box(
                             modifier = Modifier
                                 .size(30.dp)
-                                .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.errorContainer, CircleShape)
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = incognitoLabel
                                     liveRegion = LiveRegionMode.Polite
@@ -352,7 +353,7 @@ private fun FloatingKeyboardContainer(
         var yDp by remember { mutableFloatStateOf(0f) }
         val density = LocalDensity.current
         val travelPx = with(density) { travel.toPx() }
-        val shape = RoundedCornerShape(20.dp)
+        val shape = MaterialTheme.shapes.large
         Column {
             Column(
                 Modifier.width(width)

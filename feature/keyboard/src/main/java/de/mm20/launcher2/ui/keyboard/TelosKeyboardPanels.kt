@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -217,7 +217,7 @@ fun EmojiKeyboardGrid(
             } else {
                 null
             },
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.extraLarge,
         )
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -309,7 +309,7 @@ fun EmojiKeyboardGrid(
                         },
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 ) {
-                    Text("⌫", fontSize = 18.sp)
+                    Text("⌫", style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -334,7 +334,7 @@ private fun EmojiCell(emoji: String, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.small)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
@@ -342,7 +342,7 @@ private fun EmojiCell(emoji: String, description: String, onClick: () -> Unit) {
             .clickable(onClickLabel = description) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(emoji, fontSize = 24.sp)
+        Text(emoji, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
@@ -595,7 +595,7 @@ fun ClipboardPanel(
                 } else {
                     null
                 },
-                shape = RoundedCornerShape(24.dp),
+                shape = MaterialTheme.shapes.extraLarge,
             )
 
             if (filtered.isEmpty()) {
@@ -907,7 +907,7 @@ fun KeyboardResizeHandle(modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .size(width = 40.dp, height = 4.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.outlineVariant)
         )
     }

@@ -283,7 +283,7 @@ fun ThreadView(
         AlertDialog(
             onDismissRequest = { pendingBlock = false },
             containerColor = virtualAppPopup(),
-            title = { TelosCyberHeading { Text(stringResource(I18nR.string.au2_msg2_block_number)) } },
+            title = { Text(stringResource(I18nR.string.au2_msg2_block_number)) },
             text = { Text(stringResource(I18nR.string.messages_block_confirm_hint)) },
             confirmButton = {
                 TextButton(onClick = {

@@ -91,11 +91,15 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
-            // Cinema plate: logos are designed for light backgrounds (Star/Kontra are black-on-transparent),
-            // so the plate stays white in every theme; white-lettering logos get a black plate instead.
-            .then(if (plate || darkPlate) Modifier.background(
-                if (darkPlate) Color.Black else Color.White,
-            ) else Modifier),
+            // Preserve the brand artwork's contrast, but keep the letter fallback themed.
+            .then(
+                when {
+                    resolved == null && plate -> Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    darkPlate -> Modifier.background(TvLogoPalette.DarkPlate)
+                    plate -> Modifier.background(TvLogoPalette.LightPlate)
+                    else -> Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (resolved == null) {

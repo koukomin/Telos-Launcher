@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.height
@@ -74,6 +73,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
 import de.mm20.launcher2.comms.model.DialerContact
 import de.mm20.launcher2.ktx.tryStartActivity
+import de.mm20.launcher2.ui.component.readableTechTextColor
 import de.mm20.launcher2.ui.locals.LocalBackStack
 
 private data class DialpadKeySpec(val digit: String, val latin: String, val greek: String, val cyrillic: String)
@@ -356,6 +356,11 @@ fun DialpadScreen(initialNumber: String = "") {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f))
+                    val callForeground = readableTechTextColor(
+                        RdCallGreen,
+                        MaterialTheme.colorScheme.onPrimary,
+                        MaterialTheme.colorScheme.onSurface,
+                    )
                     if (sims.size >= 2) {
                         // One call button for the SIM selected on the chips above;
                         // long-press opens the SIM picker. Box+combinedClickable because
@@ -399,7 +404,7 @@ fun DialpadScreen(initialNumber: String = "") {
                                     contentDescription = stringResource(
                                         I18nR.string.dual_sim_call_button_description
                                     ),
-                                    tint = Color.White,
+                                    tint = callForeground,
                                     modifier = Modifier.size(28.dp),
                                 )
                             }
@@ -409,7 +414,7 @@ fun DialpadScreen(initialNumber: String = "") {
                             FloatingActionButton(
                                 onClick = { viewModel.dial(context) },
                                 containerColor = RdCallGreen,
-                                contentColor = Color.White,
+                                contentColor = callForeground,
                                 modifier = Modifier.size(68.dp)
                                     .alpha(if (input.isNotBlank()) 1f else 0.38f)
                                     .semantics { if (input.isBlank()) disabled() },
