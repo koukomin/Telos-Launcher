@@ -26,6 +26,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitGpsPane(onDismiss: () -> Unit) {
@@ -41,7 +42,7 @@ internal fun FitGpsPane(onDismiss: () -> Unit) {
     }
     val active = state.track
     fun send(action: String) { error = !FitGpsControl.command(context, action) }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_gps_workout)) },
         text = {
@@ -100,7 +101,7 @@ internal fun FitGpsPane(onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
     )
-    if (confirm) AlertDialog(
+    if (confirm) TelosDialog(
         onDismissRequest = { confirm = false }, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.hc_delete) + " · " + stringResource(I18nR.string.fit_gps_workout)) },
         text = { Text(stringResource(I18nR.string.fit_gps_discard_body)) },
@@ -108,7 +109,7 @@ internal fun FitGpsPane(onDismiss: () -> Unit) {
             onClick = { confirm = false; send(FitGpsControl.Discard) }) { Text(stringResource(I18nR.string.hc_delete)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
-    if (confirmFinish) AlertDialog(
+    if (confirmFinish) TelosDialog(
         onDismissRequest = { confirmFinish = false }, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_gps_finish_early_title)) },
         text = { Text(stringResource(I18nR.string.fit_gps_finish_early_body)) },

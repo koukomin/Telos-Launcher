@@ -79,6 +79,7 @@ import de.mm20.launcher2.ui.theme.TelosAppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.services.speech.DocumentScanEngine
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Full screen photo viewer with pinch zoom, EXIF editor and metadata-free sharing. */
 class PhotoViewerActivity : BaseActivity() {
@@ -381,7 +382,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
             pager.animateScrollToPage(next)
         }
     }
-    if (slideshowSettings) AlertDialog(
+    if (slideshowSettings) TelosDialog(
         onDismissRequest = { slideshowSettings = false },
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.viewer_slideshow)) } },
@@ -414,7 +415,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
     val setVideoWallpaper = de.mm20.launcher2.ui.media.rememberVideoWallpaperAction()
     val wallpapers = org.koin.compose.koinInject<de.mm20.launcher2.wallpapers.WallpapersService>()
     wallpaperUri?.let { selectedUri ->
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!settingWallpaper) wallpaperUri = null },
+        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!settingWallpaper) wallpaperUri = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.wallpaper_target_dialog_title))  } },
             text = { Column {
                 staticPhotoWallpaperTargets.forEach { (label, target) ->
@@ -634,7 +635,7 @@ private fun ExifDialog(
         reload++
     }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_details))  } },

@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +62,7 @@ import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.SeedRules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun TorrentDetailSheet(
@@ -221,7 +221,7 @@ private fun TrackerItem(t: TrackerRow) {
 @Composable
 private fun AddTrackerDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     var url by remember { mutableStateOf("") }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_t_add_tracker))  } },
@@ -287,7 +287,7 @@ private fun SeedLimitsDialog(ratio: Int, minutes: Int, stop: Boolean, onDismiss:
     var r by remember { mutableStateOf(ratio) }
     var m by remember { mutableStateOf(minutes) }
     var s by remember { mutableStateOf(stop) }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_t_seed_edit))  } },

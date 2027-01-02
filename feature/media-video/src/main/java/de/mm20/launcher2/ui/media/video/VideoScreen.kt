@@ -71,6 +71,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import coil.compose.AsyncImage
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object VideoRoute : NavKey
@@ -306,7 +307,7 @@ fun VideoScreen(
             }, onDismiss = { deleteSelection = false })
     }
     shareSelection?.let { videos ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { shareSelection = null },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.au10_video_share_large_title)) } },
@@ -316,7 +317,7 @@ fun VideoScreen(
         )
     }
     confirmShare?.let { video ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmShare = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au10_video_share_large_title))  } },

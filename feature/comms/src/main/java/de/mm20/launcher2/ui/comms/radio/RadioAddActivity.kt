@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * Receives a station from outside (telos-radio://add deep link, shared text, or a link to a stream or playlist)
@@ -63,7 +63,7 @@ class RadioAddActivity : BaseActivity() {
         var name by remember { mutableStateOf(candidate.name) }
         var url by remember { mutableStateOf(candidate.url) }
         val cleanUrl = RadioShare.cleanUrl(url)
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { finish() },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au10_radio_add_title, RadioShare.cleanName(name)))  } },

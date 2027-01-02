@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,7 @@ import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun CameraVideoRecoveryDialog(store: CameraVideoRecoveryStore, onCountChanged: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -71,7 +71,7 @@ internal fun CameraVideoRecoveryDialog(store: CameraVideoRecoveryStore, onCountC
     }
     LaunchedEffect(store) { reload() }
 
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video)) },

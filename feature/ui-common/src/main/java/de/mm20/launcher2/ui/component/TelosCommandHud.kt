@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.ui.layout.UiSpacing
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * Compact Cyber-Tech command strip: search stays an icon until opened, filters and
@@ -181,7 +181,7 @@ fun TelosCommandHud(
         }
     }
     if (helpOpen) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { helpOpen = false },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.help)) } },

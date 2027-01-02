@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal enum class FitLabelBasis { Grams, Milliliters, Serving }
 
@@ -161,7 +162,7 @@ internal fun FitLabelScanDialog(onDismiss: () -> Unit, onApply: (Map<String, Flo
         catch (_: Exception) { failed = true }
         finally { busy = false }
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { removeOwned(); onDismiss() },
         title = { Text(stringResource(I18nR.string.fit_scan_nutrition_label)) },
         containerColor = virtualAppPopup(),

@@ -17,6 +17,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal class FitDuplicateBarcode : IllegalArgumentException()
 
@@ -65,7 +66,7 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
         return
     }
     deleting?.let { id ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(I18nR.string.hc_delete)) },
@@ -83,7 +84,7 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
         )
         return
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_my_foods)) },
@@ -155,7 +156,7 @@ internal fun FitPersonalEditor(
         })
         return
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_my_foods)) },

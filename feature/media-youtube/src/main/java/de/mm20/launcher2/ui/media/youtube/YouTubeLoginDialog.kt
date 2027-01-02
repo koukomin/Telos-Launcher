@@ -13,7 +13,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import kotlinx.coroutines.launch
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
 import de.mm20.launcher2.comms.youtube.YouTubeAccountManager
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -34,7 +34,7 @@ fun YouTubeLoginDialog(
     val loginCompleted = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),

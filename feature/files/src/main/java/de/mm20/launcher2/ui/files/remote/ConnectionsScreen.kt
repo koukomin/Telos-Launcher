@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -67,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object ConnectionsRoute : NavKey
@@ -153,7 +153,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
     var confirmDelete by remember { mutableStateOf(false) }
     val type = c.type
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(if (isNew) stringResource(I18nR.string.hf_remote_new_connection, type.label) else c.name)  } },
@@ -255,7 +255,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
             }
         },
     )
-    if (confirmDelete) AlertDialog(
+    if (confirmDelete) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { confirmDelete = false },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_delete)) } },

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -51,6 +50,7 @@ import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private typealias IconsNetworkRulesScreens = de.mm20.launcher2.base.R.drawable
 
@@ -257,12 +257,12 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
         }
     }
 
-    confirmRemoveDomain?.let { removeRule -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDomain = null },
+    confirmRemoveDomain?.let { removeRule -> TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDomain = null },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_rule_remove_title)) } },
         text = { Text(stringResource(I18nR.string.bnext_rule_remove_body)) },
         confirmButton = { TextButton(onClick = { confirmRemoveDomain = null; removeRule() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { confirmRemoveDomain = null }) { Text(stringResource(I18nR.string.bnext_cancel)) } }) }
-    confirmRemoveIp?.let { removeRule -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveIp = null },
+    confirmRemoveIp?.let { removeRule -> TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveIp = null },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_rule_remove_title)) } },
         text = { Text(stringResource(I18nR.string.bnext_rule_remove_body)) },
         confirmButton = { TextButton(onClick = { confirmRemoveIp = null; removeRule() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
@@ -308,7 +308,7 @@ fun AddRuleDialog(
     var pickApp by remember { mutableStateOf(false) }
     val apps by directory.apps.collectAsStateWithLifecycle()
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(title ?: stringResource(if (isIp) I18nR.string.netfw_c_add_ip else I18nR.string.netfw_c_add_domain))  } },

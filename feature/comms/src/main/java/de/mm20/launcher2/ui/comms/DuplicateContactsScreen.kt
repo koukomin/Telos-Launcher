@@ -48,6 +48,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Serializable
 data object DuplicateContactsRoute : NavKey
@@ -101,7 +103,7 @@ fun DuplicateContactsScreen() {
     val shownGroups = if (contactsTask) groups.filter { group -> group.all { it.id in visibleIds } } else groups
     pending?.takeIf { !contactsTask || it.all { group -> group.all { contact -> contact.id in visibleIds } } }?.let { toClean ->
         val count = viewModel.idsToDelete(toClean).size
-        androidx.compose.material3.AlertDialog(
+        androidx.compose.material3.TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pending = null },
             title = { TelosCyberHeading {  Text(pluralStringResource(I18nR.plurals.hc_delete_contacts_question, count, count))  } },
@@ -141,15 +143,9 @@ fun DuplicateContactsScreen() {
         }
         shownGroups.forEachIndexed { index, group ->
             item {
-                androidx.compose.material3.Card(
-                    modifier = Modifier
+                TelosCard(modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                ) {
+                        .padding(vertical = 6.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             stringResource(I18nR.string.hc_group_number_phone, index + 1, group.first().phoneNumbers.firstOrNull().orEmpty()),

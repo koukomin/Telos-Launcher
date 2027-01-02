@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Non destructive photo editor: the result is always saved as a new file. */
 class PhotoEditorActivity : BaseActivity() {
@@ -332,7 +333,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
         }
     }
 
-    if (showExport) AlertDialog(
+    if (showExport) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { showExport = false },
         title = { Text(stringResource(I18nR.string.au_viewer_save_copy)) },

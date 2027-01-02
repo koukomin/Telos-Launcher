@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -68,6 +66,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import de.mm20.launcher2.ui.component.TelosCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,10 +180,7 @@ fun MediaTrimmerScreen(
             }
             if (durationFailed && !durationLoading) {
                 item(key = "duration_error") {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                    TelosCard(containerColor = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 stringResource(I18nR.string.mrec_trim_duration_failed),
@@ -212,12 +208,9 @@ fun MediaTrimmerScreen(
             // Player View / Audio Header
             item {
                 if (isVideo) {
-                    Card(
-                        modifier = Modifier
+                    TelosCard(modifier = Modifier
                             .fillMaxWidth()
-                            .height(260.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    ) {
+                            .height(260.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         AndroidView(
                             factory = { ctx ->
                                 PlayerView(ctx).apply {
@@ -230,12 +223,9 @@ fun MediaTrimmerScreen(
                         )
                     }
                 } else {
-                    Card(
-                        modifier = Modifier
+                    TelosCard(modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    ) {
+                            .padding(12.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         Column(
                             modifier = Modifier.padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -259,10 +249,7 @@ fun MediaTrimmerScreen(
 
             // Speed Control Selector
             item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(I18nR.string.mrec_trim_playback_speed), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -283,10 +270,7 @@ fun MediaTrimmerScreen(
 
             // Timeline & Range Slider
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
+                TelosCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -351,10 +335,7 @@ fun MediaTrimmerScreen(
             // Video Specific Options (Mute Audio)
             if (isVideo) {
                 item {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                    TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

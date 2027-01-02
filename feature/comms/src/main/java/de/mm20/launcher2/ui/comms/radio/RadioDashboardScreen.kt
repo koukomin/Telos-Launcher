@@ -42,6 +42,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.serialization.Serializable
 import java.text.DateFormat
 import java.util.Date
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object RadioDashboardRoute : NavKey
@@ -154,7 +155,7 @@ private fun RadioDashboardContent(
         return
     }
     pendingRestore?.let { uri ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { pendingRestore = null },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_restore_backup))  } },
@@ -391,7 +392,7 @@ private fun RadioDashboardContent(
     }
     }
 
-    if (confirmClearHistory) AlertDialog(
+    if (confirmClearHistory) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { confirmClearHistory = false },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_clear_history)) } },
@@ -414,7 +415,7 @@ private fun RadioDashboardContent(
     if (showAdd) {
         var name by remember { mutableStateOf("") }
         var address by remember { mutableStateOf("") }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showAdd = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_station))  } },
@@ -463,7 +464,7 @@ private fun RadioDashboardContent(
         var newImage by remember(station.id) { mutableStateOf(station.faviconUrl) }
         if (!renaming) {
             val saved = favorites.any { it.id == station.id }
-            AlertDialog(
+            TelosDialog(
                 containerColor = virtualAppPopup(),
                 onDismissRequest = { editTarget = null },
                 title = { TelosCyberHeading {  Text(station.name)  } },
@@ -492,7 +493,7 @@ private fun RadioDashboardContent(
                 dismissButton = { TextButton(onClick = { editTarget = null }) { Text(stringResource(I18nR.string.hc_close)) } },
             )
         } else {
-            AlertDialog(
+            TelosDialog(
                 containerColor = virtualAppPopup(),
                 onDismissRequest = { editTarget = null },
                 title = { TelosCyberHeading {  Text(stringResource(if (values.editMetadata || values.editStreamUrls) I18nR.string.hc_edit else I18nR.string.hc_rename_station))  } },

@@ -41,6 +41,8 @@ import de.mm20.launcher2.network.nextdns.NextDnsRewrite
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Serializable
 data object NextDnsRoute : NavKey
@@ -118,7 +120,7 @@ fun NextDnsScreen() {
         }
     }) {
         item {
-            ElevatedCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp), elevation = 2.dp) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(I18nR.string.nd_intro), style = MaterialTheme.typography.bodyMedium)
                     if (state.connected) {
@@ -305,7 +307,7 @@ fun NextDnsScreen() {
                         }
                     }
                     itemsIndexed(state.logs, key = { index, log -> "${log.timestamp}:${log.domain}:$index" }) { _, log ->
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                        TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(log.domain, style = MaterialTheme.typography.titleMedium)
                                 val label = when (log.status) {
@@ -361,7 +363,7 @@ fun NextDnsScreen() {
                         }
                     }
                     items(visibleRules, key = { "$tab:${it.id}" }) { rule ->
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                        TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                             Column(Modifier.padding(12.dp)) {
                                 Text(rule.id, style = MaterialTheme.typography.titleMedium)
                                 Row(
@@ -459,7 +461,7 @@ fun NextDnsScreen() {
                             val seriesSummary = remember(snapshot.series) {
                                 snapshot.series.take(48).joinToString(" · ")
                             }
-                            ElevatedCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                            TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp), elevation = 2.dp) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(analyticsMetricLabel(snapshot.metric), style = MaterialTheme.typography.titleMedium)
                                     Text(snapshot.totalQueries.toString(), style = MaterialTheme.typography.headlineMedium)
@@ -474,7 +476,7 @@ fun NextDnsScreen() {
                             }
                         }
                         itemsIndexed(snapshot.rows, key = { index, row -> "${snapshot.metric.id}:${row.label}:$index" }) { _, row ->
-                            Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                            TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(row.label, style = MaterialTheme.typography.titleSmall)
                                     if (row.value.isNotEmpty()) Text(row.value)
@@ -503,7 +505,7 @@ fun NextDnsScreen() {
                         item { Text(stringResource(I18nR.string.nd_empty), Modifier.padding(20.dp)) }
                     }
                     items(state.rewrites, key = { it.id }) { rewrite ->
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                        TelosCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(rewrite.name, style = MaterialTheme.typography.titleMedium)
                                 Text("${rewrite.content} · ${rewrite.type}", style = MaterialTheme.typography.bodySmall)
@@ -528,10 +530,10 @@ fun NextDnsScreen() {
                 profileId = state.profileId.orEmpty(),
             )
         }
-    remove?.let { target -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { remove = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } }, text = {
+    remove?.let { target -> TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { remove = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } }, text = {
         Text("${state.profileId.orEmpty()} · ${target.second}\n${stringResource(if (target.first) I18nR.string.nd_allowlist else I18nR.string.nd_denylist)}\n${stringResource(I18nR.string.nd_intro)}")
     }, confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.delete(target.first, target.second); remove = null }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
-    if (editRewrite) AlertDialog(
+    if (editRewrite) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { editRewrite = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },
@@ -569,7 +571,7 @@ fun NextDnsScreen() {
         },
     )
     removeRewrite?.let { rewrite ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { removeRewrite = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } },
@@ -590,7 +592,7 @@ fun NextDnsScreen() {
             },
         )
     }
-    if (forget) AlertDialog(
+    if (forget) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { forget = false },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.nd_disconnect)) } },
@@ -678,7 +680,7 @@ private fun EditDomainDialog(
 ) {
     var domain by remember(initial) { mutableStateOf(initial) }
     var editAllow by remember(allow) { mutableStateOf(allow) }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },

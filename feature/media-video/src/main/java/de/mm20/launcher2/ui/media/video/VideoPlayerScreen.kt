@@ -54,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * Plays local videos, web streams, and torrents. A torrent is opened first (finding peers, reading
@@ -1282,7 +1283,7 @@ private fun OnlineSubtitleDialog(
         busy = false
     }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_subtitles))  } },

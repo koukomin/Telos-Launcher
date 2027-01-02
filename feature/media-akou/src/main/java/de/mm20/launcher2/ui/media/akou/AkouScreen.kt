@@ -80,6 +80,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable data object AkouRoute : NavKey
 
@@ -656,7 +657,7 @@ fun AkouScreen() {
         }
     }
     if (pendingClearHistory) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { pendingClearHistory = false },
             title = { Text(stringResource(I18nR.string.akou_clear_history)) },
             text = { Text(stringResource(I18nR.string.akou_clear_confirm, entries.size)) },
@@ -673,7 +674,7 @@ fun AkouScreen() {
         )
     }
     if (showAbout)
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { showAbout = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_akou_app_label))  } },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),

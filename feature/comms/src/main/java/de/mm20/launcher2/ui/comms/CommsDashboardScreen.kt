@@ -49,6 +49,7 @@ import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data class CommsDashboardRoute(
@@ -480,7 +481,7 @@ fun CommsDashboardScreen(
         )
         var selectedIndex by rememberSaveable { mutableIntStateOf(ranges.lastIndex) }
         var deleting by remember { mutableStateOf(false) }
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { if (!deleting) showClearHistoryDialog = false },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_clear_history)) } },

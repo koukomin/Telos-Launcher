@@ -52,6 +52,7 @@ import de.mm20.launcher2.ui.component.dragSelectList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.TelosCard
 
 /** The dominant colour of a poster, used to tint the header of the detail page. Cached per poster address. */
 object PosterTint {
@@ -223,11 +224,7 @@ fun VideoHome(
                                             WideCard(item) { openPlayer(context, continueWatching, continueWatching.indexOf(item)) }
                                         } else {
                                         val progress = item as de.mm20.launcher2.comms.stremio.WatchProgress
-                                        Card(
-                                            onClick = { onContinueStremio(progress) },
-                                            modifier = Modifier.width(200.dp),
-                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                                        ) {
+                                        TelosCard(onClick = { onContinueStremio(progress) }, modifier = Modifier.width(200.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                                             if (!progress.poster.isNullOrBlank()) {
                                                 AsyncImage(
                                                     model = progress.poster,

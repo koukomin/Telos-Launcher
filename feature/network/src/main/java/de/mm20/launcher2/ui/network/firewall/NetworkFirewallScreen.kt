@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -69,6 +68,7 @@ import de.mm20.launcher2.ui.system.StatusTagChip
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private typealias IconsNetworkFirewallScreen = de.mm20.launcher2.base.R.drawable
 
@@ -199,7 +199,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
     }
 
     pendingBulk?.let { kind ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pendingBulk = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_bulk_title))  } },
@@ -225,7 +225,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
     }
 
     if (confirmReset) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmReset = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_bulk_reset))  } },
@@ -569,7 +569,7 @@ private fun AppRuleRow(
                 Preference(title = stringResource(I18nR.string.hc_notes), summary = rule.note, onClick = { editNote = true })
                 if (editNote) {
                     var note by remember { mutableStateOf(rule.note) }
-                    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { editNote = false },
+                    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { editNote = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_notes))  } },
                         text = { OutlinedTextField(note, { note = it.take(280) }, modifier = Modifier.fillMaxWidth(), singleLine = false) },
                         confirmButton = { TextButton(onClick = { onRule(rule.copy(note = note.trim())); editNote = false }) { Text(stringResource(I18nR.string.hc_save)) } },

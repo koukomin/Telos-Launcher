@@ -9,7 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -53,6 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object TelosContactsRoute : NavKey
@@ -188,7 +188,7 @@ fun TelosContactsScreen() {
     }
 
     pendingImport?.let { uri ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { if (!waitingForPermission) pendingImport = null },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_import_vcard)) } },

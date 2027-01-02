@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -44,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * Trakt settings of Telos Video: the user's own Trakt application (client id and secret), device code
@@ -91,7 +91,7 @@ fun TraktDialog(onDismiss: () -> Unit) {
     }
     val l = login ?: return
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { job?.cancel(); onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_trakt_title))  } },

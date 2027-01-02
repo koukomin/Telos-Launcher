@@ -7,7 +7,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -101,6 +100,7 @@ import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.media.music.MusicViewModel
 import de.mm20.launcher2.ui.media.tv.TvViewModel
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Telos Media. [space] is music, radio, tv or video; empty = the space that was open last. */
 
@@ -326,7 +326,7 @@ fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
     }
     val current = options
     if (current == null) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = onDismiss,
             containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
@@ -347,7 +347,7 @@ fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
         )
         return
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },

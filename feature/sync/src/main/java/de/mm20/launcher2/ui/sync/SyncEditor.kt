@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun Strip(content: @Composable RowScope.() -> Unit) {
@@ -309,7 +310,7 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { failure = syncFailure(e) }
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { close(null) }, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.pdft_save_choose_folder)) },
         text = {

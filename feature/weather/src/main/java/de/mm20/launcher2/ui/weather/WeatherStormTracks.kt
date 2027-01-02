@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +37,7 @@ import de.mm20.launcher2.weather.unwrapTrackLongitudes
 import kotlinx.coroutines.CancellationException
 import java.text.NumberFormat
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun WeatherStormTracks() {
@@ -57,7 +57,7 @@ private fun StormTrackDialog(onClose: () -> Unit) {
     }
     val active = storms?.getOrNull()
     val selected = active?.firstOrNull { it.id == selectedId }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onClose,
         title = { Text(selected?.name ?: stringResource(I18nR.string.weather_storm_tracks)) },
         text = {

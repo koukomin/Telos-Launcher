@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import de.mm20.launcher2.ui.layout.UiRadius
 import de.mm20.launcher2.ui.layout.UiSpacing
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal data class FilesTab(val id: Long, val browser: FilesViewModel, val store: ViewModelStore)
 
@@ -174,7 +175,7 @@ private fun FilesScreenBody() {
     var dropped by remember { mutableStateOf<Triple<FilesViewModel, FilesInternalDrag, String>?>(null) }
     val dragScope = remember(workspace) { FilesDragScope(java.util.UUID.randomUUID().toString()) { target, data -> target.path?.let { dropped = Triple(target, data, it) } } }
     dropped?.let { (target, data, destination) ->
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { dropped = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_drop_title, data.paths.size))  } },
+        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { dropped = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_drop_title, data.paths.size))  } },
             text = { Text(nameOf(destination)) },
             confirmButton = { TextButton(onClick = { target.transferDragged(data.paths, data.root, false, destination, data.shizuku); dropped = null }) { Text(stringResource(I18nR.string.hf_files_paste_here)) } },
             dismissButton = { Row {

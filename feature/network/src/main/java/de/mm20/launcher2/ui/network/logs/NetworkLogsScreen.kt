@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -75,6 +74,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private typealias IconsNetworkLogsScreen = de.mm20.launcher2.base.R.drawable
 
@@ -154,7 +154,7 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
     }
 
     if (confirmClear) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmClear = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_l_clear))  } },
@@ -175,7 +175,7 @@ fun NetworkLogsScreen(initialAppId: Int? = null) {
         )
     }
     confirmClearApp?.let { id ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmClearApp = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_l_clear_app, directory.labelFor(id)))  } },
@@ -414,7 +414,7 @@ private fun VerdictIcon(blocked: Boolean) {
 @Composable
 private fun DetailDialog(rows: List<Pair<String, String>>, actions: List<LogAction>, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },

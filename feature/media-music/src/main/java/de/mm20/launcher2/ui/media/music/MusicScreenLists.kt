@@ -81,6 +81,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.media.MusicTrack
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 
 @Composable
@@ -736,7 +737,7 @@ fun TagEditDialog(
     var genre by remember { mutableStateOf(tags.genre) }
     var year by remember { mutableStateOf(tags.year) }
     var track by remember { mutableStateOf(tags.trackNumber) }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_edit_tags))  } },
@@ -819,7 +820,7 @@ fun AudioFxDialog(onDismiss: () -> Unit) {
     var bassPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.bassStrength / 10f) }
     var spatialPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.spatialStrength / 10f) }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.mrtv_fx_title))  } },

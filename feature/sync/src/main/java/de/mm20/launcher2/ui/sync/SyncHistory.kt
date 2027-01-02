@@ -14,6 +14,7 @@ import de.mm20.launcher2.ui.component.*
 import java.text.DateFormat
 import java.util.Date
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
@@ -82,7 +83,7 @@ fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
         }
     }
     conflict?.let { item ->
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text(stringResource(I18nR.string.tsync_exists_label)) }, text = { Text(item.original) },
+        TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text(stringResource(I18nR.string.tsync_exists_label)) }, text = { Text(item.original) },
             confirmButton = { TextButton({ restore(item, false, true) }) { Text(stringResource(I18nR.string.widget_action_replace)) } },
             dismissButton = { TextButton({ restore(item, true) }) { Text(stringResource(I18nR.string.tsync_keep_both_label)) } })
     }

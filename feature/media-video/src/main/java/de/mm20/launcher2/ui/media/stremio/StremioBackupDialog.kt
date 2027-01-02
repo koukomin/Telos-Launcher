@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun StremioBackupDialog(onDismiss: () -> Unit) {
@@ -109,7 +110,7 @@ fun StremioBackupDialog(onDismiss: () -> Unit) {
         }
     }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) close() },
         title = { Text(stringResource(I18nR.string.preference_screen_backup)) },

@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -74,6 +73,8 @@ import de.mm20.launcher2.comms.stremio.Addon
 import de.mm20.launcher2.comms.stremio.MetaPreview
 import de.mm20.launcher2.comms.stremio.StremioAddons
 import de.mm20.launcher2.ui.media.MediaFrame
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 /**
  * The Stremio space of Telos Media: a client for Stremio add-ons (catalogs, search, detail pages, streams), with a
@@ -157,7 +158,7 @@ fun StremioScreen(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    if (showNetworkRules) androidx.compose.material3.AlertDialog(
+    if (showNetworkRules) androidx.compose.material3.TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { showNetworkRules = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_settings_rules))  } },
@@ -246,7 +247,7 @@ fun StremioAccountMenuItem(accepted: Boolean, email: String?, onClick: () -> Uni
 fun NoticeCard(onAccept: (Boolean) -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.Center) {
-        Card(Modifier.fillMaxWidth()) {
+        TelosCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(I18nR.string.au22_stremio_notice_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(I18nR.string.au22_stremio_notice_text), style = MaterialTheme.typography.bodyMedium)
@@ -542,10 +543,7 @@ private fun StremioWatchedCalendar(
                     Text(stringResource(I18nR.string.au22_stremio_upcoming), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 items(upcoming, key = { "u_${it.id}_${it.released}_${it.episodeTitle}" }) { u ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openSaved(de.mm20.launcher2.comms.stremio.LibraryEntry("series", u.id, u.name, u.poster, 0L)) },
-                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
+                    TelosCard(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openSaved(de.mm20.launcher2.comms.stremio.LibraryEntry("series", u.id, u.name, u.poster, 0L)) }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         Column(Modifier.padding(12.dp)) {
                             Text(u.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(u.episodeTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -563,10 +561,7 @@ private fun StremioWatchedCalendar(
                 }
             } else {
                 items(sortedHistory, key = { "${it.id}_${it.watchedAt}" }) { p ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openProgress(p) },
-                        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
+                    TelosCard(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.openProgress(p) }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -1036,7 +1031,7 @@ private fun AccountSection(vm: StremioViewModel) {
     var error by remember { mutableStateOf<String?>(null) }
     val syncedText = stringResource(I18nR.string.au22_stremio_synced)
     val shownError = error
-    Card(Modifier.fillMaxWidth()) {
+    TelosCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(I18nR.string.au22_stremio_account), style = MaterialTheme.typography.titleMedium)
             if (email != null) {
@@ -1129,7 +1124,7 @@ private fun DirectorySheet(vm: StremioViewModel, onDismiss: () -> Unit) {
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(list, key = { it.baseUrl }) { d ->
                         val isInstalled = installed.any { it.baseUrl == d.baseUrl || it.manifest.id == d.manifest.id }
-                        Card(Modifier.fillMaxWidth()) {
+                        TelosCard(Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("${d.manifest.name} ${d.manifest.version}".trim(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -1152,7 +1147,7 @@ private fun AddonRow(a: Addon, onRemove: () -> Unit) {
     val context = LocalContext.current
     val configureUrl = a.manifest.configurationURL?.trim()?.takeIf { it.startsWith("http") }
         ?: a.manifest.configurationRequired.takeIf { it }?.let { a.baseUrl.trimEnd('/') + "/configure" }
-    Card(Modifier.fillMaxWidth()) {
+    TelosCard(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("${a.manifest.name} ${a.manifest.version}".trim(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

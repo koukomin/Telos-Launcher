@@ -12,6 +12,7 @@ import de.mm20.launcher2.ktx.tryStartActivity
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** One entry in the contact's data that messenger apps add so that calls can start from the contact */
 data class DataAction(val uri: Uri, val mimeType: String) {
@@ -127,7 +128,7 @@ fun DeleteContactDialog(
         deleting.value = false
         if (granted) delete() else failed()
     }
-    androidx.compose.material3.AlertDialog(
+    androidx.compose.material3.TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!deleting.value) onDismiss() },
         title = { TelosCyberHeading {

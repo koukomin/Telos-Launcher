@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -42,6 +41,7 @@ import kotlinx.coroutines.launch
 import de.mm20.launcher2.comms.media.video.VideoServicesConfig
 import de.mm20.launcher2.downloads.logic.TorrentSources
 import de.mm20.launcher2.ui.downloads.openInTelosDownloads
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Opens the player with a web address, a magnet link or a .torrent file. */
 fun openSource(context: Context, source: String, torrentFile: Boolean = false) {
@@ -70,7 +70,7 @@ fun OpenSourceDialog(onDismiss: () -> Unit) {
             onDismiss()
         }
     }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_play_from_the_web))  } },
@@ -140,7 +140,7 @@ fun VideoServicesDialog(onDismiss: () -> Unit) {
     var showTrakt by remember { mutableStateOf(false) }
     if (showTrakt) TraktDialog { showTrakt = false }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_video_services))  } },

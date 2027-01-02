@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,6 +61,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object NetworkDnsRoute : NavKey
@@ -220,7 +220,7 @@ fun NetworkDnsScreen() {
         } else {
             s.name
         }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pendingSelection = null },
             title = { Text(stringResource(I18nR.string.netui_b_dns_confirm_title)) },
@@ -452,7 +452,7 @@ private fun DnsDetailsSheet(
     }
 
     if (confirmRemove) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmRemove = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_remove_title))  } },

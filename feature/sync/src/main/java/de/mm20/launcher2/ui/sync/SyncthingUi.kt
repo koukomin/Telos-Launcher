@@ -23,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun SyncthingHome() {
@@ -282,7 +283,7 @@ private fun FolderWizard(send: Boolean, receive: Boolean, onDismiss: () -> Unit,
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) resolveDocumentTree(context, uri)?.let { path = it.path }
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { Text(stringResource(if (receive && !send) I18nR.string.telos_sync_receive_remote else I18nR.string.telos_sync_share_local)) },

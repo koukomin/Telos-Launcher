@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitPortionFields(
@@ -53,7 +54,7 @@ internal fun FitEditPortionDialog(meal: LoggedMeal, onDismiss: () -> Unit, onSav
     val grams = FitServing.amount(quantity)?.let { it * if (household) meal.household?.grams ?: 0.0 else 1.0 }
         ?.takeIf { it in 0.001..5000.0 }
     val adjusted = remember(meal, grams) { grams?.let { FitNutritionFacts.resize(meal, it, meal.category, keepId = true) } }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_edit_portion)) },

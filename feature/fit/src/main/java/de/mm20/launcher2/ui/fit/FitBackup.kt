@@ -29,6 +29,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.time.LocalDate
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal data class FitBackup(
     val meals: List<LoggedMeal> = emptyList(),
@@ -249,7 +250,7 @@ internal fun FitBackupDialog(
         catch (_: Exception) { error = true }
         finally { busy = false }
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.preference_screen_backup)) },

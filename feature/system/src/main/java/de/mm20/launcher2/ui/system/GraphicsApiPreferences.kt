@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.system
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun GraphicsApiPreferenceCategory() {
@@ -160,7 +160,7 @@ fun GraphicsApiPreferenceCategory() {
         )
     }
     if (showRestart) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showRestart = false },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_graphics_api)) } },

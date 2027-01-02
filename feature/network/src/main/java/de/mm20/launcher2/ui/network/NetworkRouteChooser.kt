@@ -26,6 +26,7 @@ import de.mm20.launcher2.network.api.NetworkSettings
 import de.mm20.launcher2.network.api.WireguardController
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Shared control: changes the actual engine routing, never just the displayed tunnel name. */
 @Composable
@@ -50,7 +51,7 @@ fun NetworkRouteChooser() {
         }
         Icon(painterResource(BaseR.drawable.arrow_drop_down_24px), null)
     }
-    if (expanded) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { expanded = false },
+    if (expanded) TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { expanded = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nwg_system_default))  } },
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(I18nR.string.nwg_system_default_summary), style = MaterialTheme.typography.bodySmall)

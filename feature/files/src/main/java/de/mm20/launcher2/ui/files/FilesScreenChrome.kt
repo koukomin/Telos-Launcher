@@ -94,6 +94,7 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
 import de.mm20.launcher2.services.files.remote.RemotePath
 import java.io.File
+import de.mm20.launcher2.ui.component.TelosCard
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -415,10 +416,7 @@ internal fun HomePage(vm: FilesViewModel) {
         }
         item { SectionTitle(stringResource(I18nR.string.hc_tools)) }
         item {
-            Card(
-                onClick = { vm.open("/") }, enabled = vm.rootMode,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = if (vm.rootMode) 1f else 0.4f)),
-            ) {
+            TelosCard(onClick = { vm.open("/") }, enabled = vm.rootMode, containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = if (vm.rootMode) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(Icons.terminal_24px), contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
                     Column(Modifier.padding(start = 16.dp).weight(1f)) {
@@ -447,18 +445,14 @@ internal fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnl
         de.mm20.launcher2.files.ManagedProfile.ProfileType.DualApps -> "DUAL APPS"
         de.mm20.launcher2.files.ManagedProfile.ProfileType.PrivateSpace -> "PRIVATE"
     }
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable {
+    TelosCard(modifier = Modifier.fillMaxWidth().clickable {
             if (p.isLocked) {
                 de.mm20.launcher2.files.WorkProfileStorageManager(context).unlockProfile(p.userHandle)
                 onUnlock()
             } else {
                 onOpen()
             }
-        }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) MaterialTheme.colorScheme.error else telosAccentFor(1), shape = MaterialTheme.shapes.extraLarge),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = virtualAppElevated())
-    ) {
+        }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) MaterialTheme.colorScheme.error else telosAccentFor(1), shape = MaterialTheme.shapes.extraLarge), shape = MaterialTheme.shapes.extraLarge, containerColor = virtualAppElevated() {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(if (p.isLocked) BaseR.drawable.lock_24px else BaseR.drawable.lock_open_20px), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)

@@ -30,6 +30,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private data class FilesCollectionResult(val entries: List<FsEntry>, val partial: Boolean)
 
@@ -73,7 +74,7 @@ internal fun FilesCollectionsDialog(vm: FilesViewModel, onDismiss: () -> Unit, o
         catch (_: Exception) { failed = true; result = FilesCollectionResult(emptyList(), false) }
         finally { loading = false }
     }
-    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_collections))  } },
+    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_collections))  } },
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
             Text(stringResource(I18nR.string.telos_files_collections_scope, root.path), style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

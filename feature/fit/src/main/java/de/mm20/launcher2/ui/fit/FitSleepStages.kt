@@ -13,6 +13,7 @@ import de.mm20.launcher2.services.health.FitSleepStage
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import java.time.Duration
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitSleepStageDialog(
@@ -22,7 +23,7 @@ internal fun FitSleepStageDialog(
 ) {
     // Progress compares the duration of the reported stages, never the full-night aggregate.
     val totalSeconds = stages.values.sumOf { it.seconds }.coerceAtLeast(1L)
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_sleep_stages)) },

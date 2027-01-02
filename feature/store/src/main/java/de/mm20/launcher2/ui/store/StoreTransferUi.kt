@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.store.installer.Downloader
 import de.mm20.launcher2.store.installer.StoreDownloadStatus
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun StoreTransferProgress(id: String) {
@@ -82,7 +83,7 @@ fun StoreTransferProgress(id: String) {
 fun StoreUpdateConsent(viewModel: StoreViewModel) {
     val pending by viewModel.pendingUpdates.collectAsStateWithLifecycle()
     if (pending.isEmpty()) return
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = viewModel::dismissUpdates,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_store_auto_title))  } },
@@ -120,7 +121,7 @@ fun StoreQueueControls() {
         }
     }
     if (showQueue) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { showQueue = false },
             title = { Text(stringResource(I18nR.string.store_queue_title, queue.entries.size)) },
             text = {

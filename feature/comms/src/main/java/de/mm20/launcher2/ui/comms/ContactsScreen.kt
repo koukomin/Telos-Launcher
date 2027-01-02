@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.TextButton
@@ -87,6 +86,7 @@ import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private sealed class ContactListItem {
     data class Header(val letter: Char) : ContactListItem()
@@ -397,7 +397,7 @@ fun ContactsScreen(
                 onDismiss = { pendingCall = null },
             )
         }
-        if (showAccounts) AlertDialog(
+        if (showAccounts) TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showAccounts = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.contacts_accounts))  } },

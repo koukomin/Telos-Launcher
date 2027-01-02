@@ -29,6 +29,7 @@ import de.mm20.launcher2.ui.component.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 fun CoroutineScope.syncAction(context: Context, done: () -> Unit = {}, action: (Setup) -> Unit) = launch {
     try {
@@ -329,7 +330,7 @@ fun SyncDashboard() {
         }
     }
     pendingSync?.let { job ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { pendingSync = null },
             containerColor = virtualAppPopup(),
             title = { Text(job.name) },

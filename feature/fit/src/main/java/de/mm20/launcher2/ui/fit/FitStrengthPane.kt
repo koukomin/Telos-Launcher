@@ -26,6 +26,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.math.*
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () -> Unit, onWorkout: () -> Unit) {
@@ -50,7 +51,7 @@ internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () ->
     val best = if (continuous) maxOf(entered ?: 0, points.maxOfOrNull { it.bestReps } ?: 0)
         else points.maxOfOrNull { it.totalReps } ?: 0
 
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_coach)) },

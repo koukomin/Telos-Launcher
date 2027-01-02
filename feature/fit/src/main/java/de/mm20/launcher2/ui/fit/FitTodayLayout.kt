@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal enum class FitTodayCard(val label: Int) {
     Activity(I18nR.string.fit_exercise), Food(I18nR.string.fit_nutrition), Water(I18nR.string.fit_water),
@@ -64,7 +65,7 @@ internal fun rememberFitTodayLayout(): Pair<FitTodayLayout, (FitTodayLayout) -> 
 
 @Composable
 internal fun FitTodaySettings(layout: FitTodayLayout, onChange: (FitTodayLayout) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_today_customize)) },
         text = {

@@ -72,6 +72,7 @@ import de.mm20.launcher2.freeze.InstallerProvenance
 import de.mm20.launcher2.ui.network.logs.NetworkPackageLogsRoute
 import kotlinx.coroutines.*
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private data class ComponentRow(
     val name: ComponentName,
@@ -1037,7 +1038,7 @@ fun SystemAppDetailsScreen(packageName: String) {
     }
     pending?.let { change ->
         val priorEnabled = details?.components?.firstOrNull { it.name == change.first }?.isCurrentlyEnabled ?: true
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pending = null },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.store_component_blocker)) } },
