@@ -136,6 +136,25 @@ PATTERNS: dict[str, re.Pattern] = {
     "theme_shapes": re.compile(r"\bMaterialTheme\.shapes\b"),
     "theme_typography": re.compile(r"\bMaterialTheme\.typography\b"),
     "ui_spacing": re.compile(r"\bUi(?:Spacing|Radius|Motion)\."),
+    # ---- component-unification adoption metrics (informational until the
+    # migration batches land; then promote to GATED with a fresh baseline) ----
+    # Raw Material search/text fields outside the canonical TelosSearchBar.
+    "raw_search_field": re.compile(
+        r"\b(?:DockedSearchBar|SearchBarDefaults\.InputField)\s*\("),
+    "raw_text_field": re.compile(r"\b(?:OutlinedTextField|TextField)\s*\("),
+    "raw_card": re.compile(r"\b(?:ElevatedCard|OutlinedCard|Card)\s*(?:\(|\{)"),
+    "raw_chip": re.compile(
+        r"\b(?:FilterChip|AssistChip|InputChip|SuggestionChip)\s*\("),
+    "raw_alert_dialog": re.compile(r"\bAlertDialog\s*\("),
+    "raw_top_app_bar": re.compile(
+        r"\b(?:CenterAlignedTopAppBar|MediumTopAppBar|LargeTopAppBar|TopAppBar)\s*\("),
+    "raw_tab_segmented": re.compile(
+        r"\b(?:TabRow|PrimaryTabRow|SecondaryTabRow|SingleChoiceSegmentedButtonRow|SegmentedButton)\s*\("),
+    "raw_switch_slider": re.compile(r"\b(?:Switch|Slider|Checkbox)\s*\("),
+    "raw_progress": re.compile(
+        r"\b(?:CircularProgressIndicator|LinearProgressIndicator)\s*\("),
+    "canonical_search": re.compile(r"\bTelosSearchBar\s*\("),
+    "canonical_dialog_sheet": re.compile(r"\b(?:TelosDialog|TelosBottomSheet)\s*\("),
 }
 
 # Hex literals in Android resources: android:background="#FF000000",

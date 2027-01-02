@@ -94,7 +94,6 @@ import de.mm20.launcher2.comms.tv.TvSaveResult
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.media.MediaFrame
-import de.mm20.launcher2.ui.media.MediaSearchBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -167,9 +166,6 @@ fun TvScreen() {
                 IconButton(onClick = { edit = EditTarget(null) }) {
                     Icon(painterResource(BaseR.drawable.add_24px), contentDescription = stringResource(I18nR.string.au12_tvui_add_channel))
                 }
-                IconButton(onClick = { vm.refresh() }) {
-                    Icon(painterResource(BaseR.drawable.autorenew_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
-                }
             }
             if (disclaimer || de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 Box {
@@ -179,6 +175,10 @@ fun TvScreen() {
                     TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
                         if (disclaimer) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.hc_refresh)) },
+                                onClick = { menuOpen = false; vm.refresh() },
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.au15_tvbg_menu_playback)) },
                                 onClick = { menuOpen = false; showPlayback = true },
@@ -484,16 +484,6 @@ private fun TvFavoritesBody(
                 )
             }
         }
-        if (recents.isNotEmpty()) {
-            header("h:rec", { stringResource(I18nR.string.au12_tvui_shelf_recents) })
-            items(recents.distinctBy { it.id }, key = { "rec:" + it.id }) { ch ->
-                TvChannelCard(
-                    ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                    reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                    onClick = { vm.play(ch, recents) },
-                )
-            }
-        }
         if (custom.isNotEmpty()) {
             header("h:cus", { stringResource(I18nR.string.au12_tvui_shelf_custom) })
             items(custom.distinctBy { it.id }, key = { "cus:" + it.id }) { ch ->
@@ -638,11 +628,12 @@ private fun TvBrowseHeader(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(top = 4.dp, bottom = 4.dp),
     ) {
-        MediaSearchBar(
+        de.mm20.launcher2.ui.component.TelosSearchBar(
             value = query,
             onValueChange = { vm.setQuery(it) },
             placeholder = stringResource(I18nR.string.au12_tvui_search_hint),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            variant = de.mm20.launcher2.ui.component.TelosSearchVariant.Compact,
         )
         LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),

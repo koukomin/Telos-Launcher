@@ -170,13 +170,12 @@ internal fun SelectionBar(
 internal fun SearchBar(query: String, onQuery: (String) -> Unit, onClose: () -> Unit, onFilters: () -> Unit) {
     TopAppBar(
         title = {
-            TelosCyberHeading {
-                de.mm20.launcher2.ui.component.TelosSearchTopBar(
-                    value = query, onValueChange = onQuery,
-                    placeholder = stringResource(I18nR.string.hc_search_in_this_folder),
-                    autoFocus = true,
-                )
-            }
+            de.mm20.launcher2.ui.component.TelosSearchBar(
+                value = query, onValueChange = onQuery,
+                placeholder = stringResource(I18nR.string.hc_search_in_this_folder),
+                autoFocus = true,
+                variant = de.mm20.launcher2.ui.component.TelosSearchVariant.Compact,
+            )
         },
         navigationIcon = { IconButton(onClick = onClose) { Icon(painterResource(Icons.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back)) } },
         actions = { IconButton(onClick = onFilters) { Icon(painterResource(Icons.tune_24px), contentDescription = stringResource(I18nR.string.telos_files_search_filters)) } },
