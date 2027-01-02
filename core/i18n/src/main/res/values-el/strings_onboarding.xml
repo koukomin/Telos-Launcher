@@ -10,7 +10,7 @@
     <string name="onb_welcome_title">Καλώς ήρθατε στο Telos</string>
     <string name="onb_welcome_body">Μερικά γρήγορα βήματα και η αρχική οθόνη σας θα δείχνει υπέροχη και θα δουλεύει όπως θέλετε. Τίποτα εδώ δεν χρειάζεται root ή Shizuku, κάθε βήμα είναι προαιρετικό και μπορείτε να σταματήσετε και να συνεχίσετε αργότερα από τη Βοήθεια Telos.</string>
     <string name="onb_preset_title">Διαλέξτε εμφάνιση</string>
-    <string name="onb_preset_body">Κάθε preset συνδυάζει θέμα, εικονίδια, πλέγμα, dock και φόντο. Δείτε προεπισκόπηση, εφαρμόστε με ένα πάτημα, αναιρέστε όποτε θέλετε.</string>
+    <string name="onb_preset_body">Κάθε προεπιλογή συνδυάζει θέμα, εικονίδια, πλέγμα και dock. Δείτε την προεπισκόπηση, εφαρμόστε την με ένα πάτημα και επαναφέρετε την προηγούμενη εμφάνιση. Η αλλαγή ταπετσαρίας είναι προαιρετική και δεν αναιρείται εδώ.</string>
     <string name="onb_preset_calm">Ήρεμο</string>
     <string name="onb_preset_calm_desc">Απαλό γαλαζοπράσινο γυαλί, ισορροπημένο πλέγμα. Το καθημερινό Telos.</string>
     <string name="onb_preset_mono">Μονόχρωμο</string>
@@ -21,7 +21,7 @@
     <string name="onb_preset_minimal_desc">Χωρίς ετικέτες, χωρίς dock. Μόνο οι εφαρμογές και η αναζήτηση.</string>
     <string name="onb_preset_productivity">Παραγωγικότητα</string>
     <string name="onb_preset_productivity_desc">Πυκνό πλέγμα 6 στηλών και dock για power users.</string>
-    <string name="onb_keep_wallpaper">Κράτησε το φόντο μου (χρώμα και αντίθεση προσαρμόζονται)</string>
+    <string name="onb_keep_wallpaper">Διατήρηση ταπετσαρίας (η αλλαγή δεν αναιρείται εδώ)</string>
     <string name="onb_preset_apply">Εφαρμογή preset</string>
     <string name="onb_preset_applied">Εφαρμόστηκε ✓</string>
     <string name="onb_preset_undo">Αναίρεση</string>
@@ -51,11 +51,11 @@
     <string name="onb_a11y_body">Διαλέξτε μέγεθος κειμένου. Το Telos κρατά την αντίθεση ευανάγνωστη σε κάθε φόντο και σέβεται μεγάλα γράμματα και TalkBack.</string>
     <string name="onb_a11y_preview">Προεπισκόπηση: έτσι θα φαίνεται το κείμενο στην αρχική οθόνη.</string>
     <string name="onb_restore_title">Έρχεστε από αντίγραφο ασφαλείας;</string>
-    <string name="onb_restore_body">Επαναφέρετε αντίγραφο Telos για διάταξη, ρυθμίσεις και αγαπημένα. Ή παραλείψτε και ξεκινήστε φρέσκα — το preset σας έχει ήδη εφαρμοστεί.</string>
+    <string name="onb_restore_body">Επαναφέρετε ένα αντίγραφο ασφαλείας Telos για τη διάταξη, τις ρυθμίσεις και τα αγαπημένα σας. Ή παραλείψτε το και ξεκινήστε από την αρχή.</string>
     <string name="onb_restore_open">Άνοιγμα αντιγράφων ασφαλείας</string>
     <string name="onb_finish_title">Η αρχική οθόνη σας είναι έτοιμη</string>
     <string name="onb_finish_body">Αυτό ήταν. Ό,τι παραλείψατε μένει ένα πάτημα μακριά στη Βοήθεια Telos, με εξηγήσεις για απλούς και power users.</string>
-    <string name="onb_finish_all_done">Όλα ρυθμίστηκαν.</string>
+    <string name="onb_finish_all_done">Η ρύθμιση ολοκληρώθηκε.</string>
     <string name="onb_finish_incomplete">Παραλείφθηκαν για τώρα:</string>
     <string name="onb_finish_open_help">Άνοιγμα βοήθειας</string>
     <string name="onb_finish_advanced">Εξερεύνηση προχωρημένης ρύθμισης</string>
@@ -90,7 +90,7 @@
     <string name="adv_store_trouble">Η ενημέρωση απορρίφθηκε: διαβάστε την ανάλυση εμπιστοσύνης — συνήθως αλλαγή υπογραφής ή υποβάθμιση, που το Telos μπλοκάρει επίτηδες.</string>
     <string name="adv_assistant_title">Επιλογέας βοηθού</string>
     <string name="adv_assistant_what">Με το Telos ως προεπιλεγμένο βοηθό, το παρατεταμένο Home δείχνει τους AI βοηθούς σας, ξεπαγώνει αυτόν που διαλέγετε και τον ανοίγει, και τον ξαναπαγώνει μετά τον custom χρόνο χάριτος + αδράνειας.</string>
-    <string name="adv_assistant_why">Κάθε βοηθός μία χειρονομία μακριά, κανένας να τρέχει στο παρασκήνιο.</string>
+    <string name="adv_assistant_why">Επιλέξτε βοηθό με μία χειρονομία και παγώστε ξανά μόνο τις εφαρμογές που ξεπάγωσε το ίδιο το Telos.</string>
     <string name="adv_assistant_risk">Μερικά κινητά δεν δίνουν το παρατεταμένο Home στον προεπιλεγμένο βοηθό· χρησιμοποιήστε το πλακίδιο γρήγορων ρυθμίσεων ή χειρονομία Telos. Το context (κείμενο/screenshot) μοιράζεται μόνο με έγκρισή σας κάθε φορά.</string>
     <string name="adv_assistant_trouble">Ο επιλογέας δεν εμφανίζεται: ελέγξτε ότι το Telos είναι προεπιλεγμένος βοηθός στις ρυθμίσεις Android και δοκιμάστε το πλακίδιο.</string>
     <string name="adv_backup_title">Αντίγραφα ασφαλείας &amp; επαναφορά</string>
@@ -99,8 +99,8 @@
     <string name="adv_backup_risk">Τα αντίγραφα μπορεί να περιέχουν ευαίσθητες ρυθμίσεις. Φυλάξτε τα ιδιωτικά και, αν γίνεται, κρυπτογραφημένα.</string>
     <string name="adv_backup_trouble">Η επαναφορά φαίνεται ελλιπής: ελέγξτε την ημερομηνία του αντιγράφου και ξανατρέξτε τη ρύθμιση από τη Βοήθεια Telos.</string>
     <string name="adv_vm_title">Android VM &amp; cloner</string>
-    <string name="adv_vm_what">Τρέξτε απομονωμένα Android/Windows guests και κλωνοποιημένα προφίλ εφαρμογών, με clipboard, δίκτυο και bridge κλειστά από προεπιλογή.</string>
-    <string name="adv_vm_why">Δοκιμάστε εφαρμογές και χωρίστε ταυτότητες χωρίς ρίσκο στο κύριο προφίλ.</string>
+    <string name="adv_vm_what">Το Telos VM για υπολογιστές εκτελεί εικονικά συστήματα Android. Ο launcher Android διαχειρίζεται ξεχωριστά προφίλ κλωνοποιημένων εφαρμογών όπου υποστηρίζονται. Η πρόσβαση στο πρόχειρο, στο δίκτυο και στις γέφυρες του υπολογιστή εξαρτάται από τη συγκατάθεση και τις επιλεγμένες ρυθμίσεις δικτύου.</string>
+    <string name="adv_vm_why">Δοκιμάστε εφαρμογές και κρατήστε διακριτές ταυτότητες, λαμβάνοντας υπόψη τα όρια απομόνωσης των εικονικών συστημάτων και των προφίλ.</string>
     <string name="adv_vm_risk">Τα guests χρησιμοποιούν χώρο, RAM και μπαταρία. Ενεργοποιήστε LAN/clipboard bridges μόνο όταν καταλαβαίνετε ποιος μπορεί να τα φτάσει.</string>
     <string name="adv_vm_trouble">Το guest είναι αργό ή offline: ελέγξτε την επιτάχυνση και τους διακόπτες offline/αεροπλάνου στις ρυθμίσεις VM.</string>
 </resources>

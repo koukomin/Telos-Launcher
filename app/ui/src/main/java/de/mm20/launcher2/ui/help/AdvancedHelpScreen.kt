@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.help
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -41,10 +44,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.VirtualAppWindow
-import de.mm20.launcher2.ui.component.telosAccentFor
-import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -127,23 +127,22 @@ fun AdvancedHelpScreen() {
                             stringResource(I18nR.string.hc_back))
                     }
                 }
-                TelosCyberAppBarTitle(
-                    title = stringResource(I18nR.string.adv_title),
-                    status = stringResource(I18nR.string.adv_subtitle),
-                    statusColor = telosAccentFor(2),
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(I18nR.string.adv_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(I18nR.string.adv_subtitle), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().align(Alignment.CenterHorizontally)
-                    .widthIn(max = 840.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = 840.dp)
+                    .fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 singleLine = true,
                 label = { Text(stringResource(I18nR.string.adv_search)) },
             )
             LazyColumn(
-                Modifier.fillMaxSize().align(Alignment.CenterHorizontally).widthIn(max = 840.dp),
+                Modifier.align(Alignment.CenterHorizontally).widthIn(max = 840.dp).fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -151,11 +150,11 @@ fun AdvancedHelpScreen() {
                     val isOpen = expanded == topic.key
                     Column(
                         Modifier.fillMaxWidth()
-                            .telosTechSurface(
-                                borderColor = telosAccentFor(topic.key.hashCode()),
-                                shape = MaterialTheme.shapes.large,
-                            )
-                            .clickable { expanded = if (isOpen) "" else topic.key }
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(1.dp, if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                MaterialTheme.shapes.large)
+                            .clickable(role = Role.Button) { expanded = if (isOpen) "" else topic.key }
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

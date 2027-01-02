@@ -10,7 +10,7 @@
     <string name="onb_welcome_title">Welcome to Telos</string>
     <string name="onb_welcome_body">A few quick steps and your home screen will look great and work your way. Nothing here needs root or Shizuku, every step is optional, and you can stop and resume later from Telos Help.</string>
     <string name="onb_preset_title">Pick a look</string>
-    <string name="onb_preset_body">Each preset bundles theme, icons, grid, dock and wallpaper. Preview first, apply in one tap, undo any time.</string>
+    <string name="onb_preset_body">Each preset bundles theme, icons, grid and dock. Preview first, apply in one tap, and undo the previous look. Wallpaper replacement is optional and cannot be undone here.</string>
     <string name="onb_preset_calm">Calm</string>
     <string name="onb_preset_calm_desc">Soft teal glass, balanced grid. The everyday Telos.</string>
     <string name="onb_preset_mono">Monochrome</string>
@@ -21,7 +21,7 @@
     <string name="onb_preset_minimal_desc">No labels, no dock. Just your apps and search.</string>
     <string name="onb_preset_productivity">Productivity</string>
     <string name="onb_preset_productivity_desc">Dense 6-column grid and dock for power users.</string>
-    <string name="onb_keep_wallpaper">Keep my wallpaper (accent and contrast adapt to it)</string>
+    <string name="onb_keep_wallpaper">Keep my wallpaper (replacement cannot be undone here)</string>
     <string name="onb_preset_apply">Apply preset</string>
     <string name="onb_preset_applied">Applied ✓</string>
     <string name="onb_preset_undo">Undo</string>
@@ -51,11 +51,11 @@
     <string name="onb_a11y_body">Pick a text size. Telos keeps contrast readable over any wallpaper and respects large fonts and TalkBack.</string>
     <string name="onb_a11y_preview">Preview: your home screen text will look like this.</string>
     <string name="onb_restore_title">Coming from a backup?</string>
-    <string name="onb_restore_body">Restore a Telos backup to bring back layout, settings and favorites. Or skip and start fresh — your preset is already applied.</string>
+    <string name="onb_restore_body">Restore a Telos backup to bring back layout, settings and favorites. Or skip and start fresh.</string>
     <string name="onb_restore_open">Open backup &amp; restore</string>
     <string name="onb_finish_title">Your home screen is ready</string>
     <string name="onb_finish_body">That is it. Anything you skipped stays one tap away in Telos Help, with explanations for simple and power users alike.</string>
-    <string name="onb_finish_all_done">Everything set up.</string>
+    <string name="onb_finish_all_done">Setup complete.</string>
     <string name="onb_finish_incomplete">Skipped for now:</string>
     <string name="onb_finish_open_help">Open help</string>
     <string name="onb_finish_advanced">Explore advanced setup</string>
@@ -90,7 +90,7 @@
     <string name="adv_store_trouble">Update refused: read the trust breakdown — usually a signer change or downgrade, which Telos blocks on purpose.</string>
     <string name="adv_assistant_title">Assistant chooser</string>
     <string name="adv_assistant_what">With Telos as default assistant, long-press Home lists your AI assistants, unfreezes the chosen one and launches it, then refreezes it after your custom grace + idle time.</string>
-    <string name="adv_assistant_why">Every assistant one gesture away, none running in the background.</string>
+    <string name="adv_assistant_why">Choose an assistant with one gesture, and refreeze only apps Telos itself unfroze.</string>
     <string name="adv_assistant_risk">Some phones do not route long-press Home to the default assistant; use the quick-settings tile or a Telos gesture instead. Context (text/screenshot) is only shared with your approval each time.</string>
     <string name="adv_assistant_trouble">Chooser does not appear: check Telos is the default assistant in Android settings, then try the tile.</string>
     <string name="adv_backup_title">Backup &amp; restore</string>
@@ -99,8 +99,8 @@
     <string name="adv_backup_risk">Backups can contain sensitive settings. Store them somewhere private and encrypted if possible.</string>
     <string name="adv_backup_trouble">Restore looks incomplete: check the backup date and re-run setup from Telos Help.</string>
     <string name="adv_vm_title">Android VM &amp; cloner</string>
-    <string name="adv_vm_what">Run isolated Android/Windows guests and cloned app profiles, with clipboard, network and bridge access off by default.</string>
-    <string name="adv_vm_why">Test apps and separate identities without risking your main profile.</string>
+    <string name="adv_vm_what">The desktop Telos VM runs Android guests; the Android launcher manages separate cloned app profiles where supported. Desktop clipboard, network and bridge access depend on the selected consent and network settings.</string>
+    <string name="adv_vm_why">Test apps and keep identities separate, while respecting the limits of guest and profile isolation.</string>
     <string name="adv_vm_risk">Guests use storage, RAM and battery. Only enable LAN/clipboard bridges when you understand who can reach them.</string>
     <string name="adv_vm_trouble">Guest slow or offline: check acceleration and the offline/airplane toggles in VM settings.</string>
 </resources>

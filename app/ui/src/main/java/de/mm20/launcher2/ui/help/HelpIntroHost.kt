@@ -5,7 +5,6 @@ import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -47,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.i18n.R as I18nR
@@ -71,6 +71,9 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.preferences.ui.theme.TelosThemeSettingsProvider
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -82,26 +85,35 @@ import org.koin.compose.koinInject
  * satisfied on the device are detected and skipped.
  */
 @Composable
-fun HelpIntroHost() {
+fun HelpIntroHost(resumeRequested: Boolean = false, onClose: () -> Unit = {}) {
     val uiSettings = koinInject<UiSettings>()
-    val state by uiSettings.onboardingState.collectAsStateWithLifecycle(OnboardingLogic.IN_PROGRESS)
-    val helpShown by uiSettings.helpIntroShown.collectAsStateWithLifecycle(true)
-    val savedStep by uiSettings.onboardingStep.collectAsStateWithLifecycle(0)
-    val savedSkipped by uiSettings.onboardingSkippedSteps.collectAsStateWithLifecycle(emptyList())
-    if (!OnboardingLogic.shouldShow(state, helpShown)) return
-    OnboardingWizard(uiSettings, savedStep, savedSkipped)
+    val progress by uiSettings.onboardingProgress.collectAsStateWithLifecycle(null)
+    val saved = progress ?: return
+    if (!resumeRequested && !OnboardingLogic.shouldShow(saved.onboardingState, saved.helpIntroShown)) return
+    val restart = resumeRequested && saved.onboardingState == OnboardingLogic.COMPLETED
+    OnboardingWizard(uiSettings, if (restart) 0 else saved.onboardingStep,
+        if (restart) emptyList() else saved.onboardingSkippedSteps, saved.onboardingPreset,
+        saved.onboardingPreviousLook.contains("||"), onClose)
 }
 
 @Composable
-private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkipped: List<String>) {
+private fun OnboardingWizard(
+    uiSettings: UiSettings, savedStep: Int, savedSkipped: List<String>, savedPreset: String,
+    savedUndo: Boolean, onClose: () -> Unit,
+) {
     val context = LocalContext.current
-    val done = remember { detectDoneSteps(context) }
-    val steps = remember(done) { OnboardingLogic.visibleSteps(done) }
-    var index by remember { mutableIntStateOf(savedStep.coerceIn(0, steps.lastIndex)) }
-    var skipped by remember { mutableStateOf(savedSkipped) }
-    var presetId by remember { mutableStateOf("calm") }
-    var keepWallpaper by remember { mutableStateOf(true) }
-    var applied by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // A held home role or notification permission does not imply the other optional settings
+    // are satisfied. Keep the step order stable across resume and rotation.
+    val done = emptySet<String>()
+    val steps = OnboardingStep.entries
+    var index by rememberSaveable { mutableIntStateOf(savedStep.coerceIn(0, steps.lastIndex)) }
+    var skipped by rememberSaveable { mutableStateOf(savedSkipped) }
+    var presetId by rememberSaveable { mutableStateOf(TelosPresets.byId(savedPreset)?.id ?: "calm") }
+    var keepWallpaper by rememberSaveable { mutableStateOf(true) }
+    var applied by rememberSaveable { mutableStateOf(false) }
+    var hasUndo by remember { mutableStateOf(savedUndo) }
+    var busy by remember { mutableStateOf(false) }
     val step = steps[index]
 
     fun persist(newIndex: Int, newState: String = OnboardingLogic.IN_PROGRESS) {
@@ -111,6 +123,7 @@ private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkippe
         if (skip && step.optional && step.id !in skipped) skipped = skipped + step.id
         if (index >= steps.lastIndex) {
             uiSettings.setOnboarding(OnboardingLogic.COMPLETED, index, presetId, skipped)
+            onClose()
         } else {
             index += 1
             persist(index)
@@ -118,8 +131,10 @@ private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkippe
     }
 
     Dialog(
-        onDismissRequest = { persist(index); uiSettings.setOnboarding(OnboardingLogic.SKIPPED, index, presetId, skipped) },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        onDismissRequest = {
+            if (!busy) { uiSettings.setOnboarding(OnboardingLogic.SKIPPED, index, presetId, skipped); onClose() }
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = !busy, dismissOnClickOutside = !busy),
     ) {
         Surface(
             modifier = Modifier.fillMaxSize().padding(12.dp),
@@ -138,8 +153,9 @@ private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkippe
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = {
+                    TextButton(enabled = !busy, onClick = {
                         uiSettings.setOnboarding(OnboardingLogic.SKIPPED, index, presetId, skipped)
+                        onClose()
                     }) { Text(stringResource(I18nR.string.onb_skip_all)) }
                 }
                 LinearProgressIndicator(
@@ -157,16 +173,44 @@ private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkippe
                     OnboardingStep.Preset -> PresetStep(
                         selected = presetId,
                         keepWallpaper = keepWallpaper,
-                        applied = applied,
-                        onSelect = { presetId = it; applied = false },
-                        onKeepWallpaper = { keepWallpaper = it },
+                        applied = applied, hasUndo = hasUndo, busy = busy,
+                        onSelect = { if (!busy) { presetId = it; applied = false; persist(index) } },
+                        onKeepWallpaper = { if (!busy) keepWallpaper = it },
                         onApply = {
-                            applyPreset(context, uiSettings, TelosPresets.byId(presetId), keepWallpaper)
-                            applied = true
+                            if (!busy) {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        val preset = requireNotNull(TelosPresets.byId(presetId))
+                                        applyPreset(context, uiSettings, preset)
+                                        applied = true
+                                        hasUndo = true
+                                        persist(index)
+                                        if (!keepWallpaper && !setGradientWallpaper(context, preset.wallpaperStops)) {
+                                            android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    } catch (cancelled: CancellationException) { throw cancelled }
+                                    catch (_: Exception) {
+                                        hasUndo = uiSettings.onboardingPreviousLook.first().contains("||")
+                                        android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                                    } finally { busy = false }
+                                }
+                            }
                         },
                         onUndo = {
-                            undoPreset(context, uiSettings)
-                            applied = false
+                            if (!busy) {
+                                busy = true
+                                scope.launch {
+                                    try {
+                                        undoPreset(context, uiSettings)
+                                        applied = false
+                                        hasUndo = false
+                                    } catch (cancelled: CancellationException) { throw cancelled }
+                                    catch (_: Exception) {
+                                        android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                                    } finally { busy = false }
+                                }
+                            }
                         },
                     )
                     OnboardingStep.Defaults -> DefaultsStep(context)
@@ -185,17 +229,17 @@ private fun OnboardingWizard(uiSettings: UiSettings, savedStep: Int, savedSkippe
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (index > 0) {
-                        OutlinedButton(onClick = { index -= 1; persist(index) }) {
+                        OutlinedButton(enabled = !busy, onClick = { index -= 1; persist(index) }) {
                             Text(stringResource(I18nR.string.onb_back))
                         }
                     }
                     if (step.optional) {
-                        TextButton(onClick = { advance(skip = true) }) {
+                        TextButton(enabled = !busy, onClick = { advance(skip = true) }) {
                             Text(stringResource(I18nR.string.onb_skip_step))
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = { advance() }) {
+                    Button(enabled = !busy, onClick = { advance() }) {
                         Text(stringResource(
                             if (index >= steps.lastIndex) I18nR.string.onb_finish
                             else I18nR.string.onb_next))
@@ -220,6 +264,8 @@ private fun PresetStep(
     selected: String,
     keepWallpaper: Boolean,
     applied: Boolean,
+    hasUndo: Boolean,
+    busy: Boolean,
     onSelect: (String) -> Unit,
     onKeepWallpaper: (Boolean) -> Unit,
     onApply: () -> Unit,
@@ -238,7 +284,7 @@ private fun PresetStep(
                         else MaterialTheme.colorScheme.surfaceContainerLow)
                     .border(1.dp, if (isSel) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-                    .clickable { onSelect(p.id) }
+                    .clickable(enabled = !busy) { onSelect(p.id) }
                     .semantics { role = Role.RadioButton }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -258,16 +304,16 @@ private fun PresetStep(
         }
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            androidx.compose.material3.Switch(checked = keepWallpaper, onCheckedChange = onKeepWallpaper)
+            androidx.compose.material3.Switch(checked = keepWallpaper, onCheckedChange = onKeepWallpaper, enabled = !busy)
             Text(stringResource(I18nR.string.onb_keep_wallpaper),
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = onApply) {
+            Button(enabled = !busy, onClick = onApply) {
                 Text(stringResource(if (applied) I18nR.string.onb_preset_applied
                     else I18nR.string.onb_preset_apply))
             }
-            if (applied) OutlinedButton(onClick = onUndo) {
+            if (hasUndo) OutlinedButton(enabled = !busy, onClick = onUndo) {
                 Text(stringResource(I18nR.string.onb_preset_undo))
             }
         }
@@ -358,9 +404,9 @@ private fun DefaultsStep(context: Context) {
 
 @Composable
 private fun RoleButton(context: Context, role: String, labelRes: Int) {
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()) { }
     var held by remember { mutableStateOf(isRoleHeld(context, role)) }
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()) { held = isRoleHeld(context, role) }
     LaunchedEffect(Unit) { held = isRoleHeld(context, role) }
     OutlinedButton(
         onClick = {
@@ -481,68 +527,50 @@ private fun stepTitleRes(step: OnboardingStep): Int = when (step) {
     else -> I18nR.string.onb_title
 }
 
-private fun detectDoneSteps(context: Context): Set<String> {
-    val done = mutableSetOf<String>()
-    if (isRoleHeld(context, RoleManager.ROLE_HOME)) done += OnboardingStep.Defaults.id
-    val notifGranted = Build.VERSION.SDK_INT < 33 ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-    if (notifGranted) done += OnboardingStep.Permissions.id
-    return done
-}
-
-private fun applyPreset(
-    context: Context,
-    uiSettings: UiSettings,
-    preset: TelosPreset?,
-    keepWallpaper: Boolean,
-) {
-    if (preset == null) return
+private suspend fun applyPreset(context: Context, uiSettings: UiSettings, preset: TelosPreset) {
     val themeSettings = TelosThemeSettingsProvider.get(context)
-    // Snapshot current look first so Undo can restore it exactly.
-    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-        runCatching {
-            uiSettings.setOnboardingPreviousLook(
-                OnboardingLogic.encodeLook(themeSettings.prefs.first()))
-        }
-    }
-    themeSettings.update { preset.theme }
-    uiSettings.setIconShape(preset.iconShape)
-    uiSettings.setGridColumnCount(preset.gridColumns)
-    uiSettings.setGridIconSize(preset.iconSize)
-    uiSettings.setGridShowLabels(preset.showLabels)
-    uiSettings.setDock(preset.dock)
-    uiSettings.setDockColumns(preset.dockColumns)
-    uiSettings.setFontScale(preset.fontScale)
-    if (!keepWallpaper) setGradientWallpaper(context, preset.wallpaperStops)
-    // keepWallpaper: Dynamic accent derives from the user's wallpaper, and the
-    // theme contrast policy keeps text readable over it.
-}
-
-private fun undoPreset(context: Context, uiSettings: UiSettings) {
-    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-        runCatching {
-            val encoded = uiSettings.onboardingPreviousLook.first()
-            val previous = OnboardingLogic.decodeLook(encoded) ?: return@runCatching
-            TelosThemeSettingsProvider.get(context).updateAndWait { previous }
-        }
+    val previous = themeSettings.prefs.first()
+    val snapshot = uiSettings.applyOnboardingLayout(
+        OnboardingLogic.encodeLook(previous), preset.iconShape, preset.gridColumns,
+        preset.iconSize, preset.showLabels, preset.dock, preset.dockColumns,
+    )
+    try {
+        themeSettings.updateAndWait { preset.theme }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (e: Exception) {
+        runCatching { uiSettings.restoreOnboardingLayout(snapshot) }
+        throw e
     }
 }
 
-private fun setGradientWallpaper(context: Context, stops: List<Long>) {
-    runCatching {
-        val width = 1080
-        val height = 2400
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint().apply {
-            shader = LinearGradient(
-                0f, 0f, 0f, height.toFloat(),
-                stops.map { it.toInt() }.toIntArray(), null, Shader.TileMode.CLAMP,
-            )
-        }
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-        WallpaperManager.getInstance(context).setBitmap(bitmap)
-        bitmap.recycle()
-    }
+private suspend fun undoPreset(context: Context, uiSettings: UiSettings) {
+    val snapshot = uiSettings.onboardingPreviousLook.first()
+    require(snapshot.contains("||"))
+    val previous = requireNotNull(OnboardingLogic.decodeLook(snapshot.substringBefore("||")))
+    TelosThemeSettingsProvider.get(context).updateAndWait { previous }
+    uiSettings.restoreOnboardingLayout(snapshot)
 }
+
+private suspend fun setGradientWallpaper(context: Context, stops: List<Long>): Boolean =
+    withContext(Dispatchers.IO) {
+        try {
+            val width = 1080
+            val height = 2400
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            try {
+                val canvas = Canvas(bitmap)
+                val paint = Paint().apply {
+                    shader = LinearGradient(
+                        0f, 0f, 0f, height.toFloat(),
+                        stops.map { it.toInt() }.toIntArray(), null, Shader.TileMode.CLAMP,
+                    )
+                }
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+                WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                true
+            } finally { bitmap.recycle() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) { false }
+    }

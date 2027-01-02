@@ -63,6 +63,8 @@ data class HelpAppDetailRoute(val appKey: String) : NavKey
 fun HelpDashboardScreen() {
     val backStack = LocalBackStack.current
     var query by rememberSaveable { mutableStateOf("") }
+    var setupOpen by rememberSaveable { mutableStateOf(false) }
+    if (setupOpen) HelpIntroHost(resumeRequested = true, onClose = { setupOpen = false })
     val launcherTitle = stringResource(I18nR.string.telos_help_chapter_launcher)
     val launcherSum = stringResource(I18nR.string.telos_help_chapter_launcher_sum)
     val appsTitle = stringResource(I18nR.string.telos_help_chapter_apps)
@@ -132,6 +134,14 @@ fun HelpDashboardScreen() {
                             onClick = { backStack.add(HelpLessonRoute(HELP_TOPIC_LAUNCHER)) },
                         )
                     }
+                }
+                item(key = "ch-setup") {
+                    ChapterCard(
+                        title = stringResource(I18nR.string.onb_title),
+                        summary = stringResource(I18nR.string.onb_welcome_body),
+                        accent = telosAccentFor(1),
+                        onClick = { setupOpen = true },
+                    )
                 }
                 item(key = "ch-advanced") {
                     ChapterCard(

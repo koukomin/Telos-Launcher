@@ -38,6 +38,8 @@ class OnboardingStateTest {
         val prefs = TelosThemePrefs()
         assertEquals(prefs, OnboardingLogic.decodeLook(OnboardingLogic.encodeLook(prefs)))
         assertNull(OnboardingLogic.decodeLook("garbage"))
+        assertNull(OnboardingLogic.decodeLook(OnboardingLogic.encodeLook(prefs).substringBeforeLast("|") + "|invalid"))
+        assertNull(OnboardingLogic.decodeLook("x".repeat(257)))
     }
 
     @Test fun presetsAreCompleteAndUnique() {

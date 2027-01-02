@@ -57,6 +57,7 @@ internal object OnboardingLogic {
             prefs.darkVariant.name, prefs.glassEnabled.toString()).joinToString("|")
 
     fun decodeLook(encoded: String): TelosThemePrefs? {
+        if (encoded.length > 256) return null
         val parts = encoded.split("|")
         if (parts.size != 5) return null
         return runCatching {
@@ -65,7 +66,7 @@ internal object OnboardingLogic {
                 accentMode = TelosAccentMode.valueOf(parts[1]),
                 accentSeedArgb = parts[2].toLong(),
                 darkVariant = TelosDarkVariant.valueOf(parts[3]),
-                glassEnabled = parts[4].toBoolean(),
+                glassEnabled = parts[4].toBooleanStrict(),
             )
         }.getOrNull()
     }
