@@ -158,6 +158,11 @@ class TvViewModel : ViewModel(), KoinComponent {
     /** What is on now / next on [channelId]; null when there is no guide data */
     fun nowNext(channelId: String): TvProgrammes? = epg.nowNext(channelId)
 
+    /** Upcoming programmes from the real guide; empty when the guide has nothing for [channelId] */
+    fun programmes(channelId: String, limit: Int = 6) = epg.programmes(channelId, limit)
+
+    fun epgHasData(): Boolean = epg.hasData()
+
     /** URLs of streams that failed recently */
     fun badStreamUrls(): Set<String> = settings.badStreams().keys
 

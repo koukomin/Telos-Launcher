@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -69,7 +71,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -98,6 +99,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.util.Locale
+import java.util.Date
 
 private class EditTarget(val channel: TvChannel?)
 
@@ -334,21 +336,33 @@ private fun TvHomeContent(
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     // last used view; null = never chosen (Favorites when there is at least one favorite, otherwise Browse)
     var stored by remember { mutableStateOf(readTvView(context)) }
-    val showFavorites = stored?.let { it == VIEW_FAVORITES } ?: favorites.isNotEmpty()
-    val tabHistory = rememberVirtualTabHistory(if (showFavorites) 0 else 1) {
-        val view = if (it == 0) VIEW_FAVORITES else VIEW_BROWSE
+    val initialTab = when (stored) {
+        VIEW_FAVORITES -> 0
+        VIEW_GUIDE -> 2
+        VIEW_BROWSE -> 1
+        else -> if (favorites.isNotEmpty()) 0 else 1
+    }
+    var tab by remember { mutableIntStateOf(initialTab) }
+    val tabHistory = rememberVirtualTabHistory(tab) {
+        tab = it
+        val view = when (it) { 0 -> VIEW_FAVORITES; 2 -> VIEW_GUIDE; else -> VIEW_BROWSE }
         stored = view
         saveTvView(context, view)
     }
     CompositionLocalProvider(LocalTvCardInfo provides info) {
         Column(Modifier.fillMaxSize()) {
             TvSegmentedControl(
-                selected = if (showFavorites) 0 else 1,
+                selected = tab,
                 labels = listOf(
                     stringResource(I18nR.string.au14_tvhome_view_favorites),
                     stringResource(I18nR.string.au14_tvhome_view_browse),
+                    stringResource(I18nR.string.tvcinema_view_guide),
                 ),
-                icons = listOf(BaseR.drawable.star_24px_filled, BaseR.drawable.travel_explore_24px),
+                icons = listOf(
+                    BaseR.drawable.star_24px_filled,
+                    BaseR.drawable.travel_explore_24px,
+                    BaseR.drawable.schedule_24px,
+                ),
                 reduceAnimations = reduceAnimations,
                 onSelect = {
                     tabHistory.select(it)
@@ -358,12 +372,10 @@ private fun TvHomeContent(
                     .semantics { contentDescription = context.getString(I18nR.string.au14_tvhome_views_description) },
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (showFavorites) {
-                    TvFavoritesBody(vm, reduceAnimations, onEdit, onDelete) {
-                        tabHistory.select(1)
-                    }
-                } else {
-                    TvHomeBody(vm, reduceAnimations, onEdit, onDelete, onShowCountries)
+                when (tab) {
+                    0 -> TvFavoritesBody(vm, reduceAnimations, onEdit, onDelete) { tabHistory.select(1) }
+                    2 -> TvGuideBody(vm, reduceAnimations, onShowCountries)
+                    else -> TvHomeBody(vm, reduceAnimations, onEdit, onDelete, onShowCountries)
                 }
             }
         }
@@ -372,10 +384,11 @@ private fun TvHomeContent(
 
 private const val VIEW_FAVORITES = "favorites"
 private const val VIEW_BROWSE = "browse"
+private const val VIEW_GUIDE = "guide"
 
 private fun readTvView(context: android.content.Context): String? = try {
     context.getSharedPreferences("telos_tv_ui", android.content.Context.MODE_PRIVATE)
-        .getString("view", null)?.takeIf { it == VIEW_FAVORITES || it == VIEW_BROWSE }
+        .getString("view", null)?.takeIf { it == VIEW_FAVORITES || it == VIEW_BROWSE || it == VIEW_GUIDE }
 } catch (e: Exception) { null }
 
 private fun saveTvView(context: android.content.Context, view: String) {
@@ -385,7 +398,19 @@ private fun saveTvView(context: android.content.Context, view: String) {
     }
 }
 
-/** Favorites first: hero "Continue watching", big favorites grid, then Recently watched and Your channels */
+/** Cinema grid: 3 columns on phones, more on wide windows, fewer at large font scales */
+@Composable
+private fun tvColumns(maxWidth: androidx.compose.ui.unit.Dp): Int {
+    val fontScale = LocalDensity.current.fontScale
+    return when {
+        maxWidth >= 840.dp -> 6
+        maxWidth >= 600.dp -> 4
+        fontScale >= 1.3f -> 2
+        else -> 3
+    }
+}
+
+/** Favorites first: hero "Continue watching", favorites grid, then Recently watched and Your channels */
 @Composable
 private fun TvFavoritesBody(
     vm: TvViewModel,
@@ -415,14 +440,23 @@ private fun TvFavoritesBody(
 
     val hero = recents.firstOrNull() ?: favorites.firstOrNull()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    val tile = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(tile),
+        columns = GridCells.Fixed(tvColumns(maxWidth)),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        if (hero != null) {
+            item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
+                TvHeroCard(
+                    channel = hero,
+                    nowTitle = remember(info.key, hero.id) { vm.nowNext(hero.id)?.current?.title },
+                    reduceAnimations = reduceAnimations,
+                    onPlay = { vm.play(hero, if (recents.isNotEmpty()) recents else favorites) },
+                )
+            }
+        }
         if (favorites.isEmpty()) {
             item(key = "empty:fav", span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -435,12 +469,38 @@ private fun TvFavoritesBody(
                 }
             }
         } else {
-            items(favorites, key = { "f:" + it.id }) { ch ->
+            header("h:fav", { stringResource(I18nR.string.au14_tvhome_view_favorites) })
+            items(favorites.size, key = { "f:" + favorites[it].id }) { index ->
+                val ch = favorites[index]
                 TvChannelCard(
                     ch, playing = ch.id == playingId, favorite = true,
                     reduceAnimations = reduceAnimations,
-                    actions = actionsFor(ch),
+                    actions = actionsFor(
+                        ch,
+                        moveBefore = if (index > 0) ({ vm.moveFavorite(ch.id, index - 1) }) else null,
+                        moveAfter = if (index < favorites.lastIndex) ({ vm.moveFavorite(ch.id, index + 1) }) else null,
+                    ),
                     onClick = { vm.play(ch, favorites) },
+                )
+            }
+        }
+        if (recents.isNotEmpty()) {
+            header("h:rec", { stringResource(I18nR.string.au12_tvui_shelf_recents) })
+            items(recents.distinctBy { it.id }, key = { "rec:" + it.id }) { ch ->
+                TvChannelCard(
+                    ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
+                    reduceAnimations = reduceAnimations, actions = actionsFor(ch),
+                    onClick = { vm.play(ch, recents) },
+                )
+            }
+        }
+        if (custom.isNotEmpty()) {
+            header("h:cus", { stringResource(I18nR.string.au12_tvui_shelf_custom) })
+            items(custom.distinctBy { it.id }, key = { "cus:" + it.id }) { ch ->
+                TvChannelCard(
+                    ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
+                    reduceAnimations = reduceAnimations, actions = actionsFor(ch),
+                    onClick = { vm.play(ch, custom) },
                 )
             }
         }
@@ -457,7 +517,6 @@ private fun TvHomeBody(
     onShowCountries: () -> Unit,
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
     val home by vm.home.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
@@ -472,7 +531,6 @@ private fun TvHomeBody(
     val isPlaying by vm.controller.isPlaying.collectAsStateWithLifecycle()
     val playingId = if (isPlaying) playingChannel?.id else null
 
-    var topHeight by remember { mutableStateOf(0.dp) }
     val localizedCategories = categories.map { it to tvCategoryName(it.id, it.name) }
         .sortedBy { it.second.lowercase(Locale.getDefault()) }
 
@@ -489,13 +547,15 @@ private fun TvHomeBody(
         onMoveAfter = moveAfter,
     )
 
-    Box(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-        val tile = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
+    Column(Modifier.fillMaxSize()) {
+        // Sticky cinema header: search, filters and status stay put; the grid scrolls below it,
+        // never underneath it (the old overlay repeated/ghosted over the channels while scrolling).
+        TvBrowseHeader(vm, query, category, countries, localizedCategories, status, onShowCountries)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(tile),
+            columns = GridCells.Fixed(tvColumns(maxWidth)),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = topHeight, bottom = 16.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -516,38 +576,19 @@ private fun TvHomeBody(
                 }
             } else {
                 if (category == null) {
+                    val hero = recents.firstOrNull()
+                    if (hero != null) {
+                        item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
+                            TvHeroCard(
+                                channel = hero,
+                                nowTitle = vm.nowNext(hero.id)?.current?.title,
+                                reduceAnimations = reduceAnimations,
+                                onPlay = { vm.play(hero, recents) },
+                            )
+                        }
+                    }
                     if (favorites.isEmpty()) {
                         item(key = "hint:star", span = { GridItemSpan(maxLineSpan) }) { TvStarHint(Modifier.padding(vertical = 4.dp)) }
-                    }
-                    if (favorites.isEmpty() && recents.isNotEmpty()) {
-                        header("h:rec", { stringResource(I18nR.string.au12_tvui_shelf_recents) })
-                        item(key = "s:rec", span = { GridItemSpan(maxLineSpan) }) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(recents.distinctBy { it.id }, key = { it.id }) { ch ->
-                                    TvChannelCard(
-                                        ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                                        reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                                        onClick = { vm.play(ch, recents) },
-                                        modifier = Modifier.width(tile),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (favorites.isEmpty() && custom.isNotEmpty()) {
-                        header("h:cus", { stringResource(I18nR.string.au12_tvui_shelf_custom) })
-                        item(key = "s:cus", span = { GridItemSpan(maxLineSpan) }) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(custom.distinctBy { it.id }, key = { it.id }) { ch ->
-                                    TvChannelCard(
-                                        ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                                        reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                                        onClick = { vm.play(ch, custom) },
-                                        modifier = Modifier.width(tile),
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
                 val title: @Composable () -> String = {
@@ -579,68 +620,185 @@ private fun TvHomeBody(
         }
         }
 
-        // translucent top: search, chips and the status line
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .onSizeChanged { topHeight = with(density) { it.height.toDp() } }
-                .padding(top = 4.dp, bottom = 4.dp),
+    }
+}
+
+@Composable
+private fun TvBrowseHeader(
+    vm: TvViewModel,
+    query: String,
+    category: String?,
+    countries: List<String>,
+    localizedCategories: List<Pair<de.mm20.launcher2.comms.tv.TvCategory, String>>,
+    status: de.mm20.launcher2.comms.tv.TvRefreshStatus,
+    onShowCountries: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(top = 4.dp, bottom = 4.dp),
+    ) {
+        MediaSearchBar(
+            value = query,
+            onValueChange = { vm.setQuery(it) },
+            placeholder = stringResource(I18nR.string.au12_tvui_search_hint),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            MediaSearchBar(
-                value = query,
-                onValueChange = { vm.setQuery(it) },
-                placeholder = stringResource(I18nR.string.au12_tvui_search_hint),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item(key = "countries") {
-                    val flags = countries.take(3).joinToString("") { TvIndex.flagEmoji(it) }
-                    AssistChip(
-                        onClick = onShowCountries,
-                        label = {
-                            Text(
-                                (if (flags.isNotEmpty()) "$flags " else "") + stringResource(I18nR.string.au12_tvui_countries),
-                                maxLines = 1,
-                            )
-                        },
-                    )
-                }
-                item(key = "cat:all") {
-                    FilterChip(
-                        selected = category == null,
-                        onClick = { vm.setCategory(null) },
-                        label = { Text(stringResource(I18nR.string.au12_tvui_chip_all)) },
-                    )
-                }
-                items(localizedCategories, key = { "cat:" + it.first.id }) { (c, label) ->
-                    FilterChip(
-                        selected = category == c.id,
-                        onClick = { vm.setCategory(if (category == c.id) null else c.id) },
-                        label = { Text(label, maxLines = 1) },
-                    )
-                }
-            }
-            val statusText = when {
-                status.refreshing -> stringResource(I18nR.string.au12_tvui_updating)
-                status.failed -> stringResource(I18nR.string.au11_tvdata_refresh_failed)
-                status.lastCheckedAt == 0L -> stringResource(I18nR.string.au11_tvdata_refresh_never)
-                else -> stringResource(
-                    I18nR.string.au12_tvui_last_checked,
-                    DateUtils.getRelativeTimeSpanString(status.lastCheckedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
+            item(key = "countries") {
+                val flags = countries.take(3).joinToString("") { TvIndex.flagEmoji(it) }
+                AssistChip(
+                    onClick = onShowCountries,
+                    label = {
+                        Text(
+                            (if (flags.isNotEmpty()) "$flags " else "") + stringResource(I18nR.string.au12_tvui_countries),
+                            maxLines = 1,
+                        )
+                    },
                 )
             }
-            Text(
-                statusText,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (status.failed && !status.refreshing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
+            item(key = "cat:all") {
+                FilterChip(
+                    selected = category == null,
+                    onClick = { vm.setCategory(null) },
+                    label = { Text(stringResource(I18nR.string.au12_tvui_chip_all)) },
+                )
+            }
+            items(localizedCategories, key = { "cat:" + it.first.id }) { (c, label) ->
+                FilterChip(
+                    selected = category == c.id,
+                    onClick = { vm.setCategory(if (category == c.id) null else c.id) },
+                    label = { Text(label, maxLines = 1) },
+                )
+            }
+        }
+        val statusText = when {
+            status.refreshing -> stringResource(I18nR.string.au12_tvui_updating)
+            status.failed -> stringResource(I18nR.string.au11_tvdata_refresh_failed)
+            status.lastCheckedAt == 0L -> stringResource(I18nR.string.au11_tvdata_refresh_never)
+            else -> stringResource(
+                I18nR.string.au12_tvui_last_checked,
+                DateUtils.getRelativeTimeSpanString(status.lastCheckedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
             )
+        }
+        Text(
+            statusText,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (status.failed && !status.refreshing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+}
+
+/**
+ * Programme guide from the real EPG source only: channels without guide data are not shown,
+ * and nothing is invented when the guide is empty or switched off.
+ */
+@Composable
+private fun TvGuideBody(vm: TvViewModel, reduceAnimations: Boolean, onShowCountries: () -> Unit) {
+    val context = LocalContext.current
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val recents by vm.recents.collectAsStateWithLifecycle()
+    val home by vm.home.collectAsStateWithLifecycle()
+    val info = LocalTvCardInfo.current
+    val channels = remember(favorites, recents, home, info.key) {
+        (favorites + recents + home.channels).distinctBy { it.id }
+            .map { it to vm.programmes(it.id, limit = 4) }
+            .filter { it.second.isNotEmpty() }
+    }
+    if (channels.isEmpty()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            TvEmptyState(
+                BaseR.drawable.schedule_24px,
+                stringResource(I18nR.string.tvcinema_guide_empty_title),
+                stringResource(I18nR.string.tvcinema_guide_empty_text),
+            )
+            Button(onClick = onShowCountries) { Text(stringResource(I18nR.string.tvcinema_guide_open_countries)) }
+        }
+        return
+    }
+    val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(channels, key = { "g:" + it.first.id }) { (channel, programmes) ->
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.large)
+                    .clickable { vm.play(channel, channels.map { it.first }) }
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TvLogo(channel, Modifier.width(72.dp).aspectRatio(16f / 9f), corner = 10.dp)
+                    Text(
+                        channel.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    )
+                }
+                programmes.forEachIndexed { index, programme ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (index == 0) stringResource(I18nR.string.tvcinema_now) else stringResource(I18nR.string.tvcinema_next),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.width(64.dp),
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                programme.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                timeFormat.format(Date(programme.start)) + " – " + timeFormat.format(Date(programme.stop)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (index == 0 && programme.stop > programme.start) {
+                                val done = ((System.currentTimeMillis() - programme.start).toFloat() /
+                                    (programme.stop - programme.start)).coerceIn(0f, 1f)
+                                Box(
+                                    Modifier.fillMaxWidth().padding(top = 4.dp).height(3.dp)
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
+                                ) {
+                                    Box(Modifier.fillMaxWidth(done).height(3.dp).background(MaterialTheme.colorScheme.primary))
+                                }
+                            }
+                        }
+                        if (index > 0) {
+                            IconButton(onClick = {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_INSERT)
+                                    .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                                    .putExtra(android.provider.CalendarContract.Events.TITLE, channel.name + ": " + programme.title)
+                                    .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, programme.start)
+                                    .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, programme.stop)
+                                runCatching { context.startActivity(intent) }
+                            }) {
+                                Icon(
+                                    painterResource(BaseR.drawable.schedule_24px),
+                                    contentDescription = stringResource(I18nR.string.tvcinema_remind),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

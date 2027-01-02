@@ -322,7 +322,25 @@ fun TvPlayerDialog(
                                     tint = Color.White,
                                 )
                             }
-                            TvLogo(current, Modifier.size(40.dp), corner = 10.dp)
+                            IconButton(onClick = {
+                                val activity = context as? android.app.Activity
+                                if (activity != null && android.os.Build.VERSION.SDK_INT >= 26) {
+                                    runCatching {
+                                        activity.enterPictureInPictureMode(
+                                            android.app.PictureInPictureParams.Builder()
+                                                .setAspectRatio(android.util.Rational(16, 9))
+                                                .build()
+                                        )
+                                    }
+                                }
+                            }) {
+                                Icon(
+                                    painterResource(BaseR.drawable.tv_24px),
+                                    contentDescription = stringResource(I18nR.string.tvcinema_pip),
+                                    tint = Color.White,
+                                )
+                            }
+                            TvLogo(current, Modifier.width(64.dp).height(36.dp), corner = 8.dp)
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(
                                     current.name,
